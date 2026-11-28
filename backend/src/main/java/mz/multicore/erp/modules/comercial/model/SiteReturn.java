@@ -55,6 +55,17 @@ public class SiteReturn extends BaseEntity {
     @Column(name = "cancelled_by", length = 80)
     private String cancelledBy;
 
+    /** Nota de crédito proposta na recepção, quando a guia já estava faturada (§3.3). */
+    @Column(name = "credit_note_id")
+    private Long creditNoteId;
+
+    @Column(name = "credit_note_number", length = 255)
+    private String creditNoteNumber;
+
+    /** Porque a nota de crédito não pôde ser criada: a gestão trata-a à mão (aviso no sino, §3.3). */
+    @Column(name = "credit_note_issue", length = 500)
+    private String creditNoteIssue;
+
     @OneToMany(mappedBy = "siteReturn", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SiteReturnLine> lines = new ArrayList<>();
 

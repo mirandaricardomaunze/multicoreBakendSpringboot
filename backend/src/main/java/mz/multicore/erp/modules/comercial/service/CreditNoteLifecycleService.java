@@ -59,7 +59,8 @@ public class CreditNoteLifecycleService {
         }
         CommercialNoteRules.requireValidInvoice(note.getInvoice());
 
-        if (note.getReason() == CreditNoteReason.RETURN) {
+        // Nota proposta pela recepção de uma devolução na obra: o stock já voltou (ENTREGAS_AGENDA_PROVA_SPEC §3.3).
+        if (note.getReason() == CreditNoteReason.RETURN && !note.isStockAlreadyReturned()) {
             returnStockForApprovedNote(note);
         }
 

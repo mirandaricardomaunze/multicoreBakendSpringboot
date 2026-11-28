@@ -18,6 +18,9 @@ public record SiteReturnDTO(
         String cancelReason,
         LocalDateTime cancelledAt,
         String cancelledBy,
+        Long creditNoteId,
+        String creditNoteNumber,
+        String creditNoteIssue,
         List<SiteReturnLineDTO> lines
 ) {
 }

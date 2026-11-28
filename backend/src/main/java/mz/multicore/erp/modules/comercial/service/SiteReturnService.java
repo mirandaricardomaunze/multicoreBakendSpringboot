@@ -199,6 +199,9 @@ public class SiteReturnService {
                 siteReturn.getCancelReason(),
                 siteReturn.getCancelledAt(),
                 siteReturn.getCancelledBy(),
+                siteReturn.getCreditNoteId(),
+                siteReturn.getCreditNoteNumber(),
+                siteReturn.getCreditNoteIssue(),
                 lines);
     }
 }

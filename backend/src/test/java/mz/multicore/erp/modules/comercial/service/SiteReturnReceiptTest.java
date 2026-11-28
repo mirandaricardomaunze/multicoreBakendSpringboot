@@ -61,7 +61,7 @@ class SiteReturnReceiptTest {
         returns = mock(SiteReturnRepository.class);
         inventory = mock(InventoryService.class);
         audit = mock(AuditLogService.class);
-        service = new SiteReturnReceiptService(guides, returns, inventory, audit);
+        service = new SiteReturnReceiptService(guides, returns, inventory, audit, mock(SiteReturnCreditNoteProposer.class));
 
         warehouse = new Warehouse();
         warehouse.setId(5L);

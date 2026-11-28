@@ -76,6 +76,10 @@ O frete por zona (Ctrl+Alt+F, serviço `FRT-`) já está feito e não muda.
   - As regras existentes das notas mantêm-se (só sobre faturas válidas, guardas de linha, etc.). Se a nota
     não puder ser criada por uma dessas regras, a recepção do stock continua válida e o gestor recebe um
     aviso no sino para tratar a nota à mão.
+  - A devolução guarda a nota proposta (`creditNoteId`, `creditNoteNumber`) ou, se não foi criada, o motivo
+    (`creditNoteIssue`, até 500 caracteres), que a recepção devolve logo como aviso da operação; o sino da
+    gestão lista as devoluções recebidas com `creditNoteIssue` (ligado com os endpoints e o desktop, EN-10/EN-UI).
+    Uma nota recusada não gasta número da série das notas de crédito.
 - **Guia ainda não faturada** quando a devolução é recebida: ao faturar a guia, cada linha fatura
   **quantidade entregue − quantidade devolvida recebida**; linhas que ficam a zero não entram na fatura.
 

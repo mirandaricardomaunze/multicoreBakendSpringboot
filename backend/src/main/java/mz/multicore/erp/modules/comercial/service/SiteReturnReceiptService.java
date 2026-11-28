@@ -20,7 +20,8 @@ import java.time.LocalDateTime;
 /**
  * Recepção no armazém da devolução na obra (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3): quando o camião chega,
  * a gestão recebe a devolução e o stock volta com um movimento {@code RETURN} por linha, no armazém da guia e
- * com o lote da linha. Separado do registo para que só a recepção dependa do inventário.
+ * com o lote da linha. Separado do registo para que só a recepção dependa do inventário. Se a guia já estava
+ * faturada, propõe a nota de crédito pendente ({@link SiteReturnCreditNoteProposer}).
  */
 @Service
 public class SiteReturnReceiptService {
@@ -31,13 +32,16 @@ public class SiteReturnReceiptService {
     private final SiteReturnRepository returnRepository;
     private final InventoryService inventoryService;
     private final AuditLogService auditLogService;
+    private final SiteReturnCreditNoteProposer creditNoteProposer;
 
     public SiteReturnReceiptService(DeliveryGuideRepository guideRepository, SiteReturnRepository returnRepository,
-                                    InventoryService inventoryService, AuditLogService auditLogService) {
+                                    InventoryService inventoryService, AuditLogService auditLogService,
+                                    SiteReturnCreditNoteProposer creditNoteProposer) {
         this.guideRepository = guideRepository;
         this.returnRepository = returnRepository;
         this.inventoryService = inventoryService;
         this.auditLogService = auditLogService;
+        this.creditNoteProposer = creditNoteProposer;
     }
 
     /** A gestão recebe no armazém uma devolução a caminho; repõe o stock. Receber duas vezes é recusado. */
@@ -64,6 +68,7 @@ public class SiteReturnReceiptService {
         siteReturn.setStatus(SiteReturnStatus.RECEIVED);
         siteReturn.setReceivedAt(LocalDateTime.now());
         siteReturn.setReceivedBy(CurrentUserContext.getUsername());
+        creditNoteProposer.proposeIfBilled(siteReturn);
         returnRepository.save(siteReturn);
 
         auditLogService.logCurrent("SITE_RETURN_RECEIVE", String.format(
