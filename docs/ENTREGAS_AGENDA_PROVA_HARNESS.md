@@ -3,7 +3,7 @@
 > Cenários que provam [ENTREGAS_AGENDA_PROVA_SPEC.md](ENTREGAS_AGENDA_PROVA_SPEC.md).
 > Um ID por regra verificável; o goal só marca um critério quando o teste da linha está verde.
 
-**Última actualização:** 2026-11-28 (EN-01 a EN-06 verdes: `DeliveryScheduleRulesTest`, `DeliveryAgendaQueryHarnessTest`, `DeliveryProofTest`, `SiteReturnTest`, migrações V165 a V168)
+**Última actualização:** 2026-11-28 (EN-01 a EN-07 verdes: `DeliveryScheduleRulesTest`, `DeliveryAgendaQueryHarnessTest`, `DeliveryProofTest`, `SiteReturnTest`, `SiteReturnReceiptTest`, migrações V165 a V169)
 
 | ID | Garantia | Teste |
 |---|---|---|
@@ -13,7 +13,7 @@
 | EN-04 | Entregue exige nome de quem recebeu; documento, assinatura e foto opcionais e validados pelo `ImagePayloadValidator`; quem/quando registados; prova imutável; auditoria `DELIVERY_CONFIRM` (§3.2) | `DeliveryProofTest` (`en04_*`) · `MigrationPostgresDialectHarnessTest` |
 | EN-05 | PDF da guia mostra nome, data/hora e assinatura quando existe (§3.2) | `DeliveryProofTest` (`en05_*`) · `DeliveryGuidesPrintServiceTest` |
 | EN-06 | Devolução só em entrega `DELIVERED`; 0 ≤ devolvida ≤ linha; motivo obrigatório; nasce `PENDING_RECEIPT` sem mexer no stock; uma devolução activa por guia; cancelar só gestão, com motivo, sem stock (§3.3) | `SiteReturnTest` (`en06_*`) · `MigrationPostgresDialectHarnessTest` |
-| EN-07 | Receber no armazém: só gestão, movimento `RETURN` no armazém da guia com lote, `RECEIVED`, auditoria; receber duas vezes recusado (§3.3) | `SiteReturnTest` (`en07_*`) |
+| EN-07 | Receber no armazém: só gestão, movimento `RETURN` no armazém da guia com lote, `RECEIVED`, auditoria; receber duas vezes recusado (§3.3) | `SiteReturnReceiptTest` (`en07_*`) · `MigrationPostgresDialectHarnessTest` |
 | EN-08 | Guia faturada: recepção cria nota de crédito pendente ao preço da fatura com `stockAlreadyReturned`; aprová-la não mexe no stock; notas normais continuam a devolver stock; falha das regras da nota → aviso no sino e recepção válida (§3.3) | `SiteReturnTest` (`en08_*`) · `MigrationPostgresDialectHarnessTest` |
 | EN-09 | Guia por faturar: a fatura da guia leva entregue − devolvido recebido por linha; linhas a zero ficam de fora (§3.3) | `SiteReturnTest` (`en09_*`) |
 | EN-10 | Endpoints de agenda, entrega, não entrega, devolução e recepção; perfis da §3.4; empresa activa; rotas classificadas (§3.4) | `DeliveryScheduleHttpIntegrationTest` (`en10_*`) · `ApiRolePolicyEndpointCoverageHarnessTest` |

@@ -13,6 +13,8 @@ public record SiteReturnDTO(
         String reason,
         LocalDateTime registeredAt,
         String registeredBy,
+        LocalDateTime receivedAt,
+        String receivedBy,
         String cancelReason,
         LocalDateTime cancelledAt,
         String cancelledBy,

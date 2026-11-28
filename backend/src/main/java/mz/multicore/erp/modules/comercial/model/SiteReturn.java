@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * Devolução na obra de uma guia entregue: o motorista regista o que voltou; nasce "A caminho do armazém" e não
- * mexe no stock (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3).
+ * mexe no stock; o stock volta quando a gestão a recebe no armazém (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3).
  */
 @Entity
 @Table(name = "site_returns")
@@ -39,6 +39,12 @@ public class SiteReturn extends BaseEntity {
 
     @Column(name = "registered_by", length = 80)
     private String registeredBy;
+
+    @Column(name = "received_at")
+    private LocalDateTime receivedAt;
+
+    @Column(name = "received_by", length = 80)
+    private String receivedBy;
 
     @Column(name = "cancel_reason", length = 255)
     private String cancelReason;

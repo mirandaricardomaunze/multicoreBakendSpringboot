@@ -92,15 +92,8 @@ public class SiteReturnService {
     public SiteReturnDTO cancel(Long returnId, String cancelReason) {
         PermissionGuard.requireManagerOrAdmin("cancelar devoluções na obra");
         String reason = reason(cancelReason, "o motivo do cancelamento");
-        Long companyId = CurrentUserContext.requireCurrentCompanyId();
-        SiteReturn siteReturn = returnRepository.findByIdAndGuideCompanyId(returnId, companyId)
-                .orElseThrow(() -> new BusinessRuleException("Devolução na obra não encontrada."));
+        SiteReturn siteReturn = lockPending(returnRepository, guideRepository, returnId, "cancelam");
         DeliveryGuide guide = siteReturn.getGuide();
-        guideRepository.findForUpdate(guide.getId(), companyId);
-        if (siteReturn.getStatus() != SiteReturnStatus.PENDING_RECEIPT) {
-            throw new BusinessRuleException("Só se cancelam devoluções a caminho do armazém. Estado actual: "
-                    + siteReturn.getStatus().getLabel());
-        }
 
         siteReturn.setStatus(SiteReturnStatus.CANCELLED);
         siteReturn.setCancelReason(reason);
@@ -111,6 +104,23 @@ public class SiteReturnService {
         auditLogService.logCurrent("SITE_RETURN_CANCEL", String.format(
                 "Devolução na obra da guia %s cancelada: %s.", guide.getGuideNumber(), reason));
         return toDTO(siteReturn);
+    }
+
+    /**
+     * Carrega a devolução da empresa activa, bloqueia a guia (dois gestores não recebem nem cancelam a mesma
+     * devolução ao mesmo tempo) e exige que ainda venha a caminho do armazém.
+     */
+    static SiteReturn lockPending(SiteReturnRepository returnRepository, DeliveryGuideRepository guideRepository,
+                                  Long returnId, String action) {
+        Long companyId = CurrentUserContext.requireCurrentCompanyId();
+        SiteReturn siteReturn = returnRepository.findByIdAndGuideCompanyId(returnId, companyId)
+                .orElseThrow(() -> new BusinessRuleException("Devolução na obra não encontrada."));
+        guideRepository.findForUpdate(siteReturn.getGuide().getId(), companyId);
+        if (siteReturn.getStatus() != SiteReturnStatus.PENDING_RECEIPT) {
+            throw new BusinessRuleException("Só se " + action + " devoluções a caminho do armazém. Estado actual: "
+                    + siteReturn.getStatus().getLabel());
+        }
+        return siteReturn;
     }
 
     private static List<SiteReturnLine> returnLines(DeliveryGuide guide, List<SiteReturnLineRequest> requested) {
@@ -184,6 +194,8 @@ public class SiteReturnService {
                 siteReturn.getReason(),
                 siteReturn.getRegisteredAt(),
                 siteReturn.getRegisteredBy(),
+                siteReturn.getReceivedAt(),
+                siteReturn.getReceivedBy(),
                 siteReturn.getCancelReason(),
                 siteReturn.getCancelledAt(),
                 siteReturn.getCancelledBy(),
