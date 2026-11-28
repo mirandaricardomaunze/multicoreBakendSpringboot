@@ -20,7 +20,7 @@ o gestor aprovar. Regras em `docs/ENTREGAS_AGENDA_PROVA_SPEC.md` §3 (decididas 
 - [x] EN-01 — agendar guia aprovada com dia, período e camião; estados da entrega — `DeliveryScheduleRulesTest`
 - [x] EN-02 — não entregue com motivo, reagendar, sem stock — `DeliveryScheduleRulesTest`
 - [x] EN-03 — agenda do dia por camião e período — `DeliveryScheduleRulesTest`
-- [ ] EN-04 — prova de entrega: nome obrigatório, assinatura e foto opcionais — `DeliveryProofTest`
+- [x] EN-04 — prova de entrega: nome obrigatório, assinatura e foto opcionais — `DeliveryProofTest`
 - [ ] EN-05 — prova no PDF da guia — `DeliveryProofTest`
 - [ ] EN-06 — registar devolução na obra sem mexer no stock — `SiteReturnTest`
 - [ ] EN-07 — receber devolução no armazém repõe o stock — `SiteReturnTest`
@@ -45,3 +45,4 @@ o gestor aprovar. Regras em `docs/ENTREGAS_AGENDA_PROVA_SPEC.md` §3 (decididas 
 - 2026-11-28 · EN-01 · `DeliveryScheduleService.schedule` agenda/reagenda só guias aprovadas (dia ≥ hoje, Manhã/Tarde, viatura operacional da empresa via `VehicleLookup.requireForCompany`), estado `DeliveryStatus` na guia (V165), entregue não se reagenda; `DeliveryScheduleRulesTest` 16/16 verde.
 - 2026-11-28 · EN-02 · `DeliveryScheduleService.markNotDelivered` só em entregas agendadas, motivo obrigatório (≤255, guardado em `not_delivered_reason`, V166) e auditoria `DELIVERY_NOT_DELIVERED`; reagendar volta a Agendada e limpa o motivo; serviço sem dependência do inventário; `DeliveryScheduleRulesTest` 25/25 verde.
 - 2026-11-28 · EN-03 · `DeliveryAgendaService.agenda(dia, camião)` (dia por omissão amanhã) lê `findScheduledForDay` (guias aprovadas da empresa activa com entrega marcada para o dia), agrupa por camião e Manhã/Tarde com cliente, morada, contacto (da encomenda, senão do cliente), número e estado; `DeliveryScheduleRulesTest` 30/30 e `DeliveryAgendaQueryHarnessTest` 1/1 verdes.
+- 2026-11-28 · EN-04 · `DeliveryProofService.confirm` regista a entrega só de guias aprovadas e agendadas: nome de quem recebeu obrigatório (2–120), documento (≤40), assinatura e foto PNG/JPEG opcionais validadas pelo `ImagePayloadValidator` (≤2 MB), quem/quando registados, em tabela própria `delivery_proofs` (V167, uma por guia); prova imutável, auditoria `DELIVERY_CONFIRM`, `find` para o detalhe; `DeliveryProofTest` 21/21 verde.

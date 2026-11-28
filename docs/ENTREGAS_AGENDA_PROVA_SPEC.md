@@ -43,7 +43,9 @@ O frete por zona (Ctrl+Alt+F, serviço `FRT-`) já está feito e não muda.
 - Marcar como `DELIVERED` exige `receiverName` (nome de quem recebeu, 2–120 caracteres, sem espaços só).
 - Opcionais: `receiverDocument` (BI/NUIT de quem recebeu, até 40 caracteres), assinatura e foto.
 - Assinatura e foto são imagens PNG/JPEG validadas pelo `ImagePayloadValidator` existente (tipo real e
-  tamanho máximo), guardadas com a entrega, nunca no disco do servidor.
+  tamanho máximo de 2 MB cada), guardadas com a entrega, nunca no disco do servidor (tabela própria
+  `delivery_proofs`, uma prova por guia, para as imagens não pesarem na leitura das guias).
+- Só se regista a entrega de uma guia aprovada com entrega `SCHEDULED`; uma `NOT_DELIVERED` reagenda-se primeiro.
 - Guarda-se quem registou e quando (`deliveredAt`, `deliveredBy`). A data/hora de entrega é a do registo.
 - Depois de `DELIVERED`, a prova não se altera (só se acrescenta devolução, §3.3). Auditoria
   `DELIVERY_CONFIRM`.
