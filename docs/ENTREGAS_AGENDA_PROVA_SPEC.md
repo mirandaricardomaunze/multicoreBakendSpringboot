@@ -54,14 +54,19 @@ O frete por zona (Ctrl+Alt+F, serviço `FRT-`) já está feito e não muda.
 ### 3.3 Devolução na obra
 
 - Só numa entrega `DELIVERED`, no mesmo registo da entrega ou depois, enquanto a guia não tiver uma
-  devolução recebida no armazém.
+  devolução recebida no armazém. Uma guia tem no máximo uma devolução activa (`PENDING_RECEIPT` ou
+  `RECEIVED`): enquanto uma está a caminho, corrige-se cancelando-a e registando outra (assim a soma
+  devolvida nunca passa da quantidade da linha). As canceladas não contam.
 - Por linha da guia: quantidade devolvida, `0 ≤ devolvida ≤ quantidade da linha`. Motivo obrigatório
-  (texto). Pelo menos uma linha com quantidade > 0.
+  (texto, até 255 caracteres). Pelo menos uma linha com quantidade > 0; só se guardam as linhas com
+  quantidade > 0; a mesma linha da guia não se repete.
 - A devolução nasce `PENDING_RECEIPT` "A caminho do armazém" e **não mexe no stock**.
 - **Receber no armazém** (gestão: ADMIN/MANAGER, ou quem pode aprovar guias): passa a `RECEIVED` e regista
   movimento de stock `RETURN` de cada quantidade devolvida no **armazém da guia**, com o lote da linha.
   Auditoria `SITE_RETURN_RECEIVE`. Receber duas vezes é recusado.
-- Cancelar uma devolução `PENDING_RECEIPT` (gestão, com motivo) não mexe no stock.
+- Cancelar uma devolução `PENDING_RECEIPT` (gestão, com motivo até 255 caracteres) passa-a a `CANCELLED`
+  "Cancelada", regista quem e quando, não mexe no stock. Auditorias `SITE_RETURN_REGISTER` e
+  `SITE_RETURN_CANCEL`.
 - **Guia já faturada** (`invoiceId` preenchido) quando a devolução é recebida: o sistema cria uma
   **nota de crédito em rascunho/pendente** sobre essa fatura, com as linhas e quantidades devolvidas ao
   preço da fatura, motivo "Devolução na obra — Guia {número}", para o gestor aprovar ou rejeitar pelo

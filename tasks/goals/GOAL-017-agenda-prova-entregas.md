@@ -22,7 +22,7 @@ o gestor aprovar. Regras em `docs/ENTREGAS_AGENDA_PROVA_SPEC.md` §3 (decididas 
 - [x] EN-03 — agenda do dia por camião e período — `DeliveryScheduleRulesTest`
 - [x] EN-04 — prova de entrega: nome obrigatório, assinatura e foto opcionais — `DeliveryProofTest`
 - [x] EN-05 — prova no PDF da guia — `DeliveryProofTest`
-- [ ] EN-06 — registar devolução na obra sem mexer no stock — `SiteReturnTest`
+- [x] EN-06 — registar devolução na obra sem mexer no stock — `SiteReturnTest`
 - [ ] EN-07 — receber devolução no armazém repõe o stock — `SiteReturnTest`
 - [ ] EN-08 — guia faturada: nota de crédito pendente sem segunda devolução de stock — `SiteReturnTest`
 - [ ] EN-09 — guia por faturar: fatura só o líquido entregue — `SiteReturnTest`
@@ -48,3 +48,4 @@ o gestor aprovar. Regras em `docs/ENTREGAS_AGENDA_PROVA_SPEC.md` §3 (decididas 
 - 2026-11-28 · EN-04 · `DeliveryProofService.confirm` regista a entrega só de guias aprovadas e agendadas: nome de quem recebeu obrigatório (2–120), documento (≤40), assinatura e foto PNG/JPEG opcionais validadas pelo `ImagePayloadValidator` (≤2 MB), quem/quando registados, em tabela própria `delivery_proofs` (V167, uma por guia); prova imutável, auditoria `DELIVERY_CONFIRM`, `find` para o detalhe; `DeliveryProofTest` 21/21 verde.
 - 2026-11-28 · EN-05 · PDF da guia (todas as vias) ganha o bloco "Prova de entrega" (`DeliveryProofBlockRenderer`): recebido por (nome e documento), data/hora do registo e assinatura desenhada quando existe; uma assinatura ilegível não impede o PDF; o renderer lê a prova por `DeliveryProofService.findForPrint` (só empresa activa); `DeliveryProofTest` 26/26 verde.
 - 2026-11-28 · EN-05 (gate) · diff-guard corrigido: `DeliveryGuideDocumentRenderer` com construtor único (sem `@Autowired`) e fábrica `withoutDeliveryProof`; limites da assinatura em `int` em vez de `float`; `DeliveryProofTest` 26/26 e `DeliveryGuidesPrintServiceTest` 2/2 verdes.
+- 2026-11-28 · EN-06 · `SiteReturnService.register` regista a devolução na obra só de entregas `DELIVERED` (motivo obrigatório ≤255, 0 ≤ devolvida ≤ linha, linhas da própria guia sem repetir, pelo menos uma > 0, só guarda as > 0), nasce `PENDING_RECEIPT` em `site_returns`/`site_return_lines` (V168), uma devolução activa por guia; `cancel` só gestão, com motivo, só a caminho do armazém; auditorias `SITE_RETURN_REGISTER`/`SITE_RETURN_CANCEL`; serviço sem dependência do inventário; `SiteReturnTest` 24/24 verde.
