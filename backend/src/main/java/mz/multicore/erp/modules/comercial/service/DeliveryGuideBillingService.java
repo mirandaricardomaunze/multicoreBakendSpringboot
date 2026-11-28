@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.Map;
 
 /**
  * Fatura mercadoria já expedida por guia. O stock saiu na aprovação da guia, por isso esta fatura
@@ -44,6 +45,7 @@ public class DeliveryGuideBillingService {
     private final ComercialInvoiceLifecycleService invoiceLifecycleService;
     private final DocumentNumberService documentNumberService;
     private final AuditLogService auditLogService;
+    private final SiteReturnService siteReturnService;
 
     public DeliveryGuideBillingService(DeliveryGuideRepository guideRepository,
                                        OrderRepository orderRepository,
@@ -52,7 +54,8 @@ public class DeliveryGuideBillingService {
                                        ComercialClientAndCreditService clientAndCreditService,
                                        ComercialInvoiceLifecycleService invoiceLifecycleService,
                                        DocumentNumberService documentNumberService,
-                                       AuditLogService auditLogService) {
+                                       AuditLogService auditLogService,
+                                       SiteReturnService siteReturnService) {
         this.guideRepository = guideRepository;
         this.orderRepository = orderRepository;
         this.invoiceRepository = invoiceRepository;
@@ -61,6 +64,7 @@ public class DeliveryGuideBillingService {
         this.invoiceLifecycleService = invoiceLifecycleService;
         this.documentNumberService = documentNumberService;
         this.auditLogService = auditLogService;
+        this.siteReturnService = siteReturnService;
     }
 
     @Transactional
@@ -77,7 +81,11 @@ public class DeliveryGuideBillingService {
         }
         Order order = guide.getOrderId() == null ? null : orderRepository.findForUpdate(guide.getOrderId(), companyId).orElse(null);
 
-        Invoice invoice = toInvoice(guide, order);
+        Invoice invoice = toInvoice(guide, order, siteReturnService.receivedReturnedByGuideLine(guide.getId()));
+        if (invoice.getLines().isEmpty()) {
+            throw new BusinessRuleException("Toda a mercadoria da guia " + guide.getGuideNumber()
+                    + " foi devolvida na obra; não há nada a faturar.");
+        }
         receivablesService.assertCreditAvailable(invoice.getClient(), invoice.getTotalAmount());
         invoice.setInvoiceNumber(documentNumberService.next(DocumentSeries.INVOICE));
         invoice = invoiceRepository.save(invoice);
@@ -116,7 +124,11 @@ public class DeliveryGuideBillingService {
         });
     }
 
-    private Invoice toInvoice(DeliveryGuide guide, Order order) {
+    /**
+     * Cada linha fatura o entregue menos o devolvido recebido no armazém; linhas que ficam a zero não entram
+     * (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3).
+     */
+    private Invoice toInvoice(DeliveryGuide guide, Order order, Map<Long, BigDecimal> returnedByLine) {
         Invoice invoice = new Invoice();
         invoice.setClient(guide.getClient());
         invoice.setCompany(guide.getCompany());
@@ -135,11 +147,16 @@ public class DeliveryGuideBillingService {
         BigDecimal subtotal = BigDecimal.ZERO;
         BigDecimal tax = BigDecimal.ZERO;
         for (DeliveryGuideLine guideLine : guide.getLines()) {
-            LineCalculator.LineAmounts amounts = LineCalculator.compute(guideLine.getUnitPrice(), guideLine.getQuantity(),
+            BigDecimal quantity = guideLine.getQuantity()
+                    .subtract(returnedByLine.getOrDefault(guideLine.getId(), BigDecimal.ZERO));
+            if (quantity.signum() <= 0) {
+                continue;
+            }
+            LineCalculator.LineAmounts amounts = LineCalculator.compute(guideLine.getUnitPrice(), quantity,
                     guideLine.getDiscountPercentage(), guideLine.getTaxRate());
             InvoiceLine line = new InvoiceLine();
             line.setProduct(guideLine.getProduct());
-            line.setQuantity(guideLine.getQuantity());
+            line.setQuantity(quantity);
             line.setUnitPrice(guideLine.getUnitPrice());
             line.setTaxRate(guideLine.getTaxRate());
             line.setDiscountPercentage(guideLine.getDiscountPercentage());

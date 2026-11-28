@@ -82,6 +82,8 @@ O frete por zona (Ctrl+Alt+F, serviço `FRT-`) já está feito e não muda.
     Uma nota recusada não gasta número da série das notas de crédito.
 - **Guia ainda não faturada** quando a devolução é recebida: ao faturar a guia, cada linha fatura
   **quantidade entregue − quantidade devolvida recebida**; linhas que ficam a zero não entram na fatura.
+  Uma devolução ainda a caminho do armazém não conta. Se todas as linhas ficam a zero, a faturação é
+  recusada ("não há nada a faturar").
 
 ### 3.4 Permissões e empresa
 

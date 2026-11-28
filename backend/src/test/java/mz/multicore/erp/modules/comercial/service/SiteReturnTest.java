@@ -604,4 +604,116 @@ class SiteReturnTest {
         order.verify(mockedProposer).proposeIfBilled(siteReturn);
         order.verify(returns).save(siteReturn);
     }
+
+    // ─── EN-09: guia por faturar fatura só o líquido entregue ───────────────
+
+    private DeliveryGuideBillingService billing;
+    private InvoiceRepository billedInvoices;
+
+    private void unbilledGuideWithPrices() {
+        Company company = new Company();
+        company.setId(COMPANY);
+        guide.setCompany(company);
+        guide.setClient(new Client());
+        for (DeliveryGuideLine l : guide.getLines()) {
+            l.setUnitPrice(new BigDecimal("100.00"));
+            l.setTaxRate(BigDecimal.ZERO);
+            l.setDiscountPercentage(BigDecimal.ZERO);
+        }
+        CurrentUserContext.setCurrentUser("gestor", "MANAGER");
+        billedInvoices = mock(InvoiceRepository.class);
+        when(billedInvoices.save(any(Invoice.class))).thenAnswer(inv -> {
+            Invoice saved = inv.getArgument(0);
+            saved.setId(90L);
+            return saved;
+        });
+        billing = new DeliveryGuideBillingService(guides, mock(mz.multicore.erp.modules.comercial.repository.OrderRepository.class),
+                billedInvoices, mock(ReceivablesService.class), mock(ComercialClientAndCreditService.class),
+                mock(ComercialInvoiceLifecycleService.class), mock(DocumentNumberService.class), audit, service);
+    }
+
+    private SiteReturn received(SiteReturnStatus status, String cementQty, String ironQty) {
+        SiteReturn r = new SiteReturn();
+        r.setGuide(guide);
+        r.setStatus(status);
+        if (cementQty != null) r.addLine(returnLine(cement, cementQty));
+        if (ironQty != null) r.addLine(returnLine(iron, ironQty));
+        return r;
+    }
+
+    private Invoice billedInvoice() {
+        ArgumentCaptor<Invoice> saved = ArgumentCaptor.forClass(Invoice.class);
+        verify(billedInvoices).save(saved.capture());
+        return saved.getValue();
+    }
+
+    @Test
+    void en09_devolucaoRecebida_faturaEntregueMenosDevolvido() {
+        unbilledGuideWithPrices();
+        when(returns.findFirstByGuideIdAndStatus(7L, SiteReturnStatus.RECEIVED))
+                .thenReturn(Optional.of(received(SiteReturnStatus.RECEIVED, "3", "1")));
+
+        billing.bill(7L);
+
+        Invoice invoice = billedInvoice();
+        assertEquals(2, invoice.getLines().size());
+        assertEquals(0, new BigDecimal("7").compareTo(invoice.getLines().get(0).getQuantity()));
+        assertEquals(0, new BigDecimal("3").compareTo(invoice.getLines().get(1).getQuantity()));
+        // (7 + 3) × 100 = 1000
+        assertEquals(0, new BigDecimal("1000.00").compareTo(invoice.getTotalAmount()));
+        assertEquals(90L, guide.getInvoiceId());
+    }
+
+    @Test
+    void en09_linhaTodaDevolvida_ficaForaDaFatura() {
+        unbilledGuideWithPrices();
+        when(returns.findFirstByGuideIdAndStatus(7L, SiteReturnStatus.RECEIVED))
+                .thenReturn(Optional.of(received(SiteReturnStatus.RECEIVED, null, "4")));
+
+        billing.bill(7L);
+
+        Invoice invoice = billedInvoice();
+        assertEquals(1, invoice.getLines().size());
+        assertSame(cement.getProduct(), invoice.getLines().get(0).getProduct());
+        assertEquals(0, new BigDecimal("10").compareTo(invoice.getLines().get(0).getQuantity()));
+        assertEquals(0, new BigDecimal("1000.00").compareTo(invoice.getTotalAmount()));
+    }
+
+    @Test
+    void en09_semDevolucaoRecebida_faturaTudo_aCaminhoNaoConta() {
+        unbilledGuideWithPrices();
+        when(returns.findFirstByGuideIdAndStatus(7L, SiteReturnStatus.RECEIVED)).thenReturn(Optional.empty());
+
+        billing.bill(7L);
+
+        Invoice invoice = billedInvoice();
+        assertEquals(2, invoice.getLines().size());
+        assertEquals(0, new BigDecimal("1400.00").compareTo(invoice.getTotalAmount()));
+        verify(returns).findFirstByGuideIdAndStatus(7L, SiteReturnStatus.RECEIVED);
+        verify(returns, never()).findFirstByGuideIdAndStatus(7L, SiteReturnStatus.PENDING_RECEIPT);
+    }
+
+    @Test
+    void en09_tudoDevolvido_naoHaNadaAFaturar() {
+        unbilledGuideWithPrices();
+        when(returns.findFirstByGuideIdAndStatus(7L, SiteReturnStatus.RECEIVED))
+                .thenReturn(Optional.of(received(SiteReturnStatus.RECEIVED, "10", "4")));
+
+        BusinessRuleException ex = assertThrows(BusinessRuleException.class, () -> billing.bill(7L));
+
+        assertTrue(ex.getMessage().contains("nada a faturar"), ex.getMessage());
+        verify(billedInvoices, never()).save(any());
+        assertNull(guide.getInvoiceId());
+    }
+
+    @Test
+    void en09_quantidadeDevolvidaRecebidaPorLinha() {
+        when(returns.findFirstByGuideIdAndStatus(7L, SiteReturnStatus.RECEIVED))
+                .thenReturn(Optional.of(received(SiteReturnStatus.RECEIVED, "3", null)));
+
+        var byLine = service.receivedReturnedByGuideLine(7L);
+
+        assertEquals(1, byLine.size());
+        assertEquals(0, new BigDecimal("3").compareTo(byLine.get(11L)));
+    }
 }

@@ -5,7 +5,7 @@ status: IN_PROGRESS
 priority: MEDIUM
 spec: docs/ENTREGAS_AGENDA_PROVA_SPEC.md
 harness: docs/ENTREGAS_AGENDA_PROVA_HARNESS.md
-verify: ["DeliveryScheduleRulesTest", "DeliveryAgendaQueryHarnessTest", "DeliveryProofTest", "SiteReturnTest", "SiteReturnReceiptTest", "CreditNoteServiceTest", "DeliveryScheduleHttpIntegrationTest", "ApiRolePolicyEndpointCoverageHarnessTest", "PostgresSchemaParityHarnessTest", "MigrationPostgresDialectHarnessTest", "DeliveryAgendaUiHarnessTest"]
+verify: ["DeliveryScheduleRulesTest", "DeliveryAgendaQueryHarnessTest", "DeliveryProofTest", "SiteReturnTest", "SiteReturnReceiptTest", "CreditNoteServiceTest", "DeliveryGuideBillingHarnessTest", "DeliveryScheduleHttpIntegrationTest", "ApiRolePolicyEndpointCoverageHarnessTest", "PostgresSchemaParityHarnessTest", "MigrationPostgresDialectHarnessTest", "DeliveryAgendaUiHarnessTest"]
 blockedBy: []
 ---
 
@@ -25,7 +25,7 @@ o gestor aprovar. Regras em `docs/ENTREGAS_AGENDA_PROVA_SPEC.md` §3 (decididas 
 - [x] EN-06 — registar devolução na obra sem mexer no stock — `SiteReturnTest`
 - [x] EN-07 — receber devolução no armazém repõe o stock — `SiteReturnReceiptTest`
 - [x] EN-08 — guia faturada: nota de crédito pendente sem segunda devolução de stock — `SiteReturnTest`
-- [ ] EN-09 — guia por faturar: fatura só o líquido entregue — `SiteReturnTest`
+- [x] EN-09 — guia por faturar: fatura só o líquido entregue — `SiteReturnTest`
 - [ ] EN-10 — endpoints, perfis e empresa activa — `DeliveryScheduleHttpIntegrationTest`
 - [ ] EN-UI-01 — acções agendar, registar entrega e não entregue — `DeliveryAgendaUiHarnessTest`
 - [ ] EN-UI-02 — acções devolução na obra e receber devolução — `DeliveryAgendaUiHarnessTest`
@@ -51,3 +51,4 @@ o gestor aprovar. Regras em `docs/ENTREGAS_AGENDA_PROVA_SPEC.md` §3 (decididas 
 - 2026-11-28 · EN-06 · `SiteReturnService.register` regista a devolução na obra só de entregas `DELIVERED` (motivo obrigatório ≤255, 0 ≤ devolvida ≤ linha, linhas da própria guia sem repetir, pelo menos uma > 0, só guarda as > 0), nasce `PENDING_RECEIPT` em `site_returns`/`site_return_lines` (V168), uma devolução activa por guia; `cancel` só gestão, com motivo, só a caminho do armazém; auditorias `SITE_RETURN_REGISTER`/`SITE_RETURN_CANCEL`; serviço sem dependência do inventário; `SiteReturnTest` 24/24 verde.
 - 2026-11-28 · EN-07 · `SiteReturnReceiptService.receive` (só gestão) recebe no armazém uma devolução a caminho: movimento `RETURN` por linha no armazém da guia com lote/série da linha, passa a `RECEIVED` com quem/quando (V169), auditoria `SITE_RETURN_RECEIVE`; receber duas vezes ou devolução cancelada/de outra empresa recusado; bloqueio da guia partilhado com o cancelamento (`SiteReturnService.lockPending`); `SiteReturnReceiptTest` 9/9 e `SiteReturnTest` 24/24 verdes.
 - 2026-11-28 · EN-08 · `SiteReturnCreditNoteProposer` (chamado por `SiteReturnReceiptService.receive` depois de repor o stock) cria, se a guia está faturada, a nota de crédito RETURN pendente sobre a fatura da guia com as quantidades devolvidas ao preço da linha da fatura (mesmo produto/lote/série), motivo "Devolução na obra — Guia {número}" e `stockAlreadyReturned = true` (V170); aprovar essa nota não mexe no stock, as normais continuam a devolver; regra das notas que a recuse → recepção válida, motivo guardado em `site_returns.credit_note_issue` e aviso da operação (`createWithStockAlreadyReturned` com `noRollbackFor`, numeração só depois das regras); `SiteReturnTest` 33/33, `SiteReturnReceiptTest` 9/9 e `CreditNoteServiceTest` 8/8 verdes.
+- 2026-11-28 · EN-09 · `DeliveryGuideBillingService.bill` fatura por linha o entregue menos o devolvido já recebido no armazém (`SiteReturnService.receivedReturnedByGuideLine`, só a devolução `RECEIVED`); linhas a zero ficam de fora e, se tudo foi devolvido, a faturação é recusada ("não há nada a faturar"); `SiteReturnTest` 38/38, `DeliveryGuideBillingHarnessTest` 4/4 e `SiteReturnReceiptTest` 9/9 verdes.

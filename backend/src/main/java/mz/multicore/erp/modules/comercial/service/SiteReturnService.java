@@ -107,6 +107,18 @@ public class SiteReturnService {
     }
 
     /**
+     * Quantidade devolvida já recebida no armazém por linha da guia (id da linha → quantidade). Só a devolução
+     * recebida conta: a que vem a caminho ainda não reduz o que se fatura (§3.3).
+     */
+    @Transactional(readOnly = true)
+    public Map<Long, BigDecimal> receivedReturnedByGuideLine(Long guideId) {
+        return returnRepository.findFirstByGuideIdAndStatus(guideId, SiteReturnStatus.RECEIVED)
+                .map(r -> r.getLines().stream().collect(Collectors.toMap(
+                        l -> l.getGuideLine().getId(), SiteReturnLine::getQuantity, BigDecimal::add)))
+                .orElse(Map.of());
+    }
+
+    /**
      * Carrega a devolução da empresa activa, bloqueia a guia (dois gestores não recebem nem cancelam a mesma
      * devolução ao mesmo tempo) e exige que ainda venha a caminho do armazém.
      */

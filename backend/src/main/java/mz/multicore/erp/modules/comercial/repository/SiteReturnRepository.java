@@ -12,4 +12,6 @@ public interface SiteReturnRepository extends JpaRepository<SiteReturn, Long> {
     Optional<SiteReturn> findByIdAndGuideCompanyId(Long id, Long companyId);
 
     boolean existsByGuideIdAndStatusIn(Long guideId, Collection<SiteReturnStatus> statuses);
+
+    Optional<SiteReturn> findFirstByGuideIdAndStatus(Long guideId, SiteReturnStatus status);
 }
