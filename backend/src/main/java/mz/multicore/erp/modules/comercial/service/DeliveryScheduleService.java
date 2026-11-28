@@ -4,6 +4,7 @@ import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import mz.multicore.erp.modules.comercial.dto.DeliveryScheduleDTO;
+import mz.multicore.erp.modules.comercial.dto.MarkNotDeliveredRequest;
 import mz.multicore.erp.modules.comercial.dto.ScheduleDeliveryRequest;
 import mz.multicore.erp.modules.comercial.model.DeliveryGuide;
 import mz.multicore.erp.modules.comercial.model.DeliveryGuideStatus;
@@ -24,6 +25,8 @@ import java.time.LocalDate;
  */
 @Service
 public class DeliveryScheduleService {
+
+    private static final int MAX_REASON_LENGTH = 255;
 
     private final DeliveryGuideRepository guideRepository;
     private final DeliveryGuideQueryService queryService;
@@ -53,8 +56,7 @@ public class DeliveryScheduleService {
         }
 
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
-        guideRepository.findForUpdate(guideId, companyId);
-        DeliveryGuide guide = queryService.load(guideId);
+        DeliveryGuide guide = lockGuide(guideId, companyId);
         if (guide.getStatus() != DeliveryGuideStatus.APPROVED) {
             throw new BusinessRuleException("Só as guias aprovadas podem ser agendadas. Estado actual: "
                     + guide.getStatus().getLabel());
@@ -75,12 +77,46 @@ public class DeliveryScheduleService {
         guide.setScheduledPeriod(period);
         guide.setDeliveryVehicleId(vehicle.getId());
         guide.setDeliveryVehicleLabel(vehicle.getLicensePlate());
+        guide.setNotDeliveredReason(null);
         DeliveryGuide saved = guideRepository.save(guide);
 
         auditLogService.logCurrent("DELIVERY_SCHEDULE", String.format("Guia %s %s para %s (%s), viatura %s.",
                 saved.getGuideNumber(), rescheduling ? "reagendada" : "agendada", saved.getScheduledDate(),
                 period.getLabel(), saved.getDeliveryVehicleLabel()));
         return toDTO(saved);
+    }
+
+    /** Uma entrega agendada que não chegou ao cliente: fica "Não entregue" com o motivo, até ser reagendada. */
+    @Transactional
+    public DeliveryScheduleDTO markNotDelivered(Long guideId, MarkNotDeliveredRequest request) {
+        String reason = request == null || request.reason() == null ? "" : request.reason().strip();
+        if (reason.isEmpty()) {
+            throw new BusinessRuleException("Indique o motivo da não entrega.");
+        }
+        if (reason.length() > MAX_REASON_LENGTH) {
+            throw new BusinessRuleException("O motivo da não entrega não pode ter mais de "
+                    + MAX_REASON_LENGTH + " caracteres.");
+        }
+
+        DeliveryGuide guide = lockGuide(guideId, CurrentUserContext.requireCurrentCompanyId());
+        if (guide.getDeliveryStatus() != DeliveryStatus.SCHEDULED) {
+            throw new BusinessRuleException("Só as entregas agendadas podem ficar como não entregues. Estado actual: "
+                    + guide.getDeliveryStatus().getLabel());
+        }
+
+        guide.setDeliveryStatus(DeliveryStatus.NOT_DELIVERED);
+        guide.setNotDeliveredReason(reason);
+        DeliveryGuide saved = guideRepository.save(guide);
+
+        auditLogService.logCurrent("DELIVERY_NOT_DELIVERED", String.format("Guia %s não entregue: %s",
+                saved.getGuideNumber(), reason));
+        return toDTO(saved);
+    }
+
+    /** Bloqueia a linha da guia na empresa activa e carrega-a (guia de outra empresa → recusada). */
+    private DeliveryGuide lockGuide(Long guideId, Long companyId) {
+        guideRepository.findForUpdate(guideId, companyId);
+        return queryService.load(guideId);
     }
 
     static DeliveryScheduleDTO toDTO(DeliveryGuide guide) {
@@ -95,6 +131,7 @@ public class DeliveryScheduleService {
                 period != null ? period.name() : null,
                 period != null ? period.getLabel() : null,
                 guide.getDeliveryVehicleId(),
-                guide.getDeliveryVehicleLabel());
+                guide.getDeliveryVehicleLabel(),
+                guide.getNotDeliveredReason());
     }
 }

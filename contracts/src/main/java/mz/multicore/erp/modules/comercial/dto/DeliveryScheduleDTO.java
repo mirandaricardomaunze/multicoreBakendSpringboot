@@ -12,6 +12,7 @@ public record DeliveryScheduleDTO(
         String scheduledPeriod,
         String scheduledPeriodLabel,
         Long vehicleId,
-        String vehicleLabel
+        String vehicleLabel,
+        String notDeliveredReason
 ) {
 }

@@ -105,6 +105,10 @@ public class DeliveryGuide extends BaseEntity {
     @Column(name = "delivery_vehicle_label", length = 20)
     private String deliveryVehicleLabel;
 
+    /** Motivo da última tentativa "Não entregue"; limpa-se ao reagendar. */
+    @Column(name = "not_delivered_reason", length = 255)
+    private String notDeliveredReason;
+
     // ─── Decisão (aprovação / rejeição) ─────────────────────────────────────
     @Column(name = "approved_by", length = 80)
     private String approvedBy;

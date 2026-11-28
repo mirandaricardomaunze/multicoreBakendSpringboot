@@ -18,7 +18,7 @@ o gestor aprovar. Regras em `docs/ENTREGAS_AGENDA_PROVA_SPEC.md` §3 (decididas 
 ## Critérios de aceitação
 
 - [x] EN-01 — agendar guia aprovada com dia, período e camião; estados da entrega — `DeliveryScheduleRulesTest`
-- [ ] EN-02 — não entregue com motivo, reagendar, sem stock — `DeliveryScheduleRulesTest`
+- [x] EN-02 — não entregue com motivo, reagendar, sem stock — `DeliveryScheduleRulesTest`
 - [ ] EN-03 — agenda do dia por camião e período — `DeliveryScheduleRulesTest`
 - [ ] EN-04 — prova de entrega: nome obrigatório, assinatura e foto opcionais — `DeliveryProofTest`
 - [ ] EN-05 — prova no PDF da guia — `DeliveryProofTest`
@@ -43,3 +43,4 @@ o gestor aprovar. Regras em `docs/ENTREGAS_AGENDA_PROVA_SPEC.md` §3 (decididas 
 
 <!-- uma linha por iteração: data · critério · resultado -->
 - 2026-11-28 · EN-01 · `DeliveryScheduleService.schedule` agenda/reagenda só guias aprovadas (dia ≥ hoje, Manhã/Tarde, viatura operacional da empresa via `VehicleLookup.requireForCompany`), estado `DeliveryStatus` na guia (V165), entregue não se reagenda; `DeliveryScheduleRulesTest` 16/16 verde.
+- 2026-11-28 · EN-02 · `DeliveryScheduleService.markNotDelivered` só em entregas agendadas, motivo obrigatório (≤255, guardado em `not_delivered_reason`, V166) e auditoria `DELIVERY_NOT_DELIVERED`; reagendar volta a Agendada e limpa o motivo; serviço sem dependência do inventário; `DeliveryScheduleRulesTest` 25/25 verde.

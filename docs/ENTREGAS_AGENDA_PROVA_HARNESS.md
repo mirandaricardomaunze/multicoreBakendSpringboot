@@ -3,12 +3,12 @@
 > Cenários que provam [ENTREGAS_AGENDA_PROVA_SPEC.md](ENTREGAS_AGENDA_PROVA_SPEC.md).
 > Um ID por regra verificável; o goal só marca um critério quando o teste da linha está verde.
 
-**Última actualização:** 2026-11-28 (EN-01 verde: `DeliveryScheduleRulesTest`, migração V165)
+**Última actualização:** 2026-11-28 (EN-01 e EN-02 verdes: `DeliveryScheduleRulesTest`, migrações V165 e V166)
 
 | ID | Garantia | Teste |
 |---|---|---|
 | EN-01 | Só guia `APPROVED` se agenda; dia não anterior a hoje; período `MORNING`/`AFTERNOON`; viatura activa da mesma empresa; reagendar até `DELIVERED`; estados `UNSCHEDULED`→`SCHEDULED`→`DELIVERED`/`NOT_DELIVERED` (§3.1) | `DeliveryScheduleRulesTest` (`en01_*`) · `MigrationPostgresDialectHarnessTest` · `PostgresSchemaParityHarnessTest` |
-| EN-02 | "Não entregue" exige motivo; reagendar volta a `SCHEDULED`; agendar não mexe no stock (§3.1) | `DeliveryScheduleRulesTest` (`en02_*`) |
+| EN-02 | "Não entregue" exige motivo; reagendar volta a `SCHEDULED`; agendar não mexe no stock (§3.1) | `DeliveryScheduleRulesTest` (`en02_*`) · `MigrationPostgresDialectHarnessTest` |
 | EN-03 | Agenda do dia por camião e período, só entregas agendadas da empresa activa, filtros dia/camião (§3.1) | `DeliveryScheduleRulesTest` (`en03_*`) |
 | EN-04 | Entregue exige nome de quem recebeu; documento, assinatura e foto opcionais e validados pelo `ImagePayloadValidator`; quem/quando registados; prova imutável; auditoria `DELIVERY_CONFIRM` (§3.2) | `DeliveryProofTest` (`en04_*`) |
 | EN-05 | PDF da guia mostra nome, data/hora e assinatura quando existe (§3.2) | `DeliveryProofTest` (`en05_*`) |
