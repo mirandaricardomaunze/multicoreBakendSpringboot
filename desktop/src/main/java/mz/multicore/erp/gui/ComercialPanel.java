@@ -258,9 +258,9 @@ public class ComercialPanel extends JPanel {
         if (!sellerView) {
         tabbedPane.addTab("Recibos", UIHelper.icon("fas-receipt", 16, UIHelper.APPROVED_GREEN), receiptsPanel);
 
-        // TAB 5: GUIAS DE REMESSA (GR)
-        tabbedPane.addTab("Guias", UIHelper.icon("fas-truck", 16, UIHelper.ACCENT_SKY),
-                deliveryGuidesPanel);
+        tabbedPane.addTab("Guias", UIHelper.icon("fas-truck", 16, UIHelper.ACCENT_SKY), // TAB 5: GR + Agenda de Entregas
+                new mz.multicore.erp.gui.commercial.DeliveryGuidesTabs(deliveryGuidesPanel, comercialApiClient,
+                        fleetApiClient == null ? List::of : fleetApiClient::listVehicles));
 
         // TAB 6: NOTAS DE CRÉDITO (NC)
         tabbedPane.addTab("Notas de Crédito", UIHelper.icon("fas-undo-alt", 16, UIHelper.PENDING_YELLOW), notesPanel.creditTab());

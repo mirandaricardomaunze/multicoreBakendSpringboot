@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.comercial.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
@@ -167,8 +168,8 @@ public class SiteReturnService {
         }
         if (quantity.compareTo(guideLine.getQuantity()) > 0) {
             throw new BusinessRuleException("A quantidade devolvida de " + guideLine.getProduct().getName()
-                    + " (" + quantity.stripTrailingZeros().toPlainString() + ") não pode passar a da guia ("
-                    + guideLine.getQuantity().stripTrailingZeros().toPlainString() + ").");
+                    + " (" + DisplayNumbers.qty(quantity) + ") não pode passar a da guia ("
+                    + DisplayNumbers.qty(guideLine.getQuantity()) + ").");
         }
         SiteReturnLine line = new SiteReturnLine();
         line.setGuideLine(guideLine);

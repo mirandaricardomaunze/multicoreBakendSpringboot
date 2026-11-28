@@ -5,7 +5,12 @@ import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.gui.components.ActionMenuButton;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.gui.components.SignaturePad;
+import mz.multicore.erp.gui.components.StatusTone;
+import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.comercial.dto.ConfirmDeliveryRequest;
+import mz.multicore.erp.modules.comercial.dto.DeliveryAgendaDTO;
+import mz.multicore.erp.modules.comercial.dto.DeliveryAgendaEntryDTO;
+import mz.multicore.erp.modules.comercial.dto.DeliveryAgendaVehicleDTO;
 import mz.multicore.erp.modules.comercial.dto.DeliveryGuideLineDTO;
 import mz.multicore.erp.modules.comercial.dto.RegisterSiteReturnRequest;
 import mz.multicore.erp.modules.comercial.dto.SiteReturnDTO;
@@ -37,6 +42,7 @@ import static org.mockito.Mockito.mock;
  * EN-UI-01: Comercial › Guias de remessa ganha o menu "Entrega" com Agendar entrega, Registar entrega
  * (nome obrigatório no campo, quadro de assinatura, foto) e Não entregue.
  * EN-UI-02: Devolução na obra (motivo e quantidade por linha) e, só para a gestão, Receber devolução.
+ * EN-UI-03: separador Agenda de Entregas (dia, camião, períodos, estado com StatusTone, abrir a guia).
  */
 class DeliveryAgendaUiHarnessTest {
 
@@ -256,6 +262,147 @@ class DeliveryAgendaUiHarnessTest {
         Path client = Path.of("src", "main", "java", "mz", "multicore", "erp", "desktop", "client",
                 "DeliveryScheduleApiClient.java");
         assertThat(Files.readString(client)).contains("/site-returns\"").contains("/receive\"");
+    }
+
+    @Test
+    @DisplayName("EN-UI-03: A agenda abre no dia de amanhã, com todos os camiões e o filtro pela frota")
+    void enUi03_diaAmanhaEFiltroDeCamiao() throws Exception {
+        onEdt(() -> {
+            DeliveryAgendaPanel panel = new DeliveryAgendaPanel(mock(ComercialApiClient.class), List::of, id -> {});
+            assertThat(panel.dayField().getDate()).as("amanhã por omissão").isEqualTo(LocalDate.now().plusDays(1));
+            assertThat(panel.truckCombo().getItemCount()).isEqualTo(1);
+            assertThat(panel.truckCombo().getItemAt(0).toString()).isEqualTo("Todos os camiões");
+            assertThat(panel.selectedTruckId()).as("todos os camiões = sem filtro").isNull();
+
+            panel.setTrucks(List.of(vehicle(1L, "AAA-100-MC", VehicleStatus.OPERATIONAL),
+                    vehicle(2L, "BBB-200-MC", VehicleStatus.MAINTENANCE)));
+            assertThat(panel.truckCombo().getItemCount()).as("todos os camiões da frota").isEqualTo(3);
+            panel.truckCombo().setSelectedIndex(2);
+            assertThat(panel.selectedTruckId()).isEqualTo(2L);
+            panel.setTrucks(List.of(vehicle(2L, "BBB-200-MC", VehicleStatus.MAINTENANCE)));
+            assertThat(panel.selectedTruckId()).as("recarregar a frota mantém o camião escolhido").isEqualTo(2L);
+        });
+    }
+
+    @Test
+    @DisplayName("EN-UI-03: Entregas por camião e período, com cliente, morada, contacto e estado colorido")
+    void enUi03_entregasPorCamiaoEPeriodoComEstado() throws Exception {
+        AtomicReference<DeliveryAgendaPanel> holder = new AtomicReference<>();
+        onEdt(() -> {
+            holder.set(new DeliveryAgendaPanel(mock(ComercialApiClient.class), List::of, id -> {}));
+            holder.get().show(agenda());
+        });
+        onEdt(() -> { // a paginação da listagem aplica-se no ciclo seguinte do EDT
+            DeliveryAgendaPanel panel = holder.get();
+            JTable table = panel.table();
+            assertThat(table.getRowCount()).isEqualTo(3);
+            assertThat(row(table, 0)).containsSequence("Manhã", "AAA-100-MC", "GR 2026/1", "Obra Matola",
+                    "Av. Julius Nyerere 10", "84 000 0001", "Agendada");
+            assertThat(row(table, 1)).containsSequence("Tarde", "AAA-100-MC", "GR 2026/2");
+            assertThat(row(table, 1)).contains("Não entregue", "Cliente ausente");
+            assertThat(row(table, 2)).containsSequence("Manhã", "CCC-300-MC", "GR 2026/3");
+            assertThat(row(table, 2)).contains("—", "Entregue");
+            assertThat(panel.summary().getText()).contains("3 entregas").contains("Manhã 2").contains("Tarde 1");
+
+            assertThat(rendered(table, 0)).isEqualTo(StatusTone.colorOf(StatusTone.Tone.INFO));
+            assertThat(rendered(table, 1)).isEqualTo(UIHelper.REJECTED_RED);
+            assertThat(rendered(table, 2)).isEqualTo(UIHelper.APPROVED_GREEN);
+
+            panel.show(new DeliveryAgendaDTO(LocalDate.of(2026, 12, 1), null, List.of()));
+        });
+        onEdt(() -> {
+            assertThat(holder.get().table().getRowCount()).isZero();
+            assertThat(holder.get().summary().getText()).contains("Sem entregas").contains("01/12/2026");
+        });
+    }
+
+    @Test
+    @DisplayName("EN-UI-03: Abrir a guia entrega o id da guia seleccionada; sem selecção não abre nada")
+    void enUi03_abrirAGuia() throws Exception {
+        List<Long> opened = new ArrayList<>();
+        AtomicReference<DeliveryAgendaPanel> holder = new AtomicReference<>();
+        onEdt(() -> {
+            holder.set(new DeliveryAgendaPanel(mock(ComercialApiClient.class), List::of, opened::add));
+            holder.get().show(agenda());
+        });
+        onEdt(() -> {
+            DeliveryAgendaPanel panel = holder.get();
+            panel.openSelected();
+            assertThat(opened).as("sem selecção").isEmpty();
+            panel.table().setRowSelectionInterval(1, 1);
+            panel.openSelected();
+            assertThat(opened).containsExactly(202L);
+        });
+    }
+
+    @Test
+    @DisplayName("EN-UI-03: O separador Guias junta a lista e a Agenda de Entregas; abrir selecciona a guia na lista")
+    void enUi03_separadorLigadoAoComercialEAoEndpoint() throws Exception {
+        onEdt(() -> {
+            DeliveryGuidesPanel guides = new DeliveryGuidesPanel(mock(ComercialApiClient.class), () -> {});
+            DeliveryGuidesTabs tabs = new DeliveryGuidesTabs(guides, mock(ComercialApiClient.class), List::of);
+            assertThat(tabs.tabs().getTabCount()).isEqualTo(2);
+            assertThat(tabs.tabs().getTitleAt(0)).isEqualTo("Guias de remessa");
+            assertThat(tabs.tabs().getTitleAt(1)).isEqualTo("Agenda de Entregas");
+            assertThat(tabs.tabs().getIconAt(1)).as("ícone pelo UIHelper.icon").isNotNull();
+            assertThat(guides.showGuide(999L)).as("guia fora da lista").isFalse();
+        });
+        Path commercial = Path.of("src", "main", "java", "mz", "multicore", "erp", "gui", "ComercialPanel.java");
+        assertThat(Files.readString(commercial)).contains("DeliveryGuidesTabs(deliveryGuidesPanel");
+        assertThat(Files.readString(COMM.resolve("DeliveryGuidesTabs.java"))).contains("guides.showGuide(")
+                .contains("UIHelper.styleTabbedPaneMulticore(");
+        assertThat(Files.readString(COMM.resolve("DeliveryAgendaPanel.java")))
+                .contains("apiClient.deliverySchedule().agenda(").contains("TableCellRenderers.status()")
+                .contains("new ModernPanel(").doesNotContain("JOptionPane");
+        Path client = Path.of("src", "main", "java", "mz", "multicore", "erp", "desktop", "client",
+                "DeliveryScheduleApiClient.java");
+        assertThat(Files.readString(client)).contains("agenda?day=");
+    }
+
+    @Test
+    @DisplayName("EN-UI-03: Abrir a guia encontra-a na lista mesmo noutra página")
+    void enUi03_abrirGuiaNoutraPagina() throws Exception {
+        AtomicReference<JTable> holder = new AtomicReference<>();
+        onEdt(() -> {
+            javax.swing.table.DefaultTableModel model = new javax.swing.table.DefaultTableModel(new Object[]{"ID"}, 0);
+            for (long id = 1; id <= 60; id++) model.addRow(new Object[]{id});
+            JTable table = new JTable(model);
+            mz.multicore.erp.gui.components.ClientTablePagination.install(table);
+            holder.set(table);
+        });
+        onEdt(() -> {
+            JTable table = holder.get();
+            assertThat(table.getRowCount()).as("primeira página").isLessThan(60);
+            assertThat(mz.multicore.erp.gui.components.TableRowLocator.select(table,
+                    row -> Long.valueOf(55).equals(table.getModel().getValueAt(row, 0)))).isTrue();
+            assertThat(mz.multicore.erp.gui.components.TableFilter.selectedModelRow(table)).isEqualTo(54);
+            assertThat(mz.multicore.erp.gui.components.TableRowLocator.select(table, row -> false)).isFalse();
+        });
+    }
+
+    private static DeliveryAgendaDTO agenda() {
+        DeliveryAgendaEntryDTO scheduled = new DeliveryAgendaEntryDTO(201L, "GR 2026/1", "Obra Matola",
+                "Av. Julius Nyerere 10", "84 000 0001", "SCHEDULED", "Agendada", null);
+        DeliveryAgendaEntryDTO failed = new DeliveryAgendaEntryDTO(202L, "GR 2026/2", "Construtora Sol",
+                "Rua 4", "82 000 0002", "NOT_DELIVERED", "Não entregue", "Cliente ausente");
+        DeliveryAgendaEntryDTO delivered = new DeliveryAgendaEntryDTO(203L, "GR 2026/3", "Casa Beira",
+                null, null, "DELIVERED", "Entregue", null);
+        return new DeliveryAgendaDTO(LocalDate.of(2026, 11, 29), null, List.of(
+                new DeliveryAgendaVehicleDTO(1L, "AAA-100-MC", List.of(scheduled), List.of(failed)),
+                new DeliveryAgendaVehicleDTO(3L, "CCC-300-MC", List.of(delivered), List.of())));
+    }
+
+    private static List<String> row(JTable table, int viewRow) {
+        List<String> cells = new ArrayList<>();
+        for (int c = 0; c < table.getColumnCount(); c++) cells.add(String.valueOf(table.getValueAt(viewRow, c)));
+        return cells;
+    }
+
+    private static Color rendered(JTable table, int viewRow) {
+        int column = table.convertColumnIndexToView(DeliveryAgendaPanel.COL_STATUS);
+        Component cell = table.getCellRenderer(viewRow, column)
+                .getTableCellRendererComponent(table, table.getValueAt(viewRow, column), false, false, viewRow, column);
+        return cell.getForeground();
     }
 
     private static List<String> menuLabels(DeliveryGuidesPanel panel) {

@@ -111,13 +111,8 @@ public final class DeliveryGuidesPanel extends JPanel {
         peekToggleBtn.getAccessibleContext().setAccessibleName("Espreitar guia");
         peekToggleBtn.setPreferredSize(new Dimension(30, UIHelper.FORM_CONTROL_HEIGHT));
 
-        JPanel filters = TableFilter.bar(
-                search,
-                TableFilter.label("Negócio:"), guideBusinessUnitCombo,
-                TableFilter.label("Estado:"), status,
-                TableFilter.label("Data:"), periodo,
-                peekToggleBtn
-        );
+        JPanel filters = TableFilter.bar(search, TableFilter.label("Negócio:"), guideBusinessUnitCombo,
+                TableFilter.label("Estado:"), status, TableFilter.label("Data:"), periodo, peekToggleBtn);
         filters.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
         card.add(transfersBtn == null
                 ? UIHelper.tableCardTop("Guias de Remessa", filters, refreshBtn, more, delivery, bill, approve)
@@ -134,6 +129,9 @@ public final class DeliveryGuidesPanel extends JPanel {
         card.add(scroll, BorderLayout.CENTER);
         add(card, BorderLayout.CENTER);
     }
+
+    /** Selects the guide in the list (opened from the Agenda de Entregas); false when it is not listed. */
+    public boolean showGuide(Long id) { return TableRowLocator.select(table, row -> guideId(row).equals(id)); }
 
     private void createStandalone() {
         try {

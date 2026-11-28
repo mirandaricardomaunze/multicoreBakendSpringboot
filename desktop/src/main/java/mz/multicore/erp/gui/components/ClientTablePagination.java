@@ -145,6 +145,24 @@ public final class ClientTablePagination {
         return pagination.component;
     }
 
+    /** Vai para a página que contém a linha do modelo, se ela passa o filtro da listagem. Sem paginação não faz nada. */
+    public static void reveal(JTable table, int modelRow) {
+        if (table.getClientProperty(INSTANCE) instanceof ClientTablePagination pagination) {
+            int position = pagination.filteredPosition(modelRow);
+            if (position >= 0) pagination.go(position / pagination.selectedPageSize());
+        }
+    }
+
+    private int filteredPosition(int modelRow) {
+        int position = 0;
+        for (int row = 0; row <= modelRow && row < table.getModel().getRowCount(); row++) {
+            boolean matches = baseFilter == null || baseFilter.include(new ModelEntry(table.getModel(), row));
+            if (row == modelRow) return matches ? position : -1;
+            if (matches) position++;
+        }
+        return -1;
+    }
+
     /** Verifica se a paginação de cliente já foi instalada para esta tabela. */
     public static boolean isInstalled(JTable table) {
         return table.getClientProperty(INSTANCE) instanceof ClientTablePagination;

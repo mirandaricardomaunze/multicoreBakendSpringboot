@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.comercial.controller;
 
+import jakarta.validation.Valid;
 import mz.multicore.erp.modules.comercial.dto.CancelSiteReturnRequest;
 import mz.multicore.erp.modules.comercial.dto.ConfirmDeliveryRequest;
 import mz.multicore.erp.modules.comercial.dto.DeliveryAgendaDTO;
@@ -66,19 +67,19 @@ public class DeliveryScheduleController {
 
     @PostMapping("/{id}/schedule")
     public ResponseEntity<DeliveryScheduleDTO> schedule(@PathVariable Long id,
-                                                        @RequestBody ScheduleDeliveryRequest request) {
+                                                        @Valid @RequestBody ScheduleDeliveryRequest request) {
         return ResponseEntity.ok(scheduleService.schedule(id, request));
     }
 
     @PostMapping("/{id}/not-delivered")
     public ResponseEntity<DeliveryScheduleDTO> notDelivered(@PathVariable Long id,
-                                                            @RequestBody MarkNotDeliveredRequest request) {
+                                                            @Valid @RequestBody MarkNotDeliveredRequest request) {
         return ResponseEntity.ok(scheduleService.markNotDelivered(id, request));
     }
 
     @PostMapping("/{id}/deliver")
     public ResponseEntity<DeliveryProofDTO> deliver(@PathVariable Long id,
-                                                    @RequestBody ConfirmDeliveryRequest request) {
+                                                    @Valid @RequestBody ConfirmDeliveryRequest request) {
         return ResponseEntity.ok(proofService.confirm(id, request));
     }
 
@@ -95,7 +96,7 @@ public class DeliveryScheduleController {
 
     @PostMapping("/{id}/site-returns")
     public ResponseEntity<SiteReturnDTO> registerSiteReturn(@PathVariable Long id,
-                                                            @RequestBody RegisterSiteReturnRequest request) {
+                                                            @Valid @RequestBody RegisterSiteReturnRequest request) {
         return ResponseEntity.ok(siteReturnService.register(id, request));
     }
 
@@ -106,7 +107,7 @@ public class DeliveryScheduleController {
 
     @PostMapping("/site-returns/{returnId}/cancel")
     public ResponseEntity<SiteReturnDTO> cancelSiteReturn(@PathVariable Long returnId,
-                                                          @RequestBody(required = false) CancelSiteReturnRequest body) {
+                                                          @Valid @RequestBody(required = false) CancelSiteReturnRequest body) {
         return ResponseEntity.ok(siteReturnService.cancel(returnId, body == null ? null : body.reason()));
     }
 

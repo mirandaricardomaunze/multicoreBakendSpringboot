@@ -1,7 +1,7 @@
 ---
 id: GOAL-017
 title: "Entregas agendadas por dia e camião, com prova de entrega e devolução na obra"
-status: IN_PROGRESS
+status: DONE
 priority: MEDIUM
 spec: docs/ENTREGAS_AGENDA_PROVA_SPEC.md
 harness: docs/ENTREGAS_AGENDA_PROVA_HARNESS.md
@@ -29,7 +29,7 @@ o gestor aprovar. Regras em `docs/ENTREGAS_AGENDA_PROVA_SPEC.md` §3 (decididas 
 - [x] EN-10 — endpoints, perfis e empresa activa — `DeliveryScheduleHttpIntegrationTest`
 - [x] EN-UI-01 — acções agendar, registar entrega e não entregue — `DeliveryAgendaUiHarnessTest`
 - [x] EN-UI-02 — acções devolução na obra e receber devolução — `DeliveryAgendaUiHarnessTest`
-- [ ] EN-UI-03 — separador Agenda de Entregas — `DeliveryAgendaUiHarnessTest`
+- [x] EN-UI-03 — separador Agenda de Entregas — `DeliveryAgendaUiHarnessTest`
 
 ## Fora de âmbito
 
@@ -55,3 +55,4 @@ o gestor aprovar. Regras em `docs/ENTREGAS_AGENDA_PROVA_SPEC.md` §3 (decididas 
 - 2026-11-28 · EN-10 · `DeliveryScheduleController` em `/api/comercial/delivery-guides` (área da gestão no `ApiRolePolicy`): `GET /agenda` (dia por omissão amanhã, camião), `POST /{id}/schedule`, `/{id}/not-delivered`, `/{id}/deliver`, `GET /{id}/proof` (204 sem prova), `GET`/`POST /{id}/site-returns`, `POST /site-returns/{id}/receive` e `/cancel` (`CancelSiteReturnRequest`), `GET /site-returns/credit-note-issues` (sino da gestão); leituras em `SiteReturnQueryService`, sempre na empresa activa; `DeliveryScheduleHttpIntegrationTest` 1/1 (fluxo completo, EMPLOYEE 403, outra empresa recusada, stock só volta na recepção) e `ApiRolePolicyEndpointCoverageHarnessTest` verdes.
 - 2026-11-28 · EN-UI-01 · Comercial › Guias de remessa ganha o menu "Entrega" (`DeliveryScheduleActions`): Agendar entrega (`ScheduleDeliveryForm`: dia, amanhã por omissão, Manhã/Tarde, só camiões operacionais da frota via `ComercialPanel` → `setVehicles`), Registar entrega (`ConfirmDeliveryForm`: nome obrigatório 2–120 no campo com `FieldValidationException`, documento ≤40, quadro de assinatura `SignaturePad` exportado em PNG ou imagem escolhida, foto opcional ≤2 MB) e Não entregue (motivo obrigatório); cliente HTTP com `/schedule`, `/not-delivered`, `/deliver`; guardas da guia avulsa passaram para `StandaloneDeliveryGuideDialog` para o painel ficar ≤250 linhas; `DeliveryAgendaUiHarnessTest` 6/6, `DesktopThinContextTest` e harness do painel verdes.
 - 2026-11-28 · EN-UI-02 · menu "Entrega" das Guias de remessa ganha Devolução na obra (`SiteReturnForm`: motivo obrigatório ≤255 no campo, quantidade devolvida por linha de 0 até à entregue, só segue o que é > 0, pelo menos uma linha) e, só para a gestão (`SignedInUser.isManagerOrAdmin`), Receber devolução (escolhe a devolução a caminho, confirma as quantidades, mostra a nota de crédito proposta ou o aviso `creditNoteIssue`); acções em `SiteReturnActions`, cliente com `GET`/`POST /{id}/site-returns` e `/site-returns/{id}/receive`; `DeliveryAgendaUiHarnessTest` 10/10 e `DesktopThinContextTest` verdes.
+- 2026-11-28 · EN-UI-03 · Comercial › Guias passa a ter dois sub-separadores (`DeliveryGuidesTabs`): "Guias de remessa" e "Agenda de Entregas" (`DeliveryAgendaPanel`, carrega ao ser mostrado): dia (amanhã por omissão), camião (todos ou um da frota, mantém a escolha ao recarregar), linhas por camião com Manhã antes de Tarde (período, camião, guia, cliente, morada, contacto, estado, motivo), estado pelo `TableCellRenderers.status()`/`StatusTone` (Agendada azul, Entregue verde, Não entregue vermelho, Por agendar amarelo), resumo "N entregas · Manhã x · Tarde y"; "Abrir guia" (ou duplo clique) selecciona a guia na lista via `TableRowLocator` (limpa filtros e vai à página pela `ClientTablePagination.reveal`); cliente `GET /agenda?day=&vehicleId=`; não coube como separador de topo (barra do Comercial a 1211/1270 px); `DeliveryAgendaUiHarnessTest` 15/15 e `DesktopThinContextTest` verdes.

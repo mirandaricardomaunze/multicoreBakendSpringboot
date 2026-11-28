@@ -3,7 +3,7 @@
 > Cenários que provam [ENTREGAS_AGENDA_PROVA_SPEC.md](ENTREGAS_AGENDA_PROVA_SPEC.md).
 > Um ID por regra verificável; o goal só marca um critério quando o teste da linha está verde.
 
-**Última actualização:** 2026-11-28 (EN-01 a EN-10, EN-UI-01 e EN-UI-02 verdes: `DeliveryAgendaUiHarnessTest` (`enUi01_*`, `enUi02_*`), `DeliveryScheduleRulesTest`, `DeliveryAgendaQueryHarnessTest`, `DeliveryProofTest`, `SiteReturnTest`, `SiteReturnReceiptTest`, `DeliveryScheduleHttpIntegrationTest`, migrações V165 a V170)
+**Última actualização:** 2026-11-28 (EN-01 a EN-10 e EN-UI-01 a EN-UI-03 verdes: `DeliveryAgendaUiHarnessTest` (`enUi01_*`, `enUi02_*`, `enUi03_*`), `DeliveryScheduleRulesTest`, `DeliveryAgendaQueryHarnessTest`, `DeliveryProofTest`, `SiteReturnTest`, `SiteReturnReceiptTest`, `DeliveryScheduleHttpIntegrationTest`, migrações V165 a V170; a Agenda de Entregas é sub-separador de Comercial › Guias porque a barra principal não tem largura para mais um separador)
 
 | ID | Garantia | Teste |
 |---|---|---|
@@ -19,4 +19,4 @@
 | EN-10 | Endpoints de agenda, entrega, não entrega, prova, devolução (registar, listar, cancelar), recepção e avisos de nota de crédito (sino); perfis da §3.4 (área da gestão, EMPLOYEE 403); empresa activa; rotas classificadas (§3.4) | `DeliveryScheduleHttpIntegrationTest` (`en10_*`) · `ApiRolePolicyEndpointCoverageHarnessTest` |
 | EN-UI-01 | Guias de remessa: acções Agendar, Registar entrega (nome obrigatório no campo, quadro de assinatura, foto), Não entregue (§3.5) | `DeliveryAgendaUiHarnessTest` (`enUi01_*`) · `DesktopThinContextTest` |
 | EN-UI-02 | Acções Devolução na obra (motivo obrigatório no campo, 0 ≤ devolvida ≤ entregue, só linhas > 0) e Receber devolução (só gestão; nota proposta ou aviso `creditNoteIssue`) (§3.5) | `DeliveryAgendaUiHarnessTest` (`enUi02_*`) · `DesktopThinContextTest` |
-| EN-UI-03 | Separador Agenda de Entregas: dia (amanhã por omissão), camião, períodos, estado com `StatusTone`, abrir a guia (§3.5) | `DeliveryAgendaUiHarnessTest` (`enUi03_*`) |
+| EN-UI-03 | Separador Agenda de Entregas (sub-separador de Comercial › Guias): dia (amanhã por omissão), camião, períodos, estado com `StatusTone`, abrir a guia na lista mesmo filtrada ou noutra página (§3.5) | `DeliveryAgendaUiHarnessTest` (`enUi03_*`) · `DesktopThinContextTest` · `TabStripFitsTest` |

@@ -1,6 +1,7 @@
 package mz.multicore.erp.desktop.client;
 
 import mz.multicore.erp.modules.comercial.dto.ConfirmDeliveryRequest;
+import mz.multicore.erp.modules.comercial.dto.DeliveryAgendaDTO;
 import mz.multicore.erp.modules.comercial.dto.DeliveryProofDTO;
 import mz.multicore.erp.modules.comercial.dto.DeliveryScheduleDTO;
 import mz.multicore.erp.modules.comercial.dto.MarkNotDeliveredRequest;
@@ -10,6 +11,7 @@ import mz.multicore.erp.modules.comercial.dto.SiteReturnDTO;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -26,6 +28,12 @@ public class DeliveryScheduleApiClient {
 
     public DeliveryScheduleApiClient(DesktopClientFactory clientFactory) {
         this.clientFactory = clientFactory;
+    }
+
+    /** Agenda of one day by truck and period; {@code vehicleId} null = every truck. */
+    public DeliveryAgendaDTO agenda(LocalDate day, Long vehicleId) {
+        String path = BASE + "agenda?day=" + day + (vehicleId == null ? "" : "&vehicleId=" + vehicleId);
+        return clientFactory.authenticatedClient().get(path, DeliveryAgendaDTO.class);
     }
 
     public DeliveryScheduleDTO scheduleDelivery(Long guideId, ScheduleDeliveryRequest request) {

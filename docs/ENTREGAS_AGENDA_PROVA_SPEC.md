@@ -99,7 +99,8 @@ O frete por zona (Ctrl+Alt+F, serviço `FRT-`) já está feito e não muda.
   assinatura desenhada com o rato/caneta num quadro de assinatura ou imagem escolhida; foto opcional),
   **Não entregue**, **Devolução na obra** e, para a gestão, **Receber devolução**.
 - Novo separador **Agenda de Entregas**: escolher dia e camião, ver as entregas por período, estado com
-  `StatusTone`, e abrir a guia.
+  `StatusTone`, e abrir a guia. Fica como sub-separador de Comercial › Guias (ao lado de "Guias de remessa"):
+  a barra principal do Comercial já não tem largura para mais um separador (`TabStripFitsTest`).
 - Padrões do projecto: `DialogChrome`, `ButtonStyles`, `UIHelper.icon`, `Typography`, validação no campo
   (`FieldValidationException`), sem emojis.
 
