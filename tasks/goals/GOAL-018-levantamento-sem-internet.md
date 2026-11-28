@@ -18,7 +18,7 @@ gestor resolver. Regras em `docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md` §3 (decidid
 ## Critérios de aceitação
 
 - [x] LC2-01 — saldos guardados no computador — `PickupOfflineCacheTest`
-- [ ] LC2-02 — regras do talão provisório e limite pelo saldo guardado — `PickupContingencyQueueTest`
+- [x] LC2-02 — regras do talão provisório e limite pelo saldo guardado — `PickupContingencyQueueTest`
 - [ ] LC2-03 — fila local durável — `PickupContingencyQueueTest`
 - [ ] LC2-04 — impressão do talão provisório no desktop — `PickupContingencyQueueTest`
 - [ ] LC2-05 — servidor aceita o talão sincronizado sem duplicar — `PickupContingencySyncTest`
@@ -41,3 +41,4 @@ gestor resolver. Regras em `docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md` §3 (decidid
 
 <!-- uma linha por iteração: data · critério · resultado -->
 - 2026-11-28 · LC2-01 · `PickupOfflineCache` guarda por empresa, em `%LOCALAPPDATA%/MulticoreERP/data/pickup_offline_balances.json` (pasta comum em `DesktopDataDirectory`, agora usada também pelos stores do POS), as contas de levantamento com fatura, cliente, prazo, estado, fatura activa e saldo por linha, mais a data/hora da gravação; gravação atómica (temporário + troca), ficheiro estragado é ignorado e regravado; `PickupOfflineSnapshotter` copia o que o ecrã Material por Levantar carregou com ligação (saldo por linha só das abertas, das fechadas/anuladas só o estado) e o `PickupsPanel` corre-o em segundo plano após cada carregamento; `PickupOfflineCacheTest` 5/5, `PickupUiHarnessTest`, `PosContingencyManagerTest` e `DesktopThinContextTest` verdes.
+- 2026-11-28 · LC2-02 · `PickupContingencyRules` (desktop, sem I/O): provisório só quando `ConnectivityErrors` (detecção de falha de rede extraída do `PosContingencyManager`, que agora delega) reconhece rede/timeout, nunca numa recusa do servidor; limite por linha = saldo guardado − provisórios por sincronizar (nunca negativo), acima disso recusado com mensagem PT-MZ; conta fechada/anulada ou fatura anulada recusada; prazo vencido só com sessão de gestão; chave `CONT-LV-YYYYMMDD-HHMMSS-XXXX` com sufixo de `SecureRandom`; `PickupContingencyQueueTest` (`lc202_*`) 5/5 e `PosContingencyManagerTest` verdes.

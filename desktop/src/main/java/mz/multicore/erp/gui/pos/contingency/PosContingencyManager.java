@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import mz.multicore.erp.desktop.client.ConnectivityErrors;
 import mz.multicore.erp.desktop.client.POSApiClient;
 import mz.multicore.erp.desktop.config.DesktopDataDirectory;
 import mz.multicore.erp.modules.comercial.dto.InvoiceDTO;
@@ -16,9 +17,6 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.net.ConnectException;
-import java.net.SocketTimeoutException;
-import java.net.UnknownHostException;
 import java.nio.file.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -99,30 +97,7 @@ public class PosContingencyManager {
      * Identifica se a falha é de conectividade ou indisponibilidade de servidor (candidata a contingência).
      */
     public boolean isConnectivityError(Throwable t) {
-        if (t == null) return false;
-        Throwable curr = t;
-        while (curr != null) {
-            if (curr instanceof ConnectException
-                    || curr instanceof SocketTimeoutException
-                    || curr instanceof UnknownHostException
-                    || curr.getClass().getName().contains("HttpTimeoutException")
-                    || curr.getClass().getName().contains("ResourceAccessException")) {
-                return true;
-            }
-            String msg = curr.getMessage() != null ? curr.getMessage().toLowerCase() : "";
-            if (msg.contains("connection refused")
-                    || msg.contains("connect timed out")
-                    || msg.contains("read timed out")
-                    || msg.contains("failed to connect")
-                    || msg.contains("network is unreachable")
-                    || msg.contains("503")
-                    || msg.contains("502")
-                    || msg.contains("504")) {
-                return true;
-            }
-            curr = curr.getCause();
-        }
-        return false;
+        return ConnectivityErrors.isConnectivityError(t);
     }
 
     /**

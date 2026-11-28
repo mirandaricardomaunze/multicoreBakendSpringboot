@@ -3,7 +3,7 @@
 > Cenários que provam [LEVANTAMENTO_CONTINGENCIA_SPEC.md](LEVANTAMENTO_CONTINGENCIA_SPEC.md).
 > Um ID por regra verificável; o goal só marca um critério quando o teste da linha está verde.
 
-**Última actualização:** 2026-11-28 (LC2-01 verde: `PickupOfflineCacheTest` (`lc201_*`))
+**Última actualização:** 2026-11-28 (LC2-01 e LC2-02 verdes: `PickupOfflineCacheTest` (`lc201_*`), `PickupContingencyQueueTest` (`lc202_*`))
 
 | ID | Garantia | Teste |
 |---|---|---|
