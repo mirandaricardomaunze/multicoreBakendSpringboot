@@ -3,7 +3,7 @@
 > Cenários que provam [ENTREGAS_AGENDA_PROVA_SPEC.md](ENTREGAS_AGENDA_PROVA_SPEC.md).
 > Um ID por regra verificável; o goal só marca um critério quando o teste da linha está verde.
 
-**Última actualização:** 2026-11-28 (EN-01 a EN-10 verdes: `DeliveryScheduleRulesTest`, `DeliveryAgendaQueryHarnessTest`, `DeliveryProofTest`, `SiteReturnTest`, `SiteReturnReceiptTest`, `DeliveryScheduleHttpIntegrationTest`, migrações V165 a V170)
+**Última actualização:** 2026-11-28 (EN-01 a EN-10 e EN-UI-01 verdes: `DeliveryAgendaUiHarnessTest` (`enUi01_*`), `DeliveryScheduleRulesTest`, `DeliveryAgendaQueryHarnessTest`, `DeliveryProofTest`, `SiteReturnTest`, `SiteReturnReceiptTest`, `DeliveryScheduleHttpIntegrationTest`, migrações V165 a V170)
 
 | ID | Garantia | Teste |
 |---|---|---|

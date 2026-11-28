@@ -6,6 +6,7 @@ import mz.multicore.erp.desktop.client.PrintApiClient;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.comercial.dto.DeliveryGuideDTO;
 import mz.multicore.erp.modules.comercial.dto.ClientDTO;
+import mz.multicore.erp.modules.fleet.dto.VehicleDTO;
 import mz.multicore.erp.modules.inventory.dto.WarehouseDTO;
 
 import javax.swing.*;
@@ -30,6 +31,7 @@ public final class DeliveryGuidesPanel extends JPanel {
     private JComboBox<String> guideBusinessUnitCombo;
     private final JTable table;
     private final InlineFeedbackPanel feedback = new InlineFeedbackPanel();
+    private final DeliveryScheduleActions deliveryActions;
 
     public DeliveryGuidesPanel(ComercialApiClient apiClient, Runnable ordersRefresh) {
         this(apiClient, ordersRefresh, null, List::of, List::of, null);
@@ -99,6 +101,8 @@ public final class DeliveryGuidesPanel extends JPanel {
                 .addAction("Imprimir", UIHelper.icon("fas-print", 14), this::print)
                 .addAction("Cancelar", UIHelper.icon("fas-ban", 14), this::cancel)
                 .addAction("Rejeitar", UIHelper.icon("fas-times", 14), this::reject);
+        deliveryActions = new DeliveryScheduleActions(this, apiClient, this::selectedGuide, feedback, this::refresh);
+        ActionMenuButton delivery = deliveryActions.menu();
         ModernButton approve = button("Aprovar", "fas-check", UIHelper.createSuccessButton("Aprovar"), this::approve);
         ModernButton bill = button("Faturar", "fas-file-invoice-dollar", UIHelper.createPrimaryButton("Faturar"), this::bill);
         ModernButton peekToggleBtn = UIHelper.createSecondaryButton("");
@@ -115,11 +119,10 @@ public final class DeliveryGuidesPanel extends JPanel {
                 peekToggleBtn
         );
         filters.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
-        if (transfersBtn == null) {
-            card.add(UIHelper.tableCardTop("Guias de Remessa", filters, refreshBtn, more, bill, approve), BorderLayout.NORTH);
-        } else {
-            card.add(UIHelper.tableCardTop("Guias de Remessa", filters, refreshBtn, transfersBtn, more, bill, approve), BorderLayout.NORTH);
-        }
+        card.add(transfersBtn == null
+                ? UIHelper.tableCardTop("Guias de Remessa", filters, refreshBtn, more, delivery, bill, approve)
+                : UIHelper.tableCardTop("Guias de Remessa", filters, refreshBtn, transfersBtn, more, delivery, bill, approve),
+                BorderLayout.NORTH);
 
         UIHelper.ensureHeadersFit(table);
         TableQuickPeekController peekController = TableQuickPeekController.install(table, card, (peek, mr) ->
@@ -133,21 +136,14 @@ public final class DeliveryGuidesPanel extends JPanel {
     }
 
     private void createStandalone() {
-        List<ClientDTO> availableClients = clients.get();
-        List<WarehouseDTO> availableWarehouses = warehouses.get();
-        if (availableClients == null || availableClients.isEmpty()) {
-            showError("criar guia", new IllegalArgumentException("Registe pelo menos um cliente antes de criar a guia."));
-            return;
-        }
-        if (availableWarehouses == null || availableWarehouses.isEmpty()) {
-            showError("criar guia", new IllegalArgumentException("Registe pelo menos um armazém antes de criar a guia."));
-            return;
-        }
-        DeliveryGuideDTO created = StandaloneDeliveryGuideDialog.show(
-                this, apiClient, availableClients, availableWarehouses);
-        if (created != null) {
-            ToastManager.success(this, "Guia " + created.guideNumber() + " criada e submetida para aprovação.");
-            refresh();
+        try {
+            DeliveryGuideDTO created = StandaloneDeliveryGuideDialog.show(this, apiClient, clients.get(), warehouses.get());
+            if (created != null) {
+                ToastManager.success(this, "Guia " + created.guideNumber() + " criada e submetida para aprovação.");
+                refresh();
+            }
+        } catch (IllegalArgumentException missingData) {
+            showError("criar guia", missingData);
         }
     }
 
@@ -184,6 +180,11 @@ public final class DeliveryGuidesPanel extends JPanel {
 
     private Long guideId(int row) { return (Long) model.getValueAt(row, 0); }
     private String guideNumber(int row) { return String.valueOf(model.getValueAt(row, 1)); }
+    public void setVehicles(Supplier<List<VehicleDTO>> vehicles) { deliveryActions.setVehicles(vehicles); }
+    private DeliveryScheduleActions.Guide selectedGuide() {
+        int row = selected("tratar a entrega");
+        return row < 0 ? null : new DeliveryScheduleActions.Guide(guideId(row), guideNumber(row));
+    }
 
     private void approve() {
         int row = selected("aprovar");
@@ -239,9 +240,8 @@ public final class DeliveryGuidesPanel extends JPanel {
 
     private void refreshBoth() { refresh(); if (ordersRefresh != null) ordersRefresh.run(); }
     private void hideColumn(int index) {
-        table.getColumnModel().getColumn(index).setMinWidth(0);
-        table.getColumnModel().getColumn(index).setMaxWidth(0);
-        table.getColumnModel().getColumn(index).setWidth(0);
+        var column = table.getColumnModel().getColumn(index);
+        column.setMinWidth(0); column.setMaxWidth(0); column.setWidth(0);
     }
     private static String blank(String value) { return value == null || value.isBlank() ? "—" : value; }
     private void showError(String action, Throwable error) {

@@ -27,6 +27,7 @@ public class ComercialApiClient {
     private final CommercialQuotationApiClient quotationApiClient;
     private final CommercialDeliveryGuideApiClient deliveryGuideApiClient;
     private final CommercialInvoiceApiClient invoiceApiClient;
+    private final DeliveryScheduleApiClient deliveryScheduleApiClient;
 
     public ComercialApiClient(DesktopClientFactory clientFactory) {
         this(clientFactory,
@@ -52,6 +53,7 @@ public class ComercialApiClient {
         this.quotationApiClient = quotationApiClient;
         this.deliveryGuideApiClient = deliveryGuideApiClient;
         this.invoiceApiClient = invoiceApiClient;
+        this.deliveryScheduleApiClient = new DeliveryScheduleApiClient(clientFactory);
     }
 
     // ─── Clientes & Crédito ──────────────────────────────────────────────────
@@ -170,22 +172,19 @@ public class ComercialApiClient {
     // ─── Guias de Remessa ────────────────────────────────────────────────────
     public List<DeliveryGuideDTO> getDeliveryGuidesByCompany(Long companyId) { return deliveryGuideApiClient.getDeliveryGuidesByCompany(companyId); }
     public DeliveryGuideDTO getDeliveryGuideById(Long id) { return deliveryGuideApiClient.getDeliveryGuideById(id); }
-    public mz.multicore.erp.modules.inventory.dto.StockTransferDTO convertOrderToTransfer(Long orderId, String resp, String veh, String notes) {
-        return convertOrderToTransfer(orderId, resp, veh, notes, null, null);
-    }
+    public mz.multicore.erp.modules.inventory.dto.StockTransferDTO convertOrderToTransfer(Long orderId, String resp, String veh, String notes) { return convertOrderToTransfer(orderId, resp, veh, notes, null, null); }
     public mz.multicore.erp.modules.inventory.dto.StockTransferDTO convertOrderToTransfer(
             Long orderId, String resp, String veh, String notes, String driver, String plate) {
         return deliveryGuideApiClient.convertOrderToTransfer(orderId, resp, veh, notes, driver, plate);
     }
-    public DeliveryGuideDTO createDeliveryGuide(Long orderId, String resp, String veh, String notes) {
-        return deliveryGuideApiClient.createDeliveryGuide(orderId, resp, veh, notes);
-    }
+    public DeliveryGuideDTO createDeliveryGuide(Long orderId, String resp, String veh, String notes) { return deliveryGuideApiClient.createDeliveryGuide(orderId, resp, veh, notes); }
     public DeliveryGuideDTO createStandaloneDeliveryGuide(CreateStandaloneDeliveryGuideRequest req) { return deliveryGuideApiClient.createStandaloneDeliveryGuide(req); }
     public DeliveryGuideDTO approveDeliveryGuide(Long id) { return deliveryGuideApiClient.approveDeliveryGuide(id); }
     public InvoiceDTO billDeliveryGuide(Long id) { return deliveryGuideApiClient.billDeliveryGuide(id); }
     public DeliveryGuideDTO rejectDeliveryGuide(Long id, String reason) { return deliveryGuideApiClient.rejectDeliveryGuide(id, reason); }
     public DeliveryGuideDTO cancelDeliveryGuide(Long id) { return deliveryGuideApiClient.cancelDeliveryGuide(id); }
     public byte[] renderDeliveryGuide(Long id) { return deliveryGuideApiClient.renderDeliveryGuide(id); }
+    public DeliveryScheduleApiClient deliverySchedule() { return deliveryScheduleApiClient; }
 
     // ─── Faturas, Recibos & Cobrança ─────────────────────────────────────────
     public List<InvoiceDTO> getAllInvoices() { return invoiceApiClient.getAllInvoices(); }

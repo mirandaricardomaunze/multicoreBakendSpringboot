@@ -222,8 +222,8 @@ public class ComercialPanel extends JPanel {
         this.notesPanel = new CommercialNotesPanel(comercialApiClient, creditNoteApiClient, debitNoteApiClient,
                 () -> List.copyOf(warehousesList), printApiClient);
         this.deliveryGuidesPanel = new DeliveryGuidesPanel(comercialApiClient, this::loadOrdersTable,
-                openWarehouseTransfers, () -> List.copyOf(clientsList), () -> List.copyOf(warehousesList),
-                printApiClient);
+                openWarehouseTransfers, () -> List.copyOf(clientsList), () -> List.copyOf(warehousesList), printApiClient);
+        if (fleetApiClient != null) deliveryGuidesPanel.setVehicles(fleetApiClient::listVehicles);
         this.receiptsPanel = new ReceiptsPanel(comercialApiClient, this::loadInvoicesTable);
         this.quotationsPanel = new QuotationsPanel(comercialApiClient, () -> List.copyOf(clientsList),
                 () -> List.copyOf(productsList), () -> List.copyOf(warehousesList), this::loadOrdersTable,
