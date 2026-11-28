@@ -33,6 +33,9 @@ O frete por zona (Ctrl+Alt+F, serviço `FRT-`) já está feito e não muda.
 - "Não entregue" exige motivo (texto, até 255 caracteres).
 - A agenda de um dia lista as entregas agendadas por camião e período, com cliente, morada, contacto e
   número da guia. Filtro por dia (por omissão, amanhã) e por camião.
+  "Agendadas" = guias aprovadas com entrega marcada para esse dia, em qualquer estado da entrega
+  (Agendada, Entregue, Não entregue), para o estado aparecer na agenda (§3.5). Morada e contacto vêm da
+  encomenda de origem (entrega ao domicílio, telefone do Consumidor Final) e, sem eles, da ficha do cliente.
 - Agendar não mexe no stock (o stock já saiu na aprovação da guia).
 
 ### 3.2 Prova de entrega

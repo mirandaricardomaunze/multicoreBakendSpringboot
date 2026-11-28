@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,4 +26,10 @@ public interface DeliveryGuideRepository extends JpaRepository<DeliveryGuide, Lo
             + "where g.id = :id and g.company.id = :companyId")
     Optional<DeliveryGuide> findByIdWithLinesAndCompanyId(@Param("id") Long id,
                                                           @Param("companyId") Long companyId);
+
+    /** Guias aprovadas com entrega marcada para o dia, na empresa indicada (agenda de entregas). */
+    @Query("select g from DeliveryGuide g left join fetch g.client where g.company.id = :companyId "
+            + "and g.scheduledDate = :day and g.status = mz.multicore.erp.modules.comercial.model.DeliveryGuideStatus.APPROVED "
+            + "and g.deliveryStatus <> mz.multicore.erp.modules.comercial.model.DeliveryStatus.UNSCHEDULED")
+    List<DeliveryGuide> findScheduledForDay(@Param("companyId") Long companyId, @Param("day") LocalDate day);
 }

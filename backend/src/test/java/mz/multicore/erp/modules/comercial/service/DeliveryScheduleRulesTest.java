@@ -3,14 +3,20 @@ package mz.multicore.erp.modules.comercial.service;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.modules.comercial.dto.DeliveryAgendaDTO;
+import mz.multicore.erp.modules.comercial.dto.DeliveryAgendaEntryDTO;
+import mz.multicore.erp.modules.comercial.dto.DeliveryAgendaVehicleDTO;
 import mz.multicore.erp.modules.comercial.dto.DeliveryScheduleDTO;
 import mz.multicore.erp.modules.comercial.dto.MarkNotDeliveredRequest;
 import mz.multicore.erp.modules.comercial.dto.ScheduleDeliveryRequest;
+import mz.multicore.erp.modules.comercial.model.Client;
 import mz.multicore.erp.modules.comercial.model.DeliveryGuide;
 import mz.multicore.erp.modules.comercial.model.DeliveryGuideStatus;
 import mz.multicore.erp.modules.comercial.model.DeliveryPeriod;
 import mz.multicore.erp.modules.comercial.model.DeliveryStatus;
+import mz.multicore.erp.modules.comercial.model.Order;
 import mz.multicore.erp.modules.comercial.repository.DeliveryGuideRepository;
+import mz.multicore.erp.modules.comercial.repository.OrderRepository;
 import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.fleet.model.Vehicle;
 import mz.multicore.erp.modules.fleet.model.VehicleStatus;
@@ -22,6 +28,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -300,5 +307,127 @@ class DeliveryScheduleRulesTest {
         scheduleTomorrow();
         service.markNotDelivered(7L, new MarkNotDeliveredRequest("Cliente ausente"));
         assertEquals(DeliveryGuideStatus.APPROVED, guide.getStatus());
+    }
+
+    // ─── EN-03: agenda do dia por camião e período ─────────────────────────
+
+    private DeliveryGuide scheduled(long id, String number, LocalDate day, DeliveryPeriod period,
+                                    long vehicleId, String plate, String clientName) {
+        DeliveryGuide g = new DeliveryGuide();
+        g.setId(id);
+        g.setGuideNumber(number);
+        g.setStatus(DeliveryGuideStatus.APPROVED);
+        g.setDeliveryStatus(DeliveryStatus.SCHEDULED);
+        g.setScheduledDate(day);
+        g.setScheduledPeriod(period);
+        g.setDeliveryVehicleId(vehicleId);
+        g.setDeliveryVehicleLabel(plate);
+        Client client = new Client();
+        client.setName(clientName);
+        client.setAddress("Av. " + clientName);
+        client.setEmail(clientName.toLowerCase().replace(' ', '.') + "@obra.test");
+        g.setClient(client);
+        return g;
+    }
+
+    private DeliveryAgendaService agendaService(OrderRepository orders) {
+        return new DeliveryAgendaService(guides, orders);
+    }
+
+    private static List<String> numbers(List<DeliveryAgendaEntryDTO> entries) {
+        return entries.stream().map(DeliveryAgendaEntryDTO::guideNumber).toList();
+    }
+
+    @Test
+    void en03_agendaDoDia_agrupaPorCamiaoEPeriodoComClienteMoradaContactoENumero() {
+        LocalDate day = LocalDate.now().plusDays(2);
+        DeliveryGuide a = scheduled(1L, "GR-2026/1", day, DeliveryPeriod.AFTERNOON, 31L, "BBB-456-MC", "Obra Sol");
+        DeliveryGuide b = scheduled(2L, "GR-2026/2", day, DeliveryPeriod.MORNING, 30L, "AAA-123-MC", "Obra Lua");
+        DeliveryGuide c = scheduled(3L, "GR-2026/3", day, DeliveryPeriod.AFTERNOON, 30L, "AAA-123-MC", "Obra Mar");
+        DeliveryGuide d = scheduled(4L, "GR-2026/4", day, DeliveryPeriod.MORNING, 30L, "AAA-123-MC", "Obra Rio");
+        d.setDeliveryStatus(DeliveryStatus.NOT_DELIVERED);
+        d.setNotDeliveredReason("Obra fechada");
+        when(guides.findScheduledForDay(COMPANY, day)).thenReturn(List.of(a, b, c, d));
+
+        DeliveryAgendaDTO agenda = agendaService(mock(OrderRepository.class)).agenda(day, null);
+
+        assertEquals(day, agenda.day());
+        assertNull(agenda.vehicleId());
+        assertEquals(List.of("AAA-123-MC", "BBB-456-MC"),
+                agenda.vehicles().stream().map(DeliveryAgendaVehicleDTO::vehicleLabel).toList());
+        DeliveryAgendaVehicleDTO first = agenda.vehicles().get(0);
+        assertEquals(30L, first.vehicleId());
+        assertEquals(List.of("GR-2026/2", "GR-2026/4"), numbers(first.morning()));
+        assertEquals(List.of("GR-2026/3"), numbers(first.afternoon()));
+        DeliveryAgendaVehicleDTO second = agenda.vehicles().get(1);
+        assertTrue(second.morning().isEmpty());
+        assertEquals(List.of("GR-2026/1"), numbers(second.afternoon()));
+
+        DeliveryAgendaEntryDTO lua = first.morning().get(0);
+        assertEquals(2L, lua.guideId());
+        assertEquals("Obra Lua", lua.clientName());
+        assertEquals("Av. Obra Lua", lua.address());
+        assertEquals("obra.lua@obra.test", lua.contact());
+        assertEquals("SCHEDULED", lua.deliveryStatus());
+        assertEquals("Agendada", lua.deliveryStatusLabel());
+        DeliveryAgendaEntryDTO rio = first.morning().get(1);
+        assertEquals("Não entregue", rio.deliveryStatusLabel());
+        assertEquals("Obra fechada", rio.notDeliveredReason());
+    }
+
+    @Test
+    void en03_porOmissao_mostraAmanhaDaEmpresaActiva() {
+        LocalDate tomorrow = LocalDate.now().plusDays(1);
+        when(guides.findScheduledForDay(COMPANY, tomorrow)).thenReturn(List.of());
+
+        DeliveryAgendaDTO agenda = agendaService(mock(OrderRepository.class)).agenda(null, null);
+
+        assertEquals(tomorrow, agenda.day());
+        assertTrue(agenda.vehicles().isEmpty());
+        verify(guides).findScheduledForDay(COMPANY, tomorrow);
+    }
+
+    @Test
+    void en03_filtroPorCamiao_soMostraEsseCamiao() {
+        LocalDate day = LocalDate.now().plusDays(1);
+        when(guides.findScheduledForDay(COMPANY, day)).thenReturn(List.of(
+                scheduled(1L, "GR-2026/1", day, DeliveryPeriod.MORNING, 30L, "AAA-123-MC", "Obra Sol"),
+                scheduled(2L, "GR-2026/2", day, DeliveryPeriod.MORNING, 31L, "BBB-456-MC", "Obra Lua")));
+
+        DeliveryAgendaDTO agenda = agendaService(mock(OrderRepository.class)).agenda(day, 31L);
+
+        assertEquals(31L, agenda.vehicleId());
+        assertEquals(1, agenda.vehicles().size());
+        assertEquals("BBB-456-MC", agenda.vehicles().get(0).vehicleLabel());
+        assertEquals(List.of("GR-2026/2"), numbers(agenda.vehicles().get(0).morning()));
+    }
+
+    @Test
+    void en03_moradaEContactoDaEncomenda_prevalecemSobreOsDoCliente() {
+        LocalDate day = LocalDate.now().plusDays(1);
+        DeliveryGuide guideWithOrder = scheduled(1L, "GR-2026/1", day, DeliveryPeriod.MORNING, 30L, "AAA-123-MC",
+                "Consumidor Final");
+        guideWithOrder.setOrderId(50L);
+        guideWithOrder.setWalkInName("Sr. Matsinhe");
+        Order order = new Order();
+        order.setId(50L);
+        order.setDeliveryAddress("Bairro Triunfo, casa 12");
+        order.setContactPhone("+258 84 000 0000");
+        OrderRepository orders = mock(OrderRepository.class);
+        when(orders.findAllById(List.of(50L))).thenReturn(List.of(order));
+        when(guides.findScheduledForDay(COMPANY, day)).thenReturn(List.of(guideWithOrder));
+
+        DeliveryAgendaEntryDTO entry = agendaService(orders).agenda(day, null).vehicles().get(0).morning().get(0);
+
+        assertEquals("Sr. Matsinhe", entry.clientName());
+        assertEquals("Bairro Triunfo, casa 12", entry.address());
+        assertEquals("+258 84 000 0000", entry.contact());
+    }
+
+    @Test
+    void en03_semEmpresaActiva_recusado() {
+        CurrentUserContext.clear();
+        assertThrows(BusinessRuleException.class, () -> agendaService(mock(OrderRepository.class)).agenda(null, null));
+        verify(guides, never()).findScheduledForDay(any(), any());
     }
 }
