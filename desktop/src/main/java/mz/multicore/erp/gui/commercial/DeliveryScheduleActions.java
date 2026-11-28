@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 
 /**
  * "Entrega" menu of the delivery guides (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.5): schedule, register the
- * delivery with its proof and mark as not delivered. Every rule is the backend's; its message is shown in the
+ * delivery with its proof and mark as not delivered; the site-return items come from {@link SiteReturnActions}. Every rule is the backend's; its message is shown in the
  * dialog or in the panel feedback.
  */
 final class DeliveryScheduleActions {
@@ -30,6 +30,7 @@ final class DeliveryScheduleActions {
     private final Supplier<Guide> selection;
     private final InlineFeedbackPanel feedback;
     private final Runnable onChange;
+    private final SiteReturnActions siteReturns;
     private Supplier<List<VehicleDTO>> vehicles = List::of;
 
     DeliveryScheduleActions(JComponent parent, ComercialApiClient apiClient, Supplier<Guide> selection,
@@ -39,6 +40,7 @@ final class DeliveryScheduleActions {
         this.selection = selection;
         this.feedback = feedback;
         this.onChange = onChange;
+        this.siteReturns = new SiteReturnActions(parent, apiClient, selection, feedback, onChange);
     }
 
     void setVehicles(Supplier<List<VehicleDTO>> vehicles) {
@@ -46,10 +48,11 @@ final class DeliveryScheduleActions {
     }
 
     ActionMenuButton menu() {
-        return UIHelper.createActionMenuButton("Entrega")
+        ActionMenuButton menu = UIHelper.createActionMenuButton("Entrega")
                 .addAction("Agendar entrega", UIHelper.icon("fas-calendar-alt", 14, UIHelper.ACCENT_BLUE), this::schedule)
                 .addAction("Registar entrega", UIHelper.icon("fas-clipboard-check", 14, UIHelper.APPROVED_GREEN), this::confirm)
                 .addAction("Não entregue", UIHelper.icon("fas-exclamation-triangle", 14, UIHelper.ACCENT_ORANGE), this::notDelivered);
+        return siteReturns.addTo(menu);
     }
 
     private void schedule() {

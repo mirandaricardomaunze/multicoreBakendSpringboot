@@ -4,9 +4,13 @@ import mz.multicore.erp.modules.comercial.dto.ConfirmDeliveryRequest;
 import mz.multicore.erp.modules.comercial.dto.DeliveryProofDTO;
 import mz.multicore.erp.modules.comercial.dto.DeliveryScheduleDTO;
 import mz.multicore.erp.modules.comercial.dto.MarkNotDeliveredRequest;
+import mz.multicore.erp.modules.comercial.dto.RegisterSiteReturnRequest;
 import mz.multicore.erp.modules.comercial.dto.ScheduleDeliveryRequest;
+import mz.multicore.erp.modules.comercial.dto.SiteReturnDTO;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 /**
  * HTTP client for delivery scheduling, proof of delivery and site returns of the delivery guides
@@ -35,5 +39,18 @@ public class DeliveryScheduleApiClient {
 
     public DeliveryProofDTO confirmDelivery(Long guideId, ConfirmDeliveryRequest request) {
         return clientFactory.authenticatedClient().post(BASE + guideId + "/deliver", request, DeliveryProofDTO.class);
+    }
+
+    public List<SiteReturnDTO> siteReturns(Long guideId) {
+        return clientFactory.authenticatedClient().getList(BASE + guideId + "/site-returns", SiteReturnDTO.class);
+    }
+
+    public SiteReturnDTO registerSiteReturn(Long guideId, RegisterSiteReturnRequest request) {
+        return clientFactory.authenticatedClient().post(BASE + guideId + "/site-returns", request, SiteReturnDTO.class);
+    }
+
+    public SiteReturnDTO receiveSiteReturn(Long returnId) {
+        return clientFactory.authenticatedClient().post(BASE + "site-returns/" + returnId + "/receive", null,
+                SiteReturnDTO.class);
     }
 }

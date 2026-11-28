@@ -1,10 +1,14 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.gui.components.ActionMenuButton;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.gui.components.SignaturePad;
 import mz.multicore.erp.modules.comercial.dto.ConfirmDeliveryRequest;
+import mz.multicore.erp.modules.comercial.dto.DeliveryGuideLineDTO;
+import mz.multicore.erp.modules.comercial.dto.RegisterSiteReturnRequest;
+import mz.multicore.erp.modules.comercial.dto.SiteReturnDTO;
 import mz.multicore.erp.modules.comercial.dto.ScheduleDeliveryRequest;
 import mz.multicore.erp.modules.fleet.dto.VehicleDTO;
 import mz.multicore.erp.modules.fleet.model.VehicleStatus;
@@ -16,6 +20,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -31,6 +36,7 @@ import static org.mockito.Mockito.mock;
  * Harness de UI da agenda e prova de entrega (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.5).
  * EN-UI-01: Comercial › Guias de remessa ganha o menu "Entrega" com Agendar entrega, Registar entrega
  * (nome obrigatório no campo, quadro de assinatura, foto) e Não entregue.
+ * EN-UI-02: Devolução na obra (motivo e quantidade por linha) e, só para a gestão, Receber devolução.
  */
 class DeliveryAgendaUiHarnessTest {
 
@@ -158,6 +164,116 @@ class DeliveryAgendaUiHarnessTest {
         Path commercial = Path.of("src", "main", "java", "mz", "multicore", "erp", "gui", "ComercialPanel.java");
         assertThat(Files.readString(commercial)).as("camiões da frota chegam ao painel das guias")
                 .contains("deliveryGuidesPanel.setVehicles(");
+    }
+
+    @Test
+    @DisplayName("EN-UI-02: O menu Entrega tem Devolução na obra para todos e Receber devolução só para a gestão")
+    void enUi02_menuDevolucaoEReceberSoGestao() throws Exception {
+        onEdt(() -> {
+            try {
+                CurrentUserContext.setCurrentUser("vendedor", "SELLER");
+                List<String> seller = menuLabels(new DeliveryGuidesPanel(mock(ComercialApiClient.class), () -> {}));
+                assertThat(seller).contains("Devolução na obra").doesNotContain("Receber devolução");
+
+                CurrentUserContext.setCurrentUser("gestor", "MANAGER");
+                List<String> manager = menuLabels(new DeliveryGuidesPanel(mock(ComercialApiClient.class), () -> {}));
+                assertThat(manager).containsExactly("Agendar entrega", "Registar entrega", "Não entregue",
+                        "Devolução na obra", "Receber devolução");
+            } finally {
+                CurrentUserContext.clear();
+            }
+        });
+    }
+
+    @Test
+    @DisplayName("EN-UI-02: Devolução na obra exige motivo no campo e só envia as linhas devolvidas")
+    void enUi02_devolucaoNaObraMotivoEQuantidades() throws Exception {
+        onEdt(() -> {
+            SiteReturnForm form = new SiteReturnForm(List.of(
+                    guideLine(11L, "Cimento 50kg", "L-01", "10"),
+                    guideLine(12L, "Varão 12mm", null, "4"),
+                    guideLine(13L, "Areia m3", null, "2.5")));
+            assertThat(form.lineCount()).isEqualTo(3);
+
+            form.reason().setText("   ");
+            form.quantitySpinner(0).setValue(3.0);
+            assertThatThrownBy(form::toRequest).isInstanceOf(FieldValidationException.class)
+                    .satisfies(e -> assertThat(((FieldValidationException) e).field()).isSameAs(form.reason()));
+            form.reason().setText("x".repeat(256));
+            assertThatThrownBy(form::toRequest).isInstanceOf(FieldValidationException.class);
+
+            form.reason().setText("  Sobrou na obra ");
+            form.quantitySpinner(0).setValue(0.0);
+            assertThatThrownBy(form::toRequest).as("pelo menos uma linha > 0")
+                    .isInstanceOf(FieldValidationException.class).hasMessageContaining("pelo menos");
+
+            form.quantitySpinner(0).setValue(3.0);
+            form.quantitySpinner(2).setValue(1.5);
+            form.quantitySpinner(1).setValue(99.0);
+            assertThatThrownBy(form::toRequest).as("não passa da quantidade da linha")
+                    .isInstanceOf(FieldValidationException.class)
+                    .satisfies(e -> assertThat(((FieldValidationException) e).field()).isSameAs(form.quantitySpinner(1)));
+            form.quantitySpinner(1).setValue(0.0);
+            RegisterSiteReturnRequest request = form.toRequest();
+            assertThat(request.reason()).isEqualTo("Sobrou na obra");
+            assertThat(request.lines()).hasSize(2);
+            assertThat(request.lines().get(0).guideLineId()).isEqualTo(11L);
+            assertThat(request.lines().get(0).quantity()).isEqualByComparingTo("3");
+            assertThat(request.lines().get(1).guideLineId()).isEqualTo(13L);
+            assertThat(request.lines().get(1).quantity()).isEqualByComparingTo("1.5");
+        });
+    }
+
+    @Test
+    @DisplayName("EN-UI-02: Receber devolução escolhe a devolução a caminho e mostra a nota proposta ou o aviso")
+    void enUi02_receberDevolucaoNotaOuAviso() {
+        SiteReturnDTO cancelled = siteReturn(1L, "CANCELLED", null, null);
+        SiteReturnDTO pending = siteReturn(2L, "PENDING_RECEIPT", null, null);
+        assertThat(SiteReturnActions.pendingReceipt(List.of(cancelled, pending))).isSameAs(pending);
+        assertThat(SiteReturnActions.pendingReceipt(List.of(cancelled))).isNull();
+        assertThat(SiteReturnActions.pendingReceipt(null)).isNull();
+
+        assertThat(SiteReturnActions.receivedMessage(siteReturn(2L, "RECEIVED", null, null)))
+                .contains("stock reposto").doesNotContain("nota de crédito");
+        assertThat(SiteReturnActions.receivedMessage(siteReturn(2L, "RECEIVED", "NC 2026/7", null)))
+                .contains("NC 2026/7").contains("aprovação");
+        assertThat(SiteReturnActions.creditNoteWarning(siteReturn(2L, "RECEIVED", null, "Fatura anulada")))
+                .contains("Fatura anulada");
+        assertThat(SiteReturnActions.creditNoteWarning(siteReturn(2L, "RECEIVED", "NC 2026/7", null))).isNull();
+    }
+
+    @Test
+    @DisplayName("EN-UI-02: Acções de devolução ligadas aos endpoints, diálogo canónico, sem JOptionPane")
+    void enUi02_accoesDevolucaoLigadasAosEndpoints() throws Exception {
+        String actions = Files.readString(COMM.resolve("SiteReturnActions.java"));
+        assertThat(actions).contains("new ModernFormDialog(").contains("setOnSaveAsync(")
+                .contains("apiClient.deliverySchedule().registerSiteReturn(")
+                .contains("apiClient.deliverySchedule().siteReturns(")
+                .contains("apiClient.deliverySchedule().receiveSiteReturn(")
+                .contains("SignedInUser.isManagerOrAdmin()").contains("UIHelper.icon(").doesNotContain("JOptionPane");
+        assertThat(Files.readString(COMM.resolve("SiteReturnForm.java")))
+                .contains("FieldValidationException.of(").doesNotContain("JOptionPane");
+        Path client = Path.of("src", "main", "java", "mz", "multicore", "erp", "desktop", "client",
+                "DeliveryScheduleApiClient.java");
+        assertThat(Files.readString(client)).contains("/site-returns\"").contains("/receive\"");
+    }
+
+    private static List<String> menuLabels(DeliveryGuidesPanel panel) {
+        ActionMenuButton menu = findMenu(panel, "Entrega");
+        assertThat(menu).isNotNull();
+        List<String> labels = new ArrayList<>();
+        for (int i = 0; i < menu.actionCount(); i++) labels.add(menu.actionAt(i).getText());
+        return labels;
+    }
+
+    private static DeliveryGuideLineDTO guideLine(Long id, String product, String batch, String quantity) {
+        return new DeliveryGuideLineDTO(id, id * 10, "SKU-" + id, product, new BigDecimal(quantity), BigDecimal.TEN,
+                BigDecimal.TEN, batch, 1, null, null, null, null, null);
+    }
+
+    private static SiteReturnDTO siteReturn(Long id, String status, String creditNoteNumber, String issue) {
+        return new SiteReturnDTO(id, 7L, "GR 2026/7", status, status, "Sobrou", null, "motorista", null, null,
+                null, null, null, creditNoteNumber == null ? null : 70L, creditNoteNumber, issue, List.of());
     }
 
     private static VehicleDTO vehicle(Long id, String plate, VehicleStatus status) {
