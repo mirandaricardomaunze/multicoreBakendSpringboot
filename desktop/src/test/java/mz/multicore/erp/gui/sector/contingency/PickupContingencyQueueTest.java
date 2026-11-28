@@ -186,6 +186,53 @@ class PickupContingencyQueueTest {
         assertThat(new PickupContingencyQueue(file).pendingCount(1L)).isEqualTo(1);
     }
 
+    @Test
+    @DisplayName("LC2-04: talão provisório traz título, chave, cliente, fatura, artigos, quem levanta, viatura, assinaturas e aviso")
+    void lc204_offlineSlipTextHasEveryRequiredPart() {
+        PickupContingencySlip slip = new PickupContingencySlip("CONT-LV-20261128-091500-AB12", 1L, 10L, "FT 2026/0010",
+                "Construções Lda",
+                List.of(new PickupContingencySlipLine(CEMENT, "CIM50", "Cimento 50kg", "UN", new BigDecimal("3")),
+                        new PickupContingencySlipLine(SAND, "ARE", "Areia", "M3", new BigDecimal("4.5"))),
+                "João Motorista", "BI 123", "AAA-123-MC", "balcao", LocalDateTime.of(2026, 11, 28, 9, 15), null, null, null);
+
+        String text = String.join(System.lineSeparator(), PickupContingencySlipText.lines(slip));
+
+        assertThat(PickupContingencySlipText.lines(slip).get(0)).isEqualTo("TALÃO PROVISÓRIO DE LEVANTAMENTO (SEM LIGAÇÃO)");
+        assertThat(text)
+                .contains("CONT-LV-20261128-091500-AB12")
+                .contains("Construções Lda")
+                .contains("FT 2026/0010")
+                .contains("CIM50 Cimento 50kg").contains("3 UN")
+                .contains("ARE Areia").contains("4,5 M3")
+                .contains("João Motorista").contains("BI 123")
+                .contains("AAA-123-MC")
+                .contains("28/11/2026 09:15")
+                .contains("balcao")
+                .contains("Assinatura de quem entrega").contains("Assinatura de quem levanta")
+                .endsWith("Documento provisório. Será confirmado quando a ligação voltar.");
+    }
+
+    @Test
+    @DisplayName("LC2-04: só caracteres que a impressora desenha; campos em falta saem como '-'; imprime sem servidor")
+    void lc204_offlineSlipIsPrintableWithoutServer() throws Exception {
+        PickupContingencySlip slip = new PickupContingencySlip("CONT-LV-20261128-091500-AB12", 1L, 10L, "FT 2026/0010",
+                "Obra → Norte ★", List.of(new PickupContingencySlipLine(CEMENT, null, "Cimento ≤ 50kg", "UN", new BigDecimal("2"))),
+                "Ana", null, " ", "balcao", LocalDateTime.of(2026, 11, 28, 9, 15), null, null, null);
+
+        List<String> lines = PickupContingencySlipText.lines(slip);
+        java.nio.charset.CharsetEncoder cp1252 = java.nio.charset.Charset.forName("windows-1252").newEncoder();
+        assertThat(lines).allSatisfy(l -> assertThat(cp1252.canEncode(l)).as(l).isTrue());
+        assertThat(String.join(System.lineSeparator(), lines))
+                .contains("Obra ? Norte ?").contains("Cimento ? 50kg")
+                .contains("Documento: -").contains("Viatura: -");
+
+        java.awt.image.BufferedImage page = new java.awt.image.BufferedImage(600, 850, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.awt.print.PageFormat format = new java.awt.print.PageFormat();
+        PickupContingencySlipPrinter printer = new PickupContingencySlipPrinter(slip);
+        assertThat(printer.print(page.createGraphics(), format, 0)).isEqualTo(java.awt.print.Printable.PAGE_EXISTS);
+        assertThat(printer.print(page.createGraphics(), format, 1)).isEqualTo(java.awt.print.Printable.NO_SUCH_PAGE);
+    }
+
     private static PickupContingencySlip slip(String key, Long companyId, Long accountId, LocalDateTime at, String qty) {
         return new PickupContingencySlip(key, companyId, accountId, "FT 2026/0010", "Construções Lda",
                 List.of(new PickupContingencySlipLine(CEMENT, "CIM50", "Cimento 50kg", "UN", new BigDecimal(qty))),
