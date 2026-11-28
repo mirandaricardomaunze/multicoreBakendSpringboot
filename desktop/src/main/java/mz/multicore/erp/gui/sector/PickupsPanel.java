@@ -3,6 +3,8 @@ package mz.multicore.erp.gui.sector;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.PickupApiClient;
 import mz.multicore.erp.gui.components.*;
+import mz.multicore.erp.gui.sector.contingency.PickupOfflineCache;
+import mz.multicore.erp.gui.sector.contingency.PickupOfflineSnapshotter;
 import mz.multicore.erp.modules.pickup.dto.MaterialPickupDTO;
 import mz.multicore.erp.modules.pickup.dto.PickupAccountDTO;
 import mz.multicore.erp.modules.pickup.dto.PickupAccountSummaryDTO;
@@ -29,6 +31,7 @@ public class PickupsPanel extends JPanel {
     private static final String[] SLIP_COLUMNS = {"Talão", "Data", "Levantado por", "Viatura", "Linhas", "Estado"};
 
     private final PickupApiClient api;
+    private final PickupOfflineSnapshotter offlineSnapshotter;
     private final InlineFeedbackPanel feedback = new InlineFeedbackPanel();
     private final DefaultTableModel accountModel = readOnly(ACCOUNT_COLUMNS);
     private final JTable accountTable = new JTable(accountModel);
@@ -51,7 +54,12 @@ public class PickupsPanel extends JPanel {
     private java.util.function.Consumer<List<PickupAccountSummaryDTO>> onLoaded = list -> { };
 
     public PickupsPanel(PickupApiClient api) {
+        this(api, new PickupOfflineSnapshotter(api, new PickupOfflineCache()));
+    }
+
+    PickupsPanel(PickupApiClient api, PickupOfflineSnapshotter offlineSnapshotter) {
         this.api = api;
+        this.offlineSnapshotter = offlineSnapshotter;
         setLayout(new BorderLayout(0, 10));
         setOpaque(false);
         setBorder(new EmptyBorder(Spacing.LG, Spacing.XS, Spacing.XS, Spacing.XS));
@@ -220,9 +228,18 @@ public class PickupsPanel extends JPanel {
     private void reload(Long keepId) {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (companyId == null || api == null) return;
-        UIHelper.loadAsync(this, () -> api.accounts(companyId), loaded -> applyAccounts(loaded, keepId),
+        UIHelper.loadAsync(this, () -> api.accounts(companyId), loaded -> {
+                    applyAccounts(loaded, keepId);
+                    keepOfflineCopy(companyId, loaded);
+                },
                 error -> feedback.show(FeedbackType.ERROR, "Não foi possível carregar o material por levantar",
                         error.getMessage(), "Tentar novamente", this::reload));
+    }
+
+    /** Guarda os saldos no computador para o balcão continuar sem ligação (SA-C20 §3.1); falhar aqui não bloqueia o ecrã. */
+    private void keepOfflineCopy(Long companyId, List<PickupAccountSummaryDTO> loaded) {
+        UIHelper.loadAsync(null, () -> offlineSnapshotter.capture(companyId, loaded), saved -> { },
+                error -> putClientProperty("offlineCacheError", error.getMessage()));
     }
 
     private void applyAccounts(List<PickupAccountSummaryDTO> loaded, Long keepId) {

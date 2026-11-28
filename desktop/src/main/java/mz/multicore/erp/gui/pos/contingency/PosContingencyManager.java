@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import mz.multicore.erp.desktop.client.POSApiClient;
+import mz.multicore.erp.desktop.config.DesktopDataDirectory;
 import mz.multicore.erp.modules.comercial.dto.InvoiceDTO;
 import mz.multicore.erp.modules.pos.dto.POSCheckoutRequest;
 import mz.multicore.erp.modules.pos.dto.PosContingencyStatus;
@@ -54,13 +55,7 @@ public class PosContingencyManager {
     }
 
     private static Path resolveDefaultQueuePath() {
-        String localAppData = System.getenv("LOCALAPPDATA");
-        Path dir;
-        if (localAppData != null && !localAppData.isBlank()) {
-            dir = Paths.get(localAppData, "MulticoreERP", "data");
-        } else {
-            dir = Paths.get(System.getProperty("user.home"), ".multicore", "data");
-        }
+        Path dir = DesktopDataDirectory.path();
         try {
             Files.createDirectories(dir);
         } catch (IOException e) {

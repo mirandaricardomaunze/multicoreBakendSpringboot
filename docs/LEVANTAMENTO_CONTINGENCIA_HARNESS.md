@@ -3,11 +3,11 @@
 > Cenários que provam [LEVANTAMENTO_CONTINGENCIA_SPEC.md](LEVANTAMENTO_CONTINGENCIA_SPEC.md).
 > Um ID por regra verificável; o goal só marca um critério quando o teste da linha está verde.
 
-**Última actualização:** 2026-11-28
+**Última actualização:** 2026-11-28 (LC2-01 verde: `PickupOfflineCacheTest` (`lc201_*`))
 
 | ID | Garantia | Teste |
 |---|---|---|
-| LC2-01 | Desktop guarda contas abertas e saldo por linha por empresa, gravação atómica, data da última actualização; lê-os sem servidor (§3.1) | `PickupOfflineCacheTest` (`lc201_*`) |
+| LC2-01 | Desktop guarda contas abertas e saldo por linha por empresa, gravação atómica, data da última actualização; lê-os sem servidor; capturado após cada carregamento com ligação do ecrã (§3.1) | `PickupOfflineCacheTest` (`lc201_*`) · `PickupUiHarnessTest` |
 | LC2-02 | Provisório só em falha de rede; limite = saldo guardado − provisórios por sincronizar; conta fechada/cancelada recusada; prazo vencido só gestão; chave `CONT-LV-…` única (§3.2) | `PickupContingencyQueueTest` (`lc202_*`) |
 | LC2-03 | Fila local durável e atómica, sobrevive a reinício; estados `PENDING_SYNC`/`SYNCED`/`REVIEW_NEEDED` (§3.2, §3.3) | `PickupContingencyQueueTest` (`lc203_*`) |
 | LC2-04 | Talão provisório impresso no desktop com título, chave, artigos, quem levanta e aviso; só caracteres imprimíveis (§3.2) | `PickupContingencyQueueTest` (`lc204_*`) · `PrintableTextHarnessTest` |

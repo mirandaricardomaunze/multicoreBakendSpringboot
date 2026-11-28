@@ -1,7 +1,7 @@
 ---
 id: GOAL-018
 title: "Cliente levanta material já pago mesmo sem internet no estaleiro"
-status: TODO
+status: IN_PROGRESS
 priority: MEDIUM
 spec: docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md
 harness: docs/LEVANTAMENTO_CONTINGENCIA_HARNESS.md
@@ -17,7 +17,7 @@ gestor resolver. Regras em `docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md` §3 (decidid
 
 ## Critérios de aceitação
 
-- [ ] LC2-01 — saldos guardados no computador — `PickupOfflineCacheTest`
+- [x] LC2-01 — saldos guardados no computador — `PickupOfflineCacheTest`
 - [ ] LC2-02 — regras do talão provisório e limite pelo saldo guardado — `PickupContingencyQueueTest`
 - [ ] LC2-03 — fila local durável — `PickupContingencyQueueTest`
 - [ ] LC2-04 — impressão do talão provisório no desktop — `PickupContingencyQueueTest`
@@ -40,3 +40,4 @@ gestor resolver. Regras em `docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md` §3 (decidid
 ## Registo de progresso
 
 <!-- uma linha por iteração: data · critério · resultado -->
+- 2026-11-28 · LC2-01 · `PickupOfflineCache` guarda por empresa, em `%LOCALAPPDATA%/MulticoreERP/data/pickup_offline_balances.json` (pasta comum em `DesktopDataDirectory`, agora usada também pelos stores do POS), as contas de levantamento com fatura, cliente, prazo, estado, fatura activa e saldo por linha, mais a data/hora da gravação; gravação atómica (temporário + troca), ficheiro estragado é ignorado e regravado; `PickupOfflineSnapshotter` copia o que o ecrã Material por Levantar carregou com ligação (saldo por linha só das abertas, das fechadas/anuladas só o estado) e o `PickupsPanel` corre-o em segundo plano após cada carregamento; `PickupOfflineCacheTest` 5/5, `PickupUiHarnessTest`, `PosContingencyManagerTest` e `DesktopThinContextTest` verdes.
