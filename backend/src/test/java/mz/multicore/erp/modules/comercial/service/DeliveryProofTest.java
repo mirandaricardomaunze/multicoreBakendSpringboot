@@ -19,7 +19,25 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 
+import com.lowagie.text.pdf.PdfDictionary;
+import com.lowagie.text.pdf.PdfName;
+import com.lowagie.text.pdf.PdfReader;
+import com.lowagie.text.pdf.parser.PdfTextExtractor;
+import mz.multicore.erp.modules.comercial.model.Client;
+import mz.multicore.erp.modules.company.model.Company;
+import mz.multicore.erp.modules.documents.dto.DocumentColumnsDTO;
+import mz.multicore.erp.modules.documents.model.DocumentType;
+import mz.multicore.erp.modules.documents.service.DocumentConfigService;
+import mz.multicore.erp.modules.inventory.repository.ProductBatchRepository;
+import mz.multicore.erp.modules.inventory.service.ProductBatchLookup;
+import mz.multicore.erp.modules.printing.DeliveryGuideDocumentRenderer;
+import mz.multicore.erp.modules.printing.LineRowMapper;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -244,5 +262,129 @@ class DeliveryProofTest {
         assertTrue(dto.get().hasSignature());
         assertFalse(dto.get().hasPhoto());
         verify(queries).load(7L);
+    }
+
+    // ---- EN-05: prova no PDF da guia ----
+
+    private static final LocalDateTime DELIVERED_AT = LocalDateTime.of(2026, 11, 28, 10, 15);
+
+    private DeliveryProof deliveredProof(byte[] signature) {
+        Company company = new Company();
+        company.setId(COMPANY);
+        company.setName("Estaleiro Teste Lda");
+        Client client = new Client();
+        client.setId(3L);
+        client.setName("Obra Matola");
+        guide.setCompany(company);
+        guide.setClient(client);
+        guide.setLines(List.of());
+        guide.setDeliveryStatus(DeliveryStatus.DELIVERED);
+        DeliveryProof proof = new DeliveryProof();
+        proof.setGuide(guide);
+        proof.setReceiverName("Ana Sitoe");
+        proof.setReceiverDocument("110100123456B");
+        proof.setDeliveredAt(DELIVERED_AT);
+        proof.setDeliveredBy("motorista");
+        proof.setSignature(signature);
+        when(proofs.findByGuideId(7L)).thenReturn(Optional.of(proof));
+        return proof;
+    }
+
+    private byte[] renderGuidePdf() {
+        DocumentConfigService config = mock(DocumentConfigService.class);
+        when(config.getColumns(eq(COMPANY), any(DocumentType.class))).thenReturn(DocumentColumnsDTO.all());
+        LineRowMapper mapper = new LineRowMapper(new ProductBatchLookup(mock(ProductBatchRepository.class)));
+        return new DeliveryGuideDocumentRenderer(mapper, config, service).renderDocument(guide, List.of("1.ª VIA"));
+    }
+
+    private static byte[] realPng() throws Exception {
+        BufferedImage image = new BufferedImage(40, 20, BufferedImage.TYPE_INT_RGB);
+        image.setRGB(5, 5, 0xFFFFFF);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", out);
+        return out.toByteArray();
+    }
+
+    private static String pdfText(byte[] pdf) throws Exception {
+        PdfReader reader = new PdfReader(pdf);
+        try {
+            return new PdfTextExtractor(reader).getTextFromPage(1).replaceAll("\s+", " ");
+        } finally {
+            reader.close();
+        }
+    }
+
+    private static int imageCount(byte[] pdf) throws Exception {
+        PdfReader reader = new PdfReader(pdf);
+        try {
+            PdfDictionary resources = reader.getPageN(1).getAsDict(PdfName.RESOURCES);
+            PdfDictionary xObjects = resources == null ? null : resources.getAsDict(PdfName.XOBJECT);
+            return xObjects == null ? 0 : xObjects.size();
+        } finally {
+            reader.close();
+        }
+    }
+
+    @Test
+    void en05_pdfDaGuiaMostraNomeDataHoraEAssinatura() throws Exception {
+        deliveredProof(realPng());
+
+        byte[] pdf = renderGuidePdf();
+
+        String text = pdfText(pdf);
+        assertTrue(text.contains("Prova de entrega"), text);
+        assertTrue(text.contains("Recebido por: Ana Sitoe (110100123456B)"), text);
+        assertTrue(text.contains("Entregue em: 28/11/2026 10:15"), text);
+        assertTrue(text.contains("Assinatura de quem recebeu"), text);
+        assertEquals(1, imageCount(pdf), "A assinatura deve estar desenhada no PDF");
+    }
+
+    @Test
+    void en05_semAssinatura_mostraNomeEDataSemImagem() throws Exception {
+        deliveredProof(null);
+
+        byte[] pdf = renderGuidePdf();
+
+        String text = pdfText(pdf);
+        assertTrue(text.contains("Recebido por: Ana Sitoe"), text);
+        assertTrue(text.contains("Entregue em: 28/11/2026 10:15"), text);
+        assertFalse(text.contains("Assinatura de quem recebeu"), text);
+        assertEquals(0, imageCount(pdf));
+    }
+
+    @Test
+    void en05_semProva_pdfNaoMostraOBloco() throws Exception {
+        deliveredProof(null);
+        when(proofs.findByGuideId(7L)).thenReturn(Optional.empty());
+
+        String text = pdfText(renderGuidePdf());
+
+        assertFalse(text.contains("Prova de entrega"), text);
+        assertFalse(text.contains("Recebido por"), text);
+    }
+
+    @Test
+    void en05_assinaturaIlegivel_naoImpedeOPdf() throws Exception {
+        deliveredProof(PNG);
+
+        byte[] pdf = renderGuidePdf();
+
+        assertTrue(pdfText(pdf).contains("Recebido por: Ana Sitoe"));
+        assertEquals(0, imageCount(pdf));
+    }
+
+    @Test
+    void en05_provaParaImpressao_soDaEmpresaActiva() throws Exception {
+        byte[] png = realPng();
+        deliveredProof(png);
+
+        Optional<DeliveryProofPrint> print = service.findForPrint(7L);
+        assertTrue(print.isPresent());
+        assertEquals("Ana Sitoe", print.get().receiverName());
+        assertEquals(DELIVERED_AT, print.get().deliveredAt());
+        assertArrayEquals(png, print.get().signature());
+
+        CurrentUserContext.setCurrentCompanyId(2L);
+        assertTrue(service.findForPrint(7L).isEmpty());
     }
 }

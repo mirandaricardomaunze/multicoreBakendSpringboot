@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -92,6 +93,20 @@ public class DeliveryProofService {
     public Optional<DeliveryProofDTO> find(Long guideId) {
         DeliveryGuide guide = queryService.load(guideId);
         return proofRepository.findByGuideId(guide.getId()).map(DeliveryProofService::toDTO);
+    }
+
+    /**
+     * Prova da guia para o PDF (com a assinatura), só da empresa activa. Quem imprime já carregou a guia; aqui
+     * não se volta a carregá-la.
+     */
+    @Transactional(readOnly = true)
+    public Optional<DeliveryProofPrint> findForPrint(Long guideId) {
+        Long companyId = CurrentUserContext.getCurrentCompanyId();
+        return proofRepository.findByGuideId(guideId)
+                .filter(p -> p.getGuide().getCompany() != null
+                        && Objects.equals(p.getGuide().getCompany().getId(), companyId))
+                .map(p -> new DeliveryProofPrint(p.getReceiverName(), p.getReceiverDocument(),
+                        p.getDeliveredAt(), p.getSignature()));
     }
 
     private static String receiverName(ConfirmDeliveryRequest request) {
