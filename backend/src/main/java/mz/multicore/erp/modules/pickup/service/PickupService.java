@@ -163,6 +163,16 @@ public class PickupService {
         return detail(saved);
     }
 
+    /** Pickup account of an invoice, opening it when the invoice has none yet (SA-C20 §3.4, charge the difference). */
+    @Transactional
+    public PickupAccountDTO openOrGet(Long companyId, Long invoiceId, String notes) {
+        CurrentUserContext.requireCompany(companyId);
+        Optional<PickupAccount> existing = accountRepository.findByInvoiceId(invoiceId)
+                .filter(a -> a.getCompany().getId().equals(companyId));
+        return existing.map(this::detail)
+                .orElseGet(() -> open(new OpenPickupAccountRequest(companyId, invoiceId, null, notes)));
+    }
+
     @Transactional
     public MaterialPickupDTO issue(IssuePickupRequest request) {
         CurrentUserContext.requireCompany(request.companyId());

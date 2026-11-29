@@ -5,7 +5,8 @@ import java.util.List;
 
 /**
  * Provisional pickup slip refused at synchronisation, waiting for management
- * ({@code docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md} §3.3). {@code reason} is the server's refusal message.
+ * ({@code docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md} §3.3). {@code reason} is the server's refusal message; the
+ * {@code resolution*} fields are filled once management resolves it (§3.4), {@code resolutionSlips} with the LV numbers.
  */
 public record PickupContingencyIncidentDTO(
         Long id,
@@ -24,5 +25,11 @@ public record PickupContingencyIncidentDTO(
         String statusLabel,
         LocalDateTime createdAt,
         String createdBy,
-        List<PickupContingencyIncidentLineDTO> lines
+        List<PickupContingencyIncidentLineDTO> lines,
+        String resolution,
+        String resolutionLabel,
+        String resolutionNote,
+        String resolvedBy,
+        LocalDateTime resolvedAt,
+        String resolutionSlips
 ) {}

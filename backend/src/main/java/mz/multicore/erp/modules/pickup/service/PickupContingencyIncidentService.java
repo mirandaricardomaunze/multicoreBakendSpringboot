@@ -114,7 +114,7 @@ public class PickupContingencyIncidentService {
                 PickupContingencyIncidentStatus.REVIEW_NEEDED).stream().map(this::toDto).toList();
     }
 
-    private PickupContingencyIncidentDTO toDto(PickupContingencyIncident incident) {
+    PickupContingencyIncidentDTO toDto(PickupContingencyIncident incident) {
         PickupAccount account = incident.getAccount();
         Invoice invoice = account == null ? null : account.getInvoice();
         List<PickupContingencyIncidentLineDTO> lines = incident.getLines().stream()
@@ -126,7 +126,10 @@ public class PickupContingencyIncidentService {
                 incident.getRequestKey(), incident.getCollectorName(), incident.getCollectorDocument(),
                 incident.getVehiclePlate(), incident.getNotes(), incident.getOfflineIssuedAt(), incident.getOfflineIssuedBy(),
                 incident.getReason(), incident.getStatus().name(), incident.getStatus().label(), incident.getCreatedAt(),
-                incident.getCreatedBy(), lines);
+                incident.getCreatedBy(), lines,
+                incident.getResolution() == null ? null : incident.getResolution().name(),
+                incident.getResolution() == null ? null : incident.getResolution().label(),
+                incident.getResolutionNote(), incident.getResolvedBy(), incident.getResolvedAt(), incident.getResolutionSlips());
     }
 
     static String refusalMessage(String requestKey, String reason) {

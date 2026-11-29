@@ -63,6 +63,23 @@ public class PickupContingencyIncident extends BaseEntity {
     @Column(name = "status", nullable = false, length = 20)
     private PickupContingencyIncidentStatus status = PickupContingencyIncidentStatus.REVIEW_NEEDED;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "resolution", length = 30)
+    private PickupIncidentResolution resolution;
+
+    @Column(name = "resolution_note", length = 500)
+    private String resolutionNote;
+
+    @Column(name = "resolved_by", length = 100)
+    private String resolvedBy;
+
+    @Column(name = "resolved_at")
+    private LocalDateTime resolvedAt;
+
+    /** LV numbers issued by the resolution, comma separated; empty when voided. */
+    @Column(name = "resolution_slips", length = 200)
+    private String resolutionSlips;
+
     @OneToMany(mappedBy = "incident", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id")
     private List<PickupContingencyIncidentLine> lines = new ArrayList<>();
