@@ -126,7 +126,8 @@ final class StockLevelsFilter {
                     s.productName(),
                     buName,
                     hide ? MASK : String.format("%,.2f", qty),
-                    hide ? MASK : String.format("%,.2f", qtyBoxes),
+                    // Sold by the unit (one per box): "—", not the units repeated as boxes.
+                    hide ? MASK : s.unitsPerBox() <= 1 ? "—" : String.format("%,.2f", qtyBoxes),
                     price,
                     hide ? MASK : estado,
                     s.tracksExpiry() ? "Perecível" : "Sem validade"

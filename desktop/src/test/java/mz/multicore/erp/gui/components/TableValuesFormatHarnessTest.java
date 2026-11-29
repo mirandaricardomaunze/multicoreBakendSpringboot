@@ -43,4 +43,14 @@ class TableValuesFormatHarnessTest {
         assertThat(UiTableCellStyler.formatValue("2026-13-45")).as("data inválida fica como está").isEqualTo("2026-13-45");
         assertThat(UiTableCellStyler.formatValue("FT 2026/0012")).isEqualTo("FT 2026/0012");
     }
+
+    @Test
+    @DisplayName("Marcador de vazio não tira a coluna de valores do alinhamento à direita")
+    void marcadorDeVazioMantemColunaNumerica() {
+        javax.swing.table.DefaultTableModel model = new javax.swing.table.DefaultTableModel(new Object[]{"Limite"}, 0);
+        model.addRow(new Object[]{"400.000,00 MT"});
+        model.addRow(new Object[]{"Sem limite"});
+        model.addRow(new Object[]{"—"});
+        assertThat(UiTableCellStyler.isNumericColumn(new javax.swing.JTable(model), 0)).isTrue();
+    }
 }

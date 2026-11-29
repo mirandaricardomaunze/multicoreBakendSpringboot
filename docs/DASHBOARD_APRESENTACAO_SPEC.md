@@ -67,6 +67,7 @@ financeiros nem a origem dos dados.
 | DA-11 | Cartão do IVA | Só o montante no valor; sentido na legenda |
 | DA-12 | Períodos | Um só controlo, cor só no activo |
 | DA-13 | Cartão com pílula | Valor sem recuo |
+| DA-14 | Proporções (canais, estrutura financeira) | Barra de proporção com valor e percentagem, não tarte: uma fatia de 0,8% ficava ilegível (galeria ao vivo, 2026-11-29); cada parte tem pelo menos 4 px |
 
 Testes: `DashboardPresentationHarnessTest` (DA-01 a DA-07) e `DashboardReadabilityHarnessTest`
 (DA-08 a DA-13).

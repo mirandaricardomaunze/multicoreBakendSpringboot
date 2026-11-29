@@ -57,7 +57,9 @@ final class UiTableCellStyler {
             @Override
             public Component getTableCellRendererComponent(JTable t, Object value, boolean isSelected, boolean hasFocus, int row, int col) {
                 super.getTableCellRendererComponent(t, value, isSelected, hasFocus, row, col);
-                boolean numeric = (value instanceof Number) || (value != null && looksNumeric(value.toString()));
+                boolean numeric = (value instanceof Number) || (value != null && looksNumeric(value.toString()))
+                        // "Sem limite" / "—" sit where the column's numbers sit.
+                        || (value != null && EMPTY_MARKERS.contains(value.toString().trim()) && isNumericColumn(t, col));
                 setHorizontalAlignment(numeric ? SwingConstants.RIGHT : SwingConstants.LEFT);
                 setBorder(new EmptyBorder(0, numeric ? 10 : 12, 0, numeric ? 14 : 10));
 
@@ -204,6 +206,8 @@ final class UiTableCellStyler {
                 || cleaned.matches("-?\\d+([.,]\\d+)?");
     }
 
+    static final java.util.Set<String> EMPTY_MARKERS = java.util.Set.of("—", "-", "Sem limite", "N/D");
+
     static boolean isNumericColumn(JTable table, int viewCol) {
         int modelCol = table.convertColumnIndexToModel(viewCol);
         Class<?> declared = table.getModel().getColumnClass(modelCol);
@@ -218,6 +222,8 @@ final class UiTableCellStyler {
                 if (v == null || v.toString().trim().isEmpty()) continue;
                 sawValue = true;
                 if (v instanceof Number) continue;
+                // "Nothing here" markers do not make a money column textual ("Sem limite" next to 400.000,00 MT).
+                if (EMPTY_MARKERS.contains(v.toString().trim())) continue;
                 if (!looksNumeric(v.toString())) return false;
             }
         } catch (RuntimeException ex) {

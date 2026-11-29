@@ -143,7 +143,7 @@ public class ClientesPanel extends JPanel {
         searchRow.setBorder(new EmptyBorder(0, 0, Spacing.XS, 0));
         card.add(UIHelper.tableCardTop("Gestão de Clientes", searchRow, refreshBtn, moreBtn, newBtn), BorderLayout.NORTH);
 
-        String[] cols = {"ID", "Nome", "NUIT / NIF", "Email", "Endereço", "Prazo (dias)", "Limite de Crédito"};
+        String[] cols = {"ID", "Nome", "NUIT / NIF", "Email", "Endereço", "Prazo de pagamento", "Limite de Crédito"};
         model = new DefaultTableModel(cols, 0) {
             @Override
             public boolean isCellEditable(int r, int c) {
