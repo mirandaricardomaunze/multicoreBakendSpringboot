@@ -3,6 +3,8 @@ package mz.multicore.erp.gui.sector.contingency;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.desktop.client.ApiClientException;
 import mz.multicore.erp.modules.pickup.dto.IssuePickupLineRequest;
+import mz.multicore.erp.modules.pickup.dto.IssuePickupRequest;
+import mz.multicore.erp.modules.pickup.dto.MaterialPickupDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -15,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -231,6 +234,115 @@ class PickupContingencyQueueTest {
         PickupContingencySlipPrinter printer = new PickupContingencySlipPrinter(slip);
         assertThat(printer.print(page.createGraphics(), format, 0)).isEqualTo(java.awt.print.Printable.PAGE_EXISTS);
         assertThat(printer.print(page.createGraphics(), format, 1)).isEqualTo(java.awt.print.Printable.NO_SUCH_PAGE);
+    }
+
+    @Test
+    @DisplayName("LC2-07: sincroniza por ordem de emissão; aceite -> SYNCED com número LV e pedido com a chave e a hora sem ligação")
+    void lc207_acceptedSlipsAreSyncedInFifoOrder(@TempDir Path dir) {
+        PickupContingencyQueue queue = new PickupContingencyQueue(dir.resolve("q.json"));
+        queue.enqueue(slip("CONT-LV-B", 1L, 10L, LocalDateTime.of(2026, 11, 28, 9, 5), "4"));
+        queue.enqueue(slip("CONT-LV-A", 1L, 10L, LocalDateTime.of(2026, 11, 28, 9, 0), "3"));
+        queue.enqueue(slip("CONT-LV-C", 2L, 10L, LocalDateTime.of(2026, 11, 28, 8, 0), "1"));
+        List<IssuePickupRequest> sent = new ArrayList<>();
+
+        PickupContingencySyncResult result = new PickupContingencySynchronizer(queue, request -> {
+            sent.add(request);
+            return pickup(request.requestKey().equals("CONT-LV-A") ? "LV 2026/0007" : "LV 2026/0008");
+        }).sync(1L);
+
+        assertThat(sent).extracting(IssuePickupRequest::requestKey).containsExactly("CONT-LV-A", "CONT-LV-B");
+        IssuePickupRequest first = sent.get(0);
+        assertThat(first.companyId()).isEqualTo(1L);
+        assertThat(first.accountId()).isEqualTo(10L);
+        assertThat(first.collectorName()).isEqualTo("João Motorista");
+        assertThat(first.collectorDocument()).isEqualTo("BI 123");
+        assertThat(first.vehiclePlate()).isEqualTo("AAA-123-MC");
+        assertThat(first.offlineIssuedAt()).isEqualTo(LocalDateTime.of(2026, 11, 28, 9, 0));
+        assertThat(first.offlineIssuedBy()).isEqualTo("balcao");
+        assertThat(first.lines()).singleElement().satisfies(l -> {
+            assertThat(l.invoiceLineId()).isEqualTo(CEMENT);
+            assertThat(l.quantity()).isEqualByComparingTo("3");
+        });
+
+        assertThat(result.synced()).isEqualTo(2);
+        assertThat(result.reviewNeeded()).isZero();
+        assertThat(result.stillPending()).isZero();
+        assertThat(result.serverUnavailable()).isFalse();
+        assertThat(queue.find("CONT-LV-A").orElseThrow())
+                .returns(PickupContingencyStatus.SYNCED, PickupContingencySlip::status)
+                .returns("LV 2026/0007", PickupContingencySlip::slipNumber);
+        assertThat(queue.find("CONT-LV-B").orElseThrow().slipNumber()).isEqualTo("LV 2026/0008");
+        assertThat(queue.pendingCount(2L)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("LC2-07: recusa de negócio -> REVIEW_NEEDED com o motivo e segue para o próximo talão")
+    void lc207_businessRefusalGoesToReview(@TempDir Path dir) {
+        PickupContingencyQueue queue = new PickupContingencyQueue(dir.resolve("q.json"));
+        queue.enqueue(slip("CONT-LV-A", 1L, 10L, LocalDateTime.of(2026, 11, 28, 9, 0), "30"));
+        queue.enqueue(slip("CONT-LV-B", 1L, 10L, LocalDateTime.of(2026, 11, 28, 9, 5), "1"));
+        String refusal = "Talão provisório CONT-LV-A ficou Para rever: Só restam 2 de Cimento 50kg por levantar.";
+
+        PickupContingencySyncResult result = new PickupContingencySynchronizer(queue, request -> {
+            if (request.requestKey().equals("CONT-LV-A")) throw new ApiClientException(400, refusal);
+            return pickup("LV 2026/0009");
+        }).sync(1L);
+
+        assertThat(result.synced()).isEqualTo(1);
+        assertThat(result.reviewNeeded()).isEqualTo(1);
+        assertThat(result.stillPending()).isZero();
+        assertThat(queue.find("CONT-LV-A").orElseThrow())
+                .returns(PickupContingencyStatus.REVIEW_NEEDED, PickupContingencySlip::status)
+                .returns(refusal, PickupContingencySlip::message);
+        assertThat(queue.find("CONT-LV-B").orElseThrow().status()).isEqualTo(PickupContingencyStatus.SYNCED);
+    }
+
+    @Test
+    @DisplayName("LC2-07: falha de rede, sessão ou erro do servidor -> fica na fila, pára e volta a tentar depois")
+    void lc207_networkFailureKeepsSlipsQueued(@TempDir Path dir) {
+        PickupContingencyQueue queue = new PickupContingencyQueue(dir.resolve("q.json"));
+        queue.enqueue(slip("CONT-LV-A", 1L, 10L, LocalDateTime.of(2026, 11, 28, 9, 0), "3"));
+        queue.enqueue(slip("CONT-LV-B", 1L, 10L, LocalDateTime.of(2026, 11, 28, 9, 5), "1"));
+        List<String> attempts = new ArrayList<>();
+
+        for (RuntimeException failure : List.of(
+                new ApiClientException("Falha de ligação", new ConnectException("Connection refused")),
+                new ApiClientException(401, "Sessão expirada."),
+                new ApiClientException(403, "Sem permissão."),
+                new ApiClientException(500, "Erro interno."))) {
+            attempts.clear();
+            PickupContingencySyncResult result = new PickupContingencySynchronizer(queue, request -> {
+                attempts.add(request.requestKey());
+                throw failure;
+            }).sync(1L);
+            assertThat(attempts).containsExactly("CONT-LV-A");
+            assertThat(result.synced()).isZero();
+            assertThat(result.reviewNeeded()).isZero();
+            assertThat(result.stillPending()).isEqualTo(2);
+            assertThat(result.serverUnavailable()).isTrue();
+            assertThat(queue.pendingCount(1L)).isEqualTo(2);
+        }
+
+        PickupContingencySyncResult retried = new PickupContingencySynchronizer(queue, request -> pickup("LV 1")).sync(1L);
+        assertThat(retried.synced()).isEqualTo(2);
+        assertThat(queue.pending(1L)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("LC2-07: sem talões ou sem empresa não contacta o servidor; tentativa automática a cada 45 s")
+    void lc207_nothingToSendAndAutoInterval(@TempDir Path dir) {
+        PickupContingencyQueue queue = new PickupContingencyQueue(dir.resolve("q.json"));
+        PickupContingencySynchronizer synchronizer = new PickupContingencySynchronizer(queue, request -> {
+            throw new AssertionError("não devia contactar o servidor");
+        });
+        assertThat(synchronizer.sync(1L).synced()).isZero();
+        assertThat(synchronizer.sync(null).stillPending()).isZero();
+        assertThat(PickupContingencySyncService.AUTO_SYNC_INTERVAL_SECONDS).isEqualTo(45);
+    }
+
+    private static MaterialPickupDTO pickup(String number) {
+        return new MaterialPickupDTO(1L, 10L, number, null, null, null, null, null, "ISSUED", null, null, null,
+                List.of(), null, null, null);
     }
 
     private static PickupContingencySlip slip(String key, Long companyId, Long accountId, LocalDateTime at, String qty) {
