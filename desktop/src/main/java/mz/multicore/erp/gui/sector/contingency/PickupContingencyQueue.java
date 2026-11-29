@@ -49,6 +49,18 @@ public class PickupContingencyQueue {
         this(DesktopDataDirectory.file(FILE_NAME));
     }
 
+    /**
+     * The one queue of this computer, shared by the Material por Levantar screen and the background sync, so both
+     * change the file under the same lock.
+     */
+    public static PickupContingencyQueue shared() {
+        return Shared.INSTANCE;
+    }
+
+    private static final class Shared {
+        private static final PickupContingencyQueue INSTANCE = new PickupContingencyQueue();
+    }
+
     public PickupContingencyQueue(Path file) {
         this.file = file;
     }

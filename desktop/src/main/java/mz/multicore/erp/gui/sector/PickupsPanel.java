@@ -2,8 +2,16 @@ package mz.multicore.erp.gui.sector;
 
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.PickupApiClient;
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.*;
+import mz.multicore.erp.gui.sector.contingency.PickupContingencyRules;
+import mz.multicore.erp.gui.sector.contingency.PickupContingencySlip;
+import mz.multicore.erp.gui.sector.contingency.PickupContingencySlipPrinter;
+import mz.multicore.erp.gui.sector.contingency.PickupContingencySyncService;
+import mz.multicore.erp.gui.sector.contingency.PickupOfflineAccount;
 import mz.multicore.erp.gui.sector.contingency.PickupOfflineCache;
+import mz.multicore.erp.gui.sector.contingency.PickupOfflineDesk;
+import mz.multicore.erp.gui.sector.contingency.PickupOfflineSnapshot;
 import mz.multicore.erp.gui.sector.contingency.PickupOfflineSnapshotter;
 import mz.multicore.erp.modules.pickup.dto.MaterialPickupDTO;
 import mz.multicore.erp.modules.pickup.dto.PickupAccountDTO;
@@ -17,11 +25,15 @@ import java.awt.*;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.BiConsumer;
 
 /**
  * Paid material awaiting pickup (SA-C07, {@code docs/MATERIAL_POR_LEVANTAR_SPEC.md}). Accounts on the left;
  * the selected invoice's balance per article and its slip history on the right. The main action, "Entregar
- * Material", issues an LV slip and offers to print it for the gate.
+ * Material", issues an LV slip and offers to print it for the gate. When the server does not answer, the screen
+ * shows the balances saved on this computer and issues provisional slips (SA-C20 §3.1–§3.3); the
+ * "Sem ligação (N)" indicator lists them and offers "Sincronizar agora".
  */
 public class PickupsPanel extends JPanel {
 
@@ -32,6 +44,8 @@ public class PickupsPanel extends JPanel {
 
     private final PickupApiClient api;
     private final PickupOfflineSnapshotter offlineSnapshotter;
+    private final PickupOfflineDesk offlineDesk;
+    private final BiConsumer<Component, Runnable> syncNow;
     private final InlineFeedbackPanel feedback = new InlineFeedbackPanel();
     private final DefaultTableModel accountModel = readOnly(ACCOUNT_COLUMNS);
     private final JTable accountTable = new JTable(accountModel);
@@ -44,6 +58,7 @@ public class PickupsPanel extends JPanel {
     private final ModernButton deliverBtn = UIHelper.createSuccessButton("Entregar Material");
     private final ModernButton printBtn = UIHelper.createSecondaryButton("Imprimir Talão");
     private final ModernButton cancelBtn = UIHelper.createDangerButton("Anular Talão");
+    private final ModernButton offlineBtn = UIHelper.createWarningButton(PickupOfflineDesk.indicatorText(0));
     private final JLabel detailTitle = new JLabel(" ");
     private final JLabel detailMeta = new JLabel(" ");
     private final CardLayout detailCards = new CardLayout();
@@ -51,15 +66,25 @@ public class PickupsPanel extends JPanel {
 
     private final List<PickupAccountSummaryDTO> accounts = new ArrayList<>();
     private PickupAccountDTO current;
+    /** Saved balances in use while the server does not answer; {@code null} with connection. */
+    private PickupOfflineSnapshot offlineSnapshot;
+    private Long offlineCompanyId;
     private java.util.function.Consumer<List<PickupAccountSummaryDTO>> onLoaded = list -> { };
 
     public PickupsPanel(PickupApiClient api) {
-        this(api, new PickupOfflineSnapshotter(api, new PickupOfflineCache()));
+        this(api, new PickupOfflineCache());
     }
 
-    PickupsPanel(PickupApiClient api, PickupOfflineSnapshotter offlineSnapshotter) {
+    private PickupsPanel(PickupApiClient api, PickupOfflineCache cache) {
+        this(api, new PickupOfflineSnapshotter(api, cache), new PickupOfflineDesk(cache), PickupsPanel::syncWithService);
+    }
+
+    PickupsPanel(PickupApiClient api, PickupOfflineSnapshotter offlineSnapshotter, PickupOfflineDesk offlineDesk,
+                 BiConsumer<Component, Runnable> syncNow) {
         this.api = api;
         this.offlineSnapshotter = offlineSnapshotter;
+        this.offlineDesk = offlineDesk;
+        this.syncNow = syncNow;
         setLayout(new BorderLayout(0, 10));
         setOpaque(false);
         setBorder(new EmptyBorder(Spacing.LG, Spacing.XS, Spacing.XS, Spacing.XS));
@@ -111,11 +136,15 @@ public class PickupsPanel extends JPanel {
             reload(opened.summary().id());
         }));
         ModernButton refreshBtn = UIHelper.createRefreshButton(() -> reload(selectedId()));
+        offlineBtn.setIcon(UIHelper.icon("fas-wifi", 13));
+        offlineBtn.setToolTipText("Talões provisórios emitidos sem ligação neste computador e o estado de cada um");
+        offlineBtn.addActionListener(e -> openOfflineList());
+        offlineBtn.setVisible(false);
 
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());
         card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
-        card.add(ResponsiveSupport.cardTop("Material por Levantar", filters, refreshBtn, registerBtn), BorderLayout.NORTH);
+        card.add(ResponsiveSupport.cardTop("Material por Levantar", filters, offlineBtn, refreshBtn, registerBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
         card.add(ClientTablePagination.install(accountTable), BorderLayout.SOUTH);
         card.setMinimumSize(new Dimension(420, 200));
@@ -229,11 +258,52 @@ public class PickupsPanel extends JPanel {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (companyId == null || api == null) return;
         UIHelper.loadAsync(this, () -> api.accounts(companyId), loaded -> {
+                    leaveOffline();
                     applyAccounts(loaded, keepId);
                     keepOfflineCopy(companyId, loaded);
+                    refreshOfflineIndicator(companyId);
                 },
-                error -> feedback.show(FeedbackType.ERROR, "Não foi possível carregar o material por levantar",
-                        error.getMessage(), "Tentar novamente", this::reload));
+                error -> handleLoadFailure(companyId, error));
+    }
+
+    /** Only a network failure switches to the saved balances; a refusal from the server is shown as always (§3.2). */
+    void handleLoadFailure(Long companyId, Throwable error) {
+        if (!PickupContingencyRules.mayIssueOffline(error)) {
+            feedback.show(FeedbackType.ERROR, "Não foi possível carregar o material por levantar",
+                    error.getMessage(), "Tentar novamente", this::reload);
+            return;
+        }
+        Optional<PickupOfflineSnapshot> saved = offlineDesk.snapshot(companyId);
+        if (saved.isEmpty()) {
+            feedback.show(FeedbackType.ERROR, "Sem ligação ao servidor", "Este computador ainda não tem saldos guardados "
+                    + "desta empresa: abra este ecrã com ligação pelo menos uma vez.", "Tentar novamente", this::reload);
+            return;
+        }
+        offlineSnapshot = saved.get();
+        offlineCompanyId = companyId;
+        feedback.show(FeedbackType.WARNING, PickupOfflineDesk.bannerText(offlineSnapshot.savedAt()),
+                "Pode entregar até ao último saldo guardado. Os talões provisórios são confirmados quando a ligação voltar.",
+                "Tentar novamente", this::reload, 0);
+        applyAccounts(offlineDesk.summaries(offlineSnapshot), selectedId());
+        refreshOfflineIndicator(companyId);
+    }
+
+    boolean isOffline() {
+        return offlineSnapshot != null;
+    }
+
+    private void leaveOffline() {
+        if (offlineSnapshot == null) return;
+        offlineSnapshot = null;
+        offlineCompanyId = null;
+        feedback.clear();
+    }
+
+    /** "Sem ligação (N)": visible while offline or while provisional slips still wait for the server. */
+    void refreshOfflineIndicator(Long companyId) {
+        int pending = offlineDesk.pendingCount(companyId);
+        offlineBtn.setText(PickupOfflineDesk.indicatorText(pending));
+        offlineBtn.setVisible(pending > 0 || offlineSnapshot != null);
     }
 
     /** Guarda os saldos no computador para o balcão continuar sem ligação (SA-C20 §3.1); falhar aqui não bloqueia o ecrã. */
@@ -273,6 +343,11 @@ public class PickupsPanel extends JPanel {
             syncButtons();
             return;
         }
+        if (offlineSnapshot != null) {
+            offlineSnapshot.account(selected.id()).map(a -> offlineDesk.withOfflineLimits(offlineCompanyId, a))
+                    .ifPresent(this::applyDetail);
+            return;
+        }
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         UIHelper.loadAsync(this, () -> api.account(companyId, selected.id()), this::applyDetail,
                 error -> feedback.show(FeedbackType.ERROR, "Não foi possível abrir a fatura", error.getMessage(),
@@ -306,11 +381,57 @@ public class PickupsPanel extends JPanel {
 
     private void deliver() {
         if (current == null) return;
+        if (offlineSnapshot != null) {
+            deliverOffline();
+            return;
+        }
         IssuePickupDialog.show(this, api, current, slip -> {
             reload(current.summary().id());
             ToastManager.success(this, "Talão " + slip.number() + " emitido.");
             if (UIHelper.confirm(this, "Imprimir o talão " + slip.number() + " para o portão?", "Confirmar")) print(slip);
         });
+    }
+
+    /** Provisional slip against the saved balance, kept in the local queue and printed for the gate (§3.2). */
+    private void deliverOffline() {
+        PickupOfflineAccount account = offlineSnapshot.account(current.summary().id()).orElse(null);
+        if (account == null) return;
+        Long companyId = offlineCompanyId;
+        String issuedBy = CurrentUserContext.getUsername();
+        boolean managerSession = SignedInUser.isManagerOrAdmin();
+        IssuePickupDialog.show(this, companyId, offlineDesk.withOfflineLimits(companyId, account), IssuePickupDialog.Mode.OFFLINE,
+                request -> offlineDesk.issue(companyId, account, request, issuedBy, managerSession),
+                slip -> afterOfflineIssue(companyId, slip));
+    }
+
+    private void afterOfflineIssue(Long companyId, PickupContingencySlip slip) {
+        loadSelected();
+        refreshOfflineIndicator(companyId);
+        ToastManager.show(this, FeedbackType.SUCCESS, "Talão provisório " + slip.key()
+                + " guardado. Será confirmado quando a ligação voltar.");
+        if (!PickupContingencySlipPrinter.print(slip)) {
+            ToastManager.show(this, FeedbackType.WARNING, "O talão provisório " + slip.key()
+                    + " ficou guardado mas não foi impresso.");
+        }
+    }
+
+    private void openOfflineList() {
+        Long companyId = offlineCompanyId != null ? offlineCompanyId : CurrentUserContext.findCurrentCompanyId();
+        if (companyId == null) return;
+        PickupContingencyQueueDialog.show(offlineDesk, companyId, syncNow, () -> {
+            refreshOfflineIndicator(companyId);
+            reload();
+        });
+    }
+
+    private static void syncWithService(Component parent, Runnable done) {
+        Optional<PickupContingencySyncService> service = PickupContingencySyncService.active();
+        if (service.isPresent()) {
+            service.get().triggerManualSync(parent, done);
+            return;
+        }
+        ToastManager.show(parent, FeedbackType.INFO, "A sincronização dos talões provisórios ainda não arrancou neste computador.");
+        done.run();
     }
 
     private void printSelected() {

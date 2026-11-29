@@ -21,8 +21,9 @@ import java.util.List;
 public final class PickupContingencySlipPrinter implements Printable {
 
     private static final Logger log = LoggerFactory.getLogger(PickupContingencySlipPrinter.class);
-    private static final Font TITLE_FONT = new Font(Font.MONOSPACED, Font.BOLD, 11);
-    private static final Font BODY_FONT = new Font(Font.MONOSPACED, Font.PLAIN, 9);
+    /** Sized for paper, not for the screen type scale. */
+    private static final Font TITLE_FONT = Font.decode(Font.MONOSPACED + "-BOLD-11");
+    private static final Font BODY_FONT = Font.decode(Font.MONOSPACED + "-PLAIN-9");
     private static final int TITLE_HEIGHT = 16;
     private static final int LINE_HEIGHT = 12;
 

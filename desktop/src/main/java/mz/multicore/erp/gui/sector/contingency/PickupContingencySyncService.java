@@ -7,12 +7,14 @@ import mz.multicore.erp.desktop.session.DesktopSessionStore;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ToastManager;
 import mz.multicore.erp.gui.components.UIHelper;
+import mz.multicore.erp.gui.components.UserErrors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 
 import javax.swing.SwingUtilities;
 import java.awt.Component;
+import java.util.Optional;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -29,12 +31,14 @@ public class PickupContingencySyncService {
     private static final int FIRST_TRY_SECONDS = 20;
     private static final Logger log = LoggerFactory.getLogger(PickupContingencySyncService.class);
 
+    private static volatile PickupContingencySyncService active;
+
     private final PickupContingencySynchronizer synchronizer;
     private final DesktopSessionStore sessionStore;
     private final ScheduledExecutorService scheduler;
 
     public PickupContingencySyncService(PickupApiClient pickupApi, DesktopSessionStore sessionStore) {
-        this.synchronizer = new PickupContingencySynchronizer(new PickupContingencyQueue(), pickupApi::issue);
+        this.synchronizer = new PickupContingencySynchronizer(PickupContingencyQueue.shared(), pickupApi::issue);
         this.sessionStore = sessionStore;
         this.scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "pickup-contingency-sync");
@@ -45,12 +49,19 @@ public class PickupContingencySyncService {
 
     @PostConstruct
     public void start() {
+        active = this;
         scheduler.scheduleWithFixedDelay(this::runAutoSync, FIRST_TRY_SECONDS, AUTO_SYNC_INTERVAL_SECONDS, TimeUnit.SECONDS);
     }
 
     @PreDestroy
     public void stop() {
+        if (active == this) active = null;
         scheduler.shutdownNow();
+    }
+
+    /** The running service of this desktop, so the Material por Levantar screen can offer "Sincronizar agora". */
+    public static Optional<PickupContingencySyncService> active() {
+        return Optional.ofNullable(active);
     }
 
     /** The local queue shared with the Material por Levantar screen. */
@@ -91,7 +102,7 @@ public class PickupContingencySyncService {
                 },
                 ex -> {
                     ToastManager.show(parent, FeedbackType.ERROR,
-                            "Não foi possível sincronizar os talões provisórios: " + ex.getMessage());
+                            UserErrors.message("sincronizar os talões provisórios", ex));
                     if (onComplete != null) onComplete.run();
                 });
     }
