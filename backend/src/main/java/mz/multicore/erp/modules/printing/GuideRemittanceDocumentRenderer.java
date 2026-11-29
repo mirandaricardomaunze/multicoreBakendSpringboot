@@ -58,7 +58,6 @@ public class GuideRemittanceDocumentRenderer {
                 rawColumns.boxes(), rawColumns.boxPercentage(), true,
                 rawColumns.tax(), true, rawColumns.footer()
         );
-
         DocumentTemplateDTO template = documentConfigService.getTemplate(invoice.getCompany().getId(), DocumentType.COMMERCIAL);
 
         return PdfDocumentBuilder.build(PageSize.A4, doc -> {
@@ -86,9 +85,7 @@ public class GuideRemittanceDocumentRenderer {
         doc.add(TotalsBlockRenderer.build(subtotal, tax, total, "VALOR DECLARADO"));
 
         Paragraph packageSummary = buildPackageSummary(invoice.getLines());
-        if (packageSummary != null) {
-            doc.add(packageSummary);
-        }
+        if (packageSummary != null) doc.add(packageSummary);
 
         doc.add(buildStockNotice(invoice));
         doc.add(PdfDocumentBuilder.spacer(8f));
