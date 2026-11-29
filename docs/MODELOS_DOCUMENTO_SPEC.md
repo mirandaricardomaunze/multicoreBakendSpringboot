@@ -66,6 +66,8 @@ documentos comerciais não fiscais, gerados pelo backend:
   sem modelo gravado usam-se as cores e posições de origem (`DocumentTemplateDTO.defaults()`).
 - Cada `PrintService` recebe o `DocumentConfigService` por construtor e passa o modelo ao renderer;
   nada de acesso estático ao contexto Spring.
+- Na carta de cobrança, o bloco "Dados bancários para liquidação" passa a listar as contas do modelo
+  quando o modelo tem contas; sem contas no modelo, ficam as contas que a notificação já trazia.
 - O conteúdo dos documentos não muda, só o aspecto. Relatórios internos e mapas oficiais/fiscais
   (mapa de depreciações, livro de inventário, declarações) ficam com o cabeçalho actual.
 

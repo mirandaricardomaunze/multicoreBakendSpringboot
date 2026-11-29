@@ -19,6 +19,7 @@ import mz.multicore.erp.modules.comercial.repository.ClientRepository;
 import mz.multicore.erp.modules.comercial.repository.InvoiceRepository;
 import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.company.service.CompanyService;
+import mz.multicore.erp.modules.documents.service.DocumentConfigService;
 import mz.multicore.erp.modules.printing.DebtCollectionNoticePrintService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -79,7 +80,8 @@ class CreditRiskHarnessTest {
                 companyService
         );
 
-        printService = new DebtCollectionNoticePrintService(creditRiskService, companyService);
+        printService = new DebtCollectionNoticePrintService(creditRiskService, companyService,
+                mock(DocumentConfigService.class));
 
         CurrentUserContext.setCurrentCompanyId(COMPANY_ID);
         CurrentUserContext.setCurrentUser("gerente_risco", "MANAGER");

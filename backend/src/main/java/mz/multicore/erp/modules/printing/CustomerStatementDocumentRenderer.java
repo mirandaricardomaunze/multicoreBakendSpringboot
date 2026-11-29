@@ -7,6 +7,7 @@ import com.lowagie.text.pdf.PdfPTable;
 import mz.multicore.erp.modules.comercial.dto.CustomerStatementDTO;
 import mz.multicore.erp.modules.comercial.dto.CustomerStatementLineDTO;
 import mz.multicore.erp.modules.company.model.Company;
+import mz.multicore.erp.modules.documents.dto.DocumentTemplateDTO;
 import org.springframework.stereotype.Component;
 
 import java.awt.Color;
@@ -20,10 +21,10 @@ public class CustomerStatementDocumentRenderer {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    public byte[] render(Company company, CustomerStatementDTO statement) {
+    public byte[] render(Company company, CustomerStatementDTO statement, DocumentTemplateDTO template) {
         return PdfDocumentBuilder.buildA4(doc -> {
             String docNumber = "EXT/CLI-" + statement.clientId() + "/" + statement.startDate().getYear();
-            doc.add(CompanyHeaderRenderer.build(company, "Extrato de Conta Corrente", docNumber));
+            doc.add(CompanyHeaderRenderer.build(company, "Extrato de Conta Corrente", docNumber, null, null, template));
             doc.add(buildClientAndPeriodBlock(statement));
             doc.add(PdfDocumentBuilder.spacer(8f));
             doc.add(buildSummaryBlock(statement));
@@ -31,6 +32,7 @@ public class CustomerStatementDocumentRenderer {
             doc.add(buildTransactionsTable(statement));
             doc.add(PdfDocumentBuilder.spacer(12f));
             doc.add(buildReconciliationNoticeBlock(statement));
+            DocumentTemplateBlocks.addA4Closing(doc, template);
             doc.add(PdfDocumentBuilder.spacer(15f));
             doc.add(buildSignaturesBlock(company, statement));
         });
@@ -82,7 +84,6 @@ public class CustomerStatementDocumentRenderer {
     private PdfPTable buildSummaryBlock(CustomerStatementDTO stmt) {
         PdfPTable table = new PdfPTable(4);
         table.setWidthPercentage(100);
-        try { table.setWidths(new float[]{25f, 25f, 25f, 25f}); } catch (Exception ignored) {}
 
         addSummaryCard(table, "Saldo Anterior", stmt.openingBalance());
         addSummaryCard(table, "Total Facturado (+)", stmt.totalDebits());
@@ -186,7 +187,6 @@ public class CustomerStatementDocumentRenderer {
     private PdfPTable buildSignaturesBlock(Company company, CustomerStatementDTO stmt) {
         PdfPTable table = new PdfPTable(2);
         table.setWidthPercentage(100);
-        try { table.setWidths(new float[]{50f, 50f}); } catch (Exception ignored) {}
 
         PdfPCell left = new PdfPCell();
         left.setBorder(PdfPCell.NO_BORDER);

@@ -5,12 +5,19 @@ import com.lowagie.text.Image;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfReader;
+import mz.multicore.erp.modules.comercial.dto.CustomerStatementDTO;
+import mz.multicore.erp.modules.comercial.dto.CustomerStatementLineDTO;
+import mz.multicore.erp.modules.comercial.dto.DebtCollectionNoticeDTO;
+import mz.multicore.erp.modules.comercial.dto.OverdueInvoiceItemDTO;
 import mz.multicore.erp.modules.comercial.model.Order;
 import mz.multicore.erp.modules.comercial.model.OrderLine;
 import mz.multicore.erp.modules.comercial.model.Quotation;
 import mz.multicore.erp.modules.comercial.model.QuotationLine;
 import mz.multicore.erp.modules.comercial.model.QuotationStatus;
+import mz.multicore.erp.modules.comercial.service.CreditRiskService;
+import mz.multicore.erp.modules.comercial.service.CustomerStatementService;
 import mz.multicore.erp.modules.company.model.Company;
+import mz.multicore.erp.modules.company.service.CompanyService;
 import mz.multicore.erp.modules.documents.dto.DocumentBankAccountDTO;
 import mz.multicore.erp.modules.documents.dto.DocumentColumnsDTO;
 import mz.multicore.erp.modules.documents.dto.DocumentTemplateDTO;
@@ -49,6 +56,7 @@ import static org.mockito.Mockito.when;
  * empresa ({@code DocumentConfigService.getTemplate(empresa, COMMERCIAL)}).
  *
  * <p>DT-07: encomenda A4 e cotação A4 — cor e logótipo no bloco do emitente, notas e contas bancárias no fecho.
+ * <p>DT-08: extracto do cliente e carta de cobrança — cabeçalho e fecho do modelo.
  */
 class DocumentTemplateCommercialDocumentsTest {
 
@@ -103,7 +111,60 @@ class DocumentTemplateCommercialDocumentsTest {
         assertInstanceOf(Image.class, firstElement(center.getRow(0).getCells()[0]));
     }
 
+    @Test
+    void dt08_extractoDoCliente_usaCabecalhoEFechoDoModelo() throws Exception {
+        CustomerStatementService statements = mock(CustomerStatementService.class);
+        CompanyService companies = mock(CompanyService.class);
+        when(companies.getCompanyById(1L)).thenReturn(withLogo(company()));
+        when(statements.getStatement(7L, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31)))
+                .thenReturn(statement());
+
+        byte[] pdf = new CustomerStatementPrintService(statements, companies, config)
+                .render(1L, 7L, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31));
+
+        assertTemplatedWithClosing(pdf);
+        assertTrue(text(pdf).contains("TERMO DE CIRCULARIZAÇÃO"), "Conteúdo do extracto alterado");
+        verify(config).getTemplate(1L, DocumentType.COMMERCIAL);
+    }
+
+    @Test
+    void dt08_cartaDeCobranca_usaCabecalhoEFechoDoModelo() throws Exception {
+        CreditRiskService creditRisk = mock(CreditRiskService.class);
+        CompanyService companies = mock(CompanyService.class);
+        when(companies.getCompanyById(1L)).thenReturn(withLogo(company()));
+        when(creditRisk.getDebtCollectionNotice(7L, LocalDate.of(2026, 11, 1))).thenReturn(notice());
+
+        byte[] pdf = new DebtCollectionNoticePrintService(creditRisk, companies, config)
+                .render(1L, 7L, LocalDate.of(2026, 11, 1));
+
+        assertTemplatedWithClosing(pdf);
+        String text = text(pdf);
+        assertFalse(text.contains(LEGACY_BANK), "Com contas no modelo, a carta não repete as contas de origem:\n" + text);
+        verify(config).getTemplate(1L, DocumentType.COMMERCIAL);
+    }
+
     // ---------------------------------------------------------------- fixtures
+
+    private static final String LEGACY_BANK = "Banco de origem: 0001 - NIB: 000100000000000000001";
+
+    static CustomerStatementDTO statement() {
+        return new CustomerStatementDTO(7L, "Cliente Teste Lda", "400987654", "Maputo", "c@cliente.mz", null,
+                LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31), BigDecimal.ZERO,
+                new BigDecimal("1160.00"), BigDecimal.ZERO, new BigDecimal("1160.00"), BigDecimal.ZERO,
+                List.of(new CustomerStatementLineDTO(LocalDate.of(2026, 10, 8), "FT", "FT 2026/1",
+                        "Fatura a crédito", null, new BigDecimal("1160.00"), BigDecimal.ZERO,
+                        new BigDecimal("1160.00"))));
+    }
+
+    static DebtCollectionNoticeDTO notice() {
+        return new DebtCollectionNoticeDTO(7L, "Cliente Teste Lda", "400987654", "Maputo", "c@cliente.mz",
+                LocalDate.of(2026, 11, 1), "NOT-COB-202611-0007", new BigDecimal("1160.00"), 40,
+                List.of(new OverdueInvoiceItemDTO(1L, "FT 2026/1", LocalDate.of(2026, 9, 1),
+                        LocalDate.of(2026, 9, 22), 40, new BigDecimal("1160.00"), BigDecimal.ZERO,
+                        new BigDecimal("1160.00"))),
+                List.of(LEGACY_BANK), "Empresa", "400123456", "Maputo", null, null,
+                "Solicitamos a regularização no prazo de 5 dias úteis.");
+    }
 
     static Order order(Company company) {
         Order order = new Order();

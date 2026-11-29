@@ -18,6 +18,7 @@ import mz.multicore.erp.modules.comercial.repository.InvoiceRepository;
 import mz.multicore.erp.modules.comercial.repository.ReceiptRepository;
 import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.company.service.CompanyService;
+import mz.multicore.erp.modules.documents.service.DocumentConfigService;
 import mz.multicore.erp.modules.printing.CustomerStatementPrintService;
 import mz.multicore.erp.modules.printing.SupplierStatementPrintService;
 import mz.multicore.erp.modules.purchases.dto.SupplierStatementDTO;
@@ -47,6 +48,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
@@ -118,7 +120,8 @@ class AccountStatementHarnessTest {
         testSupplier.setPhone("+258 84 000 1122");
         testSupplier.setAddress("Zona Industrial, Matola");
 
-        customerPrintService = new CustomerStatementPrintService(customerStatementService, companyService);
+        customerPrintService = new CustomerStatementPrintService(customerStatementService, companyService,
+                mock(DocumentConfigService.class));
         supplierPrintService = new SupplierStatementPrintService(supplierStatementService, companyService);
 
         lenient().when(companyService.getCompanyById(TEST_COMPANY_ID)).thenReturn(testCompany);
