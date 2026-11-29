@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 
 /**
  * Representa a contagem individual de um produto numa sessão de inventário.
+ * {@code expectedQuantity}, {@code difference} e {@code financialImpact} chegam vazios (null) a quem
+ * conta enquanto a sessão não está fechada (SPEC-ICF §4.2).
  */
 public record InventoryItemDTO(
         Long id,
@@ -19,10 +21,9 @@ public record InventoryItemDTO(
         String notes
 ) {
     public InventoryItemDTO {
-        if (expectedQuantity == null) expectedQuantity = BigDecimal.ZERO;
         if (countedQuantity == null) countedQuantity = BigDecimal.ZERO;
-        if (difference == null) difference = countedQuantity.subtract(expectedQuantity);
         if (unitCost == null) unitCost = BigDecimal.ZERO;
-        if (financialImpact == null) financialImpact = difference.multiply(unitCost);
+        if (difference == null && expectedQuantity != null) difference = countedQuantity.subtract(expectedQuantity);
+        if (financialImpact == null && difference != null) financialImpact = difference.multiply(unitCost);
     }
 }

@@ -18,6 +18,8 @@ import java.util.List;
 public class InventoryPhysicalCountingDocumentRenderer {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    /** Marca dos valores do sistema ocultos a quem conta até ao fecho (SPEC-ICF §4.2). */
+    private static final String HIDDEN = "***";
 
     public byte[] render(Company company, InventorySessionDTO session) {
         return PdfDocumentBuilder.buildA4(doc -> {
@@ -41,7 +43,7 @@ public class InventoryPhysicalCountingDocumentRenderer {
         left.setBorder(PdfPCell.NO_BORDER);
         left.addElement(new Paragraph("Descrição: " + session.description(), PdfTheme.boldFont()));
         left.addElement(new Paragraph("Estado: " + session.status().getDescription() +
-                (session.blindCounting() ? " (Contagem Cega)" : ""), PdfTheme.bodyFont()));
+                (session.blindCounting() ? " (valores do sistema ocultos até ao fecho)" : ""), PdfTheme.bodyFont()));
 
         PdfPCell right = new PdfPCell();
         right.setBorder(PdfPCell.NO_BORDER);
@@ -58,9 +60,10 @@ public class InventoryPhysicalCountingDocumentRenderer {
         PdfPTable table = new PdfPTable(4);
         table.setWidthPercentage(100);
         table.addCell(createCardCell("Total de Itens", String.valueOf(session.totalItems())));
-        table.addCell(createCardCell("Sobras (MT)", String.format(DisplayLocale.NUMBERS, "%,.2f", session.totalSurplusValue())));
-        table.addCell(createCardCell("Faltas (MT)", String.format(DisplayLocale.NUMBERS, "%,.2f", session.totalDeficitValue())));
-        table.addCell(createCardCell("Impacto Líquido (MT)", String.format(DisplayLocale.NUMBERS, "%,.2f", session.netFinancialImpact())));
+        boolean hidden = session.blindCounting();
+        table.addCell(createCardCell("Sobras (MT)", hidden ? HIDDEN : String.format(DisplayLocale.NUMBERS, "%,.2f", session.totalSurplusValue())));
+        table.addCell(createCardCell("Faltas (MT)", hidden ? HIDDEN : String.format(DisplayLocale.NUMBERS, "%,.2f", session.totalDeficitValue())));
+        table.addCell(createCardCell("Impacto Líquido (MT)", hidden ? HIDDEN : String.format(DisplayLocale.NUMBERS, "%,.2f", session.netFinancialImpact())));
         return table;
     }
 
@@ -91,11 +94,11 @@ public class InventoryPhysicalCountingDocumentRenderer {
             java.awt.Color bg = alt ? PdfTheme.TOTAL_ROW_BG : java.awt.Color.WHITE;
             table.addCell(bodyCell(item.productCode(), bg, Element.ALIGN_LEFT));
             table.addCell(bodyCell(item.productName(), bg, Element.ALIGN_LEFT));
-            table.addCell(bodyCell(isBlind ? "***" : String.format(DisplayLocale.NUMBERS, "%,.2f", item.expectedQuantity()), bg, Element.ALIGN_RIGHT));
+            table.addCell(bodyCell(isBlind ? HIDDEN : String.format(DisplayLocale.NUMBERS, "%,.2f", item.expectedQuantity()), bg, Element.ALIGN_RIGHT));
             table.addCell(bodyCell(String.format(DisplayLocale.NUMBERS, "%,.2f", item.countedQuantity()), bg, Element.ALIGN_RIGHT));
-            table.addCell(bodyCell(isBlind ? "***" : String.format("%+,.2f", item.difference()), bg, Element.ALIGN_RIGHT));
+            table.addCell(bodyCell(isBlind ? HIDDEN : String.format(DisplayLocale.NUMBERS, "%+,.2f", item.difference()), bg, Element.ALIGN_RIGHT));
             table.addCell(bodyCell(String.format(DisplayLocale.NUMBERS, "%,.2f", item.unitCost()), bg, Element.ALIGN_RIGHT));
-            table.addCell(bodyCell(isBlind ? "***" : String.format("%+,.2f", item.financialImpact()), bg, Element.ALIGN_RIGHT));
+            table.addCell(bodyCell(isBlind ? HIDDEN : String.format(DisplayLocale.NUMBERS, "%+,.2f", item.financialImpact()), bg, Element.ALIGN_RIGHT));
             alt = !alt;
         }
         return table;
