@@ -33,7 +33,8 @@ import java.util.function.BiConsumer;
  * the selected invoice's balance per article and its slip history on the right. The main action, "Entregar
  * Material", issues an LV slip and offers to print it for the gate. When the server does not answer, the screen
  * shows the balances saved on this computer and issues provisional slips (SA-C20 §3.1–§3.3); the
- * "Sem ligação (N)" indicator lists them and offers "Sincronizar agora".
+ * "Sem ligação (N)" indicator lists them and offers "Sincronizar agora". Managers see "Para rever (N)" with the
+ * provisional slips the server refused, to accept, charge the difference or void (SA-C20 §3.4).
  */
 public class PickupsPanel extends JPanel {
 
@@ -59,6 +60,7 @@ public class PickupsPanel extends JPanel {
     private final ModernButton printBtn = UIHelper.createSecondaryButton("Imprimir Talão");
     private final ModernButton cancelBtn = UIHelper.createDangerButton("Anular Talão");
     private final ModernButton offlineBtn = UIHelper.createWarningButton(PickupOfflineDesk.indicatorText(0));
+    private final ModernButton reviewBtn = UIHelper.createDangerButton(reviewText(0));
     private final JLabel detailTitle = new JLabel(" ");
     private final JLabel detailMeta = new JLabel(" ");
     private final CardLayout detailCards = new CardLayout();
@@ -140,11 +142,15 @@ public class PickupsPanel extends JPanel {
         offlineBtn.setToolTipText("Talões provisórios emitidos sem ligação neste computador e o estado de cada um");
         offlineBtn.addActionListener(e -> openOfflineList());
         offlineBtn.setVisible(false);
+        reviewBtn.setIcon(UIHelper.icon("fas-exclamation-triangle", 13));
+        reviewBtn.setToolTipText("Talões provisórios recusados ao sincronizar, à espera da decisão da gestão");
+        reviewBtn.addActionListener(e -> openReviewList());
+        reviewBtn.setVisible(false);
 
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());
         card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
-        card.add(ResponsiveSupport.cardTop("Material por Levantar", filters, offlineBtn, refreshBtn, registerBtn), BorderLayout.NORTH);
+        card.add(ResponsiveSupport.cardTop("Material por Levantar", filters, reviewBtn, offlineBtn, refreshBtn, registerBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
         card.add(ClientTablePagination.install(accountTable), BorderLayout.SOUTH);
         card.setMinimumSize(new Dimension(420, 200));
@@ -262,8 +268,36 @@ public class PickupsPanel extends JPanel {
                     applyAccounts(loaded, keepId);
                     keepOfflineCopy(companyId, loaded);
                     refreshOfflineIndicator(companyId);
+                    loadReviewCount(companyId);
                 },
                 error -> handleLoadFailure(companyId, error));
+    }
+
+    /** Only ADMIN/MANAGER see and resolve the refused provisional slips (§3.5); a failure here leaves the button hidden. */
+    private void loadReviewCount(Long companyId) {
+        boolean manager = SignedInUser.isManagerOrAdmin();
+        if (!manager) {
+            applyReviewCount(0, false);
+            return;
+        }
+        UIHelper.loadAsync(null, () -> api.reviewNeededIncidents(companyId).size(), count -> applyReviewCount(count, true),
+                error -> applyReviewCount(0, false));
+    }
+
+    /** "Para rever (N)": visible only to management and only while something waits for a decision. */
+    void applyReviewCount(int count, boolean managerSession) {
+        reviewBtn.setText(reviewText(count));
+        reviewBtn.setVisible(managerSession && count > 0);
+    }
+
+    static String reviewText(int count) {
+        return "Para rever (" + count + ")";
+    }
+
+    private void openReviewList() {
+        Long companyId = CurrentUserContext.findCurrentCompanyId();
+        if (companyId == null) return;
+        PickupIncidentsDialog.show(api, companyId, this::reload);
     }
 
     /** Only a network failure switches to the saved balances; a refusal from the server is shown as always (§3.2). */
@@ -493,7 +527,7 @@ public class PickupsPanel extends JPanel {
         return code == null ? "" : code.toLowerCase();
     }
 
-    private static DefaultTableModel readOnly(String[] columns) {
+    static DefaultTableModel readOnly(String[] columns) {
         return new DefaultTableModel(columns, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };

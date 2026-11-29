@@ -3,7 +3,7 @@
 > Cenários que provam [LEVANTAMENTO_CONTINGENCIA_SPEC.md](LEVANTAMENTO_CONTINGENCIA_SPEC.md).
 > Um ID por regra verificável; o goal só marca um critério quando o teste da linha está verde.
 
-**Última actualização:** 2026-11-29 (LC2-01 a LC2-09 e LC2-UI-01 verdes: `PickupContingencyUiHarnessTest` (`lc2Ui01_*`) · `PickupOfflineCacheTest` (`lc201_*`), `PickupContingencyQueueTest` (`lc202_*`, `lc203_*`, `lc204_*`, `lc207_*`) · `PrintableTextHarnessTest` · `PickupContingencySyncTest` (`lc205_*`, `lc206_*`) · `PickupContingencyIncidentTest` (`lc208_*`) · `PickupContingencyHttpIntegrationTest` (`lc209_*`) · `MigrationPostgresDialectHarnessTest` · `ApiRolePolicyEndpointCoverageHarnessTest`)
+**Última actualização:** 2026-11-29 (todos verdes, LC2-01 a LC2-09, LC2-UI-01 e LC2-UI-02: `PickupContingencyUiHarnessTest` (`lc2Ui01_*`, `lc2Ui02_*`) · `PickupOfflineCacheTest` (`lc201_*`), `PickupContingencyQueueTest` (`lc202_*`, `lc203_*`, `lc204_*`, `lc207_*`) · `PrintableTextHarnessTest` · `PickupContingencySyncTest` (`lc205_*`, `lc206_*`) · `PickupContingencyIncidentTest` (`lc208_*`) · `PickupContingencyHttpIntegrationTest` (`lc209_*`) · `MigrationPostgresDialectHarnessTest` · `ApiRolePolicyEndpointCoverageHarnessTest`)
 
 | ID | Garantia | Teste |
 |---|---|---|
@@ -17,4 +17,4 @@
 | LC2-08 | Resolver incidente: aceitar (só com saldo), cobrar a diferença (fatura do mesmo cliente, divide pelas duas contas), anular com motivo; só ADMIN/MANAGER; resolver duas vezes recusado; auditoria (§3.4) | `PickupContingencyIncidentTest` (`lc208_*`) |
 | LC2-09 | Endpoints de sincronização e incidentes; perfis da §3.5; empresa activa; rotas classificadas (§3.5) | `PickupContingencyHttpIntegrationTest` (`lc209_*`) · `ApiRolePolicyEndpointCoverageHarnessTest` |
 | LC2-UI-01 | Material por Levantar sem ligação: aviso com data dos saldos, emitir provisório com limite no campo, impressão, indicador "Sem ligação (N)" com lista e "Sincronizar agora" (§3.1–§3.3) | `PickupContingencyUiHarnessTest` (`lc2Ui01_*`) · `PickupUiHarnessTest` · `DesktopThinContextTest` |
-| LC2-UI-02 | Ecrã de incidentes para a gestão: lista "Para rever", detalhe, aceitar / cobrar a diferença (escolher fatura) / anular com motivo (§3.4) | `PickupContingencyUiHarnessTest` (`lc2Ui02_*`) |
+| LC2-UI-02 | Ecrã de incidentes para a gestão: lista "Para rever", detalhe, aceitar / cobrar a diferença (escolher fatura) / anular com motivo; indicador "Para rever (N)" só à gestão (§3.4, §3.5) | `PickupContingencyUiHarnessTest` (`lc2Ui02_*`) · `DesktopThinContextTest` |

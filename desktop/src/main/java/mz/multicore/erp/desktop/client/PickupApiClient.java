@@ -48,6 +48,18 @@ public class PickupApiClient {
         return clientFactory.authenticatedClient().post("/api/pickups/slips", request, MaterialPickupDTO.class);
     }
 
+    /** Provisional slips refused at synchronisation, waiting for management (SA-C20 §3.3; ADMIN/MANAGER). */
+    public List<PickupContingencyIncidentDTO> reviewNeededIncidents(Long companyId) {
+        return clientFactory.authenticatedClient().getList("/api/pickups/incidents/review-needed?companyId=" + companyId,
+                PickupContingencyIncidentDTO.class);
+    }
+
+    /** Accept, charge the difference or void a "Para rever" provisional slip (SA-C20 §3.4). */
+    public PickupContingencyIncidentDTO resolveIncident(Long incidentId, ResolvePickupIncidentRequest request) {
+        return clientFactory.authenticatedClient().post("/api/pickups/incidents/" + incidentId + "/resolve", request,
+                PickupContingencyIncidentDTO.class);
+    }
+
     public MaterialPickupDTO cancel(Long companyId, Long pickupId, String reason) {
         return clientFactory.authenticatedClient().post("/api/pickups/slips/" + pickupId + "/cancel",
                 new CancelPickupRequest(companyId, reason), MaterialPickupDTO.class);

@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.pickup.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
@@ -137,7 +138,7 @@ public class PickupIncidentResolutionService {
             if (rest.signum() > 0) {
                 throw new BusinessRuleException("As faturas " + original.summary().invoiceNumber() + " e "
                         + extra.summary().invoiceNumber() + " não cobrem todo o material: faltam "
-                        + rest.stripTrailingZeros().toPlainString() + " " + nullToEmpty(balance.unitCode()) + " de "
+                        + DisplayNumbers.qty(rest) + " " + nullToEmpty(balance.unitCode()) + " de "
                         + balance.productName() + ".");
             }
         }
