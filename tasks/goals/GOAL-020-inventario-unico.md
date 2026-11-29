@@ -18,7 +18,7 @@ deixam de ser ignorados. Regras em `docs/INVENTARIO_CONTAGEM_FISICA_SPEC.md` §4
 ## Critérios de aceitação
 
 - [x] ICF-07 — servidor esconde esperado/diferença/impacto a quem não é gestor até ao fecho — `InventoryCountingVisibilityTest`
-- [ ] ICF-08 — abertura sem caixa de contagem cega — `InventoryCountingVisibilityTest`
+- [x] ICF-08 — abertura sem caixa de contagem cega — `InventoryCountingVisibilityTest`
 - [ ] ICF-09 — contado com vírgula ou ponto, inválido avisado — `PhysicalInventoryCountEntryTest`
 - [ ] ICF-10 — diferença, impacto e KPIs actualizam logo para o gestor — `PhysicalInventoryCountEntryTest`
 - [ ] ICF-11 — contador nunca vê o sistema antes do fecho — `PhysicalInventoryCountEntryTest`
@@ -37,3 +37,4 @@ deixam de ser ignorados. Regras em `docs/INVENTARIO_CONTAGEM_FISICA_SPEC.md` §4
 
 <!-- uma linha por iteração: data · critério · resultado -->
 - 2026-11-29 · ICF-07 · `InventoryCountingQueryService.toDTO` aplica `InventoryCountingVisibility`: quem não é ADMIN/MANAGER recebe esperado, diferença, impacto e totais em dinheiro vazios (sessão marcada `blindCounting=true`) até `CLOSED`; gestores sempre; o dossiê PDF mostra `***`. `InventoryCountingVisibilityTest` 4/4 verde. Nota p/ ICF-11: os KPIs Sobras/Faltas do desktop ainda formatam o null ("null MT") para quem conta.
+- 2026-11-29 · ICF-08 · Diálogo de abertura sem a caixa "Activar Contagem Cega" (o desktop envia `false`); o servidor deixa de gravar `blindCounting` do pedido (campo mantido no contrato só por compatibilidade com desktops antigos, já que `fail-on-unknown-properties=true`) e a coluna fica ignorada. `InventoryCountingVisibilityTest` 6/6 verde.

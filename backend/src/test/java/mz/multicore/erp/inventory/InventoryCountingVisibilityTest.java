@@ -12,6 +12,7 @@ import mz.multicore.erp.modules.inventory.dto.InventoryItemDTO;
 import mz.multicore.erp.modules.inventory.dto.InventorySessionDTO;
 import mz.multicore.erp.modules.inventory.dto.UpdateInventoryItemCountRequest;
 import mz.multicore.erp.modules.inventory.model.Warehouse;
+import mz.multicore.erp.modules.inventory.repository.InventoryPhysicalSessionRepository;
 import mz.multicore.erp.modules.inventory.service.InventoryPhysicalCountingService;
 import mz.multicore.erp.modules.inventory.service.InventoryService;
 import mz.multicore.erp.modules.printing.InventoryPhysicalCountingDocumentRenderer;
@@ -24,6 +25,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -41,6 +44,11 @@ class InventoryCountingVisibilityTest {
     @Autowired private InventoryService inventoryService;
     @Autowired private ProductRepository productRepository;
     @Autowired private CompanyRepository companyRepository;
+    @Autowired private InventoryPhysicalSessionRepository sessionRepository;
+
+    private static final Path ROOT = Files.isDirectory(Path.of("backend"))
+            ? Path.of("").toAbsolutePath().normalize()
+            : Path.of("..").toAbsolutePath().normalize();
 
     private Company company;
     private Long companyId;
@@ -140,6 +148,30 @@ class InventoryCountingVisibilityTest {
         actAs("MANAGER");
         String managerPdf = pdfText(countingService.getSessionById(sessionId, companyId));
         assertTrue(managerPdf.contains("1.500,00"), managerPdf);
+    }
+
+    @Test
+    void icf08_blindFlagFromOldClientsNoLongerDecides() {
+        countingService.cancelSession(sessionId, companyId);
+        InventorySessionDTO created = countingService.createSession(
+                new CreateInventorySessionRequest("Pedido antigo com contagem cega", true, null), companyId);
+
+        assertFalse(sessionRepository.findById(created.id()).orElseThrow().isBlindCounting(),
+                "A coluna blind_counting fica na base de dados mas já não é gravada a partir do pedido.");
+        assertFalse(created.blindCounting(), "O gestor recebe a sessão aberta mesmo que o pedido peça contagem cega.");
+        assertNotNull(created.items().get(0).expectedQuantity());
+
+        actAs("SELLER");
+        assertTrue(countingService.getSessionById(created.id(), companyId).blindCounting(),
+                "Quem conta continua sem ver o sistema, decidido pelo perfil e não pela caixa.");
+    }
+
+    @Test
+    void icf08_openingDialogHasNoBlindCountingCheckbox() throws Exception {
+        String dialog = Files.readString(ROOT.resolve(
+                "desktop/src/main/java/mz/multicore/erp/gui/inventory/PhysicalInventoryOperationsCoordinator.java"));
+        assertFalse(dialog.contains("Contagem Cega"), "A caixa \"Activar Contagem Cega\" sai do diálogo de abertura.");
+        assertFalse(dialog.contains("JCheckBox"), "O diálogo de abertura não tem caixas de escolha.");
     }
 
     private void assertHidden(InventorySessionDTO session) {

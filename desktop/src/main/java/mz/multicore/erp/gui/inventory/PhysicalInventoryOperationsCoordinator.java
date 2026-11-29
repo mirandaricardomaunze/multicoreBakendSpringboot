@@ -24,13 +24,8 @@ public final class PhysicalInventoryOperationsCoordinator {
     public void openNewSessionDialog(Component parent, ModernButton triggerBtn, Runnable onCreated) {
         JTextField descField = new JTextField("Inventário Físico Armazém " + LocalDate.now());
         UIHelper.styleTextField(descField);
-        JCheckBox blindCheckBox = new JCheckBox("Activar Contagem Cega (Oculta stock esperado até o fecho)");
-        blindCheckBox.setForeground(UIHelper.TEXT_LIGHT);
-        blindCheckBox.setOpaque(false);
-
-        JPanel panel = new JPanel(new GridLayout(2, 1, 0, 8));
+        JPanel panel = new JPanel(new GridLayout(1, 1, 0, 8));
         panel.add(UIHelper.createFilterGroup("Descrição:", descField));
-        panel.add(blindCheckBox);
 
         ModernFormDialog dialog = new ModernFormDialog(SwingUtilities.getWindowAncestor(parent),
                 "Abertura de Nova Sessão de Inventário", "fas-clipboard-list",
@@ -38,7 +33,7 @@ public final class PhysicalInventoryOperationsCoordinator {
                 .setConfirmButton("Abrir Sessão", "fas-play");
         if (dialog.showDialog()) {
             String desc = descField.getText().trim();
-            CreateInventorySessionRequest req = new CreateInventorySessionRequest(desc, blindCheckBox.isSelected(), null);
+            CreateInventorySessionRequest req = new CreateInventorySessionRequest(desc, false, null);
             UIHelper.submitAsync(triggerBtn, () -> apiClient.createSession(req), created -> {
                 if (onCreated != null) onCreated.run();
             }, null);
