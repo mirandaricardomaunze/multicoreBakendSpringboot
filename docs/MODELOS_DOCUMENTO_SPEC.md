@@ -50,6 +50,25 @@ Em facturas, facturas-recibo, notas de crédito, notas de débito, recibos e ven
   antigos (o conteúdo fiscal não muda, só o aspecto).
 - Alterar o modelo: **ADMIN**; auditoria `DOCUMENT_TEMPLATE_CHANGE`.
 
+### 3.5 Todos os documentos que o cliente recebe (decisão do responsável, 2026-11-29)
+
+Para tudo o que sai para o cliente ter o mesmo aspecto, o modelo da empresa aplica-se também aos
+documentos comerciais não fiscais, gerados pelo backend:
+
+| Documento | Cabeçalho (cor e posição do logótipo) | Fecho (notas e contas bancárias) |
+|---|---|---|
+| Encomenda A4 e cotação A4 | sim | sim |
+| Extracto de conta corrente do cliente e carta de notificação de cobrança | sim | sim |
+| Guia de remessa (da encomenda e da fatura) | sim | não |
+| Talão de levantamento LV e ficha de encomenda personalizada | sim | não |
+
+- O modelo vem sempre de `DocumentConfigService.getTemplate(empresa, COMMERCIAL)`, o mesmo das faturas;
+  sem modelo gravado usam-se as cores e posições de origem (`DocumentTemplateDTO.defaults()`).
+- Cada `PrintService` recebe o `DocumentConfigService` por construtor e passa o modelo ao renderer;
+  nada de acesso estático ao contexto Spring.
+- O conteúdo dos documentos não muda, só o aspecto. Relatórios internos e mapas oficiais/fiscais
+  (mapa de depreciações, livro de inventário, declarações) ficam com o cabeçalho actual.
+
 ### 3.4 Desktop
 
 - Configurações › Documentos (o ecrã de colunas que já existe): cor com amostra, posição do
