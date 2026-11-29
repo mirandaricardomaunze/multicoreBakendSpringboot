@@ -7,6 +7,9 @@ import com.lowagie.text.Phrase;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
+import mz.multicore.erp.modules.documents.dto.DocumentTemplateDTO;
+import mz.multicore.erp.modules.documents.model.DocumentType;
+import mz.multicore.erp.modules.documents.service.DocumentConfigService;
 import mz.multicore.erp.modules.pickup.dto.MaterialPickupLineDTO;
 import mz.multicore.erp.modules.pickup.dto.PickupAccountDTO;
 import mz.multicore.erp.modules.pickup.dto.PickupBalanceLineDTO;
@@ -31,9 +34,11 @@ public class MaterialPickupPrintService {
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final PickupService pickupService;
+    private final DocumentConfigService documentConfigService;
 
-    public MaterialPickupPrintService(PickupService pickupService) {
+    public MaterialPickupPrintService(PickupService pickupService, DocumentConfigService documentConfigService) {
         this.pickupService = pickupService;
+        this.documentConfigService = documentConfigService;
     }
 
     @Transactional(readOnly = true)
@@ -42,9 +47,11 @@ public class MaterialPickupPrintService {
         MaterialPickup pickup = slip.pickup();
         PickupAccountDTO account = slip.account();
         String status = pickup.getStatus() == MaterialPickupStatus.CANCELLED ? "ANULADO" : null;
+        DocumentTemplateDTO template = documentConfigService.getTemplate(companyId, DocumentType.COMMERCIAL);
 
         return PdfDocumentBuilder.buildA4(doc -> {
-            doc.add(CompanyHeaderRenderer.build(pickup.getCompany(), "Talão de Levantamento", pickup.getNumber(), status));
+            doc.add(CompanyHeaderRenderer.build(pickup.getCompany(), "Talão de Levantamento", pickup.getNumber(),
+                    null, status, template));
             doc.add(infoTable(pickup, account));
             doc.add(PdfDocumentBuilder.spacer(10f));
             doc.add(linesTable(pickup, account));

@@ -9,6 +9,9 @@ import mz.multicore.erp.modules.comercial.dto.CustomerStatementDTO;
 import mz.multicore.erp.modules.comercial.dto.CustomerStatementLineDTO;
 import mz.multicore.erp.modules.comercial.dto.DebtCollectionNoticeDTO;
 import mz.multicore.erp.modules.comercial.dto.OverdueInvoiceItemDTO;
+import mz.multicore.erp.modules.comercial.model.DeliveryGuide;
+import mz.multicore.erp.modules.comercial.model.DeliveryGuideLine;
+import mz.multicore.erp.modules.comercial.model.Invoice;
 import mz.multicore.erp.modules.comercial.model.Order;
 import mz.multicore.erp.modules.comercial.model.OrderLine;
 import mz.multicore.erp.modules.comercial.model.Quotation;
@@ -17,6 +20,10 @@ import mz.multicore.erp.modules.comercial.model.QuotationStatus;
 import mz.multicore.erp.modules.comercial.service.CreditRiskService;
 import mz.multicore.erp.modules.comercial.service.CustomerStatementService;
 import mz.multicore.erp.modules.company.model.Company;
+import mz.multicore.erp.modules.customorders.dto.CustomOrderDTO;
+import mz.multicore.erp.modules.customorders.dto.CustomOrderLineDTO;
+import mz.multicore.erp.modules.customorders.model.DeliveryMode;
+import mz.multicore.erp.modules.customorders.service.CustomOrderService;
 import mz.multicore.erp.modules.company.service.CompanyService;
 import mz.multicore.erp.modules.documents.dto.DocumentBankAccountDTO;
 import mz.multicore.erp.modules.documents.dto.DocumentColumnsDTO;
@@ -26,6 +33,10 @@ import mz.multicore.erp.modules.documents.model.DocumentType;
 import mz.multicore.erp.modules.documents.service.DocumentConfigService;
 import mz.multicore.erp.modules.inventory.repository.ProductBatchRepository;
 import mz.multicore.erp.modules.inventory.service.ProductBatchLookup;
+import mz.multicore.erp.modules.pickup.dto.PickupAccountDTO;
+import mz.multicore.erp.modules.pickup.dto.PickupAccountSummaryDTO;
+import mz.multicore.erp.modules.pickup.model.MaterialPickup;
+import mz.multicore.erp.modules.pickup.service.PickupService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -41,6 +52,7 @@ import java.util.List;
 import static mz.multicore.erp.modules.printing.FiscalDocumentFixtures.company;
 import static mz.multicore.erp.modules.printing.FiscalDocumentFixtures.client;
 import static mz.multicore.erp.modules.printing.FiscalDocumentFixtures.extract;
+import static mz.multicore.erp.modules.printing.FiscalDocumentFixtures.invoice;
 import static mz.multicore.erp.modules.printing.FiscalDocumentFixtures.product;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -57,6 +69,7 @@ import static org.mockito.Mockito.when;
  *
  * <p>DT-07: encomenda A4 e cotação A4 — cor e logótipo no bloco do emitente, notas e contas bancárias no fecho.
  * <p>DT-08: extracto do cliente e carta de cobrança — cabeçalho e fecho do modelo.
+ * <p>DT-09: guias de remessa, talão LV e ficha de encomenda — só o cabeçalho do modelo.
  */
 class DocumentTemplateCommercialDocumentsTest {
 
@@ -143,6 +156,50 @@ class DocumentTemplateCommercialDocumentsTest {
         verify(config).getTemplate(1L, DocumentType.COMMERCIAL);
     }
 
+    @Test
+    void dt09_guiaDeRemessaDaEncomenda_usaCabecalhoDoModeloSemFecho() throws Exception {
+        byte[] pdf = DeliveryGuideDocumentRenderer.withoutDeliveryProof(lineRowMapper, config)
+                .renderDocument(deliveryGuide(withLogo(company())), List.of("1.ª VIA"));
+
+        assertTemplatedHeaderOnly(pdf);
+        verify(config).getTemplate(1L, DocumentType.COMMERCIAL);
+    }
+
+    @Test
+    void dt09_guiaDeRemessaDaFatura_usaCabecalhoDoModeloSemFecho() throws Exception {
+        Invoice invoice = invoice(client());
+        withLogo(invoice.getCompany());
+
+        byte[] pdf = new GuideRemittanceDocumentRenderer(lineRowMapper, config).render(invoice);
+
+        assertTemplatedHeaderOnly(pdf);
+        verify(config).getTemplate(1L, DocumentType.COMMERCIAL);
+    }
+
+    @Test
+    void dt09_talaoDeLevantamento_usaCabecalhoDoModeloSemFecho() throws Exception {
+        PickupService pickups = mock(PickupService.class);
+        when(pickups.slip(1L, 5L)).thenReturn(pickupSlip(withLogo(company())));
+
+        byte[] pdf = new MaterialPickupPrintService(pickups, config).render(1L, 5L);
+
+        assertTemplatedHeaderOnly(pdf);
+        assertTrue(text(pdf).contains("LV 2026/5"), "Conteúdo do talão alterado");
+        verify(config).getTemplate(1L, DocumentType.COMMERCIAL);
+    }
+
+    @Test
+    void dt09_fichaDeEncomenda_usaCabecalhoDoModeloSemFecho() throws Exception {
+        CustomOrderService customOrders = mock(CustomOrderService.class);
+        when(customOrders.sheet(100L, 1L)).thenReturn(customOrderSheet(withLogo(company())));
+
+        byte[] pdf = new CustomOrderSheetPrintService(customOrders, config).render(1L, 100L);
+
+        assertTemplatedHeaderOnly(pdf);
+        assertTrue(text(pdf).contains("Bolo de aniversário"), "Conteúdo da ficha alterado");
+        verify(config).getTemplate(1L, DocumentType.COMMERCIAL);
+    }
+
     // ---------------------------------------------------------------- fixtures
 
     private static final String LEGACY_BANK = "Banco de origem: 0001 - NIB: 000100000000000000001";
@@ -164,6 +221,48 @@ class DocumentTemplateCommercialDocumentsTest {
                         new BigDecimal("1160.00"))),
                 List.of(LEGACY_BANK), "Empresa", "400123456", "Maputo", null, null,
                 "Solicitamos a regularização no prazo de 5 dias úteis.");
+    }
+
+    static DeliveryGuide deliveryGuide(Company company) {
+        DeliveryGuide guide = new DeliveryGuide();
+        guide.setId(500L);
+        guide.setGuideNumber("GD 2026/050");
+        guide.setCompany(company);
+        guide.setClient(client());
+        guide.setOrderNumber("EC 2026/1");
+        guide.setGuideDate(LocalDateTime.of(2026, 10, 8, 9, 0));
+        DeliveryGuideLine line = new DeliveryGuideLine();
+        line.setGuide(guide);
+        line.setProduct(product("Cimento 50kg"));
+        line.setQuantity(BigDecimal.TEN);
+        line.setUnitPrice(new BigDecimal("100.00"));
+        line.setTaxRate(new BigDecimal("0.16"));
+        line.setLineTotal(new BigDecimal("1000.00"));
+        guide.setLines(List.of(line));
+        return guide;
+    }
+
+    static PickupService.PickupSlip pickupSlip(Company company) {
+        MaterialPickup pickup = new MaterialPickup();
+        pickup.setId(5L);
+        pickup.setCompany(company);
+        pickup.setNumber("LV 2026/5");
+        pickup.setCollectorName("João Mucavele");
+        pickup.setPickedAt(LocalDateTime.of(2026, 11, 2, 10, 0));
+        PickupAccountSummaryDTO summary = new PickupAccountSummaryDTO(3L, 10L, "FT 2026/001",
+                LocalDate.of(2026, 10, 4), 10L, "Cliente Alfa Lda", "Armazém Matola", null, false,
+                "OPEN", "Aberta", 1, 1, null);
+        return new PickupService.PickupSlip(pickup,
+                new PickupAccountDTO(summary, null, true, List.of(), List.of()));
+    }
+
+    static CustomOrderService.Sheet customOrderSheet(Company company) {
+        Order order = order(company);
+        CustomOrderDTO view = new CustomOrderDTO(100L, "EC 2026/1", "PENDING", 10L, "Cliente Alfa Lda",
+                "840000000", LocalDate.of(2026, 12, 5), null, DeliveryMode.PICKUP, null,
+                "Parabéns Ana", false, null, new BigDecimal("1160.00"), BigDecimal.ZERO, false,
+                List.of(new CustomOrderLineDTO(1L, "Bolo de aniversário", BigDecimal.ONE)));
+        return new CustomOrderService.Sheet(order, null, view);
     }
 
     static Order order(Company company) {
@@ -235,6 +334,16 @@ class DocumentTemplateCommercialDocumentsTest {
         String content = content(pdf);
         assertTrue(content.contains(ACCENT_FILL), "Cor de destaque do modelo não aplicada");
         assertTrue(content.contains(" Do"), "Logótipo da empresa não impresso");
+    }
+
+    /** §3.5: guias, talão LV e ficha de encomenda levam o cabeçalho do modelo, mas não o fecho. */
+    private static void assertTemplatedHeaderOnly(byte[] pdf) throws Exception {
+        String content = content(pdf);
+        assertTrue(content.contains(ACCENT_FILL), "Cor de destaque do modelo não aplicada");
+        assertTrue(content.contains(" Do"), "Logótipo da empresa não impresso");
+        String text = text(pdf);
+        assertFalse(text.contains(NOTES), "Estes documentos não levam as notas do modelo: " + text);
+        assertFalse(text.contains(BANK_LINE), "Estes documentos não levam as contas do modelo: " + text);
     }
 
     private static DocumentTemplateDTO templateAt(DocumentLogoPosition position) {
