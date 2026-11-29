@@ -28,6 +28,7 @@ class TableValuesFormatHarnessTest {
         assertThat(UiTableCellStyler.formatValue(String.format("%.2f MT", 1234.5))).isEqualTo("1.234,50 MT");
         assertThat(UiTableCellStyler.formatValue(String.format("%,.2f MT", 1234567.5))).isEqualTo("1.234.567,50 MT");
         assertThat(UiTableCellStyler.formatValue("-1234.50 MT")).as("negativo também formatado").isEqualTo("-1.234,50 MT");
+        assertThat(UiTableCellStyler.formatValue("-")).as("vazio com um só sinal em todas as tabelas").isEqualTo("—");
         assertThat(UiTableCellStyler.formatValue("+250.00 MT")).isEqualTo("+250,00 MT");
 
         assertThat(UiTableCellStyler.looksNumeric("+250,00 MT")).as("com sinal fica à direita").isTrue();

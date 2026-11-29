@@ -28,30 +28,25 @@ final class StrategicPulseDataPresenter {
     }
 
     void applyForensic(ForensicAuditSummaryDTO forensic, JLabel scoreLabel, JLabel subLabel) {
-        if (forensic != null) {
-            String scoreStr = forensic.complianceScore() != null ? forensic.complianceScore() : "100.0%";
-            scoreLabel.setText(scoreStr);
-            if (scoreStr.contains("100") || scoreStr.contains("CONFORME")) {
-                scoreLabel.setForeground(UIHelper.APPROVED_GREEN);
-            } else if (scoreStr.contains("9") || scoreStr.contains("8")) {
-                scoreLabel.setForeground(UIHelper.PENDING_YELLOW);
-            } else {
-                scoreLabel.setForeground(UIHelper.REJECTED_RED);
-            }
-            int crit = forensic.criticalCount();
-            int susp = forensic.suspiciousCount();
-            if (crit == 0 && susp == 0) {
-                subLabel.setText("Nenhuma anomalia detectada");
-                subLabel.setForeground(UIHelper.APPROVED_GREEN);
-            } else {
-                subLabel.setText(crit + " críticas · " + susp + " suspeitas");
-                subLabel.setForeground(crit > 0 ? UIHelper.REJECTED_RED : UIHelper.PENDING_YELLOW);
-            }
-        } else {
-            scoreLabel.setText("100.0%");
-            scoreLabel.setForeground(UIHelper.APPROVED_GREEN);
-            subLabel.setText("Sem anomalias activas");
+        if (forensic == null) {
+            // No answer from the audit: say so, never a green "100%" nobody measured.
+            scoreLabel.setText("—");
+            scoreLabel.setForeground(UIHelper.TEXT_MUTED);
+            subLabel.setText("Auditoria forense indisponível");
             subLabel.setForeground(UIHelper.TEXT_MUTED);
+            return;
+        }
+        int crit = forensic.criticalCount();
+        int susp = forensic.suspiciousCount();
+        // The colour follows the findings themselves, not digits searched inside the score text.
+        scoreLabel.setText(forensic.complianceScore() != null ? forensic.complianceScore() : "—");
+        scoreLabel.setForeground(crit > 0 ? UIHelper.REJECTED_RED : susp > 0 ? UIHelper.PENDING_YELLOW : UIHelper.APPROVED_GREEN);
+        if (crit == 0 && susp == 0) {
+            subLabel.setText("Nenhum desvio nos registos de auditoria");
+            subLabel.setForeground(UIHelper.TEXT_MUTED);
+        } else {
+            subLabel.setText(crit + (crit == 1 ? " crítica · " : " críticas · ") + susp + (susp == 1 ? " suspeita" : " suspeitas"));
+            subLabel.setForeground(crit > 0 ? UIHelper.REJECTED_RED : UIHelper.PENDING_YELLOW);
         }
     }
 
@@ -82,12 +77,12 @@ final class StrategicPulseDataPresenter {
             valLabel.setText(currencyFormatter.format(overdue));
             valLabel.setForeground(overdue.compareTo(BigDecimal.ZERO) > 0 ? UIHelper.PENDING_YELLOW : UIHelper.APPROVED_GREEN);
             int atRisk = credit.criticalRiskCount() + credit.highRiskCount();
-            subLabel.setText(atRisk + " clientes em mora de crédito");
+            subLabel.setText(atRisk == 0 ? "Nenhum cliente em mora" : atRisk + (atRisk == 1 ? " cliente em mora" : " clientes em mora"));
             subLabel.setForeground(atRisk > 0 ? UIHelper.PENDING_YELLOW : UIHelper.TEXT_MUTED);
         } else {
             valLabel.setText("0,00 MT");
             valLabel.setForeground(UIHelper.APPROVED_GREEN);
-            subLabel.setText("0 clientes em mora crítica");
+            subLabel.setText("Risco de crédito indisponível");
             subLabel.setForeground(UIHelper.TEXT_MUTED);
         }
     }
@@ -108,8 +103,9 @@ final class StrategicPulseDataPresenter {
             subLabel.setText(currencyFormatter.format(totalAchieved) + " de " + currencyFormatter.format(totalTarget));
             subLabel.setForeground(UIHelper.TEXT_MUTED);
         } else {
-            valLabel.setText("100.0%");
-            valLabel.setForeground(UIHelper.APPROVED_GREEN);
+            // No goal means nothing to reach: "—", not a green 100%.
+            valLabel.setText("—");
+            valLabel.setForeground(UIHelper.TEXT_MUTED);
             subLabel.setText("Sem metas activas no ciclo");
             subLabel.setForeground(UIHelper.TEXT_MUTED);
         }

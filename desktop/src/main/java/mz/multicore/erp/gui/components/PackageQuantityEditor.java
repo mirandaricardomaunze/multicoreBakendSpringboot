@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.components;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.quantity.PackagingComposition;
 import mz.multicore.erp.architecture.quantity.PackagingQuantity;
 
@@ -107,7 +108,7 @@ public final class PackageQuantityEditor extends JPanel {
     }
 
     private void updateTooltips() {
-        totalField.setToolTipText("Quantidade total em unidades; " + composition.unitsPerBox() + " unidade(s) por caixa.");
+        totalField.setToolTipText("Quantidade total em unidades; " + DisplayCounts.of(composition.unitsPerBox(), "unidade", "unidades") + " por caixa.");
         boxesField.setToolTipText("Caixas completas com " + composition.packagesPerBox() + " embalagem(ns).");
         packagesField.setToolTipText("Embalagens soltas, entre 0 e " + (composition.packagesPerBox() - 1) + ".");
         looseUnitsField.setToolTipText("Unidades soltas, entre 0 e " + (composition.unitsPerPackage() - 1) + ".");

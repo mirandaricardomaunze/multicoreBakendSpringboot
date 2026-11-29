@@ -42,7 +42,7 @@ public class PlataformaPanel extends JPanel implements PlatformFeedbackHandler {
     public PlataformaPanel(PlatformApiClient platformApiClient, SystemMonitoringApiClient monitoringApiClient) {
         setLayout(new BorderLayout());
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.SM, Spacing.SM, Spacing.SM, Spacing.SM));
+        setBorder(Spacing.moduleRoot());
 
         this.companiesView = new PlatformCompaniesView(platformApiClient, this);
         this.subscriptionsView = new PlatformSubscriptionsView(platformApiClient, this);

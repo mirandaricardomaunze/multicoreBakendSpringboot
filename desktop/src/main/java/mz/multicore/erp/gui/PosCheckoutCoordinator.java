@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.CustomerCreditValidator;
 import mz.multicore.erp.gui.components.FeedbackType;
@@ -108,7 +109,7 @@ public class PosCheckoutCoordinator {
                 inv -> {
                     String paymentLabel = fiado ? "EM DÍVIDA (fiado)" : "PAGO";
                     ToastManager.success(owner, "Venda concluída · " + inv.invoiceNumber() + " · "
-                            + inv.totalAmount() + " MT · " + paymentLabel + ".");
+                            + DisplayNumbers.money(inv.totalAmount()) + " MT · " + paymentLabel + ".");
 
                     if (!fiado) mz.multicore.erp.modules.pos.drawer.CashDrawer.afterSale(payments.get(0).method());
                     PosReceiptPrinter.printReceiptIfConfirmed(owner, inv);

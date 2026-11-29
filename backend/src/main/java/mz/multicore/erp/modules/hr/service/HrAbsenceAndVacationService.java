@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.hr.service;
 
+import mz.multicore.erp.architecture.format.DisplayDurations;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
@@ -71,9 +72,9 @@ public class HrAbsenceAndVacationService {
 
         Absence saved = absenceRepository.save(a);
         auditLogService.logCurrent("ABSENCE_CREATE", String.format(
-                "Falta %s de %s registada de %s a %s (%d dia(s))",
+                "Falta %s de %s registada de %s a %s (%s)",
                 saved.getAbsenceType(), employee.getName(),
-                saved.getStartDate(), saved.getEndDate(), saved.getTotalDays()));
+                saved.getStartDate(), saved.getEndDate(), DisplayDurations.days(saved.getTotalDays())));
         return absenceToDTO(saved);
     }
 
@@ -108,9 +109,9 @@ public class HrAbsenceAndVacationService {
         Absence absence = absenceRepository.findByIdAndEmployeeCompanyId(id, companyId)
                 .orElseThrow(() -> new BusinessRuleException("Falta não encontrada."));
         String detail = String.format(
-                "Falta %s de %s (%s a %s, %d dia(s)) eliminada",
+                "Falta %s de %s (%s a %s, %s) eliminada",
                 absence.getAbsenceType(), absence.getEmployee().getName(),
-                absence.getStartDate(), absence.getEndDate(), absence.getTotalDays());
+                absence.getStartDate(), absence.getEndDate(), DisplayDurations.days(absence.getTotalDays()));
 
         absenceRepository.deleteByIdAndEmployeeCompanyId(id, companyId);
         auditLogService.logCurrent("ABSENCE_DELETE", detail);
@@ -138,9 +139,9 @@ public class HrAbsenceAndVacationService {
         int remaining = entitlement - reserved;
         if (requestedDays > remaining) {
             throw new BusinessRuleException(String.format(
-                    "Saldo de férias insuficiente para %d: pedido de %d dia(s) útil(eis), disponível %d "
+                    "Saldo de férias insuficiente para %d: pedido de %s, disponível %d "
                             + "(direito anual %d, já reservados %d).",
-                    request.yearReference(), requestedDays, Math.max(remaining, 0),
+                    request.yearReference(), DisplayDurations.workingDays(requestedDays), Math.max(remaining, 0),
                     entitlement, reserved));
         }
 

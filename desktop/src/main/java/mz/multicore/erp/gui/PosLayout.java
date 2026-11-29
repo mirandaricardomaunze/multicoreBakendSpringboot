@@ -75,6 +75,28 @@ final class PosLayout {
             super(new GridLayout(0, 2, CATALOG_GRID_GAP, CATALOG_GRID_GAP));
         }
 
+        /**
+         * Columns follow the visible width during layout itself. A resize listener changed them only after the
+         * event queue ran, so the first frame (and the layout tests) kept two columns.
+         */
+        @Override public Dimension getPreferredSize() {
+            syncColumns();
+            return super.getPreferredSize();
+        }
+
+        @Override public void doLayout() {
+            syncColumns();
+            super.doLayout();
+        }
+
+        private void syncColumns() {
+            if (getParent() instanceof JViewport viewport && viewport.getWidth() > 0) {
+                GridLayout grid = (GridLayout) getLayout();
+                int columns = catalogColumns(viewport.getWidth());
+                if (grid.getColumns() != columns) grid.setColumns(columns);
+            }
+        }
+
         @Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
         @Override public int getScrollableUnitIncrement(Rectangle r, int orientation, int direction) { return 16; }
         @Override public int getScrollableBlockIncrement(Rectangle r, int orientation, int direction) { return r.height; }

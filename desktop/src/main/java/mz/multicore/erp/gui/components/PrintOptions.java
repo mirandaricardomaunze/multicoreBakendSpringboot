@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.components;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -143,7 +144,7 @@ public record PrintOptions(
         }
         if (value < 1 || value > pageCount) {
             throw new IllegalArgumentException(
-                    "O documento tem " + pageCount + " página(s); a página " + value + " não existe.");
+                    "O documento tem " + DisplayCounts.of(pageCount, "página", "páginas") + "; a página " + value + " não existe.");
         }
         return value;
     }

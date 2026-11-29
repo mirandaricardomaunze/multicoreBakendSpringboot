@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.backup.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import mz.multicore.erp.modules.backup.dto.PhysicalBackupResultDTO;
 import org.slf4j.Logger;
@@ -79,7 +80,7 @@ public class ScheduledBackupService {
             int removed = applyRetention();
             String msg = "Backup automático concluído: " + result.filePath()
                     + " (" + (result.sizeBytes() / 1024) + " KB)"
-                    + (removed > 0 ? "; " + removed + " backup(s) antigo(s) removido(s)" : "");
+                    + (removed > 0 ? "; " + DisplayCounts.of(removed, "cópia antiga removida", "cópias antigas removidas") : "");
             lastRun = new LastRun(LocalDateTime.now(), true, msg);
             auditLogService.logEvent(null, null, "BACKUP_AUTO_OK", msg);
             log.info(msg);

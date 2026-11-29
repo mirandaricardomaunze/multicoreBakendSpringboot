@@ -83,6 +83,8 @@ pagamentos, stock ou documentos fiscais. Substitui, no que colidir, as decisões
 | PD-13 | Fechar Caixa | Distintivo `F12`, sem vermelho de fundo |
 | PD-14 | Barra lateral | Recolhe abaixo de 1600 px; favorito não duplica |
 | PD-15 | Nome do operador | Nome da sessão para o próprio; login para outro operador |
+| PD-16 | Portátil de 1366 px | Catálogo com 42% da largura e pelo menos 3 colunas (eram 2, com o carrinho vazio a ocupar dois terços) |
+| PD-17 | Nome do artigo | Sempre duas linhas, quebradas por palavras e com reticências; o nome inteiro fica na dica |
 
 Teste: `PosDesignHarnessTest`. Os testes do cabeçalho em `PosLayoutTest` e
 `PosProfessionalErgonomicsHarnessTest` passam a exigir 4 colunas.

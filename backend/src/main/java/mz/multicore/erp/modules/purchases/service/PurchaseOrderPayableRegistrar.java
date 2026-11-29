@@ -70,7 +70,7 @@ public class PurchaseOrderPayableRegistrar {
                 purchase.getTaxAmount(), purchase.getTotalAmount(), BigDecimal.ZERO, false));
         auditLogService.logCurrent("PURCHASE_ORDER_PAYABLE",
                 "Compra " + purchase.getPurchaseNumber() + " criada pela recepção da encomenda "
-                        + order.getOrderNumber() + " (" + purchase.getTotalAmount().toPlainString() + " MT)");
+                        + order.getOrderNumber() + " (" + mz.multicore.erp.architecture.format.DisplayNumbers.money(purchase.getTotalAmount()) + " MT)");
     }
 
     private LineCalculator.LineAmounts addLine(Purchase purchase, PurchaseOrderLine source, BigDecimal quantity) {

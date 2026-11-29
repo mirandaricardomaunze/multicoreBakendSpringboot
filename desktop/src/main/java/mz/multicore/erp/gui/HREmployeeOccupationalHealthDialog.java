@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+import mz.multicore.erp.architecture.format.DisplayDurations;
 import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.DateField;
 import mz.multicore.erp.gui.components.FeedbackType;
@@ -189,10 +191,10 @@ final class HREmployeeOccupationalHealthDialog {
                         "Trabalhadores no activo que nunca fizeram exame de aptidão. Quem nunca fez "
                                 + "não aparece nos avisos de validade — é aqui que aparece."));
         tabs.addTab("Custos do ano", UIHelper.icon("fas-coins", 14, UIHelper.APPROVED_GREEN), complianceTable(costs,
-                String.format("De %s a %s · %d exame(s) com custo · total %s · por pagar %s. "
+                String.format("De %s a %s · %s com custo · total %s · por pagar %s. "
                                 + "O exame de aptidão é encargo do empregador, nunca do trabalhador.",
                         snapshot.costs().from().format(DATE_FMT), snapshot.costs().to().format(DATE_FMT),
-                        snapshot.costs().examCount(), money(snapshot.costs().total()), money(snapshot.costs().pending()))));
+                        DisplayCounts.of(snapshot.costs().examCount(), "exame", "exames"), money(snapshot.costs().total()), money(snapshot.costs().pending()))));
 
         ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow,
                 "Saúde Ocupacional — Conformidade e Custos", "fas-shield-alt",
@@ -296,8 +298,8 @@ final class HREmployeeOccupationalHealthDialog {
 
     private static String healthSituation(OccupationalHealthExamDTO exam) {
         return switch (exam.validityStatus()) {
-            case "EXPIRED" -> "Expirado há " + Math.abs(exam.daysUntilExpiry()) + " dia(s)";
-            case "EXPIRING" -> "Renovar em " + exam.daysUntilExpiry() + " dia(s)";
+            case "EXPIRED" -> "Expirado há " + DisplayDurations.days(exam.daysUntilExpiry());
+            case "EXPIRING" -> "Renovar em " + DisplayDurations.days(exam.daysUntilExpiry());
             default -> "Válido";
         };
     }

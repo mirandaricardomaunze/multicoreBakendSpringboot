@@ -46,6 +46,9 @@ public final class AuditActionLabels {
 
     public static String label(String code) {
         if (code == null || code.isBlank()) return "—";
+        String known = AuditActionCatalog.LABELS.get(code);
+        if (known != null) return known;
+        // Older entries already in the database, written before the catalogue existed.
         for (Map.Entry<String, String> subject : SUBJECTS.entrySet()) {
             if (code.equals(subject.getKey())) return subject.getValue();
             if (code.startsWith(subject.getKey() + "_")) {

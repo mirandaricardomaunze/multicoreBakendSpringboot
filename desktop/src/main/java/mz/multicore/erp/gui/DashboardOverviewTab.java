@@ -157,13 +157,13 @@ final class DashboardOverviewTab {
         salesValLabel.setText(String.format("%,.2f MT", data.totalSales()));
         boolean comparable = DashboardTrendCalculator.hasComparison(data.compLabel());
         salesTrendBadge.updateTrend(data.salesTrendPercent(), data.compLabel());
-        salesTrendBadge.setVisible(comparable);
+        salesTrendBadge.setVisible(comparable && data.salesTrendPercent() != null); // RF-02: no base, no badge
         salesSubLabel.setText(DashboardTrendCalculator.activityHint(data.totalSales(), data.previousSales(), data.compLabel(),
                 "Valor médio: " + DashboardTrendCalculator.formatAverageTicket(data.salesAvgTicket())));
 
         posSalesValLabel.setText(String.format("%,.2f MT", data.posSalesAmount()));
         posTrendBadge.updateTrend(data.posTrendPercent(), data.compLabel());
-        posTrendBadge.setVisible(comparable);
+        posTrendBadge.setVisible(comparable && data.posTrendPercent() != null);
         posSalesCountSub.setText(DashboardTrendCalculator.activityHint(data.posSalesAmount(), data.previousPosSales(), data.compLabel(),
                 String.format("%d venda%s · média: %,.2f MT", data.posSalesCount(), data.posSalesCount() == 1 ? "" : "s", data.posAvgTicket())));
 
@@ -178,7 +178,7 @@ final class DashboardOverviewTab {
         financialChart.setData(
                 new String[]{"Vendas", "Compras", "IVA"},
                 new BigDecimal[]{data.totalSales(), data.totalPurchases(), data.netVat().abs()},
-                new Color[]{UIHelper.ACCENT_BLUE, UIHelper.APPROVED_GREEN, UIHelper.PENDING_YELLOW}
+                new Color[]{UIHelper.ACCENT_BLUE, UIHelper.ACCENT_BLUE, UIHelper.ACCENT_BLUE}
         );
 
         BigDecimal directCommercialSales = data.totalSales().subtract(data.posSalesAmount());
@@ -201,7 +201,8 @@ final class DashboardOverviewTab {
         financialStructurePieChart.setData(
                 new String[]{"Receitas Vendas", "Compras Stock", "IVA Líquido"},
                 new BigDecimal[]{data.totalSales(), data.totalPurchases(), data.netVat().abs()},
-                new Color[]{UIHelper.ACCENT_BLUE, UIHelper.REJECTED_RED, UIHelper.PENDING_YELLOW}
+                // Purchases are not an error: no red (red means something to fix).
+                new Color[]{UIHelper.ACCENT_BLUE, UIHelper.TEXT_MUTED, UIHelper.PENDING_YELLOW}
         );
 
         topProductsWidget.setProducts(data.topProducts());

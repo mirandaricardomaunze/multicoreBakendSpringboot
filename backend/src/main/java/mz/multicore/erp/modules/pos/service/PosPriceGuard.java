@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.pos.service;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
@@ -83,7 +84,7 @@ public class PosPriceGuard {
     private void logTypedWeights(POSCheckoutRequest request) {
         for (POSCheckoutLineRequest line : request.lines()) {
             if (!POSCheckoutLineRequest.WEIGHT_TYPED.equals(line.weightSource())) continue;
-            auditLogService.logCurrent("POS_WEIGHT_MANUAL", "Venda ao peso com peso escrito à mão: " + line.quantity()
+            auditLogService.logCurrent("POS_WEIGHT_MANUAL", "Venda ao peso com peso escrito à mão: " + DisplayNumbers.qty(line.quantity())
                     + " kg do artigo " + line.productId() + ".");
         }
     }

@@ -32,7 +32,7 @@ public final class AccountingPanel extends JPanel {
         this.accountingApiClient = accountingApiClient;
         setLayout(new BorderLayout(0, 15));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.XL, Spacing.XL, Spacing.XL, Spacing.XL));
+        setBorder(Spacing.moduleRoot());
 
         JPanel top = new JPanel(new BorderLayout());
         top.setOpaque(false);

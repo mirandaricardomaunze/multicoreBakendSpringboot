@@ -108,7 +108,7 @@ public class StockPanel extends JPanel {
 
         setLayout(new BorderLayout(0, 8));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
+        setBorder(Spacing.moduleRoot());
 
         JPanel topBar = new JPanel(new BorderLayout());
         topBar.setOpaque(false);

@@ -1,7 +1,7 @@
 # Tarefa actual
 
 Estado: **estabilização para produção**
-Actualizado em: 2026-11-16
+Actualizado em: 2026-11-29
 Histórico: [até 2026-10-31](archive/current-history-through-2026-10-31.md) ·
 [até 2026-10-10](archive/current-history-through-2026-10-10.md)
 
@@ -107,6 +107,11 @@ concluídos devem ser movidos para `tasks/archive/` no fecho de cada fase.
     seta das listas sem quadrado cinzento, Fecho Cego em português. SPEC `docs/ECRAS_FORA_DA_REGRA_SPEC.md`.
 55. **Ortografia anterior ao Acordo (2026-11-17, decisão do responsável):** Actualizar, Seleccione, Activo; "Fatura" fica;
     sem inglês visível. `CONVENTIONS.md` §1, SPEC `docs/ORTOGRAFIA_SPEC.md`, `OrthographyHarnessTest`.
+56. **Galeria ao vivo e polimento com dados reais (2026-11-29):** `LiveGalleryTest` fotografa a janela real contra um
+    backend de revisão (`scripts/empresa-exemplo.py` + `scripts/galeria-dados.py`). Corrigido o que ela revelou: valores e
+    plurais em bruto (FN-12/FN-13, `DisplayCounts`/`DisplayDurations`), auditoria toda em português (`AuditActionCatalog`),
+    semente moçambicana, POS com 3 colunas e nomes em 2 linhas (PD-16/17), Painel sem "+100%" nem 100% inventado,
+    botões de contorno de raiz, margem única dos módulos (ECR-12), cor dos KPIs só em alertas (KFC-08). SPEC `docs/GALERIA_VISUAL_SPEC.md`.
 
 35. **Painel Executivo com Tema e Modais Próprios:**
     - O painel abre no tema da aplicação e acompanha a troca de tema sem fechar.

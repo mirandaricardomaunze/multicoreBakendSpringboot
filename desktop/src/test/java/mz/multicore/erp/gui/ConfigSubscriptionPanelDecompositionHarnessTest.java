@@ -64,9 +64,9 @@ class ConfigSubscriptionPanelDecompositionHarnessTest {
     @DisplayName("CSP-03: Renderização do cartão de subscrição e formatação visual")
     void csp03_rendererLogicAndStates() {
         assertEquals("—", ConfigSubscriptionCardRenderer.daysText(null));
-        assertEquals("Expirada há 3 dia(s)", ConfigSubscriptionCardRenderer.daysText(-3L));
+        assertEquals("Expirada há 3 dias", ConfigSubscriptionCardRenderer.daysText(-3L));
         assertEquals("Expira hoje", ConfigSubscriptionCardRenderer.daysText(0L));
-        assertEquals("15 dia(s)", ConfigSubscriptionCardRenderer.daysText(15L));
+        assertEquals("15 dias", ConfigSubscriptionCardRenderer.daysText(15L));
 
         assertEquals(UIHelper.TEXT_LIGHT, ConfigSubscriptionCardRenderer.daysColor(null));
         assertEquals(UIHelper.REJECTED_RED, ConfigSubscriptionCardRenderer.daysColor(-1L));

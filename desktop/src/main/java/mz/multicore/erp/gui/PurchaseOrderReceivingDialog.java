@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.MoneyField;
@@ -154,8 +155,8 @@ public class PurchaseOrderReceivingDialog {
                 BigDecimal totalAccounted = goodQty.add(damagedQty).add(missingQty);
                 if (totalAccounted.compareTo(line.outstandingQuantity()) > 0) {
                     throw new IllegalArgumentException(
-                            "Linha '" + line.productName() + "': a soma conferida (" + totalAccounted
-                                    + ") não pode exceder o saldo pendente (" + line.outstandingQuantity() + ")."
+                            "Linha '" + line.productName() + "': a soma conferida (" + DisplayNumbers.qty(totalAccounted)
+                                    + ") não pode exceder o saldo pendente (" + DisplayNumbers.qty(line.outstandingQuantity()) + ")."
                     );
                 }
 

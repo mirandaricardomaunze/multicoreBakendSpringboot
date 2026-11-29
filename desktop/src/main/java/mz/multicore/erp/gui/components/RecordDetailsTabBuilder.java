@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.components;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.comercial.dto.OrderDTO;
 
@@ -39,7 +40,7 @@ public final class RecordDetailsTabBuilder {
                         lineNum++,
                         line.productName(),
                         lote,
-                        line.quantity() + " un.",
+                        DisplayNumbers.qty(line.quantity()) + " un.",
                         emb,
                         String.format("%.2f MT", line.unitPrice()),
                         String.format("%.2f MT", line.lineTotal())

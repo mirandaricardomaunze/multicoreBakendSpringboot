@@ -35,7 +35,7 @@ public class PerformancePanel extends JPanel {
     public PerformancePanel(PerformanceApiClient apiClient, DesktopSession session) {
         setLayout(new BorderLayout(0, 15));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.XL, Spacing.XL, Spacing.XL, Spacing.XL));
+        setBorder(Spacing.moduleRoot());
 
         JPanel north = new JPanel();
         north.setOpaque(false);

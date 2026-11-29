@@ -211,7 +211,7 @@ public class PosCheckoutAndPaymentService {
             orderCommands.markQuotationConvertedByPos(request.quotationId(), request.companyId(), savedInvoice)
                     .ifPresent(quotation -> auditLogService.logCurrent("QUOTATION_CONVERT_POS", "Cotação "
                             + quotation.getQuotationNumber() + " convertida no POS através da fatura "
-                            + savedInvoice.getInvoiceNumber() + ". Total: " + savedInvoice.getTotalAmount() + " MT."));
+                            + savedInvoice.getInvoiceNumber() + ". Total: " + DisplayNumbers.money(savedInvoice.getTotalAmount()) + " MT."));
         }
 
         if (hasMultiPayments) {

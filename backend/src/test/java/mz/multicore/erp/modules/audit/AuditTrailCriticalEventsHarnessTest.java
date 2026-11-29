@@ -284,7 +284,7 @@ class AuditTrailCriticalEventsHarnessTest {
         userService.toggleUserStatus("operador1", false);
         verify(auditLogService, times(1)).logCurrent(
                 eq("USER_STATUS_CHANGE"),
-                contains("INATIVO")
+                contains("inactivo")
         );
     }
 

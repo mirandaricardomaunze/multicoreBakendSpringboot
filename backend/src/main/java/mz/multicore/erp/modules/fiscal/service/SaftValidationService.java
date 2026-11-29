@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.fiscal.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.modules.fiscal.dto.FiscalSalesExportDTO;
 import mz.multicore.erp.modules.fiscal.dto.SaftValidationResult;
 import org.springframework.beans.factory.annotation.Value;
@@ -49,7 +50,7 @@ public class SaftValidationService {
             List<String> errors = SaftXsdValidator.validate(xml, xsd);
             boolean valid = errors.isEmpty();
             return new SaftValidationResult(true, valid, errors,
-                    valid ? "SAF-T válido face à XSD." : errors.size() + " erro(s) de validação.");
+                    valid ? "SAF-T válido face à XSD." : DisplayCounts.of(errors.size(), "erro", "erros") + " de validação.");
         } catch (Exception e) {
             return new SaftValidationResult(true, false, List.of(String.valueOf(e.getMessage())),
                     "Falha ao validar contra a XSD: " + e.getMessage());

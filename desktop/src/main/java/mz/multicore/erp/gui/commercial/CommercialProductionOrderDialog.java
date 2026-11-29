@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.desktop.client.ProductionApiClient;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.inventory.dto.WarehouseDTO;
@@ -86,7 +87,7 @@ public final class CommercialProductionOrderDialog {
             public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
                 super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
                 if (value instanceof BomMatch m) {
-                    setText("[" + m.bom.bomCode() + "] " + m.bom.finishedProductName() + " (Qtd: " + m.item.quantity() + ")");
+                    setText("[" + m.bom.bomCode() + "] " + m.bom.finishedProductName() + " (Qtd: " + DisplayNumbers.qty(m.item.quantity()) + ")");
                 }
                 return this;
             }

@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+import mz.multicore.erp.architecture.format.DisplayDurations;
 import mz.multicore.erp.desktop.client.*;
 import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -118,7 +120,7 @@ public class NotificationFeed {
         Long days = sub.daysRemaining();
         if (!blocked && (days == null || days < 0 || days > SUBSCRIPTION_ALERT_DAYS)) return;
         String status = sub.statusLabel() == null ? "indisponível" : sub.statusLabel();
-        String title = blocked ? "Assinatura " + status.toLowerCase() : days == 0 ? "A assinatura expira hoje" : "A assinatura expira em " + days + " dia(s)";
+        String title = blocked ? "Assinatura " + status.toLowerCase() : days == 0 ? "A assinatura expira hoje" : "A assinatura expira em " + DisplayDurations.days(days);
         String detail = sub.planLabel() == null ? "Consulte a sua assinatura" : "Plano " + sub.planLabel();
         String when = sub.validUntil() == null ? status : sub.validUntil().format(UIHelper.DATE_FMT);
         items.add(new NotificationItem("Assinatura", title, detail, when, "config", blocked ? 3 : 2));
@@ -157,11 +159,11 @@ public class NotificationFeed {
             if (s == null) return;
             int crit = s.criticalRiskCount(); int blk = s.blockedClientsCount(); int high = s.highRiskCount(); BigDecimal overdue = s.totalOverdue();
             if (crit > 0 || blk > 0) {
-                items.add(new NotificationItem("Risco de Crédito", String.format("Risco Crítico: %d cliente(s) bloqueado(s) ou em incumprimento", crit + blk),
+                items.add(new NotificationItem("Risco de Crédito", "Risco crítico: " + DisplayCounts.of(crit + blk, "cliente bloqueado ou em incumprimento", "clientes bloqueados ou em incumprimento"),
                         String.format("Total vencido em mora: %s. Acção de cobrança requerida.", formatMoney(overdue != null ? overdue : BigDecimal.ZERO)),
                         "Cobrança urgente", "risco_credito", 3));
             } else if (high > 0 && overdue != null && overdue.signum() > 0) {
-                items.add(new NotificationItem("Risco de Crédito", String.format("Risco Elevado: %d cliente(s) com faturas em mora", high),
+                items.add(new NotificationItem("Risco de Crédito", "Risco elevado: " + DisplayCounts.of(high, "cliente", "clientes") + " com faturas em mora",
                         String.format("Total vencido em mora: %s.", formatMoney(overdue)), "Acompanhar", "risco_credito", 2));
             }
         } catch (Exception ignored) {}

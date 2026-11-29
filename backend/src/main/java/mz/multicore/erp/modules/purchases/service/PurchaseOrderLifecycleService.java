@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.purchases.service;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.pricing.LineCalculator;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
@@ -184,7 +185,7 @@ public class PurchaseOrderLifecycleService {
         PurchaseOrder saved = orderRepository.saveAndFlush(order);
         auditLogService.logCurrent("PURCHASE_ORDER_UPDATE",
                 "Encomenda " + saved.getOrderNumber() + " actualizada antes da recepção. Total: "
-                        + saved.getTotalAmount() + " MT.");
+                        + DisplayNumbers.money(saved.getTotalAmount()) + " MT.");
         return saved;
     }
 

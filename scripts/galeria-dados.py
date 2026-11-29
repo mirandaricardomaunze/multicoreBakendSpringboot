@@ -81,18 +81,18 @@ SUPPLIERS = [
     ("Panificadora Central", "400300204", "geral@panificadora.co.mz", "Bairro Malhangalene, Maputo", "Sra. Nhaca"),
 ]
 
-# (número, nome, departamento, função, salário, admissão)
+# (número, nome, departamento, perfil no sistema, salário, admissão)
 EMPLOYEES = [
-    ("MZ-101", "Celeste Mabunda", "Loja", "Operadora de Caixa", 12500, "2023-03-01"),
-    ("MZ-102", "Hélder Sitoe", "Loja", "Operador de Caixa", 12500, "2024-01-15"),
-    ("MZ-103", "Joana Macuácua", "Loja", "Repositora", 10200, "2022-07-11"),
-    ("MZ-104", "Armando Cumbe", "Armazém", "Fiel de Armazém", 16800, "2021-09-01"),
-    ("MZ-105", "Rosa Nhantumbo", "Armazém", "Ajudante de Armazém", 9800, "2024-06-03"),
-    ("MZ-106", "Edson Matsinhe", "Comercial", "Vendedor Externo", 18500, "2022-02-14"),
-    ("MZ-107", "Lurdes Chongo", "Financeiro", "Técnica de Contabilidade", 26500, "2020-11-02"),
-    ("MZ-108", "Benedito Langa", "Administração", "Gerente de Loja", 48000, "2019-05-20"),
-    ("MZ-109", "Fátima Bila", "Comercial", "Assistente Comercial", 15200, "2025-02-03"),
-    ("MZ-110", "Orlando Massingue", "Logística", "Motorista", 13900, "2023-10-09"),
+    ("MZ-101", "Celeste Mabunda", "Loja", "SELLER", 12500, "2023-03-01"),
+    ("MZ-102", "Hélder Sitoe", "Loja", "SELLER", 12500, "2024-01-15"),
+    ("MZ-103", "Joana Macuácua", "Loja", "EMPLOYEE", 10200, "2022-07-11"),
+    ("MZ-104", "Armando Cumbe", "Armazém", "EMPLOYEE", 16800, "2021-09-01"),
+    ("MZ-105", "Rosa Nhantumbo", "Armazém", "EMPLOYEE", 9800, "2024-06-03"),
+    ("MZ-106", "Edson Matsinhe", "Comercial", "SELLER", 18500, "2022-02-14"),
+    ("MZ-107", "Lurdes Chongo", "Financeiro", "EMPLOYEE", 26500, "2020-11-02"),
+    ("MZ-108", "Benedito Langa", "Administração", "MANAGER", 48000, "2019-05-20"),
+    ("MZ-109", "Fátima Bila", "Comercial", "SELLER", 15200, "2025-02-03"),
+    ("MZ-110", "Orlando Massingue", "Logística", "EMPLOYEE", 13900, "2023-10-09"),
 ]
 
 

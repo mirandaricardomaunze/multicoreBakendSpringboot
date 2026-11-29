@@ -123,7 +123,7 @@ public class PosReturnAndVoucherService {
         auditLogService.logCurrent("POS_RETURN",
                 "Devolução POS da fatura " + invoice.getInvoiceNumber()
                         + " via nota de crédito " + approved.noteNumber()
-                        + ". Total: " + approved.totalAmount() + " MT. Motivo: " + request.reason()
+                        + ". Total: " + DisplayNumbers.money(approved.totalAmount()) + " MT. Motivo: " + request.reason()
                         + (voucher != null ? " (Vale emitido: " + voucher.getCode() + ")" : ""));
         return new POSReturnResultDTO(approved, voucher != null ? toDTO(voucher) : null);
     }

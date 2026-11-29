@@ -43,7 +43,7 @@ import mz.multicore.erp.gui.pos.contingency.PosContingencySyncService;
  */
 public class POSPanel extends JPanel {
 
-    static final double CATALOG_WIDTH_RATIO = 0.36;
+    static final double CATALOG_WIDTH_RATIO = 0.42; // three catalogue columns at 1366 px (POS_DESIGN_ECRA_SPEC PD-16)
     static final int CATALOG_MIN_WIDTH = 380;
     static final int CART_MIN_WIDTH = 650;
 

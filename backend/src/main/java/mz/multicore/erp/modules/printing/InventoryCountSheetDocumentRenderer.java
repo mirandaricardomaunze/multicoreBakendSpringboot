@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.printing;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import com.lowagie.text.Element;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
@@ -46,7 +47,7 @@ public class InventoryCountSheetDocumentRenderer {
                 warehouseFilter == null ? "Todos os armazéns da empresa"
                         : "Armazém: " + warehouseFilter.getName(),
                 PdfTheme.bodyFont()));
-        left.addElement(new Paragraph(total + " artigo(s) a contar", PdfTheme.smallFont()));
+        left.addElement(new Paragraph(DisplayCounts.of(total, "artigo", "artigos") + " a contar", PdfTheme.smallFont()));
         table.addCell(left);
 
         PdfPCell right = new PdfPCell();

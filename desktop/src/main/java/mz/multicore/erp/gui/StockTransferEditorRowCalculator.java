@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.quantity.LogisticsLoadCalculator;
 import mz.multicore.erp.gui.components.ProductSearchComboBox;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
@@ -89,7 +90,7 @@ final class StockTransferEditorRowCalculator {
                 vehicleField.putClientProperty("JTextField.placeholderText", "Sugerido: " + vehicleType);
             }
         }
-        totalLinesLabel.setText("Itens: " + model.getRowCount() + " | Qtd Total: " + sumQty.stripTrailingZeros().toPlainString() + vehicleInfo);
+        totalLinesLabel.setText("Itens: " + model.getRowCount() + " | Qtd Total: " + DisplayNumbers.qty(sumQty) + vehicleInfo);
         totalValueLabel.setText("Total da Transferência: " + sumTotal.setScale(2, RoundingMode.HALF_UP) + " MT");
     }
 

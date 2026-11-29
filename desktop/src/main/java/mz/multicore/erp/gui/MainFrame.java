@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.session.DesktopSession;
 import mz.multicore.erp.desktop.session.DesktopSessionStore;
@@ -566,7 +567,7 @@ public class MainFrame extends JFrame {
 
     public void openCurrencyDialog() {
         new mz.multicore.erp.gui.components.CurrencyExchangeDialog(this, BigDecimal.valueOf(1000), res -> {
-            ToastManager.success(this, "Câmbio: " + res.foreignAmount() + " " + res.currency().name() + " = " + res.mznEquivalent() + " MT");
+            ToastManager.success(this, "Câmbio: " + DisplayNumbers.money(res.foreignAmount()) + " " + res.currency().name() + " = " + DisplayNumbers.money(res.mznEquivalent()) + " MT");
         }).setVisible(true);
     }
 

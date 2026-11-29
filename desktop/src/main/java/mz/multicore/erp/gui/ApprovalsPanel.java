@@ -63,7 +63,7 @@ public class ApprovalsPanel extends JPanel {
 
         setLayout(new BorderLayout(0, 10));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
+        setBorder(Spacing.moduleRoot());
 
         JPanel kpiGrid = KpiCard.createGrid(4);
         kpiGrid.add(KpiCard.createCard("Pedidos Pendentes", kpiPendingCount = new JLabel("0"), "Aguardam decisão", "fas-hourglass-half", UIHelper.PENDING_YELLOW));

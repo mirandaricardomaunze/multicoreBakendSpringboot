@@ -51,7 +51,7 @@ public class FinanceiroPanel extends JPanel {
 
         setLayout(new BorderLayout(0, 10));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.MD, Spacing.LG, Spacing.MD, Spacing.LG));
+        setBorder(Spacing.moduleRoot());
 
         JPanel north = new JPanel();
         north.setOpaque(false);

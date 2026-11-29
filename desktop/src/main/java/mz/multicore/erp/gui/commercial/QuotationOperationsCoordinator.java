@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.ProductionApiClient;
 import mz.multicore.erp.gui.components.*;
@@ -83,7 +84,7 @@ final class QuotationOperationsCoordinator {
         UIHelper.runWithProgress(owner, "A converter em encomenda…", () -> apiClient.convertQuotation(id),
                 order -> {
                     owner.showSuccess("Cotação " + number + " convertida na encomenda " + order.orderNumber()
-                            + "; total " + order.totalAmount() + " MT, pendente de aprovação.");
+                            + "; total " + DisplayNumbers.money(order.totalAmount()) + " MT, pendente de aprovação.");
                     owner.refresh();
                     if (ordersRefresh != null) ordersRefresh.run();
                 }, error -> owner.showError("converter a cotação", error));
@@ -99,7 +100,7 @@ final class QuotationOperationsCoordinator {
         UIHelper.runWithProgress(owner, "A converter em fatura…", () -> apiClient.convertQuotationToInvoice(id),
                 invoice -> {
                     owner.showSuccess("Cotação " + number + " convertida na fatura " + invoice.invoiceNumber()
-                            + "; total " + invoice.totalAmount() + " MT.");
+                            + "; total " + DisplayNumbers.money(invoice.totalAmount()) + " MT.");
                     owner.refresh();
                     if (ordersRefresh != null) ordersRefresh.run();
                 }, error -> owner.showError("converter a cotação em fatura", error));

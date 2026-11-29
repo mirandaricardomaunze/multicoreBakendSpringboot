@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayDurations;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.subscription.dto.MySubscriptionDTO;
@@ -49,8 +50,8 @@ final class ConfigSubscriptionCardRenderer {
 
     static String daysText(Long days) {
         if (days == null) return "—";
-        if (days < 0) return "Expirada há " + Math.abs(days) + " dia(s)";
-        return days == 0 ? "Expira hoje" : days + " dia(s)";
+        if (days < 0) return "Expirada há " + DisplayDurations.days(days);
+        return days == 0 ? "Expira hoje" : DisplayDurations.days(days);
     }
 
     static Color daysColor(Long days) {

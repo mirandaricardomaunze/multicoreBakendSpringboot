@@ -222,12 +222,20 @@ public class SimpleBarChart extends JPanel {
 
             g.setFont(Typography.CAPTION);
             g.setColor(UIHelper.TEXT_MUTED);
-            String label = i < labels.length && labels[i] != null ? labels[i] : "";
+            String label = fitLabel(i < labels.length && labels[i] != null ? labels[i] : "", g.getFontMetrics(), slot - 6);
             int labelWidth = g.getFontMetrics().stringWidth(label);
             g.drawString(label, x + (barWidth - labelWidth) / 2, top + chartHeight + 22);
         }
 
         g.dispose();
+    }
+
+    /** A category name that does not fit its slot ends in "…" instead of being cut by the next bar. */
+    static String fitLabel(String label, java.awt.FontMetrics metrics, int width) {
+        if (metrics.stringWidth(label) <= width) return label;
+        String body = label;
+        while (!body.isEmpty() && metrics.stringWidth(body + "…") > width) body = body.substring(0, body.length() - 1);
+        return body.strip() + "…";
     }
 
     private static Color lighten(Color color, float factor) {

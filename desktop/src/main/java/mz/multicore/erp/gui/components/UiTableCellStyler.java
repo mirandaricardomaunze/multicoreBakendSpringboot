@@ -101,6 +101,8 @@ final class UiTableCellStyler {
      * sempre como dd/MM/yyyy (com HH:mm quando há hora), mesmo quando chegam em ISO (2026-11-14T10:20).
      */
     static String formatValue(Object value) {
+        // One sign for "nothing here" in every table: screens wrote "-" or "—" (live gallery, 2026-11-29).
+        if (value instanceof String s && s.trim().equals("-")) return "—";
         String date = formatDate(value);
         if (date != null) return date;
         if (value instanceof BigDecimal bd) return TableCellRenderers.format(bd, 2, "");

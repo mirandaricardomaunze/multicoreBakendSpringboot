@@ -49,7 +49,7 @@ public final class FleetPanel extends JPanel {
 
         setLayout(new BorderLayout(0, 12));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.LG, Spacing.XL, Spacing.XL, Spacing.XL));
+        setBorder(Spacing.moduleRoot());
 
         JPanel headerPanel = new JPanel();
         headerPanel.setOpaque(false);

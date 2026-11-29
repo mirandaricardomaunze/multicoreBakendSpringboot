@@ -52,6 +52,7 @@ cortavam texto.
 | ECR-08 | Filtros nunca esmagados: uma fila quando cabem, segunda fila com a largura toda quando não; centrados com os botões | `ecr08_filtersNeverSqueezed` |
 | ECR-10 | Com uma linha extra nos filtros, título e botões alinham com a primeira linha de campos | `ecr10_alignsWithFirstLineOfFilters` |
 | ECR-11 | Auditoria de todos os ecrãs: cada módulo e ecrã de sector, todos os separadores, a 1270 px e 1100 px; nenhum cabeçalho com título ou botões fora da linha, filtros esmagados, peças sobrepostas ou botões cortados | `AllScreensHeaderAuditTest` (relatório em `desktop/target/all-screens-header-audit.txt`) |
+| ECR-12 | Margem exterior de todos os módulos igual à de Vendas (`Spacing.moduleRoot()`); a fila de separadores deixa de saltar ao mudar de módulo (começava a 97, 104, 112, 117 ou 133 px) | `ModuleRootPaddingHarnessTest` |
 | ECR-09 | Todo o ecrã com filtros (excepto diálogos) usa o cabeçalho comum | `ecr09_everyScreenUsesTheSharedHeader` |
 
 ## 4. Fora de âmbito

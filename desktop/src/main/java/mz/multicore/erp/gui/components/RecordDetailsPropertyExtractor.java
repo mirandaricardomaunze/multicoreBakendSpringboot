@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.components;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.modules.comercial.dto.ClientDTO;
 import mz.multicore.erp.modules.comercial.dto.OrderDTO;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
@@ -40,7 +41,7 @@ public final class RecordDetailsPropertyExtractor {
                 list.add(new RecordDetailsDialog.PropertyItem("Data de Entrega Prevista", order.deliveryOverdue() ? d + " (em atraso)" : d));
             }
             if (order.quotationNumber() != null && !order.quotationNumber().isBlank()) list.add(new RecordDetailsDialog.PropertyItem("Cotação de Origem", order.quotationNumber()));
-            list.add(new RecordDetailsDialog.PropertyItem("Impressões Oficiais", order.printCount() + " vez(es)"));
+            list.add(new RecordDetailsDialog.PropertyItem("Impressões Oficiais", DisplayCounts.of(order.printCount(), "vez", "vezes")));
             return list;
         }
 

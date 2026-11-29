@@ -12,6 +12,7 @@ import java.util.Set;
  */
 public final class StatusTone {
 
+    /** A draft ("Rascunho") is NEUTRAL: it has not entered any flow yet, and blue text read as a link. */
     public enum Tone { GOOD, BAD, WARN, INFO, NEUTRAL }
 
     private static final Set<String> GOOD = Set.of(
@@ -36,7 +37,7 @@ public final class StatusTone {
             "CRÍTICO", "CRITICO", "BAIXO", "STOCK BAIXO");
     private static final Set<String> INFO = Set.of(
             "PROCESSING", "EM PROCESSAMENTO", "SHIPPED", "ENVIADO", "EM TRÂNSITO", "EM TRANSITO", "IN_TRANSIT",
-            "SCHEDULED", "AGENDADO", "DRAFT", "RASCUNHO", "SEPARATED", "SEPARADO", "GUIDED", "EXPEDIDO POR GUIA",
+            "SCHEDULED", "AGENDADO", "SEPARATED", "SEPARADO", "GUIDED", "EXPEDIDO POR GUIA",
             "TRANSFERRED", "TRANSFERIDO", "TRANSFERIDO PARA A LOJA", "PLANEADA", "EM PRODUÇÃO", "EM_PRODUCAO",
             "EM PRODUCAO", "SUSPENDED", "SUSPENSO", "ISSUED", "EMITIDA", "EMITIDO");
 

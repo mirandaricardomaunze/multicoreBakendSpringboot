@@ -54,8 +54,8 @@ final class StockBatchesViewCoordinator {
             else if (days <= owner.EXPIRY_SOON_DAYS) soon++;
         }
         if (expired == 0 && soon == 0) {
-            owner.batchesSummary.setForeground(UIHelper.APPROVED_GREEN);
-            owner.batchesSummary.setText("Sem lotes vencidos ou a vencer em breve.");
+            // Nothing to warn about: no sentence, the table speaks for itself.
+            owner.batchesSummary.setText(" ");
         } else {
             owner.batchesSummary.setForeground(expired > 0 ? UIHelper.REJECTED_RED : UIHelper.PENDING_YELLOW);
             owner.batchesSummary.setText(String.format("%d lote%s vencido%s · %d a vencer em até %d dias",

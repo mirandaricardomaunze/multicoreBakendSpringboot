@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.subscription.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
@@ -165,12 +166,12 @@ public class SubscriptionRenewalService {
         paymentRepository.save(payment);
 
         auditLogService.logEvent(CurrentUserContext.getUsername(), companyId, "SUBSCRIPTION_RENEWAL",
-                String.format("Plano '%s' renovado por %d mês(es) até %s para '%s'.",
-                        plan.label(), months, newValidUntil, company.getName()));
+                String.format("Plano '%s' renovado por %s até %s para '%s'.",
+                        plan.label(), DisplayCounts.of(months, "mês", "meses"), newValidUntil, company.getName()));
 
         return new SubscriptionPaymentResultDTO(
                 true,
-                "Plano renovado com sucesso por " + months + " mês(es).",
+                "Plano renovado com sucesso por " + DisplayCounts.of(months, "mês", "meses") + ".",
                 null,
                 lifecycleService.getMySubscription()
         );

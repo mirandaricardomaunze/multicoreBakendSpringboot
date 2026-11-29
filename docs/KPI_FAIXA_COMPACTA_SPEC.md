@@ -43,6 +43,7 @@ num ecrã 1366×768 isso era cerca de um quarto da área útil, e a tabela ficav
 | KFC-05 | Só os painéis da lista usam `createHeroGrid` | `kfc05_heroGridOnlyOnDashboards` |
 | KFC-06 | Nenhum ecrã com `JTable` monta KPIs numa grelha improvisada | `kfc06_noAdHocKpiGridsAboveTables` |
 | KFC-07 | Valor grande (ex. `1.125.450.000.000,00 MT`) nunca passa da borda, de 150 a 400 px: a letra encolhe, depois a nota esconde-se, por fim reticências com tooltip | `kfc07_largeValueNeverOverflows` |
+| KFC-08 | A cor do cartão (faixa e ícone) só aparece num alerta com valor (vermelho, âmbar, laranja); os restantes ficam no cinzento do tema. Azul, roxo e verde por cartão eram decoração (galeria ao vivo, 2026-11-29) | `UiPrecisionHarnessTest` UP-10 a UP-12 |
 
 ## 4. Próximos passos possíveis
 

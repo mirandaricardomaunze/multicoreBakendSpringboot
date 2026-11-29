@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.components;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.MultiCurrencyEngine.Currency;
 
 import javax.swing.*;
@@ -145,7 +146,7 @@ public class CurrencyExchangeDialog extends JDialog {
         if (curr == null) curr = Currency.USD;
 
         BigDecimal rate = MultiCurrencyEngine.getExchangeRate(curr);
-        rateLabel.setText("Taxa de Câmbio: 1 " + curr.name() + " = " + rate.toPlainString() + " MT");
+        rateLabel.setText("Taxa de Câmbio: 1 " + curr.name() + " = " + DisplayNumbers.qty(rate) + " MT");
 
         BigDecimal totalForeign = MultiCurrencyEngine.convertToForeign(totalMzn, curr);
         totalForeignLabel.setText(MultiCurrencyEngine.formatCurrency(totalForeign, curr));

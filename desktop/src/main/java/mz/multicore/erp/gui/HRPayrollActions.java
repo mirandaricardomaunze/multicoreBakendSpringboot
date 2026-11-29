@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernMessageDialog;
@@ -122,8 +123,8 @@ final class HRPayrollActions {
         scroll.setPreferredSize(new Dimension(760, 340));
 
         ModernMessageDialog.showContent(owner, String.format(
-                "Pagamento %02d/%d — %d pagamento(s), total %,.2f MT",
-                file.month(), file.year(), file.paymentCount(), file.totalAmount()), "fas-university", scroll);
+                "Pagamento %02d/%d — %s, total %,.2f MT",
+                file.month(), file.year(), DisplayCounts.of(file.paymentCount(), "pagamento", "pagamentos"), file.totalAmount()), "fas-university", scroll);
     }
 
     /** Ano e mês, na mesma pergunta. Devolve nulo se o utilizador cancelar. */

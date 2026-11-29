@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
@@ -275,8 +276,8 @@ public class StockWastePanel extends JPanel {
     private void updateKpisFromSummary(WasteSummaryDTO s) {
         if (s == null) return;
         kpiTotalCost.setText(UIHelper.formatMzn(s.totalWasteCost()));
-        kpiTotalQty.setText(s.totalWasteQuantity().stripTrailingZeros().toPlainString() + " un");
-        kpiWasteRate.setText(s.wasteRatePercentage().toPlainString() + "%");
+        kpiTotalQty.setText(DisplayNumbers.qty(s.totalWasteQuantity()) + " un");
+        kpiWasteRate.setText(DisplayNumbers.qty(s.wasteRatePercentage()) + "%");
     }
 
     void applyWasteFilters() {

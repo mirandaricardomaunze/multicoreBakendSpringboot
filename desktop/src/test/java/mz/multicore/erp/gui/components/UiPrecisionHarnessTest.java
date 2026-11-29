@@ -129,7 +129,8 @@ class UiPrecisionHarnessTest {
     void cartaoUsaFundoDoTemaEFaixaDaMetrica() {
         ModernPanel card = KpiCard.createCard("Vendas", "12.500,00 MT", "Hoje", "fas-coins", UIHelper.ACCENT_BLUE);
         assertEquals(UIHelper.BG_CARD, card.getBackground());
-        assertEquals(KpiCard.resolvePalette(UIHelper.ACCENT_BLUE).accent, card.getClientProperty("kpi.accent"));
+        // KFC-08: uma métrica sem alerta não leva cor própria (o azul era só decoração).
+        assertEquals(KpiCard.slatePalette(UIHelper.isLight()).accent, card.getClientProperty("kpi.accent"));
     }
 
     @Test // UP-11, UP-12

@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.inventory.service;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.events.InventoryValueChangedEvent;
 import mz.multicore.erp.modules.accounting.model.JournalSource;
 import mz.multicore.erp.modules.inventory.dto.ReceiveStockTransferRequest;
@@ -26,8 +27,8 @@ final class TransitLoss {
                           StringBuilder summary) {
         line.setLostQuantity(lost);
         if (summary.length() > 0) summary.append("; ");
-        summary.append(line.getProduct().getName()).append(": ").append(lost.stripTrailingZeros().toPlainString())
-                .append(" perdido(s) no transporte — ").append(request.discrepancyReason().trim());
+        summary.append(line.getProduct().getName()).append(": ").append(DisplayNumbers.qty(lost))
+                .append(" perdidas no transporte — ").append(request.discrepancyReason().trim());
         BigDecimal cost = line.getProduct().getPurchasePrice() == null ? BigDecimal.ZERO : line.getProduct().getPurchasePrice();
         if (publisher != null && transfer.getCompany() != null && cost.signum() > 0) {
             publisher.publishEvent(new InventoryValueChangedEvent(transfer.getCompany().getId(), JournalSource.TRANSIT_LOSS,

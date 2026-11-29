@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.hr.service;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
@@ -80,8 +82,8 @@ public class BankPaymentFileService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         auditLogService.logCurrent("PAYROLL_BANK_FILE", String.format(
-                "Ficheiro de pagamento de %d/%d gerado: %d pagamento(s), total %s%s",
-                month, year, lines.size(), total,
+                "Ficheiro de pagamento de %d/%d gerado: %s, total %s%s",
+                month, year, DisplayCounts.of(lines.size(), "pagamento", "pagamentos"), DisplayNumbers.money(total),
                 missingAccount.isEmpty() ? "" : ", " + missingAccount.size() + " sem conta bancária"));
         return new BankPaymentFileDTO(year, month, total, lines.size(), lines, missingAccount,
                 toCsv(year, month, lines));

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.inventory.dto.WarehouseDTO;
@@ -220,7 +221,7 @@ final class StockInventoryCountActions {
                 }
             }
             owner.showStockNotice(FeedbackType.SUCCESS, "Inventário aplicado",
-                    applied + " artigo(s) reconciliado(s).\n"
+                    DisplayCounts.of(applied, "artigo reconciliado", "artigos reconciliados") + ".\n"
                             + (diffs.length() == 0 ? "Sem diferenças face ao sistema." : "Diferenças:\n" + diffs));
             }, this::showError);
         }

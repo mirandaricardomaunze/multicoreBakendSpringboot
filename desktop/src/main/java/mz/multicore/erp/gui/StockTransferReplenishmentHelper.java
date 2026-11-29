@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernMessageDialog;
@@ -107,13 +108,13 @@ final class StockTransferReplenishmentHelper {
                 ownerWin,
                 FeedbackType.INFO,
                 "Sugestão de Reposição Inteligente",
-                "Foram identificados " + suggestions.size() + " produto(s) com necessidade de reposição no armazém '" + dest.name() + "'.\n\n"
+                DisplayCounts.of(suggestions.size(), "produto precisa", "produtos precisam") + " de reposição no armazém '" + dest.name() + "'.\n\n"
                         + "Deseja carregar estes artigos automaticamente na grelha da transferência?",
                 "Carregar Itens"
         );
         if (!confirm) return;
 
         if (onApply != null) onApply.accept(suggestions);
-        owner.showStockSuccess(suggestions.size() + " artigo(s) carregados por sugestão de reposição.");
+        owner.showStockSuccess(DisplayCounts.of(suggestions.size(), "artigo carregado", "artigos carregados") + " por sugestão de reposição.");
     }
 }

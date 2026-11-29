@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.FiscalApiClient;
 import mz.multicore.erp.gui.components.*;
@@ -233,7 +234,7 @@ final class FiscalIvaTab {
             StringBuilder sb = new StringBuilder(r.message()).append("\n\n");
             int shown = Math.min(r.errors().size(), 15);
             for (int i = 0; i < shown; i++) sb.append("• ").append(r.errors().get(i)).append('\n');
-            if (r.errors().size() > shown) sb.append("… (+").append(r.errors().size() - shown).append(" erro(s))");
+            if (r.errors().size() > shown) sb.append("… (+").append(DisplayCounts.of(r.errors().size() - shown, "erro", "erros")).append(")");
             JTextArea area = new JTextArea(sb.toString(), 16, 60);
             area.setEditable(false);
             UIHelper.styleTextArea(area);

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.gui.components.QuickPeekPanel;
 import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.inventory.dto.StockDTO;
@@ -53,7 +54,7 @@ final class StockWarehouseViewCoordinator {
         long storageCount = Math.max(0, activeCount - salesCount);
 
         kpiActive.setText(activeCount + " / " + totalCount);
-        kpiSubtitle.setText(salesCount + " loja(s) POS · " + storageCount + " depósito(s)");
+        kpiSubtitle.setText(DisplayCounts.of(salesCount, "loja POS", "lojas POS") + " · " + DisplayCounts.of(storageCount, "depósito", "depósitos"));
 
         BigDecimal totalCapacity = list.stream()
                 .filter(WarehouseDTO::active)

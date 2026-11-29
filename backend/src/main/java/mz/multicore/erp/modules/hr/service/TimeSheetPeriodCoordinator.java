@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.hr.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
@@ -73,7 +74,8 @@ public class TimeSheetPeriodCoordinator {
 
         int generated = generateMissingDayAbsences(year, month);
         auditLogService.logCurrent("TIMESHEET_CLOSE", String.format(
-                "Folha de ponto %d/%d fechada: %d falta(s) por justificar geradas", month, year, generated));
+                "Folha de ponto %d/%d fechada: %s por justificar", month, year,
+                DisplayCounts.of(generated, "falta gerada", "faltas geradas")));
         return calculator.getMonthlySheet(year, month);
     }
 

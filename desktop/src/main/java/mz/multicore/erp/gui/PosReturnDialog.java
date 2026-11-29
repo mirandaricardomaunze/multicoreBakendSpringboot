@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.comercial.dto.*;
@@ -47,7 +48,7 @@ final class PosReturnDialog {
             for (InvoiceDTO inv : owner.salesHistoryList) {
                 String clientDesc = inv.buyerName() != null && !inv.buyerName().isBlank()
                         ? inv.buyerName() : "Cliente Geral";
-                invoiceCombo.addItem(inv.invoiceNumber() + " · " + clientDesc + " (" + inv.totalAmount() + " MT)");
+                invoiceCombo.addItem(inv.invoiceNumber() + " · " + clientDesc + " (" + DisplayNumbers.money(inv.totalAmount()) + " MT)");
             }
             UIHelper.styleComboBox(invoiceCombo);
             JPanel selectPanel = new JPanel(new BorderLayout(0, 10));
@@ -182,7 +183,7 @@ final class PosReturnDialog {
                 showVoucherIssuedModal(voucher, note);
             } else {
                 owner.showPosSuccess("Devolução registada; nota de crédito " + note.noteNumber()
-                        + ", total " + note.totalAmount() + " MT.");
+                        + ", total " + DisplayNumbers.money(note.totalAmount()) + " MT.");
             }
 
             boolean exchange = ModernMessageDialog.confirm(owner, FeedbackType.INFO, "Troca no POS",

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.components;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import javax.swing.JTextField;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -10,7 +11,7 @@ public class MoneyField extends JTextField {
     public MoneyField() { this(""); }
 
     public MoneyField(String value) {
-        super(value == null ? "" : value);
+        super(display(value));
         UIHelper.styleTextField(this);
         setHorizontalAlignment(RIGHT);
         getAccessibleContext().setAccessibleDescription("Valor monetário");
@@ -40,6 +41,13 @@ public class MoneyField extends JTextField {
             return null;
         }
         return value();
+    }
+
+    /** A machine value written in code ("0.00", "1500") shows as people read it: "0,00", "1.500,00". */
+    private static String display(String value) {
+        if (value == null) return "";
+        if (!value.trim().matches("-?\\d+(\\.\\d+)?")) return value;
+        return DisplayNumbers.money(new BigDecimal(value.trim()));
     }
 
     /** Converte texto digitado ou mostrado para o formato de {@code BigDecimal}. */

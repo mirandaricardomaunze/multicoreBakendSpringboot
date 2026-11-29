@@ -85,19 +85,15 @@ public final class DashboardTrendCalculator {
 
     /**
      * Calculates percentage change as ((current - previous) / previous) * 100.
-     * Handles zero denominators without producing invalid numeric results.
+     * Returns null when the previous period is zero and the current is not: there is no base to compare with.
      */
     public static BigDecimal calculatePercentageChange(BigDecimal current, BigDecimal previous) {
         BigDecimal cur = current != null ? current : BigDecimal.ZERO;
         BigDecimal prev = previous != null ? previous : BigDecimal.ZERO;
 
         if (prev.compareTo(BigDecimal.ZERO) == 0) {
-            if (cur.compareTo(BigDecimal.ZERO) > 0) {
-                return BigDecimal.valueOf(100.0);
-            } else if (cur.compareTo(BigDecimal.ZERO) < 0) {
-                return BigDecimal.valueOf(-100.0);
-            }
-            return BigDecimal.ZERO;
+            // Nothing to compare with: "+100%" would read as "doubled" (DASHBOARD_COMMERCIAL_KPI_AND_TREND_SPEC RF-02).
+            return cur.signum() == 0 ? BigDecimal.ZERO : null;
         }
 
         if (cur.compareTo(BigDecimal.ZERO) == 0) {

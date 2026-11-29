@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.PrintApiClient;
@@ -101,8 +103,8 @@ public final class OrderDetailsDialog {
             }
         }
 
-        dialog.addKpi("Valor Total", order.totalAmount() + " MT", "Com taxas e impostos", UIHelper.APPROVED_GREEN, "fas-money-bill-wave");
-        dialog.addKpi("Volume de Artigos", totalQty.toPlainString(), order.lines() != null ? order.lines().size() + " produtos distintos" : "—", UIHelper.ACCENT_BLUE, "fas-boxes");
+        dialog.addKpi("Valor Total", DisplayNumbers.money(order.totalAmount()) + " MT", "Com taxas e impostos", UIHelper.APPROVED_GREEN, "fas-money-bill-wave");
+        dialog.addKpi("Volume de Artigos", DisplayNumbers.qty(totalQty), order.lines() != null ? order.lines().size() + " produtos distintos" : "—", UIHelper.ACCENT_BLUE, "fas-boxes");
         dialog.addKpi("Peso Bruto", totalWeight + " kg", "Massa total estimada", UIHelper.ACCENT_ORANGE, "fas-weight-hanging");
 
         String originText = (order.quotationNumber() != null && !order.quotationNumber().isBlank())
@@ -141,13 +143,13 @@ public final class OrderDetailsDialog {
                 model.addRow(new Object[]{
                         line.productName(),
                         line.batchNumber() == null ? "—" : line.batchNumber(),
-                        line.quantity() + " (" + mz.multicore.erp.architecture.quantity.PackageQuantity
+                        DisplayNumbers.qty(line.quantity()) + " (" + mz.multicore.erp.architecture.quantity.PackageQuantity
                                 .label(line.quantity(), line.unitsPerBox()) + ")",
                         line.lineGrossWeightKg(),
                         line.quantityPercentage() + "%",
                         line.weightPercentage() + "%",
-                        line.unitPrice() + " MT",
-                        line.lineTotal() + " MT"
+                        DisplayNumbers.money(line.unitPrice()) + " MT",
+                        DisplayNumbers.money(line.lineTotal()) + " MT"
                 });
             }
         }
@@ -188,7 +190,7 @@ public final class OrderDetailsDialog {
 
     private JComponent buildPrintAuditTab(OrderDTO order) {
         String printStatus = order.printCount() > 0
-                ? "Documento impresso " + order.printCount() + " vez(es)"
+                ? "Documento impresso " + DisplayCounts.of(order.printCount(), "vez", "vezes")
                 : "Sem registo de emissão em papel";
 
         String lastPrint = order.printedAt() != null

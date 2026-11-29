@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.quality;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.desktop.client.PrintApiClient;
 import mz.multicore.erp.desktop.client.QualityApiClient;
 import mz.multicore.erp.gui.components.*;
@@ -122,7 +123,8 @@ public class QualityExpiredRadarTab extends JPanel {
                     });
                 }
             }
-            expiredSummaryLabel.setText(totalWorkers + " colaborador(es) com " + totalItems + " equipamento(s) expirados");
+            expiredSummaryLabel.setText(DisplayCounts.of(totalWorkers, "colaborador", "colaboradores") + " com "
+                    + DisplayCounts.of(totalItems, "equipamento expirado", "equipamentos expirados"));
         }, err -> ToastManager.show(this, FeedbackType.ERROR, "Erro no radar: " + err.getMessage()));
     }
 

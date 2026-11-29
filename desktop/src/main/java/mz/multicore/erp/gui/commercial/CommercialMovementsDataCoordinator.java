@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.desktop.client.InventoryApiClient;
 import mz.multicore.erp.gui.components.TableFilter;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -170,8 +171,8 @@ public final class CommercialMovementsDataCoordinator {
     }
 
     public static String formatSummary(MovementsSummary summary) {
-        return String.format("%d documento(s) · Qtd Total: %,.2f · Valor Total: %,.2f MT",
-                summary.count(), summary.sumQty(), summary.sumVal());
+        return String.format("%s · Qtd Total: %,.2f · Valor Total: %,.2f MT",
+                DisplayCounts.of(summary.count(), "documento", "documentos"), summary.sumQty(), summary.sumVal());
     }
 
     private static void mergeMovementWarehouses(List<MovimentoDTO> data, TreeSet<String> whNames) {

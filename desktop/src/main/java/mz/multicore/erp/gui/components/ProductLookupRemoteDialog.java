@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.components;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.paging.PageResponse;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
 
@@ -108,7 +109,7 @@ public final class ProductLookupRemoteDialog {
                 parentWindow, "Catálogo de Artigos & Produtos", "fas-boxes",
                 "Pesquisa de produtos no servidor. Faça duplo clique para seleccionar.", card
         );
-        dialog.setConfirmButton(multiSelect ? "Seleccionar Artigo(s)" : "Seleccionar Artigo", "fas-check");
+        dialog.setConfirmButton(multiSelect ? "Seleccionar Artigos" : "Seleccionar Artigo", "fas-check");
         dialog.setCancelButton("Cancelar", "fas-times");
         dialog.setSize(940, 560);
 
@@ -150,7 +151,7 @@ public final class ProductLookupRemoteDialog {
                         } else {
                             int from = (cur * size) + 1;
                             int to = Math.min((int) totalItems, (cur + 1) * size);
-                            statusLeft.setText(String.format("%d - %d de %d artigo(s)", from, to, totalItems));
+                            statusLeft.setText(String.format("%d - %d de %s", from, to, DisplayCounts.of(totalItems, "artigo", "artigos")));
                         }
                         if (table.getRowCount() > 0) table.setRowSelectionInterval(0, 0);
                     });

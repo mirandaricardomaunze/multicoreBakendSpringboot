@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayDurations;
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.desktop.client.HRApiClient;
 import mz.multicore.erp.desktop.client.QualityApiClient;
 import mz.multicore.erp.desktop.session.SignedInUser;
@@ -27,7 +29,7 @@ final class NotificationHRAlertProvider {
             long days = contract.daysUntilEnd() == null ? 0 : contract.daysUntilEnd();
             items.add(new NotificationItem("Contratos",
                     days <= 0 ? "Contrato termina hoje: " + contract.employeeName()
-                            : "Contrato termina em " + days + " dia(s): " + contract.employeeName(),
+                            : "Contrato termina em " + DisplayDurations.days(days) + ": " + contract.employeeName(),
                     contract.contractNumber() + " · " + contract.contractTypeLabel(),
                     contract.endDate() == null ? "Sem termo" : contract.endDate().format(UIHelper.DATE_FMT),
                     "hr", days <= 7 ? 3 : 2));
@@ -37,7 +39,7 @@ final class NotificationHRAlertProvider {
                     ? 0 : java.time.temporal.ChronoUnit.DAYS.between(today, contract.probationEndDate());
             items.add(new NotificationItem("Contratos",
                     days <= 0 ? "Período experimental termina hoje: " + contract.employeeName()
-                            : "Período experimental termina em " + days + " dia(s): " + contract.employeeName(),
+                            : "Período experimental termina em " + DisplayDurations.days(days) + ": " + contract.employeeName(),
                     contract.contractNumber() + " · decidir a confirmação",
                     contract.probationEndDate() == null ? "" : contract.probationEndDate().format(UIHelper.DATE_FMT),
                     "hr", 3));
@@ -60,12 +62,12 @@ final class NotificationHRAlertProvider {
                 long days = liability.daysUntilDue() == null ? 0 : liability.daysUntilDue();
                 title = days <= 0
                         ? "Retenção a entregar hoje: " + liability.liabilityTypeLabel() + " de " + period
-                        : "Retenção a entregar em " + days + " dia(s): " + liability.liabilityTypeLabel() + " de " + period;
+                        : "Retenção a entregar em " + DisplayDurations.days(days) + ": " + liability.liabilityTypeLabel() + " de " + period;
                 priority = 3;
             }
             String detail = liability.dueDate() == null
-                    ? liability.amount() + " MT — configure o prazo legal em RH › Valores Legais"
-                    : liability.amount() + " MT a entregar";
+                    ? DisplayNumbers.money(liability.amount()) + " MT — configure o prazo legal em RH › Valores Legais"
+                    : DisplayNumbers.money(liability.amount()) + " MT a entregar";
             items.add(new NotificationItem("Retenções", title, detail,
                     liability.dueDate() == null ? "Prazo por configurar" : liability.dueDate().format(UIHelper.DATE_FMT),
                     "hr", priority));
@@ -81,7 +83,7 @@ final class NotificationHRAlertProvider {
                     ? document.documentType() + " caducado: " + document.employeeName()
                     : days == 0
                     ? document.documentType() + " caduca hoje: " + document.employeeName()
-                    : document.documentType() + " caduca em " + days + " dia(s): " + document.employeeName();
+                    : document.documentType() + " caduca em " + DisplayDurations.days(days) + ": " + document.employeeName();
             String detail = document.documentNumber() == null
                     ? "Documento do colaborador" : "Nº " + document.documentNumber();
             items.add(new NotificationItem("Documentos", title, detail,
@@ -98,7 +100,7 @@ final class NotificationHRAlertProvider {
                     ? "Exame ocupacional expirado: " + exam.employeeName()
                     : days == 0
                     ? "Exame ocupacional expira hoje: " + exam.employeeName()
-                    : "Renovar exame em " + days + " dia(s): " + exam.employeeName();
+                    : "Renovar exame em " + DisplayDurations.days(days) + ": " + exam.employeeName();
             items.add(new NotificationItem("Saúde Ocupacional", title,
                     "Agendar exame periódico · " + fitnessLabel(exam.fitnessResult()),
                     exam.expiryDate().format(UIHelper.DATE_FMT), "hr", days <= 15 ? 3 : 2));
@@ -108,7 +110,7 @@ final class NotificationHRAlertProvider {
                     "Sem exame de aptidão: " + missing.employeeName(),
                     missing.daysSinceHire() == null
                             ? "Admissão por registar · exame de admissão nunca realizado"
-                            : "Admitido há " + missing.daysSinceHire() + " dia(s) sem exame de admissão",
+                            : "Admitido há " + DisplayDurations.elapsed(missing.daysSinceHire()) + " sem exame de admissão",
                     missing.hireDate() == null ? "—" : missing.hireDate().format(UIHelper.DATE_FMT), "hr", 3));
         }
     }

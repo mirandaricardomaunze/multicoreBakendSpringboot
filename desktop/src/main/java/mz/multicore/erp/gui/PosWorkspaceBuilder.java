@@ -67,7 +67,6 @@ final class PosWorkspaceBuilder {
                 .addAction("Histórico de Fechos (Z)", UIHelper.icon("fas-file-invoice-dollar", 14, UIHelper.ACCENT_BLUE), () -> owner.cashSessionActions.showSessionHistory())
                 .addAction("Sangria / Suprimento", UIHelper.icon("fas-exchange-alt", 14, UIHelper.PENDING_YELLOW), () -> owner.cashSessionActions.manageCashMovements())
                 .addAction("Passar Turno", UIHelper.icon("fas-people-arrows", 14, UIHelper.APPROVED_GREEN), () -> owner.cashSessionActions.shiftHandover());
-        owner.operationsMenu.setColors(UIHelper.SECONDARY, UIHelper.SECONDARY_HOVER);
         owner.operationsMenu.setToolTipText("Acções e ferramentas adicionais do ponto de venda");
 
         JPanel segmented = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
@@ -186,7 +185,7 @@ final class PosWorkspaceBuilder {
     }
 
     static JSplitPane buildWorkspace(POSPanel owner) {
-        JSplitPane workspace = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+        JSplitPane workspace = new PosWorkspaceSplit();
         workspace.setOpaque(false);
         workspace.setBorder(null);
         workspace.setDividerSize(10);
@@ -413,7 +412,6 @@ final class PosWorkspaceBuilder {
         rightPanel.add(cartCard, BorderLayout.CENTER);
         rightPanel.setMinimumSize(new Dimension(POSPanel.CART_MIN_WIDTH, 10));
         workspace.setRightComponent(rightPanel);
-        SwingUtilities.invokeLater(() -> workspace.setDividerLocation(POSPanel.CATALOG_WIDTH_RATIO));
 
         removeBtn.addActionListener(e -> owner.removeFromCart());
         decreaseBtn.addActionListener(e -> owner.changeSelectedQuantity(java.math.BigDecimal.ONE.negate()));

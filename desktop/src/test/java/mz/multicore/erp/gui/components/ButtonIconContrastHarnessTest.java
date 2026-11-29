@@ -69,12 +69,10 @@ public class ButtonIconContrastHarnessTest {
     @DisplayName("BIC-05: Todos os botões auxiliares canónicos produzem texto e ícones brancos legíveis")
     void testAllHelperButtonsHaveWhiteIcons() {
         ModernButton[] buttons = new ModernButton[]{
+                // Solid buttons only: secondary, refresh and danger are outline now (rule 10) and use dark text.
                 UIHelper.createPrimaryButton("Gravar"),
                 UIHelper.createSuccessButton("Aprovar"),
-                UIHelper.createDangerButton("Eliminar"),
-                UIHelper.createWarningButton("Atenção"),
-                UIHelper.createSecondaryButton("Voltar"),
-                UIHelper.createRefreshButton(() -> {})
+                UIHelper.createWarningButton("Atenção")
         };
 
         for (ModernButton btn : buttons) {

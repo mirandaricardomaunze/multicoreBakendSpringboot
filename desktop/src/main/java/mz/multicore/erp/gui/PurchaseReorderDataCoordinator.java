@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.format.DisplayLocale;
 import mz.multicore.erp.modules.purchases.dto.ReorderSuggestionDTO;
 
@@ -96,8 +97,10 @@ public final class PurchaseReorderDataCoordinator {
         if (reorderFooter != null) {
             reorderFooter.setText(owner.reorderList.isEmpty()
                     ? "Sem reposições pendentes — todo o stock está em níveis adequados acima do mínimo."
-                    : String.format("%d produto(s) a repor · %d esgotado(s) · %d crítico(s) · Investimento estimado: %s MT",
-                    owner.reorderList.size(), esgotadosCount, criticosCount, fmt.format(totalCostSum)));
+                    : String.format("%s a repor · %s · %s · Investimento estimado: %s MT",
+                    DisplayCounts.of(owner.reorderList.size(), "produto", "produtos"),
+                    DisplayCounts.of(esgotadosCount, "esgotado", "esgotados"),
+                    DisplayCounts.of(criticosCount, "crítico", "críticos"), fmt.format(totalCostSum)));
         }
     }
 }

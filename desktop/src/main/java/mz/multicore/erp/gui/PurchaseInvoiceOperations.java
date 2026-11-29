@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -52,7 +53,7 @@ final class PurchaseInvoiceOperations {
         if (dlg.showDialog()) {
             PurchaseDTO purchase = created[0];
             ToastManager.success(owner, "Compra " + purchase.purchaseNumber() + " registada · "
-                    + (onCredit[0] ? "a crédito" : purchase.totalAmount() + " MT") + ".");
+                    + (onCredit[0] ? "a crédito" : DisplayNumbers.money(purchase.totalAmount()) + " MT") + ".");
             clearPurchaseDraft(owner);
             owner.loadPurchasesHistory();
             owner.loadAccounts();

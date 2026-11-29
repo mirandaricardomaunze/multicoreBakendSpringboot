@@ -147,6 +147,34 @@ class PosDesignHarnessTest {
     }
 
     @Test
+    @DisplayName("PD-16: Num portátil de 1366 px o catálogo tem pelo menos 3 colunas")
+    void pd16_threeCatalogColumnsOnLaptop() throws Exception {
+        onEdt(() -> {
+            POSPanel pos = pos();
+            pos.catalogController.applyCatalogPage(page(9, 1));
+            layOut(pos, 1270, 700);
+            int columns = ((GridLayout) pos.productGrid.getLayout()).getColumns();
+            assertThat(columns).isGreaterThanOrEqualTo(3);
+        });
+    }
+
+    @Test
+    @DisplayName("PD-17: O nome do artigo ocupa duas linhas e termina em reticências quando não cabe")
+    void pd17_productNameInTwoLines() {
+        FontMetrics metrics = new JLabel().getFontMetrics(mz.multicore.erp.gui.components.Typography.CAPTION_BOLD);
+        String[] longName = PosCatalogController.nameLines(
+                "Arroz Agulha Longo Extra Selecionado Importado Saco de 25 Kilogramas", metrics,
+                PosCatalogController.NAME_WIDTH);
+        assertThat(longName[0]).isNotBlank();
+        assertThat(longName[1]).endsWith("…");
+        assertThat(metrics.stringWidth(longName[0])).isLessThanOrEqualTo(PosCatalogController.NAME_WIDTH);
+        assertThat(metrics.stringWidth(longName[1])).isLessThanOrEqualTo(PosCatalogController.NAME_WIDTH);
+
+        String[] shortName = PosCatalogController.nameLines("Sal Iodado 1 kg", metrics, PosCatalogController.NAME_WIDTH);
+        assertThat(shortName).containsExactly("Sal Iodado 1 kg", "");
+    }
+
+    @Test
     @DisplayName("PD-09: Paginação só aparece com mais de uma página")
     void pd09_paginationOnlyWhenNeeded() throws Exception {
         onEdt(() -> {

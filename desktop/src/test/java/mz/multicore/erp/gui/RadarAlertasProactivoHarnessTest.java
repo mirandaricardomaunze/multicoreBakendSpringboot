@@ -91,7 +91,7 @@ class RadarAlertasProactivoHarnessTest {
         assertNotNull(riskItem, "Deve gerar alerta de Risco de Crédito");
         assertEquals(3, riskItem.priority(), "Prioridade deve ser 3 (Crítico)");
         assertEquals("risco_credito", riskItem.moduleCard());
-        assertTrue(riskItem.title().contains("5 cliente(s)"), "Deve somar críticos (2) e bloqueados (3)");
+        assertTrue(riskItem.title().contains("5 clientes"), "Deve somar críticos (2) e bloqueados (3)");
         assertTrue(riskItem.detail().contains("120") && riskItem.detail().contains("000,00"),
                 "Deve detalhar o total em mora: " + riskItem.detail());
     }
@@ -131,7 +131,7 @@ class RadarAlertasProactivoHarnessTest {
 
         assertNotNull(wasteItem, "Deve gerar alerta de Quebras de Stock");
         assertEquals("stock_waste", wasteItem.moduleCard());
-        assertTrue(wasteItem.title().contains("2 Quebra(s)"));
+        assertTrue(wasteItem.title().contains("2 quebras de stock"));
         assertTrue(wasteItem.detail().contains("1") && wasteItem.detail().contains("000,00"),
                 "Deve somar perda de 1000 MT: " + wasteItem.detail());
     }

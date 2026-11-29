@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.comercial.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.pricing.LineCalculator;
 import mz.multicore.erp.architecture.quantity.LogisticsLoadCalculator;
@@ -149,7 +150,7 @@ public class ComercialOrderLifecycleService {
         order = orderRepository.saveAndFlush(order);
         if (kind.requiresApproval()) submitForApproval(order);
         auditLogService.logCurrent("ORDER_UPDATE",
-                "Encomenda " + order.getOrderNumber() + " actualizada com " + order.getLines().size() + " linha(s).");
+                "Encomenda " + order.getOrderNumber() + " actualizada com " + DisplayCounts.of(order.getLines().size(), "linha", "linhas") + ".");
         return toDTO(order);
     }
 

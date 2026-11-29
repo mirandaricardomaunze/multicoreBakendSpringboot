@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.sector;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.ExpiryApiClient;
@@ -185,7 +186,7 @@ public class ExpiryPanel extends JPanel {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (companyId == null) return;
         UIHelper.loadAsync(this, () -> api.applyRules(companyId), result -> {
-            if (result.created() > 0) ToastManager.success(this, result.created() + " artigo(s) remarcado(s) pelas regras.");
+            if (result.created() > 0) ToastManager.success(this, DisplayCounts.of(result.created(), "artigo remarcado", "artigos remarcados") + " pelas regras.");
             else if (!silent) ToastManager.success(this, "Nada a remarcar: os lotes já têm o desconto das regras.");
             loadBoardOnly(companyId);
         }, error -> {

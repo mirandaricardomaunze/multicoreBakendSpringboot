@@ -30,7 +30,7 @@ public final class ReceiptPaymentDialog {
         }
         JComboBox<String> accountCombo = new JComboBox<>();
         UIHelper.styleComboBox(accountCombo);
-        accounts.forEach(account -> accountCombo.addItem(account.name() + " (" + account.balance() + " MT)"));
+        accounts.forEach(account -> accountCombo.addItem(account.name() + " (" + mz.multicore.erp.architecture.format.DisplayNumbers.money(account.balance()) + " MT)"));
 
         JComboBox<String> methodCombo = new JComboBox<>(METHOD_LABELS);
         UIHelper.styleComboBox(methodCombo);

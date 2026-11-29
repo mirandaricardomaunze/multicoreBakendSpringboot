@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+import mz.multicore.erp.architecture.format.DisplayDurations;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -152,8 +154,8 @@ final class HREmployeeProfileDialog {
 
     private static String healthStatusLabel(String status, Long days) {
         return switch (value(status)) {
-            case "EXPIRED" -> "Expirado há " + Math.abs(days == null ? 0 : days) + " dia(s)";
-            case "EXPIRING" -> "Renovar em " + (days == null ? 0 : days) + " dia(s)";
+            case "EXPIRED" -> "Expirado há " + DisplayDurations.days(days == null ? 0 : days);
+            case "EXPIRING" -> "Renovar em " + DisplayDurations.days(days == null ? 0 : days);
             case "VALID" -> "Válido";
             default -> "Não registado";
         };
@@ -182,7 +184,7 @@ final class HREmployeeProfileDialog {
         JPanel panel = new JPanel(new BorderLayout(0, 10));
         panel.setOpaque(false);
         panel.setBorder(new EmptyBorder(Spacing.SM, Spacing.XS, Spacing.XS, Spacing.XS));
-        JLabel summary = new JLabel(count == 0 ? emptyMessage : count + " registo(s) encontrado(s)");
+        JLabel summary = new JLabel(count == 0 ? emptyMessage : DisplayCounts.of(count, "registo encontrado", "registos encontrados"));
         summary.setForeground(UIHelper.TEXT_MUTED);
         panel.add(summary, BorderLayout.NORTH);
         JScrollPane scroll = new JScrollPane(table);
@@ -232,7 +234,10 @@ final class HREmployeeProfileDialog {
         if (hireDate == null) return "—";
         Period period = Period.between(hireDate, LocalDate.now());
         if (period.isNegative()) return "Admissão futura";
-        return period.getYears() + " ano(s) e " + period.getMonths() + " mês(es)";
+        String years = DisplayCounts.of(period.getYears(), "ano", "anos");
+        String months = DisplayCounts.of(period.getMonths(), "mês", "meses");
+        if (period.getYears() == 0) return months;
+        return period.getMonths() == 0 ? years : years + " e " + months;
     }
 
     private static String money(BigDecimal amount) {

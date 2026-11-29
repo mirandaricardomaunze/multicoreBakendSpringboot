@@ -26,7 +26,8 @@ paginadores com textos e ícones diferentes, e o botão “Espreitar detalhes”
    renderizador comum e por `TableCellRenderers.status()`: “Paga”, “Faturado” e “Cancelado” têm a mesma cor
    em todas as tabelas. O estado continua a ser **texto colorido, não etiqueta**, por decisão de
    2026-11-05 (`TableStatusPtMzHarnessTest`). A linha só é pintada quando precisa de atenção (vermelho ou
-   âmbar).
+   âmbar). "Rascunho" é neutro (cinzento): ainda não entrou em circuito nenhum, e o azul parecia uma ligação
+   (galeria ao vivo, 2026-11-29).
 3. **Rodapé igual em todas as tabelas.** “0 registos / 1 registo / 12 registos” e “Página 1 de 1”,
    também quando a tabela está vazia, nos dois paginadores (`ClientTablePagination`, `TablePager`),
    com os mesmos ícones.

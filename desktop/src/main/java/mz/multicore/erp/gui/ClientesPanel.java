@@ -52,6 +52,7 @@ public class ClientesPanel extends JPanel {
         this.customerStatementPanel = statementApiClient != null ? new CustomerStatementPanel(statementApiClient, comercialApiClient) : null;
 
         setLayout(new BorderLayout());
+        setBorder(Spacing.moduleRoot());
         setBackground(UIHelper.BG_DARK);
 
         tabs = new JTabbedPane();

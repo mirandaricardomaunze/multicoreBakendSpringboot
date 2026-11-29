@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.comercial.service;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.events.InvoiceCancelledEvent;
 import mz.multicore.erp.architecture.events.ReceiptCancelledEvent;
 import mz.multicore.erp.architecture.events.SaleRegisteredEvent;
@@ -202,7 +203,7 @@ public class ComercialInvoiceLifecycleService {
             invoice = invoiceRepository.save(invoice);
             deductStockForInvoice(invoice);
             auditLogService.logCurrent("INVOICE_ISSUE", "Fatura " + invoice.getInvoiceNumber() + " emitida e aprovada para "
-                    + client.getName() + ". Total: " + invoice.getTotalAmount() + " MT.");
+                    + client.getName() + ". Total: " + DisplayNumbers.money(invoice.getTotalAmount()) + " MT.");
             publishSale(invoice, BigDecimal.ZERO, false);
         }
         return toDTO(invoice);

@@ -87,7 +87,7 @@ final class CommercialOrderHeaderForm {
         gbc.insets = new Insets(2, 6, 4, 6);
         owner.orderWarehouseCombo = new JComboBox<>();
         UIHelper.styleComboBox(owner.orderWarehouseCombo);
-        owner.orderWarehouseCombo.setPrototypeDisplayValue("Armazém Lisboa Central");
+        owner.orderWarehouseCombo.setPrototypeDisplayValue("Armazém Matola Central");
         formCard.add(owner.orderWarehouseCombo, gbc);
 
         // Coluna 4: Tipo de Encomenda

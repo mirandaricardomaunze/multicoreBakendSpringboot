@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.pos.contingency;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import mz.multicore.erp.desktop.client.POSApiClient;
@@ -57,7 +58,7 @@ public class PosContingencySyncService {
             if (synced > 0) {
                 SwingUtilities.invokeLater(() -> {
                     ToastManager.show(null, FeedbackType.SUCCESS,
-                            "Contingência POS: " + synced + " venda(s) sincronizada(s) com o servidor.");
+                            "Contingência POS: " + DisplayCounts.of(synced, "venda sincronizada", "vendas sincronizadas") + " com o servidor.");
                 });
             }
         } catch (Exception e) {
@@ -80,7 +81,7 @@ public class PosContingencySyncService {
                 synced -> {
                     if (synced > 0) {
                         ToastManager.show(parent, FeedbackType.SUCCESS,
-                                "Sincronização concluída: " + synced + " venda(s) enviada(s) com sucesso.");
+                                "Sincronização concluída: " + DisplayCounts.of(synced, "venda enviada", "vendas enviadas") + " com sucesso.");
                     } else if (contingencyManager.getPendingCount() > 0) {
                         ToastManager.show(parent, FeedbackType.WARNING,
                                 "Não foi possível contactar o servidor. A fila continua protegida localmente.");

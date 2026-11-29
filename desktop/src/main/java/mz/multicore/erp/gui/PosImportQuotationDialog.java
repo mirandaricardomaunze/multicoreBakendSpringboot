@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.UserErrors;
 import mz.multicore.erp.gui.components.Spacing;
@@ -146,7 +147,7 @@ public class PosImportQuotationDialog extends JDialog {
                                     q.clientTaxId() != null && !q.clientTaxId().isBlank() ? q.clientTaxId() : "—",
                                     q.totalAmount(),
                                     validStr,
-                                    lineCount + " artigo(s)"
+                                    DisplayCounts.of(lineCount, "artigo", "artigos")
                             });
                         }
                     }

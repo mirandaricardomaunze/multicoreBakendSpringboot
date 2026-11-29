@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.components;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.BarcodeScannerCollectorDialog.CollectorMode;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
 import mz.multicore.erp.modules.manufacturing.dto.BillOfMaterialsDTO;
@@ -87,7 +88,7 @@ public class BarcodeScannerProductDetailsCard {
         lblProductName.setText(p.name());
         lblProductSku.setText("SKU: " + (p.sku() != null ? p.sku() : "—"));
         lblProductBarcode.setText("Código de Barras: " + (p.barcode() != null ? p.barcode() : scannedCode));
-        lblProductDetails.setText("Preço Venda: " + (p.unitPrice() != null ? p.unitPrice() + " MT" : "N/D") + " | Unidade: " + p.saleType());
+        lblProductDetails.setText("Preço Venda: " + (p.unitPrice() != null ? DisplayNumbers.money(p.unitPrice()) + " MT" : "N/D") + " | Unidade: " + p.saleType());
 
         if (mode != CollectorMode.MANUFACTURING) {
             lblBomStatus.setText("Artigo verificado com sucesso.");

@@ -134,7 +134,19 @@ final class StockAlertsPanel {
         sub.addTab("Esgotados", UIHelper.icon("fas-ban", 15, UIHelper.REJECTED_RED), outCard);
 
         tab.add(sub, BorderLayout.CENTER);
+        alertTabs = sub;
         return tab;
+    }
+
+    private JTabbedPane alertTabs;
+    private boolean firstLoad = true;
+    /** On the first load, open the sub-tab that has something to show instead of an empty "Validade". */
+    private void openTabWithAlerts() {
+        if (!firstLoad || alertTabs == null || alertTabs.getTabCount() < 2) return;
+        firstLoad = false;
+        if (owner.alertsExpModel.getRowCount() == 0 && owner.alertsOutModel.getRowCount() > 0) {
+            alertTabs.setSelectedIndex(1);
+        }
     }
 
     /** Carrega os alertas: esgotados (saldo ≤ 0) e lotes expirados/a expirar em ≤ 30 dias (com stock). */
@@ -145,7 +157,8 @@ final class StockAlertsPanel {
         UIHelper.loadAsync(owner, () -> new StockAlertsViewCoordinator.StockAlerts(
                         owner.inventoryApiClient.findOutOfStockProducts(companyId),
                         owner.inventoryApiClient.findExpiringBatches(companyId, 30)),
-                alerts -> StockAlertsViewCoordinator.applyAlerts(owner, alerts, hide, outBusinessUnitCombo, expBusinessUnitCombo, outSummary),
+                alerts -> { StockAlertsViewCoordinator.applyAlerts(owner, alerts, hide, outBusinessUnitCombo,
+                        expBusinessUnitCombo, outSummary); openTabWithAlerts(); },
                 error -> owner.showStockLoadError("alertas", error));
     }
 }

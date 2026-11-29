@@ -57,7 +57,8 @@ public class ProfitAnalyticsWidget extends ModernPanel {
         ticketVal = new JLabel("0,00 MT");
 
         kpiGrid.add(KpiCard.createCard("Receita Líquida", revenueVal, "fas-chart-line", UIHelper.ACCENT_BLUE));
-        kpiGrid.add(KpiCard.createCard("CMVMC (Custos)", cogsVal, "fas-arrow-circle-up", UIHelper.REJECTED_RED));
+        // A cost is not an alert: no red up-arrow (KFC-08). "CMVMC" spelled out for the manager.
+        kpiGrid.add(KpiCard.createCard("Custo das mercadorias", cogsVal, "fas-boxes", UIHelper.TEXT_MUTED));
         kpiGrid.add(KpiCard.createCard("Lucro Bruto", profitVal, "fas-coins", UIHelper.APPROVED_GREEN));
         kpiGrid.add(KpiCard.createCard("Valor Médio por Venda", ticketVal, "fas-receipt", UIHelper.PENDING_YELLOW));
 

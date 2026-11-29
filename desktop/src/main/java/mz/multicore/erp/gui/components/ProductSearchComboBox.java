@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.components;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
 
 import com.formdev.flatlaf.FlatClientProperties;
@@ -134,7 +135,7 @@ public final class ProductSearchComboBox extends SearchableComboBox<ProductDTO> 
         if (product == null) return "";
         String code = hasText(product.reference()) ? product.reference() : product.sku();
         String barcode = hasText(product.barcode()) ? " | " + product.barcode() : "";
-        String price = product.unitPrice() == null ? "" : " - " + product.unitPrice() + " MT";
+        String price = product.unitPrice() == null ? "" : " - " + DisplayNumbers.money(product.unitPrice()) + " MT";
         return safe(code) + barcode + " - " + safe(product.name()) + price;
     }
 

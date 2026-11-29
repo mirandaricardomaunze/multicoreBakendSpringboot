@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -39,7 +40,7 @@ final class CommercialOrderSubmission {
                 UIHelper.runWithProgress(owner, "A registar encomenda e submeter a aprovação…",
                         () -> api.createOrder(request),
                         created -> announce(owner, created,
-                                "Submetida a aprovação (" + created.totalAmount() + " MT)."),
+                                "Submetida a aprovação (" + DisplayNumbers.money(created.totalAmount()) + " MT)."),
                         error -> owner.showCommercialError("criar encomenda", error));
                 return;
             }
@@ -56,7 +57,7 @@ final class CommercialOrderSubmission {
                     () -> api.submitFulfillmentOrder(request, idempotencyKey,
                             CustomerOrderFulfillmentActions.terminalName()),
                     created -> announce(owner, created,
-                            "Enviado para separação e stock reservado (" + created.totalAmount() + " MT)."),
+                            "Enviado para separação e stock reservado (" + DisplayNumbers.money(created.totalAmount()) + " MT)."),
                     error -> owner.showCommercialError("criar encomenda", error));
         } catch (Exception ex) {
             owner.showCommercialError("criar encomenda", ex);

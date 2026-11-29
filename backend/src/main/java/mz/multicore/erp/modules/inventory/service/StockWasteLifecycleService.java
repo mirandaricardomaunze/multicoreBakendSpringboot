@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.inventory.service;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.approvals.service.ApprovalService;
@@ -163,7 +164,7 @@ public class StockWasteLifecycleService {
         if (auditLogService != null) {
             auditLogService.logEvent(saved.getRegisteredBy(), company.getId(), "STOCK_WASTE_REGISTER",
                     "Registo de quebra de stock #" + saved.getId() + " (" + product.getSku() + " - " + product.getName()
-                            + "): quantidade=" + req.quantity() + ", total=" + totalCost + " MZN, motivo=" + req.reason()
+                            + "): quantidade=" + DisplayNumbers.qty(req.quantity()) + ", total=" + DisplayNumbers.money(totalCost) + " MT, motivo=" + req.reason()
                             + ", estado=" + saved.getStatus());
         }
         return StockWasteQueryService.toDTO(saved);
@@ -216,7 +217,7 @@ public class StockWasteLifecycleService {
             auditLogService.logEvent(approver, saved.getCompany().getId(), action,
                     "Quebra de stock #" + saved.getId() + " (" + saved.getProduct().getSku() + ") "
                             + (saved.getStatus() == WasteStatus.APPROVED ? "aprovada" : "rejeitada")
-                            + " por " + approver + ", quantidade=" + saved.getQuantity() + ", valor=" + saved.getTotalCost() + " MZN");
+                            + " por " + approver + ", quantidade=" + DisplayNumbers.qty(saved.getQuantity()) + ", valor=" + DisplayNumbers.money(saved.getTotalCost()) + " MT");
         }
         return StockWasteQueryService.toDTO(saved);
     }

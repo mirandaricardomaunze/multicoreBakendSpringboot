@@ -16,10 +16,11 @@ class StrategicPulseWidgetDecompositionHarnessTest {
         StrategicPulseWidget widget = new StrategicPulseWidget(null, null, null, null, card -> {});
         widget.applyData(null, null, null, List.of());
 
-        assertEquals("100.0%", widget.getForensicScoreLabel().getText());
+        // Sem dados não se inventa um 100% verde (galeria ao vivo, 2026-11-29).
+        assertEquals("—", widget.getForensicScoreLabel().getText());
         assertEquals("0,00 MT", widget.getLiquidityValLabel().getText());
         assertEquals("0,00 MT", widget.getCreditRiskValLabel().getText());
-        assertEquals("100.0%", widget.getPerformanceValLabel().getText());
+        assertEquals("—", widget.getPerformanceValLabel().getText());
     }
 
     @Test
