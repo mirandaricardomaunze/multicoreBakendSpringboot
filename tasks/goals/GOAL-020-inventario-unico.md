@@ -1,0 +1,37 @@
+---
+id: GOAL-020
+title: "Um só inventário físico, com a diferença calculada logo para o gestor"
+status: TODO
+priority: HIGH
+spec: docs/INVENTARIO_CONTAGEM_FISICA_SPEC.md
+harness: docs/INVENTARIO_CONTAGEM_FISICA_HARNESS.md
+verify: ["InventoryCountingVisibilityTest", "PhysicalInventoryCountEntryTest", "PhysicalInventoryUnificationHarnessTest", "PhysicalInventoryHarnessTest", "UiPrecisionHarnessTest", "DesktopThinContextTest"]
+blockedBy: []
+---
+
+# Objectivo
+
+O Stock passa a ter um só "Inventário Físico". O gestor vê a diferença e o valor em dinheiro a mudar logo
+que escreve o contado; quem conta não vê a quantidade do sistema (regra no servidor). Valores com vírgula
+deixam de ser ignorados. Regras em `docs/INVENTARIO_CONTAGEM_FISICA_SPEC.md` §4 (responsável, 2026-11-29).
+
+## Critérios de aceitação
+
+- [ ] ICF-07 — servidor esconde esperado/diferença/impacto a quem não é gestor até ao fecho — `InventoryCountingVisibilityTest`
+- [ ] ICF-08 — abertura sem caixa de contagem cega — `InventoryCountingVisibilityTest`
+- [ ] ICF-09 — contado com vírgula ou ponto, inválido avisado — `PhysicalInventoryCountEntryTest`
+- [ ] ICF-10 — diferença, impacto e KPIs actualizam logo para o gestor — `PhysicalInventoryCountEntryTest`
+- [ ] ICF-11 — contador nunca vê o sistema antes do fecho — `PhysicalInventoryCountEntryTest`
+- [ ] ICF-UI-01 — só o separador; folha de contagem no separador — `PhysicalInventoryUnificationHarnessTest`
+
+## Fora de âmbito
+
+- Apagar dados ou endpoints das contagens antigas; mudar a reconciliação ao fechar (ICF-05).
+
+## Perguntas em aberto
+
+(Vazio. A IA escreve aqui quando precisa de decisão humana e passa o goal a BLOCKED.)
+
+## Registo de progresso
+
+<!-- uma linha por iteração: data · critério · resultado -->

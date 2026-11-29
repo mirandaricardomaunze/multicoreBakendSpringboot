@@ -35,3 +35,38 @@ O módulo de **Inventário & Contagem Física de Stock** do Multicore ERP assegu
 - `InventorySessionDTO`: Cabeçalho da sessão de inventário com valores agregados de sobras e faltas.
 - `CreateInventorySessionRequest`: Requisição para abrir inventário.
 - `UpdateInventoryItemCountRequest`: Registo de quantidade contada ou incremento via código de barras.
+
+---
+
+## 4. Um só inventário e diferença à vista do gestor (decisão do responsável, 2026-11-29)
+
+O utilizador não percebia o módulo: em Stock havia dois "Inventário Físico" (o separador, com sessões
+`InventoryPhysicalSession`, e um botão com o diálogo simples `InventoryCount`), e ao escrever o contado
+a diferença não aparecia. Decidido:
+
+### 4.1 Um só caminho
+- Fica **só o separador "Inventário Físico"** do Stock. O botão "Inventário Físico" e o diálogo do
+  `StockInventoryCountActions` saem do desktop.
+- A **folha de contagem para imprimir** (sem quantidades do sistema) passa para o separador, com escolha
+  de armazém, reutilizando o `InventoryCountSheetPrintService` que já existe.
+- Nada se apaga: as contagens antigas (`inventory_counts`) ficam na base de dados e os endpoints
+  `/api/inventory-counts` mantêm-se para versões antigas do desktop.
+
+### 4.2 Quem vê a diferença (substitui a caixa "Activar Contagem Cega")
+- **ADMIN e MANAGER** vêem sempre o esperado, a diferença e o impacto em dinheiro, e vêem-nos
+  **actualizar logo ao escrever** o contado.
+- **Restantes perfis (quem conta)** nunca vêem o esperado, a diferença nem o impacto enquanto a sessão
+  não está `CLOSED`. A regra é aplicada **no servidor**: o `InventoryItemDTO`/`InventorySessionDTO`
+  enviado a estes perfis leva esses campos vazios (não basta esconder no ecrã). Depois de `CLOSED`,
+  todos vêem o resultado.
+- A caixa "Activar Contagem Cega" sai do diálogo de abertura; a coluna `blind_counting` deixa de decidir
+  (fica na base de dados, ignorada). O PDF do dossiê segue a mesma regra por perfil.
+
+### 4.3 Escrever o contado
+- Aceita vírgula ou ponto decimal (`10,5` = `10.5`), até 3 casas; negativo ou texto inválido → aviso no
+  campo, em PT-MZ, e o valor não é enviado. Nunca se ignora um valor em silêncio.
+- Para o gestor, a diferença (contado − esperado) e o impacto (diferença × custo unitário) actualizam na
+  linha **no momento** em que o valor é aceite, e os KPIs da sessão (contados, sobras, faltas, variação)
+  actualizam a seguir; depois confirma-se com a resposta do servidor. Falha do servidor → a linha volta
+  ao valor anterior e aparece a mensagem de erro.
+- Formatação com o formato numérico do projecto (`1.460,00`), não com `String.format("%.2f")`.
