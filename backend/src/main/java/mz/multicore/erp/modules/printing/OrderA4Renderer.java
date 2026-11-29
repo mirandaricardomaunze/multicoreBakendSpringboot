@@ -10,6 +10,7 @@ import mz.multicore.erp.modules.comercial.model.Order;
 import mz.multicore.erp.modules.comercial.model.OrderLine;
 import mz.multicore.erp.modules.comercial.model.OrderStatusLabel;
 import mz.multicore.erp.modules.company.model.Company;
+import mz.multicore.erp.modules.documents.dto.DocumentTemplateDTO;
 import mz.multicore.erp.modules.documents.model.DocumentType;
 import mz.multicore.erp.modules.documents.service.DocumentConfigService;
 import org.springframework.stereotype.Component;
@@ -33,8 +34,9 @@ public class OrderA4Renderer {
 
     byte[] render(Order order) {
         List<LineItemsTableRenderer.Row> rows = rows(order.getLines());
+        DocumentTemplateDTO template = documentConfigService.getTemplate(order.getCompany().getId(), DocumentType.COMMERCIAL);
         return PdfDocumentBuilder.buildA4(document -> {
-            document.add(header(order.getCompany(), order));
+            document.add(header(order.getCompany(), order, template));
             document.add(clientAndMetadata(order));
             if (useful(order.getQuotationNumber())) {
                 Paragraph origin = new Paragraph("Origem: Cotação " + order.getQuotationNumber(), PdfTheme.boldFont());
@@ -50,6 +52,7 @@ public class OrderA4Renderer {
             PdfPTable terms = CommercialTermsRenderer.build(order.getPaymentTerms(),
                     order.getDeliveryTerms(), order.getExpectedDeliveryDate(), null);
             if (terms != null) document.add(terms);
+            DocumentTemplateBlocks.addA4Closing(document, template);
             PdfPTable footer = footer(order);
             if (footer != null) document.add(footer);
             document.add(PdfDocumentBuilder.spacer(14f));
@@ -57,18 +60,9 @@ public class OrderA4Renderer {
         });
     }
 
-    private PdfPTable header(Company company, Order order) {
-        PdfPTable table = twoColumns();
-        table.setSpacingAfter(10f);
-        PdfPCell companyCell = borderless();
-        CompanyDetailsBlock.addTo(companyCell, company);
-        table.addCell(companyCell);
-        PdfPCell documentCell = borderless();
-        addRight(documentCell, "ENCOMENDA", 22f, PdfTheme.BRAND);
-        addRight(documentCell, "N.º " + valueOrDash(order.getOrderNumber()), 11f, PdfTheme.BRAND);
-        addRight(documentCell, "Estado: " + OrderStatusLabel.of(order.getStatus()), 8.5f, PdfTheme.MUTED);
-        table.addCell(documentCell);
-        return table;
+    private PdfPTable header(Company company, Order order, DocumentTemplateDTO template) {
+        return CommercialA4Header.build(company, template, "ENCOMENDA", "N.º " + valueOrDash(order.getOrderNumber()),
+                "Estado: " + OrderStatusLabel.of(order.getStatus()));
     }
 
     private PdfPTable clientAndMetadata(Order order) {
@@ -172,7 +166,6 @@ public class OrderA4Renderer {
     private PdfPTable twoColumns() { PdfPTable table = new PdfPTable(new float[]{55f, 45f}); table.setWidthPercentage(100); return table; }
     private PdfPCell borderless() { PdfPCell cell = new PdfPCell(); cell.setBorder(PdfPCell.NO_BORDER); return cell; }
     private Paragraph label(String text) { Paragraph p = new Paragraph(text, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8f, PdfTheme.MUTED)); p.setSpacingAfter(2f); return p; }
-    private void addRight(PdfPCell cell, String text, float size, java.awt.Color color) { Paragraph p = new Paragraph(text, FontFactory.getFont(FontFactory.HELVETICA_BOLD, size, color)); p.setAlignment(Element.ALIGN_RIGHT); cell.addElement(p); }
     private void meta(PdfPTable grid, String title, String value) { PdfPCell cell = borderless(); cell.setPaddingBottom(6f); cell.addElement(new Paragraph(title, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.5f, PdfTheme.MUTED))); cell.addElement(new Paragraph(value, PdfTheme.bodyFont())); grid.addCell(cell); }
     private boolean useful(String value) { return value != null && !value.isBlank(); }
     private boolean usefulAddress(String value) { return useful(value) && !"-".equals(value) && !"—".equals(value) && !"n/a".equalsIgnoreCase(value); }

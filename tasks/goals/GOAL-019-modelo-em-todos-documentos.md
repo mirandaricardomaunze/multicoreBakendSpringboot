@@ -1,7 +1,7 @@
 ---
 id: GOAL-019
 title: "Todos os documentos que o cliente recebe saem com a cor e o logótipo da empresa"
-status: TODO
+status: IN_PROGRESS
 priority: MEDIUM
 spec: docs/MODELOS_DOCUMENTO_SPEC.md
 harness: docs/MODELOS_DOCUMENTO_HARNESS.md
@@ -17,7 +17,7 @@ encomenda passam a sair com o mesmo aspecto. Regras em `docs/MODELOS_DOCUMENTO_S
 
 ## Critérios de aceitação
 
-- [ ] DT-07 — encomenda e cotação A4 com cabeçalho e fecho do modelo — `DocumentTemplateCommercialDocumentsTest`
+- [x] DT-07 — encomenda e cotação A4 com cabeçalho e fecho do modelo — `DocumentTemplateCommercialDocumentsTest`
 - [ ] DT-08 — extracto do cliente e carta de cobrança com cabeçalho e fecho — `DocumentTemplateCommercialDocumentsTest`
 - [ ] DT-09 — guias de remessa, talão LV e ficha de encomenda com cabeçalho — `DocumentTemplateCommercialDocumentsTest`
 - [ ] DT-10 — sem modelo saem como antes; texto igual entre modelos — `DocumentTemplateCommercialDocumentsTest`
@@ -33,3 +33,4 @@ encomenda passam a sair com o mesmo aspecto. Regras em `docs/MODELOS_DOCUMENTO_S
 ## Registo de progresso
 
 <!-- uma linha por iteração: data · critério · resultado -->
+- 2026-11-29 · DT-07 · encomenda e cotação A4 com cabeçalho do modelo (`CommercialA4Header`, partilhado com a fatura) e fecho com notas e contas bancárias (`DocumentTemplateBlocks.addA4Closing`); `DocumentTemplateCommercialDocumentsTest` 3/3 verde

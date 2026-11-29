@@ -1,6 +1,5 @@
 package mz.multicore.erp.modules.printing;
 
-import com.lowagie.text.Element;
 import com.lowagie.text.FontFactory;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.pdf.PdfPCell;
@@ -10,7 +9,6 @@ import mz.multicore.erp.modules.comercial.model.Invoice;
 import mz.multicore.erp.modules.comercial.model.InvoiceLine;
 import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.documents.dto.DocumentTemplateDTO;
-import mz.multicore.erp.modules.documents.model.DocumentLogoPosition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -79,22 +77,7 @@ public class InvoiceA4Renderer {
     }
 
     private PdfPTable header(Company company, Invoice invoice, String copy, DocumentTemplateDTO template) {
-        PdfPTable table = twoColumns();
-        table.setSpacingAfter(10f);
-        DocumentTemplateBlocks.addCenteredLogoRow(table, 2, company, template, DocumentTemplateBlocks.LogoSize.COMPACT);
-        PdfPCell companyCell = borderless();
-        CompanyDetailsBlock.addTo(companyCell, company, template);
-        table.addCell(companyCell);
-
-        java.awt.Color accent = DocumentTemplateBlocks.accent(template);
-        PdfPCell documentCell = borderless();
-        DocumentTemplateBlocks.addLogoIfAt(documentCell, DocumentLogoPosition.RIGHT, company, template, DocumentTemplateBlocks.LogoSize.COMPACT);
-        addRight(documentCell, "FATURA", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 22f, accent));
-        addRight(documentCell, "N.º " + valueOrDash(invoice.getInvoiceNumber()),
-                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11f, accent));
-        addRight(documentCell, copy, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, PdfTheme.MUTED));
-        table.addCell(documentCell);
-        return table;
+        return CommercialA4Header.build(company, template, "FATURA", "N.º " + valueOrDash(invoice.getInvoiceNumber()), copy);
     }
 
     private PdfPTable clientAndMetadata(Invoice invoice) {
@@ -181,7 +164,6 @@ public class InvoiceA4Renderer {
     private PdfPTable twoColumns() { PdfPTable table = new PdfPTable(new float[]{55f, 45f}); table.setWidthPercentage(100); return table; }
     private PdfPCell borderless() { PdfPCell cell = new PdfPCell(); cell.setBorder(PdfPCell.NO_BORDER); return cell; }
     private Paragraph title(String text) { Paragraph p = new Paragraph(text, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8f, PdfTheme.MUTED)); p.setSpacingAfter(3f); return p; }
-    private void addRight(PdfPCell cell, String text, com.lowagie.text.Font font) { Paragraph p = new Paragraph(text, font); p.setAlignment(Element.ALIGN_RIGHT); cell.addElement(p); }
     private void meta(PdfPTable grid, String label, String value) { PdfPCell cell = borderless(); cell.setPaddingBottom(6f); cell.addElement(new Paragraph(label, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.5f, PdfTheme.MUTED))); cell.addElement(new Paragraph(value, PdfTheme.bodyFont())); grid.addCell(cell); }
     private void append(StringBuilder text, String label, String value) { if (useful(value)) text.append('\n').append(label).append(value.trim()); }
     private boolean useful(String value) { return value != null && !value.isBlank() && !"-".equals(value) && !"—".equals(value); }
