@@ -70,3 +70,11 @@ a diferença não aparecia. Decidido:
   actualizam a seguir; depois confirma-se com a resposta do servidor. Falha do servidor → a linha volta
   ao valor anterior e aparece a mensagem de erro.
 - Formatação com o formato numérico do projecto (`1.460,00`), não com `String.format("%.2f")`.
+
+### 4.4 Saber que ficou guardado
+- Não há botão "Guardar": cada contado é gravado sozinho ao carregar Enter na tabela ou em "Registar".
+- Depois de cada gravação aceite, a linha mostra a confirmação **"Guardado"** (por exemplo, um visto e a hora
+  na coluna Notas ou numa linha de estado por baixo da tabela) durante alguns segundos; em erro mostra
+  "Não guardado" e a mensagem.
+- Por cima da tabela, uma frase fixa explica: "As contagens guardam-se sozinhas. No fim, use Ciclo da
+  Sessão › Fecho & Acerto para acertar o stock."

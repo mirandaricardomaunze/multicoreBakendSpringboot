@@ -22,6 +22,7 @@ deixam de ser ignorados. Regras em `docs/INVENTARIO_CONTAGEM_FISICA_SPEC.md` §4
 - [ ] ICF-09 — contado com vírgula ou ponto, inválido avisado — `PhysicalInventoryCountEntryTest`
 - [ ] ICF-10 — diferença, impacto e KPIs actualizam logo para o gestor — `PhysicalInventoryCountEntryTest`
 - [ ] ICF-11 — contador nunca vê o sistema antes do fecho — `PhysicalInventoryCountEntryTest`
+- [ ] ICF-12 — confirmação "Guardado" e frase de ajuda no ecrã — `PhysicalInventoryCountEntryTest`
 - [ ] ICF-UI-01 — só o separador; folha de contagem no separador — `PhysicalInventoryUnificationHarnessTest`
 
 ## Fora de âmbito
