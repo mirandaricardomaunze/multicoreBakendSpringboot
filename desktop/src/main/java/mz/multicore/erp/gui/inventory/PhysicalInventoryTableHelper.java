@@ -37,7 +37,7 @@ public final class PhysicalInventoryTableHelper {
                     c.setBackground(row % 2 == 0 ? UIHelper.BG_CARD : UIHelper.ROW_ALT);
                     if (column == 4 || column == 6) {
                         String valStr = value != null ? value.toString() : "0";
-                        if (valStr.startsWith("+") || (!valStr.startsWith("-") && !valStr.equals("0") && !valStr.equals("0.00"))) {
+                        if (valStr.startsWith("+") || (!valStr.startsWith("-") && !valStr.equals("0") && !valStr.equals("0,00") && !valStr.equals(PhysicalInventoryFormat.HIDDEN))) {
                             c.setForeground(UIHelper.APPROVED_GREEN);
                         } else if (valStr.startsWith("-")) {
                             c.setForeground(UIHelper.REJECTED_RED);

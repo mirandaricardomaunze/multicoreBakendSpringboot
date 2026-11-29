@@ -18,23 +18,19 @@ public final class PhysicalInventoryViewCoordinator {
         tableModel.setRowCount(0);
         if (session == null || session.items() == null) return;
 
+        boolean blind = session.blindCounting();
         for (InventoryItemDTO item : session.items()) {
-            boolean blind = session.blindCounting();
             tableModel.addRow(new Object[]{
                     item.productCode(), item.productName(),
-                    blind ? "***" : String.format("%.2f", item.expectedQuantity()),
-                    formatCounted(item.countedQuantity()),
-                    blind ? "***" : String.format("%+.2f", item.difference()),
-                    String.format("%.2f", item.unitCost()),
-                    blind ? "***" : String.format("%+.2f", item.financialImpact()),
+                    blind || item.expectedQuantity() == null ? PhysicalInventoryFormat.HIDDEN
+                            : PhysicalInventoryFormat.quantity(item.expectedQuantity()),
+                    PhysicalInventoryFormat.quantity(item.countedQuantity()),
+                    blind ? PhysicalInventoryFormat.HIDDEN : PhysicalInventoryFormat.signedQuantity(item.difference()),
+                    PhysicalInventoryFormat.money(item.unitCost()),
+                    blind ? PhysicalInventoryFormat.HIDDEN : PhysicalInventoryFormat.signedMoney(item.financialImpact()),
                     item.notes() != null ? item.notes() : ""
             });
         }
-    }
-
-    /** Texto da coluna "Contado"; um só sítio para o formato (também usado ao repor um valor inválido). */
-    static String formatCounted(java.math.BigDecimal counted) {
-        return String.format("%.2f", counted == null ? java.math.BigDecimal.ZERO : counted);
     }
 
     public static void populatePeek(QuickPeekPanel peek, DefaultTableModel tableModel, int row) {
@@ -76,8 +72,8 @@ public final class PhysicalInventoryViewCoordinator {
         }
         total.setText(String.valueOf(session.totalItems()));
         counted.setText(String.valueOf(session.itemsCounted()));
-        surplus.setText(String.format("%,.2f MT", session.totalSurplusValue()));
-        deficit.setText(String.format("%,.2f MT", session.totalDeficitValue()));
+        surplus.setText(PhysicalInventoryFormat.kpiMoney(session.totalSurplusValue()));
+        deficit.setText(PhysicalInventoryFormat.kpiMoney(session.totalDeficitValue()));
         status.setText(" [" + session.status().getDescription() + "] ");
         countMode.setText(session.blindCounting() ? "(Cega)" : "(Aberta)");
         countMode.setToolTipText(session.blindCounting() ? "Contagem cega: quantidades esperadas ocultas" : "Contagem aberta");

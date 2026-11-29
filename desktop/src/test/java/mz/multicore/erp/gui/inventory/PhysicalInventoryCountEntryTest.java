@@ -14,6 +14,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 
@@ -114,6 +116,86 @@ class PhysicalInventoryCountEntryTest {
         assertTrue(req.incrementMode());
     }
 
+    @Test
+    @DisplayName("ICF-10: tabela e KPIs no formato do projecto (1.460,00)")
+    void icf10_tableAndKpisUseProjectNumberFormat() throws Exception {
+        assertRow("10,00", "12,00", "+2,00", "300,00", "+600,00");
+        assertEquals("600,00 MT", kpi(2));
+        assertEquals("0,00 MT", kpi(3));
+    }
+
+    @Test
+    @DisplayName("ICF-10: gestor vê diferença, impacto e KPIs mudar antes da resposta do servidor")
+    void icf10_managerSeesDifferenceImpactAndKpisBeforeServerAnswers() throws Exception {
+        api.gate = new CountDownLatch(1);
+        try {
+            SwingUtilities.invokeAndWait(() -> panel.getItemsTable().getModel().setValueAt("15", 0, 3));
+            waitUntil(() -> "+5,00".equals(cell(4)), "a diferença devia mudar logo para +5,00");
+            assertEquals(0, api.answered.get(), "o servidor ainda não respondeu");
+            assertEquals("+1.500,00", cell(6));
+            assertEquals("1.500,00 MT", kpi(2));
+            assertEquals("0,00 MT", kpi(3));
+        } finally {
+            api.gate.countDown();
+        }
+        waitUntil(() -> api.answered.get() == 1, "o servidor devia confirmar");
+        waitUntil(() -> "15,00".equals(cell(3)), "a resposta do servidor devia manter o contado");
+    }
+
+    @Test
+    @DisplayName("ICF-10: falta aparece logo com sinal negativo e vai para o KPI Faltas")
+    void icf10_deficitShowsImmediatelyInFaltas() throws Exception {
+        api.gate = new CountDownLatch(1);
+        try {
+            SwingUtilities.invokeAndWait(() -> panel.getItemsTable().getModel().setValueAt("7,5", 0, 3));
+            waitUntil(() -> "-2,50".equals(cell(4)), "a falta devia aparecer logo como -2,50");
+            assertEquals("-750,00", cell(6));
+            assertEquals("0,00 MT", kpi(2));
+            assertEquals("750,00 MT", kpi(3));
+        } finally {
+            api.gate.countDown();
+        }
+    }
+
+    @Test
+    @DisplayName("ICF-10: erro do servidor repõe o valor anterior e mostra a mensagem")
+    void icf10_serverErrorRevertsRowAndKpis() throws Exception {
+        api.failure = new IllegalStateException("Sessão já fechada");
+        SwingUtilities.invokeAndWait(() -> panel.getItemsTable().getModel().setValueAt("7", 0, 3));
+        waitUntil(() -> toasts.stream().anyMatch(t -> FeedbackType.ERROR.name().equals(t[0])
+                && t[1].contains("Sessão já fechada")), "devia aparecer o erro: " + describeToasts());
+        waitUntil(() -> "12,00".equals(cell(3)), "o contado devia voltar a 12,00");
+        assertRow("10,00", "12,00", "+2,00", "300,00", "+600,00");
+        assertEquals("600,00 MT", kpi(2));
+        assertEquals("0,00 MT", kpi(3));
+    }
+
+    private void assertRow(String expected, String counted, String difference, String cost, String impact) {
+        assertEquals(List.of(expected, counted, difference, cost, impact),
+                List.of(cell(2), cell(3), cell(4), cell(5), cell(6)));
+    }
+
+    private String kpi(int index) throws Exception {
+        AtomicReference<String> text = new AtomicReference<>();
+        SwingUtilities.invokeAndWait(() -> text.set(panel.getKpiLabels()[index].getText()));
+        return text.get();
+    }
+
+    /** Lê na EDT: a tabela é repovoada lá (antevisão e resposta do servidor). */
+    private String cell(int column) {
+        if (SwingUtilities.isEventDispatchThread()) {
+            javax.swing.table.TableModel model = panel.getItemsTable().getModel();
+            return model.getRowCount() == 0 ? "" : String.valueOf(model.getValueAt(0, column));
+        }
+        AtomicReference<String> value = new AtomicReference<>();
+        try {
+            SwingUtilities.invokeAndWait(() -> value.set(cell(column)));
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+        return value.get();
+    }
+
     private static void assertMessage(String raw, String expectedFragment) {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> PhysicalInventoryCountParser.parse(raw), "devia rejeitar: " + raw);
@@ -137,23 +219,36 @@ class PhysicalInventoryCountEntryTest {
 
     private static final class RecordingApiClient extends InventoryPhysicalCountingApiClient {
         final List<UpdateInventoryItemCountRequest> requests = new CopyOnWriteArrayList<>();
+        final java.util.concurrent.atomic.AtomicInteger answered = new java.util.concurrent.atomic.AtomicInteger();
+        volatile CountDownLatch gate;
+        volatile RuntimeException failure;
 
         RecordingApiClient() { super(null); }
 
-        @Override public List<InventorySessionDTO> listSessions() { return List.of(session()); }
-        @Override public InventorySessionDTO getSessionById(Long id) { return session(); }
+        @Override public List<InventorySessionDTO> listSessions() { return List.of(session(BigDecimal.valueOf(12))); }
+        @Override public InventorySessionDTO getSessionById(Long id) { return session(BigDecimal.valueOf(12)); }
         @Override public InventorySessionDTO recordCount(Long id, UpdateInventoryItemCountRequest request) {
             requests.add(request);
-            return session();
+            try {
+                if (gate != null && !gate.await(5, TimeUnit.SECONDS)) throw new IllegalStateException("timeout");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            answered.incrementAndGet();
+            if (failure != null) throw failure;
+            return session(request.countedQuantity());
         }
 
-        private static InventorySessionDTO session() {
+        /** Esperado 10, custo 300: o servidor devolve o contado pedido com os totais recalculados. */
+        private static InventorySessionDTO session(BigDecimal counted) {
             InventoryItemDTO item = new InventoryItemDTO(1L, 10L, "ARR-001", "Arroz 5kg", "560123456789",
-                    BigDecimal.TEN, BigDecimal.valueOf(12), BigDecimal.valueOf(2),
-                    BigDecimal.valueOf(300), BigDecimal.valueOf(600), null);
+                    BigDecimal.TEN, counted, null, BigDecimal.valueOf(300), null, null);
+            BigDecimal impact = item.financialImpact();
+            BigDecimal surplus = impact.signum() > 0 ? impact : BigDecimal.ZERO;
+            BigDecimal deficit = impact.signum() < 0 ? impact.abs() : BigDecimal.ZERO;
             return new InventorySessionDTO(100L, "INV-2026/001", "Inventário Teste", InventoryStatus.IN_PROGRESS,
                     false, LocalDateTime.now(), null, 1L, 1, 1,
-                    BigDecimal.valueOf(600), BigDecimal.ZERO, BigDecimal.valueOf(600), List.of(item), null);
+                    surplus, deficit, null, List.of(item), null);
         }
     }
 }

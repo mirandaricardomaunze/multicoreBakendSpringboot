@@ -17,7 +17,8 @@ import java.util.function.Supplier;
 
 /**
  * Grava o contado escrito na coluna "Contado" da tabela (SPEC-ICF §4.3): valor inválido mostra aviso,
- * repõe o valor anterior na célula e não é enviado ao servidor.
+ * repõe o valor anterior na célula e não é enviado ao servidor; valor aceite mostra logo a antevisão
+ * ({@link PhysicalInventoryCountPreview}), que a resposta do servidor confirma ou, em erro, desfaz.
  */
 final class PhysicalInventoryCountEditHandler {
 
@@ -66,16 +67,24 @@ final class PhysicalInventoryCountEditHandler {
             revert(row, item);
             return;
         }
+        // Antevisão já (diferença, impacto, KPIs); fora do evento em curso para não reconstruir a tabela dentro dele.
+        InventorySessionDTO preview = PhysicalInventoryCountPreview.withCount(session, item.id(), count);
+        SwingUtilities.invokeLater(() -> publish(preview));
         UpdateInventoryItemCountRequest req = new UpdateInventoryItemCountRequest(item.id(), count, null, false, null);
-        UIHelper.submitAsync(triggerBtn, () -> apiClient.recordCount(session.id(), req), res -> {
-            if (onSessionUpdated != null) onSessionUpdated.accept(res);
-        }, ex -> ToastManager.show(parent, FeedbackType.ERROR, "Contagem não guardada: " + ex.getMessage()));
+        UIHelper.submitAsync(triggerBtn, () -> apiClient.recordCount(session.id(), req), this::publish, ex -> {
+            publish(session);
+            ToastManager.show(parent, FeedbackType.ERROR, "Contagem não guardada: " + ex.getMessage());
+        });
+    }
+
+    private void publish(InventorySessionDTO session) {
+        if (onSessionUpdated != null) onSessionUpdated.accept(session);
     }
 
     private void revert(int row, InventoryItemDTO item) {
         reverting = true;
         try {
-            tableModel.setValueAt(PhysicalInventoryViewCoordinator.formatCounted(item.countedQuantity()), row, COUNTED_COLUMN);
+            tableModel.setValueAt(PhysicalInventoryFormat.quantity(item.countedQuantity()), row, COUNTED_COLUMN);
         } finally {
             reverting = false;
         }

@@ -235,4 +235,5 @@ public class PhysicalInventoryPanel extends JPanel {
     JTable getItemsTable() { return itemsTable; }
     JTextField getBarcodeScanField() { return barcodeScanField; }
     JTextField getManualQtyField() { return manualQtyField; }
+    JLabel[] getKpiLabels() { return new JLabel[]{kpiTotalItems, kpiCountedItems, kpiSurplusVal, kpiDeficitVal}; }
 }
