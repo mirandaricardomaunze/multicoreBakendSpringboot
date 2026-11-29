@@ -1,0 +1,83 @@
+package mz.multicore.erp.gui.inventory;
+
+import mz.multicore.erp.desktop.client.InventoryPhysicalCountingApiClient;
+import mz.multicore.erp.gui.components.FeedbackType;
+import mz.multicore.erp.gui.components.ToastManager;
+import mz.multicore.erp.gui.components.UIHelper;
+import mz.multicore.erp.modules.inventory.dto.InventoryItemDTO;
+import mz.multicore.erp.modules.inventory.dto.InventorySessionDTO;
+import mz.multicore.erp.modules.inventory.dto.UpdateInventoryItemCountRequest;
+
+import javax.swing.*;
+import javax.swing.event.TableModelEvent;
+import javax.swing.table.DefaultTableModel;
+import java.math.BigDecimal;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/**
+ * Grava o contado escrito na coluna "Contado" da tabela (SPEC-ICF §4.3): valor inválido mostra aviso,
+ * repõe o valor anterior na célula e não é enviado ao servidor.
+ */
+final class PhysicalInventoryCountEditHandler {
+
+    static final int COUNTED_COLUMN = 3;
+
+    private final JComponent parent;
+    private final DefaultTableModel tableModel;
+    private final JButton triggerBtn;
+    private final Supplier<InventorySessionDTO> sessionSupplier;
+    private final InventoryPhysicalCountingApiClient apiClient;
+    private final Consumer<InventorySessionDTO> onSessionUpdated;
+    private boolean reverting;
+
+    PhysicalInventoryCountEditHandler(JComponent parent, DefaultTableModel tableModel, JButton triggerBtn,
+                                      Supplier<InventorySessionDTO> sessionSupplier,
+                                      InventoryPhysicalCountingApiClient apiClient,
+                                      Consumer<InventorySessionDTO> onSessionUpdated) {
+        this.parent = parent;
+        this.tableModel = tableModel;
+        this.triggerBtn = triggerBtn;
+        this.sessionSupplier = sessionSupplier;
+        this.apiClient = apiClient;
+        this.onSessionUpdated = onSessionUpdated;
+    }
+
+    void install() {
+        tableModel.addTableModelListener(e -> {
+            if (!reverting && e.getType() == TableModelEvent.UPDATE && e.getColumn() == COUNTED_COLUMN) {
+                onCountEdited(e.getFirstRow());
+            }
+        });
+    }
+
+    private void onCountEdited(int row) {
+        InventorySessionDTO session = sessionSupplier.get();
+        if (session == null || session.items() == null || row < 0 || row >= tableModel.getRowCount()) return;
+        String code = String.valueOf(tableModel.getValueAt(row, 0));
+        InventoryItemDTO item = session.items().stream()
+                .filter(i -> code.equals(i.productCode())).findFirst().orElse(null);
+        if (item == null) return;
+        BigDecimal count;
+        try {
+            count = PhysicalInventoryCountParser.parse(String.valueOf(tableModel.getValueAt(row, COUNTED_COLUMN)));
+        } catch (IllegalArgumentException ex) {
+            ToastManager.show(parent, FeedbackType.WARNING, ex.getMessage());
+            revert(row, item);
+            return;
+        }
+        UpdateInventoryItemCountRequest req = new UpdateInventoryItemCountRequest(item.id(), count, null, false, null);
+        UIHelper.submitAsync(triggerBtn, () -> apiClient.recordCount(session.id(), req), res -> {
+            if (onSessionUpdated != null) onSessionUpdated.accept(res);
+        }, ex -> ToastManager.show(parent, FeedbackType.ERROR, "Contagem não guardada: " + ex.getMessage()));
+    }
+
+    private void revert(int row, InventoryItemDTO item) {
+        reverting = true;
+        try {
+            tableModel.setValueAt(PhysicalInventoryViewCoordinator.formatCounted(item.countedQuantity()), row, COUNTED_COLUMN);
+        } finally {
+            reverting = false;
+        }
+    }
+}

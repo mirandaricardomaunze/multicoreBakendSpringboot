@@ -23,13 +23,18 @@ public final class PhysicalInventoryViewCoordinator {
             tableModel.addRow(new Object[]{
                     item.productCode(), item.productName(),
                     blind ? "***" : String.format("%.2f", item.expectedQuantity()),
-                    String.format("%.2f", item.countedQuantity()),
+                    formatCounted(item.countedQuantity()),
                     blind ? "***" : String.format("%+.2f", item.difference()),
                     String.format("%.2f", item.unitCost()),
                     blind ? "***" : String.format("%+.2f", item.financialImpact()),
                     item.notes() != null ? item.notes() : ""
             });
         }
+    }
+
+    /** Texto da coluna "Contado"; um só sítio para o formato (também usado ao repor um valor inválido). */
+    static String formatCounted(java.math.BigDecimal counted) {
+        return String.format("%.2f", counted == null ? java.math.BigDecimal.ZERO : counted);
     }
 
     public static void populatePeek(QuickPeekPanel peek, DefaultTableModel tableModel, int row) {

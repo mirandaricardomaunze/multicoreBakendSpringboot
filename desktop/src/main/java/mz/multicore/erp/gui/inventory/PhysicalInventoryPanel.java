@@ -42,6 +42,9 @@ public class PhysicalInventoryPanel extends JPanel {
         initTable();
         initActions();
         add(buildCenterPanel(), BorderLayout.CENTER);
+        // Depois da barra: a tabela precisa do campo de bipagem e do botão Registar já criados.
+        PhysicalInventoryTableHelper.configureTableInteractions(this, itemsTable, tableModel, barcodeScanField,
+                recordCountBtn, () -> currentSession, apiClient, this::applySessionUpdated);
         refreshSessions();
     }
 
@@ -160,10 +163,6 @@ public class PhysicalInventoryPanel extends JPanel {
         };
         itemsTable = new JTable(tableModel);
         UIHelper.styleTable(itemsTable);
-        PhysicalInventoryTableHelper.configureTableInteractions(
-                this, itemsTable, tableModel, barcodeScanField, recordCountBtn,
-                () -> currentSession, apiClient, this::applySessionUpdated
-        );
     }
 
     private void refreshSessions() {
@@ -215,8 +214,16 @@ public class PhysicalInventoryPanel extends JPanel {
             barcodeScanField.requestFocusInWindow();
             return;
         }
-        BigDecimal qty = BigDecimal.ONE;
-        try { qty = new BigDecimal(manualQtyField.getText().trim()); } catch (Exception ignored) {}
+        BigDecimal qty;
+        try {
+            qty = PhysicalInventoryCountParser.parse(manualQtyField.getText());
+            UIHelper.clearFieldInvalid(manualQtyField);
+        } catch (IllegalArgumentException ex) {
+            UIHelper.markFieldInvalid(manualQtyField, ex.getMessage());
+            ToastManager.show(this, FeedbackType.WARNING, ex.getMessage());
+            manualQtyField.requestFocusInWindow();
+            return;
+        }
         UpdateInventoryItemCountRequest req = new UpdateInventoryItemCountRequest(null, qty, code, true, null);
         UIHelper.submitAsync(recordCountBtn, () -> apiClient.recordCount(currentSession.id(), req), updated -> {
             applySessionUpdated(updated);
@@ -226,4 +233,6 @@ public class PhysicalInventoryPanel extends JPanel {
     }
 
     JTable getItemsTable() { return itemsTable; }
+    JTextField getBarcodeScanField() { return barcodeScanField; }
+    JTextField getManualQtyField() { return manualQtyField; }
 }
