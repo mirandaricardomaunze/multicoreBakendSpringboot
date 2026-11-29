@@ -103,10 +103,100 @@ class PickupContingencySyncTest {
         assertThat(slip.get("offlineIssuedBy").isNull()).isTrue();
     }
 
+    /** LC2-06: a provisional slip refused by a business rule becomes a "Para rever" incident and no LV slip. */
+    @Test
+    void lc206_refusedProvisionalSlipBecomesReviewIncidentWithoutIssuingLv() throws Exception {
+        Ctx c = context();
+        Account account = paidAccount(c, "Brita (teste incidente)", 10);
+        String key = provisionalKey();
+        LocalDateTime offlineAt = LocalDateTime.now().minusHours(1).truncatedTo(ChronoUnit.SECONDS);
+
+        String error = sync(c, account, "15", key, offlineAt, "fiel.estaleiro")
+                .andExpect(status().isBadRequest()).andReturn().getResponse().getContentAsString();
+
+        assertThat(read(error).get("message").asText()).contains(key).contains("Para rever");
+        assertThat(balance(c, account)).as("no LV slip issued").isEqualByComparingTo("10");
+        assertThat(pickupRepository.findAll().stream().anyMatch(p -> key.equals(p.getRequestKey()))).isFalse();
+
+        JsonNode incident = reviewIncident(c, key);
+        assertThat(incident).as("incident for " + key).isNotNull();
+        assertThat(incident.get("status").asText()).isEqualTo("REVIEW_NEEDED");
+        assertThat(incident.get("statusLabel").asText()).isEqualTo("Para rever");
+        assertThat(incident.get("accountId").asLong()).isEqualTo(account.id());
+        assertThat(incident.get("invoiceNumber").asText()).isNotBlank();
+        assertThat(incident.get("collectorName").asText()).isEqualTo("João Motorista");
+        assertThat(incident.get("vehiclePlate").asText()).isEqualTo("ABC-123-MP");
+        assertThat(LocalDateTime.parse(incident.get("offlineIssuedAt").asText())).isEqualTo(offlineAt);
+        assertThat(incident.get("offlineIssuedBy").asText()).isEqualTo("fiel.estaleiro");
+        assertThat(incident.get("reason").asText()).as("refusal reason kept").isNotBlank().doesNotContain("Para rever");
+        assertThat(incident.get("lines")).hasSize(1);
+        assertThat(incident.get("lines").get(0).get("invoiceLineId").asLong()).isEqualTo(account.lineId());
+        assertThat(new BigDecimal(incident.get("lines").get(0).get("quantity").asText())).isEqualByComparingTo("15");
+        assertThat(incident.get("lines").get(0).get("productName").asText()).isEqualTo("Brita (teste incidente)");
+    }
+
+    /** LC2-06: resending a refused key answers the same refusal and never creates a second incident. */
+    @Test
+    void lc206_resendingARefusedKeyDoesNotDuplicateTheIncident() throws Exception {
+        Ctx c = context();
+        Account account = paidAccount(c, "Tijolo (teste incidente)", 5);
+        String key = provisionalKey();
+        LocalDateTime offlineAt = LocalDateTime.now().minusMinutes(20).truncatedTo(ChronoUnit.SECONDS);
+
+        sync(c, account, "8", key, offlineAt, "fiel.estaleiro").andExpect(status().isBadRequest());
+        String again = sync(c, account, "8", key, offlineAt, "fiel.estaleiro")
+                .andExpect(status().isBadRequest()).andReturn().getResponse().getContentAsString();
+
+        assertThat(read(again).get("message").asText()).contains(key).contains("Para rever");
+        long incidents = 0;
+        for (JsonNode incident : getJson("/api/pickups/incidents/review-needed?companyId=" + c.companyId(), c)) {
+            if (key.equals(incident.get("requestKey").asText())) incidents++;
+        }
+        assertThat(incidents).isEqualTo(1);
+        assertThat(balance(c, account)).isEqualByComparingTo("5");
+    }
+
+    /** LC2-06: a completed account (everything already collected online) also sends the slip to review. */
+    @Test
+    void lc206_provisionalSlipOnCompletedAccountGoesToReview() throws Exception {
+        Ctx c = context();
+        Account account = paidAccount(c, "Telha (teste incidente)", 4);
+        sync(c, account, "4", UUID.randomUUID().toString(), null, null).andExpect(status().isOk());
+        String key = provisionalKey();
+
+        sync(c, account, "2", key, LocalDateTime.now().minusMinutes(10).truncatedTo(ChronoUnit.SECONDS), "fiel.estaleiro")
+                .andExpect(status().isBadRequest());
+
+        JsonNode incident = reviewIncident(c, key);
+        assertThat(incident).isNotNull();
+        assertThat(incident.get("reason").asText()).contains("já foi levantado");
+    }
+
+    /** LC2-06: refusals of an online slip and incomplete offline data never create incidents. */
+    @Test
+    void lc206_onlineRefusalAndIncompleteOfflineDataCreateNoIncident() throws Exception {
+        Ctx c = context();
+        Account account = paidAccount(c, "Cal (teste incidente)", 3);
+        String onlineKey = UUID.randomUUID().toString();
+        sync(c, account, "9", onlineKey, null, null).andExpect(status().isBadRequest());
+        String incompleteKey = provisionalKey();
+        sync(c, account, "9", incompleteKey, LocalDateTime.now().minusMinutes(5), null).andExpect(status().isBadRequest());
+
+        assertThat(reviewIncident(c, onlineKey)).isNull();
+        assertThat(reviewIncident(c, incompleteKey)).isNull();
+    }
+
     // ─── Helpers ────────────────────────────────────────────────────────────────
 
     private static String provisionalKey() {
         return "CONT-LV-20261128-101500-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase(Locale.ROOT);
+    }
+
+    private JsonNode reviewIncident(Ctx c, String key) throws Exception {
+        for (JsonNode incident : getJson("/api/pickups/incidents/review-needed?companyId=" + c.companyId(), c)) {
+            if (key.equals(incident.get("requestKey").asText())) return incident;
+        }
+        return null;
     }
 
     private ResultActions sync(Ctx c, Account account, String qty, String key, LocalDateTime offlineAt, String offlineBy)

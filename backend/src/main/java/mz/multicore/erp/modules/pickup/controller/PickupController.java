@@ -2,7 +2,9 @@ package mz.multicore.erp.modules.pickup.controller;
 
 import jakarta.validation.Valid;
 import mz.multicore.erp.modules.pickup.dto.*;
+import mz.multicore.erp.modules.pickup.service.PickupContingencyIncidentService;
 import mz.multicore.erp.modules.pickup.service.PickupService;
+import mz.multicore.erp.modules.pickup.service.PickupSlipSyncService;
 import mz.multicore.erp.modules.printing.MaterialPickupPrintService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -20,10 +22,15 @@ import java.util.List;
 public class PickupController {
 
     private final PickupService pickupService;
+    private final PickupSlipSyncService slipSyncService;
+    private final PickupContingencyIncidentService incidentService;
     private final MaterialPickupPrintService printService;
 
-    public PickupController(PickupService pickupService, MaterialPickupPrintService printService) {
+    public PickupController(PickupService pickupService, PickupSlipSyncService slipSyncService,
+                            PickupContingencyIncidentService incidentService, MaterialPickupPrintService printService) {
         this.pickupService = pickupService;
+        this.slipSyncService = slipSyncService;
+        this.incidentService = incidentService;
         this.printService = printService;
     }
 
@@ -56,7 +63,13 @@ public class PickupController {
 
     @PostMapping("/slips")
     public ResponseEntity<MaterialPickupDTO> issue(@RequestBody @Valid IssuePickupRequest request) {
-        return ResponseEntity.ok(pickupService.issue(request));
+        return ResponseEntity.ok(slipSyncService.issue(request));
+    }
+
+    /** Provisional slips refused at synchronisation, waiting for management (LC2-06; the ADMIN/MANAGER bell). */
+    @GetMapping("/incidents/review-needed")
+    public ResponseEntity<List<PickupContingencyIncidentDTO>> reviewNeeded(@RequestParam Long companyId) {
+        return ResponseEntity.ok(incidentService.reviewNeeded(companyId));
     }
 
     @PostMapping("/slips/{id}/cancel")
