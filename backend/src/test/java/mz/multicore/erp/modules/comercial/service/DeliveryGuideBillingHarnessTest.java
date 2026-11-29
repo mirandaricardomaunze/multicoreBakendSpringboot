@@ -40,7 +40,8 @@ class DeliveryGuideBillingHarnessTest {
     private final ReceivablesService receivables = mock(ReceivablesService.class);
     private final ComercialInvoiceLifecycleService lifecycle = mock(ComercialInvoiceLifecycleService.class);
     private final DeliveryGuideBillingService service = new DeliveryGuideBillingService(guides, orders, invoices, receivables,
-            mock(ComercialClientAndCreditService.class), lifecycle, mock(DocumentNumberService.class), mock(AuditLogService.class));
+            mock(ComercialClientAndCreditService.class), lifecycle, mock(DocumentNumberService.class), mock(AuditLogService.class),
+            mock(SiteReturnService.class));
 
     @BeforeEach
     void signIn() {

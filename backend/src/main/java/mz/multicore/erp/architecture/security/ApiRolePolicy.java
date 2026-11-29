@@ -141,7 +141,8 @@ public final class ApiRolePolicy {
             return managerOnly ? manager : seller;
         }
         if (matches(uri, "/api/pickups")) {
-            return uri.endsWith("/cancel") ? manager : seller;
+            // LC2-06/LC2-09: provisional-slip incidents are for management only.
+            return uri.endsWith("/cancel") || matches(uri, "/api/pickups/incidents") ? manager : seller;
         }
         if (matches(uri, "/api/promotions")) {
             return "GET".equalsIgnoreCase(method) ? seller : manager;
