@@ -242,6 +242,68 @@ class PhysicalInventoryCountEntryTest {
         assertEquals("0,00 MT", kpi(3));
     }
 
+    @Test
+    @DisplayName("ICF-12: frase fixa por cima da tabela explica a gravação automática e o Fecho & Acerto")
+    void icf12_helpSentenceIsShownAboveTheTable() throws Exception {
+        AtomicReference<JLabel> help = new AtomicReference<>();
+        SwingUtilities.invokeAndWait(() -> help.set(find(panel, JLabel.class,
+                l -> "As contagens guardam-se sozinhas. No fim, use Ciclo da Sessão › Fecho & Acerto para acertar o stock."
+                        .equals(l.getText()))));
+        assertNotNull(help.get(), "a frase de ajuda devia estar no separador");
+        assertTrue(help.get().isVisible());
+    }
+
+    @Test
+    @DisplayName("ICF-12: contado aceite na tabela mostra \"Guardado\" com a hora")
+    void icf12_tableEditShowsSaved() throws Exception {
+        SwingUtilities.invokeAndWait(() -> panel.getItemsTable().getModel().setValueAt("15", 0, 3));
+        waitUntil(() -> saveStatus().isVisible() && "Guardado".equals(saveStatus().titleText()),
+                "devia aparecer \"Guardado\" depois da gravação");
+        assertEquals(FeedbackType.SUCCESS, saveStatus().feedbackType());
+        assertTrue(saveStatus().messageText().contains("Arroz 5kg"), saveStatus().messageText());
+        assertTrue(saveStatus().messageText().matches("(?s).*\\d{2}:\\d{2}:\\d{2}.*"),
+                "devia mostrar a hora: " + saveStatus().messageText());
+    }
+
+    @Test
+    @DisplayName("ICF-12: contado registado no campo Bipar também mostra \"Guardado\"")
+    void icf12_barcodeRecordShowsSaved() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            panel.getBarcodeScanField().setText("ARR-001");
+            panel.getManualQtyField().setText("1");
+            panel.handleBarcodeScan();
+        });
+        waitUntil(() -> saveStatus().isVisible() && "Guardado".equals(saveStatus().titleText()),
+                "devia aparecer \"Guardado\" depois de Registar");
+    }
+
+    @Test
+    @DisplayName("ICF-12: erro do servidor mostra \"Não guardado\" e a mensagem")
+    void icf12_serverErrorShowsNotSavedWithMessage() throws Exception {
+        api.failure = new IllegalStateException("Sessão já fechada");
+        SwingUtilities.invokeAndWait(() -> panel.getItemsTable().getModel().setValueAt("7", 0, 3));
+        waitUntil(() -> saveStatus().isVisible() && "Não guardado".equals(saveStatus().titleText()),
+                "devia aparecer \"Não guardado\"");
+        assertEquals(FeedbackType.ERROR, saveStatus().feedbackType());
+        assertTrue(saveStatus().messageText().contains("Sessão já fechada"), saveStatus().messageText());
+    }
+
+    private mz.multicore.erp.gui.components.InlineFeedbackPanel saveStatus() {
+        return find(panel, mz.multicore.erp.gui.components.InlineFeedbackPanel.class, p -> true);
+    }
+
+    private static <T extends java.awt.Component> T find(java.awt.Container root, Class<T> type,
+                                                         java.util.function.Predicate<T> match) {
+        for (java.awt.Component c : root.getComponents()) {
+            if (type.isInstance(c) && match.test(type.cast(c))) return type.cast(c);
+            if (c instanceof java.awt.Container child) {
+                T found = find(child, type, match);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
     private void reopen(RecordingApiClient.Mode mode) throws Exception {
         api = new RecordingApiClient();
         api.mode = mode;

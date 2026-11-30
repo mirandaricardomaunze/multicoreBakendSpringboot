@@ -28,7 +28,8 @@ public final class PhysicalInventoryTableHelper {
                                                    JButton triggerBtn,
                                                    Supplier<InventorySessionDTO> sessionSupplier,
                                                    InventoryPhysicalCountingApiClient apiClient,
-                                                   Consumer<InventorySessionDTO> onSessionUpdated) {
+                                                   Consumer<InventorySessionDTO> onSessionUpdated,
+                                                   PhysicalInventorySaveFeedback saveFeedback) {
         DefaultTableCellRenderer renderer = new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
@@ -90,6 +91,7 @@ public final class PhysicalInventoryTableHelper {
             return menu;
         });
 
-        new PhysicalInventoryCountEditHandler(parent, tableModel, triggerBtn, sessionSupplier, apiClient, onSessionUpdated).install();
+        new PhysicalInventoryCountEditHandler(parent, tableModel, triggerBtn, sessionSupplier, apiClient, onSessionUpdated, saveFeedback)
+                .install();
     }
 }

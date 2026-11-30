@@ -18,6 +18,7 @@ public class PhysicalInventoryPanel extends JPanel {
 
     private final InventoryPhysicalCountingApiClient apiClient;
     private final PhysicalInventoryOperationsCoordinator coordinator;
+    private final PhysicalInventorySaveFeedback saveFeedback = new PhysicalInventorySaveFeedback();
 
     private JComboBox<String> sessionCombo;
     private JLabel statusLabel, countModeLabel;
@@ -44,7 +45,7 @@ public class PhysicalInventoryPanel extends JPanel {
         add(buildCenterPanel(), BorderLayout.CENTER);
         // Depois da barra: a tabela precisa do campo de bipagem e do botão Registar já criados.
         PhysicalInventoryTableHelper.configureTableInteractions(this, itemsTable, tableModel, barcodeScanField,
-                recordCountBtn, () -> currentSession, apiClient, this::applySessionUpdated);
+                recordCountBtn, () -> currentSession, apiClient, this::applySessionUpdated, saveFeedback);
         refreshSessions();
     }
 
@@ -71,7 +72,6 @@ public class PhysicalInventoryPanel extends JPanel {
     private JPanel buildCenterPanel() {
         JPanel center = new JPanel(new BorderLayout(0, 6));
         center.setOpaque(false);
-
         JPanel kpiGrid = KpiCard.createGrid(4);
         kpiTotalItems = new JLabel("0"); kpiCountedItems = new JLabel("0");
         kpiSurplusVal = new JLabel("0,00 MT"); kpiDeficitVal = new JLabel("0,00 MT");
@@ -85,7 +85,7 @@ public class PhysicalInventoryPanel extends JPanel {
         kpiGrid.add(KpiCard.createInteractiveMetricCard("Faltas (MT)", kpiDeficitVal, "Impacto negativo de stock", "fas-arrow-down", UIHelper.REJECTED_RED,
                 "Clique para filtrar produtos com falta", () -> { if (searchField != null) searchField.setText("-"); }));
 
-        center.add(kpiGrid, BorderLayout.NORTH);
+        center.add(saveFeedback.withHelpBelow(kpiGrid), BorderLayout.NORTH);
         center.add(buildTableCard(), BorderLayout.CENTER);
         return center;
     }
@@ -105,7 +105,7 @@ public class PhysicalInventoryPanel extends JPanel {
         JScrollPane scroll = new JScrollPane(itemsTable);
         UIHelper.styleScrollPane(scroll);
         card.add(scroll, BorderLayout.CENTER);
-        card.add(ClientTablePagination.install(itemsTable), BorderLayout.SOUTH);
+        card.add(saveFeedback.withStatusAbove(ClientTablePagination.install(itemsTable)), BorderLayout.SOUTH);
         return card;
     }
 
@@ -227,9 +227,10 @@ public class PhysicalInventoryPanel extends JPanel {
         UpdateInventoryItemCountRequest req = new UpdateInventoryItemCountRequest(null, qty, code, true, null);
         UIHelper.submitAsync(recordCountBtn, () -> apiClient.recordCount(currentSession.id(), req), updated -> {
             applySessionUpdated(updated);
+            saveFeedback.saved(code + " · +" + PhysicalInventoryFormat.quantity(qty));
             barcodeScanField.setText("");
             barcodeScanField.requestFocusInWindow();
-        }, ex -> ToastManager.show(this, FeedbackType.ERROR, "Erro no bipamento: " + ex.getMessage()));
+        }, ex -> { saveFeedback.failed(ex.getMessage()); ToastManager.show(this, FeedbackType.ERROR, "Erro no bipamento: " + ex.getMessage()); });
     }
 
     JTable getItemsTable() { return itemsTable; }

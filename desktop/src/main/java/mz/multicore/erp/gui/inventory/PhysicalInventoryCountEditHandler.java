@@ -18,7 +18,8 @@ import java.util.function.Supplier;
 /**
  * Grava o contado escrito na coluna "Contado" da tabela (SPEC-ICF §4.3): valor inválido mostra aviso,
  * repõe o valor anterior na célula e não é enviado ao servidor; valor aceite mostra logo a antevisão
- * ({@link PhysicalInventoryCountPreview}), que a resposta do servidor confirma ou, em erro, desfaz.
+ * ({@link PhysicalInventoryCountPreview}), que a resposta do servidor confirma ou, em erro, desfaz; o resultado
+ * aparece em {@link PhysicalInventorySaveFeedback} ("Guardado" / "Não guardado", §4.4).
  */
 final class PhysicalInventoryCountEditHandler {
 
@@ -30,18 +31,21 @@ final class PhysicalInventoryCountEditHandler {
     private final Supplier<InventorySessionDTO> sessionSupplier;
     private final InventoryPhysicalCountingApiClient apiClient;
     private final Consumer<InventorySessionDTO> onSessionUpdated;
+    private final PhysicalInventorySaveFeedback saveFeedback;
     private boolean reverting;
 
     PhysicalInventoryCountEditHandler(JComponent parent, DefaultTableModel tableModel, JButton triggerBtn,
                                       Supplier<InventorySessionDTO> sessionSupplier,
                                       InventoryPhysicalCountingApiClient apiClient,
-                                      Consumer<InventorySessionDTO> onSessionUpdated) {
+                                      Consumer<InventorySessionDTO> onSessionUpdated,
+                                      PhysicalInventorySaveFeedback saveFeedback) {
         this.parent = parent;
         this.tableModel = tableModel;
         this.triggerBtn = triggerBtn;
         this.sessionSupplier = sessionSupplier;
         this.apiClient = apiClient;
         this.onSessionUpdated = onSessionUpdated;
+        this.saveFeedback = saveFeedback;
     }
 
     void install() {
@@ -71,8 +75,12 @@ final class PhysicalInventoryCountEditHandler {
         InventorySessionDTO preview = PhysicalInventoryCountPreview.withCount(session, item.id(), count);
         SwingUtilities.invokeLater(() -> publish(preview));
         UpdateInventoryItemCountRequest req = new UpdateInventoryItemCountRequest(item.id(), count, null, false, null);
-        UIHelper.submitAsync(triggerBtn, () -> apiClient.recordCount(session.id(), req), this::publish, ex -> {
+        UIHelper.submitAsync(triggerBtn, () -> apiClient.recordCount(session.id(), req), updated -> {
+            publish(updated);
+            saveFeedback.saved(item.productName() + " · contado " + PhysicalInventoryFormat.quantity(count));
+        }, ex -> {
             publish(session);
+            saveFeedback.failed(ex.getMessage());
             ToastManager.show(parent, FeedbackType.ERROR, "Contagem não guardada: " + ex.getMessage());
         });
     }
