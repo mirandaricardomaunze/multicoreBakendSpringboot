@@ -22,14 +22,12 @@ public class StockPanel extends JPanel {
     final PrintApiClient printApiClient;
     final ComercialApiClient comercialApiClient;
     final StockTransferApiClient stockTransferApiClient;
-    final InventoryCountApiClient inventoryCountApiClient;
     final ProductCategoryApiClient productCategoryApiClient;
     final StockWasteApiClient stockWasteApiClient;
     final InventoryPhysicalCountingApiClient physicalCountingApiClient;
     final OnlineShopApiClient onlineShopApiClient; // "Publicar na loja online" na ficha do artigo (LO-UI-02)
     private final StockTransferActions transferActions;
     private final StockProductActions productActions;
-    private final StockInventoryCountActions inventoryCountActions;
     final StockWarehousesPanel warehousesPanel;
     private final StockCategoriesPanel categoriesPanel;
     private StockSideScreen warehousesScreen, categoriesScreen; // cadastros com ecrã próprio no menu lateral
@@ -92,13 +90,12 @@ public class StockPanel extends JPanel {
                       OnlineShopApiClient onlineShopApiClient) {
         this.inventoryApiClient = inventoryApiClient; this.printApiClient = printApiClient; this.onlineShopApiClient = onlineShopApiClient;
         this.comercialApiClient = comercialApiClient; this.stockTransferApiClient = stockTransferApiClient;
-        this.inventoryCountApiClient = inventoryCountApiClient; this.productCategoryApiClient = productCategoryApiClient;
+        this.productCategoryApiClient = productCategoryApiClient; // InventoryCountApiClient: contagens antigas ficam só no servidor (SPEC-ICF §4.1)
         this.stockWasteApiClient = stockWasteApiClient; this.physicalCountingApiClient = physicalCountingApiClient;
-        this.physicalInventoryPanel = physicalCountingApiClient != null ? new mz.multicore.erp.gui.inventory.PhysicalInventoryPanel(physicalCountingApiClient) : null;
+        this.physicalInventoryPanel = physicalCountingApiClient != null ? new mz.multicore.erp.gui.inventory.PhysicalInventoryPanel(physicalCountingApiClient, inventoryApiClient) : null;
 
         this.transferActions = new StockTransferActions(this);
         this.productActions = new StockProductActions(this);
-        this.inventoryCountActions = new StockInventoryCountActions(this);
         this.warehousesPanel = new StockWarehousesPanel(this);
         this.categoriesPanel = new StockCategoriesPanel(this);
         this.alertsPanel = new StockAlertsPanel(this);
@@ -121,7 +118,6 @@ public class StockPanel extends JPanel {
         newProductBtn.addActionListener(e -> createProductDialog());
 
         ActionMenuButton moreBtn = UIHelper.createActionMenuButton("Mais acções")
-                .addAction("Inventário Físico", UIHelper.icon("fas-clipboard-check", 14, UIHelper.APPROVED_GREEN), this::openPhysicalInventoryDialog)
                 .addAction("Trancar Stock", UIHelper.icon("fas-lock", 14, UIHelper.PENDING_YELLOW), this::toggleStockLock)
                 .addAction("Ficha do Artigo", UIHelper.icon("fas-id-card", 14, UIHelper.ACCENT_BLUE), () -> showProductDetailDialog(selectedStockProductId()))
                 .addAction("Editar Produto", UIHelper.icon("fas-edit", 14, UIHelper.PENDING_YELLOW), () -> editProductDialog(selectedStockProductId()))
@@ -431,10 +427,6 @@ public class StockPanel extends JPanel {
     private void openInventoryBarcodeCollector() { warehouseCoordinator.openInventoryBarcodeCollector(); }
     private void printInventoryReport() { warehouseCoordinator.printInventoryReport(); }
     private void printValuedInventoryBook() { warehouseCoordinator.printValuedInventoryBook(); }
-    private void openPhysicalInventoryDialog() {
-        if (stockTabs != null && physicalInventoryPanel != null) stockTabs.setSelectedComponent(physicalInventoryPanel);
-        else inventoryCountActions.openPhysicalInventoryDialog();
-    }
     private void createProductDialog() { productActions.createProductDialog(); }
     void createBatchEntryDialog(ProductDTO product) { productActions.createBatchEntryDialog(product); }
     void saveTransferEditor() { transferActions.saveEditor(); }
