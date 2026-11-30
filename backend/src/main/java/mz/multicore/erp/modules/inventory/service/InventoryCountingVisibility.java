@@ -28,6 +28,6 @@ final class InventoryCountingVisibility {
 
     private static InventoryItemDTO hideSystemFigures(InventoryItemDTO i) {
         return new InventoryItemDTO(i.id(), i.productId(), i.productCode(), i.productName(), i.barcode(),
-                null, i.countedQuantity(), null, i.unitCost(), null, i.notes());
+                null, i.countedQuantity(), null, i.unitCost(), null, i.notes(), i.counted());
     }
 }

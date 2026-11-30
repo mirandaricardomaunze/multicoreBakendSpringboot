@@ -116,7 +116,7 @@ public class PhysicalInventoryPanelHarnessTest {
             InventoryItemDTO item = new InventoryItemDTO(
                     1L, 10L, "ARR-001", "Arroz 5kg", "560123456789",
                     BigDecimal.TEN, BigDecimal.valueOf(12), BigDecimal.valueOf(2),
-                    BigDecimal.valueOf(300), BigDecimal.valueOf(600), "Sobra"
+                    BigDecimal.valueOf(300), BigDecimal.valueOf(600), "Sobra", true
             );
             InventorySessionDTO session = new InventorySessionDTO(
                     100L, "INV-2026/001", "Inventário Teste", InventoryStatus.IN_PROGRESS,

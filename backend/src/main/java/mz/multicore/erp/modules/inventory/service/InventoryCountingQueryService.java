@@ -57,7 +57,7 @@ public class InventoryCountingQueryService {
                         item.getId(), item.getProduct().getId(), item.getProductCode(),
                         item.getProductName(), item.getBarcode(), item.getExpectedQuantity(),
                         item.getCountedQuantity(), item.getDifference(), item.getUnitCost(),
-                        item.getFinancialImpact(), item.getNotes()
+                        item.getFinancialImpact(), item.getNotes(), item.isCounted()
                 ))
                 .toList();
 

@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.inventory.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.comercial.model.Product;
 import mz.multicore.erp.modules.comercial.service.ProductLookup;
 import mz.multicore.erp.modules.inventory.dto.CreateInventorySessionRequest;
@@ -120,24 +121,29 @@ public class InventoryCountingLifecycleService {
             throw new BusinessRuleException("Item de inventário não encontrado para actualização.");
         }
 
-        BigDecimal newCount = request.countedQuantity() != null ? request.countedQuantity() : BigDecimal.ZERO;
-        if (request.incrementMode()) {
-            BigDecimal current = item.getCountedQuantity() != null ? item.getCountedQuantity() : BigDecimal.ZERO;
-            newCount = current.add(newCount.compareTo(BigDecimal.ZERO) > 0 ? newCount : BigDecimal.ONE);
-        }
-        if (newCount.compareTo(BigDecimal.ZERO) < 0) {
-            throw new BusinessRuleException("A quantidade contada não pode ser negativa.");
-        }
-
-        item.setCountedQuantity(newCount);
         if (request.notes() != null) {
             item.setNotes(request.notes().trim());
         }
-        item.recalculate();
+        if (request.countedQuantity() != null || request.incrementMode()) {
+            item.markCounted(newCount(item, request), CurrentUserContext.getUsername(), LocalDateTime.now());
+        }
         itemRepository.save(item);
 
         session.recalculateTotals();
         return queryService.toDTO(sessionRepository.save(session), false);
+    }
+
+    /** Definir fixa o contado; incrementar (leitura de código de barras) soma à contagem já feita. */
+    private static BigDecimal newCount(InventoryPhysicalItem item, UpdateInventoryItemCountRequest request) {
+        BigDecimal quantity = request.countedQuantity() != null ? request.countedQuantity() : BigDecimal.ZERO;
+        if (request.incrementMode()) {
+            BigDecimal current = item.isCounted() ? item.getCountedQuantity() : BigDecimal.ZERO;
+            quantity = current.add(quantity.compareTo(BigDecimal.ZERO) > 0 ? quantity : BigDecimal.ONE);
+        }
+        if (quantity.compareTo(BigDecimal.ZERO) < 0) {
+            throw new BusinessRuleException("A quantidade contada não pode ser negativa.");
+        }
+        return quantity;
     }
 
     public InventorySessionDTO closeAndAdjustStock(Long sessionId, Long companyId) {
@@ -160,8 +166,8 @@ public class InventoryCountingLifecycleService {
 
         session.recalculateTotals();
         for (InventoryPhysicalItem item : session.getItems()) {
-            BigDecimal diff = item.getDifference();
-            if (diff != null && diff.compareTo(BigDecimal.ZERO) != 0) {
+            BigDecimal diff = item.adjustmentQuantity();
+            if (diff.compareTo(BigDecimal.ZERO) != 0) {
                 String desc = String.format("Ajuste de Inventário Físico (%s)", session.getInventoryNumber());
                 inventoryService.registerMovement(item.getProduct(), defaultWarehouse, diff, "ADJUSTMENT", null, null, desc);
             }

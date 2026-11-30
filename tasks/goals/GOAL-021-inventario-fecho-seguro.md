@@ -1,7 +1,7 @@
 ---
 id: GOAL-021
 title: "O fecho do inventário só acerta o que foi contado, no armazém certo e sem estragar as vendas do dia"
-status: TODO
+status: IN_PROGRESS
 priority: HIGH
 spec: docs/INVENTARIO_CONTAGEM_FISICA_SPEC.md
 harness: docs/INVENTARIO_CONTAGEM_FISICA_HARNESS.md
@@ -18,7 +18,7 @@ confirmar. Os funcionários passam a poder contar. Regras em `docs/INVENTARIO_CO
 
 ## Critérios de aceitação
 
-- [ ] ICF-13 — só as linhas contadas são acertadas; 0 é contagem válida — `InventoryCountingCloseRulesTest`
+- [x] ICF-13 — só as linhas contadas são acertadas; 0 é contagem válida — `InventoryCountingCloseRulesTest`
 - [ ] ICF-14 — um armazém por inventário, esperado e acertos nesse armazém — `InventoryCountingCloseRulesTest`
 - [ ] ICF-15 — esperado na hora da contagem, fecho aplica a diferença — `InventoryCountingCloseRulesTest`
 - [ ] ICF-17 — resumo antes do fecho com os mesmos números do fecho — `InventoryCountingCloseRulesTest`
@@ -38,3 +38,4 @@ confirmar. Os funcionários passam a poder contar. Regras em `docs/INVENTARIO_CO
 ## Registo de progresso
 
 <!-- uma linha por iteração: data · critério · resultado -->
+- 2026-11-30 · ICF-13 · marca `counted` (com `countedAt`/`countedBy`, migração V174 que marca as linhas antigas com contado > 0 ou notas); 0 é contagem válida; o fecho só acerta linhas contadas e as não contadas não mexem no stock; KPI "contados" pela marca; `InventoryItemDTO.counted` chega ao desktop; `InventoryCountingCloseRulesTest` 4/4 verde.

@@ -75,7 +75,7 @@ public class InventoryPhysicalSession extends BaseEntity {
 
         for (InventoryPhysicalItem item : items) {
             item.recalculate();
-            if (item.getCountedQuantity().compareTo(BigDecimal.ZERO) > 0 || item.getNotes() != null) {
+            if (item.isCounted()) {
                 counted++;
             }
             BigDecimal impact = item.getFinancialImpact();
