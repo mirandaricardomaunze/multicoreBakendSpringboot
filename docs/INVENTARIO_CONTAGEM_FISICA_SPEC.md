@@ -78,3 +78,55 @@ a diferença não aparecia. Decidido:
   "Não guardado" e a mensagem.
 - Por cima da tabela, uma frase fixa explica: "As contagens guardam-se sozinhas. No fim, use Ciclo da
   Sessão › Fecho & Acerto para acertar o stock."
+
+---
+
+## 5. Fecho seguro: só o contado, por armazém, esperado na hora (decisão do responsável, 2026-11-30)
+
+Problemas encontrados no código em 2026-11-30: (1) no fecho, os artigos não contados tinham contado = 0
+e ficavam com o stock a zero; (2) a sessão não tinha armazém — o esperado era a soma de todos os
+armazéns e os acertos iam para o primeiro armazém activo; (3) o esperado era fixado na abertura, por
+isso vendas durante a contagem davam diferenças falsas; (4) a área HTTP era só de gestão, logo os
+funcionários não conseguiam contar. Decidido:
+
+### 5.1 Só se acerta o que foi contado
+- Cada linha tem a marca **contado** (`counted`, com `countedAt` e `countedBy`). O contado fica vazio
+  até alguém o registar; **0 é uma contagem válida** ("não há nenhum").
+- No fecho, **só as linhas contadas** geram acerto. Linhas não contadas nunca mexem no stock.
+- "Contados" nos KPIs = número de linhas com a marca. Migração: nas sessões existentes, linhas com
+  contado > 0 ou com notas ficam marcadas; as restantes ficam por contar.
+
+### 5.2 Um armazém por inventário
+- Abrir uma sessão exige um **armazém activo** da empresa (`warehouse_id`). Só pode haver **uma sessão
+  aberta** (`DRAFT`/`IN_PROGRESS`) por armazém; tentar abrir outra → recusado em PT-MZ.
+- O esperado é o stock **desse armazém**, e os movimentos de acerto vão **só para esse armazém**.
+- Sessões antigas abertas sem armazém não fecham com acerto: mensagem "Esta sessão foi aberta sem
+  armazém. Cancele-a e abra outra escolhendo o armazém." Sessões fechadas/canceladas não mudam.
+- O dossiê PDF e o ecrã mostram o armazém.
+
+### 5.3 Esperado na hora da contagem
+- Ao **definir** o contado de uma linha (escrita na tabela ou "definir quantidade"), o esperado dessa
+  linha passa a ser o stock do armazém **nesse momento**, e a diferença = contado − esperado.
+- Ao **incrementar** por leitura de código de barras, o esperado é fixado na **primeira** leitura dessa
+  linha e não muda nas leituras seguintes.
+- No fecho, o acerto de cada linha contada é **a diferença** (movimento `ADJUSTMENT` de +/− diferença),
+  não "pôr o stock igual ao contado". Assim, vendas e entradas feitas depois da contagem ficam certas.
+- Antes de contada, a linha mostra ao gestor o stock actual do armazém como esperado (informativo).
+- A loja continua a vender durante o inventário.
+
+### 5.4 Funcionários contam, gestão decide
+- **ADMIN/MANAGER:** abrir, iniciar, fechar com acerto, cancelar, dossiê PDF e folha de contagem.
+- **Restantes perfis com acesso ao Stock:** ver as sessões `IN_PROGRESS` e **registar contagens**
+  (definir, incrementar, notas), sempre sem esperado, diferença nem impacto (§4.2). Não abrem, não
+  fecham, não cancelam, não imprimem o dossiê.
+- Contagens só em sessões `IN_PROGRESS` (em `DRAFT`, `CLOSED` ou `CANCELLED` → recusado).
+- A `ApiRolePolicy` deixa os funcionários usar só as leituras e o registo de contagens de
+  `/api/inventory/physical-counting`; o resto continua de gestão, com as guardas também no serviço.
+
+### 5.5 Resumo antes do fecho
+- `GET /api/inventory/physical-counting/{id}/close-preview` (gestão) devolve, com **as mesmas regras do
+  fecho** (uma só fonte de cálculo): armazém, linhas contadas, linhas a acertar (diferença ≠ 0), linhas
+  não contadas ("não serão alteradas"), total de sobras, total de faltas, variação líquida e a lista das
+  linhas a acertar (artigo, esperado, contado, diferença, impacto).
+- O desktop mostra este resumo e só fecha depois de o gestor confirmar. Sem nenhuma linha contada →
+  o fecho é recusado ("Não há artigos contados para acertar.").
