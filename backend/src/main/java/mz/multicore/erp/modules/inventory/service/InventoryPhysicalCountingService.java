@@ -41,7 +41,8 @@ public class InventoryPhysicalCountingService {
         InventoryCountingQueryService query = new InventoryCountingQueryService(sessionRepository, stockRepository);
         this.queryService = query;
         this.lifecycleService = new InventoryCountingLifecycleService(
-                sessionRepository, itemRepository, productLookup, warehouseRepository, inventoryService, query);
+                sessionRepository, itemRepository, productLookup,
+                new InventoryCountingWarehouseGuard(warehouseRepository, sessionRepository), inventoryService, query);
     }
 
     @Transactional

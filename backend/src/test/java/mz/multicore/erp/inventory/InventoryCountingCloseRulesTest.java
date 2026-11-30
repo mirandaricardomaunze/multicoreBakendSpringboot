@@ -1,5 +1,8 @@
 package mz.multicore.erp.inventory;
 
+import com.lowagie.text.pdf.PdfReader;
+import com.lowagie.text.pdf.parser.PdfTextExtractor;
+import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.comercial.model.Product;
 import mz.multicore.erp.modules.comercial.repository.ProductRepository;
@@ -12,6 +15,9 @@ import mz.multicore.erp.modules.inventory.dto.UpdateInventoryItemCountRequest;
 import mz.multicore.erp.modules.inventory.model.InventoryPhysicalItem;
 import mz.multicore.erp.modules.inventory.model.Warehouse;
 import mz.multicore.erp.modules.inventory.repository.InventoryPhysicalItemRepository;
+import mz.multicore.erp.modules.inventory.repository.InventoryPhysicalSessionRepository;
+import mz.multicore.erp.modules.inventory.repository.WarehouseRepository;
+import mz.multicore.erp.modules.printing.InventoryPhysicalCountingDocumentRenderer;
 import mz.multicore.erp.modules.inventory.service.InventoryCountingQueryService;
 import mz.multicore.erp.modules.inventory.service.InventoryPhysicalCountingService;
 import mz.multicore.erp.modules.inventory.service.InventoryService;
@@ -46,19 +52,24 @@ class InventoryCountingCloseRulesTest {
     @Autowired private ProductRepository productRepository;
     @Autowired private CompanyRepository companyRepository;
     @Autowired private InventoryPhysicalItemRepository itemRepository;
+    @Autowired private InventoryPhysicalSessionRepository sessionRepository;
+    @Autowired private WarehouseRepository warehouseRepository;
+    @Autowired private InventoryPhysicalCountingDocumentRenderer documentRenderer;
 
     private static final Path ROOT = Files.isDirectory(Path.of("backend"))
             ? Path.of("").toAbsolutePath().normalize()
             : Path.of("..").toAbsolutePath().normalize();
 
+    private Company company;
     private Long companyId;
+    private Warehouse warehouse;
     private Product rice;
     private Product sugar;
     private Product oil;
 
     @BeforeEach
     void setUp() {
-        Company company = new Company();
+        company = new Company();
         company.setName("Empresa Fecho Seguro");
         company.setTaxId("999333444");
         company = companyRepository.save(company);
@@ -66,7 +77,7 @@ class InventoryCountingCloseRulesTest {
         CurrentUserContext.setCurrentCompanyId(companyId);
         CurrentUserContext.setCurrentUser("gestor", "MANAGER");
 
-        Warehouse warehouse = inventoryService.createWarehouse("Armazém F", "WH-F", BigDecimal.valueOf(1000), "Maputo", company);
+        warehouse = inventoryService.createWarehouse("Armazém F", "WH-F", BigDecimal.valueOf(1000), "Maputo", company);
         rice = product(company, warehouse, "Arroz 5kg", "ARR-F", "560700000001", 10);
         sugar = product(company, warehouse, "Açúcar 1kg", "ACU-F", "560700000002", 6);
         oil = product(company, warehouse, "Óleo 1L", "OLE-F", "560700000003", 4);
@@ -127,30 +138,123 @@ class InventoryCountingCloseRulesTest {
 
     @Test
     void icf13_migrationMarksExistingCountedLines() throws Exception {
-        Path migrations = ROOT.resolve("backend/src/main/resources/db/migration");
-        String sql;
-        try (var files = Files.list(migrations)) {
-            sql = files.filter(p -> p.getFileName().toString().contains("inventory_counted_mark"))
-                    .findFirst()
-                    .map(p -> {
-                        try {
-                            return Files.readString(p).toLowerCase();
-                        } catch (Exception e) {
-                            throw new IllegalStateException(e);
-                        }
-                    })
-                    .orElseThrow(() -> new AssertionError("Falta a migração da marca contado."));
-        }
+        String sql = migration("inventory_counted_mark");
         assertTrue(sql.contains("add column if not exists counted "), sql);
         assertTrue(sql.contains("counted_at") && sql.contains("counted_by"), sql);
         assertTrue(sql.contains("counted_quantity > 0") && sql.contains("notes is not null"),
                 "Linhas existentes com contado > 0 ou notas ficam marcadas: " + sql);
     }
 
+    @Test
+    void icf14_sessionRequiresAnActiveWarehouseOfTheCompany() {
+        assertRefused("Escolha o armazém", () -> countingService.createSession(
+                new CreateInventorySessionRequest("Sem armazém", false, null), companyId));
+
+        Company other = new Company();
+        other.setName("Outra Empresa");
+        other.setTaxId("999333555");
+        other = companyRepository.save(other);
+        Warehouse foreign = inventoryService.createWarehouse("Armazém Alheio", "WH-X", BigDecimal.valueOf(100), "Beira", other);
+        assertRefused("Armazém não encontrado", () -> createSession(foreign));
+
+        Warehouse closed = inventoryService.createWarehouse("Armazém Fechado", "WH-C", BigDecimal.valueOf(100), "Maputo", company);
+        closed.setActive(false);
+        warehouseRepository.save(closed);
+        assertRefused("inactivo", () -> createSession(closed));
+
+        InventorySessionDTO session = createSession(warehouse);
+        assertEquals(warehouse.getId(), session.warehouseId());
+        assertEquals("Armazém F", session.warehouseName());
+    }
+
+    @Test
+    void icf14_onlyOneOpenSessionPerWarehouse() {
+        InventorySessionDTO draft = createSession(warehouse);
+        assertRefused("Já existe um inventário aberto no armazém Armazém F", () -> createSession(warehouse));
+
+        countingService.startCounting(draft.id(), companyId);
+        assertRefused("Já existe um inventário aberto", () -> createSession(warehouse));
+
+        Warehouse second = inventoryService.createWarehouse("Armazém G", "WH-G", BigDecimal.valueOf(100), "Matola", company);
+        assertNotNull(createSession(second).id(), "Outro armazém pode ter o seu inventário ao mesmo tempo.");
+
+        countingService.cancelSession(draft.id(), companyId);
+        assertNotNull(createSession(warehouse).id(), "Depois de cancelada, o armazém pode abrir outro inventário.");
+    }
+
+    @Test
+    void icf14_expectedAndAdjustmentsStayInTheSessionWarehouse() {
+        Warehouse second = inventoryService.createWarehouse("Armazém G", "WH-G", BigDecimal.valueOf(100), "Matola", company);
+        inventoryService.registerMovement(rice, second, BigDecimal.valueOf(5), "ENTRY", null, null, "Stock inicial G");
+
+        InventorySessionDTO session = countingService.startCounting(createSession(warehouse).id(), companyId);
+        InventoryItemDTO riceLine = byProduct(session).get(rice.getId());
+        assertEquals(0, BigDecimal.TEN.compareTo(riceLine.expectedQuantity()), "Esperado = stock só do armazém F.");
+
+        countingService.recordCount(session.id(),
+                new UpdateInventoryItemCountRequest(riceLine.id(), BigDecimal.valueOf(8), null, false, null), companyId);
+        countingService.closeAndAdjustStock(session.id(), companyId);
+
+        assertEquals(0, BigDecimal.valueOf(8).compareTo(queryService.warehouseStock(rice.getId(), warehouse.getId())));
+        assertEquals(0, BigDecimal.valueOf(5).compareTo(queryService.warehouseStock(rice.getId(), second.getId())),
+                "O acerto não pode mexer noutro armazém.");
+    }
+
+    @Test
+    void icf14_legacySessionWithoutWarehouseDoesNotCloseWithAdjustment() {
+        InventorySessionDTO session = openSession();
+        countingService.recordCount(session.id(), new UpdateInventoryItemCountRequest(
+                byProduct(session).get(rice.getId()).id(), BigDecimal.valueOf(3), null, false, null), companyId);
+        var legacy = sessionRepository.findById(session.id()).orElseThrow();
+        legacy.setWarehouse(null);
+        sessionRepository.saveAndFlush(legacy);
+
+        assertRefused("Esta sessão foi aberta sem armazém. Cancele-a e abra outra escolhendo o armazém.",
+                () -> countingService.closeAndAdjustStock(session.id(), companyId));
+        assertStock(rice, 10);
+        assertNotNull(countingService.cancelSession(session.id(), companyId), "A sessão antiga pode ser cancelada.");
+    }
+
+    @Test
+    void icf14_dossierShowsTheWarehouse() throws Exception {
+        InventorySessionDTO session = countingService.getSessionById(openSession().id(), companyId);
+        PdfReader reader = new PdfReader(documentRenderer.render(company, session));
+        try {
+            String text = new PdfTextExtractor(reader).getTextFromPage(1).replaceAll("\\s+", " ");
+            assertTrue(text.contains("Armazém: Armazém F"), text);
+        } finally {
+            reader.close();
+        }
+    }
+
+    @Test
+    void icf14_migrationAddsTheSessionWarehouse() throws Exception {
+        String sql = migration("inventory_session_warehouse");
+        assertTrue(sql.contains("alter table inventory_physical_sessions add column if not exists warehouse_id bigint"), sql);
+        assertTrue(sql.contains("references warehouses"), sql);
+    }
+
     private InventorySessionDTO openSession() {
-        InventorySessionDTO session = countingService.createSession(
-                new CreateInventorySessionRequest("Inventário fecho seguro", false, null), companyId);
-        return countingService.startCounting(session.id(), companyId);
+        return countingService.startCounting(createSession(warehouse).id(), companyId);
+    }
+
+    private InventorySessionDTO createSession(Warehouse target) {
+        return countingService.createSession(
+                new CreateInventorySessionRequest("Inventário fecho seguro", false, null, target.getId()), companyId);
+    }
+
+    private static void assertRefused(String message, Runnable action) {
+        BusinessRuleException error = assertThrows(BusinessRuleException.class, action::run);
+        assertTrue(error.getMessage().contains(message), error.getMessage());
+    }
+
+    private static String migration(String nameFragment) throws Exception {
+        try (var files = Files.list(ROOT.resolve("backend/src/main/resources/db/migration"))) {
+            Path file = files.filter(p -> p.getFileName().toString().contains(nameFragment))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("Falta a migração " + nameFragment));
+            return Files.readString(file).toLowerCase();
+        }
     }
 
     private static Map<Long, InventoryItemDTO> byProduct(InventorySessionDTO session) {

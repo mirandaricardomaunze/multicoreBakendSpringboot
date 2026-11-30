@@ -23,7 +23,8 @@ final class InventoryCountingVisibility {
         return new InventorySessionDTO(
                 s.id(), s.inventoryNumber(), s.description(), s.status(), true, s.startDate(), s.endDate(),
                 s.companyId(), s.totalItems(), s.itemsCounted(), null, null, null,
-                s.items().stream().map(InventoryCountingVisibility::hideSystemFigures).toList(), s.notes());
+                s.items().stream().map(InventoryCountingVisibility::hideSystemFigures).toList(), s.notes(),
+                s.warehouseId(), s.warehouseName());
     }
 
     private static InventoryItemDTO hideSystemFigures(InventoryItemDTO i) {

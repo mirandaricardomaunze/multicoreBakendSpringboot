@@ -5,6 +5,7 @@ import mz.multicore.erp.modules.inventory.dto.InventoryItemDTO;
 import mz.multicore.erp.modules.inventory.dto.InventorySessionDTO;
 import mz.multicore.erp.modules.inventory.model.InventoryPhysicalSession;
 import mz.multicore.erp.modules.inventory.model.Stock;
+import mz.multicore.erp.modules.inventory.model.Warehouse;
 import mz.multicore.erp.modules.inventory.repository.InventoryPhysicalSessionRepository;
 import mz.multicore.erp.modules.inventory.repository.StockRepository;
 import org.springframework.stereotype.Component;
@@ -51,6 +52,13 @@ public class InventoryCountingQueryService {
         return total;
     }
 
+    /** Stock de um artigo num só armazém: o esperado de uma contagem física (SPEC-ICF §5.2). */
+    public BigDecimal warehouseStock(Long productId, Long warehouseId) {
+        return stockRepository.findByProductIdAndWarehouseId(productId, warehouseId)
+                .map(Stock::getQuantity)
+                .orElse(BigDecimal.ZERO);
+    }
+
     public InventorySessionDTO toDTO(InventoryPhysicalSession session, boolean summaryOnly) {
         List<InventoryItemDTO> itemDTOs = summaryOnly ? List.of() : session.getItems().stream()
                 .map(item -> new InventoryItemDTO(
@@ -61,13 +69,16 @@ public class InventoryCountingQueryService {
                 ))
                 .toList();
 
+        Warehouse warehouse = session.getWarehouse();
         InventorySessionDTO dto = new InventorySessionDTO(
                 session.getId(), session.getInventoryNumber(), session.getDescription(),
                 session.getStatus(), false, session.getStartDate(),
                 session.getEndDate(), session.getCompanyId(), session.getTotalItems(),
                 session.getItemsCounted(), session.getTotalSurplusValue(),
                 session.getTotalDeficitValue(), session.getNetFinancialImpact(),
-                itemDTOs, session.getNotes()
+                itemDTOs, session.getNotes(),
+                warehouse != null ? warehouse.getId() : null,
+                warehouse != null ? warehouse.getName() : null
         );
         return InventoryCountingVisibility.showsSystemFigures(session.getStatus())
                 ? dto : InventoryCountingVisibility.hideSystemFigures(dto);

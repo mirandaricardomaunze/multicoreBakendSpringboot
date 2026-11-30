@@ -5,6 +5,7 @@ import mz.multicore.erp.modules.inventory.dto.InventoryStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,4 +19,6 @@ public interface InventoryPhysicalSessionRepository extends JpaRepository<Invent
     Optional<InventoryPhysicalSession> findByIdAndCompanyId(Long id, Long companyId);
 
     boolean existsByCompanyIdAndStatus(Long companyId, InventoryStatus status);
+
+    boolean existsByWarehouseIdAndStatusIn(Long warehouseId, Collection<InventoryStatus> statuses);
 }

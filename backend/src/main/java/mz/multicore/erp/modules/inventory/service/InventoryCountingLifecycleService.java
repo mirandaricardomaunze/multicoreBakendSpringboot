@@ -13,7 +13,6 @@ import mz.multicore.erp.modules.inventory.model.InventoryPhysicalSession;
 import mz.multicore.erp.modules.inventory.model.Warehouse;
 import mz.multicore.erp.modules.inventory.repository.InventoryPhysicalItemRepository;
 import mz.multicore.erp.modules.inventory.repository.InventoryPhysicalSessionRepository;
-import mz.multicore.erp.modules.inventory.repository.WarehouseRepository;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -27,28 +26,26 @@ public class InventoryCountingLifecycleService {
     private final InventoryPhysicalSessionRepository sessionRepository;
     private final InventoryPhysicalItemRepository itemRepository;
     private final ProductLookup productLookup;
-    private final WarehouseRepository warehouseRepository;
+    private final InventoryCountingWarehouseGuard warehouseGuard;
     private final InventoryService inventoryService;
     private final InventoryCountingQueryService queryService;
 
     public InventoryCountingLifecycleService(InventoryPhysicalSessionRepository sessionRepository,
                                              InventoryPhysicalItemRepository itemRepository,
                                              ProductLookup productLookup,
-                                             WarehouseRepository warehouseRepository,
+                                             InventoryCountingWarehouseGuard warehouseGuard,
                                              InventoryService inventoryService,
                                              InventoryCountingQueryService queryService) {
         this.sessionRepository = sessionRepository;
         this.itemRepository = itemRepository;
         this.productLookup = productLookup;
-        this.warehouseRepository = warehouseRepository;
+        this.warehouseGuard = warehouseGuard;
         this.inventoryService = inventoryService;
         this.queryService = queryService;
     }
 
     public InventorySessionDTO createSession(CreateInventorySessionRequest request, Long companyId) {
-        if (sessionRepository.existsByCompanyIdAndStatus(companyId, InventoryStatus.IN_PROGRESS)) {
-            throw new BusinessRuleException("Já existe uma sessão de inventário físico em curso. Conclua ou cancele a sessão activa antes de iniciar outra.");
-        }
+        Warehouse warehouse = warehouseGuard.warehouseForNewSession(request.warehouseId(), companyId);
 
         long count = sessionRepository.findByCompanyIdOrderByCreatedAtDesc(companyId).size() + 1;
         String invNumber = String.format("INV-%d/%03d", LocalDateTime.now().getYear(), count);
@@ -61,6 +58,7 @@ public class InventoryCountingLifecycleService {
         session.setStatus(InventoryStatus.DRAFT);
         session.setStartDate(LocalDateTime.now());
         session.setCompanyId(companyId);
+        session.setWarehouse(warehouse);
 
         List<Product> products = productLookup.listForCompany(companyId).stream()
                 .filter(Product::isStockTracked)
@@ -85,7 +83,7 @@ public class InventoryCountingLifecycleService {
             item.setProductCode(product.getSku());
             item.setProductName(product.getName());
             item.setBarcode(product.getBarcode());
-            item.setExpectedQuantity(queryService.calculateTotalStock(product.getId()));
+            item.setExpectedQuantity(queryService.warehouseStock(product.getId(), warehouse.getId()));
             item.setCountedQuantity(BigDecimal.ZERO);
             item.setUnitCost(product.getPurchasePrice() != null ? product.getPurchasePrice() : BigDecimal.ZERO);
             item.recalculate();
@@ -155,21 +153,14 @@ public class InventoryCountingLifecycleService {
             throw new BusinessRuleException("Sessões canceladas não podem ser encerradas.");
         }
 
-        List<Warehouse> warehouses = warehouseRepository.findByCompanyId(companyId);
-        if (warehouses.isEmpty()) {
-            throw new BusinessRuleException("Nenhum armazém encontrado para a empresa.");
-        }
-        Warehouse defaultWarehouse = warehouses.stream()
-                .filter(Warehouse::isActive)
-                .findFirst()
-                .orElse(warehouses.get(0));
+        Warehouse warehouse = warehouseGuard.warehouseToAdjust(session);
 
         session.recalculateTotals();
         for (InventoryPhysicalItem item : session.getItems()) {
             BigDecimal diff = item.adjustmentQuantity();
             if (diff.compareTo(BigDecimal.ZERO) != 0) {
                 String desc = String.format("Ajuste de Inventário Físico (%s)", session.getInventoryNumber());
-                inventoryService.registerMovement(item.getProduct(), defaultWarehouse, diff, "ADJUSTMENT", null, null, desc);
+                inventoryService.registerMovement(item.getProduct(), warehouse, diff, "ADJUSTMENT", null, null, desc);
             }
         }
 

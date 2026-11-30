@@ -88,7 +88,7 @@ public class PhysicalInventoryHarnessTest {
     @Test
     void testFullPhysicalInventoryLifecycle() {
         // 1. Criar sessão de inventário
-        CreateInventorySessionRequest createReq = new CreateInventorySessionRequest("Inventário Mensal Armazém", false, null);
+        CreateInventorySessionRequest createReq = new CreateInventorySessionRequest("Inventário Mensal Armazém", false, null, testWarehouse.getId());
         InventorySessionDTO session = countingService.createSession(createReq, testCompany.getId());
 
         assertNotNull(session);
