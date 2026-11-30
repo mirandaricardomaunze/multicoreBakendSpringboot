@@ -33,6 +33,7 @@ public class InventoryPhysicalSession extends BaseEntity {
     @Column(name = "status", nullable = false, length = 30)
     private InventoryStatus status = InventoryStatus.DRAFT;
 
+    /** Legado: fica na base de dados mas já não decide nem é gravado (SPEC-ICF §4.2, perfil decide). */
     @Column(name = "blind_counting", nullable = false)
     private boolean blindCounting = false;
 

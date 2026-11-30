@@ -13,6 +13,7 @@ import mz.multicore.erp.modules.comercial.model.InvoiceLine;
 import mz.multicore.erp.modules.comercial.model.Product;
 import mz.multicore.erp.modules.comercial.service.OrderLookup;
 import mz.multicore.erp.modules.documents.dto.DocumentColumnsDTO;
+import mz.multicore.erp.modules.documents.dto.DocumentTemplateDTO;
 import mz.multicore.erp.modules.documents.model.DocumentType;
 import mz.multicore.erp.modules.documents.service.DocumentConfigService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,6 +58,7 @@ public class GuideRemittanceDocumentRenderer {
                 rawColumns.boxes(), rawColumns.boxPercentage(), true,
                 rawColumns.tax(), true, rawColumns.footer()
         );
+        DocumentTemplateDTO template = documentConfigService.getTemplate(invoice.getCompany().getId(), DocumentType.COMMERCIAL);
 
         return PdfDocumentBuilder.build(PageSize.A4, doc -> {
             List<String> copies = GuideRemittancePrintService.GUIDE_REMITTANCE_COPIES;
@@ -64,15 +66,16 @@ public class GuideRemittanceDocumentRenderer {
                 if (i > 0) {
                     doc.newPage();
                 }
-                renderGuideCopy(doc, invoice, copies.get(i), rows, columns);
+                renderGuideCopy(doc, invoice, copies.get(i), rows, columns, template);
             }
         });
     }
 
     private void renderGuideCopy(Document doc, Invoice invoice, String copyLabel,
-                                 List<LineItemsTableRenderer.Row> rows, DocumentColumnsDTO columns) {
+                                 List<LineItemsTableRenderer.Row> rows, DocumentColumnsDTO columns,
+                                 DocumentTemplateDTO template) {
         doc.add(CompanyHeaderRenderer.build(invoice.getCompany(), "Guia de Remessa",
-                "GR-" + invoice.getInvoiceNumber(), copyLabel, null));
+                "GR-" + invoice.getInvoiceNumber(), copyLabel, null, template));
         doc.add(buildDeliveryBlock(invoice));
         doc.add(LineItemsTableRenderer.buildCompact(rows, columns));
 
@@ -82,9 +85,7 @@ public class GuideRemittanceDocumentRenderer {
         doc.add(TotalsBlockRenderer.build(subtotal, tax, total, "VALOR DECLARADO"));
 
         Paragraph packageSummary = buildPackageSummary(invoice.getLines());
-        if (packageSummary != null) {
-            doc.add(packageSummary);
-        }
+        if (packageSummary != null) doc.add(packageSummary);
 
         doc.add(buildStockNotice(invoice));
         doc.add(PdfDocumentBuilder.spacer(8f));

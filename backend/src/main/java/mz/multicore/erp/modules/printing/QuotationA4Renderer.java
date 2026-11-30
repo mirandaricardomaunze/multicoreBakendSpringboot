@@ -9,6 +9,7 @@ import mz.multicore.erp.modules.comercial.model.Client;
 import mz.multicore.erp.modules.comercial.model.Quotation;
 import mz.multicore.erp.modules.comercial.model.QuotationLine;
 import mz.multicore.erp.modules.company.model.Company;
+import mz.multicore.erp.modules.documents.dto.DocumentTemplateDTO;
 import mz.multicore.erp.modules.documents.model.DocumentType;
 import mz.multicore.erp.modules.documents.service.DocumentConfigService;
 import org.springframework.stereotype.Component;
@@ -33,8 +34,10 @@ public class QuotationA4Renderer {
 
     byte[] render(Quotation quotation) {
         List<LineItemsTableRenderer.Row> rows = rows(quotation.getLines());
+        DocumentTemplateDTO template = documentConfigService.getTemplate(quotation.getCompany().getId(),
+                DocumentType.COMMERCIAL);
         return PdfDocumentBuilder.buildA4(document -> {
-            document.add(header(quotation.getCompany(), quotation));
+            document.add(header(quotation.getCompany(), quotation, template));
             document.add(clientAndMetadata(quotation));
             document.add(validity(quotation));
             document.add(LineItemsTableRenderer.buildModelTable(rows));
@@ -46,6 +49,7 @@ public class QuotationA4Renderer {
             PdfPTable terms = CommercialTermsRenderer.build(
                     quotation.getPaymentTerms(), quotation.getDeliveryTerms(), null, quotation.getNotes());
             if (terms != null) document.add(terms);
+            DocumentTemplateBlocks.addA4Closing(document, template);
             addConfiguredFooter(document, quotation);
             document.add(PdfDocumentBuilder.spacer(14f));
             document.add(SignatureBlockRenderer.build(
@@ -55,23 +59,10 @@ public class QuotationA4Renderer {
         });
     }
 
-    private PdfPTable header(Company company, Quotation quotation) {
-        PdfPTable table = twoColumns();
-        table.setSpacingAfter(10f);
-        PdfPCell companyCell = borderless();
-        CompanyDetailsBlock.addTo(companyCell, company);
-        table.addCell(companyCell);
-
-        PdfPCell documentCell = borderless();
-        addRight(documentCell, "COTAÇÃO",
-                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 22f, PdfTheme.BRAND));
-        addRight(documentCell, "N.º " + valueOrDash(quotation.getQuotationNumber()),
-                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11f, PdfTheme.BRAND));
+    private PdfPTable header(Company company, Quotation quotation, DocumentTemplateDTO template) {
         String status = quotation.getStatus() == null ? "—" : quotation.getStatus().getLabel();
-        addRight(documentCell, "Estado: " + status,
-                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, PdfTheme.MUTED));
-        table.addCell(documentCell);
-        return table;
+        return CommercialA4Header.build(company, template, "COTAÇÃO",
+                "N.º " + valueOrDash(quotation.getQuotationNumber()), "Estado: " + status);
     }
 
     private PdfPTable clientAndMetadata(Quotation quotation) {
@@ -167,7 +158,6 @@ public class QuotationA4Renderer {
     private PdfPTable twoColumns() { PdfPTable table = new PdfPTable(new float[]{55f, 45f}); table.setWidthPercentage(100); return table; }
     private PdfPCell borderless() { PdfPCell cell = new PdfPCell(); cell.setBorder(PdfPCell.NO_BORDER); return cell; }
     private Paragraph label(String text) { Paragraph p = new Paragraph(text, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8f, PdfTheme.MUTED)); p.setSpacingAfter(2f); return p; }
-    private void addRight(PdfPCell cell, String text, com.lowagie.text.Font font) { Paragraph p = new Paragraph(text, font); p.setAlignment(Element.ALIGN_RIGHT); cell.addElement(p); }
     private void meta(PdfPTable grid, String title, String value) { PdfPCell cell = borderless(); cell.setPaddingBottom(6f); cell.addElement(new Paragraph(title, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.5f, PdfTheme.MUTED))); cell.addElement(new Paragraph(value, PdfTheme.bodyFont())); grid.addCell(cell); }
     private boolean useful(String value) { return value != null && !value.isBlank(); }
     private boolean usefulAddress(String value) { return useful(value) && !"-".equals(value) && !"—".equals(value) && !"n/a".equalsIgnoreCase(value); }

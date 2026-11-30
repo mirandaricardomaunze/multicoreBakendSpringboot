@@ -14,7 +14,7 @@ class CustomerStatementPrintServiceDecompositionHarnessTest {
         String facade = Files.readString(DIR.resolve("CustomerStatementPrintService.java"));
         String renderer = Files.readString(DIR.resolve("CustomerStatementDocumentRenderer.java"));
 
-        assertTrue(facade.contains("documentRenderer.render(company, statement)"));
+        assertTrue(facade.contains("documentRenderer.render(company, statement, template)"));
         assertTrue(facade.contains("statementService.getStatement"));
         assertFalse(facade.contains("PdfDocumentBuilder.buildA4"));
         assertTrue(renderer.contains("Extrato de Conta Corrente"));

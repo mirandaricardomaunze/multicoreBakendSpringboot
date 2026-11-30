@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.inventory;
 
+import mz.multicore.erp.desktop.client.InventoryApiClient;
 import mz.multicore.erp.desktop.client.InventoryPhysicalCountingApiClient;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.inventory.dto.*;
@@ -18,12 +19,14 @@ public class PhysicalInventoryPanel extends JPanel {
 
     private final InventoryPhysicalCountingApiClient apiClient;
     private final PhysicalInventoryOperationsCoordinator coordinator;
+    private final PhysicalInventorySaveFeedback saveFeedback = new PhysicalInventorySaveFeedback();
+    private final PhysicalInventoryCountSheetAction countSheetAction;
 
     private JComboBox<String> sessionCombo;
     private JLabel statusLabel, countModeLabel;
     private JTextField barcodeScanField, manualQtyField, searchField;
-    private ModernButton recordCountBtn, printPdfBtn, newSessionBtn, refreshBtn, peekToggleBtn;
-    private ActionMenuButton sessionActionsMenu;
+    private ModernButton recordCountBtn, newSessionBtn, refreshBtn, peekToggleBtn;
+    private ActionMenuButton sessionActionsMenu, printPdfBtn;
     private JLabel kpiTotalItems, kpiCountedItems, kpiSurplusVal, kpiDeficitVal;
     private JTable itemsTable;
     private DefaultTableModel tableModel;
@@ -31,17 +34,21 @@ public class PhysicalInventoryPanel extends JPanel {
     private List<InventorySessionDTO> activeSessions = List.of();
     private InventorySessionDTO currentSession;
 
-    public PhysicalInventoryPanel(InventoryPhysicalCountingApiClient apiClient) {
+    public PhysicalInventoryPanel(InventoryPhysicalCountingApiClient apiClient) { this(apiClient, null); }
+
+    public PhysicalInventoryPanel(InventoryPhysicalCountingApiClient apiClient, InventoryApiClient inventoryApiClient) {
         this.apiClient = apiClient;
         this.coordinator = new PhysicalInventoryOperationsCoordinator(apiClient);
-
-        setLayout(new BorderLayout(0, 6));
-        setOpaque(false);
+        this.countSheetAction = new PhysicalInventoryCountSheetAction(inventoryApiClient);
+        setLayout(new BorderLayout(0, 6)); setOpaque(false);
         setBorder(new EmptyBorder(Spacing.XS, Spacing.XS, Spacing.XS, Spacing.XS));
 
         initTable();
         initActions();
         add(buildCenterPanel(), BorderLayout.CENTER);
+        // Depois da barra: a tabela precisa do campo de bipagem e do botão Registar já criados.
+        PhysicalInventoryTableHelper.configureTableInteractions(this, itemsTable, tableModel, barcodeScanField,
+                recordCountBtn, () -> currentSession, apiClient, this::applySessionUpdated, saveFeedback);
         refreshSessions();
     }
 
@@ -49,7 +56,6 @@ public class PhysicalInventoryPanel extends JPanel {
         newSessionBtn = UIHelper.createSuccessButton("Nova Sessão");
         newSessionBtn.setIcon(UIHelper.icon("fas-plus", 13, Color.WHITE));
         newSessionBtn.addActionListener(e -> coordinator.openNewSessionDialog(this, newSessionBtn, this::refreshSessions));
-
         sessionActionsMenu = UIHelper.createActionMenuButton("Ciclo da Sessão")
                 .addAction("Iniciar Contagem", UIHelper.icon("fas-play", 13, UIHelper.APPROVED_GREEN),
                         () -> coordinator.handleStartCounting(this, currentSession, sessionActionsMenu, this::applySessionUpdated))
@@ -59,16 +65,14 @@ public class PhysicalInventoryPanel extends JPanel {
                         () -> coordinator.handleCancelSession(this, currentSession, sessionActionsMenu, this::applySessionUpdated));
 
         refreshBtn = UIHelper.createRefreshButton(this::refreshSessions);
-        printPdfBtn = UIHelper.createSecondaryButton("Dossiê PDF");
-        printPdfBtn.setIcon(UIHelper.icon("fas-file-pdf", 13, Color.WHITE));
-        printPdfBtn.setToolTipText("Visualizar e Imprimir Dossiê do Inventário");
-        printPdfBtn.addActionListener(e -> coordinator.handlePrintPdf(this, currentSession, printPdfBtn));
+        printPdfBtn = UIHelper.createActionMenuButton("Imprimir")
+                .addAction("Dossiê PDF", UIHelper.icon("fas-file-pdf", 13, UIHelper.ACCENT_BLUE), () -> coordinator.handlePrintPdf(this, currentSession, printPdfBtn))
+                .addAction("Folha de Contagem", UIHelper.icon("fas-clipboard-list", 13, UIHelper.APPROVED_GREEN), () -> countSheetAction.open(this, printPdfBtn));
     }
 
     private JPanel buildCenterPanel() {
         JPanel center = new JPanel(new BorderLayout(0, 6));
         center.setOpaque(false);
-
         JPanel kpiGrid = KpiCard.createGrid(4);
         kpiTotalItems = new JLabel("0"); kpiCountedItems = new JLabel("0");
         kpiSurplusVal = new JLabel("0,00 MT"); kpiDeficitVal = new JLabel("0,00 MT");
@@ -82,7 +86,7 @@ public class PhysicalInventoryPanel extends JPanel {
         kpiGrid.add(KpiCard.createInteractiveMetricCard("Faltas (MT)", kpiDeficitVal, "Impacto negativo de stock", "fas-arrow-down", UIHelper.REJECTED_RED,
                 "Clique para filtrar produtos com falta", () -> { if (searchField != null) searchField.setText("-"); }));
 
-        center.add(kpiGrid, BorderLayout.NORTH);
+        center.add(saveFeedback.withHelpBelow(kpiGrid), BorderLayout.NORTH);
         center.add(buildTableCard(), BorderLayout.CENTER);
         return center;
     }
@@ -102,7 +106,7 @@ public class PhysicalInventoryPanel extends JPanel {
         JScrollPane scroll = new JScrollPane(itemsTable);
         UIHelper.styleScrollPane(scroll);
         card.add(scroll, BorderLayout.CENTER);
-        card.add(ClientTablePagination.install(itemsTable), BorderLayout.SOUTH);
+        card.add(saveFeedback.withStatusAbove(ClientTablePagination.install(itemsTable)), BorderLayout.SOUTH);
         return card;
     }
 
@@ -113,12 +117,10 @@ public class PhysicalInventoryPanel extends JPanel {
         sessionCombo.addActionListener(e -> onSessionSelected());
 
         statusLabel = new JLabel(" [-] ");
-        statusLabel.setFont(Typography.BODY_BOLD);
-        statusLabel.setForeground(UIHelper.TEXT_LIGHT);
+        statusLabel.setFont(Typography.BODY_BOLD); statusLabel.setForeground(UIHelper.TEXT_LIGHT);
 
         countModeLabel = new JLabel("");
-        countModeLabel.setFont(Typography.CAPTION.deriveFont(Font.ITALIC));
-        countModeLabel.setForeground(UIHelper.ACCENT_BLUE);
+        countModeLabel.setFont(Typography.CAPTION.deriveFont(Font.ITALIC)); countModeLabel.setForeground(UIHelper.ACCENT_BLUE);
 
         searchField = TableFilter.searchField("Pesquisar na contagem…");
         searchField.setPreferredSize(new Dimension(200, UIHelper.FORM_CONTROL_HEIGHT));
@@ -160,10 +162,6 @@ public class PhysicalInventoryPanel extends JPanel {
         };
         itemsTable = new JTable(tableModel);
         UIHelper.styleTable(itemsTable);
-        PhysicalInventoryTableHelper.configureTableInteractions(
-                this, itemsTable, tableModel, barcodeScanField, recordCountBtn,
-                () -> currentSession, apiClient, this::applySessionUpdated
-        );
     }
 
     private void refreshSessions() {
@@ -215,15 +213,28 @@ public class PhysicalInventoryPanel extends JPanel {
             barcodeScanField.requestFocusInWindow();
             return;
         }
-        BigDecimal qty = BigDecimal.ONE;
-        try { qty = new BigDecimal(manualQtyField.getText().trim()); } catch (Exception ignored) {}
+        BigDecimal qty;
+        try {
+            qty = PhysicalInventoryCountParser.parse(manualQtyField.getText());
+            UIHelper.clearFieldInvalid(manualQtyField);
+        } catch (IllegalArgumentException ex) {
+            UIHelper.markFieldInvalid(manualQtyField, ex.getMessage());
+            ToastManager.show(this, FeedbackType.WARNING, ex.getMessage());
+            manualQtyField.requestFocusInWindow();
+            return;
+        }
         UpdateInventoryItemCountRequest req = new UpdateInventoryItemCountRequest(null, qty, code, true, null);
         UIHelper.submitAsync(recordCountBtn, () -> apiClient.recordCount(currentSession.id(), req), updated -> {
             applySessionUpdated(updated);
+            saveFeedback.saved(code + " · +" + PhysicalInventoryFormat.quantity(qty));
             barcodeScanField.setText("");
             barcodeScanField.requestFocusInWindow();
-        }, ex -> ToastManager.show(this, FeedbackType.ERROR, "Erro no bipamento: " + ex.getMessage()));
+        }, ex -> { saveFeedback.failed(ex.getMessage()); ToastManager.show(this, FeedbackType.ERROR, "Erro no bipamento: " + ex.getMessage()); });
     }
 
     JTable getItemsTable() { return itemsTable; }
+    JTextField getBarcodeScanField() { return barcodeScanField; }
+    JTextField getManualQtyField() { return manualQtyField; }
+    ActionMenuButton getPrintMenu() { return printPdfBtn; }
+    JLabel[] getKpiLabels() { return new JLabel[]{kpiTotalItems, kpiCountedItems, kpiSurplusVal, kpiDeficitVal}; }
 }

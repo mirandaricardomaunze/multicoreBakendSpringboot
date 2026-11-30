@@ -18,15 +18,16 @@ public final class PhysicalInventoryViewCoordinator {
         tableModel.setRowCount(0);
         if (session == null || session.items() == null) return;
 
+        boolean blind = hidesSystemValues(session);
         for (InventoryItemDTO item : session.items()) {
-            boolean blind = session.blindCounting();
             tableModel.addRow(new Object[]{
                     item.productCode(), item.productName(),
-                    blind ? "***" : String.format("%.2f", item.expectedQuantity()),
-                    String.format("%.2f", item.countedQuantity()),
-                    blind ? "***" : String.format("%+.2f", item.difference()),
-                    String.format("%.2f", item.unitCost()),
-                    blind ? "***" : String.format("%+.2f", item.financialImpact()),
+                    blind || item.expectedQuantity() == null ? PhysicalInventoryFormat.HIDDEN
+                            : PhysicalInventoryFormat.quantity(item.expectedQuantity()),
+                    PhysicalInventoryFormat.quantity(item.countedQuantity()),
+                    blind ? PhysicalInventoryFormat.HIDDEN : PhysicalInventoryFormat.signedQuantity(item.difference()),
+                    PhysicalInventoryFormat.money(item.unitCost()),
+                    blind ? PhysicalInventoryFormat.HIDDEN : PhysicalInventoryFormat.signedMoney(item.financialImpact()),
                     item.notes() != null ? item.notes() : ""
             });
         }
@@ -42,7 +43,7 @@ public final class PhysicalInventoryViewCoordinator {
                 new QuickPeekPanel.PeekItem("Qtd Sistema", peek.cell(tableModel.getValueAt(row, 2), 2), false),
                 new QuickPeekPanel.PeekItem("Qtd Contada", peek.cell(tableModel.getValueAt(row, 3), 3), false),
                 new QuickPeekPanel.PeekItem("Divergência", peek.cell(tableModel.getValueAt(row, 4), 4), true),
-                new QuickPeekPanel.PeekItem("Impacto Financeiro", peek.cell(tableModel.getValueAt(row, 5), 5), true)
+                new QuickPeekPanel.PeekItem("Impacto Financeiro", peek.cell(tableModel.getValueAt(row, 6), 6), true)
         ));
     }
 
@@ -71,8 +72,9 @@ public final class PhysicalInventoryViewCoordinator {
         }
         total.setText(String.valueOf(session.totalItems()));
         counted.setText(String.valueOf(session.itemsCounted()));
-        surplus.setText(String.format("%,.2f MT", session.totalSurplusValue()));
-        deficit.setText(String.format("%,.2f MT", session.totalDeficitValue()));
+        boolean hidden = hidesSystemValues(session);
+        surplus.setText(hidden ? PhysicalInventoryFormat.HIDDEN : PhysicalInventoryFormat.kpiMoney(session.totalSurplusValue()));
+        deficit.setText(hidden ? PhysicalInventoryFormat.HIDDEN : PhysicalInventoryFormat.kpiMoney(session.totalDeficitValue()));
         status.setText(" [" + session.status().getDescription() + "] ");
         countMode.setText(session.blindCounting() ? "(Cega)" : "(Aberta)");
         countMode.setToolTipText(session.blindCounting() ? "Contagem cega: quantidades esperadas ocultas" : "Contagem aberta");
@@ -87,6 +89,11 @@ public final class PhysicalInventoryViewCoordinator {
         sessionMenu.setEnabled(!isClosed);
         printPdf.setEnabled(true);
         enableControls(inProgress || isDraft, barcodeField, manualQty, recordBtn);
+    }
+
+    /** Quem conta nunca vê esperado, diferença nem impacto antes do fecho, mesmo que cheguem preenchidos (SPEC-ICF §4.2). */
+    static boolean hidesSystemValues(InventorySessionDTO session) {
+        return session.blindCounting() && session.status() != InventoryStatus.CLOSED;
     }
 
     public static void enableControls(boolean enable, JTextField barcode, JTextField qty, ModernButton recordBtn) {

@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Consultas tenant-scoped, stock esperado e projecção DTO de inventário físico. */
+/** Consultas tenant-scoped, stock esperado e projecção DTO (com a regra de visibilidade por perfil) de inventário físico. */
 @Component
 public class InventoryCountingQueryService {
 
@@ -61,13 +61,15 @@ public class InventoryCountingQueryService {
                 ))
                 .toList();
 
-        return new InventorySessionDTO(
+        InventorySessionDTO dto = new InventorySessionDTO(
                 session.getId(), session.getInventoryNumber(), session.getDescription(),
-                session.getStatus(), session.isBlindCounting(), session.getStartDate(),
+                session.getStatus(), false, session.getStartDate(),
                 session.getEndDate(), session.getCompanyId(), session.getTotalItems(),
                 session.getItemsCounted(), session.getTotalSurplusValue(),
                 session.getTotalDeficitValue(), session.getNetFinancialImpact(),
                 itemDTOs, session.getNotes()
         );
+        return InventoryCountingVisibility.showsSystemFigures(session.getStatus())
+                ? dto : InventoryCountingVisibility.hideSystemFigures(dto);
     }
 }

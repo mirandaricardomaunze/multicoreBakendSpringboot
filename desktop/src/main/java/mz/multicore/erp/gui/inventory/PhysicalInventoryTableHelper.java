@@ -4,16 +4,13 @@ import mz.multicore.erp.desktop.client.InventoryPhysicalCountingApiClient;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ToastManager;
 import mz.multicore.erp.gui.components.UIHelper;
-import mz.multicore.erp.modules.inventory.dto.InventoryItemDTO;
 import mz.multicore.erp.modules.inventory.dto.InventorySessionDTO;
-import mz.multicore.erp.modules.inventory.dto.UpdateInventoryItemCountRequest;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.datatransfer.StringSelection;
-import java.math.BigDecimal;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -31,7 +28,8 @@ public final class PhysicalInventoryTableHelper {
                                                    JButton triggerBtn,
                                                    Supplier<InventorySessionDTO> sessionSupplier,
                                                    InventoryPhysicalCountingApiClient apiClient,
-                                                   Consumer<InventorySessionDTO> onSessionUpdated) {
+                                                   Consumer<InventorySessionDTO> onSessionUpdated,
+                                                   PhysicalInventorySaveFeedback saveFeedback) {
         DefaultTableCellRenderer renderer = new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
@@ -40,7 +38,7 @@ public final class PhysicalInventoryTableHelper {
                     c.setBackground(row % 2 == 0 ? UIHelper.BG_CARD : UIHelper.ROW_ALT);
                     if (column == 4 || column == 6) {
                         String valStr = value != null ? value.toString() : "0";
-                        if (valStr.startsWith("+") || (!valStr.startsWith("-") && !valStr.equals("0") && !valStr.equals("0.00"))) {
+                        if (valStr.startsWith("+") || (!valStr.startsWith("-") && !valStr.equals("0") && !valStr.equals("0,00") && !valStr.equals(PhysicalInventoryFormat.HIDDEN))) {
                             c.setForeground(UIHelper.APPROVED_GREEN);
                         } else if (valStr.startsWith("-")) {
                             c.setForeground(UIHelper.REJECTED_RED);
@@ -93,27 +91,7 @@ public final class PhysicalInventoryTableHelper {
             return menu;
         });
 
-        tableModel.addTableModelListener(e -> {
-            if (e.getType() == javax.swing.event.TableModelEvent.UPDATE && e.getColumn() == 3) {
-                int row = e.getFirstRow();
-                InventorySessionDTO session = sessionSupplier.get();
-                if (row >= 0 && row < table.getRowCount() && session != null) {
-                    try {
-                        String code = (String) tableModel.getValueAt(row, 0);
-                        Object valObj = tableModel.getValueAt(row, 3);
-                        BigDecimal count = new BigDecimal(valObj.toString().trim());
-                        InventoryItemDTO item = session.items().stream()
-                                .filter(i -> i.productCode().equals(code))
-                                .findFirst().orElse(null);
-                        if (item != null) {
-                            UpdateInventoryItemCountRequest req = new UpdateInventoryItemCountRequest(item.id(), count, null, false, null);
-                            UIHelper.submitAsync(triggerBtn, () -> apiClient.recordCount(session.id(), req), res -> {
-                                if (onSessionUpdated != null) onSessionUpdated.accept(res);
-                            }, null);
-                        }
-                    } catch (Exception ignored) {}
-                }
-            }
-        });
+        new PhysicalInventoryCountEditHandler(parent, tableModel, triggerBtn, sessionSupplier, apiClient, onSessionUpdated, saveFeedback)
+                .install();
     }
 }

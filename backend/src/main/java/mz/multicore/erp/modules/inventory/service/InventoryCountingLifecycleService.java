@@ -57,7 +57,6 @@ public class InventoryCountingLifecycleService {
         session.setDescription(request.description() != null && !request.description().isBlank()
                 ? request.description().trim()
                 : "Inventário Físico de Stock");
-        session.setBlindCounting(request.blindCounting());
         session.setStatus(InventoryStatus.DRAFT);
         session.setStartDate(LocalDateTime.now());
         session.setCompanyId(companyId);

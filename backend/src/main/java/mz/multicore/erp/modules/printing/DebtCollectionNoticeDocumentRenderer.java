@@ -8,30 +8,36 @@ import com.lowagie.text.pdf.PdfPTable;
 import mz.multicore.erp.modules.comercial.dto.DebtCollectionNoticeDTO;
 import mz.multicore.erp.modules.comercial.dto.OverdueInvoiceItemDTO;
 import mz.multicore.erp.modules.company.model.Company;
+import mz.multicore.erp.modules.documents.dto.DocumentTemplateDTO;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
+/** Carta de cobrança A4 com o cabeçalho, as contas bancárias e as notas do modelo da empresa (§3.5). */
 @Component
 public class DebtCollectionNoticeDocumentRenderer {
 
     private static final DateTimeFormatter DAY_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    public byte[] renderDocument(Company company, DebtCollectionNoticeDTO notice) {
+    public byte[] renderDocument(Company company, DebtCollectionNoticeDTO notice, DocumentTemplateDTO template) {
         return PdfDocumentBuilder.buildA4(doc -> {
-            doc.add(CompanyHeaderRenderer.build(company, "Carta de Notificação de Cobrança", notice.noticeReference()));
+            doc.add(CompanyHeaderRenderer.build(company, "Carta de Notificação de Cobrança", notice.noticeReference(),
+                    null, null, template));
             doc.add(buildRecipientBlock(notice));
             doc.add(PdfDocumentBuilder.spacer(8f));
             doc.add(buildLetterIntroduction(notice));
             doc.add(PdfDocumentBuilder.spacer(8f));
             doc.add(buildInvoicesTable(notice));
             doc.add(PdfDocumentBuilder.spacer(8f));
-            doc.add(buildBankAccountsBlock(notice));
+            doc.add(buildBankAccountsBlock(notice, template));
             doc.add(PdfDocumentBuilder.spacer(10f));
             doc.add(buildNoticeConclusion(notice));
+            Paragraph notes = DocumentTemplateBlocks.notes(template);
+            if (notes != null) doc.add(notes);
             doc.add(PdfDocumentBuilder.spacer(20f));
             doc.add(buildSignaturesBlock());
         });
@@ -118,7 +124,10 @@ public class DebtCollectionNoticeDocumentRenderer {
         return table;
     }
 
-    private PdfPTable buildBankAccountsBlock(DebtCollectionNoticeDTO notice) {
+    /** Contas para liquidação: as do modelo quando existem; senão as da notificação, como antes. */
+    private PdfPTable buildBankAccountsBlock(DebtCollectionNoticeDTO notice, DocumentTemplateDTO template) {
+        List<String> banks = DocumentTemplateBlocks.bankAccountLines(template);
+        if (banks.isEmpty()) banks = notice.paymentBankAccounts();
         PdfPTable table = new PdfPTable(1);
         table.setWidthPercentage(100);
         PdfPCell cell = new PdfPCell();
@@ -127,7 +136,7 @@ public class DebtCollectionNoticeDocumentRenderer {
         cell.setPadding(8f);
         cell.setBackgroundColor(PdfTheme.TABLE_HEADER_BG);
         cell.addElement(new Paragraph("DADOS BANCÁRIOS PARA LIQUIDAÇÃO:", PdfTheme.boldFont()));
-        for (String bank : notice.paymentBankAccounts()) {
+        for (String bank : banks) {
             cell.addElement(new Paragraph("• " + bank, PdfTheme.bodyFont()));
         }
         cell.addElement(new Paragraph("Nota: Por favor indicar o N.º de Cliente ou Factura no descritivo da transferência.", PdfTheme.smallFont()));
