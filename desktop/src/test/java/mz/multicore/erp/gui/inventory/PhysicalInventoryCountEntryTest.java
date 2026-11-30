@@ -2,6 +2,7 @@ package mz.multicore.erp.gui.inventory;
 
 import mz.multicore.erp.desktop.client.InventoryPhysicalCountingApiClient;
 import mz.multicore.erp.gui.components.FeedbackType;
+import mz.multicore.erp.gui.components.QuickPeekPanel;
 import mz.multicore.erp.gui.components.ToastManager;
 import mz.multicore.erp.modules.inventory.dto.*;
 import org.junit.jupiter.api.AfterEach;
@@ -170,6 +171,86 @@ class PhysicalInventoryCountEntryTest {
         assertEquals("0,00 MT", kpi(3));
     }
 
+    @Test
+    @DisplayName("ICF-11: quem conta não vê esperado, diferença nem impacto, nem depois de escrever o contado")
+    void icf11_counterNeverSeesSystemValuesWhileCounting() throws Exception {
+        reopen(RecordingApiClient.Mode.COUNTER);
+        assertRow("***", "12,00", "***", "300,00", "***");
+        assertEquals("***", kpi(2));
+        assertEquals("***", kpi(3));
+        api.gate = new CountDownLatch(1);
+        try {
+            SwingUtilities.invokeAndWait(() -> panel.getItemsTable().getModel().setValueAt("15", 0, 3));
+            waitUntil(() -> "15,00".equals(cell(3)), "a antevisão devia mostrar o contado 15,00");
+            assertRow("***", "15,00", "***", "300,00", "***");
+            assertEquals("***", kpi(2));
+            assertEquals("***", kpi(3));
+        } finally {
+            api.gate.countDown();
+        }
+        waitUntil(() -> api.answered.get() == 1, "o servidor devia responder");
+        waitUntil(() -> api.requests.size() == 1, "o contado devia ser enviado");
+        assertRow("***", "15,00", "***", "300,00", "***");
+        assertEquals("***", kpi(2));
+        assertEquals("***", kpi(3));
+    }
+
+    @Test
+    @DisplayName("ICF-11: sessão oculta nunca mostra valores do sistema, mesmo que cheguem preenchidos")
+    void icf11_hiddenSessionNeverShowsSystemValuesEvenIfSent() throws Exception {
+        reopen(RecordingApiClient.Mode.COUNTER_WITH_LEAKED_VALUES);
+        assertRow("***", "12,00", "***", "300,00", "***");
+        assertEquals("***", kpi(2));
+        assertEquals("***", kpi(3));
+        api.gate = new CountDownLatch(1);
+        try {
+            SwingUtilities.invokeAndWait(() -> panel.getItemsTable().getModel().setValueAt("15", 0, 3));
+            waitUntil(() -> "15,00".equals(cell(3)), "a antevisão devia mostrar o contado 15,00");
+            assertRow("***", "15,00", "***", "300,00", "***");
+            assertEquals("***", kpi(2));
+            assertEquals("***", kpi(3));
+        } finally {
+            api.gate.countDown();
+        }
+    }
+
+    @Test
+    @DisplayName("ICF-11: a espreitadela da linha também não mostra os valores do sistema a quem conta")
+    void icf11_quickPeekHidesSystemValues() throws Exception {
+        reopen(RecordingApiClient.Mode.COUNTER_WITH_LEAKED_VALUES);
+        AtomicReference<List<QuickPeekPanel.PeekItem>> shown = new AtomicReference<>();
+        SwingUtilities.invokeAndWait(() -> {
+            QuickPeekPanel peek = new QuickPeekPanel() {
+                @Override public void setItems(List<PeekItem> items) { shown.set(items); super.setItems(items); }
+            };
+            PhysicalInventoryViewCoordinator.populatePeek(peek,
+                    (javax.swing.table.DefaultTableModel) panel.getItemsTable().getModel(), 0);
+        });
+        java.util.Map<String, String> byLabel = new java.util.HashMap<>();
+        shown.get().forEach(i -> byLabel.put(i.label(), i.value()));
+        for (String label : List.of("Qtd Sistema", "Divergência", "Impacto Financeiro")) {
+            assertEquals("***", byLabel.get(label), label + " devia estar oculto: " + byLabel);
+        }
+    }
+
+    @Test
+    @DisplayName("ICF-11: depois do fecho todos vêem o resultado")
+    void icf11_afterCloseEveryoneSeesTheResult() throws Exception {
+        reopen(RecordingApiClient.Mode.CLOSED);
+        assertRow("10,00", "12,00", "+2,00", "300,00", "+600,00");
+        assertEquals("600,00 MT", kpi(2));
+        assertEquals("0,00 MT", kpi(3));
+    }
+
+    private void reopen(RecordingApiClient.Mode mode) throws Exception {
+        api = new RecordingApiClient();
+        api.mode = mode;
+        AtomicReference<PhysicalInventoryPanel> ref = new AtomicReference<>();
+        SwingUtilities.invokeAndWait(() -> ref.set(new PhysicalInventoryPanel(api)));
+        panel = ref.get();
+        waitUntil(() -> panel.getItemsTable().getModel().getRowCount() == 1, "a sessão devia carregar na tabela");
+    }
+
     private void assertRow(String expected, String counted, String difference, String cost, String impact) {
         assertEquals(List.of(expected, counted, difference, cost, impact),
                 List.of(cell(2), cell(3), cell(4), cell(5), cell(6)));
@@ -222,11 +303,33 @@ class PhysicalInventoryCountEntryTest {
         final java.util.concurrent.atomic.AtomicInteger answered = new java.util.concurrent.atomic.AtomicInteger();
         volatile CountDownLatch gate;
         volatile RuntimeException failure;
+        volatile Mode mode = Mode.MANAGER;
+
+        /** MANAGER vê tudo; COUNTER recebe o que o servidor envia a quem conta (§4.2); CLOSED já fechou. */
+        enum Mode { MANAGER, COUNTER, COUNTER_WITH_LEAKED_VALUES, CLOSED }
 
         RecordingApiClient() { super(null); }
 
         @Override public List<InventorySessionDTO> listSessions() { return List.of(session(BigDecimal.valueOf(12))); }
         @Override public InventorySessionDTO getSessionById(Long id) { return session(BigDecimal.valueOf(12)); }
+
+        private InventorySessionDTO session(BigDecimal counted) {
+            InventorySessionDTO full = fullSession(counted, mode == Mode.CLOSED ? InventoryStatus.CLOSED : InventoryStatus.IN_PROGRESS);
+            return switch (mode) {
+                case MANAGER, CLOSED -> full;
+                case COUNTER_WITH_LEAKED_VALUES -> hidden(full, full.items());
+                case COUNTER -> hidden(full, full.items().stream().map(i -> new InventoryItemDTO(i.id(), i.productId(),
+                        i.productCode(), i.productName(), i.barcode(), null, i.countedQuantity(), null,
+                        i.unitCost(), null, i.notes())).toList());
+            };
+        }
+
+        private static InventorySessionDTO hidden(InventorySessionDTO s, List<InventoryItemDTO> items) {
+            boolean leak = items == s.items();
+            return new InventorySessionDTO(s.id(), s.inventoryNumber(), s.description(), s.status(), true,
+                    s.startDate(), s.endDate(), s.companyId(), s.totalItems(), s.itemsCounted(),
+                    leak ? s.totalSurplusValue() : null, leak ? s.totalDeficitValue() : null, null, items, s.notes());
+        }
         @Override public InventorySessionDTO recordCount(Long id, UpdateInventoryItemCountRequest request) {
             requests.add(request);
             try {
@@ -240,13 +343,13 @@ class PhysicalInventoryCountEntryTest {
         }
 
         /** Esperado 10, custo 300: o servidor devolve o contado pedido com os totais recalculados. */
-        private static InventorySessionDTO session(BigDecimal counted) {
+        private static InventorySessionDTO fullSession(BigDecimal counted, InventoryStatus status) {
             InventoryItemDTO item = new InventoryItemDTO(1L, 10L, "ARR-001", "Arroz 5kg", "560123456789",
                     BigDecimal.TEN, counted, null, BigDecimal.valueOf(300), null, null);
             BigDecimal impact = item.financialImpact();
             BigDecimal surplus = impact.signum() > 0 ? impact : BigDecimal.ZERO;
             BigDecimal deficit = impact.signum() < 0 ? impact.abs() : BigDecimal.ZERO;
-            return new InventorySessionDTO(100L, "INV-2026/001", "Inventário Teste", InventoryStatus.IN_PROGRESS,
+            return new InventorySessionDTO(100L, "INV-2026/001", "Inventário Teste", status,
                     false, LocalDateTime.now(), null, 1L, 1, 1,
                     surplus, deficit, null, List.of(item), null);
         }
