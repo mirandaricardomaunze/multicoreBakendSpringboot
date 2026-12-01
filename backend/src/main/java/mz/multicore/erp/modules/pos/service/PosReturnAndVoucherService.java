@@ -218,7 +218,7 @@ public class PosReturnAndVoucherService {
         if (voucherCode == null || voucherCode.isBlank()) {
             throw new BusinessRuleException("Código do vale de compras é obrigatório.");
         }
-        StoreVoucher voucher = storeVoucherRepository.findByCodeAndCompanyId(voucherCode.trim().toUpperCase(), invoice.getCompany().getId())
+        StoreVoucher voucher = storeVoucherRepository.lockByCodeAndCompanyId(voucherCode.trim().toUpperCase(), invoice.getCompany().getId())
                 .orElseThrow(() -> new BusinessRuleException("Vale de compras não encontrado ou inválido: " + voucherCode));
 
         if (voucher.getStatus() != StoreVoucherStatus.ACTIVE && voucher.getStatus() != StoreVoucherStatus.PARTIALLY_USED) {

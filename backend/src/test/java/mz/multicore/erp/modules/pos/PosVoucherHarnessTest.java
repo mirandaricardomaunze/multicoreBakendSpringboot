@@ -347,7 +347,7 @@ public class PosVoucherHarnessTest {
         voucher.setExpiresAt(LocalDate.now().plusDays(60));
         voucher.setStatus(StoreVoucherStatus.ACTIVE);
 
-        when(storeVoucherRepository.findByCodeAndCompanyId("VALE-TOTAL-1000", COMPANY_ID))
+        when(storeVoucherRepository.lockByCodeAndCompanyId("VALE-TOTAL-1000", COMPANY_ID))
                 .thenReturn(Optional.of(voucher));
 
         POSCheckoutRequest request = new POSCheckoutRequest(
@@ -379,7 +379,7 @@ public class PosVoucherHarnessTest {
         voucher.setExpiresAt(LocalDate.now().plusDays(60));
         voucher.setStatus(StoreVoucherStatus.ACTIVE);
 
-        when(storeVoucherRepository.findByCodeAndCompanyId("VALE-SOBRA-2000", COMPANY_ID))
+        when(storeVoucherRepository.lockByCodeAndCompanyId("VALE-SOBRA-2000", COMPANY_ID))
                 .thenReturn(Optional.of(voucher));
 
         POSCheckoutRequest request = new POSCheckoutRequest(
@@ -410,7 +410,7 @@ public class PosVoucherHarnessTest {
         voucher.setExpiresAt(LocalDate.now().plusDays(60));
         voucher.setStatus(StoreVoucherStatus.PARTIALLY_USED);
 
-        when(storeVoucherRepository.findByCodeAndCompanyId("VALE-CURTO-500", COMPANY_ID))
+        when(storeVoucherRepository.lockByCodeAndCompanyId("VALE-CURTO-500", COMPANY_ID))
                 .thenReturn(Optional.of(voucher));
 
         POSCheckoutRequest request = new POSCheckoutRequest(
@@ -437,7 +437,7 @@ public class PosVoucherHarnessTest {
         voucher.setExpiresAt(LocalDate.now().plusDays(60));
         voucher.setStatus(StoreVoucherStatus.FULLY_REDEEMED);
 
-        when(storeVoucherRepository.findByCodeAndCompanyId("VALE-GASTO", COMPANY_ID))
+        when(storeVoucherRepository.lockByCodeAndCompanyId("VALE-GASTO", COMPANY_ID))
                 .thenReturn(Optional.of(voucher));
 
         POSCheckoutRequest request = new POSCheckoutRequest(
@@ -464,7 +464,7 @@ public class PosVoucherHarnessTest {
         voucher.setExpiresAt(LocalDate.now().minusDays(5));
         voucher.setStatus(StoreVoucherStatus.ACTIVE);
 
-        when(storeVoucherRepository.findByCodeAndCompanyId("VALE-ANTIGO", COMPANY_ID))
+        when(storeVoucherRepository.lockByCodeAndCompanyId("VALE-ANTIGO", COMPANY_ID))
                 .thenReturn(Optional.of(voucher));
 
         POSCheckoutRequest request = new POSCheckoutRequest(
@@ -484,7 +484,7 @@ public class PosVoucherHarnessTest {
     void testCheckoutRedeemVoucherTenantIsolation() {
         mockCheckoutPrerequisites();
 
-        when(storeVoucherRepository.findByCodeAndCompanyId("VALE-OUTRO-TENANT", COMPANY_ID))
+        when(storeVoucherRepository.lockByCodeAndCompanyId("VALE-OUTRO-TENANT", COMPANY_ID))
                 .thenReturn(Optional.empty());
 
         POSCheckoutRequest request = new POSCheckoutRequest(
@@ -530,5 +530,14 @@ public class PosVoucherHarnessTest {
                 .thenReturn(Optional.of(openSession));
         when(documentNumberService.next(DocumentSeries.INVOICE)).thenReturn("FT-2026-0099");
         when(invoiceRepository.save(any(Invoice.class))).thenAnswer(inv -> inv.getArgument(0));
+    }
+
+    @Test
+    @DisplayName("VALE-LOCK: o resgate usa a consulta com bloqueio pessimista do vale")
+    void redemptionLocksTheVoucherRow() throws NoSuchMethodException {
+        java.lang.reflect.Method lock = StoreVoucherRepository.class.getMethod("lockByCodeAndCompanyId", String.class, Long.class);
+        org.springframework.data.jpa.repository.Lock annotation = lock.getAnnotation(org.springframework.data.jpa.repository.Lock.class);
+        assertNotNull(annotation, "O resgate tem de bloquear a linha do vale.");
+        assertEquals(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE, annotation.value());
     }
 }
