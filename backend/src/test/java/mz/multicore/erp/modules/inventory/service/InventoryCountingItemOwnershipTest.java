@@ -8,7 +8,6 @@ import mz.multicore.erp.modules.inventory.model.InventoryPhysicalItem;
 import mz.multicore.erp.modules.inventory.model.InventoryPhysicalSession;
 import mz.multicore.erp.modules.inventory.repository.InventoryPhysicalItemRepository;
 import mz.multicore.erp.modules.inventory.repository.InventoryPhysicalSessionRepository;
-import mz.multicore.erp.modules.inventory.repository.WarehouseRepository;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -25,7 +24,7 @@ class InventoryCountingItemOwnershipTest {
     private final InventoryPhysicalItemRepository itemRepository = mock(InventoryPhysicalItemRepository.class);
     private final InventoryCountingQueryService queryService = mock(InventoryCountingQueryService.class);
     private final InventoryCountingLifecycleService service = new InventoryCountingLifecycleService(
-            sessionRepository, itemRepository, mock(ProductLookup.class), mock(WarehouseRepository.class),
+            sessionRepository, itemRepository, mock(ProductLookup.class), mock(InventoryCountingWarehouseGuard.class),
             mock(InventoryService.class), queryService);
 
     @Test
