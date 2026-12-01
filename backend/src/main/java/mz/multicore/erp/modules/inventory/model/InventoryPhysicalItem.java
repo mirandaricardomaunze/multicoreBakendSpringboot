@@ -57,7 +57,7 @@ public class InventoryPhysicalItem extends BaseEntity {
     private String notes;
 
     /** Marca "contado" (SPEC-ICF §5.1): só as linhas marcadas geram acerto no fecho; 0 é contagem válida. */
-    @Column(name = "counted", nullable = false)
+    @Column(name = "counted", nullable = false, columnDefinition = "boolean default false not null")
     private boolean counted = false;
 
     @Column(name = "counted_at")
