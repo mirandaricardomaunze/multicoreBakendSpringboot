@@ -75,7 +75,7 @@ public final class PhysicalInventoryViewCoordinator {
         boolean hidden = hidesSystemValues(session);
         surplus.setText(hidden ? PhysicalInventoryFormat.HIDDEN : PhysicalInventoryFormat.kpiMoney(session.totalSurplusValue()));
         deficit.setText(hidden ? PhysicalInventoryFormat.HIDDEN : PhysicalInventoryFormat.kpiMoney(session.totalDeficitValue()));
-        status.setText(" [" + session.status().getDescription() + "] ");
+        status.setText(" [" + session.status().getDescription() + "] " + (session.warehouseName() == null ? "" : "· " + session.warehouseName() + " "));
         countMode.setText(session.blindCounting() ? "(Cega)" : "(Aberta)");
         countMode.setToolTipText(session.blindCounting() ? "Contagem cega: quantidades esperadas ocultas" : "Contagem aberta");
 
@@ -84,16 +84,21 @@ public final class PhysicalInventoryViewCoordinator {
         boolean isClosed = session.status() == InventoryStatus.CLOSED;
 
         sessionMenu.setActionEnabled(0, isDraft);
-        sessionMenu.setActionEnabled(1, inProgress || isDraft);
+        sessionMenu.setActionEnabled(1, inProgress);
         sessionMenu.setActionEnabled(2, !isClosed);
         sessionMenu.setEnabled(!isClosed);
         printPdf.setEnabled(true);
-        enableControls(inProgress || isDraft, barcodeField, manualQty, recordBtn);
+        enableControls(inProgress, barcodeField, manualQty, recordBtn);
     }
 
     /** Quem conta nunca vê esperado, diferença nem impacto antes do fecho, mesmo que cheguem preenchidos (SPEC-ICF §4.2). */
     static boolean hidesSystemValues(InventorySessionDTO session) {
         return session.blindCounting() && session.status() != InventoryStatus.CLOSED;
+    }
+
+    /** Opening, closing, cancelling and printing belong to management; whoever counts only counts (SPEC-ICF §5.4). */
+    static void showManagementOnlyTo(boolean manager, JComponent... managementControls) {
+        for (JComponent control : managementControls) if (control != null) control.setVisible(manager);
     }
 
     public static void enableControls(boolean enable, JTextField barcode, JTextField qty, ModernButton recordBtn) {

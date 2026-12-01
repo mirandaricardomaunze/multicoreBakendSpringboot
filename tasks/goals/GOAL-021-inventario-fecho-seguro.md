@@ -1,7 +1,7 @@
 ---
 id: GOAL-021
 title: "O fecho do inventário só acerta o que foi contado, no armazém certo e sem estragar as vendas do dia"
-status: IN_PROGRESS
+status: DONE
 priority: HIGH
 spec: docs/INVENTARIO_CONTAGEM_FISICA_SPEC.md
 harness: docs/INVENTARIO_CONTAGEM_FISICA_HARNESS.md
@@ -23,8 +23,8 @@ confirmar. Os funcionários passam a poder contar. Regras em `docs/INVENTARIO_CO
 - [x] ICF-15 — esperado na hora da contagem, fecho aplica a diferença — `InventoryCountingCloseRulesTest`
 - [x] ICF-17 — resumo antes do fecho com os mesmos números do fecho — `InventoryCountingCloseRulesTest`
 - [x] ICF-16 — funcionários contam; abrir/fechar/cancelar só gestão — `InventoryCountingHttpIntegrationTest`
-- [ ] ICF-UI-02 — nova sessão com armazém; ecrã do funcionário — `PhysicalInventoryCloseUiHarnessTest`
-- [ ] ICF-UI-03 — resumo e confirmação no Fecho & Acerto — `PhysicalInventoryCloseUiHarnessTest`
+- [x] ICF-UI-02 — nova sessão com armazém; ecrã do funcionário — `PhysicalInventoryCloseUiHarnessTest`
+- [x] ICF-UI-03 — resumo e confirmação no Fecho & Acerto — `PhysicalInventoryCloseUiHarnessTest`
 
 ## Fora de âmbito
 
@@ -43,3 +43,5 @@ confirmar. Os funcionários passam a poder contar. Regras em `docs/INVENTARIO_CO
 - 2026-12-01 · ICF-15 · definir o contado fixa o esperado no stock do armazém nesse momento (`fixExpectedAtCountTime`), incrementar fixa-o só na primeira leitura; antes de contada a linha mostra ao gestor o stock actual do armazém; o fecho aplica a diferença, por isso uma venda depois da contagem não estraga o resultado; InventoryCountingCloseRulesTest 14/14 e InventoryCountingVisibilityTest 6/6 verdes.
 - 2026-12-01 · ICF-17 · `InventoryClosePlan` é a única fonte do fecho: `GET /api/inventory/physical-counting/{id}/close-preview` (`InventoryClosePreviewDTO`) mostra contados, a acertar, não contados, sobras, faltas, variação e linhas, e `closeAndAdjustStock` aplica exactamente esse plano; sem linhas contadas o fecho é recusado; `InventoryShownExpected` e `InventoryCountRules` extraídos para os serviços voltarem aos limites do harness de decomposição (construtor antigo sem uso removido); InventoryCountingCloseRulesTest 17/17, decomposição, ApiRolePolicy e arquitectura verdes.
 - 2026-12-01 · ICF-16 · `ApiRolePolicy` deixa quem não é gestão ler `/api/inventory/physical-counting` e `/{id}` e registar `/{id}/count`; abrir, iniciar, fechar, resumo e cancelar com `PermissionGuard` no serviço e dossiê PDF no `InventoryPhysicalCountingPrintService`; quem conta vê sessões em curso e fechadas (resultado, §4.2), nunca rascunhos nem canceladas (`InventoryCountingVisibility.counterSees`); contagens só em `IN_PROGRESS`; SPEC §5.4 clarificada; InventoryCountingHttpIntegrationTest 3/3, CloseRules 17/17, Visibility 6/6 (icf08 inicia a sessão antes de a ler como vendedor), ApiRolePolicy e arquitectura verdes.
+- 2026-12-01 · ICF-UI-02 · "Nova Sessão" pede o armazém (só activos, `UIHelper.createComboBox`) e envia-o no `CreateInventorySessionRequest`; o cabeçalho mostra o armazém; contar e "Fecho & Acerto" só com a sessão em contagem; quem não é gestão não vê Nova Sessão, Ciclo da Sessão nem Imprimir (`showManagementOnlyTo`); PhysicalInventoryCloseUiHarnessTest verde.
+- 2026-12-01 · ICF-UI-03 · "Fecho & Acerto" pede `close-preview`, mostra `PhysicalInventoryCloseSummary` (armazém, contados, a acertar, não contados que não mudam, sobras, faltas, variação e lista) e só fecha depois de "Fechar e Acertar"; suite do desktop 1501/0 — GOAL-021 concluído.
