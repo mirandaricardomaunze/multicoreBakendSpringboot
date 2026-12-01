@@ -281,7 +281,7 @@ public class BankReconciliationPanel extends JPanel {
         }
 
         UIHelper.loadAsync(this,
-                () -> new StatementPayload(apiClient.getItems(st.id()), apiClient.getSummary(st.id())),
+                () -> new StatementPayload(apiClient.getItems(st.id()), apiClient.getSummary(st.treasuryAccountId())),
                 payload -> {
                     currentItems.clear();
                     currentItems.addAll(payload.items());
