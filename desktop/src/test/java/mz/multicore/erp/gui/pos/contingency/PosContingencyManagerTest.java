@@ -125,6 +125,41 @@ class PosContingencyManagerTest {
         assertEquals(PosContingencyStatus.PENDING_SYNC, manager.getAllSales().get(1).status());
     }
 
+    @Test
+    @DisplayName("Venda para rever volta à fila por re-submissão do supervisor e chega a SYNCED (spec: REVISION_NEEDED → SYNCED)")
+    void revisionNeeded_resubmitted_isSyncedAndPersisted() {
+        PosContingencySale sale = manager.enqueue(createSampleRequest("Operador 1"), new BigDecimal("150.00"));
+        when(mockApiClient.checkout(any(POSCheckoutRequest.class)))
+                .thenThrow(new RuntimeException("Não existe sessão de caixa aberta."));
+        manager.syncPendingSales(mockApiClient);
+        assertEquals(PosContingencyStatus.REVISION_NEEDED, manager.getAllSales().get(0).status());
+        assertEquals(1, manager.getRevisionCount());
+        assertEquals(0, manager.getPendingCount(), "Uma venda para rever não fica escondida na contagem de pendentes...");
+
+        // O supervisor resolve a causa (abre a sessão) e re-submete.
+        assertTrue(manager.resubmitForRevision(sale.contingencyReference()));
+        assertEquals(PosContingencyStatus.PENDING_SYNC, manager.getAllSales().get(0).status());
+        assertNull(manager.getAllSales().get(0).errorMessage());
+        assertEquals(PosContingencyStatus.PENDING_SYNC,
+                new PosContingencyManager(queueFile).getAllSales().get(0).status(), "A re-submissão fica gravada no disco.");
+
+        InvoiceDTO invoice = mock(InvoiceDTO.class);
+        when(invoice.invoiceNumber()).thenReturn("FT 2026/0200");
+        reset(mockApiClient);
+        when(mockApiClient.checkout(any(POSCheckoutRequest.class))).thenReturn(invoice);
+        assertEquals(1, manager.syncPendingSales(mockApiClient));
+        assertEquals(PosContingencyStatus.SYNCED, manager.getAllSales().get(0).status());
+        assertEquals(0, manager.getRevisionCount());
+    }
+
+    @Test
+    @DisplayName("Só vendas para rever podem ser re-submetidas")
+    void resubmit_onlyFromRevisionNeeded() {
+        PosContingencySale pending = manager.enqueue(createSampleRequest("Operador 1"), new BigDecimal("10.00"));
+        assertFalse(manager.resubmitForRevision(pending.contingencyReference()));
+        assertFalse(manager.resubmitForRevision("NAO-EXISTE"));
+    }
+
     private POSCheckoutRequest createSampleRequest(String operator) {
         return new POSCheckoutRequest(
                 operator,
