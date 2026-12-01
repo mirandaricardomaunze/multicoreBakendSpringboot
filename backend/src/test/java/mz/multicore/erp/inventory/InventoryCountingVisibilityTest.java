@@ -162,6 +162,7 @@ class InventoryCountingVisibilityTest {
         assertFalse(created.blindCounting(), "O gestor recebe a sessão aberta mesmo que o pedido peça contagem cega.");
         assertNotNull(created.items().get(0).expectedQuantity());
 
+        countingService.startCounting(created.id(), companyId);
         actAs("SELLER");
         assertTrue(countingService.getSessionById(created.id(), companyId).blindCounting(),
                 "Quem conta continua sem ver o sistema, decidido pelo perfil e não pela caixa.");

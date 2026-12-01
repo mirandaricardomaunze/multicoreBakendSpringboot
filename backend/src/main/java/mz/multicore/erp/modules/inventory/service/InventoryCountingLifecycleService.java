@@ -106,8 +106,8 @@ public class InventoryCountingLifecycleService {
 
     public InventorySessionDTO recordCount(Long sessionId, UpdateInventoryItemCountRequest request, Long companyId) {
         InventoryPhysicalSession session = queryService.getSessionEntity(sessionId, companyId);
-        if (session.getStatus() == InventoryStatus.CLOSED || session.getStatus() == InventoryStatus.CANCELLED) {
-            throw new BusinessRuleException("Não é possível alterar a contagem de uma sessão já encerrada ou cancelada.");
+        if (session.getStatus() != InventoryStatus.IN_PROGRESS) {
+            throw new BusinessRuleException("Só se registam contagens com a sessão em contagem (Ciclo da Sessão › Iniciar Contagem).");
         }
 
         InventoryPhysicalItem item = null;

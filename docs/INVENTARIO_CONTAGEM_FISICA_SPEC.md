@@ -116,7 +116,8 @@ funcionários não conseguiam contar. Decidido:
 
 ### 5.4 Funcionários contam, gestão decide
 - **ADMIN/MANAGER:** abrir, iniciar, fechar com acerto, cancelar, dossiê PDF e folha de contagem.
-- **Restantes perfis com acesso ao Stock:** ver as sessões `IN_PROGRESS` e **registar contagens**
+- **Restantes perfis com acesso ao Stock:** ver as sessões `IN_PROGRESS` (e as `CLOSED`, para ver o
+  resultado, §4.2; nunca `DRAFT` nem `CANCELLED`) e **registar contagens**
   (definir, incrementar, notas), sempre sem esperado, diferença nem impacto (§4.2). Não abrem, não
   fecham, não cancelam, não imprimem o dossiê.
 - Contagens só em sessões `IN_PROGRESS` (em `DRAFT`, `CLOSED` ou `CANCELLED` → recusado).

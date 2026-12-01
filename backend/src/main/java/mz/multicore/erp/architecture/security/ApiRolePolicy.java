@@ -50,6 +50,8 @@ public final class ApiRolePolicy {
     private static final Set<String> READ_SELLER_WRITE_MANAGER_AREAS = Set.of(
             "/api/activity", "/api/units", "/api/pricing");
 
+    private static final String PHYSICAL_COUNTING = "/api/inventory/physical-counting";
+
     private ApiRolePolicy() {
     }
 
@@ -79,6 +81,12 @@ public final class ApiRolePolicy {
         if (matches(uri, "/api/exchange-rates")) {
             // SPEC moeda estrangeira §3.2: criar/corrigir só ADMIN; consultar quem regista compras.
             return manager && "GET".equalsIgnoreCase(method);
+        }
+        if (matches(uri, PHYSICAL_COUNTING) && !manager) {
+            // INVENTARIO_CONTAGEM_FISICA_SPEC §5.4: whoever counts reads sessions and records counts; the rest is management.
+            boolean read = "GET".equalsIgnoreCase(method) && uri.matches(PHYSICAL_COUNTING + "(/[0-9]+)?");
+            boolean count = "POST".equalsIgnoreCase(method) && uri.matches(PHYSICAL_COUNTING + "/[0-9]+/count");
+            return !normalized.isBlank() && (read || count);
         }
         if (MANAGER_AREAS.stream().anyMatch(area -> matches(uri, area))) {
             return manager;
