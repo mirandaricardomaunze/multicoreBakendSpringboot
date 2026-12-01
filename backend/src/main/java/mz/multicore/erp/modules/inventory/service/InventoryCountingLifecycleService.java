@@ -5,6 +5,7 @@ import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.comercial.model.Product;
 import mz.multicore.erp.modules.comercial.service.ProductLookup;
 import mz.multicore.erp.modules.inventory.dto.CreateInventorySessionRequest;
+import mz.multicore.erp.modules.inventory.dto.InventoryClosePreviewDTO;
 import mz.multicore.erp.modules.inventory.dto.InventorySessionDTO;
 import mz.multicore.erp.modules.inventory.dto.InventoryStatus;
 import mz.multicore.erp.modules.inventory.dto.UpdateInventoryItemCountRequest;
@@ -124,7 +125,7 @@ public class InventoryCountingLifecycleService {
         }
         if (request.countedQuantity() != null || request.incrementMode()) {
             fixExpectedAtCountTime(session, item, request);
-            item.markCounted(newCount(item, request), CurrentUserContext.getUsername(), LocalDateTime.now());
+            item.markCounted(InventoryCountRules.newCount(item, request), CurrentUserContext.getUsername(), LocalDateTime.now());
         }
         itemRepository.save(item);
 
@@ -144,42 +145,36 @@ public class InventoryCountingLifecycleService {
         item.setExpectedQuantity(queryService.warehouseStock(item.getProduct().getId(), session.getWarehouse().getId()));
     }
 
-    /** Definir fixa o contado; incrementar (leitura de código de barras) soma à contagem já feita. */
-    private static BigDecimal newCount(InventoryPhysicalItem item, UpdateInventoryItemCountRequest request) {
-        BigDecimal quantity = request.countedQuantity() != null ? request.countedQuantity() : BigDecimal.ZERO;
-        if (request.incrementMode()) {
-            BigDecimal current = item.isCounted() ? item.getCountedQuantity() : BigDecimal.ZERO;
-            quantity = current.add(quantity.compareTo(BigDecimal.ZERO) > 0 ? quantity : BigDecimal.ONE);
-        }
-        if (quantity.compareTo(BigDecimal.ZERO) < 0) {
-            throw new BusinessRuleException("A quantidade contada não pode ser negativa.");
-        }
-        return quantity;
-    }
-
     public InventorySessionDTO closeAndAdjustStock(Long sessionId, Long companyId) {
         InventoryPhysicalSession session = queryService.getSessionEntity(sessionId, companyId);
+        InventoryClosePlan plan = planToClose(session);
+        if (!plan.hasCountedLines()) {
+            throw new BusinessRuleException("Não há artigos contados para acertar.");
+        }
+        String desc = String.format("Ajuste de Inventário Físico (%s)", session.getInventoryNumber());
+        for (InventoryPhysicalItem item : plan.adjustments()) {
+            inventoryService.registerMovement(item.getProduct(), plan.warehouse(), item.adjustmentQuantity(),
+                    "ADJUSTMENT", null, null, desc);
+        }
+
+        session.setStatus(InventoryStatus.CLOSED);
+        session.setEndDate(LocalDateTime.now());
+        return queryService.toDTO(sessionRepository.save(session), false);
+    }
+
+    /** What closing would do, with the same rules as the close (SPEC-ICF §5.5); nothing is saved. */
+    public InventoryClosePreviewDTO closePreview(Long sessionId, Long companyId) {
+        return planToClose(queryService.getSessionEntity(sessionId, companyId)).toPreview();
+    }
+
+    private InventoryClosePlan planToClose(InventoryPhysicalSession session) {
         if (session.getStatus() == InventoryStatus.CLOSED) {
             throw new BusinessRuleException("Esta sessão de inventário já se encontra encerrada.");
         }
         if (session.getStatus() == InventoryStatus.CANCELLED) {
             throw new BusinessRuleException("Sessões canceladas não podem ser encerradas.");
         }
-
-        Warehouse warehouse = warehouseGuard.warehouseToAdjust(session);
-
-        session.recalculateTotals();
-        for (InventoryPhysicalItem item : session.getItems()) {
-            BigDecimal diff = item.adjustmentQuantity();
-            if (diff.compareTo(BigDecimal.ZERO) != 0) {
-                String desc = String.format("Ajuste de Inventário Físico (%s)", session.getInventoryNumber());
-                inventoryService.registerMovement(item.getProduct(), warehouse, diff, "ADJUSTMENT", null, null, desc);
-            }
-        }
-
-        session.setStatus(InventoryStatus.CLOSED);
-        session.setEndDate(LocalDateTime.now());
-        return queryService.toDTO(sessionRepository.save(session), false);
+        return InventoryClosePlan.of(session, warehouseGuard.warehouseToAdjust(session));
     }
 
     public InventorySessionDTO cancelSession(Long sessionId, Long companyId) {

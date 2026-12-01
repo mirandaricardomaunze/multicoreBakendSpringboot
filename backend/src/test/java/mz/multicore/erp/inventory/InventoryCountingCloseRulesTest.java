@@ -9,6 +9,7 @@ import mz.multicore.erp.modules.comercial.repository.ProductRepository;
 import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.company.repository.CompanyRepository;
 import mz.multicore.erp.modules.inventory.dto.CreateInventorySessionRequest;
+import mz.multicore.erp.modules.inventory.dto.InventoryClosePreviewDTO;
 import mz.multicore.erp.modules.inventory.dto.InventoryItemDTO;
 import mz.multicore.erp.modules.inventory.dto.InventorySessionDTO;
 import mz.multicore.erp.modules.inventory.dto.UpdateInventoryItemCountRequest;
@@ -299,6 +300,64 @@ class InventoryCountingCloseRulesTest {
 
     private void sell(Product product, int quantity) {
         inventoryService.registerMovement(product, warehouse, BigDecimal.valueOf(quantity).negate(), "SALE", null, null, "Venda");
+    }
+
+    @Test
+    void icf17_previewShowsExactlyWhatTheCloseWillDo() {
+        InventorySessionDTO session = openSession();
+        Map<Long, InventoryItemDTO> items = byProduct(session);
+        countingService.recordCount(session.id(),
+                new UpdateInventoryItemCountRequest(items.get(rice.getId()).id(), BigDecimal.valueOf(12), null, false, null), companyId);
+        countingService.recordCount(session.id(),
+                new UpdateInventoryItemCountRequest(items.get(sugar.getId()).id(), BigDecimal.valueOf(5), null, false, null), companyId);
+
+        InventoryClosePreviewDTO preview = countingService.closePreview(session.id(), companyId);
+
+        assertEquals(warehouse.getId(), preview.warehouseId());
+        assertEquals(2, preview.countedLines());
+        assertEquals(2, preview.adjustLines());
+        assertEquals(1, preview.uncountedLines(), "O óleo não foi contado e não muda.");
+        assertEquals(0, BigDecimal.valueOf(200).compareTo(preview.surplusValue()), "Arroz +2 × 100.");
+        assertEquals(0, BigDecimal.valueOf(100).compareTo(preview.deficitValue()), "Açúcar −1 × 100.");
+        assertEquals(0, BigDecimal.valueOf(100).compareTo(preview.netValue()));
+        assertEquals(2, preview.lines().size());
+
+        assertStock(rice, 10);
+        assertStock(sugar, 6);
+
+        InventorySessionDTO closed = countingService.closeAndAdjustStock(session.id(), companyId);
+
+        assertStock(rice, 12);
+        assertStock(sugar, 5);
+        assertStock(oil, 4);
+        assertEquals(0, preview.surplusValue().compareTo(closed.totalSurplusValue()));
+        assertEquals(0, preview.deficitValue().compareTo(closed.totalDeficitValue()));
+        assertEquals(0, preview.netValue().compareTo(closed.netFinancialImpact()));
+    }
+
+    @Test
+    void icf17_countedLineWithoutDifferenceIsCountedButNotAdjusted() {
+        InventorySessionDTO session = openSession();
+        countingService.recordCount(session.id(), new UpdateInventoryItemCountRequest(
+                byProduct(session).get(oil.getId()).id(), BigDecimal.valueOf(4), null, false, null), companyId);
+
+        InventoryClosePreviewDTO preview = countingService.closePreview(session.id(), companyId);
+
+        assertEquals(1, preview.countedLines());
+        assertEquals(0, preview.adjustLines());
+        assertTrue(preview.lines().isEmpty());
+    }
+
+    @Test
+    void icf17_closeWithoutCountedLinesIsRefused() {
+        InventorySessionDTO session = openSession();
+
+        BusinessRuleException refused = assertThrows(BusinessRuleException.class,
+                () -> countingService.closeAndAdjustStock(session.id(), companyId));
+
+        assertEquals("Não há artigos contados para acertar.", refused.getMessage());
+        assertEquals(0, countingService.closePreview(session.id(), companyId).countedLines());
+        assertStock(rice, 10);
     }
 
     private InventorySessionDTO openSession() {

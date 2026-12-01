@@ -3,7 +3,6 @@ package mz.multicore.erp.modules.inventory.service;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.modules.inventory.dto.InventoryItemDTO;
 import mz.multicore.erp.modules.inventory.dto.InventorySessionDTO;
-import mz.multicore.erp.modules.inventory.dto.InventoryStatus;
 import mz.multicore.erp.modules.inventory.model.InventoryPhysicalItem;
 import mz.multicore.erp.modules.inventory.model.InventoryPhysicalSession;
 import mz.multicore.erp.modules.inventory.model.Stock;
@@ -14,9 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /** Consultas tenant-scoped, stock esperado e projecção DTO (com a regra de visibilidade por perfil) de inventário físico. */
 @Component
@@ -24,11 +21,13 @@ public class InventoryCountingQueryService {
 
     private final InventoryPhysicalSessionRepository sessionRepository;
     private final StockRepository stockRepository;
+    private final InventoryShownExpected shownExpected;
 
     public InventoryCountingQueryService(InventoryPhysicalSessionRepository sessionRepository,
-                                         StockRepository stockRepository) {
+                                         StockRepository stockRepository, InventoryShownExpected shownExpected) {
         this.sessionRepository = sessionRepository;
         this.stockRepository = stockRepository;
+        this.shownExpected = shownExpected;
     }
 
     public InventoryPhysicalSession getSessionEntity(Long id, Long companyId) {
@@ -47,14 +46,8 @@ public class InventoryCountingQueryService {
     }
 
     public BigDecimal calculateTotalStock(Long productId) {
-        List<Stock> stocks = stockRepository.findByProductId(productId);
-        BigDecimal total = BigDecimal.ZERO;
-        for (Stock s : stocks) {
-            if (s.getQuantity() != null) {
-                total = total.add(s.getQuantity());
-            }
-        }
-        return total;
+        return stockRepository.findByProductId(productId).stream().map(Stock::getQuantity)
+                .filter(q -> q != null).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     /** Stock de um artigo num só armazém: o esperado de uma contagem física (SPEC-ICF §5.2). */
@@ -64,26 +57,8 @@ public class InventoryCountingQueryService {
                 .orElse(BigDecimal.ZERO);
     }
 
-    /**
-     * Esperado mostrado de uma linha: o fixado na contagem; antes de contada, o stock actual do armazém
-     * (informativo, SPEC-ICF §5.3). Sessões fechadas mostram o que ficou gravado.
-     */
-    private Function<InventoryPhysicalItem, BigDecimal> shownExpected(InventoryPhysicalSession session) {
-        Warehouse warehouse = session.getWarehouse();
-        boolean open = session.getStatus() == InventoryStatus.DRAFT || session.getStatus() == InventoryStatus.IN_PROGRESS;
-        if (warehouse == null || !open) {
-            return InventoryPhysicalItem::getExpectedQuantity;
-        }
-        Map<Long, BigDecimal> stockNow = stockRepository.findByWarehouseId(warehouse.getId()).stream()
-                .filter(s -> s.getQuantity() != null)
-                .collect(Collectors.toMap(s -> s.getProduct().getId(), Stock::getQuantity, BigDecimal::add));
-        return item -> item.isCounted()
-                ? item.getExpectedQuantity()
-                : stockNow.getOrDefault(item.getProduct().getId(), BigDecimal.ZERO);
-    }
-
     public InventorySessionDTO toDTO(InventoryPhysicalSession session, boolean summaryOnly) {
-        Function<InventoryPhysicalItem, BigDecimal> expected = summaryOnly ? null : shownExpected(session);
+        Function<InventoryPhysicalItem, BigDecimal> expected = summaryOnly ? null : shownExpected.forSession(session);
         List<InventoryItemDTO> itemDTOs = summaryOnly ? List.of() : session.getItems().stream()
                 .map(item -> new InventoryItemDTO(
                         item.getId(), item.getProduct().getId(), item.getProductCode(),

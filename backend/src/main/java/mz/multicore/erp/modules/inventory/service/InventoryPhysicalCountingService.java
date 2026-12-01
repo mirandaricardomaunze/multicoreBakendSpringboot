@@ -1,14 +1,10 @@
 package mz.multicore.erp.modules.inventory.service;
 
 import mz.multicore.erp.architecture.security.CurrentUserContext;
-import mz.multicore.erp.modules.comercial.service.ProductLookup;
 import mz.multicore.erp.modules.inventory.dto.CreateInventorySessionRequest;
+import mz.multicore.erp.modules.inventory.dto.InventoryClosePreviewDTO;
 import mz.multicore.erp.modules.inventory.dto.InventorySessionDTO;
 import mz.multicore.erp.modules.inventory.dto.UpdateInventoryItemCountRequest;
-import mz.multicore.erp.modules.inventory.repository.InventoryPhysicalItemRepository;
-import mz.multicore.erp.modules.inventory.repository.InventoryPhysicalSessionRepository;
-import mz.multicore.erp.modules.inventory.repository.StockRepository;
-import mz.multicore.erp.modules.inventory.repository.WarehouseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,22 +23,6 @@ public class InventoryPhysicalCountingService {
                                             InventoryCountingQueryService queryService) {
         this.lifecycleService = lifecycleService;
         this.queryService = queryService;
-    }
-
-    /** Construtor retrocompatível preservado para testes e integrações existentes. */
-    public InventoryPhysicalCountingService(
-            InventoryPhysicalSessionRepository sessionRepository,
-            InventoryPhysicalItemRepository itemRepository,
-            ProductLookup productLookup,
-            StockRepository stockRepository,
-            WarehouseRepository warehouseRepository,
-            InventoryService inventoryService
-    ) {
-        InventoryCountingQueryService query = new InventoryCountingQueryService(sessionRepository, stockRepository);
-        this.queryService = query;
-        this.lifecycleService = new InventoryCountingLifecycleService(
-                sessionRepository, itemRepository, productLookup,
-                new InventoryCountingWarehouseGuard(warehouseRepository, sessionRepository), inventoryService, query);
     }
 
     @Transactional
@@ -67,6 +47,12 @@ public class InventoryPhysicalCountingService {
     public InventorySessionDTO closeAndAdjustStock(Long sessionId, Long companyId) {
         CurrentUserContext.requireCompany(companyId);
         return lifecycleService.closeAndAdjustStock(sessionId, companyId);
+    }
+
+    @Transactional(readOnly = true)
+    public InventoryClosePreviewDTO closePreview(Long sessionId, Long companyId) {
+        CurrentUserContext.requireCompany(companyId);
+        return lifecycleService.closePreview(sessionId, companyId);
     }
 
     @Transactional
