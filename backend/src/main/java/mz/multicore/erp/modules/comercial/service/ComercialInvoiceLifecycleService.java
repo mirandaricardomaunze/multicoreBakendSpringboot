@@ -255,15 +255,11 @@ public class ComercialInvoiceLifecycleService {
             eventPublisher.publishEvent(new ReceiptCancelledEvent(
                     invoice.getCompany().getId(), r.getId(), r.getReceiptNumber(), LocalDate.now()));
         }
-        boolean awaitingApproval = invoice.getStatus() == InvoiceStatus.PENDING_DISCOUNT_APPROVAL
-                || invoice.getStatus() == InvoiceStatus.PENDING_APPROVAL;
         invoice.setStatus(InvoiceStatus.CANCELLED);
         invoice.setCancellationReason(reason);
         invoiceRepository.save(invoice);
-        if (awaitingApproval) {
-            // Close the request so it leaves the approvers' queue instead of waiting to be approved later.
-            approvalService.cancelPendingForDocument("INVOICE", invoice.getId(), "Fatura anulada: " + reason);
-        }
+        // Close any pending approval so it leaves the approvers' queue instead of being approved later.
+        approvalService.cancelPendingForDocument("INVOICE", invoice.getId(), "Fatura anulada: " + reason);
         if (realisedSale) {
             eventPublisher.publishEvent(new InvoiceCancelledEvent(
                     invoice.getCompany().getId(), invoice.getId(), invoice.getInvoiceNumber(), LocalDate.now()));
