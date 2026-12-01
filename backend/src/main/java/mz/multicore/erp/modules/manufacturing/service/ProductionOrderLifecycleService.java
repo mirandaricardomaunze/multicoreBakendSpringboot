@@ -66,10 +66,10 @@ public class ProductionOrderLifecycleService {
         BillOfMaterials bom = bomRepository.findByIdAndCompanyId(request.bomId(), companyId)
                 .orElseThrow(() -> new BusinessRuleException("Ficha técnica não encontrada."));
 
-        Warehouse sourceWh = warehouseLookup.find(request.sourceWarehouseId())
+        Warehouse sourceWh = warehouseLookup.findForCompany(request.sourceWarehouseId(), companyId)
                 .orElseThrow(() -> new BusinessRuleException("Armazém de matérias-primas não encontrado."));
 
-        Warehouse targetWh = warehouseLookup.find(request.targetWarehouseId())
+        Warehouse targetWh = warehouseLookup.findForCompany(request.targetWarehouseId(), companyId)
                 .orElseThrow(() -> new BusinessRuleException("Armazém de produto acabado não encontrado."));
 
         String orderNumber = numbers != null ? numbers.next(mz.multicore.erp.modules.numbering.service.DocumentSeries.PRODUCTION_ORDER)
@@ -191,8 +191,10 @@ public class ProductionOrderLifecycleService {
                     order.getOrderNumber(), null, description, null);
         }
 
-        BigDecimal laborOverhead = order.getBom() != null
+        // Labour and overhead are per BOM base quantity: scale them like the estimate does (and productionplan).
+        BigDecimal laborOverhead = order.getBom() != null && order.getBom().getBaseQuantity().signum() > 0
                 ? order.getBom().getEstimatedLaborCost().add(order.getBom().getEstimatedOverheadCost())
+                        .multiply(order.getPlannedQuantity().divide(order.getBom().getBaseQuantity(), 6, RoundingMode.HALF_UP))
                 : BigDecimal.ZERO;
         BigDecimal totalActualCost = actualRawMaterialCost.add(laborOverhead).setScale(2, RoundingMode.HALF_UP);
         BigDecimal unitCost = qtyProduced.compareTo(BigDecimal.ZERO) > 0
