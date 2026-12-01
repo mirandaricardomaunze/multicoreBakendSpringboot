@@ -97,7 +97,10 @@ public class PosPriceGuard {
 
     private List<QuotationLine> quotedLines(POSCheckoutRequest request) {
         if (request.quotationId() == null) return List.of();
+        // Only a quotation still convertible (open, within validity) and of this client grants its agreed terms.
         return orderLookup.findQuotationWithLines(request.quotationId(), request.companyId())
+                .filter(quotation -> quotation.isConvertible(java.time.LocalDate.now()))
+                .filter(quotation -> quotation.getClient() == null || quotation.getClient().getId().equals(request.clientId()))
                 .map(Quotation::getLines).orElse(List.of());
     }
 
