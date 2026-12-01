@@ -353,7 +353,7 @@ class AutomaticPostingServiceTest {
     @Test
     void depreciacaoActivo_debitaGastosExercicio_creditaAmortizacoesAcumuladas() {
         var event = new mz.multicore.erp.architecture.events.AssetDepreciatedEvent(
-                COMPANY_ID, 201L, "ATV-001", HOJE, new BigDecimal("15000.00"));
+                COMPANY_ID, 201L, 901L, "ATV-001", HOJE, new BigDecimal("15000.00"));
 
         service.onAssetDepreciated(event);
 
@@ -363,6 +363,32 @@ class AutomaticPostingServiceTest {
         assertEquals(new BigDecimal("15000.00"), creditOf(entry, PgcNirfChart.AMORTIZACOES_ACUMULADAS));
         assertEquals(JournalSource.ASSET_DEPRECIATION, entry.getSource());
         assertEquals("ATV-001", entry.getSourceDocumentNumber());
+        assertEquals(901L, entry.getSourceDocumentId());
+    }
+
+    @Test
+    void depreciacaoActivo_segundoMes_tambemChegaAoRazao() {
+        // January is already in the ledger. February has its own monthly record and must be posted too.
+        when(journalService.findByDocument(COMPANY_ID, JournalSource.ASSET_DEPRECIATION, 901L))
+                .thenReturn(Optional.of(new JournalEntry()));
+        when(journalService.findByDocument(COMPANY_ID, JournalSource.ASSET_DEPRECIATION, 201L))
+                .thenReturn(Optional.of(new JournalEntry()));
+
+        service.onAssetDepreciated(new mz.multicore.erp.architecture.events.AssetDepreciatedEvent(
+                COMPANY_ID, 201L, 902L, "ATV-001", HOJE, new BigDecimal("15000.00")));
+
+        assertEquals(902L, captureEntry().getSourceDocumentId());
+    }
+
+    @Test
+    void depreciacaoActivo_mesmoMesRepetido_naoDuplica() {
+        when(journalService.findByDocument(COMPANY_ID, JournalSource.ASSET_DEPRECIATION, 901L))
+                .thenReturn(Optional.of(new JournalEntry()));
+
+        service.onAssetDepreciated(new mz.multicore.erp.architecture.events.AssetDepreciatedEvent(
+                COMPANY_ID, 201L, 901L, "ATV-001", HOJE, new BigDecimal("15000.00")));
+
+        verify(journalService, never()).save(any(), any());
     }
 
     @Test

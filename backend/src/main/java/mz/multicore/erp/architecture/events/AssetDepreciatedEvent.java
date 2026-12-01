@@ -10,6 +10,8 @@ import java.time.LocalDate;
 public record AssetDepreciatedEvent(
         Long companyId,
         Long assetId,
+        /** The monthly depreciation record: one journal entry per asset and month, keyed by it. */
+        Long depreciationRecordId,
         String assetCode,
         LocalDate date,
         BigDecimal depreciationAmount
