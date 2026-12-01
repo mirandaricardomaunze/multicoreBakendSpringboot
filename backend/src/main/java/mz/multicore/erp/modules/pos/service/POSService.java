@@ -133,7 +133,7 @@ public class POSService {
             InvoiceNoteLookup noteLookup, InvoiceNoteCommandService noteCommands,
             OrderCommandService orderCommands, ShiftReconciliationRepository shiftReconciliationRepository) {
         PosSessionAndShiftService sss = new PosSessionAndShiftService(
-                tillSessionRepository, tillMovementRepository, shiftReconciliationRepository, auditLogService);
+                tillSessionRepository, tillMovementRepository, shiftReconciliationRepository, auditLogService, null);
         PosZReportCalculator zrc = new PosZReportCalculator(
                 tillSessionRepository, tillMovementRepository, paymentEntryRepository, shiftReconciliationRepository, sss);
         PosReturnAndVoucherService rvs = new PosReturnAndVoucherService(
