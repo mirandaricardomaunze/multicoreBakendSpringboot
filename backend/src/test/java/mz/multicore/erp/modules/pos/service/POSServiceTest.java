@@ -455,6 +455,53 @@ class POSServiceTest {
     }
 
     @Test
+    void closeSession_semContaIndicada_depositaNaCaixaDaEmpresa() {
+        // Decisão 2026-12-01: o desktop não escolhe conta; o numerário vai para a conta Caixa.
+        CurrentUserContext.setCurrentUser("gerente", "MANAGER");
+        when(tillSessionRepository.lockByIdAndCompanyId(1L, COMPANY_ID)).thenReturn(Optional.of(openSession));
+        when(tillMovementRepository.findByTillSessionId(1L)).thenReturn(List.of(cashSale("50")));
+        when(tillSessionRepository.save(any(TillSession.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(financeService.cashAccountId()).thenReturn(Optional.of(77L));
+
+        service.closeSession(1L, new BigDecimal("150"), null, null, null);
+
+        verify(financeService).registerTransaction(eq(77L), eq("DEBIT"), eq(new BigDecimal("50")), any());
+    }
+
+    @Test
+    void closeSession_comQuebra_depositaOContadoENaoOEsperado() {
+        // Esperado 150 (abertura 100 + venda 50); contados 140 → só 40 existem de facto para depositar.
+        CurrentUserContext.setCurrentUser("gerente", "MANAGER");
+        when(tillSessionRepository.lockByIdAndCompanyId(1L, COMPANY_ID)).thenReturn(Optional.of(openSession));
+        when(tillMovementRepository.findByTillSessionId(1L)).thenReturn(List.of(cashSale("50")));
+        when(tillSessionRepository.save(any(TillSession.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(financeService.cashAccountId()).thenReturn(Optional.of(77L));
+
+        service.closeSession(1L, new BigDecimal("140"), null, "falta de 10", null);
+
+        verify(financeService).registerTransaction(eq(77L), eq("DEBIT"), eq(new BigDecimal("40")), any());
+    }
+
+    @Test
+    void closeSession_empresaSemContaCaixa_fechaSemDeposito() {
+        CurrentUserContext.setCurrentUser("gerente", "MANAGER");
+        when(tillSessionRepository.lockByIdAndCompanyId(1L, COMPANY_ID)).thenReturn(Optional.of(openSession));
+        when(tillMovementRepository.findByTillSessionId(1L)).thenReturn(List.of(cashSale("50")));
+        when(tillSessionRepository.save(any(TillSession.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(financeService.cashAccountId()).thenReturn(Optional.empty());
+
+        assertEquals("CLOSED", service.closeSession(1L, new BigDecimal("150"), null, null, null).getStatus());
+        verify(financeService, never()).registerTransaction(any(), eq("DEBIT"), any(), any());
+    }
+
+    private static TillMovement cashSale(String amount) {
+        TillMovement sale = new TillMovement();
+        sale.setMovementType(TillMovementType.SALE);
+        sale.setAmount(new BigDecimal(amount));
+        return sale;
+    }
+
+    @Test
     void closeSession_comNotasEDenominacoes_persisteComSucesso() {
         when(tillSessionRepository.lockByIdAndCompanyId(1L, COMPANY_ID)).thenReturn(Optional.of(openSession));
         when(tillMovementRepository.findByTillSessionId(1L)).thenReturn(List.of());

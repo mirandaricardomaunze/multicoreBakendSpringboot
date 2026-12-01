@@ -73,6 +73,9 @@ As entradas manuais (`ENTRY`) continuam sem lançamento: são saldo inicial e la
 Princípio em vigor (ver [POSService](src/main/java/mz/multicore/erp/modules/pos/service/POSService.java)):
 numerário de venda entra **só na gaveta** durante a sessão; só chega à **tesouraria** no fecho
 de caixa (depósito do líquido), evitando dupla contagem.
+Decisão de 2026-12-01: sem conta indicada, o depósito vai para a conta de tesouraria do tipo **Caixa** da
+empresa (nunca para um banco por omissão) e o valor depositado é o **contado** menos o fundo de abertura e
+os recebimentos de balcão; a diferença para o esperado fica na sessão como quebra ou sobra.
 
 ---
 
