@@ -13,7 +13,12 @@ import java.util.function.Consumer;
  */
 public class QuickPeekPanel extends JPanel {
 
-    public record PeekItem(String label, String value, boolean isHighlight) {}
+    /** One line of the panel; {@code color} overrides the highlight colour (e.g. red for a shortage). */
+    public record PeekItem(String label, String value, boolean isHighlight, Color color) {
+        public PeekItem(String label, String value, boolean isHighlight) {
+            this(label, value, isHighlight, null);
+        }
+    }
 
     private final JLabel titleLabel;
     private final JLabel subtitleLabel;
@@ -191,7 +196,7 @@ public class QuickPeekPanel extends JPanel {
                 JLabel val = new JLabel(item.value());
                 if (item.isHighlight()) {
                     val.setFont(Typography.TITLE);
-                    val.setForeground(UIHelper.ACCENT_BLUE);
+                    val.setForeground(item.color() != null ? item.color() : UIHelper.ACCENT_BLUE);
                 } else {
                     val.setFont(Typography.BODY_BOLD);
                     val.setForeground(UIHelper.TEXT_LIGHT);

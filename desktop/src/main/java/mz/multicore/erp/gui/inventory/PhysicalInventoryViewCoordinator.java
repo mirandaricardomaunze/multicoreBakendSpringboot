@@ -24,27 +24,18 @@ public final class PhysicalInventoryViewCoordinator {
                     item.productCode(), item.productName(),
                     blind || item.expectedQuantity() == null ? PhysicalInventoryFormat.HIDDEN
                             : PhysicalInventoryFormat.quantity(item.expectedQuantity()),
-                    PhysicalInventoryFormat.quantity(item.countedQuantity()),
-                    blind ? PhysicalInventoryFormat.HIDDEN : PhysicalInventoryFormat.signedQuantity(item.difference()),
+                    // Not counted yet: blank, never "0,00" with a false shortage (SPEC-ICF §5.1).
+                    item.counted() ? PhysicalInventoryFormat.quantity(item.countedQuantity()) : "",
+                    blind ? PhysicalInventoryFormat.HIDDEN : !item.counted() ? "" : PhysicalInventoryFormat.signedQuantity(item.difference()),
                     PhysicalInventoryFormat.money(item.unitCost()),
-                    blind ? PhysicalInventoryFormat.HIDDEN : PhysicalInventoryFormat.signedMoney(item.financialImpact()),
+                    blind ? PhysicalInventoryFormat.HIDDEN : !item.counted() ? "" : PhysicalInventoryFormat.signedMoney(item.financialImpact()),
                     item.notes() != null ? item.notes() : ""
             });
         }
     }
 
     public static void populatePeek(QuickPeekPanel peek, DefaultTableModel tableModel, int row) {
-        if (peek == null || tableModel == null || row < 0 || row >= tableModel.getRowCount()) return;
-        peek.setHeaderIcon("fas-boxes", UIHelper.ACCENT_BLUE);
-        peek.setTitle(String.valueOf(tableModel.getValueAt(row, 1)));
-        peek.setSubtitle("SKU: " + tableModel.getValueAt(row, 0));
-        peek.setStatus(String.valueOf(tableModel.getValueAt(row, 6)), UIHelper.ACCENT_BLUE);
-        peek.setItems(List.of(
-                new QuickPeekPanel.PeekItem("Qtd Sistema", peek.cell(tableModel.getValueAt(row, 2), 2), false),
-                new QuickPeekPanel.PeekItem("Qtd Contada", peek.cell(tableModel.getValueAt(row, 3), 3), false),
-                new QuickPeekPanel.PeekItem("Divergência", peek.cell(tableModel.getValueAt(row, 4), 4), true),
-                new QuickPeekPanel.PeekItem("Impacto Financeiro", peek.cell(tableModel.getValueAt(row, 6), 6), true)
-        ));
+        PhysicalInventoryPeek.populate(peek, tableModel, row);
     }
 
     public static JPanel buildToolbar(
