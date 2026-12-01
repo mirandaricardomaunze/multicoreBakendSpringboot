@@ -20,7 +20,7 @@ confirmar. Os funcionários passam a poder contar. Regras em `docs/INVENTARIO_CO
 
 - [x] ICF-13 — só as linhas contadas são acertadas; 0 é contagem válida — `InventoryCountingCloseRulesTest`
 - [x] ICF-14 — um armazém por inventário, esperado e acertos nesse armazém — `InventoryCountingCloseRulesTest`
-- [ ] ICF-15 — esperado na hora da contagem, fecho aplica a diferença — `InventoryCountingCloseRulesTest`
+- [x] ICF-15 — esperado na hora da contagem, fecho aplica a diferença — `InventoryCountingCloseRulesTest`
 - [ ] ICF-17 — resumo antes do fecho com os mesmos números do fecho — `InventoryCountingCloseRulesTest`
 - [ ] ICF-16 — funcionários contam; abrir/fechar/cancelar só gestão — `InventoryCountingHttpIntegrationTest`
 - [ ] ICF-UI-02 — nova sessão com armazém; ecrã do funcionário — `PhysicalInventoryCloseUiHarnessTest`
@@ -40,3 +40,4 @@ confirmar. Os funcionários passam a poder contar. Regras em `docs/INVENTARIO_CO
 <!-- uma linha por iteração: data · critério · resultado -->
 - 2026-11-30 · ICF-13 · marca `counted` (com `countedAt`/`countedBy`, migração V174 que marca as linhas antigas com contado > 0 ou notas); 0 é contagem válida; o fecho só acerta linhas contadas e as não contadas não mexem no stock; KPI "contados" pela marca; `InventoryItemDTO.counted` chega ao desktop; `InventoryCountingCloseRulesTest` 4/4 verde.
 - 2026-11-30 · ICF-14 · sessão com armazém (`warehouse_id`, migração V175); abrir exige armazém activo da empresa e recusa segundo inventário aberto (`DRAFT`/`IN_PROGRESS`) no mesmo armazém; esperado = stock desse armazém e acertos só nele; sessão antiga sem armazém não fecha com acerto (mensagem da SPEC); `InventorySessionDTO` com armazém e o dossiê PDF mostra-o; regra em `InventoryCountingWarehouseGuard`; `InventoryCountingCloseRulesTest` 10/10 verde. Nota: o desktop ainda não envia o armazém ao abrir (fica para ICF-UI-02), por isso "Nova sessão" é recusada com "Escolha o armazém a inventariar." até lá.
+- 2026-12-01 · ICF-15 · definir o contado fixa o esperado no stock do armazém nesse momento (`fixExpectedAtCountTime`), incrementar fixa-o só na primeira leitura; antes de contada a linha mostra ao gestor o stock actual do armazém; o fecho aplica a diferença, por isso uma venda depois da contagem não estraga o resultado; InventoryCountingCloseRulesTest 14/14 e InventoryCountingVisibilityTest 6/6 verdes.

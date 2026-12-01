@@ -234,6 +234,73 @@ class InventoryCountingCloseRulesTest {
         assertTrue(sql.contains("references warehouses"), sql);
     }
 
+    @Test
+    void icf15_settingTheCountFixesExpectedAtThatMoment() {
+        InventorySessionDTO session = openSession();
+        Long riceItem = byProduct(session).get(rice.getId()).id();
+        sell(rice, 2);
+
+        InventoryItemDTO line = byProduct(countingService.recordCount(session.id(),
+                new UpdateInventoryItemCountRequest(riceItem, BigDecimal.valueOf(8), null, false, null), companyId))
+                .get(rice.getId());
+
+        assertEquals(0, BigDecimal.valueOf(8).compareTo(line.expectedQuantity()),
+                "Esperado = stock do armazém no momento da contagem (vendeu-se 2 depois de abrir).");
+        assertEquals(0, BigDecimal.ZERO.compareTo(line.difference()), "Sem diferença falsa por causa da venda.");
+
+        countingService.closeAndAdjustStock(session.id(), companyId);
+        assertStock(rice, 8);
+    }
+
+    @Test
+    void icf15_saleAfterTheCountDoesNotSpoilTheResult() {
+        InventorySessionDTO session = openSession();
+        countingService.recordCount(session.id(), new UpdateInventoryItemCountRequest(
+                byProduct(session).get(rice.getId()).id(), BigDecimal.valueOf(9), null, false, null), companyId);
+        sell(rice, 3);
+
+        countingService.closeAndAdjustStock(session.id(), companyId);
+
+        assertStock(rice, 6);
+    }
+
+    @Test
+    void icf15_incrementFixesExpectedOnTheFirstScanOnly() {
+        InventorySessionDTO session = openSession();
+        inventoryService.registerMovement(rice, warehouse, BigDecimal.valueOf(2), "ENTRY", null, null, "Entrada");
+
+        InventoryItemDTO first = byProduct(countingService.recordCount(session.id(),
+                new UpdateInventoryItemCountRequest(null, null, rice.getBarcode(), true, null), companyId))
+                .get(rice.getId());
+        assertEquals(0, BigDecimal.valueOf(12).compareTo(first.expectedQuantity()), "Fixado na primeira leitura.");
+
+        inventoryService.registerMovement(rice, warehouse, BigDecimal.valueOf(3), "ENTRY", null, null, "Entrada");
+        InventoryItemDTO second = byProduct(countingService.recordCount(session.id(),
+                new UpdateInventoryItemCountRequest(null, null, rice.getBarcode(), true, null), companyId))
+                .get(rice.getId());
+        assertEquals(0, BigDecimal.valueOf(12).compareTo(second.expectedQuantity()), "Leituras seguintes não mexem no esperado.");
+        assertEquals(0, BigDecimal.valueOf(2).compareTo(second.countedQuantity()));
+
+        countingService.closeAndAdjustStock(session.id(), companyId);
+        assertStock(rice, 5);
+    }
+
+    @Test
+    void icf15_uncountedLineShowsTheCurrentWarehouseStockToTheManager() {
+        InventorySessionDTO session = openSession();
+        sell(sugar, 1);
+
+        InventoryItemDTO sugarLine = byProduct(countingService.getSessionById(session.id(), companyId)).get(sugar.getId());
+
+        assertFalse(sugarLine.counted());
+        assertEquals(0, BigDecimal.valueOf(5).compareTo(sugarLine.expectedQuantity()),
+                "Antes de contada, o esperado é o stock actual do armazém.");
+    }
+
+    private void sell(Product product, int quantity) {
+        inventoryService.registerMovement(product, warehouse, BigDecimal.valueOf(quantity).negate(), "SALE", null, null, "Venda");
+    }
+
     private InventorySessionDTO openSession() {
         return countingService.startCounting(createSession(warehouse).id(), companyId);
     }

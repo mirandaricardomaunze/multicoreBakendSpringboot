@@ -123,12 +123,25 @@ public class InventoryCountingLifecycleService {
             item.setNotes(request.notes().trim());
         }
         if (request.countedQuantity() != null || request.incrementMode()) {
+            fixExpectedAtCountTime(session, item, request);
             item.markCounted(newCount(item, request), CurrentUserContext.getUsername(), LocalDateTime.now());
         }
         itemRepository.save(item);
 
         session.recalculateTotals();
         return queryService.toDTO(sessionRepository.save(session), false);
+    }
+
+    /**
+     * Esperado na hora da contagem (SPEC-ICF §5.3): definir fixa-o no stock actual do armazém; incrementar
+     * fixa-o só na primeira leitura. Sessões antigas sem armazém mantêm o esperado da abertura.
+     */
+    private void fixExpectedAtCountTime(InventoryPhysicalSession session, InventoryPhysicalItem item,
+                                        UpdateInventoryItemCountRequest request) {
+        if (session.getWarehouse() == null || (request.incrementMode() && item.isCounted())) {
+            return;
+        }
+        item.setExpectedQuantity(queryService.warehouseStock(item.getProduct().getId(), session.getWarehouse().getId()));
     }
 
     /** Definir fixa o contado; incrementar (leitura de código de barras) soma à contagem já feita. */
