@@ -8,6 +8,7 @@ import mz.multicore.erp.architecture.BaseEntity;
 import mz.multicore.erp.modules.comercial.model.Product;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "inventory_physical_items")
@@ -55,11 +56,35 @@ public class InventoryPhysicalItem extends BaseEntity {
     @Column(name = "notes", columnDefinition = "TEXT")
     private String notes;
 
+    /** Marca "contado" (SPEC-ICF §5.1): só as linhas marcadas geram acerto no fecho; 0 é contagem válida. */
+    @Column(name = "counted", nullable = false)
+    private boolean counted = false;
+
+    @Column(name = "counted_at")
+    private LocalDateTime countedAt;
+
+    @Column(name = "counted_by", length = 100)
+    private String countedBy;
+
+    /** Regista uma contagem: fixa o contado e marca a linha como contada por quem e quando. */
+    public void markCounted(BigDecimal quantity, String countedBy, LocalDateTime countedAt) {
+        this.countedQuantity = quantity;
+        this.counted = true;
+        this.countedBy = countedBy;
+        this.countedAt = countedAt;
+        recalculate();
+    }
+
+    /** Diferença a acertar no fecho: só as linhas contadas mexem no stock. */
+    public BigDecimal adjustmentQuantity() {
+        return counted ? difference : BigDecimal.ZERO;
+    }
+
     public void recalculate() {
         if (countedQuantity == null) countedQuantity = BigDecimal.ZERO;
         if (expectedQuantity == null) expectedQuantity = BigDecimal.ZERO;
         if (unitCost == null) unitCost = BigDecimal.ZERO;
-        this.difference = countedQuantity.subtract(expectedQuantity);
+        this.difference = counted ? countedQuantity.subtract(expectedQuantity) : BigDecimal.ZERO;
         this.financialImpact = difference.multiply(unitCost);
     }
 }

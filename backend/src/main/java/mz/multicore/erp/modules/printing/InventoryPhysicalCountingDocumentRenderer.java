@@ -42,6 +42,7 @@ public class InventoryPhysicalCountingDocumentRenderer {
         PdfPCell left = new PdfPCell();
         left.setBorder(PdfPCell.NO_BORDER);
         left.addElement(new Paragraph("Descrição: " + session.description(), PdfTheme.boldFont()));
+        left.addElement(new Paragraph("Armazém: " + (session.warehouseName() != null ? session.warehouseName() : "-"), PdfTheme.bodyFont()));
         left.addElement(new Paragraph("Estado: " + session.status().getDescription() +
                 (session.blindCounting() ? " (valores do sistema ocultos até ao fecho)" : ""), PdfTheme.bodyFont()));
 

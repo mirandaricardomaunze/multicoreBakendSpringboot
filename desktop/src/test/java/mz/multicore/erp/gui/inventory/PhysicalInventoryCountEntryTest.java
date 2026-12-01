@@ -382,7 +382,7 @@ class PhysicalInventoryCountEntryTest {
                 case COUNTER_WITH_LEAKED_VALUES -> hidden(full, full.items());
                 case COUNTER -> hidden(full, full.items().stream().map(i -> new InventoryItemDTO(i.id(), i.productId(),
                         i.productCode(), i.productName(), i.barcode(), null, i.countedQuantity(), null,
-                        i.unitCost(), null, i.notes())).toList());
+                        i.unitCost(), null, i.notes(), i.counted())).toList());
             };
         }
 
@@ -407,7 +407,7 @@ class PhysicalInventoryCountEntryTest {
         /** Esperado 10, custo 300: o servidor devolve o contado pedido com os totais recalculados. */
         private static InventorySessionDTO fullSession(BigDecimal counted, InventoryStatus status) {
             InventoryItemDTO item = new InventoryItemDTO(1L, 10L, "ARR-001", "Arroz 5kg", "560123456789",
-                    BigDecimal.TEN, counted, null, BigDecimal.valueOf(300), null, null);
+                    BigDecimal.TEN, counted, null, BigDecimal.valueOf(300), null, null, true);
             BigDecimal impact = item.financialImpact();
             BigDecimal surplus = impact.signum() > 0 ? impact : BigDecimal.ZERO;
             BigDecimal deficit = impact.signum() < 0 ? impact.abs() : BigDecimal.ZERO;

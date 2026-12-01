@@ -51,6 +51,12 @@ public class InventoryPhysicalCountingApiClient {
                 .post("/api/inventory/physical-counting/" + id + "/cancel", null, InventorySessionDTO.class);
     }
 
+    /** What "Fecho & Acerto" will do, with the same rules as the close (SPEC-ICF §5.5). */
+    public InventoryClosePreviewDTO closePreview(Long id) {
+        return clientFactory.authenticatedClient()
+                .get("/api/inventory/physical-counting/" + id + "/close-preview", InventoryClosePreviewDTO.class);
+    }
+
     public byte[] renderPdf(Long id) {
         return clientFactory.authenticatedClient()
                 .getBytes("/api/inventory/physical-counting/" + id + "/pdf");

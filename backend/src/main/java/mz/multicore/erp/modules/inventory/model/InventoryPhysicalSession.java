@@ -46,6 +46,11 @@ public class InventoryPhysicalSession extends BaseEntity {
     @Column(name = "company_id", nullable = false)
     private Long companyId;
 
+    /** Armazém contado: o esperado e os acertos são só deste armazém. Vazio só em sessões antigas (SPEC-ICF §5.2). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "warehouse_id")
+    private Warehouse warehouse;
+
     @Column(name = "total_items", nullable = false)
     private int totalItems = 0;
 
@@ -75,7 +80,7 @@ public class InventoryPhysicalSession extends BaseEntity {
 
         for (InventoryPhysicalItem item : items) {
             item.recalculate();
-            if (item.getCountedQuantity().compareTo(BigDecimal.ZERO) > 0 || item.getNotes() != null) {
+            if (item.isCounted()) {
                 counted++;
             }
             BigDecimal impact = item.getFinancialImpact();

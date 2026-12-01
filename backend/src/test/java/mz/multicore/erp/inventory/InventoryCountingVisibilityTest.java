@@ -52,6 +52,7 @@ class InventoryCountingVisibilityTest {
 
     private Company company;
     private Long companyId;
+    private Warehouse warehouse;
     private Long sessionId;
     private Long itemId;
 
@@ -65,7 +66,7 @@ class InventoryCountingVisibilityTest {
         CurrentUserContext.setCurrentCompanyId(companyId);
         actAs("ADMIN");
 
-        Warehouse warehouse = inventoryService.createWarehouse("Armazém V", "WH-V", BigDecimal.valueOf(1000), "Maputo", company);
+        warehouse = inventoryService.createWarehouse("Armazém V", "WH-V", BigDecimal.valueOf(1000), "Maputo", company);
         Product product = new Product();
         product.setName("Farinha 10kg");
         product.setSku("FAR-010");
@@ -78,7 +79,7 @@ class InventoryCountingVisibilityTest {
         inventoryService.registerMovement(product, warehouse, BigDecimal.valueOf(10), "ENTRY", null, null, "Stock inicial");
 
         InventorySessionDTO session = countingService.createSession(
-                new CreateInventorySessionRequest("Inventário visibilidade", false, null), companyId);
+                new CreateInventorySessionRequest("Inventário visibilidade", false, null, warehouse.getId()), companyId);
         session = countingService.startCounting(session.id(), companyId);
         sessionId = session.id();
         itemId = session.items().get(0).id();
@@ -154,13 +155,14 @@ class InventoryCountingVisibilityTest {
     void icf08_blindFlagFromOldClientsNoLongerDecides() {
         countingService.cancelSession(sessionId, companyId);
         InventorySessionDTO created = countingService.createSession(
-                new CreateInventorySessionRequest("Pedido antigo com contagem cega", true, null), companyId);
+                new CreateInventorySessionRequest("Pedido antigo com contagem cega", true, null, warehouse.getId()), companyId);
 
         assertFalse(sessionRepository.findById(created.id()).orElseThrow().isBlindCounting(),
                 "A coluna blind_counting fica na base de dados mas já não é gravada a partir do pedido.");
         assertFalse(created.blindCounting(), "O gestor recebe a sessão aberta mesmo que o pedido peça contagem cega.");
         assertNotNull(created.items().get(0).expectedQuantity());
 
+        countingService.startCounting(created.id(), companyId);
         actAs("SELLER");
         assertTrue(countingService.getSessionById(created.id(), companyId).blindCounting(),
                 "Quem conta continua sem ver o sistema, decidido pelo perfil e não pela caixa.");

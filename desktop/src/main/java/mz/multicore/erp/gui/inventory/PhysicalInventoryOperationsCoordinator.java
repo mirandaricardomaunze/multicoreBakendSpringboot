@@ -1,13 +1,17 @@
 package mz.multicore.erp.gui.inventory;
 
+import mz.multicore.erp.desktop.client.InventoryApiClient;
 import mz.multicore.erp.desktop.client.InventoryPhysicalCountingApiClient;
+import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.inventory.dto.CreateInventorySessionRequest;
 import mz.multicore.erp.modules.inventory.dto.InventorySessionDTO;
+import mz.multicore.erp.modules.inventory.dto.WarehouseDTO;
 
 import javax.swing.*;
 import java.awt.*;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -16,28 +20,54 @@ import java.util.function.Consumer;
 public final class PhysicalInventoryOperationsCoordinator {
 
     private final InventoryPhysicalCountingApiClient apiClient;
+    private final InventoryApiClient inventoryApiClient;
 
     public PhysicalInventoryOperationsCoordinator(InventoryPhysicalCountingApiClient apiClient) {
-        this.apiClient = apiClient;
+        this(apiClient, null);
     }
 
-    public void openNewSessionDialog(Component parent, ModernButton triggerBtn, Runnable onCreated) {
-        JTextField descField = new JTextField("Inventário Físico Armazém " + LocalDate.now());
+    public PhysicalInventoryOperationsCoordinator(InventoryPhysicalCountingApiClient apiClient,
+                                                  InventoryApiClient inventoryApiClient) {
+        this.apiClient = apiClient;
+        this.inventoryApiClient = inventoryApiClient;
+    }
+
+    /** A new session always belongs to one active warehouse (SPEC-ICF §5.2). */
+    public void openNewSessionDialog(JComponent parent, ModernButton triggerBtn, Runnable onCreated) {
+        if (inventoryApiClient == null) {
+            ToastManager.show(parent, FeedbackType.WARNING, "A lista de armazéns não está disponível neste posto.");
+            return;
+        }
+        Long companyId = CurrentUserContext.getCurrentCompanyId();
+        UIHelper.loadAsync(parent, () -> activeWarehouses(inventoryApiClient.getWarehousesByCompany(companyId)),
+                warehouses -> askAndCreate(parent, triggerBtn, onCreated, warehouses), null);
+    }
+
+    static List<WarehouseDTO> activeWarehouses(List<WarehouseDTO> warehouses) {
+        return warehouses == null ? List.of() : warehouses.stream().filter(WarehouseDTO::active).toList();
+    }
+
+    private void askAndCreate(Component parent, ModernButton triggerBtn, Runnable onCreated, List<WarehouseDTO> warehouses) {
+        if (warehouses.isEmpty()) {
+            ToastManager.show(parent, FeedbackType.WARNING, "Não há armazéns activos para inventariar.");
+            return;
+        }
+        JComboBox<WarehouseDTO> warehouseCombo = UIHelper.createComboBox(warehouses.toArray(WarehouseDTO[]::new), WarehouseDTO::name);
+        JTextField descField = new JTextField("Inventário Físico " + LocalDate.now());
         UIHelper.styleTextField(descField);
-        JPanel panel = new JPanel(new GridLayout(1, 1, 0, 8));
-        panel.add(UIHelper.createFilterGroup("Descrição:", descField));
+        JPanel panel = UIHelper.createDialogForm("Armazém a inventariar:", warehouseCombo, "Descrição:", descField);
 
         ModernFormDialog dialog = new ModernFormDialog(SwingUtilities.getWindowAncestor(parent),
                 "Abertura de Nova Sessão de Inventário", "fas-clipboard-list",
-                "Defina o âmbito da contagem física", panel)
+                "Escolha o armazém: o esperado e os acertos são só desse armazém", panel)
                 .setConfirmButton("Abrir Sessão", "fas-play");
-        if (dialog.showDialog()) {
-            String desc = descField.getText().trim();
-            CreateInventorySessionRequest req = new CreateInventorySessionRequest(desc, false, null);
-            UIHelper.submitAsync(triggerBtn, () -> apiClient.createSession(req), created -> {
-                if (onCreated != null) onCreated.run();
-            }, null);
-        }
+        if (!dialog.showDialog()) return;
+        WarehouseDTO warehouse = (WarehouseDTO) warehouseCombo.getSelectedItem();
+        CreateInventorySessionRequest req = new CreateInventorySessionRequest(descField.getText().trim(), false, null,
+                warehouse == null ? null : warehouse.id());
+        UIHelper.submitAsync(triggerBtn, () -> apiClient.createSession(req), created -> {
+            if (onCreated != null) onCreated.run();
+        }, null);
     }
 
     public void handleStartCounting(Component parent, InventorySessionDTO currentSession, ActionMenuButton menu, Consumer<InventorySessionDTO> onSuccess) {
@@ -48,19 +78,16 @@ public final class PhysicalInventoryOperationsCoordinator {
         }, null);
     }
 
+    /** Shows what the close will do and only closes after the manager confirms it (SPEC-ICF §5.5). */
     public void handleCloseSession(Component parent, InventorySessionDTO currentSession, ActionMenuButton menu, Consumer<InventorySessionDTO> onSuccess) {
         if (currentSession == null) return;
-        boolean confirmed = ModernMessageDialog.confirm(SwingUtilities.getWindowAncestor(parent),
-                FeedbackType.WARNING,
-                "Fecho e Acerto de Stock",
-                "Tem certeza que deseja encerrar o inventário " + currentSession.inventoryNumber() + "?\nO stock lógico dos produtos será ajustado automaticamente para igualar a contagem física.",
-                "Encerrar Inventário");
-        if (confirmed) {
+        UIHelper.submitAsync(menu, () -> apiClient.closePreview(currentSession.id()), preview -> {
+            if (!PhysicalInventoryCloseSummary.confirm(parent, preview)) return;
             UIHelper.submitAsync(menu, () -> apiClient.closeAndAdjustStock(currentSession.id()), updated -> {
-                ToastManager.success(parent, "Inventário concluído e stock ajustado com sucesso.");
+                ToastManager.success(parent, "Inventário fechado: " + preview.adjustLines() + " artigo(s) acertado(s).");
                 if (onSuccess != null) onSuccess.accept(updated);
             }, null);
-        }
+        }, null);
     }
 
     public void handleCancelSession(Component parent, InventorySessionDTO currentSession, ActionMenuButton menu, Consumer<InventorySessionDTO> onSuccess) {

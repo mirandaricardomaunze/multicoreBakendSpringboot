@@ -23,11 +23,17 @@ final class InventoryCountingVisibility {
         return new InventorySessionDTO(
                 s.id(), s.inventoryNumber(), s.description(), s.status(), true, s.startDate(), s.endDate(),
                 s.companyId(), s.totalItems(), s.itemsCounted(), null, null, null,
-                s.items().stream().map(InventoryCountingVisibility::hideSystemFigures).toList(), s.notes());
+                s.items().stream().map(InventoryCountingVisibility::hideSystemFigures).toList(), s.notes(),
+                s.warehouseId(), s.warehouseName());
     }
 
     private static InventoryItemDTO hideSystemFigures(InventoryItemDTO i) {
         return new InventoryItemDTO(i.id(), i.productId(), i.productCode(), i.productName(), i.barcode(),
-                null, i.countedQuantity(), null, i.unitCost(), null, i.notes());
+                null, i.countedQuantity(), null, i.unitCost(), null, i.notes(), i.counted());
+    }
+
+    /** Whoever counts sees sessions being counted and closed results, never drafts or cancelled ones (SPEC-ICF §5.4). */
+    static boolean counterSees(InventorySessionDTO session) {
+        return session.status() == InventoryStatus.IN_PROGRESS || session.status() == InventoryStatus.CLOSED;
     }
 }

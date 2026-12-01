@@ -2,6 +2,7 @@ package mz.multicore.erp.gui.inventory;
 
 import mz.multicore.erp.desktop.client.InventoryApiClient;
 import mz.multicore.erp.desktop.client.InventoryPhysicalCountingApiClient;
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.inventory.dto.*;
 
@@ -30,7 +31,6 @@ public class PhysicalInventoryPanel extends JPanel {
     private JLabel kpiTotalItems, kpiCountedItems, kpiSurplusVal, kpiDeficitVal;
     private JTable itemsTable;
     private DefaultTableModel tableModel;
-
     private List<InventorySessionDTO> activeSessions = List.of();
     private InventorySessionDTO currentSession;
 
@@ -38,7 +38,7 @@ public class PhysicalInventoryPanel extends JPanel {
 
     public PhysicalInventoryPanel(InventoryPhysicalCountingApiClient apiClient, InventoryApiClient inventoryApiClient) {
         this.apiClient = apiClient;
-        this.coordinator = new PhysicalInventoryOperationsCoordinator(apiClient);
+        this.coordinator = new PhysicalInventoryOperationsCoordinator(apiClient, inventoryApiClient);
         this.countSheetAction = new PhysicalInventoryCountSheetAction(inventoryApiClient);
         setLayout(new BorderLayout(0, 6)); setOpaque(false);
         setBorder(new EmptyBorder(Spacing.XS, Spacing.XS, Spacing.XS, Spacing.XS));
@@ -63,11 +63,11 @@ public class PhysicalInventoryPanel extends JPanel {
                         () -> coordinator.handleCloseSession(this, currentSession, sessionActionsMenu, this::applySessionUpdated))
                 .addAction("Cancelar Sessão", UIHelper.icon("fas-times", 13, UIHelper.REJECTED_RED),
                         () -> coordinator.handleCancelSession(this, currentSession, sessionActionsMenu, this::applySessionUpdated));
-
         refreshBtn = UIHelper.createRefreshButton(this::refreshSessions);
         printPdfBtn = UIHelper.createActionMenuButton("Imprimir")
                 .addAction("Dossiê PDF", UIHelper.icon("fas-file-pdf", 13, UIHelper.ACCENT_BLUE), () -> coordinator.handlePrintPdf(this, currentSession, printPdfBtn))
                 .addAction("Folha de Contagem", UIHelper.icon("fas-clipboard-list", 13, UIHelper.APPROVED_GREEN), () -> countSheetAction.open(this, printPdfBtn));
+        PhysicalInventoryViewCoordinator.showManagementOnlyTo(SignedInUser.isManagerOrAdmin(), newSessionBtn, sessionActionsMenu, printPdfBtn);
     }
 
     private JPanel buildCenterPanel() {

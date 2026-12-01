@@ -3,14 +3,17 @@ package mz.multicore.erp.modules.inventory.service;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.modules.inventory.dto.InventoryItemDTO;
 import mz.multicore.erp.modules.inventory.dto.InventorySessionDTO;
+import mz.multicore.erp.modules.inventory.model.InventoryPhysicalItem;
 import mz.multicore.erp.modules.inventory.model.InventoryPhysicalSession;
 import mz.multicore.erp.modules.inventory.model.Stock;
+import mz.multicore.erp.modules.inventory.model.Warehouse;
 import mz.multicore.erp.modules.inventory.repository.InventoryPhysicalSessionRepository;
 import mz.multicore.erp.modules.inventory.repository.StockRepository;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.function.Function;
 
 /** Consultas tenant-scoped, stock esperado e projecção DTO (com a regra de visibilidade por perfil) de inventário físico. */
 @Component
@@ -18,11 +21,13 @@ public class InventoryCountingQueryService {
 
     private final InventoryPhysicalSessionRepository sessionRepository;
     private final StockRepository stockRepository;
+    private final InventoryShownExpected shownExpected;
 
     public InventoryCountingQueryService(InventoryPhysicalSessionRepository sessionRepository,
-                                         StockRepository stockRepository) {
+                                         StockRepository stockRepository, InventoryShownExpected shownExpected) {
         this.sessionRepository = sessionRepository;
         this.stockRepository = stockRepository;
+        this.shownExpected = shownExpected;
     }
 
     public InventoryPhysicalSession getSessionEntity(Long id, Long companyId) {
@@ -41,33 +46,38 @@ public class InventoryCountingQueryService {
     }
 
     public BigDecimal calculateTotalStock(Long productId) {
-        List<Stock> stocks = stockRepository.findByProductId(productId);
-        BigDecimal total = BigDecimal.ZERO;
-        for (Stock s : stocks) {
-            if (s.getQuantity() != null) {
-                total = total.add(s.getQuantity());
-            }
-        }
-        return total;
+        return stockRepository.findByProductId(productId).stream().map(Stock::getQuantity)
+                .filter(q -> q != null).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    /** Stock de um artigo num só armazém: o esperado de uma contagem física (SPEC-ICF §5.2). */
+    public BigDecimal warehouseStock(Long productId, Long warehouseId) {
+        return stockRepository.findByProductIdAndWarehouseId(productId, warehouseId)
+                .map(Stock::getQuantity)
+                .orElse(BigDecimal.ZERO);
     }
 
     public InventorySessionDTO toDTO(InventoryPhysicalSession session, boolean summaryOnly) {
+        Function<InventoryPhysicalItem, BigDecimal> expected = summaryOnly ? null : shownExpected.forSession(session);
         List<InventoryItemDTO> itemDTOs = summaryOnly ? List.of() : session.getItems().stream()
                 .map(item -> new InventoryItemDTO(
                         item.getId(), item.getProduct().getId(), item.getProductCode(),
-                        item.getProductName(), item.getBarcode(), item.getExpectedQuantity(),
+                        item.getProductName(), item.getBarcode(), expected.apply(item),
                         item.getCountedQuantity(), item.getDifference(), item.getUnitCost(),
-                        item.getFinancialImpact(), item.getNotes()
+                        item.getFinancialImpact(), item.getNotes(), item.isCounted()
                 ))
                 .toList();
 
+        Warehouse warehouse = session.getWarehouse();
         InventorySessionDTO dto = new InventorySessionDTO(
                 session.getId(), session.getInventoryNumber(), session.getDescription(),
                 session.getStatus(), false, session.getStartDate(),
                 session.getEndDate(), session.getCompanyId(), session.getTotalItems(),
                 session.getItemsCounted(), session.getTotalSurplusValue(),
                 session.getTotalDeficitValue(), session.getNetFinancialImpact(),
-                itemDTOs, session.getNotes()
+                itemDTOs, session.getNotes(),
+                warehouse != null ? warehouse.getId() : null,
+                warehouse != null ? warehouse.getName() : null
         );
         return InventoryCountingVisibility.showsSystemFigures(session.getStatus())
                 ? dto : InventoryCountingVisibility.hideSystemFigures(dto);

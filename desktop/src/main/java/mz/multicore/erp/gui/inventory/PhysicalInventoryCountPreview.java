@@ -22,7 +22,7 @@ final class PhysicalInventoryCountPreview {
             items.add(item.id() != null && item.id().equals(itemId) ? recount(item, counted) : item);
         }
         int countedItems = (int) items.stream()
-                .filter(i -> i.countedQuantity().signum() > 0 || i.notes() != null).count();
+                .filter(InventoryItemDTO::counted).count();
         boolean moneyVisible = !session.blindCounting() && session.totalSurplusValue() != null
                 && items.stream().allMatch(i -> i.financialImpact() != null);
         BigDecimal surplus = moneyVisible ? sumImpact(items, 1) : session.totalSurplusValue();
@@ -37,7 +37,7 @@ final class PhysicalInventoryCountPreview {
     /** Diferença e impacto a null: o construtor do DTO recalcula-os só se o esperado for conhecido. */
     private static InventoryItemDTO recount(InventoryItemDTO item, BigDecimal counted) {
         return new InventoryItemDTO(item.id(), item.productId(), item.productCode(), item.productName(),
-                item.barcode(), item.expectedQuantity(), counted, null, item.unitCost(), null, item.notes());
+                item.barcode(), item.expectedQuantity(), counted, null, item.unitCost(), null, item.notes(), true);
     }
 
     private static BigDecimal sumImpact(List<InventoryItemDTO> items, int sign) {
