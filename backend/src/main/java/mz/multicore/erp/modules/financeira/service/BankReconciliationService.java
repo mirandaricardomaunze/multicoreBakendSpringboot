@@ -26,16 +26,18 @@ public class BankReconciliationService {
     private final BankStatementImportService importService;
     private final BankReconciliationMatcher matcher;
     private final BankReconciliationQueryService queryService;
+    private final BankStatementCloser closer;
 
     @Autowired
     public BankReconciliationService(
             BankStatementImportService importService,
             BankReconciliationMatcher matcher,
-            BankReconciliationQueryService queryService
+            BankReconciliationQueryService queryService, BankStatementCloser closer
     ) {
         this.importService = importService;
         this.matcher = matcher;
         this.queryService = queryService;
+        this.closer = closer;
     }
 
     public BankReconciliationService(
@@ -52,6 +54,7 @@ public class BankReconciliationService {
                 statementRepository, accountRepository, companyService, this.matcher);
         this.queryService = new BankReconciliationQueryService(
                 statementRepository, itemRepository, accountRepository);
+        this.closer = new BankStatementCloser(statementRepository, null);
     }
 
     @Transactional
@@ -80,8 +83,8 @@ public class BankReconciliationService {
     }
 
     @Transactional
-    public BankStatementDTO closeStatement(Long statementId) {
-        return importService.closeStatement(statementId);
+    public BankStatementDTO closeStatement(Long statementId, String justification) {
+        return closer.close(statementId, justification);
     }
 
     @Transactional(readOnly = true)

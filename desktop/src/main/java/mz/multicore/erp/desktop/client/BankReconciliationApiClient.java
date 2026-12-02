@@ -66,8 +66,10 @@ public class BankReconciliationApiClient {
         return clientFactory.authenticatedClient().post("/api/finance/reconciliation/items/expense", request, BankStatementItemDTO.class);
     }
 
-    public BankStatementDTO closeStatement(Long statementId) {
-        return clientFactory.authenticatedClient().post("/api/finance/reconciliation/statements/" + statementId + "/close", null, BankStatementDTO.class);
+    /** {@code justification} is required by the server only when lines are still unreconciled. */
+    public BankStatementDTO closeStatement(Long statementId, String justification) {
+        return clientFactory.authenticatedClient().post("/api/finance/reconciliation/statements/" + statementId + "/close",
+                new mz.multicore.erp.modules.financeira.dto.CloseBankStatementRequest(justification), BankStatementDTO.class);
     }
 
     public byte[] downloadReportPdf(Long statementId) {

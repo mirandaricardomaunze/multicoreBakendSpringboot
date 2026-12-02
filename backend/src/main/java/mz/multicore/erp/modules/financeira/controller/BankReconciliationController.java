@@ -3,6 +3,7 @@ package mz.multicore.erp.modules.financeira.controller;
 import jakarta.validation.Valid;
 
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.modules.financeira.dto.CloseBankStatementRequest;
 import mz.multicore.erp.modules.financeira.dto.BankReconciliationSummaryDTO;
 import mz.multicore.erp.modules.financeira.dto.BankStatementDTO;
 import mz.multicore.erp.modules.financeira.dto.BankStatementItemDTO;
@@ -84,8 +85,9 @@ public class BankReconciliationController {
     }
 
     @PostMapping("/statements/{id}/close")
-    public ResponseEntity<BankStatementDTO> closeStatement(@PathVariable Long id) {
-        return ResponseEntity.ok(reconciliationService.closeStatement(id));
+    public ResponseEntity<BankStatementDTO> closeStatement(@PathVariable Long id,
+            @RequestBody(required = false) @Valid CloseBankStatementRequest request) {
+        return ResponseEntity.ok(reconciliationService.closeStatement(id, request == null ? null : request.justification()));
     }
 
     @GetMapping("/summary")
