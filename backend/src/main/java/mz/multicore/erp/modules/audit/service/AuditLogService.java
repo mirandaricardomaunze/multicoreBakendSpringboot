@@ -51,8 +51,9 @@ public class AuditLogService {
 
     @Transactional(readOnly = true)
     public List<AuditLog> getLogsByCompany(Long companyId) {
+        // No active company is not "every company": the platform-wide view is getAllLogs, behind the monitoring guard.
         if (companyId == null) {
-            return auditLogRepository.findByOrderByEventTimeDesc();
+            return List.of();
         }
         return auditLogRepository.findByCompanyIdOrderByEventTimeDesc(companyId);
     }

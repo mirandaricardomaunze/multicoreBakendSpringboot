@@ -6,7 +6,9 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/** Immutable once written: Hibernate never issues an UPDATE for it (the repository offers no delete). */
 @Entity
+@org.hibernate.annotations.Immutable
 @Table(name = "audit_logs")
 @Getter
 @Setter
