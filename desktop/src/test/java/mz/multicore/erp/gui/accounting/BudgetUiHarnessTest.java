@@ -77,7 +77,7 @@ class BudgetUiHarnessTest {
             assertThat(index).as("aba \"Orçamento\" a seguir ao Razão").isEqualTo(tabs.indexOfTab("Razão") + 1);
             assertThat(tabs.getComponentAt(index)).isInstanceOf(AccountingBudgetTab.class);
             assertThat(tabs.getIconAt(index)).as("ícone pelo UIHelper.icon").isNotNull();
-            assertThat(tabs.indexOfTab("Resultados por centro")).isEqualTo(tabs.getTabCount() - 1);
+            assertThat(tabs.indexOfTab("Resultados por centro")).isEqualTo(tabs.getTabCount() - 2); // "Períodos" é a última (FP-06)
         });
     }
 
@@ -251,8 +251,8 @@ class BudgetUiHarnessTest {
             assertThat(index).as("aba a seguir ao Orçamento").isEqualTo(tabs.indexOfTab("Orçamento") + 1);
             assertThat(tabs.getComponentAt(index)).isInstanceOf(AccountingBudgetVarianceTab.class);
             assertThat(tabs.getIconAt(index)).as("ícone pelo UIHelper.icon").isNotNull();
-            assertThat(tabs.indexOfTab("Demonstrações")).isEqualTo(tabs.getTabCount() - 2);
-            assertThat(tabs.indexOfTab("Resultados por centro")).isEqualTo(tabs.getTabCount() - 1);
+            assertThat(tabs.indexOfTab("Demonstrações")).isEqualTo(tabs.getTabCount() - 3);
+            assertThat(tabs.indexOfTab("Resultados por centro")).isEqualTo(tabs.getTabCount() - 2); // "Períodos" é a última (FP-06)
         });
     }
 

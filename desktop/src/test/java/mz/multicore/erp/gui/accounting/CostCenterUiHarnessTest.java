@@ -203,7 +203,7 @@ class CostCenterUiHarnessTest {
             AccountingPanel accounting = new AccountingPanel(mock(AccountingApiClient.class), mock(PrintApiClient.class));
             JTabbedPane tabs = firstOf(accounting, JTabbedPane.class);
             int index = tabs.indexOfTab("Resultados por centro");
-            assertThat(index).as("aba \"Resultados por centro\"").isEqualTo(tabs.getTabCount() - 1);
+            assertThat(index).as("aba \"Resultados por centro\" antes de \"Períodos\"").isEqualTo(tabs.getTabCount() - 2);
             assertThat(tabs.getComponentAt(index)).isInstanceOf(AccountingCostCenterResultTab.class);
             assertThat(tabs.getIconAt(index)).as("ícone pelo UIHelper.icon").isNotNull();
             assertThat(tabs.indexOfTab("Demonstrações")).isEqualTo(index - 1);
