@@ -33,18 +33,18 @@ public class BankReconciliationMatcher {
     private final BankStatementRepository statementRepository;
     private final BankStatementItemRepository itemRepository;
     private final TreasuryTransactionRepository transactionRepository;
-    private final FinanceService financeService;
+    private final BankChargeRecorder bankChargeRecorder;
 
     public BankReconciliationMatcher(
             BankStatementRepository statementRepository,
             BankStatementItemRepository itemRepository,
             TreasuryTransactionRepository transactionRepository,
-            FinanceService financeService
+            BankChargeRecorder bankChargeRecorder
     ) {
         this.statementRepository = statementRepository;
         this.itemRepository = itemRepository;
         this.transactionRepository = transactionRepository;
-        this.financeService = financeService;
+        this.bankChargeRecorder = bankChargeRecorder;
     }
 
     @Transactional
@@ -193,12 +193,8 @@ public class BankReconciliationMatcher {
                 ? description.trim()
                 : "Encargo Bancário s/ Extracto " + item.getBankStatement().getStatementReference() + " (" + item.getDescription() + ")";
 
-        TreasuryTransactionDTO createdTx = financeService.registerTransaction(
-                item.getBankStatement().getTreasuryAccount().getId(),
-                "CREDIT",
-                expenseAmount,
-                desc
-        );
+        TreasuryTransactionDTO createdTx = bankChargeRecorder.record(
+                item.getBankStatement().getTreasuryAccount().getId(), expenseAmount, desc);
 
         TreasuryTransaction tx = transactionRepository.findById(createdTx.id())
                 .orElseThrow(() -> new BusinessRuleException("Falha ao recuperar a transacção criada."));

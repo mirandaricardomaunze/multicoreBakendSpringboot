@@ -47,7 +47,7 @@ public class BankReconciliationService {
             CompanyService companyService
     ) {
         this.matcher = new BankReconciliationMatcher(
-                statementRepository, itemRepository, transactionRepository, financeService);
+                statementRepository, itemRepository, transactionRepository, new BankChargeRecorder(financeService, null));
         this.importService = new BankStatementImportService(
                 statementRepository, accountRepository, companyService, this.matcher);
         this.queryService = new BankReconciliationQueryService(
