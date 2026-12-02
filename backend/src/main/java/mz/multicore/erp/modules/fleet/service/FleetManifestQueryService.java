@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.fleet.service;
 
+import mz.multicore.erp.modules.fleet.model.FleetManifestStatus;
+
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.modules.fleet.dto.FleetManifestDTO;
 import mz.multicore.erp.modules.fleet.dto.FleetManifestStopDTO;
@@ -34,7 +36,9 @@ public class FleetManifestQueryService {
     public FleetManifestDTO updateStatus(Long companyId, Long id, String status) {
         FleetManifest manifest = manifestRepository.findByIdAndCompanyId(id, companyId)
                 .orElseThrow(() -> new BusinessRuleException("Manifesto de carga não encontrado: " + id));
-        manifest.setStatus(status);
+        FleetManifestStatus target = FleetManifestStatus.parse(status);
+        FleetManifestStatus.parse(manifest.getStatus()).requireCanMoveTo(target);
+        manifest.setStatus(target.name());
         return toDTO(manifestRepository.save(manifest));
     }
 

@@ -183,4 +183,23 @@ class FleetManifestServiceTest {
         assertEquals("COMPLETED", updated.status());
         verify(manifestRepository).save(m);
     }
+
+    @Test
+    @DisplayName("Estado livre ou transição inválida do manifesto é recusada")
+    void updateStatus_rejectsUnknownStatusAndReopening() {
+        FleetManifest m = new FleetManifest();
+        m.setId(101L);
+        m.setCompany(company);
+        m.setStatus("IN_TRANSIT");
+        when(manifestRepository.findByIdAndCompanyId(101L, 10L)).thenReturn(Optional.of(m));
+
+        assertThrows(mz.multicore.erp.architecture.exception.BusinessRuleException.class,
+                () -> service.updateStatus(10L, 101L, "qualquer coisa"));
+        m.setStatus("COMPLETED");
+        assertThrows(mz.multicore.erp.architecture.exception.BusinessRuleException.class,
+                () -> service.updateStatus(10L, 101L, "IN_TRANSIT"));
+        assertThrows(mz.multicore.erp.architecture.exception.BusinessRuleException.class,
+                () -> service.updateStatus(10L, 101L, "COMPLETED"));
+        verify(manifestRepository, never()).save(any());
+    }
 }
