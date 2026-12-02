@@ -7,6 +7,7 @@ import mz.multicore.erp.architecture.pricing.LineCalculator;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.modules.inventory.service.AverageCostUpdater;
 import mz.multicore.erp.modules.inventory.service.InventoryService;
 import mz.multicore.erp.modules.numbering.service.DocumentNumberService;
 import mz.multicore.erp.modules.numbering.service.DocumentSeries;
@@ -42,16 +43,19 @@ public class SupplierReturnService {
     private final DocumentNumberService documentNumberService;
     private final ApplicationEventPublisher eventPublisher;
     private final AuditLogService auditLogService;
+    private final AverageCostUpdater averageCostUpdater;
 
     public SupplierReturnService(PurchaseRepository purchaseRepository, SupplierReturnRepository returnRepository,
                                  InventoryService inventoryService, DocumentNumberService documentNumberService,
-                                 ApplicationEventPublisher eventPublisher, AuditLogService auditLogService) {
+                                 ApplicationEventPublisher eventPublisher, AuditLogService auditLogService,
+                                 AverageCostUpdater averageCostUpdater) {
         this.purchaseRepository = purchaseRepository;
         this.returnRepository = returnRepository;
         this.inventoryService = inventoryService;
         this.documentNumberService = documentNumberService;
         this.eventPublisher = eventPublisher;
         this.auditLogService = auditLogService;
+        this.averageCostUpdater = averageCostUpdater;
     }
 
     @Transactional
@@ -86,8 +90,11 @@ public class SupplierReturnService {
                         + DisplayNumbers.qty(available) + " (comprado " + DisplayNumbers.qty(line.getQuantity())
                         + ", já devolvido " + DisplayNumbers.qty(returned) + ").");
             }
+            // Leaves at the cost it entered with, from the purchase's own lot (FEFO when the line has none).
+            averageCostUpdater.beforeReturn(line.getProduct(), purchase.getWarehouse(), item.quantity(),
+                    purchase.toBaseUnitCost(line.getUnitPrice()));
             inventoryService.registerMovement(line.getProduct(), purchase.getWarehouse(), item.quantity().negate(),
-                    "PURCHASE", null, null, description);
+                    "PURCHASE", line.getBatchNumber(), null, description);
             line.setReturnedQuantity(returned.add(item.quantity()));
             LineCalculator.LineAmounts amounts = LineCalculator.compute(line.getUnitPrice(), item.quantity(),
                     BigDecimal.ZERO, line.getTaxRate() == null ? BigDecimal.ZERO : line.getTaxRate());

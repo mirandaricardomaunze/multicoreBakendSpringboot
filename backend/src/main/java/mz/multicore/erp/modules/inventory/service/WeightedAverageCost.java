@@ -34,6 +34,22 @@ public final class WeightedAverageCost {
     }
 
     /**
+     * Return to the supplier: the quantity leaves at the cost it came in, so the stock that stays keeps its value
+     * ({@code (onHand x average - quantity x unitCost) / (onHand - quantity)}). Call it <b>before</b> the exit movement.
+     * Returning everything, or a product never costed, leaves the cost as it is.
+     */
+    public static void applyReturn(StockRepository stockRepository, Product product, Warehouse warehouse,
+                                   BigDecimal quantity, BigDecimal unitCost) {
+        if (unitCost == null || unitCost.signum() < 0 || quantity == null || quantity.signum() <= 0 || product.getId() == null) return;
+        BigDecimal onHand = companyOnHand(stockRepository, product, warehouse);
+        BigDecimal oldCost = product.getPurchasePrice() == null ? BigDecimal.ZERO : product.getPurchasePrice();
+        BigDecimal remaining = onHand.subtract(quantity);
+        if (remaining.signum() <= 0 || oldCost.signum() == 0) return;
+        product.setPurchasePrice(onHand.multiply(oldCost).subtract(quantity.multiply(unitCost))
+                .divide(remaining, 2, RoundingMode.HALF_UP).max(BigDecimal.ZERO));
+    }
+
+    /**
      * Custo acrescentado ao stock que já existe, sem entrada de quantidade (custos de importação,
      * MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC §4.4): o valor do stock da empresa sobe {@code addedCost} e o médio passa a
      * {@code (stock × médio + custo) / stock}, 2 casas HALF_UP. Sem stock ou sem custo, nada muda.
