@@ -64,6 +64,14 @@ public final class WeightedAverageCost {
                 .filter(stock -> companyId == null || (stock.getWarehouse() != null && stock.getWarehouse().getCompany() != null
                         && companyId.equals(stock.getWarehouse().getCompany().getId())))
                 .map(Stock::getQuantity).filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add).max(BigDecimal.ZERO);
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .add(companyId == null ? BigDecimal.ZERO : inTransit(stockRepository, product.getId(), companyId))
+                .max(BigDecimal.ZERO);
+    }
+
+    /** Goods on the road between warehouses still belong to the company and carry the old cost. */
+    private static BigDecimal inTransit(StockRepository stockRepository, Long productId, Long companyId) {
+        BigDecimal quantity = stockRepository.sumInTransitQuantity(productId, companyId);
+        return quantity == null ? BigDecimal.ZERO : quantity;
     }
 }
