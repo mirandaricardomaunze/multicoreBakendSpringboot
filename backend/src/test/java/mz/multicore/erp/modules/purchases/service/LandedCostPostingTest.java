@@ -239,6 +239,7 @@ class LandedCostPostingTest {
         purchase.setStatus("COMPLETED");
         purchase.addLine(line);
         when(purchases.findById(10L)).thenReturn(Optional.of(purchase));
+        when(purchases.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(10L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(purchase));
     }
 
     private static BigDecimal debit(JournalEntry entry, String code) {

@@ -316,6 +316,7 @@ class ExchangeDifferenceTest {
         purchase.setTaxAmount(BigDecimal.ZERO);
         purchase.applyTotal(new BigDecimal(total));
         when(purchaseRepository.findById(PURCHASE_ID)).thenReturn(Optional.of(purchase));
+        when(purchaseRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(PURCHASE_ID), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(purchase));
         return purchase;
     }
 }

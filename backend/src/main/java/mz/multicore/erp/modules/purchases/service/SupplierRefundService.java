@@ -48,8 +48,7 @@ public class SupplierRefundService {
         if (amount == null || amount.signum() <= 0) throw new BusinessRuleException("O valor do reembolso tem de ser positivo.");
         if (financeAccountId == null) throw new BusinessRuleException("Indique a conta onde o dinheiro entrou.");
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
-        Purchase purchase = purchaseRepository.findById(purchaseId)
-                .filter(p -> p.getCompany() != null && companyId.equals(p.getCompany().getId()))
+        Purchase purchase = purchaseRepository.lockByIdAndCompanyId(purchaseId, companyId)
                 .orElseThrow(() -> new BusinessRuleException("Fatura de compra não encontrada."));
         PurchaseDTO current = queryService.toDTO(purchase);
         BigDecimal owed = current.supplierOwes();

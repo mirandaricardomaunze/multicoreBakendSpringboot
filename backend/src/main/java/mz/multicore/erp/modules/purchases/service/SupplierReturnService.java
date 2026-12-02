@@ -58,8 +58,7 @@ public class SupplierReturnService {
     public SupplierReturnDTO register(Long purchaseId, CreateSupplierReturnRequest request) {
         PermissionGuard.requireManagerOrAdmin("devolver mercadoria ao fornecedor");
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
-        Purchase purchase = purchaseRepository.findById(purchaseId)
-                .filter(p -> p.getCompany() != null && companyId.equals(p.getCompany().getId()))
+        Purchase purchase = purchaseRepository.lockByIdAndCompanyId(purchaseId, companyId)
                 .orElseThrow(() -> new BusinessRuleException("Fatura de compra não encontrada."));
         if ("CANCELLED".equals(purchase.getStatus())) {
             throw new BusinessRuleException("Uma compra anulada não pode ter devoluções.");
