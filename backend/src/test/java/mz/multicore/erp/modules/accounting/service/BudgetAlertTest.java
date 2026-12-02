@@ -348,7 +348,7 @@ class BudgetAlertTest {
         when(documentNumberService.next(any())).thenReturn("LC-0001");
         when(journalEntryRepository.save(any(JournalEntry.class))).thenAnswer(invocation -> invocation.getArgument(0));
         return new JournalService(journalEntryRepository, mock(ChartOfAccountsService.class), documentNumberService,
-                companyService, mock(AuditLogService.class), mock(CostCenterService.class), publisher);
+                companyService, mock(AuditLogService.class), mock(CostCenterService.class), publisher, null);
     }
 
     private void actuals(JournalEntry... entries) {

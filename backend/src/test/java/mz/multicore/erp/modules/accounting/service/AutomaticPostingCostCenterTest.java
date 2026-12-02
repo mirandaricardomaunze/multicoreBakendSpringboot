@@ -64,7 +64,7 @@ class AutomaticPostingCostCenterTest {
     private final CostCenterService costCenterService = mock(CostCenterService.class);
     private final JournalService journalService = new JournalService(journalEntryRepository,
             mock(ChartOfAccountsService.class), documentNumberService, companyService, mock(AuditLogService.class),
-            costCenterService, mock(ApplicationEventPublisher.class));
+            costCenterService, mock(ApplicationEventPublisher.class), null);
     private final PostingHelper helper = mock(PostingHelper.class);
 
     private final CostCenter adm = center(1L, null, true);
@@ -123,7 +123,7 @@ class AutomaticPostingCostCenterTest {
         when(journalEntryRepository.findByCompanyIdAndSourceAndSourceDocumentId(COMPANY_ID, JournalSource.INVOICE, 9L))
                 .thenReturn(Optional.of(original));
 
-        commercial().postInvoiceCancellation(new InvoiceCancelledEvent(COMPANY_ID, 9L, "FT-9", DAY));
+        commercial().postInvoiceCancellation(new InvoiceCancelledEvent(COMPANY_ID, 9L, "FT-9", DAY, null));
 
         JournalEntry saved = savedEntry();
         assertSame(store, line(saved, PgcNirfChart.VENDAS).getCostCenter());
@@ -142,7 +142,7 @@ class AutomaticPostingCostCenterTest {
         when(journalEntryRepository.findByCompanyIdAndSourceAndSourceDocumentId(COMPANY_ID, JournalSource.INVOICE, 9L))
                 .thenReturn(Optional.of(original));
 
-        commercial().postInvoiceCancellation(new InvoiceCancelledEvent(COMPANY_ID, 9L, "FT-9", DAY));
+        commercial().postInvoiceCancellation(new InvoiceCancelledEvent(COMPANY_ID, 9L, "FT-9", DAY, null));
 
         assertSame(adm, line(savedEntry(), PgcNirfChart.VENDAS).getCostCenter());
     }

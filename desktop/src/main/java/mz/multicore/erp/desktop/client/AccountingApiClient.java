@@ -134,4 +134,19 @@ public class AccountingApiClient {
         return clientFactory.authenticatedClient().get(
                 "/api/accounting/balance-sheet?asOf=" + asOf, BalanceSheetDTO.class);
     }
+
+    /** Monthly close (docs/FECHO_PERIODO_SPEC.md): months that were ever closed or reopened. */
+    public List<AccountingPeriodDTO> getPeriods() {
+        return clientFactory.authenticatedClient().getList("/api/accounting/periods", AccountingPeriodDTO.class);
+    }
+
+    public AccountingPeriodDTO closePeriod(int year, int month) {
+        return clientFactory.authenticatedClient()
+                .post("/api/accounting/periods/" + year + "/" + month + "/close", null, AccountingPeriodDTO.class);
+    }
+
+    public AccountingPeriodDTO reopenPeriod(int year, int month, String reason) {
+        return clientFactory.authenticatedClient().post("/api/accounting/periods/" + year + "/" + month + "/reopen",
+                new ReopenAccountingPeriodRequest(reason), AccountingPeriodDTO.class);
+    }
 }

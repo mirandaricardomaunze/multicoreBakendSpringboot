@@ -165,7 +165,7 @@ class ComercialDocumentosHarnessTest {
         when(journal.findByDocument(1L, JournalSource.INVOICE, 10L)).thenReturn(Optional.of(posted));
 
         new CommercialPostingHandler(helper, journal, new GoodsAccounts(helper, null))
-                .postInvoiceCancellation(new InvoiceCancelledEvent(1L, 10L, "FT-1", LocalDate.of(2026, 11, 1)));
+                .postInvoiceCancellation(new InvoiceCancelledEvent(1L, 10L, "FT-1", LocalDate.of(2026, 11, 1), null));
 
         ArgumentCaptor<JournalEntry> saved = ArgumentCaptor.forClass(JournalEntry.class);
         verify(journal).save(saved.capture(), eq(1L));

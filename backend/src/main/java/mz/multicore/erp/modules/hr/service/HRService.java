@@ -98,7 +98,7 @@ public class HRService {
                         salaryHistoryService, payrollDeductionService, payrollPeriodService, salesGoalBonusLookup,
                         salesGoalBonusCommands),
                 new HrPayslipLifecycleService(payslipRepository, guard, auditLogService, financeService,
-                        payrollLiabilityService, payrollDeductionService, eventPublisher),
+                        payrollLiabilityService, payrollDeductionService, eventPublisher, payrollPeriodService),
                 new HrAbsenceAndVacationService(absenceRepository, vacationRepository, guard, auditLogService, timeSheetService, hrPolicyService)
         );
     }

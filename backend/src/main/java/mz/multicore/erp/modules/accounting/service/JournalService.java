@@ -50,6 +50,7 @@ public class JournalService {
     private final AuditLogService auditLogService;
     private final CostCenterService costCenterService;
     private final ApplicationEventPublisher eventPublisher;
+    private final AccountingPeriodGuard periodGuard;
 
     public JournalService(JournalEntryRepository journalEntryRepository,
                           ChartOfAccountsService chartOfAccountsService,
@@ -57,7 +58,8 @@ public class JournalService {
                           CompanyService companyService,
                           AuditLogService auditLogService,
                           CostCenterService costCenterService,
-                          ApplicationEventPublisher eventPublisher) {
+                          ApplicationEventPublisher eventPublisher,
+                          AccountingPeriodGuard periodGuard) {
         this.journalEntryRepository = journalEntryRepository;
         this.chartOfAccountsService = chartOfAccountsService;
         this.documentNumberService = documentNumberService;
@@ -65,6 +67,7 @@ public class JournalService {
         this.auditLogService = auditLogService;
         this.costCenterService = costCenterService;
         this.eventPublisher = eventPublisher;
+        this.periodGuard = periodGuard;
     }
 
     /** Lançamento manual do contabilista. */
@@ -104,6 +107,9 @@ public class JournalService {
      */
     @Transactional
     public JournalEntry save(JournalEntry entry, Long companyId) {
+        // FP-02: nothing is posted with a date in a closed month, manual or automatic.
+        if (periodGuard != null) periodGuard.requireOpen(companyId, entry.getEntryDate(), "lançar na contabilidade com essa data",
+                "Use uma data do mês aberto.");
         entry.setCompany(companyService.getCurrentCompanyReference(companyId));
         fillMissingCostCenters(entry, () -> costCenterService.requireDefault(companyId));
         entry.validateForPosting();

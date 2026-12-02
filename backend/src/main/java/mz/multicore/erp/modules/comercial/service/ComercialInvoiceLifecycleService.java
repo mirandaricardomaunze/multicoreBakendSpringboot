@@ -255,7 +255,7 @@ public class ComercialInvoiceLifecycleService {
             String description = "Estorno automático por Fatura Anulada " + invoice.getInvoiceNumber();
             financeService.registerTransaction(r.getTreasuryAccount().getId(), "CREDIT", r.getAmountPaid(), description);
             eventPublisher.publishEvent(new ReceiptCancelledEvent(
-                    invoice.getCompany().getId(), r.getId(), r.getReceiptNumber(), LocalDate.now()));
+                    invoice.getCompany().getId(), r.getId(), r.getReceiptNumber(), LocalDate.now(), r.getReceiptDate().toLocalDate()));
         }
         invoice.setStatus(InvoiceStatus.CANCELLED);
         invoice.setCancellationReason(reason);
@@ -264,7 +264,7 @@ public class ComercialInvoiceLifecycleService {
         if (approvalService != null) approvalService.cancelPendingForDocument("INVOICE", invoice.getId(), "Fatura anulada: " + reason);
         if (realisedSale) {
             eventPublisher.publishEvent(new InvoiceCancelledEvent(
-                    invoice.getCompany().getId(), invoice.getId(), invoice.getInvoiceNumber(), LocalDate.now()));
+                    invoice.getCompany().getId(), invoice.getId(), invoice.getInvoiceNumber(), LocalDate.now(), invoice.issueDate()));
         }
         auditLogService.logCurrent("INVOICE_CANCEL", "Fatura " + invoice.getInvoiceNumber() + " anulada. Motivo: " + reason);
     }
