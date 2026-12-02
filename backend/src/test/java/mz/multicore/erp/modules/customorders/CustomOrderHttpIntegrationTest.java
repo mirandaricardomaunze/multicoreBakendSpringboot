@@ -72,6 +72,13 @@ class CustomOrderHttpIntegrationTest {
                 "{\"companyId\":%s,\"stage\":\"READY\"}".formatted(c.companyId())));
         assertThat(ready.get("stage").asText()).isEqualTo("READY");
 
+        // Delivered is final: the order cannot go back to the kitchen.
+        json(send(post("/api/custom-orders/" + orderId + "/stage"), c,
+                "{\"companyId\":%s,\"stage\":\"DELIVERED\"}".formatted(c.companyId())));
+        send(post("/api/custom-orders/" + orderId + "/stage"), c,
+                "{\"companyId\":%s,\"stage\":\"READY\"}".formatted(c.companyId()))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().is4xxClientError());
+
         byte[] pdf = mockMvc.perform(auth(get("/api/custom-orders/" + orderId + "/sheet?companyId=" + c.companyId()), c))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
         assertThat(new String(pdf, 0, 4)).isEqualTo("%PDF");
