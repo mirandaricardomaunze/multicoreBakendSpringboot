@@ -78,10 +78,15 @@ public class PosZReportCalculator {
 
         List<PaymentEntry> entries = paymentEntryRepository.findByInvoiceCompanyIdAndPaidAtBetween(
                 session.getCompany().getId(), openDate, closeDate);
+        // Everyone who ran this till: the opener and whoever took over at a shift handover.
+        java.util.Set<String> operators = sessionOperators(session, sessionId);
+        java.util.Set<Long> invoices = new java.util.HashSet<>();
 
         for (PaymentEntry entry : entries) {
             if (entry.getInvoice() != null && SalesChannel.POS == entry.getInvoice().getSalesChannel()
-                    && (session.getOperator() == null || session.getOperator().equalsIgnoreCase(entry.getInvoice().getCreatedBy()))) {
+                    && (operators.isEmpty() || (entry.getInvoice().getCreatedBy() != null
+                    && operators.contains(entry.getInvoice().getCreatedBy().toLowerCase(java.util.Locale.ROOT))))) {
+                invoices.add(entry.getInvoice().getId());
                 if (entry.getMethod() != null) {
                     switch (entry.getMethod()) {
                         case CARD -> cardSales = cardSales.add(entry.getAmount());
@@ -95,6 +100,7 @@ public class PosZReportCalculator {
         }
 
         BigDecimal totalSales = cashSales.add(cardSales).add(mpesaSales).add(chequeSales).add(creditSales);
+        saleCount = Math.max(saleCount, invoices.size()); // every sale of the till, whatever the payment method
         BigDecimal expected = opening.add(cashSales).add(suprimentos).subtract(sangrias).subtract(refunds).add(counterReceipts);
         BigDecimal counted = session.getClosingBalanceReal();
         BigDecimal difference = counted == null ? null : counted.subtract(expected);
@@ -111,6 +117,18 @@ public class PosZReportCalculator {
                 totalSales, suprimentos, sangrias, refunds, expected, counted, difference,
                 saleCount, refundsCount, session.getClosingNotes(), session.getCashBreakdownJson(), recons, counterReceipts
         );
+    }
+
+    private java.util.Set<String> sessionOperators(TillSession session, Long sessionId) {
+        java.util.Set<String> operators = new java.util.HashSet<>();
+        java.util.function.Consumer<String> add = name -> { if (name != null) operators.add(name.toLowerCase(java.util.Locale.ROOT)); };
+        add.accept(session.getOperator());
+        add.accept(session.getCurrentOperator());
+        if (shiftReconciliationRepository != null) {
+            shiftReconciliationRepository.findByTillSessionIdOrderByReconciledAtAsc(sessionId)
+                    .forEach(r -> { add.accept(r.getIncomingOperator()); add.accept(r.getOutgoingOperator()); });
+        }
+        return operators;
     }
 
     public List<PosSessionSummaryDTO> getSessionsHistory(Long companyId, LocalDateTime from, LocalDateTime to) {
