@@ -34,6 +34,13 @@ public final class PhysicalInventoryViewCoordinator {
         }
     }
 
+    /** No session at all: an empty table that says what to do next, for the manager or for whoever counts. */
+    static void showNoSession(JTable table, DefaultTableModel model, boolean manager) {
+        if (model != null) model.setRowCount(0);
+        if (table != null) table.putClientProperty("emptyText", manager
+                ? "Sem inventário aberto. Use Nova Sessão para começar." : "Sem contagem em curso. Peça ao gestor que inicie uma.");
+    }
+
     public static void populatePeek(QuickPeekPanel peek, DefaultTableModel tableModel, int row) {
         PhysicalInventoryPeek.populate(peek, tableModel, row);
     }
@@ -57,7 +64,7 @@ public final class PhysicalInventoryViewCoordinator {
     ) {
         if (session == null) {
             total.setText("0"); counted.setText("0"); surplus.setText("0,00 MT"); deficit.setText("0,00 MT");
-            status.setText(" [Sem Sessão] "); countMode.setText("");
+            status.setText(" "); countMode.setText("");
             enableControls(false, barcodeField, manualQty, recordBtn);
             return;
         }

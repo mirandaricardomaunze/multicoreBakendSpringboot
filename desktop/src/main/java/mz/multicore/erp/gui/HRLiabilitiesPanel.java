@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.ButtonStyles;
 import mz.multicore.erp.gui.components.TableEmptyState;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.ActionMenuButton;
@@ -97,7 +98,7 @@ final class HRLiabilitiesPanel {
         yearSpinner.setEditor(new JSpinner.NumberEditor(yearSpinner, "#"));
         monthSpinner = new JSpinner(new SpinnerNumberModel(today.getMonthValue(), 1, 12, 1));
 
-        ModernButton costBtn = UIHelper.createSecondaryButton("Custo do Mês");
+        ModernButton costBtn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Custo do Mês"));
         costBtn.setIcon(UIHelper.icon("fas-hand-holding-usd", 14));
         costBtn.addActionListener(e -> loadCost());
 
