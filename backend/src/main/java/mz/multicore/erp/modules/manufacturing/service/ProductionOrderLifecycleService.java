@@ -36,6 +36,7 @@ public class ProductionOrderLifecycleService {
     private final ApplicationEventPublisher eventPublisher;
     private final mz.multicore.erp.modules.inventory.service.StockMovementRegistrationService movementService;
     private final mz.multicore.erp.modules.numbering.service.DocumentNumberService numbers;
+    private final mz.multicore.erp.modules.inventory.service.AverageCostUpdater averageCost;
 
     @Autowired
     public ProductionOrderLifecycleService(
@@ -46,8 +47,10 @@ public class ProductionOrderLifecycleService {
             StockLookup stockLookup,
             @Autowired(required = false) ApplicationEventPublisher eventPublisher,
             mz.multicore.erp.modules.inventory.service.StockMovementRegistrationService movementService,
-            @Autowired(required = false) mz.multicore.erp.modules.numbering.service.DocumentNumberService numbers) {
+            @Autowired(required = false) mz.multicore.erp.modules.numbering.service.DocumentNumberService numbers,
+            @Autowired(required = false) mz.multicore.erp.modules.inventory.service.AverageCostUpdater averageCost) {
         this.numbers = numbers;
+        this.averageCost = averageCost;
         this.movementService = movementService;
         this.productionOrderRepository = productionOrderRepository;
         this.bomRepository = bomRepository;
@@ -186,17 +189,13 @@ public class ProductionOrderLifecycleService {
             }
         }
 
+        BigDecimal totalActualCost = actualRawMaterialCost.add(ProductionCosts.laborAndOverhead(order)).setScale(2, RoundingMode.HALF_UP);
         if (order.getTargetWarehouse() != null) {
+            // The finished product enters at its real cost: its average moves, as in the production plan.
+            if (averageCost != null) averageCost.beforeEntry(order.getTargetProduct(), order.getTargetWarehouse(), qtyProduced, totalActualCost);
             movementService.registerMovement(order.getTargetProduct(), order.getTargetWarehouse(), qtyProduced, "PRODUCTION",
                     order.getOrderNumber(), null, description, null);
         }
-
-        // Labour and overhead are per BOM base quantity: scale them like the estimate does (and productionplan).
-        BigDecimal laborOverhead = order.getBom() != null && order.getBom().getBaseQuantity().signum() > 0
-                ? order.getBom().getEstimatedLaborCost().add(order.getBom().getEstimatedOverheadCost())
-                        .multiply(order.getPlannedQuantity().divide(order.getBom().getBaseQuantity(), 6, RoundingMode.HALF_UP))
-                : BigDecimal.ZERO;
-        BigDecimal totalActualCost = actualRawMaterialCost.add(laborOverhead).setScale(2, RoundingMode.HALF_UP);
         BigDecimal unitCost = qtyProduced.compareTo(BigDecimal.ZERO) > 0
                 ? totalActualCost.divide(qtyProduced, 2, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO;
