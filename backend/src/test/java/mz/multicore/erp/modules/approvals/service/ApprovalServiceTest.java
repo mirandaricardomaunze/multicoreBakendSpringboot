@@ -141,4 +141,20 @@ class ApprovalServiceTest {
         r.setStatus(ApprovalStatus.PENDING);
         return r;
     }
+
+    @Test
+    void resubmitWithHigherAmount_raisesTheRequiredApprover_neverLowersIt() {
+        ApprovalRequest pending = new ApprovalRequest();
+        pending.setStatus(ApprovalStatus.PENDING);
+        pending.setRequiredRole("MANAGER");
+        when(requestRepository.findByCompanyIdAndDocumentTypeAndDocumentIdAndStatus(1L, "EXPENSE", 9L, ApprovalStatus.PENDING))
+                .thenReturn(List.of(pending));
+        when(requestRepository.save(any(ApprovalRequest.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.submitRequest("EXPENSE", 9L, new java.math.BigDecimal("900000"), "Despesa (Requer ADMIN)", "ADMIN", false);
+        assertEquals("ADMIN", pending.getRequiredRole(), "Um montante maior não pode continuar a ser aprovado por gerente.");
+
+        service.submitRequest("EXPENSE", 9L, new java.math.BigDecimal("10"), "Despesa", "MANAGER", false);
+        assertEquals("ADMIN", pending.getRequiredRole(), "Baixar o valor não desce o aprovador já exigido.");
+    }
 }
