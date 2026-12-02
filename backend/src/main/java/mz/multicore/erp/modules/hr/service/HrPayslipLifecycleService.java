@@ -113,8 +113,13 @@ public class HrPayslipLifecycleService {
             throw new BusinessRuleException("Não é possível cancelar um recibo já pago.");
         }
         p.setStatus("CANCELLED");
+        p.setCancelSeq(p.getId()); // frees the month for a new payslip (decision 2026-12-01)
         Payslip saved = payslipRepository.save(p);
         payrollDeductionService.releaseFromPayslip(saved.getId());
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new mz.multicore.erp.architecture.events.PayslipCancelledEvent(
+                    guard.currentCompanyId(), saved.getId()));
+        }
         auditLogService.logCurrent("PAYSLIP_CANCEL", String.format(
                 "Recibo %s cancelado (%s)", saved.getPayslipNumber(), saved.getEmployee().getName()));
         return HrPayslipIssuanceService.payslipToDTO(saved);

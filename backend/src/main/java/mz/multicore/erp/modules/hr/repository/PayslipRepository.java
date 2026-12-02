@@ -18,7 +18,10 @@ public interface PayslipRepository extends JpaRepository<Payslip, Long> {
     @Query("SELECT p FROM Payslip p JOIN FETCH p.employee e WHERE p.id = :id AND e.company.id = :companyId")
     Optional<Payslip> findByIdWithEmployeeAndCompanyId(@Param("id") Long id, @Param("companyId") Long companyId);
 
-    Optional<Payslip> findByEmployeeIdAndYearAndMonth(Long employeeId, int year, int month);
+    /** The payslip that stands for the period: cancelled ones no longer occupy the month. */
+    @Query("select p from Payslip p where p.employee.id = :employeeId and p.year = :year and p.month = :month and p.cancelSeq = 0")
+    Optional<Payslip> findByEmployeeIdAndYearAndMonth(@Param("employeeId") Long employeeId, @Param("year") int year,
+                                                      @Param("month") int month);
 
     @Query("SELECT p FROM Payslip p JOIN FETCH p.employee e WHERE e.company.id = :companyId AND p.year = :year AND p.month = :month")
     List<Payslip> findByCompanyIdAndYearAndMonth(@Param("companyId") Long companyId, @Param("year") int year, @Param("month") int month);

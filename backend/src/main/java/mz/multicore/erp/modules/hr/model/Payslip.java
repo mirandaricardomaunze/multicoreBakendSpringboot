@@ -11,7 +11,8 @@ import java.time.LocalDate;
 
 @Entity
 @Table(name = "payslips", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"employee_id", "ref_year", "ref_month"}),
+        // cancel_seq is 0 while the payslip stands and its own id once cancelled: a cancelled payslip frees the month.
+        @UniqueConstraint(name = "uk_payslips_emp_period_active", columnNames = {"employee_id", "ref_year", "ref_month", "cancel_seq"}),
         @UniqueConstraint(name = "uk_payslips_company_number", columnNames = {"company_id", "payslip_number"})
 })
 @Getter
@@ -101,4 +102,7 @@ public class Payslip extends BaseEntity {
 
     @Column(name = "notes", length = 500)
     private String notes;
+
+    @Column(name = "cancel_seq", nullable = false)
+    private long cancelSeq;
 }

@@ -91,3 +91,12 @@ ligação à tesouraria — sem quebrar as regras de tenant, permissão e fronte
 Esta spec considera-se satisfeita quando **todos os cenários `RH-01..RH-NN` do harness** estiverem
 verdes (manual e automatizado) e `mvn test` cobrir os Services fiscais e de folha com a profundidade
 descrita em [HR_PAYROLL_HARNESS.md](HR_PAYROLL_HARNESS.md).
+
+## Recibo cancelado e reemissão (decisão do responsável, 2026-12-01)
+- Um recibo cancelado deixa de ocupar o mês: pode emitir-se um novo recibo para o mesmo colaborador e período.
+- A unicidade do período passa a ser `(employee_id, ref_year, ref_month, cancel_seq)`: `cancel_seq` vale 0 no recibo
+  válido e o id do próprio recibo quando é cancelado (V176; funciona em H2 e Postgres, sem índice parcial).
+- Ao cancelar, os prémios de vendas liquidados nesse recibo voltam a `APPROVED` e ficam sem recibo
+  (`PayslipCancelledEvent`), para entrarem no recibo novo. As deduções já eram libertadas.
+- Um recibo pago continua a não se poder cancelar.
+- Testes: `PayslipReissueAfterCancelTest`, `BonusReleasedOnPayslipCancelTest`.
