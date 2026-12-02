@@ -72,6 +72,11 @@ public class Invoice extends BaseEntity {
     @Column(name = "delivery_guide_id")
     private Long deliveryGuideId;
 
+    /** Money already given back on returns (cash, card, transfer, mobile or store voucher). */
+    @Column(name = "refunded_amount", nullable = false, precision = 14, scale = 2,
+            columnDefinition = "numeric(14,2) default 0 not null")
+    private BigDecimal refundedAmount = BigDecimal.ZERO;
+
     /** Efeito acumulado das notas aprovadas: débitos somam, créditos subtraem. */
     @Column(name = "note_adjustment", nullable = false, precision = 14, scale = 2,
             columnDefinition = "numeric(14,2) default 0 not null")
@@ -152,6 +157,26 @@ public class Invoice extends BaseEntity {
     public BigDecimal outstandingAmount() {
         BigDecimal remaining = payableTotal().subtract(safePaid());
         return remaining.compareTo(BigDecimal.ZERO) > 0 ? remaining : BigDecimal.ZERO;
+    }
+
+    /**
+     * What the customer may still get back in money: what they paid beyond what they now owe (after notes), less
+     * what was already refunded. A sale on credit that was never paid has nothing to refund: the note lowers the debt.
+     */
+    public BigDecimal refundableAmount() {
+        BigDecimal refunded = refundedAmount == null ? BigDecimal.ZERO : refundedAmount;
+        return safePaid().subtract(payableTotal()).subtract(refunded).max(BigDecimal.ZERO);
+    }
+
+    /** Records money given back, never more than {@link #refundableAmount()}; returns this invoice to be saved. */
+    public Invoice registerRefund(BigDecimal amount) {
+        BigDecimal refundable = refundableAmount();
+        if (amount.compareTo(refundable) > 0) {
+            throw new BusinessRuleException("Só pode devolver " + mz.multicore.erp.architecture.format.DisplayNumbers.money(refundable)
+                    + " MT em dinheiro ou vale nesta fatura (o cliente não pagou mais do que isso); use o método Crédito para abater o resto à dívida.");
+        }
+        refundedAmount = (refundedAmount == null ? BigDecimal.ZERO : refundedAmount).add(amount).setScale(2, java.math.RoundingMode.HALF_UP);
+        return this;
     }
 
     /** Total da fatura corrigido pelas notas de crédito e de débito aprovadas. */

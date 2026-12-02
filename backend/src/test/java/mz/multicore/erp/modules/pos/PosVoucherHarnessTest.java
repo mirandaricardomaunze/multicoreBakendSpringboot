@@ -169,7 +169,8 @@ public class PosVoucherHarnessTest {
                 "Devolução", "ADMIN", LocalDateTime.now(), null, List.of()
         );
         when(creditNoteService.create(any())).thenReturn(cnDTO);
-        when(creditNoteService.approve(1L)).thenReturn(cnDTO);
+        // As in the real flow, approving the note lowers what the invoice is worth (CreditNoteLifecycleService).
+        when(creditNoteService.approve(1L)).thenAnswer(call -> { invoice.applyNoteAdjustment(cnDTO.totalAmount().negate()); return cnDTO; });
         when(storeVoucherRepository.save(any(StoreVoucher.class))).thenAnswer(inv -> {
             StoreVoucher v = inv.getArgument(0);
             v.setId(99L);
@@ -216,7 +217,8 @@ public class PosVoucherHarnessTest {
                 "Devolução", "ADMIN", LocalDateTime.now(), null, List.of()
         );
         when(creditNoteService.create(any())).thenReturn(cnDTO);
-        when(creditNoteService.approve(1L)).thenReturn(cnDTO);
+        // As in the real flow, approving the note lowers what the invoice is worth (CreditNoteLifecycleService).
+        when(creditNoteService.approve(1L)).thenAnswer(call -> { invoice.applyNoteAdjustment(cnDTO.totalAmount().negate()); return cnDTO; });
 
         POSReturnRequest request = new POSReturnRequest(
                 OPERATOR, COMPANY_ID, INVOICE_ID, WAREHOUSE_ID, "Defeito",
@@ -249,7 +251,7 @@ public class PosVoucherHarnessTest {
         CreditNote entity = new CreditNote();
         entity.setId(5L);
         when(creditNoteService.create(any())).thenReturn(dto);
-        when(creditNoteService.approve(5L)).thenReturn(dto);
+        when(creditNoteService.approve(5L)).thenAnswer(call -> { invoice.applyNoteAdjustment(dto.totalAmount().negate()); return dto; });
         when(creditNoteRepository.findById(5L)).thenReturn(Optional.of(entity));
         when(creditNoteRepository.save(any(CreditNote.class))).thenAnswer(inv -> inv.getArgument(0));
         POSReturnRequest request = new POSReturnRequest(
@@ -507,6 +509,7 @@ public class PosVoucherHarnessTest {
         invoice.setSalesChannel(SalesChannel.POS);
         invoice.setStatus(InvoiceStatus.PAID);
         invoice.setTotalAmount(new BigDecimal("1500.00"));
+        invoice.setAmountPaid(new BigDecimal("1500.00")); // a PAID POS sale was paid in full
 
         InvoiceLine line = new InvoiceLine();
         line.setId(1L);
