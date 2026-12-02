@@ -27,6 +27,15 @@ public class DatabaseBackupDialog extends JDialog {
     private ModernButton verifyBtn;
     private JLabel resultSummaryLabel;
 
+    /** Whole-database backups are the platform administrator's (decision 2026-12-01); others get an explanation. */
+    public static void openFor(Window owner, BackupApiClient backupApiClient) {
+        if (!backupApiClient.isAvailable()) {
+            ToastManager.show(owner, FeedbackType.INFO, "As cópias de segurança da base de dados são geridas pelo administrador da plataforma.");
+            return;
+        }
+        new DatabaseBackupDialog(owner, backupApiClient).setVisible(true);
+    }
+
     public DatabaseBackupDialog(Window owner, BackupApiClient backupApiClient) {
         super(owner, "Cópias de Segurança e Integridade", ModalityType.APPLICATION_MODAL);
         this.backupApiClient = backupApiClient;

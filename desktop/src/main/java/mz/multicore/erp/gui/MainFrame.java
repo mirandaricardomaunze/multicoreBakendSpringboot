@@ -562,11 +562,7 @@ public class MainFrame extends JFrame {
     }
 
     public void openBackupDialog() {
-        if (!backupApiClient.isAvailable()) {
-            ToastManager.show(this, FeedbackType.INFO, "As cópias de segurança da base de dados são geridas pelo administrador da plataforma.");
-            return;
-        }
-        new mz.multicore.erp.gui.components.DatabaseBackupDialog(this, backupApiClient).setVisible(true);
+        mz.multicore.erp.gui.components.DatabaseBackupDialog.openFor(this, backupApiClient);
     }
 
     public void openCurrencyDialog() {
