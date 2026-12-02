@@ -80,7 +80,8 @@ public class ReportSalesAnalyzer {
                 Long productId = line.getProduct().getId();
                 ProductMarginAccumulator current = accumulators.computeIfAbsent(productId,
                         id -> new ProductMarginAccumulator(line.getProduct().getSku(), line.getProduct().getName()));
-                current.revenue = current.revenue.add(valueOrZero(line.getLineTotal()));
+                // Margin compares like with like: revenue net of VAT against the cost, which carries no VAT.
+                current.revenue = current.revenue.add(netRevenue(line));
                 current.estimatedCost = current.estimatedCost.add(line.lineCost());
             }
         }
@@ -103,5 +104,12 @@ public class ReportSalesAnalyzer {
             this.sku = sku;
             this.name = name;
         }
+    }
+
+    /** Line revenue before VAT, computed the same way the invoice line was (LineCalculator). */
+    static BigDecimal netRevenue(InvoiceLine line) {
+        if (line.getUnitPrice() == null || line.getQuantity() == null) return BigDecimal.ZERO;
+        return mz.multicore.erp.architecture.pricing.LineCalculator.compute(line.getUnitPrice(), line.getQuantity(),
+                line.getDiscountPercentage(), line.getTaxRate()).net().setScale(2, java.math.RoundingMode.HALF_UP);
     }
 }
