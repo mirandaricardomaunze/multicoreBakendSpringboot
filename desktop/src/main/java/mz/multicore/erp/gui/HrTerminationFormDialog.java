@@ -39,7 +39,7 @@ public final class HrTerminationFormDialog {
         JCheckBox noticeBox = new JCheckBox("Aviso prévio cumprido", true);
         noticeBox.setOpaque(false);
         noticeBox.setForeground(UIHelper.TEXT_LIGHT);
-        MoneyField compensationField = new MoneyField("0.00");
+        MoneyField compensationField = new MoneyField("0,00");
         JTextField notesField = new JTextField();
         UIHelper.styleTextField(notesField);
 

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.TableEmptyState;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.ActionMenuButton;
 import mz.multicore.erp.gui.components.ModernButton;
@@ -47,7 +48,7 @@ final class HRLiabilitiesPanel {
                 .addAction("Apurar Período", UIHelper.icon("fas-calculator", 14), this::accrue)
                 .addAction("Valores Legais", UIHelper.icon("fas-balance-scale", 14), () -> HrPolicyConfigDialog.show(owner, this::load));
 
-        ModernButton deliverBtn = UIHelper.createSuccessButton("Marcar Entregue");
+        ModernButton deliverBtn = TableEmptyState.notANextStep(UIHelper.createSuccessButton("Marcar Entregue"));
         deliverBtn.setIcon(UIHelper.icon("fas-check-double", 14));
         deliverBtn.addActionListener(e -> deliver());
 
