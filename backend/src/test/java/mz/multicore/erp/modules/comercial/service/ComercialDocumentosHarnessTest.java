@@ -100,6 +100,7 @@ class ComercialDocumentosHarnessTest {
     void cd03_creditNoteHonoursDiscount() {
         Invoice invoice = invoice(InvoiceStatus.APPROVED);
         when(invoiceRepository.findById(10L)).thenReturn(Optional.of(invoice));
+        when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(10L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(invoice));
         when(creditNoteRepository.save(any(CreditNote.class))).thenAnswer(call -> call.getArgument(0));
 
         creationService.create(request(new CreateCreditNoteLineRequest(100L, new BigDecimal("5"))));
@@ -114,6 +115,7 @@ class ComercialDocumentosHarnessTest {
     @DisplayName("CD-04: Fatura anulada não aceita nota de crédito")
     void cd04_cancelledInvoiceRefused() {
         when(invoiceRepository.findById(10L)).thenReturn(Optional.of(invoice(InvoiceStatus.CANCELLED)));
+        when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(10L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(invoice(InvoiceStatus.CANCELLED)));
 
         assertThatThrownBy(() -> creationService.create(request(new CreateCreditNoteLineRequest(100L, BigDecimal.ONE))))
                 .isInstanceOf(BusinessRuleException.class).hasMessageContaining("fatura válida");
@@ -123,6 +125,7 @@ class ComercialDocumentosHarnessTest {
     @DisplayName("CD-05: Armazém de outra empresa é recusado na devolução")
     void cd05_foreignWarehouseRefused() {
         when(invoiceRepository.findById(10L)).thenReturn(Optional.of(invoice(InvoiceStatus.APPROVED)));
+        when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(10L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(invoice(InvoiceStatus.APPROVED)));
         Company other = new Company();
         other.setId(2L);
         Warehouse warehouse = new Warehouse();
@@ -140,6 +143,7 @@ class ComercialDocumentosHarnessTest {
     @DisplayName("CD-06: Repetir a mesma linha não ultrapassa o que foi vendido")
     void cd06_repeatedLineCannotExceedSoldQuantity() {
         when(invoiceRepository.findById(10L)).thenReturn(Optional.of(invoice(InvoiceStatus.APPROVED)));
+        when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(10L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(invoice(InvoiceStatus.APPROVED)));
 
         assertThatThrownBy(() -> creationService.create(request(
                 new CreateCreditNoteLineRequest(100L, new BigDecimal("6")),

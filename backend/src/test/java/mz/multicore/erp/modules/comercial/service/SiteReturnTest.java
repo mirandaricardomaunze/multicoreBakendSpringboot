@@ -371,7 +371,7 @@ class SiteReturnTest {
         CreditNoteCreationService creation = new CreditNoteCreationService(notes, invoices,
                 new WarehouseLookup(warehouses), numbers, query, List.of());
         proposer = new SiteReturnCreditNoteProposer(invoices, creation, audit);
-        lifecycle = new CreditNoteLifecycleService(notes, inventory, audit, null, query);
+        lifecycle = new CreditNoteLifecycleService(notes, inventory, audit, null, query, invoices);
 
         Company company = new Company();
         company.setId(COMPANY);
@@ -408,6 +408,7 @@ class SiteReturnTest {
         siteReturn.addLine(returnLine(iron, "1"));
 
         when(invoices.findById(40L)).thenReturn(Optional.of(invoice));
+        when(invoices.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(40L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(invoice));
         when(warehouses.findById(5L)).thenReturn(Optional.of(warehouse));
         when(notes.sumNonVoidedReturnedByInvoiceLineId(any())).thenReturn(BigDecimal.ZERO);
         when(numbers.next(DocumentSeries.CREDIT_NOTE)).thenReturn("NC-2026/12");

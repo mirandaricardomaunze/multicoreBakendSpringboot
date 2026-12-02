@@ -220,9 +220,8 @@ public class ComercialInvoiceLifecycleService {
         if (reason == null || reason.isBlank()) {
             throw new BusinessRuleException("É necessário indicar o motivo da anulação.");
         }
-        Invoice invoice = invoiceRepository.findById(invoiceId)
+        Invoice invoice = invoiceRepository.lockByIdAndCompanyId(invoiceId, CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada."));
-        CurrentUserContext.requireCompany(invoice.getCompany().getId());
         if (invoice.getStatus() == InvoiceStatus.CANCELLED) {
             throw new BusinessRuleException("Esta fatura já se encontra anulada.");
         }

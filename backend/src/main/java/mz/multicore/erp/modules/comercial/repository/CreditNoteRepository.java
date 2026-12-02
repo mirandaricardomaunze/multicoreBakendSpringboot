@@ -46,4 +46,7 @@ public interface CreditNoteRepository extends JpaRepository<CreditNote, Long> {
     Optional<CreditNote> findByInvoiceIdAndPosReturnIdempotencyKey(Long invoiceId, String posReturnIdempotencyKey);
 
     long countByCompanyId(Long companyId);
+
+    @Query("SELECT n.invoice.id FROM CreditNote n WHERE n.id = :id AND n.company.id = :companyId")
+    Optional<Long> findInvoiceIdByIdAndCompanyId(@Param("id") Long id, @Param("companyId") Long companyId);
 }

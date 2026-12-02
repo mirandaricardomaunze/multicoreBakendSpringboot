@@ -55,7 +55,7 @@ public class DebitNoteLifecycleService {
             throw new BusinessRuleException("Motivo de nota de débito inválido: " + request.reason());
         }
 
-        Invoice invoice = invoiceRepository.findById(request.invoiceId())
+        Invoice invoice = invoiceRepository.lockByIdAndCompanyId(request.invoiceId(), CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada."));
 
         CurrentUserContext.requireCompany(invoice.getCompany().getId());
@@ -77,6 +77,9 @@ public class DebitNoteLifecycleService {
     }
 
     public DebitNoteDTO approve(Long id) {
+        // Lock the invoice before loading the note, so its balance is read fresh and updated by one approval at a time.
+        debitNoteRepository.findInvoiceIdByIdAndCompanyId(id, CurrentUserContext.getCurrentCompanyId())
+                .ifPresent(invoiceId -> invoiceRepository.lockByIdAndCompanyId(invoiceId, CurrentUserContext.getCurrentCompanyId()));
         DebitNote note = debitNoteRepository.findByIdWithLinesAndCompanyId(id, CurrentUserContext.getCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Nota de débito não encontrada."));
         if (note.getStatus() != NoteStatus.PENDING_APPROVAL && note.getStatus() != NoteStatus.DRAFT) {

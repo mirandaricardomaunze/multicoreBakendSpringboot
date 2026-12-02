@@ -723,6 +723,7 @@ class ComercialServiceTest {
     void cancelInvoice_aprovada_repoeStock_eFicaCancelada() {
         Invoice invoice = approvedInvoice(new BigDecimal("2"));
         when(invoiceRepository.findById(1L)).thenReturn(Optional.of(invoice));
+        when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(invoice));
         when(receiptRepository.findByCompanyId(COMPANY_ID)).thenReturn(List.of());
         when(invoiceRepository.save(any(Invoice.class))).thenAnswer(inv -> inv.getArgument(0));
 
