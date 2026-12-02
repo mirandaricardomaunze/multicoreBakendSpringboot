@@ -162,6 +162,7 @@ public class HrAbsenceAndVacationService {
         if (!"PENDING".equals(v.getStatus())) {
             throw new BusinessRuleException("Apenas pedidos pendentes podem ser decididos.");
         }
+        guard.ensureNotDecidingOwn(v.getEmployee(), "decidir férias");
         if (!approve && (rejectionReason == null || rejectionReason.isBlank())) {
             throw new BusinessRuleException("Indique o motivo da rejeição das férias.");
         }
