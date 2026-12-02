@@ -50,7 +50,7 @@ public class ProductionPlanPanel extends JPanel {
     private final DefaultTableModel needModel = readOnly(NEED_COLUMNS);
     private final DefaultTableModel runModel = readOnly(RUN_COLUMNS);
     private final DefaultTableModel recipeModel = readOnly(RECIPE_COLUMNS);
-    private final ModernButton saveBtn = UIHelper.createSuccessButton("Guardar Plano");
+    private final ModernButton saveBtn = TableEmptyState.notANextStep(UIHelper.createSuccessButton("Guardar Plano"));
     private final ModernButton runBtn = UIHelper.createPrimaryButton("Apontar Produção");
     private final ModernButton closeBtn = UIHelper.createSecondaryButton("Fechar o Dia");
     private final ModernButton suggestBtn = UIHelper.createSecondaryButton("Sugerir pelas Vendas");

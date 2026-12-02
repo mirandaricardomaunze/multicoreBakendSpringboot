@@ -60,7 +60,7 @@ public final class ApprovalDetailsDialog extends JDialog {
         body.add(buildContentTabs(), BorderLayout.CENTER);
         setContentPane(DialogChrome.frame(resolveIcon(request.documentType()),
                 humanType(request.documentType()) + " #" + request.documentId(),
-                "Pedido de Aprovação #" + request.id() + " • Submetido por " + request.submitter(),
+                "Pedido de Aprovação #" + request.id() + " • Submetido por " + (request.submitter() == null || request.submitter().isBlank() ? "—" : request.submitter()),
                 body, buildActionsBar()));
     }
 

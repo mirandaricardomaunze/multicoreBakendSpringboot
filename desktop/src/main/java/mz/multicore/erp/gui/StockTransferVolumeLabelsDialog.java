@@ -149,13 +149,13 @@ public class StockTransferVolumeLabelsDialog extends JDialog {
         top.setOpaque(false);
         JLabel comp = new JLabel("MULTICORE LOGÍSTICA & CARGA");
         comp.setFont(new Font("Arial", Font.BOLD, 10));
-        comp.setForeground(UIHelper.TEXT_MUTED);
+        comp.setForeground(UIHelper.PAPER_INK);
 
         JLabel date = new JLabel(transfer.transferDate() != null
                 ? transfer.transferDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
                 : "");
         date.setFont(new Font("Arial", Font.PLAIN, 10));
-        date.setForeground(UIHelper.TEXT_MUTED);
+        date.setForeground(UIHelper.PAPER_INK);
         top.add(comp, BorderLayout.WEST);
         top.add(date, BorderLayout.EAST);
         card.add(top, BorderLayout.NORTH);
@@ -165,17 +165,17 @@ public class StockTransferVolumeLabelsDialog extends JDialog {
         center.setLayout(new BoxLayout(center, BoxLayout.Y_AXIS));
         center.setOpaque(false);
 
-        JLabel guide = new JLabel("GUIA: " + transfer.transferNumber());
+        JLabel guide = new JLabel("GUIA: " + orDash(transfer.transferNumber()));
         guide.setFont(new Font("Arial", Font.BOLD, 16));
-        guide.setForeground(UIHelper.TEXT_LIGHT);
+        guide.setForeground(UIHelper.PAPER_INK);
 
         JLabel vol = new JLabel("VOLUME " + volumeIndex + " DE " + totalVolumes);
         vol.setFont(new Font("Arial", Font.BOLD, 19));
         vol.setForeground(UIHelper.ACCENT_BLUE);
 
-        JLabel route = new JLabel(transfer.originWarehouseName() + " › " + transfer.destinationWarehouseName());
+        JLabel route = new JLabel(orDash(transfer.originWarehouseName()) + " › " + orDash(transfer.destinationWarehouseName()));
         route.setFont(new Font("Arial", Font.BOLD, 12));
-        route.setForeground(UIHelper.TEXT_MUTED);
+        route.setForeground(UIHelper.PAPER_INK);
 
         center.add(guide);
         center.add(Box.createVerticalStrut(4));
@@ -194,12 +194,12 @@ public class StockTransferVolumeLabelsDialog extends JDialog {
 
         JLabel trans = new JLabel("Motorista: " + driver + " | Viatura: " + plate);
         trans.setFont(new Font("Arial", Font.PLAIN, 10));
-        trans.setForeground(UIHelper.TEXT_MUTED);
+        trans.setForeground(UIHelper.PAPER_INK);
 
         int linesCount = transfer.lines() != null ? transfer.lines().size() : 0;
         JLabel items = new JLabel(linesCount + " itens");
         items.setFont(new Font("Arial", Font.BOLD, 10));
-        items.setForeground(UIHelper.TEXT_LIGHT);
+        items.setForeground(UIHelper.PAPER_INK);
 
         bottom.add(trans, BorderLayout.WEST);
         bottom.add(items, BorderLayout.EAST);
@@ -248,5 +248,9 @@ public class StockTransferVolumeLabelsDialog extends JDialog {
                 UserErrors.toast(this, "imprimir etiquetas", ex);
             }
         }
+    }
+
+    private static String orDash(String value) {
+        return value == null || value.isBlank() ? "—" : value;
     }
 }
