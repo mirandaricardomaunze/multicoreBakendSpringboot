@@ -10,6 +10,7 @@ import mz.multicore.erp.architecture.paging.PageResponseMapper;
 import mz.multicore.erp.architecture.pricing.LineCalculator;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
+import mz.multicore.erp.modules.advances.AdvancePayments;
 import mz.multicore.erp.modules.approvals.service.ApprovalService;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import mz.multicore.erp.modules.comercial.dto.*;
@@ -242,9 +243,11 @@ public class ComercialInvoiceLifecycleService {
                         "REVERSAL", line.getBatchNumber(), line.getSerialNumber(), desc);
             });
         }
-        List<Receipt> receipts = receiptRepository.findByCompanyId(CurrentUserContext.getCurrentCompanyId()).stream()
-                .filter(r -> r.getInvoice().getId().equals(invoiceId) && !"CANCELLED".equals(r.getStatus()))
-                .collect(Collectors.toList());
+        List<Receipt> receipts = receiptRepository.findByInvoiceIdAndCompanyId(invoiceId, CurrentUserContext.getCurrentCompanyId())
+                .stream().filter(r -> !"CANCELLED".equals(r.getStatus())).toList();
+        // Same rule as cancelling the offset receipt: that money never entered the till, so there is nothing to refund.
+        if (receipts.stream().anyMatch(r -> AdvancePayments.isOffsetPayment(r.getPaymentMethod()))) throw new BusinessRuleException(
+                "A fatura " + invoice.getInvoiceNumber() + " liquidou um adiantamento e não pode ser anulada: emita uma nota de crédito.");
         for (Receipt r : receipts) {
             r.setStatus("CANCELLED");
             r.setCancellationReason("Fatura anulada: " + reason);

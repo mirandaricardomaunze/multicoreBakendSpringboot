@@ -737,6 +737,23 @@ class ComercialServiceTest {
     }
 
     @Test
+    void cancelInvoice_comReciboDeCompensacaoDeAdiantamento_eRecusadaSemEstornoFicticio() {
+        Invoice invoice = approvedInvoice(new BigDecimal("2"));
+        when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(invoice));
+        Receipt offset = new Receipt();
+        offset.setInvoice(invoice);
+        offset.setStatus("COMPLETED");
+        offset.setAmountPaid(new BigDecimal("50.00"));
+        offset.setPaymentMethod(mz.multicore.erp.modules.advances.AdvancePayments.OFFSET_PAYMENT_METHOD);
+        when(receiptRepository.findByInvoiceIdAndCompanyId(1L, COMPANY_ID)).thenReturn(List.of(offset));
+
+        assertThrows(BusinessRuleException.class, () -> service.cancelInvoice(1L, "Cliente desistiu"));
+
+        assertEquals("COMPLETED", offset.getStatus());
+        verify(financeService, never()).registerTransaction(any(), eq("CREDIT"), any(), any());
+    }
+
+    @Test
     void cancelInvoice_semPerfilAutorizado_bloqueia() {
         CurrentUserContext.setCurrentUser("caixa", "EMPLOYEE");
 
