@@ -85,6 +85,7 @@ public class ShelfLabelsDialog extends JDialog {
         UIHelper.onTextChange(expiryField, this::updatePreview);
 
         productList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        productList.setBackground(UIHelper.BG_CARD); // the empty area follows the theme, not the default grey
         productList.setCellRenderer((list, value, index, isSelected, cellHasFocus) -> {
             JPanel item = new JPanel(new BorderLayout(4, 2)); item.setOpaque(true);
             item.setBackground(isSelected ? UIHelper.ACCENT_BLUE : UIHelper.BG_CARD);

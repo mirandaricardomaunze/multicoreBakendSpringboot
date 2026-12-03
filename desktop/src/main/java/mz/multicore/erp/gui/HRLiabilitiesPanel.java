@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.ButtonStyles;
+import mz.multicore.erp.gui.components.TableEmptyState;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.ActionMenuButton;
 import mz.multicore.erp.gui.components.ModernButton;
@@ -47,7 +49,7 @@ final class HRLiabilitiesPanel {
                 .addAction("Apurar Período", UIHelper.icon("fas-calculator", 14), this::accrue)
                 .addAction("Valores Legais", UIHelper.icon("fas-balance-scale", 14), () -> HrPolicyConfigDialog.show(owner, this::load));
 
-        ModernButton deliverBtn = UIHelper.createSuccessButton("Marcar Entregue");
+        ModernButton deliverBtn = TableEmptyState.notANextStep(UIHelper.createSuccessButton("Marcar Entregue"));
         deliverBtn.setIcon(UIHelper.icon("fas-check-double", 14));
         deliverBtn.addActionListener(e -> deliver());
 
@@ -96,7 +98,7 @@ final class HRLiabilitiesPanel {
         yearSpinner.setEditor(new JSpinner.NumberEditor(yearSpinner, "#"));
         monthSpinner = new JSpinner(new SpinnerNumberModel(today.getMonthValue(), 1, 12, 1));
 
-        ModernButton costBtn = UIHelper.createSecondaryButton("Custo do Mês");
+        ModernButton costBtn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Custo do Mês"));
         costBtn.setIcon(UIHelper.icon("fas-hand-holding-usd", 14));
         costBtn.addActionListener(e -> loadCost());
 

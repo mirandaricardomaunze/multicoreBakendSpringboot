@@ -56,7 +56,7 @@ public class LandedCostPanel extends JPanel {
     private final ModernButton addChargeBtn = UIHelper.createSecondaryButton("Nova linha");
     private final ModernButton removeChargeBtn = UIHelper.createSecondaryButton("Remover linha");
     private final ModernButton previewBtn = UIHelper.createSecondaryButton("Pré-visualizar");
-    private final ModernButton confirmBtn = UIHelper.createSuccessButton("Confirmar CI");
+    private final ModernButton confirmBtn = TableEmptyState.notANextStep(UIHelper.createSuccessButton("Confirmar CI"));
 
     private List<SupplierDTO> suppliers = List.of();
     private List<TaxRateDTO> vatRates = List.of();
