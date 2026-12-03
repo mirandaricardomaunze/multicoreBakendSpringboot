@@ -71,22 +71,15 @@ public class QualityExpiredRadarTab extends JPanel {
         expiredSummaryLabel.setFont(Typography.BODY);
 
         ModernButton refreshBtn = UIHelper.createRefreshButton(this::refresh);
-        ModernButton renewBtn = UIHelper.createPrimaryButton("Renovar Seleccionado");
+        ModernButton renewBtn = UIHelper.createSecondaryButton("Renovar Seleccionado");
         renewBtn.addActionListener(e -> renewSelectedFromRadar());
 
         ActionMenuButton radarMenu = UIHelper.createActionMenuButton("Documentos");
         radarMenu.addAction("Imprimir Termo de Entrega", UIHelper.icon("fas-print", 13), this::printSelectedDeliverySheet);
         radarMenu.addAction("Exportar Relatório (PDF)", UIHelper.icon("fas-file-pdf", 13), this::exportRadarList);
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
-        actions.setOpaque(false);
-        actions.add(expiredSummaryLabel);
-        actions.add(Box.createHorizontalStrut(10));
-        actions.add(refreshBtn);
-        actions.add(renewBtn);
-        actions.add(radarMenu);
-
-        card.add(UIHelper.tableCardTop("Radar Automático de Colaboradores com Validade Expirada", actions, (JComponent) null), BorderLayout.NORTH);
+        card.add(UIHelper.tableCardTop("Radar Automático de Colaboradores com Validade Expirada", expiredSummaryLabel,
+                refreshBtn, radarMenu, renewBtn), BorderLayout.NORTH);
         card.add(new JScrollPane(expiredTable), BorderLayout.CENTER);
 
         add(card, BorderLayout.CENTER);

@@ -35,7 +35,7 @@ final class HRTerminationsPanel {
         newBtn.setIcon(UIHelper.icon("fas-user-slash", 14));
         newBtn.addActionListener(e -> HrTerminationFormDialog.openTerminationDialog(owner, this::load));
 
-        ModernButton payBtn = UIHelper.createSuccessButton("Pagar Acerto");
+        ModernButton payBtn = TableEmptyState.notANextStep(UIHelper.createSuccessButton("Pagar Acerto"));
         payBtn.setIcon(UIHelper.icon("fas-money-check-alt", 14));
         payBtn.addActionListener(e -> HRTerminationsOperationsCoordinator.paySettlement(owner, selected(), this::load));
 

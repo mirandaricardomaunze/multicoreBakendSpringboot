@@ -228,7 +228,7 @@ class PhysicalInventoryCountEntryTest {
         });
         java.util.Map<String, String> byLabel = new java.util.HashMap<>();
         shown.get().forEach(i -> byLabel.put(i.label(), i.value()));
-        for (String label : List.of("Qtd Sistema", "Divergência", "Impacto Financeiro")) {
+        for (String label : List.of("Qtd Sistema", "Diferença", "Impacto Financeiro")) {
             assertEquals("***", byLabel.get(label), label + " devia estar oculto: " + byLabel);
         }
     }

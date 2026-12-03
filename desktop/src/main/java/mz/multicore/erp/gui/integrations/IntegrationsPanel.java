@@ -11,8 +11,8 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Configurações › Integrações (docs/API_PUBLICA_WEBHOOKS_SPEC.md §4.4): the public API keys (§4.4.1) and, below
- * them, the webhooks (§4.4.2) and, last, the online shop settings (docs/LOJA_ONLINE_SPEC.md §3.5, LO-UI-01).
+ * Configurações › Integrações (docs/API_PUBLICA_WEBHOOKS_SPEC.md §4.4): one sub-tab each for the public API keys
+ * (§4.4.1), the webhooks (§4.4.2) and the online shop settings (docs/LOJA_ONLINE_SPEC.md §3.5, LO-UI-01).
  * {@link #refresh()} reloads every section.
  */
 public class IntegrationsPanel extends JPanel {
@@ -20,6 +20,7 @@ public class IntegrationsPanel extends JPanel {
     private final ApiKeysPanel apiKeysPanel;
     private final WebhooksPanel webhooksPanel;
     private final OnlineShopSettingsPanel onlineShopPanel;
+    private final JTabbedPane sectionTabs;
 
     public IntegrationsPanel(ApiKeyApiClient apiKeyApiClient) {
         this(apiKeyApiClient, null);
@@ -34,25 +35,26 @@ public class IntegrationsPanel extends JPanel {
         this.onlineShopPanel = onlineShopApiClient == null ? null : new OnlineShopSettingsPanel(onlineShopApiClient);
         this.apiKeysPanel = new ApiKeysPanel(apiKeyApiClient);
         this.webhooksPanel = webhookApiClient == null ? null : new WebhooksPanel(webhookApiClient);
-        setLayout(new GridBagLayout());
+        setLayout(new BorderLayout());
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
-        GridBagConstraints c = new GridBagConstraints();
-        c.gridx = 0;
-        c.fill = GridBagConstraints.BOTH;
-        c.weightx = 1;
-        c.weighty = 1;
-        add(apiKeysPanel, c);
+        setBorder(new EmptyBorder(Spacing.SM, Spacing.SM, Spacing.SM, Spacing.SM));
+        // One sub-tab per section: stacked, the three tables had no height on a 720 px screen and the
+        // pagination was drawn over the titles (gallery review 2026-12-02).
+        sectionTabs = new JTabbedPane();
+        UIHelper.styleTabbedPaneMulticore(sectionTabs);
+        sectionTabs.addTab("Chaves de API", UIHelper.icon("fas-key", 15, UIHelper.ACCENT_BLUE), apiKeysPanel);
         if (webhooksPanel != null) {
-            c.weighty = 2;
-            c.insets = new Insets(Spacing.LG, 0, 0, 0);
-            add(webhooksPanel, c);
+            sectionTabs.addTab("Webhooks", UIHelper.icon("fas-paper-plane", 15, UIHelper.ACCENT_CYAN), webhooksPanel);
         }
         if (onlineShopPanel != null) {
-            c.weighty = 1;
-            c.insets = new Insets(Spacing.LG, 0, 0, 0);
-            add(onlineShopPanel, c);
+            sectionTabs.addTab("Loja online", UIHelper.icon("fas-store", 15, UIHelper.APPROVED_GREEN), onlineShopPanel);
         }
+        add(sectionTabs, BorderLayout.CENTER);
+    }
+
+    /** The section sub-tabs, in display order (keys, webhooks, online shop). */
+    JTabbedPane sectionTabs() {
+        return sectionTabs;
     }
 
     public void refresh() {
