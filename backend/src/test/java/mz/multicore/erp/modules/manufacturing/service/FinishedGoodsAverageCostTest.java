@@ -94,4 +94,41 @@ class FinishedGoodsAverageCostTest {
         warehouse.setCompany(company);
         return warehouse;
     }
+
+    @Test
+    void producingLessThanPlanned_consumesMaterialsInProportion() {
+        CurrentUserContext.setCurrentCompanyId(1L);
+        Company company = new Company();
+        company.setId(1L);
+        Product raw = product(20L);
+        Warehouse rawWh = warehouse(100L, company);
+        ProductionOrder order = new ProductionOrder();
+        order.setId(501L);
+        order.setCompany(company);
+        order.setTargetProduct(product(10L));
+        order.setSourceWarehouse(rawWh);
+        order.setPlannedQuantity(new BigDecimal("100"));
+        order.setStatus(ProductionOrderStatus.IN_PROGRESS);
+        ProductionOrderLine line = new ProductionOrderLine();
+        line.setComponentProduct(raw);
+        line.setPlannedQuantity(new BigDecimal("50")); // 0.5 kg of flour per bread
+        line.setUnitCost(new BigDecimal("40.00"));
+        order.addLine(line);
+        ProductionOrderRepository orders = mock(ProductionOrderRepository.class);
+        when(orders.findByIdAndCompanyId(501L, 1L)).thenReturn(Optional.of(order));
+        when(orders.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        StockRepository stocks = mock(StockRepository.class);
+        Stock onHand = new Stock();
+        onHand.setQuantity(new BigDecimal("80"));
+        when(stocks.findForReservation(20L, 100L)).thenReturn(Optional.of(onHand));
+        StockMovementRegistrationService movements = mock(StockMovementRegistrationService.class);
+
+        new ProductionOrderLifecycleService(orders, mock(BillOfMaterialsRepository.class), mock(CompanyLookup.class),
+                mock(WarehouseLookup.class), new StockLookup(stocks), null, movements, null, null)
+                .completeProduction(1L, 501L, new BigDecimal("90"));
+
+        // 90 of 100 breads: 45 kg leave, not 50 (decision 2026-12-03).
+        verify(movements).registerMovement(eq(raw), eq(rawWh), argThat(q -> q.compareTo(new BigDecimal("-45")) == 0),
+                eq("PRODUCTION"), isNull(), isNull(), anyString(), isNull());
+    }
 }

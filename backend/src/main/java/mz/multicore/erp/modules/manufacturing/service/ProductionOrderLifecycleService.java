@@ -179,7 +179,9 @@ public class ProductionOrderLifecycleService {
         ProductionShortageCheck.assertAvailable(stockLookup, order);
         BigDecimal actualRawMaterialCost = BigDecimal.ZERO;
         for (ProductionOrderLine line : order.getLines()) {
-            line.setConsumedQuantity(line.getPlannedQuantity());
+            // Decision 2026-12-03: materials follow what was produced; waste is recorded apart, as a write-off.
+            line.setConsumedQuantity(qtyProduced.compareTo(order.getPlannedQuantity()) == 0 ? line.getPlannedQuantity()
+                    : line.getPlannedQuantity().multiply(qtyProduced).divide(order.getPlannedQuantity(), 4, RoundingMode.HALF_UP));
             BigDecimal lineCost = line.getUnitCost().multiply(line.getConsumedQuantity()).setScale(2, RoundingMode.HALF_UP);
             line.setTotalCost(lineCost);
             actualRawMaterialCost = actualRawMaterialCost.add(lineCost);
