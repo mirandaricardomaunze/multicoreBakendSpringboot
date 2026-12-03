@@ -50,11 +50,11 @@ public class ProductionPlanPanel extends JPanel {
     private final DefaultTableModel needModel = readOnly(NEED_COLUMNS);
     private final DefaultTableModel runModel = readOnly(RUN_COLUMNS);
     private final DefaultTableModel recipeModel = readOnly(RECIPE_COLUMNS);
-    private final ModernButton saveBtn = UIHelper.createSuccessButton("Guardar Plano");
+    private final ModernButton saveBtn = TableEmptyState.notANextStep(UIHelper.createSuccessButton("Guardar Plano"));
     private final ModernButton runBtn = UIHelper.createPrimaryButton("Apontar Produção");
-    private final ModernButton closeBtn = UIHelper.createSecondaryButton("Fechar o Dia");
-    private final ModernButton suggestBtn = UIHelper.createSecondaryButton("Sugerir pelas Vendas");
-    private final ModernButton addBtn = UIHelper.createSecondaryButton("Acrescentar Receita");
+    private final ModernButton closeBtn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Fechar o Dia"));
+    private final ModernButton suggestBtn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Sugerir pelas Vendas"));
+    private final ModernButton addBtn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Acrescentar Receita"));
     private final List<WarehouseDTO> warehouses = new ArrayList<>();
     private final List<BillOfMaterialsDTO> recipes = new ArrayList<>();
     private final List<Long> rowBoms = new ArrayList<>();
@@ -95,20 +95,20 @@ public class ProductionPlanPanel extends JPanel {
         UIHelper.styleComboBox(warehouse);
         warehouse.setPreferredSize(new Dimension(200, UIHelper.FORM_CONTROL_HEIGHT));
         date.setPreferredSize(new Dimension(130, UIHelper.FORM_CONTROL_HEIGHT));
-        ModernButton prev = UIHelper.createSecondaryButton("");
+        ModernButton prev = ButtonStyles.secondary(UIHelper.createSecondaryButton(""));
         prev.setIcon(UIHelper.icon("fas-chevron-left", 13));
         prev.setToolTipText("Dia anterior");
         prev.addActionListener(e -> shiftDay(-1));
-        ModernButton next = UIHelper.createSecondaryButton("");
+        ModernButton next = ButtonStyles.secondary(UIHelper.createSecondaryButton(""));
         next.setIcon(UIHelper.icon("fas-chevron-right", 13));
         next.setToolTipText("Dia seguinte");
         next.addActionListener(e -> shiftDay(1));
-        ModernButton today = UIHelper.createSecondaryButton("Hoje");
+        ModernButton today = ButtonStyles.secondary(UIHelper.createSecondaryButton("Hoje"));
         today.addActionListener(e -> {
             date.setDate(LocalDate.now());
             loadDay();
         });
-        ModernButton open = UIHelper.createRefreshButton(this::loadDay);
+        ModernButton open = ButtonStyles.secondary(UIHelper.createRefreshButton(this::loadDay));
         warehouse.addActionListener(e -> {
             if (warehouse.isPopupVisible() || warehouse.hasFocus()) loadDay();
         });

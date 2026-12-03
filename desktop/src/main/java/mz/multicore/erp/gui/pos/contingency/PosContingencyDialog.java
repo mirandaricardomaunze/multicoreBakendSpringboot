@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.pos.contingency;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.Spacing;
@@ -145,7 +146,8 @@ public class PosContingencyDialog extends JDialog {
         int pending = manager.getPendingCount();
         BigDecimal pendingTotal = manager.getPendingTotal();
         int revision = manager.getRevisionCount();
-        summaryLabel.setText(String.format("Vendas pendentes de envio: %d  |  Total acumulado: %.2f MT", pending, pendingTotal)
+        summaryLabel.setText("Vendas pendentes de envio: " + pending + "  |  Total acumulado: "
+                + DisplayNumbers.money(pendingTotal) + " MT"
                 + (revision > 0 ? "  |  Para rever (sem fatura): " + revision : ""));
     }
 
