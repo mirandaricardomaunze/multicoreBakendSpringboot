@@ -39,6 +39,10 @@ public class AssetLifecycleService {
         Company company = companyLookup.require(companyId);
 
         BigDecimal rate = request.annualDepreciationRate();
+        // The rate is a fraction (0.20 for 20%): 20 would depreciate the asset twenty times over in a year.
+        if (rate != null && rate.compareTo(BigDecimal.ONE) > 0) {
+            throw new BusinessRuleException("A taxa anual de amortização é uma fracção entre 0 e 1 (0,20 para 20%).");
+        }
         if (rate == null || rate.compareTo(BigDecimal.ZERO) <= 0) {
             rate = BigDecimal.valueOf(request.category().defaultAnnualRate());
         }
