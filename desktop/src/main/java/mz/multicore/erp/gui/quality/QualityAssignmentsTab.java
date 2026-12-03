@@ -100,7 +100,8 @@ public class QualityAssignmentsTab extends JPanel {
         JPanel filterBar = TableFilter.bar(assignmentsSearchField, assignmentsStatusFilter);
 
         ModernButton refreshBtn = UIHelper.createRefreshButton(this::refresh);
-        ModernButton newAssignBtn = UIHelper.createPrimaryButton("+ Atribuir Equipamento");
+        ModernButton newAssignBtn = UIHelper.createSuccessButton("Atribuir Equipamento");
+        newAssignBtn.setIcon(UIHelper.icon("fas-plus", 13, Color.WHITE));
         newAssignBtn.addActionListener(e -> openNewAssignmentDialog());
 
         ActionMenuButton actionsMenu = UIHelper.createActionMenuButton("Gerir Entrega");
@@ -109,13 +110,8 @@ public class QualityAssignmentsTab extends JPanel {
         actionsMenu.addAction("Devolver Equipamento", UIHelper.icon("fas-undo", 13), this::returnSelectedAssignment);
         actionsMenu.addAction("Exportar Lista (PDF)", UIHelper.icon("fas-file-pdf", 13), this::exportAssignmentsList);
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
-        actions.setOpaque(false);
-        actions.add(refreshBtn);
-        actions.add(newAssignBtn);
-        actions.add(actionsMenu);
-
-        card.add(UIHelper.tableCardTop("Atribuições Registadas", actions, filterBar), BorderLayout.NORTH);
+        // Filters first, then the actions: the card header keeps one green action and outlines the rest.
+        card.add(UIHelper.tableCardTop("Atribuições Registadas", filterBar, refreshBtn, actionsMenu, newAssignBtn), BorderLayout.NORTH);
         card.add(new JScrollPane(assignmentsTable), BorderLayout.CENTER);
 
         assignmentsPager = new TablePager(this::loadPage);

@@ -115,11 +115,11 @@ class ExecutiveSuiteHarnessTest {
         BigDecimal change = MultiCurrencyEngine.calculateChangeInMzn(totalMzn, new BigDecimal("120.00"), Currency.USD);
         assertEquals(new BigDecimal("1276.60"), change);
 
-        // Formatação
-        assertEquals("100.00 MT", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.MZN));
-        assertEquals("$ 100.00", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.USD));
-        assertEquals("R 100.00", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.ZAR));
-        assertEquals("€ 100.00", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.EUR));
+        // Formatação pt-MZ, como o resto do ecrã (1.460,00)
+        assertEquals("100,00 MT", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.MZN));
+        assertEquals("$ 100,00", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.USD));
+        assertEquals("R 100,00", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.ZAR));
+        assertEquals("€ 100,00", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.EUR));
     }
 
     @Test

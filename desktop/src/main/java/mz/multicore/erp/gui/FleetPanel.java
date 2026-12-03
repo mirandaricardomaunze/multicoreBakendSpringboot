@@ -32,7 +32,7 @@ public final class FleetPanel extends JPanel {
     final InlineFeedbackPanel feedback = new InlineFeedbackPanel();
     private final JLabel kpiActiveCount = new JLabel("0 Viaturas");
     private final JLabel kpiTotalKm = new JLabel("0 Km");
-    private final JLabel kpiAvgConsumption = new JLabel("0.0 Km/L");
+    private final JLabel kpiAvgConsumption = new JLabel("0,0 Km/L");
     private final JLabel kpiMaintenanceCount = new JLabel("0 Viaturas");
 
     private final DefaultTableModel tableModel;
@@ -215,7 +215,7 @@ public final class FleetPanel extends JPanel {
             BigDecimal avg = totalConsumption.divide(BigDecimal.valueOf(withConsumptionCount), 1, RoundingMode.HALF_UP);
             kpiAvgConsumption.setText(CONSUMPTION_FMT.format(avg));
         } else {
-            kpiAvgConsumption.setText("0.0 Km/L");
+            kpiAvgConsumption.setText("0,0 Km/L");
         }
     }
 
