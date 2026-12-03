@@ -190,16 +190,17 @@ public class ComercialInvoiceLifecycleService {
         invoice.setTotalAmount(subtotal.add(totalTax).setScale(2, RoundingMode.HALF_UP));
 
         receivablesService.assertCreditAvailable(client, invoice.creditExposure());
-        invoice.setInvoiceNumber(documentNumberService.next(DocumentSeries.INVOICE));
         invoice.setCreatedBy(CurrentUserContext.getUsername());
 
         if (hasHighDiscount) {
             invoice.setStatus(InvoiceStatus.PENDING_DISCOUNT_APPROVAL);
             invoice = invoiceRepository.save(invoice);
-            String approvalDesc = String.format("Fatura %s para %s - Total: %s MT (Aprovação de Desconto Especial >10%%)",
-                    invoice.getInvoiceNumber(), client.getName(), invoice.getTotalAmount());
+            // Decision 2026-12-03: no FT number until approved, so a rejected invoice leaves no gap in the series.
+            String approvalDesc = String.format("Fatura (rascunho #%d) para %s - Total: %s MT (Aprovação de Desconto Especial >10%%)",
+                    invoice.getId(), client.getName(), invoice.getTotalAmount());
             approvalService.submitRequest("INVOICE", invoice.getId(), invoice.getTotalAmount(), approvalDesc, "MANAGER", false);
         } else {
+            invoice.setInvoiceNumber(documentNumberService.next(DocumentSeries.INVOICE));
             invoice.setStatus(InvoiceStatus.APPROVED);
             invoice = invoiceRepository.save(invoice);
             deductStockForInvoice(invoice);

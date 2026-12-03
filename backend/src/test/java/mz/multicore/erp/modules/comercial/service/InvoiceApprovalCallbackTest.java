@@ -23,12 +23,15 @@ class InvoiceApprovalCallbackTest {
     private InvoiceRepository invoiceRepository;
     private ComercialInvoiceLifecycleService lifecycleService;
     private InvoiceApprovalCallback callback;
+    private mz.multicore.erp.modules.numbering.service.DocumentNumberService numbers;
 
     @BeforeEach
     void setUp() {
         invoiceRepository = mock(InvoiceRepository.class);
         lifecycleService = mock(ComercialInvoiceLifecycleService.class);
-        callback = new InvoiceApprovalCallback(invoiceRepository, lifecycleService);
+        numbers = mock(mz.multicore.erp.modules.numbering.service.DocumentNumberService.class);
+        when(numbers.next(mz.multicore.erp.modules.numbering.service.DocumentSeries.INVOICE)).thenReturn("FT 2026/41");
+        callback = new InvoiceApprovalCallback(invoiceRepository, lifecycleService, numbers);
         when(invoiceRepository.save(any(Invoice.class))).thenAnswer(inv -> inv.getArgument(0));
     }
 
@@ -39,6 +42,7 @@ class InvoiceApprovalCallbackTest {
         callback.onApproved(1L);
 
         assertEquals(InvoiceStatus.APPROVED, invoice.getStatus());
+        assertEquals("FT 2026/41", invoice.getInvoiceNumber(), "O número FT só é dado na aprovação.");
         verify(lifecycleService).deductStockForInvoice(invoice);
         verify(lifecycleService).publishSale(invoice, BigDecimal.ZERO, false);
     }
@@ -72,6 +76,8 @@ class InvoiceApprovalCallbackTest {
 
         assertEquals(InvoiceStatus.REJECTED, invoice.getStatus());
         assertEquals("desconto excessivo", invoice.getRejectionReason());
+        assertNull(invoice.getInvoiceNumber(), "Uma fatura rejeitada não gasta número: a série fica sem buracos.");
+        verifyNoInteractions(numbers);
     }
 
     private Invoice invoice(InvoiceStatus status) {
