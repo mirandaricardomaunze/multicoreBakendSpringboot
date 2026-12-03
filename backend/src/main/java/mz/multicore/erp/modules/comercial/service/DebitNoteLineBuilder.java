@@ -37,7 +37,7 @@ final class DebitNoteLineBuilder {
                 throw new BusinessRuleException("Indique um valor positivo e a taxa de IVA em fracção (0,16 para 16%).");
             }
             if (allowedRates != null && allowedRates.stream().noneMatch(rate -> rate.compareTo(taxRate) == 0)) {
-                throw new BusinessRuleException("A taxa de IVA " + taxRate.movePointRight(2).stripTrailingZeros().toPlainString()
+                throw new BusinessRuleException("A taxa de IVA " + mz.multicore.erp.architecture.format.DisplayNumbers.qty(taxRate.movePointRight(2))
                         + "% não está configurada na empresa. Use uma das taxas de IVA configuradas.");
             }
             LineCalculator.LineAmounts amounts =
