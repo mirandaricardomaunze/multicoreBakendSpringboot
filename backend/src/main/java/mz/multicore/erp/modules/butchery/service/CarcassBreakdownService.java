@@ -179,7 +179,9 @@ public class CarcassBreakdownService {
             BreakdownCostRules.Allocation allocation = allocations.get(i);
             BigDecimal kg = request.lines().get(i).kg();
             averageCost.beforeEntry(cut, warehouse, kg, allocation.cost());
-            movementService.registerMovement(cut, warehouse, kg, MOVEMENT_TYPE, breakdown.getNumber(), null, description, null);
+            // Decision 2026-12-03: the cut's lot expires its shelf life (days, per product) after the breakdown.
+            java.time.LocalDate expiry = cut.getShelfLifeDays() == null ? null : java.time.LocalDate.now().plusDays(cut.getShelfLifeDays());
+            movementService.registerMovement(cut, warehouse, kg, MOVEMENT_TYPE, breakdown.getNumber(), null, description, expiry);
             CarcassBreakdownLine line = new CarcassBreakdownLine();
             line.setBreakdown(breakdown);
             line.setProduct(cut);

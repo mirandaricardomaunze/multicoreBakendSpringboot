@@ -35,6 +35,10 @@ class CarcassBreakdownHttpIntegrationTest {
         Ctx c = context();
         long carcass = product(c, "Boi inteiro (carcaça)", "0", "200");
         long fillet = product(c, "Lombo", "900", "0");
+        send(put("/api/comercial/products/" + fillet), c, """
+                {"sku":"TL-LOMBO-%s","name":"Lombo","unitPrice":900,"purchasePrice":0,"minStock":0,"unitsPerBox":1,
+                 "saleType":"WEIGHT","stockTracked":true,"shelfLifeDays":5}""".formatted(UUID.randomUUID().toString().substring(0, 6)))
+                .andExpect(status().isOk());
         long steak = product(c, "Bife da pá", "420", "300");
         long bones = product(c, "Ossos", "0", "0");
         entry(c, carcass, "250");
@@ -66,6 +70,13 @@ class CarcassBreakdownHttpIntegrationTest {
 
         assertThat(stock(c, carcass)).isEqualByComparingTo("50");
         assertThat(stock(c, fillet)).isEqualByComparingTo("20");
+        // Decision 2026-12-03: the cut's lot expires its shelf life (5 days) after the breakdown.
+        JsonNode filletLot = null;
+        for (JsonNode lot : getJson("/api/inventory/batches?warehouseId=" + c.warehouseId(), c)) {
+            if (lot.get("productId").asLong() == fillet) filletLot = lot;
+        }
+        assertThat(filletLot).isNotNull();
+        assertThat(filletLot.get("expirationDate").asText()).isEqualTo(java.time.LocalDate.now().plusDays(5).toString());
         assertThat(stock(c, steak)).isEqualByComparingTo("200");
         assertThat(cost(c, steak)).as("100 kg a 300 + 100 kg a 350").isEqualByComparingTo("325");
 

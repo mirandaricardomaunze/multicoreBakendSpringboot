@@ -33,8 +33,26 @@ public record ProductDTO(
     Long businessUnitId,
     String businessUnitName,
     String businessUnitCode,
-    boolean tracksExpiry
+    boolean tracksExpiry,
+    Integer shelfLifeDays
 ) {
+    /** Compatible constructor from before the shelf life. */
+    public ProductDTO(
+            Long id, String sku, String reference, String barcode, String name,
+            BigDecimal unitPrice, BigDecimal purchasePrice, BigDecimal minStock,
+            BigDecimal wholesalePrice, BigDecimal wholesaleMinQty, int unitsPerBox,
+            int packagesPerBox, int unitsPerPackage, String saleType, boolean stockTracked,
+            Long categoryId, String categoryName, Long taxRateId, BigDecimal taxRate,
+            String taxRateLabel, String description, byte[] image, BigDecimal netUnitWeightKg,
+            BigDecimal grossUnitWeightKg, Long version,
+            Long businessUnitId, String businessUnitName, String businessUnitCode, boolean tracksExpiry) {
+        this(id, sku, reference, barcode, name, unitPrice, purchasePrice, minStock,
+                wholesalePrice, wholesaleMinQty, unitsPerBox, packagesPerBox, unitsPerPackage,
+                saleType, stockTracked, categoryId, categoryName, taxRateId, taxRate,
+                taxRateLabel, description, image, netUnitWeightKg, grossUnitWeightKg, version,
+                businessUnitId, businessUnitName, businessUnitCode, tracksExpiry, null);
+    }
+
     public ProductDTO {
         unitsPerBox = Math.max(1, unitsPerBox);
         if (packagesPerBox <= 0 || unitsPerPackage <= 0) {
