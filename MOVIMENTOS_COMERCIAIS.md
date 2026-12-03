@@ -170,6 +170,8 @@ Documenta a **mercadoria expedida a um cliente** a partir de uma encomenda.
 - Entidade `DeliveryGuide` + linhas, série `GR` em `DocumentSeries` (número único **por empresa**).
 - Ciclo `PENDING_APPROVAL → APPROVED / REJECTED / CANCELLED`; o stock **sai (SALE) só na aprovação**
   (FEFO, via `inventoryService.registerMovement` — o mesmo caminho da faturação), MANAGER/ADMIN.
+- Uma saída com lote indicado no documento (venda, encomenda, devolução ao fornecedor) consome esse lote primeiro;
+  só a falta, ou uma saída sem lote, segue FEFO.
 - **Faturação:** gerar a guia tira a encomenda de `PENDING` (→ `GUIDE_PENDING` → `GUIDED`), logo
   `billOrder` deixa de a aceitar. A guia aprovada fatura-se com `DeliveryGuideBillingService`, sem
   mover stock. Anular essa fatura não repõe stock e devolve a encomenda a `GUIDED`.
@@ -267,7 +269,7 @@ Nenhum cria documento fiscal paralelo: o fiscal é sempre FT, RC, NC, ND ou GR. 
 | Guia de consignação | `CG` | `consignment` | `TRANSFER` loja → "Em consignação"; no acerto: devolvido volta, estragado `WASTE`, vendido faturado (FT) |
 | Talão de pesagem | `TP` | `weighbridge` | Nenhum (só peso); peso manual assinalado |
 | Adiantamento | — | `advances` | FT do sinal + RC; aplicar: NC + recibo de compensação (sem caixa nem diário); devolver: NC + anulação do RC |
-| Devolução ao fornecedor | `DF` | `purchases` | Saída do stock da compra; abate a dívida ao fornecedor e o IVA dedutível; D Fornecedores / C Mercadorias e IVA dedutível |
+| Devolução ao fornecedor | `DF` | `purchases` | `SUPPLIER_RETURN`: sai do lote da compra (a falta sai por FEFO); abate a dívida ao fornecedor e o IVA dedutível; D Fornecedores / C Mercadorias e IVA dedutível |
 | Vasilhame | — | `returnables` | `TRANSFER` loja ⇄ "Vasilhame em clientes"; não devolvido faturado (FT) |
 
 Armazéns de trânsito (`TransitWarehouseProvider`, tipo `TRANSIT`, sem venda no POS): **"Em consignação"** e

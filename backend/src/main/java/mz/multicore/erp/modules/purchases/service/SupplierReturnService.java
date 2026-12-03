@@ -94,7 +94,7 @@ public class SupplierReturnService {
             averageCostUpdater.beforeReturn(line.getProduct(), purchase.getWarehouse(), item.quantity(),
                     purchase.toBaseUnitCost(line.getUnitPrice()));
             inventoryService.registerMovement(line.getProduct(), purchase.getWarehouse(), item.quantity().negate(),
-                    "PURCHASE", line.getBatchNumber(), null, description);
+                    "SUPPLIER_RETURN", line.getBatchNumber(), null, description);
             line.setReturnedQuantity(returned.add(item.quantity()));
             LineCalculator.LineAmounts amounts = LineCalculator.compute(line.getUnitPrice(), item.quantity(),
                     BigDecimal.ZERO, line.getTaxRate() == null ? BigDecimal.ZERO : line.getTaxRate());

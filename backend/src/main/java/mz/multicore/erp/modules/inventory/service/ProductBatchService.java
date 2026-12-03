@@ -48,6 +48,11 @@ public class ProductBatchService {
     }
 
     @Transactional
+    public List<BatchConsumption> consumePreferring(Product product, Warehouse warehouse, BigDecimal quantity, String batchNumber) {
+        return mutationService.consumePreferring(product, warehouse, quantity, batchNumber);
+    }
+
+    @Transactional
     public ProductBatch ensureLegacyBatch(Product product, Warehouse warehouse, BigDecimal quantity) {
         return mutationService.ensureLegacyBatch(product, warehouse, quantity);
     }
