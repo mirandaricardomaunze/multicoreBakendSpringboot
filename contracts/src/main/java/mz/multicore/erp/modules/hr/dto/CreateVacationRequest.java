@@ -7,7 +7,8 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 public record CreateVacationRequest(
-        @NotNull Long employeeId,
+        /** {@code null} = the employee linked to the account (self-service, decision 2026-12-03). */
+        Long employeeId,
         @NotNull LocalDate startDate,
         @NotNull LocalDate endDate,
         @NotNull @Min(2000) @Max(2100) Integer yearReference,

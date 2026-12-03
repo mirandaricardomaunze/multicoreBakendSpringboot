@@ -55,6 +55,12 @@ public final class ApiRolePolicy {
     private ApiRolePolicy() {
     }
 
+    private static boolean isEmployeeSelfService(String method, String uri) {
+        boolean get = "GET".equalsIgnoreCase(method);
+        return (get && ("/api/hr/payslips".equals(uri) || "/api/hr/vacations".equals(uri)))
+                || ("POST".equalsIgnoreCase(method) && "/api/hr/vacations".equals(uri));
+    }
+
     public static boolean allows(String role, String method, String uri) {
         String normalized = role == null ? "" : role.trim().toUpperCase(Locale.ROOT);
         if ("ADMIN".equals(normalized)) {
@@ -87,6 +93,11 @@ public final class ApiRolePolicy {
             boolean read = "GET".equalsIgnoreCase(method) && uri.matches(PHYSICAL_COUNTING + "(/[0-9]+)?");
             boolean count = "POST".equalsIgnoreCase(method) && uri.matches(PHYSICAL_COUNTING + "/[0-9]+/count");
             return !normalized.isBlank() && (read || count);
+        }
+        if (isEmployeeSelfService(method, uri)) {
+            // Self-service (decision 2026-12-03): any role sees its own payslips and asks for its own vacations;
+            // the HR services filter to the employee linked to the account.
+            return !normalized.isBlank();
         }
         if (MANAGER_AREAS.stream().anyMatch(area -> matches(uri, area))) {
             return manager;
