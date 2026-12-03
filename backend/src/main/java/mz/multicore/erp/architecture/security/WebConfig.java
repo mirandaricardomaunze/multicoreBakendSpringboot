@@ -11,11 +11,14 @@ public class WebConfig implements WebMvcConfigurer {
 
     private final SecurityInterceptor securityInterceptor;
     private final mz.multicore.erp.architecture.version.ClientVersionInterceptor clientVersionInterceptor;
+    private final mz.multicore.erp.modules.licensing.controller.LicenseAcceptanceInterceptor licenseAcceptanceInterceptor;
 
     public WebConfig(SecurityInterceptor securityInterceptor,
-                     mz.multicore.erp.architecture.version.ClientVersionInterceptor clientVersionInterceptor) {
+                     mz.multicore.erp.architecture.version.ClientVersionInterceptor clientVersionInterceptor,
+                     mz.multicore.erp.modules.licensing.controller.LicenseAcceptanceInterceptor licenseAcceptanceInterceptor) {
         this.securityInterceptor = securityInterceptor;
         this.clientVersionInterceptor = clientVersionInterceptor;
+        this.licenseAcceptanceInterceptor = licenseAcceptanceInterceptor;
     }
 
     @Override
@@ -34,6 +37,12 @@ public class WebConfig implements WebMvcConfigurer {
                 // A API pública autentica por X-Api-Key no ApiKeyAuthenticationFilter; a empresa é a da chave. API-03.
                 // A loja online é pública (sem login): a empresa é a da loja do código no endereço. LO-04.
                 .excludePathPatterns("/api/auth/**", "/api/version", PublicApiRoutes.PATTERN, OnlineShopRoutes.PATTERN);
+
+        // The license in force must be accepted before the company uses the API (LICENCA_UTILIZADOR_SPEC).
+        registry.addInterceptor(licenseAcceptanceInterceptor)
+                .addPathPatterns("/api/**")
+                .excludePathPatterns("/api/auth/**", "/api/version", "/api/license/**", "/api/platform/**",
+                        "/api/monitoring/**", PublicApiRoutes.PATTERN, OnlineShopRoutes.PATTERN);
     }
 
     /**

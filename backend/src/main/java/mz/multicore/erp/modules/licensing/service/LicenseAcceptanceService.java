@@ -47,6 +47,20 @@ public class LicenseAcceptanceService {
         }
     }
 
+    /** Companies known to have accepted the current version: acceptance is never withdrawn for a version. */
+    private final java.util.Set<Long> acceptedCompanies = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Whether the company accepted the license in force (checked on every API request, so it is cached). */
+    @Transactional(readOnly = true)
+    public boolean isAccepted(Long companyId) {
+        if (companyId == null) return false;
+        if (acceptedCompanies.contains(companyId)) return true;
+        boolean accepted = repository.findByCompanyIdAndLicenseVersion(companyId, CURRENT_VERSION)
+                .filter(acceptance -> currentSha256.equals(acceptance.getLicenseSha256())).isPresent();
+        if (accepted) acceptedCompanies.add(companyId);
+        return accepted;
+    }
+
     @Transactional(readOnly = true)
     public LicenseTermsDTO currentTerms() {
         Long companyId = CurrentUserContext.getCurrentCompanyId();
@@ -87,6 +101,7 @@ public class LicenseAcceptanceService {
             auditLogService.logCurrent("LICENSE_ACCEPTED",
                     "Contrato " + CURRENT_VERSION + " aceite; SHA-256=" + currentSha256);
         }
+        acceptedCompanies.add(companyId);
         return toDTO(acceptance);
     }
 
