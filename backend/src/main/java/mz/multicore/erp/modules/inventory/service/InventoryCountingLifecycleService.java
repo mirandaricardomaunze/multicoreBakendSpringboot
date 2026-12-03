@@ -30,19 +30,21 @@ public class InventoryCountingLifecycleService {
     private final InventoryCountingWarehouseGuard warehouseGuard;
     private final InventoryService inventoryService;
     private final InventoryCountingQueryService queryService;
+    private final InventoryCountableStock countableStock;
 
     public InventoryCountingLifecycleService(InventoryPhysicalSessionRepository sessionRepository,
                                              InventoryPhysicalItemRepository itemRepository,
                                              ProductLookup productLookup,
                                              InventoryCountingWarehouseGuard warehouseGuard,
                                              InventoryService inventoryService,
-                                             InventoryCountingQueryService queryService) {
+                                             InventoryCountingQueryService queryService, InventoryCountableStock countableStock) {
         this.sessionRepository = sessionRepository;
         this.itemRepository = itemRepository;
         this.productLookup = productLookup;
         this.warehouseGuard = warehouseGuard;
         this.inventoryService = inventoryService;
         this.queryService = queryService;
+        this.countableStock = countableStock;
     }
 
     public InventorySessionDTO createSession(CreateInventorySessionRequest request, Long companyId) {
@@ -84,7 +86,7 @@ public class InventoryCountingLifecycleService {
             item.setProductCode(product.getSku());
             item.setProductName(product.getName());
             item.setBarcode(product.getBarcode());
-            item.setExpectedQuantity(queryService.warehouseStock(product.getId(), warehouse.getId()));
+            item.setExpectedQuantity(countableStock.of(companyId, product.getId(), warehouse.getId()));
             item.setCountedQuantity(BigDecimal.ZERO);
             item.setUnitCost(product.getPurchasePrice() != null ? product.getPurchasePrice() : BigDecimal.ZERO);
             item.recalculate();
@@ -145,7 +147,7 @@ public class InventoryCountingLifecycleService {
         if (session.getWarehouse() == null || (request.incrementMode() && item.isCounted())) {
             return;
         }
-        item.setExpectedQuantity(queryService.warehouseStock(item.getProduct().getId(), session.getWarehouse().getId()));
+        item.setExpectedQuantity(countableStock.of(session.getCompanyId(), item.getProduct().getId(), session.getWarehouse().getId()));
     }
 
     public InventorySessionDTO closeAndAdjustStock(Long sessionId, Long companyId) {
