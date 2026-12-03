@@ -75,11 +75,11 @@ class OnlineShopUiHarnessTest {
                     mock(WebhookApiClient.class), mock(OnlineShopApiClient.class));
             JTabbedPane tabs = firstOf(config, JTabbedPane.class);
             IntegrationsPanel integrations = (IntegrationsPanel) tabs.getComponentAt(tabs.indexOfTab("Integrações"));
-            List<Component> sections = List.of(integrations.getComponents());
+            JTabbedPane sections = integrations.sectionTabs();
             WebhooksPanel webhooks = firstOf(integrations, WebhooksPanel.class);
             OnlineShopSettingsPanel shop = firstOf(integrations, OnlineShopSettingsPanel.class);
             assertThat(shop).as("secção Loja online no separador Integrações").isNotNull();
-            assertThat(sections.indexOf(shop)).as("depois de Webhooks").isGreaterThan(sections.indexOf(webhooks));
+            assertThat(sections.indexOfComponent(shop)).as("depois de Webhooks").isGreaterThan(sections.indexOfComponent(webhooks));
             assertThat(SwingUtilities.getAncestorOfClass(ModernPanel.class, shop.codeField())).as("num card")
                     .isNotNull();
         });
