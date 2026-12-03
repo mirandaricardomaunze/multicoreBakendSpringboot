@@ -58,7 +58,7 @@ class UiTabScrollSupportTest {
 
         SwingUtilities.invokeAndWait(() -> tabs.dispatchEvent(wheel(tabs, 5)));
 
-        assertThat(viewport.getViewPosition().x).isPositive();
+        assertThat(positionOnEdt(viewport).x).isPositive();
     }
 
     @Test
@@ -69,7 +69,7 @@ class UiTabScrollSupportTest {
 
         SwingUtilities.invokeAndWait(() -> tabs.dispatchEvent(wheel(tabs, 250)));
 
-        assertThat(viewport.getViewPosition()).isEqualTo(new Point(0, 0));
+        assertThat(positionOnEdt(viewport)).isEqualTo(new Point(0, 0));
     }
 
     private static MouseWheelEvent wheel(JTabbedPane tabs, int y) {
@@ -94,6 +94,21 @@ class UiTabScrollSupportTest {
             tabs.doLayout();
             holder[0] = tabs;
         });
+        settleEdt();
+        return holder[0];
+    }
+
+    /**
+     * setSize posts a resize event whose listener (keepSelectedTabVisible) queues a scroll back to the selected tab.
+     * Without draining it first, that scroll could land after the wheel and undo it, so the test failed at random.
+     */
+    private static void settleEdt() throws Exception {
+        for (int i = 0; i < 3; i++) SwingUtilities.invokeAndWait(() -> {});
+    }
+
+    private static Point positionOnEdt(JViewport viewport) throws Exception {
+        Point[] holder = new Point[1];
+        SwingUtilities.invokeAndWait(() -> holder[0] = viewport.getViewPosition());
         return holder[0];
     }
 }
