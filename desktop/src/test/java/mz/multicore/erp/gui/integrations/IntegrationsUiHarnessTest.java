@@ -225,12 +225,12 @@ class IntegrationsUiHarnessTest {
                     mock(WebhookApiClient.class));
             JTabbedPane tabs = firstOf(config, JTabbedPane.class);
             IntegrationsPanel integrations = (IntegrationsPanel) tabs.getComponentAt(tabs.indexOfTab("Integrações"));
-            List<Component> sections = List.of(integrations.getComponents());
+            JTabbedPane sections = integrations.sectionTabs();
             ApiKeysPanel keys = firstOf(integrations, ApiKeysPanel.class);
             WebhooksPanel webhooks = firstOf(integrations, WebhooksPanel.class);
             assertThat(keys).isNotNull();
             assertThat(webhooks).as("secção Webhooks no separador Integrações").isNotNull();
-            assertThat(sections.indexOf(webhooks)).as("por baixo das chaves de API").isGreaterThan(sections.indexOf(keys));
+            assertThat(sections.indexOfComponent(webhooks)).as("por baixo das chaves de API").isGreaterThan(sections.indexOfComponent(keys));
         });
     }
 

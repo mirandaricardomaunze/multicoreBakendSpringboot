@@ -116,7 +116,7 @@ public class PhysicalInventoryPanel extends JPanel {
         sessionCombo.setPreferredSize(new Dimension(190, UIHelper.FORM_CONTROL_HEIGHT));
         sessionCombo.addActionListener(e -> onSessionSelected());
 
-        statusLabel = new JLabel(" [-] ");
+        statusLabel = new JLabel(" ");
         statusLabel.setFont(Typography.BODY_BOLD); statusLabel.setForeground(UIHelper.TEXT_LIGHT);
 
         countModeLabel = new JLabel("");
@@ -139,7 +139,7 @@ public class PhysicalInventoryPanel extends JPanel {
         manualQtyField.setPreferredSize(new Dimension(45, UIHelper.FORM_CONTROL_HEIGHT));
         manualQtyField.setHorizontalAlignment(JTextField.RIGHT);
 
-        recordCountBtn = UIHelper.createSuccessButton("Registar");
+        recordCountBtn = UIHelper.createSuccessButton("Registar"); recordCountBtn.setEnabled(false); // only with a session being counted
         recordCountBtn.setIcon(UIHelper.icon("fas-barcode", 13, Color.WHITE));
         recordCountBtn.addActionListener(e -> handleBarcodeScan());
 
@@ -167,14 +167,14 @@ public class PhysicalInventoryPanel extends JPanel {
     private void refreshSessions() {
         if (apiClient == null) return;
         UIHelper.loadAsync(this, apiClient::listSessions, sessions -> {
-            this.activeSessions = sessions;
+            this.activeSessions = sessions == null ? List.of() : sessions;
             sessionCombo.removeAllItems();
-            for (InventorySessionDTO s : sessions) sessionCombo.addItem(s.inventoryNumber() + " - " + s.description());
-            if (!sessions.isEmpty()) {
+            for (InventorySessionDTO s : activeSessions) sessionCombo.addItem(s.inventoryNumber() + " - " + s.description());
+            if (!activeSessions.isEmpty()) {
                 sessionCombo.setSelectedIndex(0);
                 onSessionSelected();
             } else {
-                currentSession = null;
+                currentSession = null; PhysicalInventoryViewCoordinator.showNoSession(itemsTable, tableModel, SignedInUser.isManagerOrAdmin());
                 updateKpiAndButtons();
             }
         }, null);
