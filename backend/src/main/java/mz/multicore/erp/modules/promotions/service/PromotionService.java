@@ -71,6 +71,11 @@ public class PromotionService {
         return discountCalculator.bestPromotion(companyId, productId, categoryId, quantity);
     }
 
+    public Optional<AppliedPromotion> bestPromotion(Long companyId, Long productId, Long categoryId, BigDecimal quantity,
+                                                    java.time.LocalDate day) {
+        return discountCalculator.bestPromotion(companyId, productId, categoryId, quantity, day);
+    }
+
     public BigDecimal effectiveDiscountPercent(Promotion promotion, BigDecimal quantity) {
         return discountCalculator.effectiveDiscountPercent(promotion, quantity);
     }

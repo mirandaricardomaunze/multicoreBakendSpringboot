@@ -50,7 +50,7 @@ class PosQuotationPriceGuardTest {
         product.setName("Cimento");
         product.setUnitPrice(new BigDecimal("100.00"));
         when(products.findByIdAndCompaniesId(7L, 1L)).thenReturn(Optional.of(product));
-        when(promotions.bestPromotion(any(), any(), any(), any())).thenReturn(Optional.empty());
+        when(promotions.bestPromotion(any(), any(), any(), any(), any())).thenReturn(Optional.empty());
     }
 
     @AfterEach

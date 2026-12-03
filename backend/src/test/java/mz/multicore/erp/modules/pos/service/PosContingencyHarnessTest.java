@@ -205,6 +205,8 @@ class PosContingencyHarnessTest {
         assertNotNull(result);
         assertEquals(contingencyRef, result.getContingencyReference());
         assertEquals("FT 2026/0099", result.getInvoiceNumber());
+        // Decision 2026-12-03: the invoice is dated the day it was sold at the till, not the day it synchronised.
+        assertEquals(java.time.LocalDate.of(2026, 9, 17), result.issueDate());
         verify(invoiceRepository).findByCompanyIdAndContingencyReference(COMPANY_ID, contingencyRef);
         verify(documentNumberService, times(1)).next(DocumentSeries.INVOICE);
     }

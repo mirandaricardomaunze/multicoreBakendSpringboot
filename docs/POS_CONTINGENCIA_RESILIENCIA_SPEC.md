@@ -71,3 +71,12 @@ public record POSCheckoutRequest(
     String contingencyReference // Novo campo opcional
 ) {}
 ```
+
+## Data e preços da venda em contingência (decisão do responsável, 2026-12-03)
+- A fatura de uma venda feita sem ligação fica com a **data em que foi vendida no balcão**, lida da referência de
+  contingência (`CONT-aaaaMMdd-HHmmss-XXXX`, escrita pelo desktop no momento da venda), e não com a da sincronização.
+- A tabela de preços do cliente, a validade da cotação e as promoções que autorizam desconto são as **desse dia**.
+- O vencimento e o lançamento contabilístico usam a mesma data; se esse mês já estiver fechado, a sincronização é
+  recusada e a venda fica "para rever".
+- Testes: `PosSaleMomentTest`, `PosContingencyHarnessTest` (PCR-01).
+

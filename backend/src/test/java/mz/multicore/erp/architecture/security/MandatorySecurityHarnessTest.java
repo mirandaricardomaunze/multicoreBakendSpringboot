@@ -62,7 +62,7 @@ class MandatorySecurityHarnessTest {
         product.setName("Arroz");
         product.setUnitPrice(new BigDecimal("100.00"));
         when(products.findByIdAndCompaniesId(7L, 1L)).thenReturn(Optional.of(product));
-        when(promotions.bestPromotion(any(), any(), any(), any())).thenReturn(Optional.empty());
+        when(promotions.bestPromotion(any(), any(), any(), any(), any())).thenReturn(Optional.empty());
     }
 
     @AfterEach
@@ -97,11 +97,11 @@ class MandatorySecurityHarnessTest {
     @Test
     @DisplayName("SC-16: Promoção activa dispensa o PIN; gerente também")
     void sc16_promotionAndManagerAllowed() {
-        when(promotions.bestPromotion(any(), any(), any(), any()))
+        when(promotions.bestPromotion(any(), any(), any(), any(), any()))
                 .thenReturn(Optional.of(new PromotionService.AppliedPromotion("Feira", new BigDecimal("30"))));
         assertThatCode(() -> guard.requireAuthorized(sale("30", null, null))).doesNotThrowAnyException();
 
-        when(promotions.bestPromotion(any(), any(), any(), any())).thenReturn(Optional.empty());
+        when(promotions.bestPromotion(any(), any(), any(), any(), any())).thenReturn(Optional.empty());
         CurrentUserContext.setCurrentUser("maria", "MANAGER");
         assertThatCode(() -> guard.requireAuthorized(sale("90", "1.00", null))).doesNotThrowAnyException();
     }
