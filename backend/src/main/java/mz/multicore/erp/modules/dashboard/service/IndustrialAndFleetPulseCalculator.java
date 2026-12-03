@@ -45,7 +45,8 @@ public class IndustrialAndFleetPulseCalculator {
             } else if (o.getStatus() == ProductionOrderStatus.COMPLETED) {
                 completed++;
             }
-            if (o.getTotalProductionCost() != null) {
+            // CIP is production cost still in progress: completed, planned or cancelled orders are not in it.
+            if (o.getStatus() == ProductionOrderStatus.IN_PROGRESS && o.getTotalProductionCost() != null) {
                 totalCip = totalCip.add(o.getTotalProductionCost());
             }
         }
@@ -64,17 +65,13 @@ public class IndustrialAndFleetPulseCalculator {
         BigDecimal totalEfficiency = BigDecimal.ZERO;
         int efficiencyCount = 0;
 
-        for (Vehicle v : vehicles) {
-            List<FuelLog> logs = vehicleLookup.listFuelLogsForVehicle(v.getId());
-            for (FuelLog log : logs) {
-                if (log.getLogTimestamp() != null && log.getLogTimestamp().isAfter(thirtyDaysAgo)) {
-                    if (log.getLitersFilled() != null) totalLiters = totalLiters.add(log.getLitersFilled());
-                    if (log.getTotalCost() != null) totalCost = totalCost.add(log.getTotalCost());
-                    if (log.getConsumptionRateKmPerLiter() != null && log.getConsumptionRateKmPerLiter().compareTo(BigDecimal.ZERO) > 0) {
-                        totalEfficiency = totalEfficiency.add(log.getConsumptionRateKmPerLiter());
-                        efficiencyCount++;
-                    }
-                }
+        // One query for the last 30 days of the company, instead of every vehicle's whole history.
+        for (FuelLog log : vehicleLookup.listFuelLogsForCompanySince(companyId, thirtyDaysAgo)) {
+            if (log.getLitersFilled() != null) totalLiters = totalLiters.add(log.getLitersFilled());
+            if (log.getTotalCost() != null) totalCost = totalCost.add(log.getTotalCost());
+            if (log.getConsumptionRateKmPerLiter() != null && log.getConsumptionRateKmPerLiter().compareTo(BigDecimal.ZERO) > 0) {
+                totalEfficiency = totalEfficiency.add(log.getConsumptionRateKmPerLiter());
+                efficiencyCount++;
             }
         }
 
