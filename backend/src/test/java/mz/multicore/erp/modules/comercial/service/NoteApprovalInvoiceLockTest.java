@@ -56,7 +56,7 @@ class NoteApprovalInvoiceLockTest {
         DebitNoteRepository notes = mock(DebitNoteRepository.class);
         when(notes.findInvoiceIdByIdAndCompanyId(6L, 1L)).thenReturn(Optional.of(11L));
         DebitNoteLifecycleService service = new DebitNoteLifecycleService(notes, invoices,
-                mock(DocumentNumberService.class), mock(AuditLogService.class), null, mock(DebitNoteQueryService.class));
+                mock(DocumentNumberService.class), mock(AuditLogService.class), null, mock(DebitNoteQueryService.class), null);
 
         assertThrows(BusinessRuleException.class, () -> service.approve(6L));
 
