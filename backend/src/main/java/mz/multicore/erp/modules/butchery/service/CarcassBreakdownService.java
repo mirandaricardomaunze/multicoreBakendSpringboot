@@ -218,6 +218,8 @@ public class CarcassBreakdownService {
                 throw new BusinessRuleException("Já não há " + DisplayNumbers.qty(line.getKg()) + " kg de " + line.getProduct().getName()
                         + " em stock (há " + DisplayNumbers.qty(available) + " kg): parte já foi vendida e a desmancha não se anula.");
             }
+            // Undo the entry: the cut leaves at the cost per kg it came in with, so its average returns to what it was.
+            averageCost.beforeReturn(line.getProduct(), breakdown.getWarehouse(), line.getKg(), line.getCostPerKg());
             movementService.registerMovement(line.getProduct(), breakdown.getWarehouse(), line.getKg().negate(), "REVERSAL",
                     null, null, description, null);
         }
