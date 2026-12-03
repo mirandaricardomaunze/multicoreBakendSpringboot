@@ -88,13 +88,8 @@ public class TableQuickPeekController {
 
         // 3. Ações no painel lateral
         peekPanel.setOnCloseAction(this::close);
-        peekPanel.setOnOpenFullAction(ignored -> {
-            int viewRow = table.getSelectedRow();
-            if (viewRow >= 0 && onOpenFullCallback != null) {
-                int modelRow = table.convertRowIndexToModel(viewRow);
-                onOpenFullCallback.accept(modelRow);
-            }
-        });
+        // "Ver Detalhes Completos" only appears when the screen has details to open (setOnOpenFullCallback).
+        peekPanel.setOnOpenFullAction(null);
     }
 
     public void toggle() {
@@ -207,6 +202,12 @@ public class TableQuickPeekController {
 
     public void setOnOpenFullCallback(IntConsumer callback) {
         this.onOpenFullCallback = callback;
+        peekPanel.setOnOpenFullAction(callback == null ? null : ignored -> {
+            int viewRow = table.getSelectedRow();
+            if (viewRow >= 0) {
+                onOpenFullCallback.accept(table.convertRowIndexToModel(viewRow));
+            }
+        });
     }
 
     public QuickPeekPanel getPeekPanel() {
