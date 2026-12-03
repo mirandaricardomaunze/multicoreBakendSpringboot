@@ -76,6 +76,8 @@ de caixa (depósito do líquido), evitando dupla contagem.
 Decisão de 2026-12-01: sem conta indicada, o depósito vai para a conta de tesouraria do tipo **Caixa** da
 empresa (nunca para um banco por omissão) e o valor depositado é o **contado** menos o fundo de abertura e
 os recebimentos de balcão; a diferença para o esperado fica na sessão como quebra ou sobra.
+Decisão de 2026-12-03: a **sangria** (dinheiro retirado da gaveta durante o turno) entra logo na conta Caixa; como
+o depósito do fecho conta só o numerário que ficou na gaveta, não há dupla contagem.
 
 ---
 

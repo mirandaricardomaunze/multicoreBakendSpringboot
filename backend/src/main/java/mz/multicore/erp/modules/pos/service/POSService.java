@@ -249,7 +249,11 @@ public class POSService {
 
     @Transactional
     public TillMovement addCashMovement(Long sessionId, String type, BigDecimal amount, String description) {
-        return sessionAndShiftService.addCashMovement(sessionId, type, amount, description);
+        TillMovement movement = sessionAndShiftService.addCashMovement(sessionId, type, amount, description);
+        // Decision 2026-12-03: a cash drop (sangria) leaves the drawer into the company's Caixa account, like the close deposit.
+        if ("SANGRIA".equals(movement.getMovementType().name())) financeService.cashAccountId().ifPresent(account ->
+                financeService.registerTransaction(account, "DEBIT", amount, "Sangria da sessão " + sessionId + ": " + description));
+        return movement;
     }
 
     @Transactional
