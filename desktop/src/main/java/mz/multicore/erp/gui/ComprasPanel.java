@@ -133,13 +133,13 @@ public class ComprasPanel extends JPanel {
         tabbedPane.addTab("Reposição", UIHelper.icon("fas-cart-arrow-down", 16, UIHelper.ACCENT_ORANGE), createReorderTab());
         tabbedPane.addTab("Encomendas a Fornecedor (EC-F)", UIHelper.icon("fas-clipboard-list", 16, UIHelper.ACCENT_BLUE), createPurchaseOrdersTab());
         tabbedPane.addTab("Contas a Pagar", UIHelper.icon("fas-hand-holding-usd", 16, UIHelper.REJECTED_RED), createPayablesTab());
+        tabbedPane.addTab("Divergências e Devoluções", UIHelper.icon("fas-exclamation-triangle", 16, UIHelper.ACCENT_ORANGE), new PurchaseReceivingIssuesPanel(purchaseApiClient));
         tabbedPane.addTab("Gestão de Fornecedores", UIHelper.icon("fas-truck-loading", 16, UIHelper.ACCENT), createFornecedoresTab());
         tabbedPane.addTab("Gestão de Negócios", UIHelper.icon("fas-briefcase", 16, UIHelper.ACCENT), businessUnitsPanel.buildPanel());
         if (supplierStatementPanel != null) {
             tabbedPane.addTab("Conta Corrente & Reconciliação", UIHelper.icon("fas-file-invoice", 16, UIHelper.ACCENT_CYAN), supplierStatementPanel);
         }
         tabbedPane.addTab("Custos de Importação", UIHelper.icon("fas-ship", 16, UIHelper.ACCENT_BLUE), landedCostPanel);
-
         tabbedPane.addChangeListener(e -> {
             if (supplierStatementPanel != null && tabbedPane.getSelectedComponent() == supplierStatementPanel) supplierStatementPanel.refreshData();
         });

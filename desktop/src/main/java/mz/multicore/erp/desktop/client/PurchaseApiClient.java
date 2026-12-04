@@ -9,6 +9,9 @@ import mz.multicore.erp.modules.purchases.dto.LandedCostDocumentDTO;
 import mz.multicore.erp.modules.purchases.dto.LandedCostPreviewDTO;
 import mz.multicore.erp.modules.purchases.dto.PayableDTO;
 import mz.multicore.erp.modules.purchases.dto.PayablesAgingDTO;
+import mz.multicore.erp.modules.purchases.dto.GoodsReceiptDiscrepancyDTO;
+import mz.multicore.erp.modules.purchases.dto.ResolveDiscrepancyRequest;
+import mz.multicore.erp.modules.purchases.dto.SupplierReturnDTO;
 import mz.multicore.erp.modules.purchases.dto.PurchaseDTO;
 import mz.multicore.erp.modules.purchases.dto.PurchaseOrderDTO;
 import mz.multicore.erp.modules.purchases.dto.ReceivePurchaseOrderRequest;
@@ -77,6 +80,22 @@ public class PurchaseApiClient {
     public List<PayableDTO> findPayablesByCompany(Long companyId) {
         return clientFactory.authenticatedClient()
                 .getList("/api/purchases/payables?companyId=" + companyId, PayableDTO.class);
+    }
+
+    /** Divergências de recepção: só as por resolver, ou todas do período. */
+    public List<GoodsReceiptDiscrepancyDTO> listDiscrepancies(boolean openOnly, java.time.LocalDate from, java.time.LocalDate to) {
+        String path = openOnly ? "/api/purchases/discrepancies/open" : "/api/purchases/discrepancies?from=" + from + "&to=" + to;
+        return clientFactory.authenticatedClient().getList(path, GoodsReceiptDiscrepancyDTO.class);
+    }
+
+    public GoodsReceiptDiscrepancyDTO resolveDiscrepancy(Long id, String resolutionNotes) {
+        return clientFactory.authenticatedClient().post("/api/purchases/discrepancies/" + id + "/resolve",
+                new ResolveDiscrepancyRequest(resolutionNotes), GoodsReceiptDiscrepancyDTO.class);
+    }
+
+    /** Devoluções a fornecedor (DF) da empresa. */
+    public List<SupplierReturnDTO> listSupplierReturns(Long companyId) {
+        return clientFactory.authenticatedClient().getList("/api/purchases/returns?companyId=" + companyId, SupplierReturnDTO.class);
     }
 
     /** Antiguidade das contas a pagar da empresa activa, por vencimento. */
