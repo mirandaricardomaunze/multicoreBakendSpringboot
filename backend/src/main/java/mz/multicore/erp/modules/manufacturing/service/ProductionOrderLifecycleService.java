@@ -5,6 +5,7 @@ import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.company.service.CompanyLookup;
 import mz.multicore.erp.modules.inventory.model.Warehouse;
+import mz.multicore.erp.modules.inventory.service.AverageCostUpdater;
 import mz.multicore.erp.modules.inventory.service.StockLookup;
 import mz.multicore.erp.modules.inventory.service.WarehouseLookup;
 import mz.multicore.erp.modules.manufacturing.dto.CreateProductionOrderRequest;
@@ -121,7 +122,7 @@ public class ProductionOrderLifecycleService {
 
         order.setTotalProductionCost(totalEstimated);
         order.setUnitProductionCost(plannedQty.compareTo(BigDecimal.ZERO) > 0
-                ? totalEstimated.divide(plannedQty, 2, RoundingMode.HALF_UP)
+                ? totalEstimated.divide(plannedQty, AverageCostUpdater.COST_SCALE, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO);
 
         ProductionOrder saved = productionOrderRepository.save(order);
@@ -199,7 +200,7 @@ public class ProductionOrderLifecycleService {
                     order.getOrderNumber(), null, description, null);
         }
         BigDecimal unitCost = qtyProduced.compareTo(BigDecimal.ZERO) > 0
-                ? totalActualCost.divide(qtyProduced, 2, RoundingMode.HALF_UP)
+                ? totalActualCost.divide(qtyProduced, AverageCostUpdater.COST_SCALE, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO;
 
         order.setProducedQuantity(qtyProduced);

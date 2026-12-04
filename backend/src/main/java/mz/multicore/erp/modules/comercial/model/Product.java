@@ -40,7 +40,8 @@ public class Product extends BaseEntity {
     @Column(name = "unit_price", nullable = false)
     private BigDecimal unitPrice;
 
-    @Column(name = "purchase_price")
+    /** Weighted average cost, 4 decimals (V181). */
+    @Column(name = "purchase_price", precision = 38, scale = 4)
     private BigDecimal purchasePrice = BigDecimal.ZERO;
 
     @Column(name = "min_stock")

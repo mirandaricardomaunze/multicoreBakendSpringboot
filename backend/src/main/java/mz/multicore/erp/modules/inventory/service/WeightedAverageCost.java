@@ -17,6 +17,9 @@ import java.util.Objects;
  */
 public final class WeightedAverageCost {
 
+    /** The average is kept with 4 decimals (V181): rounding it to the cent at every purchase drifted cheap items. */
+    public static final int SCALE = 4;
+
     private WeightedAverageCost() {
     }
 
@@ -26,11 +29,11 @@ public final class WeightedAverageCost {
         BigDecimal onHand = companyOnHand(stockRepository, product, warehouse);
         BigDecimal oldCost = product.getPurchasePrice() == null ? BigDecimal.ZERO : product.getPurchasePrice();
         if (onHand.signum() == 0 || oldCost.signum() == 0) {
-            product.setPurchasePrice(unitCost.setScale(2, RoundingMode.HALF_UP));
+            product.setPurchasePrice(unitCost.setScale(SCALE, RoundingMode.HALF_UP));
             return;
         }
         product.setPurchasePrice(onHand.multiply(oldCost).add(unitCost.multiply(quantity))
-                .divide(onHand.add(quantity), 2, RoundingMode.HALF_UP));
+                .divide(onHand.add(quantity), SCALE, RoundingMode.HALF_UP));
     }
 
     /**
@@ -46,13 +49,13 @@ public final class WeightedAverageCost {
         BigDecimal remaining = onHand.subtract(quantity);
         if (remaining.signum() <= 0 || oldCost.signum() == 0) return;
         product.setPurchasePrice(onHand.multiply(oldCost).subtract(quantity.multiply(unitCost))
-                .divide(remaining, 2, RoundingMode.HALF_UP).max(BigDecimal.ZERO));
+                .divide(remaining, SCALE, RoundingMode.HALF_UP).max(BigDecimal.ZERO));
     }
 
     /**
      * Custo acrescentado ao stock que já existe, sem entrada de quantidade (custos de importação,
      * MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC §4.4): o valor do stock da empresa sobe {@code addedCost} e o médio passa a
-     * {@code (stock × médio + custo) / stock}, 2 casas HALF_UP. Sem stock ou sem custo, nada muda.
+     * {@code (stock × médio + custo) / stock}, 4 casas HALF_UP. Sem stock ou sem custo, nada muda.
      */
     public static void absorb(StockRepository stockRepository, Product product, Warehouse warehouse,
                               BigDecimal addedCost) {
@@ -70,7 +73,7 @@ public final class WeightedAverageCost {
         if (addedCost == null || addedCost.signum() <= 0 || product.getId() == null) return currentCost;
         BigDecimal onHand = companyOnHand(stockRepository, product, warehouse);
         if (onHand.signum() == 0) return currentCost;
-        return onHand.multiply(currentCost).add(addedCost).divide(onHand, 2, RoundingMode.HALF_UP);
+        return onHand.multiply(currentCost).add(addedCost).divide(onHand, SCALE, RoundingMode.HALF_UP);
     }
 
     /** Stock do artigo em todos os armazéns da empresa do armazém indicado (nunca negativo). */

@@ -330,8 +330,8 @@ class ForeignCurrencyPurchaseTest {
         WeightedAverageCost.apply(stocks, product, warehouse,
                 BigDecimal.TEN, usd.toBaseUnitCost(new BigDecimal("100")));
 
-        // (10 × 6000 + 10 × 6390) / 20 = 6195,00 MT
-        assertEquals(new BigDecimal("6195.00"), product.getPurchasePrice());
+        // (10 × 6000 + 10 × 6390) / 20 = 6195,0000 MT (custo médio com 4 casas, V181)
+        assertEquals(new BigDecimal("6195.0000"), product.getPurchasePrice());
     }
 
     @Test

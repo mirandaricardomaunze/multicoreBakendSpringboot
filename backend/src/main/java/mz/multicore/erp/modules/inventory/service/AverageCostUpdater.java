@@ -17,6 +17,9 @@ import java.math.RoundingMode;
 @Component
 public class AverageCostUpdater {
 
+    /** Scale of every unit cost derived from the weighted average (4 decimals, V181). */
+    public static final int COST_SCALE = WeightedAverageCost.SCALE;
+
     private final StockRepository stockRepository;
     private final ProductCommandService productCommands;
 
