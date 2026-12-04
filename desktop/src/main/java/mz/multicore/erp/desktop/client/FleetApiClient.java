@@ -1,5 +1,9 @@
 package mz.multicore.erp.desktop.client;
 
+import mz.multicore.erp.modules.fleet.dto.RecordMaintenanceRequest;
+import mz.multicore.erp.modules.fleet.dto.UpdateServicePlanRequest;
+import mz.multicore.erp.modules.fleet.dto.VehicleMaintenanceDTO;
+import mz.multicore.erp.modules.fleet.dto.VehicleServiceStatusDTO;
 import mz.multicore.erp.modules.fleet.dto.CreateFleetManifestRequest;
 import mz.multicore.erp.modules.fleet.dto.CreateVehicleRequest;
 import mz.multicore.erp.modules.fleet.dto.FleetManifestDTO;
@@ -71,5 +75,23 @@ public class FleetApiClient {
 
     public List<mz.multicore.erp.modules.comercial.dto.DeliveryGuideDTO> listDeliveryGuides() {
         return clientFactory.authenticatedClient().getList("/api/comercial/delivery-guides", mz.multicore.erp.modules.comercial.dto.DeliveryGuideDTO.class);
+    }
+
+    /** Manutenção da frota (decisão 2026-12-04). */
+    public VehicleMaintenanceDTO recordMaintenance(RecordMaintenanceRequest request) {
+        return clientFactory.authenticatedClient().post("/api/fleet/maintenance", request, VehicleMaintenanceDTO.class);
+    }
+
+    public List<VehicleMaintenanceDTO> listMaintenance() {
+        return clientFactory.authenticatedClient().getList("/api/fleet/maintenance", VehicleMaintenanceDTO.class);
+    }
+
+    public List<VehicleServiceStatusDTO> serviceStatus() {
+        return clientFactory.authenticatedClient().getList("/api/fleet/maintenance/service-status", VehicleServiceStatusDTO.class);
+    }
+
+    public VehicleServiceStatusDTO setServicePlan(Long vehicleId, UpdateServicePlanRequest request) {
+        return clientFactory.authenticatedClient().put("/api/fleet/vehicles/" + vehicleId + "/service-plan", request,
+                VehicleServiceStatusDTO.class);
     }
 }
