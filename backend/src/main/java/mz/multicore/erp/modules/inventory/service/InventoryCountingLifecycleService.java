@@ -112,7 +112,10 @@ public class InventoryCountingLifecycleService {
 
         InventoryPhysicalItem item = null;
         if (request.itemId() != null) {
-            item = itemRepository.findById(request.itemId()).orElse(null);
+            // Only an item of this session: an id from another session or company is treated as unknown.
+            item = itemRepository.findById(request.itemId())
+                    .filter(found -> found.getSession() != null && session.getId().equals(found.getSession().getId()))
+                    .orElse(null);
         } else if (request.barcode() != null && !request.barcode().isBlank()) {
             item = itemRepository.findBySessionIdAndBarcode(sessionId, request.barcode().trim()).orElse(null);
         }

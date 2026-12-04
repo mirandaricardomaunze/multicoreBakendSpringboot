@@ -40,36 +40,37 @@ public class BankReconciliationApiClient {
         return clientFactory.authenticatedClient().getList("/api/finance/reconciliation/statements/" + statementId + "/items", BankStatementItemDTO.class);
     }
 
-    public BankReconciliationSummaryDTO getSummary(Long statementId) {
-        return clientFactory.authenticatedClient().get("/api/finance/reconciliation/statements/" + statementId + "/summary", BankReconciliationSummaryDTO.class);
+    /** The summary is per treasury account (bank balance, system balance, pending lines across statements). */
+    public BankReconciliationSummaryDTO getSummary(Long treasuryAccountId) {
+        return clientFactory.authenticatedClient().get("/api/finance/reconciliation/summary?accountId=" + treasuryAccountId, BankReconciliationSummaryDTO.class);
     }
 
     public BankStatementDTO importStatement(ImportBankStatementRequest request) {
-        return clientFactory.authenticatedClient().post("/api/finance/reconciliation/import", request, BankStatementDTO.class);
+        return clientFactory.authenticatedClient().post("/api/finance/reconciliation/statements/import", request, BankStatementDTO.class);
     }
 
     @SuppressWarnings("unchecked")
     public Map<String, Object> autoMatch(Long statementId) {
-        return clientFactory.authenticatedClient().post("/api/finance/reconciliation/auto-match/" + statementId, null, Map.class);
+        return clientFactory.authenticatedClient().post("/api/finance/reconciliation/statements/" + statementId + "/auto-match", null, Map.class);
     }
 
     public BankStatementItemDTO manualMatch(ManualReconciliationRequest request) {
-        return clientFactory.authenticatedClient().post("/api/finance/reconciliation/manual-match", request, BankStatementItemDTO.class);
+        return clientFactory.authenticatedClient().post("/api/finance/reconciliation/items/match", request, BankStatementItemDTO.class);
     }
 
     public BankStatementItemDTO unmatch(Long itemId) {
-        return clientFactory.authenticatedClient().post("/api/finance/reconciliation/unmatch/" + itemId, null, BankStatementItemDTO.class);
+        return clientFactory.authenticatedClient().post("/api/finance/reconciliation/items/" + itemId + "/unmatch", null, BankStatementItemDTO.class);
     }
 
     public BankStatementItemDTO createExpenseAndMatch(CreateBankExpenseAndMatchRequest request) {
-        return clientFactory.authenticatedClient().post("/api/finance/reconciliation/create-expense-match", request, BankStatementItemDTO.class);
+        return clientFactory.authenticatedClient().post("/api/finance/reconciliation/items/expense", request, BankStatementItemDTO.class);
     }
 
     public BankStatementDTO closeStatement(Long statementId) {
-        return clientFactory.authenticatedClient().post("/api/finance/reconciliation/close/" + statementId, null, BankStatementDTO.class);
+        return clientFactory.authenticatedClient().post("/api/finance/reconciliation/statements/" + statementId + "/close", null, BankStatementDTO.class);
     }
 
     public byte[] downloadReportPdf(Long statementId) {
-        return clientFactory.authenticatedClient().getBytes("/api/finance/reconciliation/report/" + statementId);
+        return clientFactory.authenticatedClient().getBytes("/api/finance/reconciliation/statements/" + statementId + "/pdf");
     }
 }

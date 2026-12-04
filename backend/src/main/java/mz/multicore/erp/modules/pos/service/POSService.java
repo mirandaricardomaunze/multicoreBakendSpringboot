@@ -221,10 +221,13 @@ public class POSService {
         }
         session = tillSessionRepository.save(session);
 
-        if (depositAccountId != null) {
-            BigDecimal netCash = expected.subtract(session.getOpeningBalance()).subtract(sessionAndShiftService.counterReceiptsNet(sessionId));
+        // Decision 2026-12-01: the drawer goes to the company's Caixa account unless one is chosen, and only the
+        // cash actually counted is deposited; the difference stays on the session as a shortage or surplus.
+        Long target = depositAccountId != null ? depositAccountId : financeService.cashAccountId().orElse(null);
+        if (target != null) {
+            BigDecimal netCash = closingBalanceReal.subtract(session.getOpeningBalance()).subtract(sessionAndShiftService.counterReceiptsNet(sessionId));
             if (netCash.compareTo(BigDecimal.ZERO) > 0) {
-                financeService.registerTransaction(depositAccountId, "DEBIT", netCash,
+                financeService.registerTransaction(target, "DEBIT", netCash,
                         "Depósito de fecho de caixa — sessão " + sessionId + " (operador " + session.getOperator() + ")");
             }
         }

@@ -34,7 +34,7 @@ public class InvoiceApprovalCallback implements ApprovalCallback {
     @Override
     @Transactional
     public void onApproved(Long documentId) {
-        invoiceRepository.findById(documentId).ifPresent(invoice -> {
+        invoiceRepository.findById(documentId).filter(InvoiceApprovalCallback::awaitsApproval).ifPresent(invoice -> {
             invoice.setStatus(InvoiceStatus.APPROVED);
             invoiceRepository.save(invoice);
 
@@ -48,10 +48,16 @@ public class InvoiceApprovalCallback implements ApprovalCallback {
     @Override
     @Transactional
     public void onRejected(Long documentId, String reason) {
-        invoiceRepository.findById(documentId).ifPresent(invoice -> {
+        invoiceRepository.findById(documentId).filter(InvoiceApprovalCallback::awaitsApproval).ifPresent(invoice -> {
             invoice.setStatus(InvoiceStatus.REJECTED);
             invoice.setRejectionReason(reason);
             invoiceRepository.save(invoice);
         });
+    }
+
+    /** A late decision must never reopen an invoice that was cancelled or already finished. */
+    private static boolean awaitsApproval(Invoice invoice) {
+        return invoice.getStatus() == InvoiceStatus.PENDING_DISCOUNT_APPROVAL
+                || invoice.getStatus() == InvoiceStatus.PENDING_APPROVAL;
     }
 }

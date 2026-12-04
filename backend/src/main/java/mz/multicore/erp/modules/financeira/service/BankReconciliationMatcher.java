@@ -52,7 +52,7 @@ public class BankReconciliationMatcher {
         Long companyId = CurrentUserContext.getCurrentCompanyId();
         BankStatement statement = statementRepository.findByIdAndCompanyId(statementId, companyId)
                 .orElseThrow(() -> new BusinessRuleException("Extracto não encontrado: " + statementId));
-
+        BankReconciliationGuards.requireOpen(statement);
         return autoMatchInternal(statement);
     }
 
@@ -143,8 +143,10 @@ public class BankReconciliationMatcher {
         BankStatementItem item = itemRepository.findByIdAndBankStatementCompanyId(statementItemId, companyId)
                 .orElseThrow(() -> new BusinessRuleException("Linha do extracto não encontrada."));
 
+        BankReconciliationGuards.requireOpen(item.getBankStatement());
         TreasuryTransaction tx = transactionRepository.findById(transactionId)
                 .orElseThrow(() -> new BusinessRuleException("Transacção de tesouraria não encontrada: " + transactionId));
+        BankReconciliationGuards.requireMatchable(item, tx);
 
         item.setStatus(BankStatementItemStatus.MATCHED);
         item.setMatchedTransaction(tx);
@@ -163,6 +165,7 @@ public class BankReconciliationMatcher {
         BankStatementItem item = itemRepository.findByIdAndBankStatementCompanyId(statementItemId, companyId)
                 .orElseThrow(() -> new BusinessRuleException("Linha do extracto não encontrada."));
 
+        BankReconciliationGuards.requireOpen(item.getBankStatement());
         item.setStatus(BankStatementItemStatus.UNMATCHED);
         item.setMatchedTransaction(null);
         item.setNotes(null);
@@ -180,6 +183,7 @@ public class BankReconciliationMatcher {
         BankStatementItem item = itemRepository.findByIdAndBankStatementCompanyId(statementItemId, companyId)
                 .orElseThrow(() -> new BusinessRuleException("Linha do extracto não encontrada."));
 
+        BankReconciliationGuards.requireOpen(item.getBankStatement());
         BigDecimal expenseAmount = amount != null ? amount : item.getAmount().abs();
         if (expenseAmount.signum() <= 0) {
             throw new BusinessRuleException("Valor do encargo bancário deve ser positivo.");

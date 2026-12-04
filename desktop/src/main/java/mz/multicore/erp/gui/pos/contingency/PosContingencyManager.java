@@ -213,6 +213,29 @@ public class PosContingencyManager {
         return syncedCount;
     }
 
+    /**
+     * Supervisor re-submission (spec POS_CONTINGENCIA_RESILIENCIA §3, REVISION_NEEDED → SYNCED): once the cause is
+     * fixed, the sale goes back to the queue. The server dedupes by contingency reference, so it is never billed twice.
+     */
+    public synchronized boolean resubmitForRevision(String contingencyReference) {
+        for (int i = 0; i < queue.size(); i++) {
+            PosContingencySale sale = queue.get(i);
+            if (sale.contingencyReference().equals(contingencyReference)
+                    && sale.status() == PosContingencyStatus.REVISION_NEEDED) {
+                queue.set(i, sale.withStatus(PosContingencyStatus.PENDING_SYNC, null, null));
+                saveToFile();
+                notifyListeners();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Sales the server refused: goods delivered and cash taken, but still without an official invoice. */
+    public int getRevisionCount() {
+        return (int) queue.stream().filter(s -> s.status() == PosContingencyStatus.REVISION_NEEDED).count();
+    }
+
     public List<PosContingencySale> getAllSales() {
         return Collections.unmodifiableList(new ArrayList<>(queue));
     }

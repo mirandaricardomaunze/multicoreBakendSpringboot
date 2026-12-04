@@ -258,6 +258,8 @@ public class ComercialInvoiceLifecycleService {
         invoice.setStatus(InvoiceStatus.CANCELLED);
         invoice.setCancellationReason(reason);
         invoiceRepository.save(invoice);
+        // Close any pending approval so it leaves the approvers' queue instead of being approved later.
+        if (approvalService != null) approvalService.cancelPendingForDocument("INVOICE", invoice.getId(), "Fatura anulada: " + reason);
         if (realisedSale) {
             eventPublisher.publishEvent(new InvoiceCancelledEvent(
                     invoice.getCompany().getId(), invoice.getId(), invoice.getInvoiceNumber(), LocalDate.now()));

@@ -95,10 +95,11 @@ public class AssetDepreciationBatchService {
             record.setDepreciationAmount(quota);
             record.setClosingBookValue(closing);
             record.setAccumulatedDepreciation(newAccum);
-            depreciationRepository.save(record);
+            depreciationRepository.save(record); // persist assigns the id on this instance
 
             if (eventPublisher != null) {
-                eventPublisher.publishEvent(new AssetDepreciatedEvent(companyId, asset.getId(), asset.getAssetCode(), calcDate, quota));
+                eventPublisher.publishEvent(new AssetDepreciatedEvent(companyId, asset.getId(), record.getId(),
+                        asset.getAssetCode(), calcDate, quota));
             }
 
             results.add(new DepreciationScheduleDTO(asset.getId(), asset.getAssetCode(), year, month, calcDate, opening, quota, closing, newAccum));

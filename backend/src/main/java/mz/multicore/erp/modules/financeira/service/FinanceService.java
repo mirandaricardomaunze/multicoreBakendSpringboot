@@ -64,6 +64,9 @@ public class FinanceService {
     @Transactional(readOnly = true)
     public TreasuryAccountType accountType(Long accountId) { return queryService.accountType(accountId); }
 
+    @Transactional(readOnly = true)
+    public java.util.Optional<Long> cashAccountId() { return queryService.cashAccountId(); }
+
     @Transactional
     public void registerAutoExpensePayout(BigDecimal amount, String description) {
         registerAutoExpensePayout(amount, description, null);

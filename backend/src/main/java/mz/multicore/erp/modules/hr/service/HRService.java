@@ -132,6 +132,9 @@ public class HRService {
 
     @Transactional
     public PayslipDTO markPayslipPaid(Long id) { return payslipLifecycleService.markPayslipPaid(id); }
+
+    /** One transaction: payslip status, treasury payout, liabilities and the ledger entry succeed or fail together. */
+    @Transactional
     public PayslipDTO markPayslipPaid(Long id, Long financeAccountId) { return payslipLifecycleService.markPayslipPaid(id, financeAccountId); }
 
     @Transactional
