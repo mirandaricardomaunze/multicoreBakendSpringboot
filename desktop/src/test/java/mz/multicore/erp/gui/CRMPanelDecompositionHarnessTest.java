@@ -42,7 +42,7 @@ class CRMPanelDecompositionHarnessTest {
         assertTrue(content.contains("new ModernPanel(16)"), "Falta new ModernPanel(16)");
         assertTrue(content.contains("UIHelper.tableCardTop(\"Pedidos dos Clientes\""),
                 "Falta UIHelper.tableCardTop com título Pedidos dos Clientes");
-        assertTrue(content.contains("UIHelper.tableCardTop(\"Folhas de Obra Registadas\", wsBar,\n                moreBtn, billBtn, newWsBtn)"),
+        assertTrue(content.contains("UIHelper.tableCardTop(\"Folhas de Obra Registadas\", wsBar,\n                refreshWsBtn, moreBtn, billBtn, newWsBtn)"),
                 "Falta UIHelper.tableCardTop com formato exacto para Folhas de Obra Registadas");
         assertTrue(content.contains("Acções da Folha"), "Falta ActionMenuButton Acções da Folha");
         assertTrue(content.contains("TableQuickPeekController.install(ticketsTable"), "Falta TableQuickPeekController.install(ticketsTable");

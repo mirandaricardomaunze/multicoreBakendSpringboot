@@ -87,6 +87,8 @@ public final class StockAlertsViewCoordinator {
         }
 
         if (owner.alertsSummary != null) {
+            // Hidden, not blank: an empty line kept a 40 px gap between the filters and the table (live review 2026-12-04).
+            owner.alertsSummary.setVisible(hide || expired > 0 || soon > 0);
             if (hide) {
                 owner.alertsSummary.setForeground(UIHelper.TEXT_MUTED);
                 owner.alertsSummary.setText("Quantidades ocultas — stock trancado (visível só para administradores).");

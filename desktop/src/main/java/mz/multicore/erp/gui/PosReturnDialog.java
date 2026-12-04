@@ -124,7 +124,7 @@ final class PosReturnDialog {
 
         JPanel panel = new JPanel(new BorderLayout(0, 10));
         panel.setOpaque(false);
-        panel.add(new JScrollPane(linesTable), BorderLayout.CENTER);
+        panel.add(UIHelper.styledScroll(linesTable), BorderLayout.CENTER);
         panel.add(UIHelper.createDialogForm(
                 "Armazém de entrada:", warehouseReturnCombo,
                 "Método de compensação:", methodCombo,

@@ -164,10 +164,10 @@ public class CRMPanel extends JPanel {
                 List.of(new TableFilter.ColumnFilter(wsEstado, 7)),
                 List.of(new TableFilter.PeriodFilter(wsPeriodo, 1)));
         JPanel wsBar = TableFilter.bar(wsSearch, TableFilter.label("Estado:"), wsEstado,
-                TableFilter.label("Data:", "fas-calendar-alt"), wsPeriodo, refreshWsBtn);
+                TableFilter.label("Data:", "fas-calendar-alt"), wsPeriodo);
         wsBar.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
         wsCard.add(UIHelper.tableCardTop("Folhas de Obra Registadas", wsBar,
-                moreBtn, billBtn, newWsBtn), BorderLayout.NORTH);
+                refreshWsBtn, moreBtn, billBtn, newWsBtn), BorderLayout.NORTH);
         wsCard.add(wsScroll, BorderLayout.CENTER);
         wsPanel.add(wsCard, BorderLayout.CENTER);
         return wsPanel;

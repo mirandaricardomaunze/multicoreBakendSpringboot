@@ -41,7 +41,9 @@ Regras de borda obrigatórias:
   esconde-se. Até 2026-11-29 mostrava "+100%", que a galeria ao vivo revelou como enganador (um mês novo
   aparecia como "duplicou").
 - Se $V_{anterior} == 0$ e $V_{atual} == 0 \implies 0.0\%$
-- Se $V_{anterior} > 0$ e $V_{atual} == 0 \implies -100.0\%$
+- Se $V_{anterior} > 0$ e $V_{atual} == 0 \implies$ sem variação (`null`): o selo esconde-se e o cartão mostra o
+  valor do período anterior (DA-01). Até 2026-12-04 mostrava "-100%", que ao dia 4 do mês comparava quatro dias
+  com o mês anterior inteiro e parecia uma queda total.
 - Em caso normal, cálculo com `BigDecimal.divide(..., 1, RoundingMode.HALF_UP)`.
 
 ### RF-03: Ticket Médio Comercial

@@ -73,10 +73,11 @@ final class StockAlertsPanel {
         owner.alertsSummary.setFont(Typography.EMPHASIS_BOLD);
         owner.alertsSummary.setForeground(UIHelper.TEXT_MUTED);
         owner.alertsSummary.setBorder(new EmptyBorder(Spacing.SM, Spacing.XXS, 0, 0));
+        owner.alertsSummary.setVisible(false);
 
         JPanel expHeaderPanel = new JPanel(new BorderLayout(0, 6));
         expHeaderPanel.setOpaque(false);
-        expHeaderPanel.setBorder(new EmptyBorder(0, 0, Spacing.MD, 0));
+        expHeaderPanel.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
         expHeaderPanel.add(expFilters, BorderLayout.CENTER);
         expHeaderPanel.add(owner.alertsSummary, BorderLayout.SOUTH);
 

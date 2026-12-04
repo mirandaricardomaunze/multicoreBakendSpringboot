@@ -96,14 +96,14 @@ final class HRTimeSheetPanel {
 
         JTextField search = TableFilter.searchField("Colaborador…");
         TableFilter.install(table, search);
-        JPanel bar = TableFilter.bar(search, refreshBtn);
+        JPanel bar = TableFilter.bar(search);
         bar.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
         JPanel filters = new JPanel(new BorderLayout(0, 8));
         filters.setOpaque(false);
         filters.add(periodFilters, BorderLayout.NORTH);
         filters.add(bar, BorderLayout.CENTER);
         card.add(UIHelper.tableCardTop("Folha de Ponto", filters,
-                moreBtn, closeBtn, entryBtn), BorderLayout.NORTH);
+                refreshBtn, moreBtn, closeBtn, entryBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
         tab.add(card, BorderLayout.CENTER);
 

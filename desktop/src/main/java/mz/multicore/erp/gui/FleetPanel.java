@@ -51,18 +51,8 @@ public final class FleetPanel extends JPanel {
         setBackground(UIHelper.BG_DARK);
         setBorder(Spacing.moduleRoot());
 
-        JPanel headerPanel = new JPanel();
-        headerPanel.setOpaque(false);
-        headerPanel.setLayout(new BoxLayout(headerPanel, BoxLayout.Y_AXIS));
-
-        JPanel titleRow = new JPanel(new BorderLayout());
-        titleRow.setOpaque(false);
-
-        feedback.setAlignmentX(Component.LEFT_ALIGNMENT);
-        titleRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        headerPanel.add(titleRow);
-        headerPanel.add(Box.createVerticalStrut(6));
-        headerPanel.add(feedback);
+        // Only the feedback banner sits above the KPIs: it hides itself when empty, so the KPI strip starts at the
+        // module margin like Armazéns. An empty title row and a strut used to push it 18 px lower.
 
         JPanel kpiGrid = KpiCard.createGrid(4);
         kpiGrid.add(KpiCard.createCard("Viaturas em Operação", kpiActiveCount, "Frota operacional activa",
@@ -76,7 +66,7 @@ public final class FleetPanel extends JPanel {
 
         JPanel northStack = new JPanel(new BorderLayout(0, 12));
         northStack.setOpaque(false);
-        northStack.add(headerPanel, BorderLayout.NORTH);
+        northStack.add(feedback, BorderLayout.NORTH);
         northStack.add(kpiGrid, BorderLayout.CENTER);
         add(northStack, BorderLayout.NORTH);
 

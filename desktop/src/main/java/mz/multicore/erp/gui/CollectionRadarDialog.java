@@ -178,12 +178,11 @@ public class CollectionRadarDialog {
 
         JPanel filterBar = TableFilter.bar(
                 searchField,
-                TableFilter.label("Horizonte:"), bucketCombo,
-                refreshBtn,
-                reminderBtn
+                TableFilter.label("Horizonte:"), bucketCombo
         );
 
-        tableCard.add(UIHelper.tableCardTop("Faturas no Radar de Cobrança e Prevenção", filterBar), BorderLayout.NORTH);
+        tableCard.add(UIHelper.tableCardTop("Faturas no Radar de Cobrança e Prevenção", filterBar,
+                refreshBtn, reminderBtn), BorderLayout.NORTH);
         tableCard.add(scroll, BorderLayout.CENTER);
         tableCard.add(ClientTablePagination.install(table), BorderLayout.SOUTH);
 

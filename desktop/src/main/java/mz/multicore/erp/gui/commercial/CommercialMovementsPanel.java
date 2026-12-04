@@ -61,6 +61,9 @@ public final class CommercialMovementsPanel extends JPanel {
         table.getColumnModel().getColumn(4).setCellRenderer(TableCellRenderers.quantity());
         table.getColumnModel().getColumn(7).setCellRenderer(TableCellRenderers.status());
         table.getColumnModel().getColumn(8).setCellRenderer(TableCellRenderers.money());
+        // "Nota de Débito" and "Recebido c/ divergência" fit at 1366 px; the free text columns take the rest.
+        int[] widths = {130, 100, 220, 180, 70, 200, 130, 170, 110};
+        for (int i = 0; i < widths.length; i++) table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         JScrollPane scroll = new JScrollPane(table);
         UIHelper.styleScrollPane(scroll);
 

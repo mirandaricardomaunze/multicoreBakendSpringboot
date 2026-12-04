@@ -63,7 +63,8 @@ public class AiAnalysisView extends JPanel {
         UIHelper.styleScrollPane(scroll);
         scroll.setPreferredSize(new Dimension(500, 46));
 
-        ModernButton button = UIHelper.createPrimaryButton("Analisar");
+        // The screen's one main action, green like every other main action (TABELAS_CONSISTENCIA_SPEC rule 10).
+        ModernButton button = UIHelper.createSuccessButton("Analisar");
         button.setName("askManagementAiButton");
         button.setIcon(UIHelper.icon("fas-lightbulb", 14));
         button.addActionListener(event -> ask(button));
@@ -87,7 +88,7 @@ public class AiAnalysisView extends JPanel {
         chipsRow.setOpaque(false);
         JLabel chipsLabel = new JLabel("Sugestões:");
         chipsLabel.setForeground(UIHelper.TEXT_MUTED);
-        chipsLabel.setFont(Typography.CAPTION);
+        chipsLabel.setFont(Typography.BODY);
         chipsRow.add(chipsLabel);
         addQuickChip(chipsRow, "Vendas 30 Dias", "Como estão as vendas nos últimos 30 dias?");
         addQuickChip(chipsRow, "Stock Crítico", "Quais artigos estão esgotados ou com stock crítico?");
@@ -102,8 +103,8 @@ public class AiAnalysisView extends JPanel {
 
     private void addQuickChip(JPanel container, String label, String query) {
         ModernButton chip = UIHelper.createSecondaryButton(label);
-        chip.setFont(Typography.CAPTION);
-        chip.setPreferredSize(new Dimension(chip.getPreferredSize().width, 26));
+        chip.setFont(Typography.BODY);
+        chip.setPreferredSize(new Dimension(chip.getPreferredSize().width, 30));
         chip.addActionListener(e -> {
             questionArea.setText(query);
             questionArea.requestFocusInWindow();

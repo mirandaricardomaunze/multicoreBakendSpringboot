@@ -94,10 +94,10 @@ class DashboardCommercialKpiHarnessTest {
                 BigDecimal.ZERO, BigDecimal.ZERO);
         assertThat(bothZero).isEqualByComparingTo("0.0");
 
-        // 3. Anterior positivo e atual zero -> -100.0%
+        // 3. Anterior positivo e atual zero -> sem selo (o cartão já mostra o valor anterior, DA-01)
         BigDecimal toZero = DashboardTrendCalculator.calculatePercentageChange(
                 BigDecimal.ZERO, new BigDecimal("800.00"));
-        assertThat(toZero).isEqualByComparingTo("-100.0");
+        assertThat(toZero).isNull();
 
         // 4. Parâmetros nulos -> retorno seguro sem NPE
         BigDecimal nullSafe = DashboardTrendCalculator.calculatePercentageChange(null, null);

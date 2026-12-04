@@ -9,6 +9,10 @@ import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * At most three action buttons per header, plus "Actualizar" as the first one, which does not count (as in Pedidos,
+ * the reference screen; docs/BOTAO_ACTUALIZAR_UNIFICADO_SPEC.md).
+ */
 class HrCrmUiErgonomicsHarnessTest {
 
     private static String source(String relative) throws IOException {
@@ -20,7 +24,7 @@ class HrCrmUiErgonomicsHarnessTest {
     @DisplayName("CRM: Folhas de obra respeitam o limite de 3 botões com agrupamento em ActionMenuButton")
     void crmWorkSheetsToolbarAdheresToMaxThreeButtons() throws IOException {
         String crm = source("CRMPanel.java");
-        assertThat(crm).contains("UIHelper.tableCardTop(\"Folhas de Obra Registadas\", wsBar,\n                moreBtn, billBtn, newWsBtn)");
+        assertThat(crm).contains("UIHelper.tableCardTop(\"Folhas de Obra Registadas\", wsBar,\n                refreshWsBtn, moreBtn, billBtn, newWsBtn)");
         assertThat(crm).contains("Acções da Folha");
         assertThat(crm).contains("Imprimir PDF", "Corrigir", "Anular", "Tarifa/hora");
     }
@@ -30,15 +34,15 @@ class HrCrmUiErgonomicsHarnessTest {
     void hrPanelToolbarsAdhereToMaxThreeButtons() throws IOException {
         String hr = source("HRPanel.java");
         // Colaboradores
-        assertThat(hr).contains("UIHelper.tableCardTop(\"Quadro de Colaboradores\", empBar,\n                consultationBtn, moreBtn, newBtn)");
+        assertThat(hr).contains("UIHelper.tableCardTop(\"Quadro de Colaboradores\", empBar,\n                refreshEmployeesBtn, consultationBtn, moreBtn, newBtn)");
         assertThat(hr).contains("Alternar Detalhes", "Ver Perfil");
         assertThat(hr).contains("Editar Colaborador", "Evolução Salarial", "Documentos", "Saúde Ocupacional");
         // Recibos de Salário
-        assertThat(hr).contains("UIHelper.tableCardTop(\"Recibos de Salário\", psBar,\n                documentsBtn, actionsBtn, newBtn)");
+        assertThat(hr).contains("UIHelper.tableCardTop(\"Recibos de Salário\", psBar,\n                refreshPayslipsBtn, documentsBtn, actionsBtn, newBtn)");
         assertThat(hr).contains("Documentos", "Folha Salarial");
         assertThat(hr).contains("Aprovar Recibo", "Marcar Pago", "Imprimir PDF", "Ficheiro de Pagamento");
         // Faltas
-        assertThat(hr).contains("UIHelper.tableCardTop(\"Registo de Faltas\", absBar,\n                exportBtn, actionsBtn, newBtn)");
+        assertThat(hr).contains("UIHelper.tableCardTop(\"Registo de Faltas\", absBar,\n                refreshAbsencesBtn, exportBtn, actionsBtn, newBtn)");
         assertThat(hr).contains("Acções da Falta");
         assertThat(hr).contains("Justificar", "Eliminar");
     }
@@ -47,12 +51,12 @@ class HrCrmUiErgonomicsHarnessTest {
     @DisplayName("RH Férias e Ponto: Cabeçalhos têm no máximo 3 botões")
     void hrVacationsAndTimeSheetAdhereToMaxThreeButtons() throws IOException {
         String vac = source("HRVacationsPanel.java");
-        assertThat(vac).contains("UIHelper.tableCardTop(\"Pedidos de Férias\", vacBar,\n                exportBtn, decisionBtn, newBtn)");
+        assertThat(vac).contains("UIHelper.tableCardTop(\"Pedidos de Férias\", vacBar,\n                refreshBtn, exportBtn, decisionBtn, newBtn)");
         assertThat(vac).contains("Decisão & Subsídio");
         assertThat(vac).contains("Aprovar", "Rejeitar", "Subsídio de Férias");
 
         String time = source("HRTimeSheetPanel.java");
-        assertThat(time).contains("UIHelper.tableCardTop(\"Folha de Ponto\", filters,\n                moreBtn, closeBtn, entryBtn)");
+        assertThat(time).contains("UIHelper.tableCardTop(\"Folha de Ponto\", filters,\n                refreshBtn, moreBtn, closeBtn, entryBtn)");
         assertThat(time).contains("Configurar Acréscimos", "Exportar PDF");
     }
 

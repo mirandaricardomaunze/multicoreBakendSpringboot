@@ -104,3 +104,6 @@ em todas as tabelas e esconde-se quando a tabela está vazia.
 | TC-15 | O diálogo que não cabe encolhe ao abrir; o que cabe não é mexido; instalado no arranque | `DialogFitHarnessTest.tc15_dialogsNeverOutgrowTheScreen` |
 | TC-16 | Todos os diálogos usam o cabeçalho e o rodapé comuns; margens e alinhamento da moldura | `DialogChromeHarnessTest.tc16_everyDialogUsesTheSharedFrame` |
 | TC-17 | Nenhum botão com contorno com texto ou ícone branco | `DialogChromeHarnessTest.tc17_noWhiteOnOutlineButtons` |
+| TC-18 | NUIT, telefone, IBAN e colunas só com "—" alinham à esquerda, como texto (a revisão ao vivo de 2026-12-04 viu NUIT e Responsável à direita, como valores) | `TableRowBandAndAlignmentHarnessTest.tc18_identifiersAndEmptyColumnsReadAsText` |
+| TC-19 | A risca e o tom de atenção de uma linha cobrem todas as células, também Qtd, Estado e Total (`TableCellRenderers`) | `TableRowBandAndAlignmentHarnessTest.tc19_attentionTintCoversEveryCellOfTheRow` |
+| TC-20 | Toda a tabela fica num scroll com `UIHelper.styledScroll` / `styleScrollPane`: sem ele, Qualidade & HST ficava sem "Sem registos." nem navegação por teclado | `TableRowBandAndAlignmentHarnessTest.tc20_noTableScrollsWithoutTheSharedStyle` |

@@ -86,6 +86,8 @@ public final class DashboardTrendCalculator {
     /**
      * Calculates percentage change as ((current - previous) / previous) * 100.
      * Returns null when the previous period is zero and the current is not: there is no base to compare with.
+     * Also null when the current period has no movement yet: on the 4th of the month "-100%" against the whole previous
+     * month read as a collapse, and the card's caption already shows the previous value (DA-01, RF-02, 2026-12-04).
      */
     public static BigDecimal calculatePercentageChange(BigDecimal current, BigDecimal previous) {
         BigDecimal cur = current != null ? current : BigDecimal.ZERO;
@@ -97,7 +99,7 @@ public final class DashboardTrendCalculator {
         }
 
         if (cur.compareTo(BigDecimal.ZERO) == 0) {
-            return BigDecimal.valueOf(-100.0);
+            return null;
         }
 
         BigDecimal diff = cur.subtract(prev);

@@ -161,6 +161,43 @@ class DesktopApiClientTest {
         assertTrue(req.headers().allValues("Accept").contains("application/pdf"));
     }
 
+    // SE-01/SE-02 — 401 com sessão: mensagem de sessão terminada e um só aviso por token.
+    @Test
+    void unauthorizedWithSession_reportsExpiryOnce_andExplains() throws Exception {
+        java.util.concurrent.atomic.AtomicInteger notices = new java.util.concurrent.atomic.AtomicInteger();
+        SessionExpiry.onExpired(notices::incrementAndGet);
+        try {
+            stubResponse(401, "{\"status\":401,\"error\":\"Unauthorized\"}");
+
+            ApiClientException first = assertThrows(ApiClientException.class, () -> client.get("/api/a", Sample.class));
+            assertThrows(ApiClientException.class, () -> client.getList("/api/b", Sample.class));
+
+            assertEquals(401, first.getStatusCode());
+            assertEquals(SessionExpiry.MESSAGE, first.getMessage());
+            assertEquals(1, notices.get(), "vários pedidos falhados não podem abrir vários avisos");
+        } finally {
+            SessionExpiry.onExpired(null);
+        }
+    }
+
+    // SE-03 — 401 sem sessão (login) mantém a mensagem do servidor e não força logout.
+    @Test
+    void unauthorizedWithoutSession_keepsServerMessage() throws Exception {
+        java.util.concurrent.atomic.AtomicInteger notices = new java.util.concurrent.atomic.AtomicInteger();
+        SessionExpiry.onExpired(notices::incrementAndGet);
+        try {
+            stubResponse(401, "{\"message\":\"Utilizador ou senha inválidos.\"}");
+
+            ApiClientException ex = assertThrows(ApiClientException.class,
+                    () -> anonymous.post("/api/auth/login", null, Sample.class));
+
+            assertEquals("Utilizador ou senha inválidos.", ex.getMessage());
+            assertEquals(0, notices.get());
+        } finally {
+            SessionExpiry.onExpired(null);
+        }
+    }
+
     record Sample(long id, String name) {}
     record LoginExpiry(Instant expiresAt) {}
 }

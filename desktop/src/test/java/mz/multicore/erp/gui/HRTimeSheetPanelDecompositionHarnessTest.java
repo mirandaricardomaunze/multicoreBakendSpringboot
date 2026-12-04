@@ -45,9 +45,9 @@ class HRTimeSheetPanelDecompositionHarnessTest {
         String content = Files.readString(ROOT.resolve("HRTimeSheetPanel.java"));
 
         assertTrue(content.contains("new ModernPanel(16)"), "Falta new ModernPanel(16)");
-        assertTrue(content.contains("UIHelper.tableCardTop(\"Folha de Ponto\", filters,\n                moreBtn, closeBtn, entryBtn)"),
+        assertTrue(content.contains("UIHelper.tableCardTop(\"Folha de Ponto\", filters,\n                refreshBtn, moreBtn, closeBtn, entryBtn)"),
                 "Falta UIHelper.tableCardTop com formatação exacta para Folha de Ponto");
-        assertTrue(content.contains("TableFilter.bar(search, refreshBtn)"), "Falta TableFilter.bar(search, refreshBtn)");
+        assertTrue(content.contains("TableFilter.bar(search)"), "Falta TableFilter.bar(search)");
         assertTrue(content.contains("UIHelper.ensureHeadersFit(table)"), "Falta UIHelper.ensureHeadersFit(table)");
         assertTrue(content.contains("TableQuickPeekController.install(table, card"),
                 "Falta TableQuickPeekController.install(table, card");

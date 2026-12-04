@@ -62,21 +62,16 @@ public class QualityCatalogTab extends JPanel {
         JPanel filterBar = TableFilter.bar(equipmentsSearchField);
 
         ModernButton refreshBtn = UIHelper.createRefreshButton(this::refresh);
-        ModernButton newEqBtn = UIHelper.createPrimaryButton("+ Novo Equipamento");
+        ModernButton newEqBtn = UIHelper.createSuccessButton("Novo Equipamento");
+        newEqBtn.setIcon(UIHelper.icon("fas-plus", 14));
         newEqBtn.addActionListener(e -> openEquipmentForm(null));
 
         ActionMenuButton eqMenu = UIHelper.createActionMenuButton("Gerir Equipamento");
         eqMenu.addAction("Editar Equipamento", UIHelper.icon("fas-edit", 13), this::editSelectedEquipment);
         eqMenu.addAction("Exportar Catálogo (PDF)", UIHelper.icon("fas-file-pdf", 13), this::exportEquipmentsList);
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
-        actions.setOpaque(false);
-        actions.add(refreshBtn);
-        actions.add(newEqBtn);
-        actions.add(eqMenu);
-
-        card.add(UIHelper.tableCardTop("Catálogo de Equipamentos & Prazos", actions, filterBar), BorderLayout.NORTH);
-        card.add(new JScrollPane(equipmentsTable), BorderLayout.CENTER);
+        card.add(UIHelper.tableCardTop("Equipamentos", filterBar, refreshBtn, eqMenu, newEqBtn), BorderLayout.NORTH);
+        card.add(UIHelper.styledScroll(equipmentsTable), BorderLayout.CENTER);
 
         equipmentsPager = new TablePager(this::loadPage);
         card.add(equipmentsPager, BorderLayout.SOUTH);
