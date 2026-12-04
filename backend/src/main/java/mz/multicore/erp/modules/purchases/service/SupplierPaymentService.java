@@ -86,9 +86,8 @@ public class SupplierPaymentService {
         if (financeAccountId == null) {
             throw new BusinessRuleException("Conta de tesouraria é obrigatória.");
         }
-        Purchase purchase = purchaseRepository.findById(purchaseId)
+        Purchase purchase = purchaseRepository.lockByIdAndCompanyId(purchaseId, CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Fatura de compra não encontrada."));
-        CurrentUserContext.requireCompany(purchase.getCompany() != null ? purchase.getCompany().getId() : null);
         if ("CANCELLED".equals(purchase.getStatus())) {
             throw new BusinessRuleException("Compra anulada não tem saldo a pagar.");
         }

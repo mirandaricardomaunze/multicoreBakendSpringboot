@@ -32,6 +32,7 @@ public final class AccountingPanel extends JPanel {
     private final AccountingBudgetVarianceTab budgetVarianceTab;
     private final AccountingStatementsTab statementsTab;
     private final AccountingCostCenterResultTab costCenterResultTab;
+    private final AccountingPeriodsTab periodsTab;
 
     public AccountingPanel(AccountingApiClient accountingApiClient) {
         this(accountingApiClient, null);
@@ -64,6 +65,7 @@ public final class AccountingPanel extends JPanel {
         this.budgetVarianceTab = new AccountingBudgetVarianceTab(accountingApiClient, feedback);
         this.statementsTab = new AccountingStatementsTab(accountingApiClient, feedback);
         this.costCenterResultTab = new AccountingCostCenterResultTab(accountingApiClient, printApiClient, feedback);
+        this.periodsTab = new AccountingPeriodsTab(accountingApiClient, feedback);
 
         JTabbedPane tabs = new JTabbedPane();
         UIHelper.styleTabbedPaneMulticore(tabs);
@@ -76,6 +78,7 @@ public final class AccountingPanel extends JPanel {
         tabs.addTab("Demonstrações", UIHelper.icon("fas-chart-line", 16, UIHelper.ACCENT_CYAN), statementsTab);
         tabs.addTab("Resultados por centro", UIHelper.icon("fas-project-diagram", 16, UIHelper.MODULE_ACCOUNTING),
                 costCenterResultTab);
+        tabs.addTab("Períodos", UIHelper.icon("fas-lock", 16, UIHelper.PENDING_YELLOW), periodsTab);
         add(tabs, BorderLayout.CENTER);
     }
 
@@ -87,6 +90,7 @@ public final class AccountingPanel extends JPanel {
         ledgerTab.loadLedger();
         budgetTab.onPanelSelected();
         budgetVarianceTab.onPanelSelected();
+        periodsTab.load();
     }
 
     /**

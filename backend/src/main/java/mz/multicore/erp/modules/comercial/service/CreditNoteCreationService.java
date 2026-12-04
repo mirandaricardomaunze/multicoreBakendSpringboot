@@ -75,7 +75,8 @@ public class CreditNoteCreationService {
             throw new BusinessRuleException("Motivo de nota de crédito inválido: " + request.reason());
         }
 
-        Invoice invoice = invoiceRepository.findById(request.invoiceId())
+        // Locked: two credit notes for the same invoice serialise, so the "remaining to return" check holds.
+        Invoice invoice = invoiceRepository.lockByIdAndCompanyId(request.invoiceId(), CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada."));
 
         CurrentUserContext.requireCompany(invoice.getCompany().getId());

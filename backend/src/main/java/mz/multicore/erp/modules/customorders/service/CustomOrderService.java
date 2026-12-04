@@ -108,8 +108,14 @@ public class CustomOrderService {
         CurrentUserContext.requireCompany(request.companyId());
         PermissionGuard.requireSeller("mudar estado da encomenda");
         Order order = requireOrder(orderId, request.companyId());
+        if (OrderStatus.CANCELLED.name().equals(order.getStatus())) {
+            throw new BusinessRuleException("A encomenda " + order.getOrderNumber() + " está anulada.");
+        }
         OrderCustomization c = customizationRepository.findByOrder(orderId, request.companyId())
                 .orElseThrow(() -> new BusinessRuleException("Defina primeiro a entrega da encomenda."));
+        if (c.getStage() == CustomOrderStage.DELIVERED && request.stage() != CustomOrderStage.DELIVERED) {
+            throw new BusinessRuleException("A encomenda " + order.getOrderNumber() + " já foi entregue.");
+        }
         c.setStage(request.stage());
         c = customizationRepository.save(c);
         auditLogService.logCurrent("CUSTOM_ORDER_STAGE", "Encomenda " + order.getOrderNumber() + ": " + request.stage().name() + ".");

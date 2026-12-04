@@ -136,6 +136,7 @@ public class PosCheckoutAndPaymentService {
         if (request.contingencyReference() != null && !request.contingencyReference().isBlank()) {
             invoice.setContingencyReference(request.contingencyReference().trim());
             invoice.setPosRequestFingerprint(requestFingerprint);
+            invoice.setDocumentDate(PosSaleMoment.dayOf(request)); // decision 2026-12-03: the day it was sold at the till
         }
         invoice.setClient(client);
         String resolvedCustomerName = walkInLabel != null ? walkInLabel : client.getName();
@@ -146,7 +147,7 @@ public class PosCheckoutAndPaymentService {
         invoice.setCompany(company);
         invoice.setWarehouse(warehouse);
         invoice.setStatus(InvoiceStatus.PAID);
-        invoice.assignDueDate(LocalDate.now(), null);
+        invoice.assignDueDate(PosSaleMoment.dayOf(request), null);
         invoice.setSalesChannel(SalesChannel.POS);
         invoice.setInvoiceNumber(documentNumberService.next(DocumentSeries.INVOICE));
         invoice.setCreatedBy(request.operator() != null && !request.operator().isBlank() ? request.operator() : "SYSTEM");
@@ -224,7 +225,7 @@ public class PosCheckoutAndPaymentService {
         BigDecimal costOfGoods = savedInvoice.getLines().stream().map(InvoiceLine::lineCost).reduce(BigDecimal.ZERO, BigDecimal::add);
         eventPublisher.publishEvent(new SaleRegisteredEvent(
                 savedInvoice.getCompany().getId(), savedInvoice.getId(), savedInvoice.getInvoiceNumber(),
-                LocalDate.now(), savedInvoice.getTotalBeforeTax(), savedInvoice.getTaxAmount(),
+                savedInvoice.issueDate(), savedInvoice.getTotalBeforeTax(), savedInvoice.getTaxAmount(),
                 savedInvoice.getTotalAmount(), costOfGoods, moneyNow, cashNow.signum() > 0, cashNow,
                 warehouse == null ? null : warehouse.getId()));
         return savedInvoice;

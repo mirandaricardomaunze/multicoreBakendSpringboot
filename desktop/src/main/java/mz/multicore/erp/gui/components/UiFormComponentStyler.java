@@ -405,6 +405,7 @@ final class UiFormComponentStyler {
             case "TRANSFER", "TRANSFERENCIA", "TRANSFERÊNCIA" -> "Transferência";
             case "ADJUSTMENT", "AJUSTE" -> "Ajuste";
             case "RETURN", "DEVOLUCAO", "DEVOLUÇÃO" -> "Devolução";
+            case "SUPPLIER_RETURN" -> "Devolução a fornecedor";
             case "REVERSAL", "ESTORNO" -> "Estorno";
             case "ESGOTADO" -> "Esgotado";
             case "CRITICO", "CRÍTICO" -> "Crítico";

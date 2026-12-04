@@ -122,7 +122,9 @@ public class HrAbsenceAndVacationService {
     }
 
     public VacationDTO submitVacation(CreateVacationRequest request) {
-        Employee employee = guard.findActiveEmployee(request.employeeId());
+        Employee employee = request.employeeId() != null ? guard.findActiveEmployee(request.employeeId())
+                : guard.findSelfEmployee().orElseThrow(() -> new BusinessRuleException(
+                        "A sua conta não está associada a nenhum colaborador. Peça ao RH para fazer a associação."));
         guard.ensureCanActFor(employee);
         if (request.endDate().isBefore(request.startDate())) {
             throw new BusinessRuleException("A data de fim não pode ser anterior à data de início.");
@@ -162,6 +164,7 @@ public class HrAbsenceAndVacationService {
         if (!"PENDING".equals(v.getStatus())) {
             throw new BusinessRuleException("Apenas pedidos pendentes podem ser decididos.");
         }
+        guard.ensureNotDecidingOwn(v.getEmployee(), "decidir férias");
         if (!approve && (rejectionReason == null || rejectionReason.isBlank())) {
             throw new BusinessRuleException("Indique o motivo da rejeição das férias.");
         }
@@ -181,7 +184,10 @@ public class HrAbsenceAndVacationService {
     }
 
     public List<VacationDTO> getAllVacations() {
+        // Self-service (decision 2026-12-03): whoever is not HR management only sees their own requests.
+        Long selfId = guard.isHrManager() ? null : guard.findSelfEmployee().map(Employee::getId).orElse(-1L);
         return vacationRepository.findAllWithEmployeeByCompanyId(guard.currentCompanyId()).stream()
+                .filter(v -> selfId == null || selfId.equals(v.getEmployee().getId()))
                 .map(this::vacationToDTO).collect(Collectors.toList());
     }
 

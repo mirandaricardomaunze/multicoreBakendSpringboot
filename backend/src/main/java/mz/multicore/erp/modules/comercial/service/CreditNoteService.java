@@ -55,7 +55,7 @@ public class CreditNoteService {
         CreditNoteCreationService cService = new CreditNoteCreationService(
                 creditNoteRepository, invoiceRepository, warehouseLookup, documentNumberService, qService, java.util.List.of());
         CreditNoteLifecycleService lService = new CreditNoteLifecycleService(
-                creditNoteRepository, inventoryService, auditLogService, eventPublisher, qService);
+                creditNoteRepository, inventoryService, auditLogService, eventPublisher, qService, invoiceRepository);
         this.creationService = cService;
         this.lifecycleService = lService;
         this.queryService = qService;

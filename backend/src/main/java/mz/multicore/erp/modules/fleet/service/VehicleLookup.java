@@ -52,6 +52,11 @@ public class VehicleLookup {
                 .orElseThrow(() -> new BusinessRuleException(VEHICLE_NOT_FOUND));
     }
 
+    /** Fuel logs of the company's vehicles since a moment, in one query (dashboards). */
+    public List<FuelLog> listFuelLogsForCompanySince(Long companyId, java.time.LocalDateTime since) {
+        return companyId == null ? List.of() : fuelLogRepository.findByVehicleCompanyIdAndLogTimestampAfter(companyId, since);
+    }
+
     /** Abastecimentos da viatura, do mais recente para o mais antigo. */
     public List<FuelLog> listFuelLogsForVehicle(Long vehicleId) {
         if (vehicleId == null) {

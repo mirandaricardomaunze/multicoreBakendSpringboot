@@ -17,6 +17,8 @@ public interface SalesGoalBonusRepository extends JpaRepository<SalesGoalBonus, 
 
     List<SalesGoalBonus> findByCompanyIdAndEmployeeIdAndStatus(Long companyId, Long employeeId, BonusStatus status);
 
+    List<SalesGoalBonus> findByCompanyIdAndPayslipId(Long companyId, Long payslipId);
+
     List<SalesGoalBonus> findByGoalId(Long goalId);
 
     Optional<SalesGoalBonus> findByIdAndCompanyId(Long id, Long companyId);

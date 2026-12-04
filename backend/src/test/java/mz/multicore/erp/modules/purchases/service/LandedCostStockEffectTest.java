@@ -263,6 +263,7 @@ class LandedCostStockEffectTest {
             purchase.addLine(line);
         }
         when(purchases.findById(id)).thenReturn(Optional.of(purchase));
+        when(purchases.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(id), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(purchase));
     }
 
     private void stubSupplier(Long id, String name) {

@@ -181,6 +181,7 @@ class LandedCostDocumentTest {
     @Test
     void lc01_compraInexistenteNaoEhEncontrada() {
         when(purchases.findById(99L)).thenReturn(Optional.empty());
+        when(purchases.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(99L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.empty());
 
         assertThrows(BusinessRuleException.class,
                 () -> service.register(request(List.of(99L), null, null)));
@@ -358,6 +359,7 @@ class LandedCostDocumentTest {
         Purchase freight = savedPayables.get(0);
         when(purchases.findByCompanyId(COMPANY_ID)).thenReturn(List.of(freight));
         when(purchases.findById(freight.getId())).thenReturn(Optional.of(freight));
+        when(purchases.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(freight.getId()), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(freight));
 
         FinanceService finance = mock(FinanceService.class);
         when(finance.accountType(ACCOUNT_ID)).thenReturn(TreasuryAccountType.BANK);
@@ -410,5 +412,6 @@ class LandedCostDocumentTest {
         purchase.setDocumentKind(kind);
         purchase.setPurchaseNumber(number);
         when(purchases.findById(id)).thenReturn(Optional.of(purchase));
+        when(purchases.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(id), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(purchase));
     }
 }

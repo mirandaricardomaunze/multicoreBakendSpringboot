@@ -265,7 +265,7 @@ public class MainFrame extends JFrame {
         setLayout(new BorderLayout());
         // A empresa guardada é escolhida primeiro: o nome e o menu da sidebar dependem dela.
         JComboBox<DesktopSession.CompanyAccess> companyCombo = buildCompanyCombo();
-        sidebar = buildSidebar();
+        sidebar = buildSidebar(hrApiClient);
         if (sectorModules != null) sectorModules.applyProfileAsync(sidebar);
         if (comercialPanel != null) comercialPanel.onTabChanged(() -> syncSidebar("comercial", ""));
         topBar = topBarBuilder.build(superAdmin, this, this::openGlobalSearch, this::openRecentItemsHistory,
@@ -362,12 +362,12 @@ public class MainFrame extends JFrame {
         return sidebar;
     }
 
-    private CollapsibleSidebar buildSidebar() {
+    private CollapsibleSidebar buildSidebar(HRApiClient hrApiClient) {
         return MainFrameSidebarBuilder.build(
                 desktopSessionStore.requireSession(),
                 superAdmin,
                 this::navigate,
-                comercialPanel, sectorModules
+                comercialPanel, sectorModules, hrApiClient
         );
     }
 
@@ -562,7 +562,7 @@ public class MainFrame extends JFrame {
     }
 
     public void openBackupDialog() {
-        new mz.multicore.erp.gui.components.DatabaseBackupDialog(this, backupApiClient).setVisible(true);
+        mz.multicore.erp.gui.components.DatabaseBackupDialog.openFor(this, backupApiClient);
     }
 
     public void openCurrencyDialog() {

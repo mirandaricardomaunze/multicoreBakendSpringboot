@@ -15,6 +15,8 @@ import java.util.Optional;
 public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
     List<Receipt> findByCompanyId(Long companyId);
 
+    List<Receipt> findByInvoiceIdAndCompanyId(Long invoiceId, Long companyId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from Receipt r where r.id = :id and r.company.id = :companyId")
     Optional<Receipt> lockByIdAndCompanyId(@Param("id") Long id, @Param("companyId") Long companyId);

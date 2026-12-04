@@ -25,7 +25,7 @@ class InventoryCountingItemOwnershipTest {
     private final InventoryCountingQueryService queryService = mock(InventoryCountingQueryService.class);
     private final InventoryCountingLifecycleService service = new InventoryCountingLifecycleService(
             sessionRepository, itemRepository, mock(ProductLookup.class), mock(InventoryCountingWarehouseGuard.class),
-            mock(InventoryService.class), queryService);
+            mock(InventoryService.class), queryService, mock(InventoryCountableStock.class));
 
     @Test
     void recordCount_itemOfAnotherSession_isRejectedAndUntouched() {

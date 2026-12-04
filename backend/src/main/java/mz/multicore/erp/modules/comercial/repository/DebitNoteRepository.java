@@ -29,4 +29,7 @@ public interface DebitNoteRepository extends JpaRepository<DebitNote, Long> {
     Optional<DebitNote> findByIdWithLinesAndCompanyId(@Param("id") Long id, @Param("companyId") Long companyId);
 
     long countByCompanyId(Long companyId);
+
+    @Query("SELECT n.invoice.id FROM DebitNote n WHERE n.id = :id AND n.company.id = :companyId")
+    Optional<Long> findInvoiceIdByIdAndCompanyId(@Param("id") Long id, @Param("companyId") Long companyId);
 }

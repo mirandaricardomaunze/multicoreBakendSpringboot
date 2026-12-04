@@ -494,6 +494,31 @@ class POSServiceTest {
         verify(financeService, never()).registerTransaction(any(), eq("DEBIT"), any(), any());
     }
 
+    @Test
+    void sangria_entraNaContaCaixa() {
+        // Decisão 2026-12-03: a sangria sai da gaveta para a conta Caixa, como o depósito do fecho.
+        CurrentUserContext.setCurrentUser("gerente", "MANAGER");
+        when(tillSessionRepository.lockByIdAndCompanyId(1L, COMPANY_ID)).thenReturn(Optional.of(openSession));
+        when(tillMovementRepository.findByTillSessionId(1L)).thenReturn(List.of(cashSale("500")));
+        when(tillMovementRepository.save(any(TillMovement.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(financeService.cashAccountId()).thenReturn(Optional.of(77L));
+
+        service.addCashMovement(1L, "SANGRIA", new BigDecimal("300"), "Excesso de numerário");
+
+        verify(financeService).registerTransaction(eq(77L), eq("DEBIT"), eq(new BigDecimal("300")), contains("Sangria"));
+    }
+
+    @Test
+    void suprimento_naoMexeNaTesouraria() {
+        CurrentUserContext.setCurrentUser("gerente", "MANAGER");
+        when(tillSessionRepository.lockByIdAndCompanyId(1L, COMPANY_ID)).thenReturn(Optional.of(openSession));
+        when(tillMovementRepository.save(any(TillMovement.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.addCashMovement(1L, "SUPRIMENTO", new BigDecimal("100"), "Troco");
+
+        verify(financeService, never()).registerTransaction(any(), any(), any(), any());
+    }
+
     private static TillMovement cashSale(String amount) {
         TillMovement sale = new TillMovement();
         sale.setMovementType(TillMovementType.SALE);

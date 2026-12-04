@@ -92,6 +92,7 @@ class CreditNoteServiceTest {
         Invoice invoice = invoiceWithLine(10L, new BigDecimal("5"), new BigDecimal("100"), new BigDecimal("0.16"));
         invoice.setTotalAmount(new BigDecimal("580.00"));
         when(invoiceRepository.findById(1L)).thenReturn(Optional.of(invoice));
+        when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(invoice));
         when(warehouseRepository.findById(20L)).thenReturn(Optional.of(warehouse));
         when(creditNoteRepository.sumNonVoidedReturnedByInvoiceLineId(10L)).thenReturn(BigDecimal.ZERO);
         when(documentNumberService.next(DocumentSeries.CREDIT_NOTE)).thenReturn("NC-2026/1");
@@ -111,6 +112,7 @@ class CreditNoteServiceTest {
         Invoice invoice = invoiceWithLine(10L, new BigDecimal("5"), new BigDecimal("100"), BigDecimal.ZERO);
         invoice.setTotalAmount(new BigDecimal("500.00"));
         when(invoiceRepository.findById(1L)).thenReturn(Optional.of(invoice));
+        when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(invoice));
         when(warehouseRepository.findById(20L)).thenReturn(Optional.of(warehouse));
         // Já foram devolvidas 4 das 5 — só resta 1, mas pedem 2.
         when(creditNoteRepository.sumNonVoidedReturnedByInvoiceLineId(10L)).thenReturn(new BigDecimal("4"));
@@ -125,6 +127,7 @@ class CreditNoteServiceTest {
         Invoice invoice = invoiceWithLine(10L, new BigDecimal("5"), new BigDecimal("100"), BigDecimal.ZERO);
         invoice.setTotalAmount(new BigDecimal("1.00")); // fatura "barata" face às linhas
         when(invoiceRepository.findById(1L)).thenReturn(Optional.of(invoice));
+        when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(invoice));
         when(warehouseRepository.findById(20L)).thenReturn(Optional.of(warehouse));
         when(creditNoteRepository.sumNonVoidedReturnedByInvoiceLineId(10L)).thenReturn(BigDecimal.ZERO);
         when(documentNumberService.next(DocumentSeries.CREDIT_NOTE)).thenReturn("NC-2026/1");

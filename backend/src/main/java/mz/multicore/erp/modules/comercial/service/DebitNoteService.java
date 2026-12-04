@@ -44,7 +44,7 @@ public class DebitNoteService {
         this.queryService = query;
         this.lifecycleService = new DebitNoteLifecycleService(
                 debitNoteRepository, invoiceRepository, documentNumberService,
-                auditLogService, eventPublisher, query);
+                auditLogService, eventPublisher, query, null);
     }
 
     @Transactional

@@ -133,7 +133,7 @@ public class POSService {
             InvoiceNoteLookup noteLookup, InvoiceNoteCommandService noteCommands,
             OrderCommandService orderCommands, ShiftReconciliationRepository shiftReconciliationRepository) {
         PosSessionAndShiftService sss = new PosSessionAndShiftService(
-                tillSessionRepository, tillMovementRepository, shiftReconciliationRepository, auditLogService);
+                tillSessionRepository, tillMovementRepository, shiftReconciliationRepository, auditLogService, null);
         PosZReportCalculator zrc = new PosZReportCalculator(
                 tillSessionRepository, tillMovementRepository, paymentEntryRepository, shiftReconciliationRepository, sss);
         PosReturnAndVoucherService rvs = new PosReturnAndVoucherService(
@@ -249,7 +249,11 @@ public class POSService {
 
     @Transactional
     public TillMovement addCashMovement(Long sessionId, String type, BigDecimal amount, String description) {
-        return sessionAndShiftService.addCashMovement(sessionId, type, amount, description);
+        TillMovement movement = sessionAndShiftService.addCashMovement(sessionId, type, amount, description);
+        // Decision 2026-12-03: a cash drop (sangria) leaves the drawer into the company's Caixa account, like the close deposit.
+        if ("SANGRIA".equals(movement.getMovementType().name())) financeService.cashAccountId().ifPresent(account ->
+                financeService.registerTransaction(account, "DEBIT", amount, "Sangria da sessão " + sessionId + ": " + description));
+        return movement;
     }
 
     @Transactional

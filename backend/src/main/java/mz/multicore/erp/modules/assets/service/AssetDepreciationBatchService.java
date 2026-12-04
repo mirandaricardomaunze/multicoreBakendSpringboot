@@ -50,6 +50,10 @@ public class AssetDepreciationBatchService {
     public List<DepreciationScheduleDTO> runMonthlyDepreciation(Long companyId, int year, int month) {
         if (companyId == null) throw new BusinessRuleException("A empresa activa é obrigatória.");
         if (month < 1 || month > 12) throw new BusinessRuleException("Mês inválido para cálculo de depreciações: " + month);
+        // A month that has not happened yet cannot be depreciated (it would post future expense into the ledger).
+        if (java.time.YearMonth.of(year, month).isAfter(java.time.YearMonth.now())) {
+            throw new BusinessRuleException(String.format("O mês %02d/%d ainda não começou: não se amortiza o futuro.", month, year));
+        }
 
         Company company = companyLookup.require(companyId);
 

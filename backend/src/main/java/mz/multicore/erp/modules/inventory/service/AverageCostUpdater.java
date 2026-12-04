@@ -32,6 +32,13 @@ public class AverageCostUpdater {
         productCommands.saveProduct(product);
     }
 
+    /** Return to the supplier: call before the exit movement; the goods leave at the cost they came in with. */
+    public void beforeReturn(Product product, Warehouse warehouse, BigDecimal quantity, BigDecimal unitCost) {
+        if (quantity == null || quantity.signum() <= 0 || unitCost == null) return;
+        WeightedAverageCost.applyReturn(stockRepository, product, warehouse, quantity, unitCost);
+        productCommands.saveProduct(product);
+    }
+
     /**
      * Sobe o custo médio com um custo acrescentado ao stock que já existe, sem entrada de quantidade (custos de
      * importação, MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC §4.4).

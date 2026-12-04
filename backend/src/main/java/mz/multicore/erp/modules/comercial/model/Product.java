@@ -91,6 +91,10 @@ public class Product extends BaseEntity {
     @Column(name = "tracks_expiry", nullable = false, columnDefinition = "boolean default false not null")
     private boolean tracksExpiry = false;
 
+    /** Shelf life in days: a carcass breakdown dates the cut's lot this many days after the breakdown. */
+    @Column(name = "shelf_life_days")
+    private Integer shelfLifeDays;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
     private ProductCategory category;

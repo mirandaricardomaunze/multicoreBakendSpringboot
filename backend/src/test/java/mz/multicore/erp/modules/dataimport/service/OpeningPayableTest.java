@@ -389,6 +389,7 @@ class OpeningPayableTest {
     void partialPaymentLeavesTheRestOutstandingAndTheSecondPaymentSettlesIt() {
         Purchase document = openingPayable(51L, "SIF-" + YEAR + "/1", "FC 2025/77", "1000.00");
         when(purchaseRepository.findById(51L)).thenReturn(Optional.of(document));
+        when(purchaseRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(51L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(document));
         stubTreasury();
 
         PurchaseDTO afterPartial = paymentService.registerSupplierPayment(51L, new BigDecimal("400.00"), ACCOUNT_ID, null);
@@ -408,6 +409,7 @@ class OpeningPayableTest {
     void paymentAboveTheOutstandingIsRefusedAndNothingMoves() {
         Purchase document = openingPayable(51L, "SIF-" + YEAR + "/1", "FC 2025/77", "1000.00");
         when(purchaseRepository.findById(51L)).thenReturn(Optional.of(document));
+        when(purchaseRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(51L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(document));
 
         assertThatThrownBy(() -> paymentService.registerSupplierPayment(51L, new BigDecimal("1000.01"), ACCOUNT_ID, null))
                 .isInstanceOf(BusinessRuleException.class).hasMessageContaining("excede");
@@ -419,6 +421,7 @@ class OpeningPayableTest {
     void treasuryMovementNamesTheOpeningPayableAndItsOriginalNumberAndTheEventCarriesTheSifNumber() {
         Purchase document = openingPayable(51L, "SIF-" + YEAR + "/1", "FC 2025/77", "1000.00");
         when(purchaseRepository.findById(51L)).thenReturn(Optional.of(document));
+        when(purchaseRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(51L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(document));
         stubTreasury();
 
         paymentService.registerSupplierPayment(51L, new BigDecimal("250.00"), ACCOUNT_ID, "TRF 12");

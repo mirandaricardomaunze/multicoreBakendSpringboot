@@ -10,5 +10,7 @@ import java.util.Optional;
 @Repository
 public interface FuelLogRepository extends JpaRepository<FuelLog, Long> {
     List<FuelLog> findByVehicleIdOrderByLogTimestampDesc(Long vehicleId);
+
+    List<FuelLog> findByVehicleCompanyIdAndLogTimestampAfter(Long companyId, java.time.LocalDateTime since);
     Optional<FuelLog> findTopByVehicleIdOrderByLogTimestampDesc(Long vehicleId);
 }

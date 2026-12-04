@@ -49,7 +49,7 @@ public class BillOfMaterialsService {
 
         Company company = companyLookup.require(companyId);
 
-        Product finishedProduct = productLookup.find(request.finishedProductId())
+        Product finishedProduct = productLookup.findForCompany(request.finishedProductId(), companyId)
                 .orElseThrow(() -> new BusinessRuleException("Produto acabado não encontrado: " + request.finishedProductId()));
 
         BillOfMaterials bom = new BillOfMaterials();
@@ -64,7 +64,7 @@ public class BillOfMaterialsService {
         bom.setActive(true);
 
         for (CreateBomRequest.CreateBomItemRequest itemReq : request.items()) {
-            Product rawMaterial = productLookup.find(itemReq.rawMaterialProductId())
+            Product rawMaterial = productLookup.findForCompany(itemReq.rawMaterialProductId(), companyId)
                     .orElseThrow(() -> new BusinessRuleException("Matéria-prima não encontrada: " + itemReq.rawMaterialProductId()));
 
             BomItem item = new BomItem();

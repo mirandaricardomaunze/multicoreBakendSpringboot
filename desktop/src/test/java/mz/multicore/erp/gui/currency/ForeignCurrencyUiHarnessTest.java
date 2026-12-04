@@ -47,7 +47,7 @@ class ForeignCurrencyUiHarnessTest {
     void fxUi03_configuracoesTemSeparadorDeCambios() throws Exception {
         onEdt(() -> {
             ConfigPanel config = new ConfigPanel(mock(UserApiClient.class), mock(AuditApiClient.class),
-                    mock(BackupApiClient.class), mock(DocumentConfigApiClient.class), mock(SupportApiClient.class),
+                    platformAdminBackup(), mock(DocumentConfigApiClient.class), mock(SupportApiClient.class),
                     mock(MySubscriptionApiClient.class), mock(SystemMonitoringApiClient.class), null, null,
                     mock(ExchangeRateApiClient.class));
 
@@ -344,5 +344,12 @@ class ForeignCurrencyUiHarnessTest {
         });
         if (failure.get() instanceof Error error) throw error;
         if (failure.get() instanceof Exception exception) throw exception;
+    }
+
+    /** The full Configurações layout is the platform administrator's: only they see the backups tab. */
+    private static BackupApiClient platformAdminBackup() {
+        BackupApiClient backup = mock(BackupApiClient.class);
+        org.mockito.Mockito.when(backup.isAvailable()).thenReturn(true);
+        return backup;
     }
 }

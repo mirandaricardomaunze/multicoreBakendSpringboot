@@ -132,6 +132,7 @@ public class PosReturnAndVoucherService {
         PaymentMethod method = parsePaymentMethod(request.refundMethod());
         BigDecimal amount = note.totalAmount().setScale(2, RoundingMode.HALF_UP);
         String description = "Reembolso POS " + note.noteNumber() + " (Fatura " + invoice.getInvoiceNumber() + ")";
+        if (method != PaymentMethod.CREDIT) invoiceCommands.save(invoice.registerRefund(amount)); // never more than was paid
 
         switch (method) {
             case CASH -> { refundCash(request.operator(), request.companyId(), amount, description); publishRefund(request, note, amount, true); return null; }
@@ -143,7 +144,6 @@ public class PosReturnAndVoucherService {
                 publishRefund(request, note, amount, false);
                 return null;
             }
-            case CREDIT -> { return null; }
             case STORE_CREDIT -> { return createStoreVoucherForReturn(invoice, note, amount, request.operator()); }
         }
         return null;
@@ -218,7 +218,7 @@ public class PosReturnAndVoucherService {
         if (voucherCode == null || voucherCode.isBlank()) {
             throw new BusinessRuleException("Código do vale de compras é obrigatório.");
         }
-        StoreVoucher voucher = storeVoucherRepository.findByCodeAndCompanyId(voucherCode.trim().toUpperCase(), invoice.getCompany().getId())
+        StoreVoucher voucher = storeVoucherRepository.lockByCodeAndCompanyId(voucherCode.trim().toUpperCase(), invoice.getCompany().getId())
                 .orElseThrow(() -> new BusinessRuleException("Vale de compras não encontrado ou inválido: " + voucherCode));
 
         if (voucher.getStatus() != StoreVoucherStatus.ACTIVE && voucher.getStatus() != StoreVoucherStatus.PARTIALLY_USED) {

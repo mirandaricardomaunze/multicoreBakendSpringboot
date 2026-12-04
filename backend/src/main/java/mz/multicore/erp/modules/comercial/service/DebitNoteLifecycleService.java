@@ -32,19 +32,23 @@ public class DebitNoteLifecycleService {
     private final AuditLogService auditLogService;
     private final ApplicationEventPublisher eventPublisher;
     private final DebitNoteQueryService queryService;
+    private final mz.multicore.erp.modules.fiscal.service.TaxRateLookup taxRateLookup;
 
     public DebitNoteLifecycleService(DebitNoteRepository debitNoteRepository,
                                      InvoiceRepository invoiceRepository,
                                      DocumentNumberService documentNumberService,
                                      AuditLogService auditLogService,
                                      ApplicationEventPublisher eventPublisher,
-                                     DebitNoteQueryService queryService) {
+                                     DebitNoteQueryService queryService,
+                                     @org.springframework.beans.factory.annotation.Autowired(required = false)
+                                     mz.multicore.erp.modules.fiscal.service.TaxRateLookup taxRateLookup) {
         this.debitNoteRepository = debitNoteRepository;
         this.invoiceRepository = invoiceRepository;
         this.documentNumberService = documentNumberService;
         this.auditLogService = auditLogService;
         this.eventPublisher = eventPublisher;
         this.queryService = queryService;
+        this.taxRateLookup = taxRateLookup;
     }
 
     public DebitNoteDTO create(CreateDebitNoteRequest request) {
@@ -55,7 +59,7 @@ public class DebitNoteLifecycleService {
             throw new BusinessRuleException("Motivo de nota de débito inválido: " + request.reason());
         }
 
-        Invoice invoice = invoiceRepository.findById(request.invoiceId())
+        Invoice invoice = invoiceRepository.lockByIdAndCompanyId(request.invoiceId(), CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada."));
 
         CurrentUserContext.requireCompany(invoice.getCompany().getId());
@@ -71,12 +75,16 @@ public class DebitNoteLifecycleService {
         note.setDescription(request.description());
         note.setCreatedBy(CurrentUserContext.getUsername());
 
-        DebitNoteLineBuilder.addLines(note, request.lines());
+        DebitNoteLineBuilder.addLines(note, request.lines(), taxRateLookup == null ? null
+                : DebitNoteLineBuilder.configuredVatRates(taxRateLookup.listActiveForCompany(invoice.getCompany().getId())));
 
         return queryService.toDTO(debitNoteRepository.save(note));
     }
 
     public DebitNoteDTO approve(Long id) {
+        // Lock the invoice before loading the note, so its balance is read fresh and updated by one approval at a time.
+        debitNoteRepository.findInvoiceIdByIdAndCompanyId(id, CurrentUserContext.getCurrentCompanyId())
+                .ifPresent(invoiceId -> invoiceRepository.lockByIdAndCompanyId(invoiceId, CurrentUserContext.getCurrentCompanyId()));
         DebitNote note = debitNoteRepository.findByIdWithLinesAndCompanyId(id, CurrentUserContext.getCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Nota de débito não encontrada."));
         if (note.getStatus() != NoteStatus.PENDING_APPROVAL && note.getStatus() != NoteStatus.DRAFT) {

@@ -117,7 +117,8 @@ class OperationalPulseServiceTest {
         assertThat(pulse.manufacturing().plannedOrders()).isEqualTo(1);
         assertThat(pulse.manufacturing().inProgressOrders()).isEqualTo(1);
         assertThat(pulse.manufacturing().completedOrders()).isEqualTo(1);
-        assertThat(pulse.manufacturing().totalCipValue()).isEqualByComparingTo(new BigDecimal("100000.00"));
+        // CIP is production in progress only: 35000 (the old 100000 summed planned and completed orders too).
+        assertThat(pulse.manufacturing().totalCipValue()).isEqualByComparingTo(new BigDecimal("35000.00"));
     }
 
     @Test
@@ -135,7 +136,8 @@ class OperationalPulseServiceTest {
 
         when(productionOrderRepository.findByCompanyIdOrderByCreatedAtDesc(10L)).thenReturn(List.of());
         when(vehicleRepository.findByCompanyIdOrderByLicensePlateAsc(10L)).thenReturn(List.of(v1));
-        when(fuelLogRepository.findByVehicleIdOrderByLogTimestampDesc(1L)).thenReturn(List.of(log));
+        when(fuelLogRepository.findByVehicleCompanyIdAndLogTimestampAfter(org.mockito.ArgumentMatchers.eq(10L),
+                org.mockito.ArgumentMatchers.any())).thenReturn(List.of(log));
         when(recurringContractRepository.findByCompanyIdWithClient(10L)).thenReturn(List.of());
         when(assetRepository.findByCompanyIdOrderByAssetCodeAsc(10L)).thenReturn(List.of());
 

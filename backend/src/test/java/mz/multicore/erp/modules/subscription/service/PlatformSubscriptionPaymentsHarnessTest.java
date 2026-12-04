@@ -139,6 +139,7 @@ class PlatformSubscriptionPaymentsHarnessTest {
         tx.setAmount(new BigDecimal("1500.00"));
         tx.setFinancialReference("MP260925.7777");
         tx.setPhoneNumber("841234567");
+        tx.setReference("SUB-10-BASIC-1-1733000000000");
 
         when(mobilePaymentRepository.findByTransactionIdAndCompanyId(txId, 10L)).thenReturn(Optional.of(tx));
 
@@ -147,7 +148,7 @@ class PlatformSubscriptionPaymentsHarnessTest {
         sub.setPlan(PlanType.BASIC);
         sub.setStatus(SubscriptionStatus.EXPIRED);
         sub.setValidUntil(LocalDate.now().minusDays(2));
-        when(subscriptionRepository.findByCompanyId(10L)).thenReturn(Optional.of(sub));
+        when(subscriptionRepository.lockByCompanyId(10L)).thenReturn(Optional.of(sub));
 
         SubscriptionPaymentResultDTO result = service.confirmMobileRenewal(txId);
         assertTrue(result.success());
@@ -213,5 +214,70 @@ class PlatformSubscriptionPaymentsHarnessTest {
         assertNotNull(payment);
         assertEquals(new BigDecimal("7500.00"), payment.amount());
         verify(paymentRepository, atLeastOnce()).save(any());
+    }
+
+    @Test
+    @DisplayName("PSP-06: Renovação de 3 meses PRO estende 3 meses e muda o plano")
+    void confirmMobileRenewal_multiMonth_extendsByMonthsPaidAndSetsPlan() {
+        Subscription sub = stubConfirmed("TX-3M", "SUB-10-PRO-3-1733000000000", "9975.00");
+
+        service.confirmMobileRenewal("TX-3M");
+
+        assertEquals(PlanType.PRO, sub.getPlan());
+        assertEquals(LocalDate.now().plusMonths(3), sub.getValidUntil());
+    }
+
+    @Test
+    @DisplayName("PSP-07: Pagamento móvel de uma venda do POS não renova a assinatura")
+    void confirmMobileRenewal_posSalePayment_isRefused() {
+        Subscription sub = stubConfirmed("TX-POS", "POS-VENDA-123", "1500.00");
+
+        assertThrows(mz.multicore.erp.architecture.exception.BusinessRuleException.class,
+                () -> service.confirmMobileRenewal("TX-POS"));
+        assertEquals(SubscriptionStatus.EXPIRED, sub.getStatus());
+        verify(paymentRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("PSP-08: Valor pago diferente do preço da renovação é recusado")
+    void confirmMobileRenewal_wrongAmount_isRefused() {
+        stubConfirmed("TX-POUCO", "SUB-10-ENTERPRISE-12-1733000000000", "1500.00");
+
+        assertThrows(mz.multicore.erp.architecture.exception.BusinessRuleException.class,
+                () -> service.confirmMobileRenewal("TX-POUCO"));
+        verify(paymentRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("PSP-09: A mesma transacção confirmada duas vezes renova uma só vez")
+    void confirmMobileRenewal_alreadyRecorded_doesNotRenewTwice() {
+        Subscription sub = stubConfirmed("TX-DUP", "SUB-10-BASIC-1-1733000000000", "1500.00");
+        when(paymentRepository.existsByCompanyIdAndReference(10L, "FIN-TX-DUP")).thenReturn(true);
+
+        service.confirmMobileRenewal("TX-DUP");
+
+        assertEquals(SubscriptionStatus.EXPIRED, sub.getStatus());
+        verify(paymentRepository, never()).save(any());
+    }
+
+    private Subscription stubConfirmed(String txId, String reference, String amount) {
+        when(mobilePaymentService.checkStatus(txId, 10L)).thenReturn(
+                new MobilePaymentStatusResponse(txId, MobilePaymentStatus.SUCCESS, "FIN-" + txId, "Aprovado"));
+        MobilePaymentTransaction tx = new MobilePaymentTransaction();
+        tx.setCompanyId(10L);
+        tx.setTransactionId(txId);
+        tx.setProvider(MobilePaymentProvider.MPESA);
+        tx.setAmount(new BigDecimal(amount));
+        tx.setReference(reference);
+        tx.setFinancialReference("FIN-" + txId);
+        tx.setPhoneNumber("841234567");
+        when(mobilePaymentRepository.findByTransactionIdAndCompanyId(txId, 10L)).thenReturn(Optional.of(tx));
+        Subscription sub = new Subscription();
+        sub.setCompanyId(10L);
+        sub.setPlan(PlanType.BASIC);
+        sub.setStatus(SubscriptionStatus.EXPIRED);
+        sub.setValidUntil(LocalDate.now().minusDays(2));
+        when(subscriptionRepository.lockByCompanyId(10L)).thenReturn(Optional.of(sub));
+        return sub;
     }
 }

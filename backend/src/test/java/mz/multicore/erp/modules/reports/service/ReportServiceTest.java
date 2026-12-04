@@ -261,6 +261,22 @@ class ReportServiceTest {
         assertEquals(0, report.grossMarginByProduct().get(0).grossMargin().compareTo(new BigDecimal("500.00")));
     }
 
+    @Test // MC-04
+    void margem_comIva_comparaReceitaSemIvaComOCusto() {
+        Product produto = produto(1L, "CIM", "Cimento", "60.00");
+        // 2 x 100 + IVA 16% = 232 cobrados; a receita da empresa é 200. Custo 2 x 60 = 120.
+        Invoice venda = vendaComLinha(produto, "2", "200.00", "60.00");
+        InvoiceLine line = venda.getLines().get(0);
+        line.setTaxRate(new BigDecimal("0.16"));
+        line.setLineTotal(new BigDecimal("232.00"));
+        stubInvoices(List.of(venda));
+
+        ProductMarginDTO margem = service.buildDailyStoreReport(COMPANY_ID, LocalDate.now()).grossMarginByProduct().get(0);
+
+        assertEquals(0, margem.revenue().compareTo(new BigDecimal("200.00")), "o IVA é do Estado, não receita");
+        assertEquals(0, margem.grossMargin().compareTo(new BigDecimal("80.00")), "antes do fix: 112, inflacionada pelo IVA");
+    }
+
     private Product produto(Long id, String sku, String name, String purchasePrice) {
         Product product = new Product();
         product.setId(id);

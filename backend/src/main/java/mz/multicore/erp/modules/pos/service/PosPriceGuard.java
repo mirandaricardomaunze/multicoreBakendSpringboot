@@ -62,7 +62,7 @@ public class PosPriceGuard {
         List<QuotationLine> quoted = quotedLines(request);
         PriceResolutionService.PriceSelection pricing = priceResolver == null || request.clientId() == null
                 ? PriceResolutionService.PriceSelection.NONE
-                : priceResolver.selectionFor(request.companyId(), request.clientId(), java.time.LocalDate.now());
+                : priceResolver.selectionFor(request.companyId(), request.clientId(), PosSaleMoment.dayOf(request));
         BigDecimal needed = BigDecimal.ZERO;
         for (POSCheckoutLineRequest line : request.lines()) {
             Product product = productLookup.findForCompany(line.productId(), request.companyId())
@@ -91,13 +91,16 @@ public class PosPriceGuard {
     /** Price stored when the desktop sends none: the client's list price, otherwise the product rule. */
     static BigDecimal defaultPrice(PosPriceGuard guard, POSCheckoutRequest request, Product product, BigDecimal quantity) {
         if (guard == null || guard.priceResolver == null) return product.effectiveUnitPrice(quantity);
-        var selection = guard.priceResolver.selectionFor(request.companyId(), request.clientId(), java.time.LocalDate.now());
+        var selection = guard.priceResolver.selectionFor(request.companyId(), request.clientId(), PosSaleMoment.dayOf(request));
         return guard.priceResolver.resolve(selection, product, quantity).unitPrice();
     }
 
     private List<QuotationLine> quotedLines(POSCheckoutRequest request) {
         if (request.quotationId() == null) return List.of();
+        // Only a quotation still convertible (open, within validity) and of this client grants its agreed terms.
         return orderLookup.findQuotationWithLines(request.quotationId(), request.companyId())
+                .filter(quotation -> quotation.isConvertible(PosSaleMoment.dayOf(request)))
+                .filter(quotation -> quotation.getClient() == null || quotation.getClient().getId().equals(request.clientId()))
                 .map(Quotation::getLines).orElse(List.of());
     }
 
@@ -127,7 +130,7 @@ public class PosPriceGuard {
         BigDecimal allowed = SELLER_DISCOUNT_LIMIT;
         if (agreed != null && agreed.getDiscountPercentage() != null) allowed = allowed.max(agreed.getDiscountPercentage());
         Long categoryId = product.getCategory() == null ? null : product.getCategory().getId();
-        return promotionService.bestPromotion(request.companyId(), product.getId(), categoryId, line.quantity())
+        return promotionService.bestPromotion(request.companyId(), product.getId(), categoryId, line.quantity(), PosSaleMoment.dayOf(request))
                 .map(PromotionService.AppliedPromotion::discountPercent).map(allowed::max).orElse(allowed);
     }
 }

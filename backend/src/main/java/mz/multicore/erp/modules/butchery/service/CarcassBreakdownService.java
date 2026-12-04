@@ -179,7 +179,9 @@ public class CarcassBreakdownService {
             BreakdownCostRules.Allocation allocation = allocations.get(i);
             BigDecimal kg = request.lines().get(i).kg();
             averageCost.beforeEntry(cut, warehouse, kg, allocation.cost());
-            movementService.registerMovement(cut, warehouse, kg, MOVEMENT_TYPE, breakdown.getNumber(), null, description, null);
+            // Decision 2026-12-03: the cut's lot expires its shelf life (days, per product) after the breakdown.
+            java.time.LocalDate expiry = cut.getShelfLifeDays() == null ? null : java.time.LocalDate.now().plusDays(cut.getShelfLifeDays());
+            movementService.registerMovement(cut, warehouse, kg, MOVEMENT_TYPE, breakdown.getNumber(), null, description, expiry);
             CarcassBreakdownLine line = new CarcassBreakdownLine();
             line.setBreakdown(breakdown);
             line.setProduct(cut);
@@ -218,6 +220,8 @@ public class CarcassBreakdownService {
                 throw new BusinessRuleException("Já não há " + DisplayNumbers.qty(line.getKg()) + " kg de " + line.getProduct().getName()
                         + " em stock (há " + DisplayNumbers.qty(available) + " kg): parte já foi vendida e a desmancha não se anula.");
             }
+            // Undo the entry: the cut leaves at the cost per kg it came in with, so its average returns to what it was.
+            averageCost.beforeReturn(line.getProduct(), breakdown.getWarehouse(), line.getKg(), line.getCostPerKg());
             movementService.registerMovement(line.getProduct(), breakdown.getWarehouse(), line.getKg().negate(), "REVERSAL",
                     null, null, description, null);
         }

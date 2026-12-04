@@ -304,6 +304,7 @@ class AuditTrailCriticalEventsHarnessTest {
         inv.setCompany(company);
 
         when(invRepo.findById(200L)).thenReturn(Optional.of(inv));
+        when(invRepo.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(200L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(inv));
         when(invRepo.save(any(mz.multicore.erp.modules.comercial.model.Invoice.class))).thenAnswer(i -> i.getArgument(0));
 
         ComercialService comercialService = new ComercialService(
