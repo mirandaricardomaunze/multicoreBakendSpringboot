@@ -87,6 +87,7 @@ public class DirectPurchaseRegistrationService {
         purchase.setCompany(company);
         purchase.setPurchaseDate(LocalDateTime.now());
         purchase.setPurchaseNumber(documentNumberService.next(DocumentSeries.PURCHASE));
+        SupplierInvoiceTerms.apply(purchaseRepository, purchase, request.supplierInvoice());
         purchase.applyDocumentCurrency(currencyResolver.resolve(company, request.currency(),
                 purchase.getPurchaseDate().toLocalDate(), request.exchangeRate()));
 

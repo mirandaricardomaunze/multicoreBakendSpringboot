@@ -8,6 +8,7 @@ import mz.multicore.erp.modules.purchases.dto.CreateLandedCostRequest;
 import mz.multicore.erp.modules.purchases.dto.LandedCostDocumentDTO;
 import mz.multicore.erp.modules.purchases.dto.LandedCostPreviewDTO;
 import mz.multicore.erp.modules.purchases.dto.PayableDTO;
+import mz.multicore.erp.modules.purchases.dto.PayablesAgingDTO;
 import mz.multicore.erp.modules.purchases.dto.PurchaseDTO;
 import mz.multicore.erp.modules.purchases.dto.PurchaseOrderDTO;
 import mz.multicore.erp.modules.purchases.dto.ReceivePurchaseOrderRequest;
@@ -76,6 +77,11 @@ public class PurchaseApiClient {
     public List<PayableDTO> findPayablesByCompany(Long companyId) {
         return clientFactory.authenticatedClient()
                 .getList("/api/purchases/payables?companyId=" + companyId, PayableDTO.class);
+    }
+
+    /** Antiguidade das contas a pagar da empresa activa, por vencimento. */
+    public PayablesAgingDTO getPayablesAging() {
+        return clientFactory.authenticatedClient().get("/api/purchases/payables/aging", PayablesAgingDTO.class);
     }
 
     public PurchaseDTO registerSupplierPayment(Long id, BigDecimal amount, Long financeAccountId, String reference) {

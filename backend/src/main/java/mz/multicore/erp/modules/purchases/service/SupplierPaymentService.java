@@ -64,7 +64,8 @@ public class SupplierPaymentService {
         PurchaseBusinessUnit unit = PurchaseBusinessUnit.of(p);
         return new PayableDTO(p.getId(), p.getPurchaseNumber(), p.getSupplier().getId(), p.getSupplier().getName(),
                 p.getTotalAmount(), p.getAmountPaid(), p.getOutstanding(), p.getPurchaseDate(),
-                unit.id(), unit.name(), p.getCurrency(), p.getExchangeRate(), p.baseTotal(), p.getBaseOutstanding());
+                unit.id(), unit.name(), p.getCurrency(), p.getExchangeRate(), p.baseTotal(), p.getBaseOutstanding(),
+                p.getSupplierInvoiceNumber(), p.effectiveDueDate());
     }
 
     @Transactional

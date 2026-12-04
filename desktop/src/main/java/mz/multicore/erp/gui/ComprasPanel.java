@@ -92,8 +92,8 @@ public class ComprasPanel extends JPanel {
 
     final List<CreatePurchaseLineRequest> draftLines = new ArrayList<>(); // draft items
     BigDecimal draftTotal = BigDecimal.ZERO;
-
     public final DocumentCurrencyField purchaseCurrencyField, poCurrencyField; // moeda e câmbio (SPEC FX §4.5)
+    final SupplierInvoiceFields purchaseInvoiceFields = new SupplierInvoiceFields();
 
     public ComprasPanel(PurchaseApiClient purchaseApiClient, InventoryApiClient inventoryApiClient,
                         ComercialApiClient comercialApiClient, FinanceApiClient financeApiClient) {
@@ -179,7 +179,7 @@ public class ComprasPanel extends JPanel {
         addFormRow(formCard, gbc, 2, "Artigo / Produto:", productCombo, "Quantidade:", purchasePackageEditor);
         addFormRow(formCard, gbc, 3, "Preço Unit. Custo (moeda do documento):", priceField, "IVA da fatura (%):", purchaseVatField);
         addFormRow(formCard, gbc, 4, "Nº Lote (Opcional):", batchField, "Nº Série (Opcional):", serialField);
-        addFormRow(formCard, gbc, 5, "Validade do Lote (yyyy-MM-dd):", expirationField, "", new JLabel());
+        addFormRow(formCard, gbc, 5, "Validade do Lote (yyyy-MM-dd):", expirationField, "Fatura do fornecedor (nº · data · vencimento):", purchaseInvoiceFields);
 
         gbc.gridx = 0; gbc.gridy = 12; gbc.gridwidth = 2; gbc.weightx = 1.0;
         gbc.insets = new Insets(16, 8, 12, 8);

@@ -5,6 +5,7 @@ import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import mz.multicore.erp.modules.numbering.service.DocumentNumberService;
 import mz.multicore.erp.modules.numbering.service.DocumentSeries;
+import mz.multicore.erp.modules.purchases.dto.SupplierInvoiceInput;
 import mz.multicore.erp.modules.purchases.model.DocumentCurrency;
 import mz.multicore.erp.modules.purchases.model.Purchase;
 import mz.multicore.erp.modules.purchases.model.PurchaseLine;
@@ -42,6 +43,11 @@ public class PurchaseOrderPayableRegistrar {
     }
 
     public void register(PurchaseOrder order, Map<PurchaseOrderLine, BigDecimal> accepted) {
+        register(order, accepted, SupplierInvoiceInput.NONE);
+    }
+
+    /** The payable carries the supplier's invoice that came with the goods, and its due date. */
+    public void register(PurchaseOrder order, Map<PurchaseOrderLine, BigDecimal> accepted, SupplierInvoiceInput invoice) {
         if (accepted.isEmpty()) return;
 
         Purchase purchase = new Purchase();
@@ -53,6 +59,7 @@ public class PurchaseOrderPayableRegistrar {
         purchase.applyDocumentCurrency(new DocumentCurrency(order.getCurrency(), order.getExchangeRate()));
         purchase.setPurchaseDate(LocalDateTime.now());
         purchase.setCreatedBy(CurrentUserContext.getUsername());
+        SupplierInvoiceTerms.apply(purchaseRepository, purchase, invoice);
 
         BigDecimal total = BigDecimal.ZERO, totalTax = BigDecimal.ZERO;
         for (Map.Entry<PurchaseOrderLine, BigDecimal> item : accepted.entrySet()) {
