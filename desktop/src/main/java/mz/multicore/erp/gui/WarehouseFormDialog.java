@@ -36,11 +36,11 @@ final class WarehouseFormDialog {
         allowsSalesCheck.setForeground(UIHelper.TEXT_LIGHT);
 
         JPanel dialogPanel = UIHelper.createDialogForm(
-                "Nome do Armazem:", nameField,
-                "Numero do Armazem:", numberField,
+                "Nome do Armazém:", nameField,
+                "Número do Armazém:", numberField,
                 "Tipo:", typeCombo,
                 "Capacidade:", capacityField,
-                "Localizacao / Endereco:", locField,
+                "Localização / Endereço:", locField,
                 "Responsável:", managerField,
                 "Telefone:", phoneField,
                 "Vendas:", allowsSalesCheck

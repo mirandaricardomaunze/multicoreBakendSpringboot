@@ -57,7 +57,7 @@ public class SystemMonitoringTabsBuilder {
                 boolean upToDate = "UP_TO_DATE".equalsIgnoreCase(st);
                 boolean failed = "FAILED".equalsIgnoreCase(st);
                 l.setForeground(upToDate ? UIHelper.APPROVED_GREEN : (failed ? UIHelper.REJECTED_RED : UIHelper.TEXT_MUTED));
-                l.setText(upToDate ? "Actualizado" : (failed ? "Falhado" : "Nao agendado"));
+                l.setText(upToDate ? "Actualizado" : (failed ? "Falhado" : "Não agendado"));
                 l.setFont(l.getFont().deriveFont(Font.BOLD));
                 return l;
             }

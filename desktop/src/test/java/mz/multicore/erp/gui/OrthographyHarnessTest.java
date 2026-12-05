@@ -59,6 +59,23 @@ class OrthographyHarnessTest {
         assertThat(scan(DESKTOP, ENGLISH)).isEmpty();
     }
 
+    /**
+     * Words people read without their accent ("Numero do Armazem", "Nao agendado"). Capitalised forms only, so keys and
+     * identifiers inside literals stay out; built from pieces for the same reason as OR-01 (live review, 2026-12-05).
+     */
+    private static final Pattern MISSING_ACCENT = Pattern.compile(
+            "(?<![\\p{L}])(?:" + String.join("|",
+                    "Armaz" + "em", "Num" + "ero", "Localiz" + "acao", "Ender" + "eco", "Descri" + "cao",
+                    "Inform" + "acao", "Configur" + "acao", "Observ" + "acao", "Situ" + "acao", "Oper" + "acao",
+                    "Cod" + "igo", "Per" + "iodo", "Na" + "o", "Ses" + "sao", "Ver" + "sao", "Relat" + "orio",
+                    "Hist" + "orico", "Respons" + "avel", "Dispon" + "ivel") + ")(?![\\p{L}])");
+
+    @Test
+    @DisplayName("OR-03: nenhum texto do desktop perde o acento (N" + "umero, Armaz" + "em, N" + "ao…)")
+    void or03_noMissingAccents() {
+        assertThat(scan(DESKTOP, MISSING_ACCENT)).isEmpty();
+    }
+
     private static List<String> scan(Path root, Pattern forbidden) {
         List<String> found = new ArrayList<>();
         try (Stream<Path> files = Files.walk(root)) {
