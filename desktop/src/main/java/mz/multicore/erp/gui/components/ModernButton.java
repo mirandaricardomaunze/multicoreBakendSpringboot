@@ -146,7 +146,7 @@ public class ModernButton extends JButton {
     /** Overrides the semantic colour of the current icon (e.g. red on a destructive outline button). */
     public void setIconTint(Color tint) { this.iconTint = tint; refreshIconColor(); }
 
-    Color resolveIconColor() { return ModernButtonPainter.resolveIconColor(getBackground(), textColor, iconTint); }
+    Color resolveIconColor() { return ModernButtonPainter.resolveIconColor(getBackground(), textColor, iconTint, getIcon()); }
 
     private void refreshIconColor() { if (getIcon() instanceof FontIcon fi) fi.setIconColor(resolveIconColor()); }
 

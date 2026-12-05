@@ -130,13 +130,18 @@ final class ModernButtonPainter {
 
     /**
      * Icon keeps its semantic colour (green = save, red = delete, blue = action) whenever it reads well on the
-     * button background; only when contrast is too low does it follow the text colour.
+     * button background. An icon created without a readable colour (white default on a light outline button) takes
+     * the colour of its action ({@link ButtonIconPalette}); only when neither reads does it follow the text colour.
      */
-    static Color resolveIconColor(Color bg, Color textColor, Color iconTint) {
+    static Color resolveIconColor(Color bg, Color textColor, Color iconTint, Icon icon) {
         Color fg = textColor != null ? textColor : Color.WHITE;
-        if (iconTint == null || bg == null) return fg;
-        return UIHelper.contrastRatio(bg, iconTint) >= 3.0 ? iconTint : fg;
+        if (bg == null) return fg;
+        if (readable(bg, iconTint)) return iconTint;
+        Color action = icon instanceof FontIcon fi ? ButtonIconPalette.actionColorFor(fi.getIkon().getDescription()) : null;
+        return readable(bg, action) ? action : fg;
     }
+
+    private static boolean readable(Color bg, Color fg) { return fg != null && UIHelper.contrastRatio(bg, fg) >= 3.0; }
 
     static void syncIconAndForegroundContrast(ModernButton btn, Color textColor) {
         Color bg = btn.getBackground() != null ? btn.getBackground() : new Color(59, 130, 246);
