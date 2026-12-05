@@ -197,6 +197,8 @@ public class MainFrame extends JFrame {
             sellerDashboardPanel = sellerSession
                     ? new SellerDashboardPanel(comercialApiClient, posApiClient, this::handleSellerDashboardAction)
                     : null;
+            // "Ver detalhes" opens from any table: it needs printing (PDF) and the audit log (history).
+            mz.multicore.erp.gui.components.RecordDetailsServices.register(printApiClient, auditApiClient);
             stockPanel = sellerSession ? null : new StockPanel(inventoryApiClient, comercialApiClient, stockTransferApiClient, inventoryCountApiClient, productCategoryApiClient, printApiClient, stockWasteApiClient, inventoryPhysicalCountingApiClient);
             comercialPanel  = new ComercialPanel(comercialApiClient, inventoryApiClient, financeApiClient, creditNoteApiClient, debitNoteApiClient, posApiClient, movimentosApiClient, promotionApiClient, printApiClient,
                     productionApiClient, fleetApiClient,

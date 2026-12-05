@@ -36,7 +36,7 @@ public class CustomerDetailDialog {
                 .setHeaderAvatar(initials, UIHelper.ACCENT_BLUE);
 
         // Status badge
-        dialog.setStatusBadge("ATIVO", ExecutiveDetailDialog.StatusSeverity.SUCCESS);
+        dialog.setStatusBadge("Activo", ExecutiveDetailDialog.StatusSeverity.SUCCESS);
 
         // KPIs
         String limitStr = client.creditLimit() != null ? String.format("%,.2f MT", client.creditLimit()) : "Sem limite";
@@ -85,7 +85,6 @@ public class CustomerDetailDialog {
         items.add(new RecordDetailsDialog.PropertyItem("NUIT / NIF", client.taxId() != null ? client.taxId() : "Consumidor Final"));
         items.add(new RecordDetailsDialog.PropertyItem("Correio Electrónico (E-mail)", client.email() != null && !client.email().isBlank() ? client.email() : "Não registado"));
         items.add(new RecordDetailsDialog.PropertyItem("Endereço / Sede", client.address() != null && !client.address().isBlank() ? client.address() : "Não especificado"));
-        items.add(new RecordDetailsDialog.PropertyItem("Código de Registo", "#" + client.id()));
         return RecordDetailsDialog.buildPropertySheet(items);
     }
 

@@ -51,6 +51,7 @@ public class ExecutiveDetailDialog {
     // Rodapé
     private final JPanel leftActionsPanel;
     private final JPanel rightActionsPanel;
+    private ModernButton defaultCloseBtn;
 
     public ExecutiveDetailDialog(Window parent, String dialogTitle) {
         this.parent = parent;
@@ -135,12 +136,15 @@ public class ExecutiveDetailDialog {
         statusBadgeLabel.setOpaque(true);
         statusBadgeLabel.setFont(Typography.BODY_BOLD);
         statusBadgeLabel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UIHelper.BORDER, 1),
-                new EmptyBorder(Spacing.XS, Spacing.LG, Spacing.XS, Spacing.LG)
+                BorderFactory.createLineBorder(ThemeColors.hairline(), 1, true),
+                new EmptyBorder(Spacing.XS, Spacing.MD, Spacing.XS, Spacing.MD)
         ));
+        JPanel badgeHolder = new JPanel(new GridBagLayout());
+        badgeHolder.setOpaque(false);
+        badgeHolder.add(statusBadgeLabel);
 
         header.add(left, BorderLayout.WEST);
-        header.add(statusBadgeLabel, BorderLayout.EAST);
+        header.add(badgeHolder, BorderLayout.EAST);
         return header;
     }
 
@@ -152,7 +156,7 @@ public class ExecutiveDetailDialog {
         rightActionsPanel.setOpaque(false);
 
         // Botão padrão de fechar se nenhum outro botão for definido à direita
-        ModernButton defaultCloseBtn = UIHelper.createSecondaryButton("Fechar");
+        defaultCloseBtn = UIHelper.createSecondaryButton("Fechar");
         defaultCloseBtn.setIcon(UIHelper.icon("fas-times", 14));
         defaultCloseBtn.addActionListener(e -> dispose());
         rightActionsPanel.add(defaultCloseBtn);
@@ -207,9 +211,35 @@ public class ExecutiveDetailDialog {
         return this;
     }
 
+    /**
+     * The state as coloured text on a quiet pill ("Aprovado" in green), like the "Estado" column of every table. A solid
+     * upper-case block ("APROVADO" on blue) did not match the rest of the app (docs/DETALHES_REGISTO_SPEC.md DR-03).
+     */
     public ExecutiveDetailDialog setStatusBadge(String text, StatusSeverity severity) {
         StatusSeverity sev = severity != null ? severity : StatusSeverity.NEUTRAL;
-        return setStatusBadge(text, sev.bg, sev.fg);
+        // The shared status vocabulary decides the colour; an unknown word takes the caller's severity.
+        StatusTone.Tone known = StatusTone.toneOf(text);
+        Color tone = known != StatusTone.Tone.NEUTRAL ? StatusTone.colorOf(known)
+                : sev == StatusSeverity.NEUTRAL ? UIHelper.TEXT_MUTED : sev.bg;
+        statusBadgeLabel.setVisible(true);
+        statusBadgeLabel.setText(sentenceCase(text));
+        statusBadgeLabel.setBackground(ThemeColors.subtleFill());
+        statusBadgeLabel.setForeground(tone);
+        return this;
+    }
+
+    /** No state to show (an ordinary record): the pill disappears instead of saying "Registo". */
+    public ExecutiveDetailDialog hideStatusBadge() {
+        statusBadgeLabel.setVisible(false);
+        return this;
+    }
+
+    private static String sentenceCase(String text) {
+        if (text == null || text.isBlank()) return "—";
+        String t = UIHelper.humanStatus(text.trim());
+        if (t == null || t.isBlank() || t.equals("—")) t = text.trim();
+        java.util.Locale pt = java.util.Locale.forLanguageTag("pt-MZ");
+        return t.equals(t.toUpperCase(pt)) ? t.substring(0, 1) + t.substring(1).toLowerCase(pt) : t;
     }
 
     public ExecutiveDetailDialog setStatusBadge(String text, Color bg, Color fg) {
@@ -274,10 +304,9 @@ public class ExecutiveDetailDialog {
     }
 
     public ExecutiveDetailDialog addRightAction(ModernButton button) {
-        // Se adicionado um botão customizado à direita, limpa o padrão se for a primeira adição
-        if (rightActionsPanel.getComponentCount() == 1 && rightActionsPanel.getComponent(0) instanceof ModernButton mb
-                && "Fechar".equalsIgnoreCase(mb.getText())) {
-            rightActionsPanel.removeAll();
+        // The first custom button replaces the default "Fechar" only: a caller's own "Fechar" stays.
+        if (defaultCloseBtn != null && defaultCloseBtn.getParent() == rightActionsPanel) {
+            rightActionsPanel.remove(defaultCloseBtn);
         }
         rightActionsPanel.add(button);
         return this;

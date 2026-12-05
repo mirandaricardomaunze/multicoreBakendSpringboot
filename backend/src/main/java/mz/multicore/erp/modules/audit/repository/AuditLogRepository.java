@@ -10,4 +10,7 @@ import java.util.List;
 public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
     List<AuditLog> findByOrderByEventTimeDesc();
     List<AuditLog> findByCompanyIdOrderByEventTimeDesc(Long companyId);
+
+    /** Events of one company whose description mentions a fragment (a document number such as FT-2026/2). */
+    List<AuditLog> findTop200ByCompanyIdAndDetailsContainingOrderByEventTimeDesc(Long companyId, String fragment);
 }

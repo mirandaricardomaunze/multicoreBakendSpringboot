@@ -1,142 +1,113 @@
 package mz.multicore.erp.gui.components;
 
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.desktop.client.PrintApiClient;
+import mz.multicore.erp.modules.audit.dto.AuditLogDTO;
+import mz.multicore.erp.modules.printing.dto.TableExportRequest;
 
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
-import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Utilitário de exportação, serialização JSON e partilha da ficha de detalhes de registos.
+ * Footer of the details dialog: "Copiar" puts a clean text version on the clipboard and "Exportar PDF" prints the
+ * record with the company header, history included. It replaced developer formats and a text-terminal preview
+ * (docs/DETALHES_REGISTO_SPEC.md DR-07, DR-08).
  */
 public final class RecordDetailsExporter {
 
     private RecordDetailsExporter() {}
 
-    public static JComponent buildSharePreviewTab(String title, List<RecordDetailsDialog.PropertyItem> props) {
-        JPanel panel = new JPanel(new BorderLayout(0, 10));
-        panel.setBackground(UIHelper.BG_DARK);
-        panel.setBorder(new EmptyBorder(Spacing.MD, Spacing.LG, Spacing.MD, Spacing.LG));
-
-        JLabel info = new JLabel("Formato de texto tabulado para conferência, partilha ou envio oficial:");
-        info.setFont(Typography.BODY);
-        info.setForeground(UIHelper.TEXT_MUTED);
-        panel.add(info, BorderLayout.NORTH);
-
-        String summary = buildExecutiveSummary(title, props);
-        JTextArea area = new JTextArea(summary);
-        area.setEditable(false);
-        area.setFont(Typography.MONO);
-        area.setForeground(UIHelper.TEXT_LIGHT);
-        area.setBackground(UIHelper.BG_CARD);
-        area.setBorder(new EmptyBorder(Spacing.MD, Spacing.MD, Spacing.MD, Spacing.MD));
-        area.setCaretPosition(0);
-
-        JScrollPane scroll = new JScrollPane(area);
-        scroll.setBorder(BorderFactory.createLineBorder(UIHelper.BORDER, 1));
-        panel.add(scroll, BorderLayout.CENTER);
-        return panel;
-    }
-
-    public static String buildExecutiveSummary(String title, List<RecordDetailsDialog.PropertyItem> properties) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("====================================================\n");
-        sb.append("MULTICORE ERP | FICHA CORPORATIVA DE REGISTO\n");
-        sb.append("Identificador: ").append(title).append("\n");
-        String nowStr = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
-        sb.append("Data da Consulta: ").append(nowStr).append("\n");
-        String username = CurrentUserContext.getUsername();
-        Long companyId = CurrentUserContext.findCurrentCompanyId();
-        sb.append("Operador: ").append(username).append(" | Empresa: ").append(companyId != null ? "#" + companyId : "Padrão").append("\n");
-        sb.append("====================================================\n");
+    /** The record as plain text: title, the line under it, then one "Campo: valor" per line and the history. */
+    public static String plainText(String title, String subtitle, List<RecordDetailsDialog.PropertyItem> properties,
+                                   List<AuditLogDTO> history) {
+        StringBuilder sb = new StringBuilder(title);
+        if (subtitle != null && !subtitle.isBlank()) sb.append('\n').append(subtitle);
+        sb.append("\n\n");
         for (RecordDetailsDialog.PropertyItem item : properties) {
-            sb.append(String.format("%-28s : %s\n", item.label(), item.value()));
+            sb.append(item.label()).append(": ").append(item.value()).append('\n');
         }
-        sb.append("====================================================\n");
-        sb.append("Documento emitido para conferência oficial interna.\n");
-        sb.append("Multicore Enterprise ERP • Sistema Certificado\n");
-        return sb.toString();
+        if (history != null && !history.isEmpty()) {
+            sb.append("\nHistórico\n");
+            for (List<String> event : historyRows(history)) sb.append(event.get(0)).append(" — ").append(event.get(1)).append('\n');
+        }
+        return sb.toString().trim();
     }
 
-    public static String buildJson(List<RecordDetailsDialog.PropertyItem> properties) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("{\n");
-        for (int i = 0; i < properties.size(); i++) {
-            RecordDetailsDialog.PropertyItem p = properties.get(i);
-            sb.append("  \"").append(escapeJson(p.label())).append("\": \"").append(escapeJson(p.value())).append("\"");
-            if (i < properties.size() - 1) sb.append(",");
-            sb.append("\n");
+    /** Two columns for the PDF: the fields, then a "Histórico" heading row and one row per event. */
+    static TableExportRequest pdfRequest(String title, List<RecordDetailsDialog.PropertyItem> properties,
+                                         List<AuditLogDTO> history) {
+        List<List<String>> rows = new ArrayList<>();
+        for (RecordDetailsDialog.PropertyItem item : properties) rows.add(List.of(item.label(), item.value()));
+        if (history != null && !history.isEmpty()) {
+            rows.add(List.of("Histórico", ""));
+            rows.addAll(historyRows(history));
         }
-        sb.append("}");
-        return sb.toString();
+        return new TableExportRequest(title, List.of("Campo", "Valor"), rows);
     }
 
-    private static String escapeJson(String s) {
-        if (s == null) return "";
-        return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r");
+    private static List<List<String>> historyRows(List<AuditLogDTO> history) {
+        List<List<String>> rows = new ArrayList<>();
+        for (AuditLogDTO e : history) {
+            String when = e.eventTime() == null ? "—" : e.eventTime().format(RecordHistoryTab.WHEN);
+            String what = AuditActionLabels.label(e.action()) + " por " + e.username()
+                    + (e.details() == null || e.details().isBlank() ? "" : ": " + e.details());
+            rows.add(List.of(when, what));
+        }
+        return rows;
     }
 
     public static void copyToClipboard(String content) {
         try {
             Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(content), null);
-        } catch (Exception ignored) {}
-    }
-
-    public static void exportToFile(Component parent, String content, String defaultFileName) {
-        if (GraphicsEnvironment.isHeadless()) return;
-        JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Exportar Registo");
-        chooser.setSelectedFile(new File(defaultFileName));
-        int result = chooser.showSaveDialog(parent);
-        if (result == JFileChooser.APPROVE_OPTION) {
-            File file = chooser.getSelectedFile();
-            try {
-                Files.writeString(file.toPath(), content, StandardCharsets.UTF_8);
-                ToastManager.success(parent, "Ficheiro exportado para " + file.getName());
-            } catch (Exception ex) {
-                UserErrors.toast(parent, "gravar", ex);
-            }
+        } catch (Exception ignored) {
+            // No clipboard (headless or locked by another program): nothing useful to tell the user.
         }
     }
 
     public static String sanitizeFileName(String name) {
-        if (name == null) return "registo";
+        if (name == null) return "ficha";
         return name.replaceAll("[^a-zA-Z0-9.-]", "_");
     }
 
-    public static void setupFooterActions(ExecutiveDetailDialog dialog, JTable table, int row, String finalTitle, List<RecordDetailsDialog.PropertyItem> properties) {
-        ModernButton copySummaryBtn = new ModernButton("Copiar Ficha", UIHelper.ACCENT_CYAN, UIHelper.ACCENT_CYAN.darker());
-        copySummaryBtn.setIcon(UIHelper.icon("fas-copy", 14, Color.WHITE));
-        copySummaryBtn.setToolTipText("Copiar ficha completa tabulada para WhatsApp, E-mail ou Relatório");
-        copySummaryBtn.addActionListener(e -> {
-            copyToClipboard(buildExecutiveSummary(finalTitle, properties));
-            ToastManager.success(dialog.getDialog(), "Ficha de registo copiada com sucesso.");
+    public static void setupFooterActions(ExecutiveDetailDialog dialog, String title, String subtitle,
+                                          List<RecordDetailsDialog.PropertyItem> properties,
+                                          AtomicReference<List<AuditLogDTO>> history) {
+        ModernButton copyBtn = UIHelper.createSecondaryButton("Copiar");
+        copyBtn.setIcon(UIHelper.icon("fas-copy", 13));
+        copyBtn.setToolTipText("Copiar os dados para colar numa mensagem ou email");
+        copyBtn.addActionListener(e -> {
+            copyToClipboard(plainText(title, subtitle, properties, history.get()));
+            ToastManager.success(dialog.getDialog(), "Dados copiados.");
         });
-        dialog.addLeftAction(copySummaryBtn);
+        dialog.addLeftAction(copyBtn);
 
-        ModernButton copyJsonBtn = UIHelper.createSecondaryButton("Copiar JSON");
-        copyJsonBtn.setIcon(UIHelper.icon("fas-code", 13));
-        copyJsonBtn.setToolTipText("Copiar atributos estruturados em formato JSON");
-        copyJsonBtn.addActionListener(e -> {
-            copyToClipboard(buildJson(properties));
-            ToastManager.success(dialog.getDialog(), "JSON copiado para a área de transferência.");
-        });
-        dialog.addLeftAction(copyJsonBtn);
+        ModernButton closeBtn = UIHelper.createSecondaryButton("Fechar");
+        closeBtn.setIcon(UIHelper.icon("fas-times", 14));
+        closeBtn.addActionListener(e -> dialog.dispose());
+        dialog.addRightAction(closeBtn);
 
-        ModernButton exportBtn = UIHelper.createSecondaryButton("Exportar TXT");
-        exportBtn.setIcon(UIHelper.icon("fas-file-download", 13));
-        exportBtn.setToolTipText("Gravar resumo em ficheiro de texto");
-        exportBtn.addActionListener(e -> {
-            String summary = buildExecutiveSummary(finalTitle, properties);
-            exportToFile(dialog.getDialog(), summary, "registo-" + sanitizeFileName(finalTitle) + ".txt");
-        });
-        dialog.addLeftAction(exportBtn);
+        ModernButton pdfBtn = ButtonStyles.main(UIHelper.createSuccessButton("Exportar PDF"));
+        pdfBtn.setIcon(UIHelper.icon("fas-file-pdf", 14, Color.WHITE));
+        pdfBtn.addActionListener(e -> exportPdf(dialog, title, properties, history.get()));
+        dialog.addRightAction(pdfBtn);
+    }
+
+    private static void exportPdf(ExecutiveDetailDialog dialog, String title,
+                                  List<RecordDetailsDialog.PropertyItem> properties, List<AuditLogDTO> history) {
+        PrintApiClient print = RecordDetailsServices.print();
+        if (print == null) {
+            ToastManager.show(dialog.getDialog(), FeedbackType.ERROR, "Não foi possível exportar. O serviço de impressão não está disponível.");
+            return;
+        }
+        TableExportRequest request = pdfRequest(title, properties, history);
+        Long companyId = CurrentUserContext.getCurrentCompanyId();
+        UIHelper.runWithProgress(dialog.getDialog(), "A gerar o PDF…",
+                () -> print.renderTable(companyId, request),
+                pdf -> PrintPreviewDialog.show(dialog.getDialog(), pdf, "ficha-" + sanitizeFileName(title), title),
+                error -> UserErrors.toast(dialog.getDialog(), "exportar", error));
     }
 }

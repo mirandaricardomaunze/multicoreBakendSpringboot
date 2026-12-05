@@ -35,9 +35,9 @@ public class SupplierDetailDialog {
 
         // Status badge
         if (supplier.active()) {
-            dialog.setStatusBadge("ATIVO", ExecutiveDetailDialog.StatusSeverity.SUCCESS);
+            dialog.setStatusBadge("Activo", ExecutiveDetailDialog.StatusSeverity.SUCCESS);
         } else {
-            dialog.setStatusBadge("INATIVO", ExecutiveDetailDialog.StatusSeverity.DANGER);
+            dialog.setStatusBadge("Inactivo", ExecutiveDetailDialog.StatusSeverity.DANGER);
         }
 
         // KPIs
@@ -87,7 +87,6 @@ public class SupplierDetailDialog {
         items.add(new RecordDetailsDialog.PropertyItem("NUIT / NIF", supplier.taxId() != null ? supplier.taxId() : "—"));
         items.add(new RecordDetailsDialog.PropertyItem("Pessoa de Contacto", supplier.contactPerson() != null && !supplier.contactPerson().isBlank() ? supplier.contactPerson() : "Departamento Comercial"));
         items.add(new RecordDetailsDialog.PropertyItem("Estado do Fornecedor", supplier.active() ? "Habilitado para Compras" : "Bloqueado / Inactivo"));
-        items.add(new RecordDetailsDialog.PropertyItem("Identificador Único", "#" + supplier.id()));
         return RecordDetailsDialog.buildPropertySheet(items);
     }
 

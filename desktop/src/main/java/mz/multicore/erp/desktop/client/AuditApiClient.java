@@ -21,4 +21,10 @@ public class AuditApiClient {
     public List<AuditLogDTO> getLogsByCompany(Long companyId) {
         return clientFactory.authenticatedClient().getList("/api/audit/logs", AuditLogDTO.class);
     }
+
+    /** Events of the active company that name one record, newest first (e.g. every event of FT-2026/2). */
+    public List<AuditLogDTO> getLogsMentioning(String reference) {
+        String ref = java.net.URLEncoder.encode(reference == null ? "" : reference, java.nio.charset.StandardCharsets.UTF_8);
+        return clientFactory.authenticatedClient().getList("/api/audit/logs/reference?ref=" + ref, AuditLogDTO.class);
+    }
 }

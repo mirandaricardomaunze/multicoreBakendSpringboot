@@ -6,6 +6,7 @@ import mz.multicore.erp.modules.audit.model.AuditLog;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -25,6 +26,15 @@ public class AuditController {
     public List<AuditLogDTO> logs() {
         Long companyId = CurrentUserContext.getCurrentCompanyId();
         return auditLogService.getLogsByCompany(companyId).stream()
+                .map(AuditController::toDto)
+                .toList();
+    }
+
+    /** History of one record of the active company, by the reference its events quote (e.g. FT-2026/2). */
+    @GetMapping("/logs/reference")
+    public List<AuditLogDTO> logsByReference(@RequestParam("ref") String reference) {
+        Long companyId = CurrentUserContext.getCurrentCompanyId();
+        return auditLogService.getLogsMentioning(companyId, reference).stream()
                 .map(AuditController::toDto)
                 .toList();
     }
