@@ -76,11 +76,11 @@ public class ModernCalendarPopup extends JPopupMenu {
         navPanel.setOpaque(false);
 
         JButton prevBtn = createNavButton("", "Mes anterior");
-        prevBtn.setIcon(UIHelper.icon("fas-chevron-left", 11));
+        prevBtn.setIcon(UIHelper.icon("fas-chevron-left", 11, UIHelper.TEXT_LIGHT));
         prevBtn.addActionListener(e -> stepMonth(-1));
 
         JButton nextBtn = createNavButton("", "Mes seguinte");
-        nextBtn.setIcon(UIHelper.icon("fas-chevron-right", 11));
+        nextBtn.setIcon(UIHelper.icon("fas-chevron-right", 11, UIHelper.TEXT_LIGHT));
         nextBtn.addActionListener(e -> stepMonth(1));
 
         monthCombo = new JComboBox<>(MONTH_NAMES);

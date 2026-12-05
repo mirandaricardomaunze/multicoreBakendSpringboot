@@ -94,9 +94,9 @@ final class MainFrameNotificationCoordinator {
                         unread.stream().limit(5).forEach(item -> {
                             JMenu itemMenu = new JMenu(item.type() + " · " + shorten(item.title(), 44));
                             itemMenu.setToolTipText(item.detail());
-                            JMenuItem open = new JMenuItem("Abrir módulo", UIHelper.icon("fas-external-link-alt", 12));
+                            JMenuItem open = new JMenuItem("Abrir módulo", UIHelper.icon("fas-external-link-alt", 12, UIHelper.ACCENT_BLUE));
                             open.addActionListener(e -> onNavigate.accept(item.moduleCard()));
-                            JMenuItem markRead = new JMenuItem("Marcar como lida", UIHelper.icon("fas-check", 12));
+                            JMenuItem markRead = new JMenuItem("Marcar como lida", UIHelper.icon("fas-check", 12, UIHelper.APPROVED_GREEN_HOVER));
                             markRead.addActionListener(e -> {
                                 notificationReadStore.markRead(item);
                                 updateNotificationBadge(notificationReadStore.unreadCount(items));
@@ -108,7 +108,7 @@ final class MainFrameNotificationCoordinator {
                         });
                     }
                     popup.addSeparator();
-                    JMenuItem markAll = new JMenuItem("Marcar todas como lidas", UIHelper.icon("fas-check-double", 13));
+                    JMenuItem markAll = new JMenuItem("Marcar todas como lidas", UIHelper.icon("fas-check-double", 13, UIHelper.APPROVED_GREEN_HOVER));
                     markAll.setEnabled(!unread.isEmpty());
                     markAll.addActionListener(e -> {
                         notificationReadStore.markAllRead(items);
@@ -116,7 +116,7 @@ final class MainFrameNotificationCoordinator {
                         popup.setVisible(false);
                     });
                     popup.add(markAll);
-                    JMenuItem viewAll = new JMenuItem("Ver todas", UIHelper.icon("fas-list", 13));
+                    JMenuItem viewAll = new JMenuItem("Ver todas", UIHelper.icon("fas-list", 13, UIHelper.ACCENT_BLUE));
                     viewAll.addActionListener(e -> {
                         if (topBar != null) topBar.setActive("__notifications__");
                         onNavigate.accept("notifications");

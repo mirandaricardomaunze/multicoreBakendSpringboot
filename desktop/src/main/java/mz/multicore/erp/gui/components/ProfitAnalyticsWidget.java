@@ -36,7 +36,7 @@ public class ProfitAnalyticsWidget extends ModernPanel {
         JLabel title = new JLabel("Rentabilidade & Margem Bruta");
         title.setFont(Typography.TITLE);
         title.setForeground(UIHelper.TEXT_LIGHT);
-        title.setIcon(UIHelper.icon("fas-chart-line", 15));
+        title.setIcon(UIHelper.icon("fas-chart-line", 15, UIHelper.MODULE_FINANCEIRO));
 
         marginBadge = new JLabel("0,0% Margem");
         marginBadge.setFont(Typography.BODY_BOLD);

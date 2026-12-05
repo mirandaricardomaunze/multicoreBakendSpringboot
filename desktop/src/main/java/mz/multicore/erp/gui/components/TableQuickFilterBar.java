@@ -54,7 +54,7 @@ public class TableQuickFilterBar extends JPanel {
         JPanel searchBox = new JPanel(new BorderLayout(6, 0));
         searchBox.setOpaque(false);
 
-        JLabel searchIcon = new JLabel(UIHelper.icon("fas-search", 13));
+        JLabel searchIcon = new JLabel(UIHelper.icon("fas-search", 13, UIHelper.TEXT_MUTED));
         searchIcon.setBorder(new EmptyBorder(0, Spacing.XS, 0, 0));
         searchBox.add(searchIcon, BorderLayout.WEST);
 

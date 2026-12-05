@@ -76,7 +76,8 @@ final class UiFormComponentStyler {
     }
 
     static JButton createIconButton(String code, int size, String tooltip, Runnable action) {
-        JButton btn = new JButton(UIHelper.icon(code, size));
+        Color tint = ButtonIconPalette.actionColorFor(code);
+        JButton btn = new JButton(UIHelper.icon(code, size, tint != null ? tint : UIHelper.TEXT_LIGHT));
         btn.setFocusPainted(false);
         btn.setContentAreaFilled(false);
         btn.setBorderPainted(false);
