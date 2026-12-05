@@ -6,7 +6,13 @@ import mz.multicore.erp.architecture.security.CurrentUserContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import mz.multicore.erp.architecture.paging.PageQuery;
+import mz.multicore.erp.architecture.paging.PageResponse;
+import mz.multicore.erp.architecture.paging.PageResponseMapper;
+import mz.multicore.erp.modules.audit.dto.AuditLogDTO;
+
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.List;
 
 /**
@@ -47,6 +53,19 @@ public class AuditLogService {
     @Transactional
     public void logCurrent(String action, String details, String ipAddress) {
         logEvent(CurrentUserContext.getUsername(), CurrentUserContext.getCurrentCompanyId(), action, details, ipAddress);
+    }
+
+    /** One page of the active company's trail, newest first; {@code text} searches user, action and details. */
+    @Transactional(readOnly = true)
+    public PageResponse<AuditLogDTO> getLogPage(Long companyId, String text, Integer page, Integer size) {
+        if (companyId == null) return PageResponse.single(List.of());
+        String needle = text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
+        return PageResponseMapper.from(auditLogRepository.findPage(companyId, needle, PageQuery.of(page, size)),
+                AuditLogService::toDto);
+    }
+
+    public static AuditLogDTO toDto(AuditLog l) {
+        return new AuditLogDTO(l.getEventTime(), l.getUsername(), l.getAction(), l.getDetails(), l.getIpAddress());
     }
 
     @Transactional(readOnly = true)

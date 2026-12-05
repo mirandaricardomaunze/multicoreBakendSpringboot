@@ -7,6 +7,7 @@ import mz.multicore.erp.gui.components.ToastManager;
 import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.inventory.dto.WarehouseDTO;
 import mz.multicore.erp.modules.purchases.dto.CreatePurchaseRequest;
+import mz.multicore.erp.modules.purchases.dto.SupplierInvoiceInput;
 import mz.multicore.erp.modules.purchases.dto.PurchaseDTO;
 import mz.multicore.erp.modules.purchases.dto.SupplierDTO;
 
@@ -80,10 +81,11 @@ final class PurchaseInvoiceOperations {
         onCreditResult[0] = onCredit;
         Long financeAccountId = onCredit ? null : owner.accountsList.get(accIdx - 1).id();
         Long companyId = CurrentUserContext.getCurrentCompanyId();
-
+        SupplierInvoiceInput invoice = owner.purchaseInvoiceFields.value();
         return new CreatePurchaseRequest(supplier.id(), warehouse.id(), companyId, financeAccountId,
                 new ArrayList<>(owner.draftLines),
-                owner.purchaseCurrencyField.currency(), owner.purchaseCurrencyField.exchangeRate());
+                owner.purchaseCurrencyField.currency(), owner.purchaseCurrencyField.exchangeRate(),
+                invoice.number(), invoice.date(), invoice.dueDate());
     }
 
     static void clearPurchaseDraft(ComprasPanel owner) {
@@ -91,6 +93,7 @@ final class PurchaseInvoiceOperations {
         if (owner.draftLinesModel != null) owner.draftLinesModel.setRowCount(0);
         owner.draftTotal = BigDecimal.ZERO;
         owner.purchaseCurrencyField.reset();
+        owner.purchaseInvoiceFields.reset();
         refreshPurchaseTotal(owner);
     }
 

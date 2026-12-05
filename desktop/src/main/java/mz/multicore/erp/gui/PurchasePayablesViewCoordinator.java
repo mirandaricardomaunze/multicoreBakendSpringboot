@@ -8,6 +8,7 @@ import mz.multicore.erp.modules.purchases.dto.PayableDTO;
 
 import javax.swing.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -71,7 +72,10 @@ public final class PurchasePayablesViewCoordinator {
                     pa.supplierName(),
                     currency(pa),
                     pa.totalAmount(), pa.amountPaid(), pa.outstanding(), baseOutstanding,
-                    pa.purchaseDate() == null ? "-" : pa.purchaseDate().format(DATE_FORMATTER)});
+                    pa.purchaseDate() == null ? "-" : pa.purchaseDate().format(DATE_FORMATTER),
+                    pa.supplierInvoiceNumber() == null ? "—" : pa.supplierInvoiceNumber(),
+                    pa.dueDate() == null ? "—" : pa.dueDate().format(DATE_FORMATTER),
+                    pa.daysOverdue(LocalDate.now())});
         }
         Object sel = businessUnitCombo.getSelectedItem();
         businessUnitCombo.removeAllItems();

@@ -41,6 +41,10 @@ public class Supplier extends BaseEntity {
     @Column(name = "active", nullable = false)
     private boolean active = true;
 
+    /** Days the supplier gives to pay an invoice: due date = invoice date + term (V182). */
+    @Column(name = "payment_term_days", nullable = false, columnDefinition = "integer default 30 not null")
+    private int paymentTermDays = 30;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_id", nullable = false)
     private Company company;

@@ -92,8 +92,8 @@ public class ComprasPanel extends JPanel {
 
     final List<CreatePurchaseLineRequest> draftLines = new ArrayList<>(); // draft items
     BigDecimal draftTotal = BigDecimal.ZERO;
-
     public final DocumentCurrencyField purchaseCurrencyField, poCurrencyField; // moeda e câmbio (SPEC FX §4.5)
+    final SupplierInvoiceFields purchaseInvoiceFields = new SupplierInvoiceFields();
 
     public ComprasPanel(PurchaseApiClient purchaseApiClient, InventoryApiClient inventoryApiClient,
                         ComercialApiClient comercialApiClient, FinanceApiClient financeApiClient) {
@@ -133,13 +133,13 @@ public class ComprasPanel extends JPanel {
         tabbedPane.addTab("Reposição", UIHelper.icon("fas-cart-arrow-down", 16, UIHelper.ACCENT_ORANGE), createReorderTab());
         tabbedPane.addTab("Encomendas a Fornecedor (EC-F)", UIHelper.icon("fas-clipboard-list", 16, UIHelper.ACCENT_BLUE), createPurchaseOrdersTab());
         tabbedPane.addTab("Contas a Pagar", UIHelper.icon("fas-hand-holding-usd", 16, UIHelper.REJECTED_RED), createPayablesTab());
+        tabbedPane.addTab("Divergências e Devoluções", UIHelper.icon("fas-exclamation-triangle", 16, UIHelper.ACCENT_ORANGE), new PurchaseReceivingIssuesPanel(purchaseApiClient));
         tabbedPane.addTab("Gestão de Fornecedores", UIHelper.icon("fas-truck-loading", 16, UIHelper.ACCENT), createFornecedoresTab());
         tabbedPane.addTab("Gestão de Negócios", UIHelper.icon("fas-briefcase", 16, UIHelper.ACCENT), businessUnitsPanel.buildPanel());
         if (supplierStatementPanel != null) {
             tabbedPane.addTab("Conta Corrente & Reconciliação", UIHelper.icon("fas-file-invoice", 16, UIHelper.ACCENT_CYAN), supplierStatementPanel);
         }
         tabbedPane.addTab("Custos de Importação", UIHelper.icon("fas-ship", 16, UIHelper.ACCENT_BLUE), landedCostPanel);
-
         tabbedPane.addChangeListener(e -> {
             if (supplierStatementPanel != null && tabbedPane.getSelectedComponent() == supplierStatementPanel) supplierStatementPanel.refreshData();
         });
@@ -179,7 +179,7 @@ public class ComprasPanel extends JPanel {
         addFormRow(formCard, gbc, 2, "Artigo / Produto:", productCombo, "Quantidade:", purchasePackageEditor);
         addFormRow(formCard, gbc, 3, "Preço Unit. Custo (moeda do documento):", priceField, "IVA da fatura (%):", purchaseVatField);
         addFormRow(formCard, gbc, 4, "Nº Lote (Opcional):", batchField, "Nº Série (Opcional):", serialField);
-        addFormRow(formCard, gbc, 5, "Validade do Lote (yyyy-MM-dd):", expirationField, "", new JLabel());
+        addFormRow(formCard, gbc, 5, "Validade do Lote (yyyy-MM-dd):", expirationField, "Fatura do fornecedor (nº · data · vencimento):", purchaseInvoiceFields);
 
         gbc.gridx = 0; gbc.gridy = 12; gbc.gridwidth = 2; gbc.weightx = 1.0;
         gbc.insets = new Insets(16, 8, 12, 8);

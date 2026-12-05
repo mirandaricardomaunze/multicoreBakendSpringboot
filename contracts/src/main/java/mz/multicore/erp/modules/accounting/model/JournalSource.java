@@ -53,6 +53,8 @@ public enum JournalSource {
 
     /** Fuel supplied to a fleet vehicle. */
     FLEET_FUEL("Combustível de frota"),
+    /** Maintenance (service, repair, tyres) of a fleet vehicle. */
+    FLEET_MAINTENANCE("Manutenção de frota"),
     STOCK_WASTE("Quebra de existências"),
     STOCK_ADJUSTMENT("Acerto de existências"),
     CARCASS_BREAKDOWN("Desmancha"),

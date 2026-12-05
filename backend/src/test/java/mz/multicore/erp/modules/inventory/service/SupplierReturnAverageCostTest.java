@@ -23,9 +23,9 @@ class SupplierReturnAverageCostTest {
     @Test
     void returnAtPurchaseCost_recomputesTheAverageOfWhatStays() {
         onHand("20");
-        // 20 at 60 = 1200; 5 bought at 70 go back (350): 850 for 15 units = 56.67.
+        // 20 at 60 = 1200; 5 bought at 70 go back (350): 850 for 15 units = 56.6667 (4 decimals, V181).
         WeightedAverageCost.applyReturn(stocks, product, warehouse, new BigDecimal("5"), new BigDecimal("70.00"));
-        assertEquals(new BigDecimal("56.67"), product.getPurchasePrice());
+        assertEquals(new BigDecimal("56.6667"), product.getPurchasePrice());
     }
 
     @Test

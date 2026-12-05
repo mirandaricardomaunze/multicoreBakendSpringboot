@@ -43,6 +43,7 @@ public final class PgcNirfChart {
     public static final String PRODUTOS_ACABADOS = "3401";
     public static final String AMORTIZACOES_ACUMULADAS = "2801";
     public static final String FROTA_COMBUSTIVEIS = "6221";
+    public static final String FROTA_CONSERVACAO = "6222";   // manutenção da frota (V184)
     public static final String DEPRECIACAO_EXERCICIO = "6501";
     public static final String VARIACAO_PRODUCAO = "7301";
     public static final String RESULTADOS_TRANSITADOS = "5901"; // contrapartida do inventário inicial
@@ -100,6 +101,7 @@ public final class PgcNirfChart {
                 new Seed("62", "Fornecimentos e serviços de terceiros", AccountNature.DEVEDORA, false),
                 new Seed("6201", "Fornecimentos e serviços de terceiros", AccountNature.DEVEDORA, true),
                 new Seed(FROTA_COMBUSTIVEIS, "Combustíveis e lubrificantes da frota", AccountNature.DEVEDORA, true),
+                new Seed(FROTA_CONSERVACAO, "Conservação e reparação da frota", AccountNature.DEVEDORA, true),
                 new Seed("63", "Custos com o pessoal", AccountNature.DEVEDORA, false),
                 new Seed(CUSTOS_PESSOAL, "Remunerações do pessoal", AccountNature.DEVEDORA, true),
                 new Seed(ENCARGOS_PESSOAL, "Encargos sobre remunerações (INSS patronal)",

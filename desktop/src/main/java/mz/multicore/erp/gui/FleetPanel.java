@@ -125,6 +125,10 @@ public final class FleetPanel extends JPanel {
         manifestBtn.setToolTipText("Consultar e emitir manifestos de carga e rotas de distribuição");
         manifestBtn.addActionListener(e -> FleetManifestsViewDialog.show(SwingUtilities.getWindowAncestor(this), fleetApiClient));
 
+        ModernButton maintenanceBtn = UIHelper.createSecondaryButton("Manutenção");
+        maintenanceBtn.setIcon(UIHelper.icon("fas-tools", 14));
+        maintenanceBtn.setToolTipText("Revisões por km e por tempo, alertas e histórico de manutenção com custos");
+        maintenanceBtn.addActionListener(e -> FleetMaintenanceDialog.show(SwingUtilities.getWindowAncestor(this), fleetApiClient, currentVehicles));
         ModernButton fuelBtn = UIHelper.createSuccessButton("Registar Abastecimento");
         fuelBtn.setIcon(UIHelper.icon("fas-gas-pump", 14));
         fuelBtn.setToolTipText("Registar entrada de combustível e actualizar odómetro");
@@ -136,7 +140,7 @@ public final class FleetPanel extends JPanel {
         newVehicleBtn.addActionListener(e -> VehicleFormDialog.show(SwingUtilities.getWindowAncestor(this), fleetApiClient, feedback, this::loadVehicles));
 
         card.add(UIHelper.tableCardTop("Inventário de Viaturas", filterBar,
-                refreshBtn, manifestBtn, fuelBtn, newVehicleBtn), BorderLayout.NORTH);
+                refreshBtn, manifestBtn, maintenanceBtn, fuelBtn, newVehicleBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
 
         add(card, BorderLayout.CENTER);

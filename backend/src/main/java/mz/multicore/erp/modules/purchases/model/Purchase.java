@@ -51,9 +51,17 @@ public class Purchase extends CurrencyDocument {
     @Column(name = "original_number", length = 60)
     private String originalNumber;
 
-    /** Vencimento da factura antiga no Saldo Inicial Fornecedor. */
+    /** Vencimento: da factura do fornecedor (data + prazo do fornecedor, V182) ou da factura antiga no Saldo Inicial. */
     @Column(name = "due_date")
     private LocalDate dueDate;
+
+    /** Número da factura emitida pelo fornecedor; único por fornecedor entre compras não anuladas (V182). */
+    @Column(name = "supplier_invoice_number", length = 60)
+    private String supplierInvoiceNumber;
+
+    /** Data da factura do fornecedor (V182). */
+    @Column(name = "supplier_invoice_date")
+    private LocalDate supplierInvoiceDate;
 
     /** Descrição livre do Saldo Inicial Fornecedor, trazida do ficheiro importado. */
     @Column(name = "description", length = 300)
@@ -135,6 +143,14 @@ public class Purchase extends CurrencyDocument {
      * É uma compra: tudo menos o "Saldo Inicial Fornecedor" importado, que não é documento fiscal e fica fora do IVA
      * dedutível (IMPORTACAO_DADOS_SPEC §5.3). Continua a ser pago como uma compra.
      */
+    /** The due date; older purchases without one fall due at the purchase date plus the supplier's term. */
+    public LocalDate effectiveDueDate() {
+        if (dueDate != null) return dueDate;
+        LocalDate base = supplierInvoiceDate != null ? supplierInvoiceDate
+                : purchaseDate != null ? purchaseDate.toLocalDate() : LocalDate.now();
+        return base.plusDays(supplier == null ? 0 : supplier.getPaymentTermDays());
+    }
+
     public boolean isPurchase() {
         return documentKind != PurchaseDocumentKind.OPENING_BALANCE;
     }

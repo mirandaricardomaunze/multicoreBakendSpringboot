@@ -27,11 +27,16 @@ final class PurchasePayablesPanel {
         payBtn.addActionListener(e -> openSupplierPaymentDialog());
 
         ModernButton refreshBtn = UIHelper.createRefreshButton(() -> refresh());
+        ModernButton agingBtn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Antiguidade"));
+        agingBtn.setIcon(UIHelper.icon("fas-hourglass-half", 14));
+        agingBtn.setToolTipText("Dívida a fornecedores por escalão de atraso, pelo vencimento");
+        agingBtn.addActionListener(e -> PayablesAgingDialog.show(owner, owner.purchaseApiClient));
 
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout(0, 10));
         card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
-        String[] cols = {"Nº Compra", "Negócio", "Fornecedor", "Moeda", "Total", "Pago", "Em Dívida", "Em Dívida (moeda base)", "Data"};
+        String[] cols = {"Nº Compra", "Negócio", "Fornecedor", "Moeda", "Total", "Pago", "Em Dívida", "Em Dívida (moeda base)", "Data",
+                "Fatura Fornecedor", "Vencimento", "Atraso (dias)"};
         owner.payablesModel = new DefaultTableModel(cols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
@@ -72,7 +77,7 @@ final class PurchasePayablesPanel {
         filtersRow.add(peekToggleBtn, BorderLayout.EAST);
 
         card.add(UIHelper.tableCardTop("Contas a Pagar a Fornecedores", filtersRow,
-                refreshBtn, payBtn), BorderLayout.NORTH);
+                refreshBtn, agingBtn, payBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
         payablesFooter = new JLabel(" ");
         payablesFooter.setForeground(UIHelper.TEXT_MUTED);

@@ -56,6 +56,7 @@ public class SupplierManagementService {
         Supplier supplier = createSupplier(request.name(), request.taxId(), request.email(), request.address(), request.companyId());
         supplier.setPhone(request.phone());
         supplier.setContactPerson(request.contactPerson());
+        supplier.setPaymentTermDays(request.paymentTermDaysOrDefault());
         supplier = supplierRepository.save(supplier);
         auditLogService.logCurrent("SUPPLIER_CREATE", "Fornecedor " + supplier.getName() + " (" + supplier.getTaxId() + ")");
         return toDTO(supplier);
@@ -72,6 +73,7 @@ public class SupplierManagementService {
         supplier.setAddress(request.address());
         supplier.setPhone(request.phone());
         supplier.setContactPerson(request.contactPerson());
+        supplier.setPaymentTermDays(request.paymentTermDaysOrDefault());
         supplier = supplierRepository.save(supplier);
         auditLogService.logCurrent("SUPPLIER_UPDATE", "Fornecedor #" + id + " " + supplier.getName());
         return toDTO(supplier);
@@ -133,7 +135,8 @@ public class SupplierManagementService {
                 s.getContactPerson(),
                 s.isActive(),
                 s.getCompany() != null ? s.getCompany().getId() : null,
-                s.getVersion()
+                s.getVersion(),
+                s.getPaymentTermDays()
         );
     }
 }

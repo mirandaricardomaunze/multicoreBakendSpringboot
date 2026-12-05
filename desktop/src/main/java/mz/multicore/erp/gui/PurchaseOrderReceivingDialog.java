@@ -14,6 +14,7 @@ import mz.multicore.erp.modules.comercial.dto.ProductDTO;
 import mz.multicore.erp.modules.purchases.dto.PurchaseOrderDTO;
 import mz.multicore.erp.modules.purchases.dto.PurchaseOrderLineDTO;
 import mz.multicore.erp.modules.purchases.dto.ReceivePurchaseOrderRequest;
+import mz.multicore.erp.modules.purchases.dto.SupplierInvoiceInput;
 
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
@@ -65,7 +66,20 @@ public class PurchaseOrderReceivingDialog {
         infoCard.add(createHeaderField("Nº Encomenda:", order.orderNumber() != null ? order.orderNumber() : "#" + order.id()));
         infoCard.add(createHeaderField("Fornecedor:", order.supplierName() != null ? order.supplierName() : "—"));
         infoCard.add(createHeaderField("Entrega Prevista:", order.expectedDate() != null ? order.expectedDate().toString() : "—"));
-        content.add(infoCard, BorderLayout.NORTH);
+        // The supplier's invoice that came with the goods: the payable gets its number and due date.
+        SupplierInvoiceFields invoiceFields = new SupplierInvoiceFields();
+        JPanel invoiceRow = new JPanel(new BorderLayout(Spacing.SM, 0));
+        invoiceRow.setOpaque(false);
+        invoiceRow.setBorder(new EmptyBorder(Spacing.SM, 0, 0, 0));
+        JLabel invoiceLabel = new JLabel("Fatura do fornecedor (nº · data · vencimento):");
+        invoiceLabel.setForeground(UIHelper.TEXT_MUTED);
+        invoiceRow.add(invoiceLabel, BorderLayout.WEST);
+        invoiceRow.add(invoiceFields, BorderLayout.CENTER);
+        JPanel north = new JPanel(new BorderLayout());
+        north.setOpaque(false);
+        north.add(infoCard, BorderLayout.CENTER);
+        north.add(invoiceRow, BorderLayout.SOUTH);
+        content.add(north, BorderLayout.NORTH);
 
         // Grelha de conferência
         String[] cols = {
@@ -170,8 +184,9 @@ public class PurchaseOrderReceivingDialog {
                 throw new IllegalArgumentException("Indique pelo menos uma quantidade a receber, danificada ou em falta.");
             }
 
-            onConfirm.accept(new ReceivePurchaseOrderRequest(
-                    toReceive, "PURCHASE-RECV-" + java.util.UUID.randomUUID()));
+            SupplierInvoiceInput invoice = invoiceFields.value();
+            onConfirm.accept(new ReceivePurchaseOrderRequest(toReceive, "PURCHASE-RECV-" + java.util.UUID.randomUUID(),
+                    invoice.number(), invoice.date(), invoice.dueDate()));
         });
 
         dlg.showDialog();

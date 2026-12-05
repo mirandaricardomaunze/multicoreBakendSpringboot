@@ -1,6 +1,5 @@
 package mz.multicore.erp.gui;
 
-import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.*;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.gui.users.UserManagementPanel;
@@ -45,6 +44,8 @@ public class ConfigPanel extends JPanel {
     // TAB 1: AUDIT LOGS
     private DefaultTableModel auditTableModel;
     private JTable auditTable;
+    private TablePager auditPager;
+    private JTextField auditSearch;
 
     // TAB 5: SUPORTE À PLATAFORMA (compatibilidade retroativa)
     DefaultTableModel supportModel;
@@ -264,7 +265,8 @@ public class ConfigPanel extends JPanel {
         JScrollPane scroll = new JScrollPane(auditTable);
         UIHelper.styleScrollPane(scroll);
 
-        JTextField auditSearch = TableFilter.searchField("Utilizador, acção ou detalhe…");
+        auditSearch = TableFilter.searchField("Utilizador, acção ou detalhe… (Enter procura em todo o histórico)");
+        auditSearch.addActionListener(e -> loadAuditLogs());
         JComboBox<String> auditPeriodo = TableFilter.periodCombo();
         TableFilter.install(auditTable, auditSearch,
                 List.of(),
@@ -274,6 +276,8 @@ public class ConfigPanel extends JPanel {
         auditToolbar.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
         card.add(UIHelper.tableCardTop("Registo de Auditoria de Acções Críticas", auditToolbar, refreshBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
+        auditPager = new TablePager(this::loadAuditPage);
+        card.add(auditPager, BorderLayout.SOUTH);
         TableQuickPeekController.install(auditTable, card, (peek, row) -> {
             String data = String.valueOf(auditTableModel.getValueAt(row, 0));
             String user = String.valueOf(auditTableModel.getValueAt(row, 1));
@@ -312,9 +316,16 @@ public class ConfigPanel extends JPanel {
     }
 
     void loadAuditLogs() {
-        Long companyId = CurrentUserContext.getCurrentCompanyId();
-        UIHelper.loadAsync(this, () -> auditApiClient.getLogsByCompany(companyId), this::applyAuditLogs,
-                error -> showConfigError("registo de auditoria", error));
+        if (auditPager != null) auditPager.reload();
+    }
+
+    /** The trail comes a page at a time; the search box (Enter) filters the whole history on the server. */
+    private void loadAuditPage(int page, int size) {
+        String search = auditSearch == null ? "" : auditSearch.getText();
+        UIHelper.loadAsync(this, () -> auditApiClient.getLogPage(page, size, search), response -> {
+            auditPager.apply(response);
+            applyAuditLogs(response.items());
+        }, error -> showConfigError("registo de auditoria", error));
     }
 
     private void applyAuditLogs(List<AuditLogDTO> logs) {

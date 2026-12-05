@@ -8,6 +8,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -21,8 +22,24 @@ public record ReceivePurchaseOrderRequest(
         @NotEmpty(message = "Indique pelo menos uma linha a receber.")
         @Valid List<ReceiveLine> lines,
         @Size(max = 60, message = "A chave de idempotência não pode exceder 60 caracteres.")
-        String idempotencyKey
+        String idempotencyKey,
+        /** Número da factura do fornecedor que acompanha a mercadoria (opcional). */
+        @Size(max = 60, message = "O número da fatura do fornecedor não pode exceder 60 caracteres.")
+        String supplierInvoiceNumber,
+        /** Data da factura do fornecedor; vazia = hoje. */
+        LocalDate supplierInvoiceDate,
+        /** Vencimento; vazio = data da factura + prazo do fornecedor. */
+        LocalDate dueDate
 ) {
+    /** Anterior à factura do fornecedor. */
+    public ReceivePurchaseOrderRequest(List<ReceiveLine> lines, String idempotencyKey) {
+        this(lines, idempotencyKey, null, null, null);
+    }
+
+    public SupplierInvoiceInput supplierInvoice() {
+        return new SupplierInvoiceInput(supplierInvoiceNumber, supplierInvoiceDate, dueDate);
+    }
+
     public ReceivePurchaseOrderRequest {
         idempotencyKey = idempotencyKey == null || idempotencyKey.isBlank() ? null : idempotencyKey.trim();
     }

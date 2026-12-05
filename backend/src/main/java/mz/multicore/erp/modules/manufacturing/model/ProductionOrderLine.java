@@ -34,7 +34,7 @@ public class ProductionOrderLine {
     @Column(name = "consumed_quantity", nullable = false, precision = 15, scale = 4)
     private BigDecimal consumedQuantity = BigDecimal.ZERO;
 
-    @Column(name = "unit_cost", nullable = false, precision = 15, scale = 2)
+    @Column(name = "unit_cost", nullable = false, precision = 17, scale = 4)
     private BigDecimal unitCost = BigDecimal.ZERO;
 
     @Column(name = "total_cost", nullable = false, precision = 15, scale = 2)

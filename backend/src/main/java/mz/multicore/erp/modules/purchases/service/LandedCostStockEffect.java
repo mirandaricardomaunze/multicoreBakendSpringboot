@@ -117,6 +117,6 @@ public class LandedCostStockEffect {
 
     private static BigDecimal unitCost(Product product) {
         BigDecimal cost = product.getPurchasePrice() == null ? BigDecimal.ZERO : product.getPurchasePrice();
-        return cost.setScale(2, RoundingMode.HALF_UP);
+        return cost.setScale(AverageCostUpdater.COST_SCALE, RoundingMode.HALF_UP);
     }
 }

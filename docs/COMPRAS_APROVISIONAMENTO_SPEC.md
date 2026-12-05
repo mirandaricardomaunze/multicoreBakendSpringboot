@@ -96,6 +96,17 @@ A Fatura de Compra (`Purchase`) passou a registar **`amountPaid`** (em dívida =
 - API: `GET /api/purchases/payables`, `POST /api/purchases/{id}/pay`. UI: opção "— A crédito —" na
   compra + tab **Contas a Pagar** (lista + Registar Pagamento).
 
+### Fase 5 — Fatura do fornecedor, prazo e antiguidade (decisão 2026-12-04)
+
+- O fornecedor tem **prazo de pagamento** em dias (0–365, por omissão 30).
+- A compra directa e a recepção de encomenda registam o **nº e a data da fatura do fornecedor** (opcionais) e o
+  **vencimento**: escrito à mão ou, vazio, data da fatura + prazo do fornecedor. Data futura e vencimento anterior à
+  data da fatura são recusados; o mesmo nº para o mesmo fornecedor é recusado entre compras não anuladas
+  (`SupplierInvoiceTerms`, índice único V182).
+- Compras antigas sem vencimento vencem na data da compra + prazo do fornecedor (`Purchase.effectiveDueDate`).
+- Contas a pagar mostram fatura do fornecedor, vencimento e dias de atraso; `GET /api/purchases/payables/aging`
+  dá a **antiguidade** por fornecedor nos escalões das contas a receber, em moeda base (botão "Antiguidade").
+
 ## 6. Não-objectivos (futuro)
 
 - Recepção **parcial** de encomenda (split de linhas) — por agora a recepção é total.

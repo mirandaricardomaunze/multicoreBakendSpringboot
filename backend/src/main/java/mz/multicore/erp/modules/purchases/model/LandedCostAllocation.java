@@ -50,9 +50,9 @@ public class LandedCostAllocation extends BaseEntity {
     @Column(name = "sold_amount", nullable = false, precision = 14, scale = 2)
     private BigDecimal soldAmount;
 
-    @Column(name = "unit_cost_before", nullable = false, precision = 14, scale = 2)
+    @Column(name = "unit_cost_before", nullable = false, precision = 16, scale = 4)
     private BigDecimal unitCostBefore;
 
-    @Column(name = "unit_cost_after", nullable = false, precision = 14, scale = 2)
+    @Column(name = "unit_cost_after", nullable = false, precision = 16, scale = 4)
     private BigDecimal unitCostAfter;
 }

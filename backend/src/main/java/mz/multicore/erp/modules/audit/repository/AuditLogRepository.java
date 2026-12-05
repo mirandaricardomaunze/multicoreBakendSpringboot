@@ -1,7 +1,11 @@
 package mz.multicore.erp.modules.audit.repository;
 
 import mz.multicore.erp.modules.audit.model.AuditLog;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -15,4 +19,13 @@ public interface AuditLogRepository extends Repository<AuditLog, Long> {
     List<AuditLog> findAll();
     List<AuditLog> findByOrderByEventTimeDesc();
     List<AuditLog> findByCompanyIdOrderByEventTimeDesc(Long companyId);
+
+    /** Newest first, one page at a time; {@code text} (lower case, empty for all) matches user, action or details. */
+    @Query(value = "SELECT a FROM AuditLog a WHERE a.companyId = :companyId AND (:text = ''"
+            + " OR LOWER(a.username) LIKE CONCAT('%', :text, '%') OR LOWER(a.action) LIKE CONCAT('%', :text, '%')"
+            + " OR LOWER(a.details) LIKE CONCAT('%', :text, '%')) ORDER BY a.eventTime DESC, a.id DESC",
+            countQuery = "SELECT count(a) FROM AuditLog a WHERE a.companyId = :companyId AND (:text = ''"
+                    + " OR LOWER(a.username) LIKE CONCAT('%', :text, '%') OR LOWER(a.action) LIKE CONCAT('%', :text, '%')"
+                    + " OR LOWER(a.details) LIKE CONCAT('%', :text, '%'))")
+    Page<AuditLog> findPage(@Param("companyId") Long companyId, @Param("text") String text, Pageable pageable);
 }
