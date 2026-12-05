@@ -138,8 +138,8 @@ public class PosContingencyDialog extends JDialog {
 
         int pending = manager.getPendingCount();
         BigDecimal pendingTotal = manager.getPendingTotal();
-        summaryLabel.setText(String.format("Vendas pendentes de envio: %d  |  Total acumulado: %.2f MT",
-                pending, pendingTotal));
+        summaryLabel.setText("Vendas pendentes de envio: " + pending + "  |  Total acumulado: "
+                + mz.multicore.erp.architecture.format.DisplayNumbers.money(pendingTotal) + " MT");
     }
 
     private void reprintSelected() {

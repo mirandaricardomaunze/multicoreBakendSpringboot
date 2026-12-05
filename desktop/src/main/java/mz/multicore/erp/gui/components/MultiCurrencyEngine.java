@@ -78,8 +78,8 @@ public class MultiCurrencyEngine {
 
     /** Formata o montante com o símbolo da moeda correspondente. */
     public static String formatCurrency(BigDecimal amount, Currency currency) {
-        if (amount == null) amount = BigDecimal.ZERO;
-        String formatted = String.format(Locale.US, "%,.2f", amount.setScale(2, RoundingMode.HALF_UP));
+        // pt-MZ like every other amount on screen ("1.460,00 MT"); it used the US format (gallery review, 2026-12-05).
+        String formatted = mz.multicore.erp.architecture.format.DisplayNumbers.money(amount);
         if (currency == Currency.MZN) {
             return formatted + " MT";
         }

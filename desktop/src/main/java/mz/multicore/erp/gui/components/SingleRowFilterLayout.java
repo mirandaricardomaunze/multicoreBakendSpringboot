@@ -51,6 +51,12 @@ final class SingleRowFilterLayout extends FlowLayout {
     /** Combo boxes are at least as wide as their longest option, capped so a long product list stays sane. */
     static final int MAX_COMBO_WIDTH = 260;
 
+    /** Widest a search field grows to show its whole hint. */
+    static final int MAX_SEARCH_WIDTH = 300;
+
+    /** Room for the leading magnifier, the clear button and the field insets. */
+    private static final int SEARCH_CHROME_WIDTH = 64;
+
     /**
      * Width a filter wants. Many screens fix a combo at 120–145 px, which cut "Todos os negócios";
      * the combo's own UI knows the width of its longest option, so that wins up to {@link #MAX_COMBO_WIDTH}.
@@ -60,6 +66,14 @@ final class SingleRowFilterLayout extends FlowLayout {
         if (component instanceof JComboBox<?> combo && combo.getUI() != null) {
             int content = combo.getUI().getPreferredSize(combo).width;
             width = Math.max(width, Math.min(content, MAX_COMBO_WIDTH));
+        }
+        // A search field is as wide as its hint ("Nº guia, encomenda, cliente ou motorista…"), up to a cap; screens fixed
+        // it at 160–220 px and the hint ended in "ou …" on twelve screens (gallery review, 2026-12-05). When the row is
+        // short, fit() still shrinks it.
+        if (component instanceof JTextField field
+                && field.getClientProperty("JTextField.placeholderText") instanceof String hint && !hint.isBlank()) {
+            int hintWidth = field.getFontMetrics(field.getFont()).stringWidth(hint) + SEARCH_CHROME_WIDTH;
+            width = Math.max(width, Math.min(hintWidth, MAX_SEARCH_WIDTH));
         }
         return width;
     }

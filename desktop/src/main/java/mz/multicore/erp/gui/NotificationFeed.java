@@ -134,10 +134,10 @@ public class NotificationFeed {
             for (var p : list) {
                 if (p.alertLevel() == mz.multicore.erp.modules.performance.model.AlertLevel.CRITICAL) {
                     items.add(new NotificationItem("Meta Comercial", "Meta em Risco Crítico: " + p.goalName(),
-                            "Progresso: " + p.progressPct() + "% · Alvo: " + (p.targetRevenue() != null ? p.targetRevenue() : "—") + " MZN", null, "desempenho", 3));
+                            "Progresso: " + p.progressPct() + "% · Alvo: " + (p.targetRevenue() != null ? UIHelper.formatMzn(p.targetRevenue()) : "—"), null, "desempenho", 3));
                 } else if (p.alertLevel() == mz.multicore.erp.modules.performance.model.AlertLevel.LATE) {
                     items.add(new NotificationItem("Meta Comercial", "Meta Atrasada: " + p.goalName(),
-                            "Progresso: " + p.progressPct() + "% · Alvo: " + (p.targetRevenue() != null ? p.targetRevenue() : "—") + " MZN", null, "desempenho", 2));
+                            "Progresso: " + p.progressPct() + "% · Alvo: " + (p.targetRevenue() != null ? UIHelper.formatMzn(p.targetRevenue()) : "—"), null, "desempenho", 2));
                 }
             }
         } catch (Exception ignored) {}

@@ -41,7 +41,7 @@ class ActiveCreditInterceptionHarnessTest {
         CreditAssessment nullAssessment = CustomerCreditValidator.validateCreditPreFlight(null, new BigDecimal("500.00"));
         assertFalse(nullAssessment.isApproved(), "Venda a crédito sem cliente deve ser rejeitada");
         assertEquals(CreditCheckStatus.NO_CREDIT_ALLOWED, nullAssessment.status());
-        assertTrue(nullAssessment.details().contains("cliente cadastrado"));
+        assertTrue(nullAssessment.details().contains("cliente registado"));
 
         // 2. Cliente com limite zero (pronto pagamento exclusivo)
         ClientDTO zeroLimitClient = createClient(1L, "Supermercado Popular", BigDecimal.ZERO);

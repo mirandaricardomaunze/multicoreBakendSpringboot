@@ -55,7 +55,7 @@ public class PosCheckoutCoordinator {
         String walkInName = (client == null && owner.clientSearchField != null) ? owner.clientSearchField.getText().trim() : null;
         if (client == null && (walkInName == null || walkInName.isBlank())) {
             walkInName = UIHelper.promptRequiredText("Identificação do Cliente", "fas-user",
-                    "Venda a Cliente Não Cadastrado", "Introduza o nome do cliente:");
+                    "Venda a Cliente Não Registado", "Introduza o nome do cliente:");
             if (walkInName == null || walkInName.isBlank()) {
                 owner.showPosNotice(FeedbackType.WARNING, "Nome do cliente obrigatório",
                         "É obrigatório indicar o nome do cliente para efectuar a venda no POS.");

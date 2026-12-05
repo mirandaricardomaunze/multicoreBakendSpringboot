@@ -68,7 +68,7 @@ final class StockTransferCatalogCoordinator {
 
         if (product == null) {
             Toolkit.getDefaultToolkit().beep();
-            owner.showStockNotice(FeedbackType.WARNING, "Artigo não encontrado", "Nenhum produto cadastrado com o código ou SKU: " + code);
+            owner.showStockNotice(FeedbackType.WARNING, "Artigo não encontrado", "Nenhum produto registado com o código ou SKU: " + code);
             return;
         }
         stopEditing.run();

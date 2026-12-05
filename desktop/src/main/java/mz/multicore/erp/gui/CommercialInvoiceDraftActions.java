@@ -81,7 +81,7 @@ final class CommercialInvoiceDraftActions {
         if (product == null) {
             Toolkit.getDefaultToolkit().beep();
             panel.showCommercialNotice(FeedbackType.WARNING, "Artigo não encontrado",
-                    "Nenhum produto cadastrado com o código ou SKU: " + code);
+                    "Nenhum produto registado com o código ou SKU: " + code);
             return;
         }
 

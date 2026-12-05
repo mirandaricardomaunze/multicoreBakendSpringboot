@@ -5,8 +5,6 @@ import mz.multicore.erp.architecture.paging.PageResponse;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.util.function.BiConsumer;
 
 /**
@@ -24,13 +22,15 @@ public final class TablePager extends JPanel {
     static final int CONTROL_GAP = 8;
     static final int ACTION_ROW_GAP = 10;
 
-    private final JLabel status = new JLabel(" ");
-    private final JLabel pageState = new JLabel(" ");
+    // Same text as the shared footer before the first page arrives, instead of blank labels.
+    private final JLabel status = new JLabel(ClientTablePagination.recordsText(0));
+    private final JLabel pageState = new JLabel(ClientTablePagination.pageText(0, 1));
     private final JLabel pageLabel = new JLabel("Por página:");
-    private final PagerNavButton first = new PagerNavButton("fas-angle-double-left", "Primeira página");
-    private final PagerNavButton previous = new PagerNavButton("fas-angle-left", "Página anterior");
-    private final PagerNavButton next = new PagerNavButton("fas-angle-right", "Página seguinte");
-    private final PagerNavButton last = new PagerNavButton("fas-angle-double-right", "Última página");
+    // The round ghost buttons of every other table footer; this pager drew boxed squares (gallery review, 2026-12-05).
+    private final JButton first = ClientTablePagination.ghostBtn("fas-angle-double-left", "Primeira página");
+    private final JButton previous = ClientTablePagination.ghostBtn("fas-angle-left", "Página anterior");
+    private final JButton next = ClientTablePagination.ghostBtn("fas-angle-right", "Página seguinte");
+    private final JButton last = ClientTablePagination.ghostBtn("fas-angle-double-right", "Última página");
     private final JComboBox<Integer> pageSize = new JComboBox<>(PAGE_SIZES);
     private final BiConsumer<Integer, Integer> loader;
 
@@ -119,113 +119,4 @@ public final class TablePager extends JPanel {
         last.setEnabled(hasNext);
     }
 
-    /**
-     * Botão quadrado simétrico moderno para controlos de paginação (30x30 px).
-     * Renderização elegante com cantos arredondados, borda subtil e suporte a alto contraste.
-     */
-    private static final class PagerNavButton extends JButton {
-        private final String iconCode;
-        private boolean isHover = false;
-
-        PagerNavButton(String iconCode, String tooltip) {
-            this.iconCode = iconCode;
-            setToolTipText(tooltip);
-            getAccessibleContext().setAccessibleName(tooltip);
-            Dimension size = new Dimension(30, 30);
-            setPreferredSize(size);
-            setMinimumSize(size);
-            setMaximumSize(size);
-            setContentAreaFilled(false);
-            setFocusPainted(false);
-            setBorderPainted(false);
-            setOpaque(false);
-            setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-            addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseEntered(MouseEvent e) {
-                    if (isEnabled()) {
-                        isHover = true;
-                        repaint();
-                    }
-                }
-
-                @Override
-                public void mouseExited(MouseEvent e) {
-                    isHover = false;
-                    repaint();
-                }
-            });
-        }
-
-        @Override
-        public void setEnabled(boolean enabled) {
-            super.setEnabled(enabled);
-            setCursor(new Cursor(enabled ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
-            repaint();
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-            int w = getWidth();
-            int h = getHeight();
-            int arc = UIHelper.RADIUS_SM;
-            boolean enabled = isEnabled();
-
-            if (UIHelper.isHighContrast()) {
-                if (enabled && isHover) {
-                    g2.setColor(Color.WHITE);
-                    g2.fillRoundRect(1, 1, w - 2, h - 2, arc, arc);
-                } else {
-                    g2.setColor(Color.BLACK);
-                    g2.fillRoundRect(1, 1, w - 2, h - 2, arc, arc);
-                    g2.setColor(enabled ? Color.WHITE : Color.GRAY);
-                    g2.drawRoundRect(1, 1, w - 2, h - 2, arc, arc);
-                }
-            } else {
-                if (!enabled) {
-                    // Estado desabilitado refinado: fundo muito discreto e borda ténue (evita blocos opacos pesados)
-                    g2.setColor(new Color(UIHelper.GRID.getRed(), UIHelper.GRID.getGreen(), UIHelper.GRID.getBlue(), 30));
-                    g2.fillRoundRect(1, 1, w - 2, h - 2, arc, arc);
-                    g2.setColor(new Color(UIHelper.BORDER.getRed(), UIHelper.BORDER.getGreen(), UIHelper.BORDER.getBlue(), 70));
-                    g2.drawRoundRect(1, 1, w - 2, h - 2, arc, arc);
-                } else if (getModel().isPressed()) {
-                    g2.setColor(UIHelper.ACCENT_BLUE_HOVER);
-                    g2.fillRoundRect(1, 1, w - 2, h - 2, arc, arc);
-                } else if (isHover) {
-                    g2.setColor(UIHelper.ACCENT_BLUE);
-                    g2.fillRoundRect(1, 1, w - 2, h - 2, arc, arc);
-                } else {
-                    g2.setColor(UIHelper.BG_CARD != null ? UIHelper.BG_CARD : new Color(30, 41, 59));
-                    g2.fillRoundRect(1, 1, w - 2, h - 2, arc, arc);
-                    g2.setColor(UIHelper.BORDER);
-                    g2.drawRoundRect(1, 1, w - 2, h - 2, arc, arc);
-                }
-            }
-
-            // Cor do ícone
-            Color iconColor;
-            if (UIHelper.isHighContrast()) {
-                iconColor = (enabled && isHover) ? Color.BLACK : (enabled ? Color.WHITE : Color.GRAY);
-            } else if (!enabled) {
-                iconColor = new Color(UIHelper.TEXT_MUTED.getRed(), UIHelper.TEXT_MUTED.getGreen(), UIHelper.TEXT_MUTED.getBlue(), 100);
-            } else if (isHover || getModel().isPressed()) {
-                iconColor = Color.WHITE;
-            } else {
-                iconColor = UIHelper.TEXT_LIGHT;
-            }
-
-            Icon icon = UIHelper.icon(iconCode, 12, iconColor);
-            if (icon != null) {
-                int ix = (w - icon.getIconWidth()) / 2;
-                int iy = (h - icon.getIconHeight()) / 2;
-                icon.paintIcon(this, g2, ix, iy);
-            }
-
-            g2.dispose();
-        }
-    }
 }

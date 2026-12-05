@@ -61,6 +61,21 @@ public class ProgressTab extends JPanel {
         mainPanel.add(scrollPane, BorderLayout.CENTER);
 
         add(mainPanel, BorderLayout.CENTER);
+        // Until the first load answers, say so: the tab used to be blank below the button (gallery review, 2026-12-05).
+        showMessage("A carregar progresso das metas…");
+    }
+
+    private void showMessage(String text) {
+        cardsContainer.removeAll();
+        JPanel emptyPanel = new ModernPanel();
+        emptyPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 40));
+        JLabel label = new JLabel(text);
+        label.setFont(Typography.EMPHASIS_BOLD);
+        label.setForeground(UIHelper.TEXT_MUTED);
+        emptyPanel.add(label);
+        cardsContainer.add(emptyPanel);
+        cardsContainer.revalidate();
+        cardsContainer.repaint();
     }
 
     public void reload() {
@@ -80,13 +95,8 @@ public class ProgressTab extends JPanel {
         cardsContainer.removeAll();
 
         if (progressList == null || progressList.isEmpty()) {
-            JPanel emptyPanel = new ModernPanel();
-            emptyPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 40));
-            JLabel lblEmpty = new JLabel("Nenhuma meta comercial activa no momento.");
-            lblEmpty.setFont(Typography.EMPHASIS_BOLD);
-            lblEmpty.setForeground(UIHelper.TEXT_MUTED);
-            emptyPanel.add(lblEmpty);
-            cardsContainer.add(emptyPanel);
+            showMessage("Nenhuma meta comercial activa no momento.");
+            return;
         } else {
             for (SalesGoalProgressDTO p : progressList) {
                 cardsContainer.add(createGoalCard(p));
@@ -155,8 +165,8 @@ public class ProgressTab extends JPanel {
 
         statsRow.add(createMiniStat("Receita Actual", formatMoney(p.currentRevenue()) + " / " + formatMoney(p.targetRevenue())));
         statsRow.add(createMiniStat("Margem Bruta", formatMoney(p.currentMargin()) + " / " + formatMoney(p.targetMargin())));
-        statsRow.add(createMiniStat("Projecção Fim do Período", formatMoney(p.projectedRevenue()) + " MZN"));
-        statsRow.add(createMiniStat("Prémio Estimado", formatMoney(p.bonusEstimate()) + " MZN"));
+        statsRow.add(createMiniStat("Projecção Fim do Período", formatMoney(p.projectedRevenue())));
+        statsRow.add(createMiniStat("Prémio Estimado", formatMoney(p.bonusEstimate())));
 
         centerPanel.add(statsRow);
         card.add(centerPanel, BorderLayout.CENTER);
@@ -209,7 +219,7 @@ public class ProgressTab extends JPanel {
     }
 
     private String formatMoney(BigDecimal amount) {
-        if (amount == null) return "0,00";
+        if (amount == null) return "0,00 MT";
         return UIHelper.formatMzn(amount);
     }
 }

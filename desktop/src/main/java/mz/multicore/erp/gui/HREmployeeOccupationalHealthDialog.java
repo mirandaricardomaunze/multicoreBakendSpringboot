@@ -35,7 +35,7 @@ final class HREmployeeOccupationalHealthDialog {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final String[] FITNESS_RESULTS = {"FIT", "FIT_WITH_RESTRICTIONS", "UNFIT"};
     private static final String[] FITNESS_LABELS = {"Apto", "Apto com restrições", "Inapto"};
-    private static final String NO_PROVIDER = "Sem prestador cadastrado";
+    private static final String NO_PROVIDER = "Sem prestador registado";
 
     private HREmployeeOccupationalHealthDialog() {}
 
@@ -258,8 +258,8 @@ final class HREmployeeOccupationalHealthDialog {
                 "Data do exame:", examDate,
                 "Validade:", expiryDate,
                 "Resultado:", resultCombo,
-                "Prestador (cadastrado):", providerCombo,
-                "Clínica (se não cadastrada):", clinicField,
+                "Prestador (registado):", providerCombo,
+                "Clínica (se não registada):", clinicField,
                 "Médico responsável:", doctorField,
                 "Restrições laborais:", restrictionsField,
                 "Observações:", notesField,

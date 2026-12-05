@@ -58,7 +58,7 @@ public class DatabaseBackupDialog extends JDialog {
         statusLabel.setFont(Typography.EMPHASIS_BOLD);
         statusLabel.setForeground(UIHelper.TEXT_LIGHT);
 
-        lastRunLabel = new JLabel("Última cópia automática: --");
+        lastRunLabel = new JLabel("Última cópia automática: —");
         lastRunLabel.setFont(Typography.BODY);
         lastRunLabel.setForeground(UIHelper.TEXT_MUTED);
 

@@ -31,11 +31,13 @@ final class HRTerminationsPanel {
         tab.setOpaque(false);
         tab.setBorder(new EmptyBorder(Spacing.LG, Spacing.XS, Spacing.XS, Spacing.XS));
 
-        ModernButton newBtn = UIHelper.createPrimaryButton("Cessar Vínculo");
+        ModernButton newBtn = UIHelper.createSuccessButton("Cessar Vínculo");
         newBtn.setIcon(UIHelper.icon("fas-user-slash", 14));
         newBtn.addActionListener(e -> HrTerminationFormDialog.openTerminationDialog(owner, this::load));
 
-        ModernButton payBtn = UIHelper.createSuccessButton("Pagar Acerto");
+        // Pays the selected settlement, so outlined; starting a termination is the main action (and the one an empty
+        // list should offer).
+        ModernButton payBtn = UIHelper.createSecondaryButton("Pagar Acerto");
         payBtn.setIcon(UIHelper.icon("fas-money-check-alt", 14));
         payBtn.addActionListener(e -> HRTerminationsOperationsCoordinator.paySettlement(owner, selected(), this::load));
 

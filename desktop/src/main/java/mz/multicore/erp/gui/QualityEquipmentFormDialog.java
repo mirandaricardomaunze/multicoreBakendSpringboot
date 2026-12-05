@@ -72,6 +72,12 @@ public class QualityEquipmentFormDialog extends JDialog {
         descriptionArea.setFont(Typography.EMPHASIS);
         JScrollPane descScroll = new JScrollPane(descriptionArea);
         descScroll.setBorder(BorderFactory.createLineBorder(UIHelper.BORDER));
+        // Three lines tall: inside the GridBag row it collapsed to a 14 px strip (gallery review, 2026-12-05).
+        Dimension descSize = new Dimension(300, 72);
+        descScroll.setPreferredSize(descSize);
+        descScroll.setMinimumSize(descSize);
+        UIHelper.styleSpinner(periodValueSpinner);
+        UIHelper.styleSpinner(warningDaysSpinner);
 
         categoryCombo.setRenderer(new DefaultListCellRenderer() {
             @Override
@@ -109,20 +115,24 @@ public class QualityEquipmentFormDialog extends JDialog {
         addFormRow(card, g, row++, "Categoria:", categoryCombo);
 
         // Linha de prazo
-        JPanel periodPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        // No leading gap, so the spinners start where the text fields above them start.
+        JPanel periodPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         periodPanel.setOpaque(false);
         periodValueSpinner.setPreferredSize(new Dimension(80, UIHelper.FORM_CONTROL_HEIGHT));
         periodPanel.add(periodValueSpinner);
+        periodPanel.add(Box.createHorizontalStrut(6));
         periodUnitCombo.setPreferredSize(new Dimension(110, UIHelper.FORM_CONTROL_HEIGHT));
         periodPanel.add(periodUnitCombo);
         addFormRow(card, g, row++, "Prazo de Validade:", periodPanel);
 
         // Linha de alerta
-        JPanel warningPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JPanel warningPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         warningPanel.setOpaque(false);
         warningDaysSpinner.setPreferredSize(new Dimension(80, UIHelper.FORM_CONTROL_HEIGHT));
         warningPanel.add(warningDaysSpinner);
+        warningPanel.add(Box.createHorizontalStrut(8));
         JLabel daysLabel = new JLabel("dias antes da expiração");
+        daysLabel.setFont(Typography.BODY);
         daysLabel.setForeground(UIHelper.TEXT_MUTED);
         warningPanel.add(daysLabel);
         addFormRow(card, g, row++, "Aviso Preventivo:", warningPanel);

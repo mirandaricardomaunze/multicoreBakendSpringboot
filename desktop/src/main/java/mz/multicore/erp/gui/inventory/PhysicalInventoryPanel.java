@@ -112,7 +112,7 @@ public class PhysicalInventoryPanel extends JPanel {
         sessionCombo.setPreferredSize(new Dimension(190, UIHelper.FORM_CONTROL_HEIGHT));
         sessionCombo.addActionListener(e -> onSessionSelected());
 
-        statusLabel = new JLabel(" [-] ");
+        statusLabel = new JLabel("—");
         statusLabel.setFont(Typography.BODY_BOLD);
         statusLabel.setForeground(UIHelper.TEXT_LIGHT);
 

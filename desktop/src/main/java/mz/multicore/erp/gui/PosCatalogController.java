@@ -143,7 +143,7 @@ final class PosCatalogController {
         owner.productGrid.removeAll();
         if (owner.filteredProducts.isEmpty()) {
             JLabel empty = new JLabel(owner.productsList.isEmpty()
-                    ? "Não há produtos cadastrados."
+                    ? "Não há produtos registados."
                     : "Nenhum produto corresponde à pesquisa.");
             empty.setForeground(UIHelper.TEXT_MUTED);
             empty.setBorder(new EmptyBorder(Spacing.XL, Spacing.SM, Spacing.XL, Spacing.SM));

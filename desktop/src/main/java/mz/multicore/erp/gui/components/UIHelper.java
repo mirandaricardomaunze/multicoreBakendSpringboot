@@ -233,13 +233,7 @@ public class UIHelper {
     static boolean looksNumeric(String raw) { return UiTabbedAndTableStyler.looksNumeric(raw); }
     static boolean isNumericColumn(JTable table, int viewCol) { return UiTabbedAndTableStyler.isNumericColumn(table, viewCol); }
     public static void showRowDetailsDialog(JTable table) { RowDetailsInspector.open(table); }
-    public static void styleScrollPane(JScrollPane scroll) { UiTabbedAndTableStyler.styleScrollPane(scroll); }
-    /** A table's scroll pane with the shared border, empty state, keyboard navigation and context menu. */
-    public static JScrollPane styledScroll(JTable table) {
-        JScrollPane scroll = new JScrollPane(table);
-        styleScrollPane(scroll);
-        return scroll;
-    }
+    public static void styleScrollPane(JScrollPane scroll) { UiTabbedAndTableStyler.styleScrollPane(scroll); }  public static JScrollPane styledScroll(JTable table) { JScrollPane s = new JScrollPane(table); styleScrollPane(s); return s; }
     public static void styleEmbeddedTableScrollPane(JScrollPane scroll, JTable table, int visibleRows) { UiTabbedAndTableStyler.styleEmbeddedTableScrollPane(scroll, table, visibleRows); }
     public static void ensureHeadersFit(JTable table) { UiTabbedAndTableStyler.ensureHeadersFit(table); }
     public static void ensureColumnFits(JTable table, int column, String widestValue) { UiTabbedAndTableStyler.ensureColumnFits(table, column, widestValue); }

@@ -25,7 +25,7 @@ public final class HrVacationFormDialog {
 
         DateField startField = new DateField(LocalDate.now());
         DateField endField = new DateField(LocalDate.now().plusDays(15));
-        JSpinner yearSpinner = new JSpinner(new SpinnerNumberModel(LocalDate.now().getYear(), 2000, 2100, 1));
+        JSpinner yearSpinner = UIHelper.createYearSpinner(LocalDate.now().getYear());
         JTextField notesField = new JTextField();
         UIHelper.styleTextField(notesField);
 

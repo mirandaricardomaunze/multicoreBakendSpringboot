@@ -122,4 +122,9 @@ public final class KpiCardPalette {
     public static Color resolveKpiSoftColor(Color accent) {
         return resolvePalette(accent).title;
     }
+
+    /** Grey-blue card icons were hard to see on black in High Contrast (gallery review, 2026-12-05): white there. */
+    static Color iconTone(KpiCard.KpiPalette pal) {
+        return UIHelper.isHighContrast() ? UIHelper.TEXT_LIGHT : pal.title;
+    }
 }

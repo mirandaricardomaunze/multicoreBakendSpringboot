@@ -39,7 +39,7 @@ public final class RecurringContractsPanel extends JPanel {
 
     private final JTextField searchField = TableFilter.searchField("Pesquisar por contrato, cliente, NUIT ou serviço...");
     private final JComboBox<String> frequencyFilterCombo = TableFilter.combo("Todas as Frequências", "Mensal", "Trimestral", "Semestral", "Anual");
-    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os Estados", "Activo", "Suspenso", "Expirado", "Cancelado");
+    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os estados", "Activo", "Suspenso", "Expirado", "Cancelado");
 
     public RecurringContractsPanel(RecurringContractApiClient contractApiClient) {
         this.contractApiClient = contractApiClient;

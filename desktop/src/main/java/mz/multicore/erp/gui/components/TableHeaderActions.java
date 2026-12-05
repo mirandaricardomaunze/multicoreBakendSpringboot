@@ -31,7 +31,15 @@ final class TableHeaderActions {
             if (isDestructive(button)) ButtonStyles.outlineDanger(button);
             else ButtonStyles.outline(button);
         }
+        // "Actualizar" is always the first header action (BAU-03), whatever order the screen passed: the column toggle or
+        // "Gerir Utilizador" came first on five screens (gallery review, 2026-12-05). The sort is stable.
+        kept.sort(java.util.Comparator.comparingInt(a -> isRefresh(a) ? 0 : 1));
         return kept.toArray(new JComponent[0]);
+    }
+
+    static boolean isRefresh(JComponent action) {
+        return action instanceof ModernButton button
+                && "Actualizar dados".equals(button.getAccessibleContext().getAccessibleName());
     }
 
     /** The main (green) action among the arranged buttons, or null. */

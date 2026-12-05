@@ -181,7 +181,7 @@ public class GoalsTab extends JPanel {
     private String formatBonus(BonusType type, BigDecimal value, BigDecimal cap) {
         if (type == null || value == null) return "-";
         String valStr = switch (type) {
-            case FIXED -> UIHelper.formatMzn(value) + " MZN";
+            case FIXED -> UIHelper.formatMzn(value);
             case PERCENTAGE_OF_REVENUE -> value + "% da Receita";
             case PERCENTAGE_OF_MARGIN -> value + "% da Margem";
         };

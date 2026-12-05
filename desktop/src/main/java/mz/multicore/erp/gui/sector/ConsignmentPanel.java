@@ -31,8 +31,8 @@ public class ConsignmentPanel extends JPanel {
 
     private static final String[] COLUMNS = {"Data", "Guia", "Revendedor", "Rota", "Artigos", "Entregue", "Vendido", "Estado", "Fatura", "Faturado"};
     private static final String[] LINE_COLUMNS = {"Artigo", "Entregue", "Voltou bom", "Estragado", "Vendido"};
-    static final String OPEN = "NO REVENDEDOR";
-    static final String SETTLED = "ACERTADA";
+    static final String OPEN = "No revendedor";
+    static final String SETTLED = "Acertada";
 
     private final ConsignmentApiClient api;
     private final ComercialApiClient comercialApi;

@@ -31,7 +31,8 @@ public class ShortcutHelpDialog extends JDialog {
     public ShortcutHelpDialog(Window owner) {
         super(owner, "Atalhos de Teclado (F1)", ModalityType.APPLICATION_MODAL);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setSize(700, 480);
+        // Room for both lists without scrolling; fitOnScreen still shrinks it on a small screen.
+        setSize(900, 620);
         setMinimumSize(new Dimension(580, 400));
         setLocationRelativeTo(owner);
         getContentPane().setBackground(UIHelper.BG_DARK);
@@ -152,7 +153,11 @@ public class ShortcutHelpDialog extends JDialog {
             listPanel.add(Box.createVerticalStrut(3));
         }
 
-        card.add(listPanel, BorderLayout.CENTER);
+        // Rows keep their natural height: in the shorter POS list BoxLayout stretched them and the key caps doubled.
+        JPanel listHolder = new JPanel(new BorderLayout());
+        listHolder.setOpaque(false);
+        listHolder.add(listPanel, BorderLayout.NORTH);
+        card.add(listHolder, BorderLayout.CENTER);
         return card;
     }
 }

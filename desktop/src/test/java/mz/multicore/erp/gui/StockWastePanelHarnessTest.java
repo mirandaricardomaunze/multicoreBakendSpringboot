@@ -75,7 +75,7 @@ public class StockWastePanelHarnessTest {
                 assertEquals(1, panel.wasteTableModel.getRowCount(), "Deve haver 1 quebra aprovada");
                 assertEquals(WasteStatus.APPROVED.getDescription(), panel.wasteTableModel.getValueAt(0, 9));
 
-                panel.statusFilterCombo.setSelectedItem("Todos os Estados");
+                panel.statusFilterCombo.setSelectedItem("Todos os estados");
                 panel.applyWasteFilters();
                 assertEquals(3, panel.wasteTableModel.getRowCount(), "Todas as 3 quebras devem ser visíveis");
             } finally {
@@ -99,7 +99,7 @@ public class StockWastePanelHarnessTest {
                 assertEquals(1, panel.wasteTableModel.getRowCount());
                 assertEquals(WasteReason.EXPIRED.getDescription(), panel.wasteTableModel.getValueAt(0, 5));
 
-                panel.reasonFilterCombo.setSelectedItem("Todos os Motivos");
+                panel.reasonFilterCombo.setSelectedItem("Todos os motivos");
                 panel.applyWasteFilters();
                 assertEquals(3, panel.wasteTableModel.getRowCount());
             } finally {

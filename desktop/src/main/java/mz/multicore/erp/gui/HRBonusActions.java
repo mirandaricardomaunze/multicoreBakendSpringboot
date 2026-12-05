@@ -31,7 +31,7 @@ final class HRBonusActions {
     }
 
     void openThirteenthMonth() {
-        JSpinner year = new JSpinner(new SpinnerNumberModel(LocalDate.now().getYear(), 2000, 2100, 1));
+        JSpinner year = UIHelper.createYearSpinner(LocalDate.now().getYear());
         JPanel form = UIHelper.createDialogForm("Ano de referência:", year);
         boolean confirmed = new ModernFormDialog(UIHelper.mainWindow, "Apurar 13.º Mês",
                 "fas-gift", "Cálculo proporcional devolvido pelo servidor", form)

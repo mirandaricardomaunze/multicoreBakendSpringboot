@@ -117,24 +117,27 @@ public class ShelfLabelsDialog extends JDialog {
         JPanel rightPanel = new ModernPanel(12, UIHelper.BG_CARD, UIHelper.BG_CARD);
         rightPanel.setLayout(new BorderLayout(0, 10)); rightPanel.setBorder(BorderFactory.createEmptyBorder(Spacing.SM, Spacing.LG, Spacing.SM, Spacing.LG));
 
-        JPanel previewHeader = new JPanel(new GridLayout(2, 1, 0, 6)); previewHeader.setOpaque(false);
+        // Three rows: on two, "Cópias" and "Validade" fell past the edge and FlowLayout hid them (2026-12-05).
+        JPanel previewHeader = new JPanel(new GridLayout(3, 1, 0, 6)); previewHeader.setOpaque(false);
         JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0)); row1.setOpaque(false);
         JLabel levelLbl = new JLabel("Nível:"); levelLbl.setFont(Typography.BODY_BOLD); levelLbl.setForeground(UIHelper.TEXT_MUTED);
         levelSelector.setPreferredSize(new Dimension(170, UIHelper.FORM_CONTROL_HEIGHT)); levelSelector.addActionListener(e -> updatePreview());
         JLabel layoutLbl = new JLabel("Formato:"); layoutLbl.setFont(Typography.BODY_BOLD); layoutLbl.setForeground(UIHelper.TEXT_MUTED);
-        layoutSelector.setPreferredSize(new Dimension(200, UIHelper.FORM_CONTROL_HEIGHT));
+        layoutSelector.setPreferredSize(new Dimension(260, UIHelper.FORM_CONTROL_HEIGHT));
         JLabel copiesLbl = new JLabel("Cópias:"); copiesLbl.setFont(Typography.BODY_BOLD); copiesLbl.setForeground(UIHelper.TEXT_MUTED);
         UIHelper.styleSpinner(copiesSpinner); copiesSpinner.setPreferredSize(new Dimension(65, UIHelper.FORM_CONTROL_HEIGHT));
-        row1.add(levelLbl); row1.add(levelSelector); row1.add(layoutLbl); row1.add(layoutSelector); row1.add(copiesLbl); row1.add(copiesSpinner);
+        row1.add(levelLbl); row1.add(levelSelector); row1.add(layoutLbl); row1.add(layoutSelector);
 
         JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0)); row2.setOpaque(false);
         JLabel batchLbl = new JLabel("Lote/OP:"); batchLbl.setFont(Typography.BODY_BOLD); batchLbl.setForeground(UIHelper.TEXT_MUTED);
         batchField.setPreferredSize(new Dimension(200, UIHelper.FORM_CONTROL_HEIGHT));
         JLabel expLbl = new JLabel("Validade:"); expLbl.setFont(Typography.BODY_BOLD); expLbl.setForeground(UIHelper.TEXT_MUTED);
         expiryField.setPreferredSize(new Dimension(160, UIHelper.FORM_CONTROL_HEIGHT));
-        row2.add(batchLbl); row2.add(batchField); row2.add(expLbl); row2.add(expiryField);
+        row2.add(batchLbl); row2.add(batchField);
+        JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0)); row3.setOpaque(false);
+        row3.add(copiesLbl); row3.add(copiesSpinner); row3.add(expLbl); row3.add(expiryField);
 
-        previewHeader.add(row1); previewHeader.add(row2);
+        previewHeader.add(row1); previewHeader.add(row2); previewHeader.add(row3);
         rightPanel.add(previewHeader, BorderLayout.NORTH);
 
         previewContainer.setOpaque(false); previewContainer.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));

@@ -82,3 +82,25 @@ responsável. Os defeitos encontrados assim em 2026-11-16 foram:
 - Fecho de Caixa e Passagem de Turno: a contagem cortada por um scroll horizontal (largura passou a 820 px);
 - a etiqueta "Operador Seguinte" branca no tema claro;
 - o campo do telemóvel esticado na renovação de subscrição.
+
+Ronda de 2026-12-05 (378 imagens, revistas por tema). Corrigido:
+
+- botões desactivados cinzento-claro e ilegíveis no Alto Contraste (preenchimento passa a `subtleFill`);
+- spinners, campos formatados e listas mais claros que os outros campos no Escuro e Alto Contraste
+  (`UiInputColors`); caixas de verificação cinzento sobre cinzento no Alto Contraste;
+- ano "2.026" em seis spinners feitos à mão (`UIHelper.createYearSpinner`);
+- montantes em formato americano no câmbio (`MultiCurrencyEngine`) e "nu MT" por `%.2f` de um nulo na contingência;
+- "MT MZN" repetido no progresso das metas;
+- "+1/+5" brancos no fecho cego, etiqueta de volume branca com texto do tema, faixa clara com texto branco na
+  Previsão, ícones dos KPI pouco visíveis no Alto Contraste;
+- botões principais azuis (Previsão, Assinatura, Ranking, Diagnóstico), ecrãs sem acção verde (Descontos, Despesas,
+  Quebras, Cópias), acções sobre a linha seleccionada como verde (Radar de Validades, Retenções, Cessações): o estado
+  vazio oferecia-as sem nada seleccionado;
+- "Actualizar" passa sempre a primeiro no cabeçalho (`TableHeaderActions`);
+- pesquisa da barra de filtros alarga até mostrar a dica inteira, até 300 px (`SingleRowFilterLayout`);
+- paginação da Qualidade igual à das outras tabelas; formulário de equipamento, etiquetas de prateleira, atalhos de
+  teclado e cópias de segurança sem campos cortados;
+- "cadastrado" passa a "registado"; estados em maiúsculas cruas nos filtros de Adiantamentos e Consignação.
+
+A galeria passa `BigDecimal.ZERO` aos construtores que pedem um valor: um `BigDecimal` simulado devolvia `null` em
+`setScale` e o diálogo de câmbio não se construía.

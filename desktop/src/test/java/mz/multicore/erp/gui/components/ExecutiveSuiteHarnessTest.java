@@ -116,10 +116,10 @@ class ExecutiveSuiteHarnessTest {
         assertEquals(new BigDecimal("1276.60"), change);
 
         // Formatação
-        assertEquals("100.00 MT", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.MZN));
-        assertEquals("$ 100.00", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.USD));
-        assertEquals("R 100.00", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.ZAR));
-        assertEquals("€ 100.00", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.EUR));
+        assertEquals("100,00 MT", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.MZN));
+        assertEquals("$ 100,00", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.USD));
+        assertEquals("R 100,00", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.ZAR));
+        assertEquals("€ 100,00", MultiCurrencyEngine.formatCurrency(new BigDecimal("100"), Currency.EUR));
     }
 
     @Test

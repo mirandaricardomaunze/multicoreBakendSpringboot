@@ -20,7 +20,7 @@ final class HRExpensesPanel {
         ModernButton exportBtn = UIHelper.createSecondaryButton("Exportar PDF");
         exportBtn.setIcon(UIHelper.icon("fas-file-pdf", 14));
         exportBtn.addActionListener(e -> owner.exportTable("despesas", "Notas de Despesas", owner.expensesTable));
-        ModernButton submitBtn = UIHelper.createPrimaryButton("Submeter Despesa");
+        ModernButton submitBtn = UIHelper.createSuccessButton("Submeter Despesa");
         submitBtn.setIcon(UIHelper.icon("fas-paper-plane", 14));
         submitBtn.addActionListener(e -> submitExpense());
         ModernPanel card = new ModernPanel(16);

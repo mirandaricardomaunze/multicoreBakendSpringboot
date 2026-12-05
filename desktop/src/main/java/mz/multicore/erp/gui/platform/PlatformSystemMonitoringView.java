@@ -44,8 +44,13 @@ public class PlatformSystemMonitoringView extends JPanel {
         card.add(desc);
         card.add(Box.createVerticalStrut(24));
 
-        ModernButton btn = new ModernButton("Abrir Diagnóstico do Sistema", UIHelper.ACCENT_CYAN, UIHelper.ACCENT_CYAN.darker());
+        // Green main action at the normal control height: in the BoxLayout the cyan button was squashed to 16 px.
+        ModernButton btn = UIHelper.createSuccessButton("Abrir Diagnóstico do Sistema");
         btn.setIcon(UIHelper.icon("fas-external-link-alt", 14, Color.WHITE));
+        Dimension size = new Dimension(btn.getPreferredSize().width + 24, UIHelper.FORM_CONTROL_HEIGHT + 4);
+        btn.setPreferredSize(size);
+        btn.setMaximumSize(size);
+        btn.setMinimumSize(size);
         btn.setAlignmentX(Component.CENTER_ALIGNMENT);
         btn.addActionListener(e -> new SystemMonitoringDialog(SwingUtilities.getWindowAncestor(this), monitoringApiClient).show());
         card.add(btn);

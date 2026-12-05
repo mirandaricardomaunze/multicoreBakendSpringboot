@@ -105,12 +105,12 @@ public class StockWastePanel extends JPanel {
         panel.setOpaque(false);
         panel.setBorder(new EmptyBorder(Spacing.XXS, 0, 0, 0));
 
-        statusFilterCombo = new JComboBox<>(new String[]{"Todos os Estados", "Aprovado", "Pendente Aprovação", "Rejeitado"});
+        statusFilterCombo = new JComboBox<>(new String[]{"Todos os estados", "Aprovado", "Pendente Aprovação", "Rejeitado"});
         UIHelper.styleComboBox(statusFilterCombo);
         statusFilterCombo.setPreferredSize(new Dimension(135, UIHelper.FORM_CONTROL_HEIGHT));
         statusFilterCombo.addActionListener(e -> applyWasteFilters());
 
-        reasonFilterCombo = new JComboBox<>(new String[]{"Todos os Motivos", "Validade Expirada", "Avaria / Quebra Física",
+        reasonFilterCombo = new JComboBox<>(new String[]{"Todos os motivos", "Validade Expirada", "Avaria / Quebra Física",
                 "Falha de Refrigeração", "Consumo Interno / Amostra", "Furto / Quebra Desconhecida", "Outro Motivo"});
         UIHelper.styleComboBox(reasonFilterCombo);
         reasonFilterCombo.setPreferredSize(new Dimension(150, UIHelper.FORM_CONTROL_HEIGHT));
@@ -131,11 +131,12 @@ public class StockWastePanel extends JPanel {
 
         ModernButton reloadBtn = UIHelper.createRefreshButton(() -> reloadData());
 
-        ModernButton registerBtn = UIHelper.createDangerButton("Registar Quebra");
+        // Registering is the screen's main action (green); approve/reject act on the selected row, so they are outlined.
+        ModernButton registerBtn = UIHelper.createSuccessButton("Registar Quebra");
         registerBtn.setIcon(UIHelper.icon("fas-plus", 14));
         registerBtn.addActionListener(e -> openRegisterWasteDialog(null));
 
-        approveBtn = UIHelper.createSuccessButton("Aprovar");
+        approveBtn = UIHelper.createSecondaryButton("Aprovar");
         approveBtn.setIcon(UIHelper.icon("fas-check", 14));
         approveBtn.setEnabled(false);
         approveBtn.addActionListener(e -> handleApproveSelected(true));
@@ -152,7 +153,8 @@ public class StockWastePanel extends JPanel {
         peekToggleBtn.setPreferredSize(new Dimension(30, UIHelper.FORM_CONTROL_HEIGHT));
 
         JPanel filters = TableFilter.bar(wasteSearchField, TableFilter.label("Negócio:"), wasteBusinessUnitCombo,
-                statusFilterCombo, reasonFilterCombo, periodFilterCombo, peekToggleBtn);
+                TableFilter.label("Estado:"), statusFilterCombo, TableFilter.label("Motivo:"), reasonFilterCombo,
+                TableFilter.label("Data:", "fas-calendar-alt"), periodFilterCombo, peekToggleBtn);
         filters.setBorder(new EmptyBorder(0, 0, Spacing.XS, 0));
 
         String[] cols = {"ID", "Data", "Produto", "Armazém", "Lote", "Motivo", "Quantidade", "Custo Unit.", "Total Perda", "Estado", "Registado Por", "Aprovado Por", "Negócio"};
@@ -294,8 +296,8 @@ public class StockWastePanel extends JPanel {
                 String wBu = w.businessUnitName() != null ? w.businessUnitName() : "";
                 if (!buSel.equalsIgnoreCase(wBu)) continue;
             }
-            if (!"Todos os Estados".equals(statusSel) && !w.status().getDescription().equals(statusSel)) continue;
-            if (!"Todos os Motivos".equals(reasonSel) && !w.reason().getDescription().equals(reasonSel)) continue;
+            if (!"Todos os estados".equals(statusSel) && !w.status().getDescription().equals(statusSel)) continue;
+            if (!"Todos os motivos".equals(reasonSel) && !w.reason().getDescription().equals(reasonSel)) continue;
             if (w.createdAt() != null && !TableFilter.matchesPeriod(w.createdAt().toLocalDate(), periodSel, today)) continue;
             if (!query.isEmpty()) {
                 boolean match = (w.productName() != null && w.productName().toLowerCase().contains(query))

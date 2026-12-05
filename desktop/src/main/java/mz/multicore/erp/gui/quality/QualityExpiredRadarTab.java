@@ -72,7 +72,8 @@ public class QualityExpiredRadarTab extends JPanel {
         expiredSummaryLabel.setFont(Typography.BODY);
 
         ModernButton refreshBtn = UIHelper.createRefreshButton(this::refresh);
-        ModernButton renewBtn = UIHelper.createSuccessButton("Renovar Seleccionado");
+        // Acts on a selected row, so not the green main action: an empty radar would offer it with nothing to renew.
+        ModernButton renewBtn = UIHelper.createSecondaryButton("Renovar Seleccionado");
         renewBtn.setIcon(UIHelper.icon("fas-sync", 14));
         renewBtn.addActionListener(e -> renewSelectedFromRadar());
 

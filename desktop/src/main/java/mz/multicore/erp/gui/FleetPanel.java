@@ -24,7 +24,7 @@ public final class FleetPanel extends JPanel {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DecimalFormat KM_FMT = new DecimalFormat("#,##0 Km");
-    private static final DecimalFormat CONSUMPTION_FMT = new DecimalFormat("#0.0 Km/L");
+    private static final DecimalFormat CONSUMPTION_FMT = new DecimalFormat("#0.0 Km/L", java.text.DecimalFormatSymbols.getInstance(java.util.Locale.forLanguageTag("pt-MZ")));
 
     private final FleetApiClient fleetApiClient;
     private final FuelOperationsCoordinator fuelCoordinator;
@@ -32,7 +32,7 @@ public final class FleetPanel extends JPanel {
     final InlineFeedbackPanel feedback = new InlineFeedbackPanel();
     private final JLabel kpiActiveCount = new JLabel("0 Viaturas");
     private final JLabel kpiTotalKm = new JLabel("0 Km");
-    private final JLabel kpiAvgConsumption = new JLabel("0.0 Km/L");
+    private final JLabel kpiAvgConsumption = new JLabel("0,0 Km/L");
     private final JLabel kpiMaintenanceCount = new JLabel("0 Viaturas");
 
     private final DefaultTableModel tableModel;
@@ -41,7 +41,7 @@ public final class FleetPanel extends JPanel {
 
     private final JTextField searchField = TableFilter.searchField("Pesquisar por matrícula, marca, modelo ou condutor...");
     private final JComboBox<String> fuelFilterCombo = TableFilter.combo("Todos os Combustíveis", "Gasóleo (Diesel)", "Gasolina", "Híbrido", "Eléctrico");
-    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os Estados", "Operacional", "Manutenção", "Inspecção", "Fora de serviço", "Vendido");
+    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os estados", "Operacional", "Manutenção", "Inspecção", "Fora de serviço", "Vendido");
 
     public FleetPanel(FleetApiClient fleetApiClient) {
         this.fleetApiClient = fleetApiClient;
@@ -205,7 +205,7 @@ public final class FleetPanel extends JPanel {
             BigDecimal avg = totalConsumption.divide(BigDecimal.valueOf(withConsumptionCount), 1, RoundingMode.HALF_UP);
             kpiAvgConsumption.setText(CONSUMPTION_FMT.format(avg));
         } else {
-            kpiAvgConsumption.setText("0.0 Km/L");
+            kpiAvgConsumption.setText("0,0 Km/L");
         }
     }
 

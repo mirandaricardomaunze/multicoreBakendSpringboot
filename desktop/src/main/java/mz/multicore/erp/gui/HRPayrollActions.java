@@ -130,8 +130,7 @@ final class HRPayrollActions {
     /** Ano e mês, na mesma pergunta. Devolve nulo se o utilizador cancelar. */
     private int[] askPeriod(String title) {
         LocalDate today = LocalDate.now();
-        JSpinner yearSpinner = new JSpinner(new SpinnerNumberModel(today.getYear(), 2000, 2100, 1));
-        yearSpinner.setEditor(new JSpinner.NumberEditor(yearSpinner, "#"));
+        JSpinner yearSpinner = UIHelper.createYearSpinner(today.getYear());
         JSpinner monthSpinner = new JSpinner(new SpinnerNumberModel(today.getMonthValue(), 1, 12, 1));
         JPanel form = UIHelper.createDialogForm("Ano:", yearSpinner, "Mês:", monthSpinner);
 

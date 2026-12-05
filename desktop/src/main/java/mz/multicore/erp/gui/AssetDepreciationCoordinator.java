@@ -26,7 +26,7 @@ public final class AssetDepreciationCoordinator {
         Window window = SwingUtilities.getWindowAncestor(parent);
         LocalDate now = LocalDate.now();
 
-        JSpinner yearSpinner = new JSpinner(new SpinnerNumberModel(now.getYear(), 2000, 2099, 1));
+        JSpinner yearSpinner = UIHelper.createYearSpinner(now.getYear());
         JSpinner monthSpinner = new JSpinner(new SpinnerNumberModel(now.getMonthValue(), 1, 12, 1));
 
         JPanel form = UIHelper.createDialogForm(

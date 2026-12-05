@@ -70,6 +70,8 @@ public class ProductionPlanPanel extends JPanel {
         this.inventoryApi = inventoryApi;
         setLayout(new BorderLayout(0, 10));
         setOpaque(false);
+        // A little air above the day toolbar: its buttons touched the top edge (gallery review, 2026-12-05).
+        setBorder(new EmptyBorder(Spacing.SM, 0, 0, 0));
         JPanel north = new JPanel(new BorderLayout(0, 8));
         north.setOpaque(false);
         north.add(feedback, BorderLayout.NORTH);

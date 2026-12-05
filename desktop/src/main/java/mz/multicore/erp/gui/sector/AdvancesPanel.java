@@ -33,9 +33,9 @@ import java.util.stream.Collectors;
  */
 public class AdvancesPanel extends JPanel {
 
-    static final String OPEN_LABEL = "EM ABERTO";
-    static final String APPLIED_LABEL = "APLICADO";
-    static final String REFUNDED_LABEL = "DEVOLVIDO";
+    static final String OPEN_LABEL = "Em aberto";
+    static final String APPLIED_LABEL = "Aplicado";
+    static final String REFUNDED_LABEL = "Devolvido";
     private static final String[] COLUMNS = {"Data", "Cliente", "Valor", "Estado", "Fatura do sinal", "Recibo",
             "Fatura final", "Nota de crédito", "Observações"};
     private static final String[][] METHODS = {{"CASH", "Numerário"}, {"MPESA", "M-Pesa"}, {"EMOLA", "E-Mola"},

@@ -140,7 +140,10 @@ final class PosCashBreakdownPanel {
 
     private JButton createMiniButton(String text, Runnable action) {
         JButton btn = new JButton(text); btn.setFont(Typography.CAPTION_BOLD);
-        btn.setBackground(UIHelper.BORDER); btn.setForeground(Color.WHITE);
+        // Quiet fill with normal text in every theme: BORDER is white in High Contrast and the white "+1" vanished;
+        // in Light the grey fill with pale text looked disabled (gallery review, 2026-12-05).
+        btn.setBackground(mz.multicore.erp.gui.components.ThemeColors.subtleFill()); btn.setForeground(UIHelper.TEXT_LIGHT);
+        btn.setBorder(BorderFactory.createLineBorder(mz.multicore.erp.gui.components.ThemeColors.outline(), 1, true));
         btn.setFocusPainted(false); btn.setMargin(new Insets(1, 4, 1, 4));
         btn.setPreferredSize(new Dimension(28, 22)); btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.addActionListener(e -> action.run());

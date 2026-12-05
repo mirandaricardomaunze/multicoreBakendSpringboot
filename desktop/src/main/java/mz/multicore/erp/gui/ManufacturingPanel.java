@@ -48,7 +48,7 @@ public final class ManufacturingPanel extends JPanel {
     private List<WarehouseDTO> cachedWarehouses = new ArrayList<>();
 
     private final JTextField searchField = TableFilter.searchField("Pesquisar ordem por número, produto ou ficha técnica...");
-    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os Estados", "Planeada", "Em produção", "Concluída", "Cancelada");
+    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os estados", "Planeada", "Em produção", "Concluída", "Cancelada");
 
     public ManufacturingPanel(ProductionApiClient productionApiClient,
                               ComercialApiClient comercialApiClient,

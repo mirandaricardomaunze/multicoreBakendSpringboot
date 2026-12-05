@@ -45,7 +45,7 @@ public final class AssetsPanel extends JPanel {
     // Filtros
     private final JTextField searchField = TableFilter.searchField("Pesquisar activo por código, nome, local ou responsável...");
     private final JComboBox<String> categoryFilterCombo = TableFilter.combo("Todas as Categorias", "Edifícios & Construções", "Equipamento Básico & Máquinas", "Equipamento de Transporte", "Equipamento Administrativo & Informático", "Imobilizações Corpóreas Diversas", "Activos Intangíveis / Software");
-    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os Estados", "Em Operação", "Em Depreciação", "Totalmente Depreciado", "Em Manutenção", "Abatido", "Alienado / Vendido");
+    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os estados", "Em Operação", "Em Depreciação", "Totalmente Depreciado", "Em Manutenção", "Abatido", "Alienado / Vendido");
 
     public AssetsPanel(AssetApiClient assetApiClient) {
         this(assetApiClient, null);

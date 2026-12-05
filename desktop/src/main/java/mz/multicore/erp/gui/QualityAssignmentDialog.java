@@ -122,7 +122,7 @@ public class QualityAssignmentDialog extends JDialog {
                 if (val instanceof EquipmentDTO eq) {
                     setText(eq.code() + " - " + eq.name() + " [Validade: " + eq.periodValue() + " " + eq.periodUnitLabel() + "]");
                 } else if (val == null) {
-                    setText(equipments.isEmpty() ? "- Nenhum equipamento cadastrado (clique [+] para criar) -" : "- Seleccione o Equipamento -");
+                    setText(equipments.isEmpty() ? "- Nenhum equipamento registado (clique [+] para criar) -" : "- Seleccione o Equipamento -");
                 }
                 return this;
             }

@@ -31,7 +31,7 @@ final class HRTimeSheetPanel {
         tab.setBorder(new EmptyBorder(Spacing.LG, Spacing.XS, Spacing.XS, Spacing.XS));
 
         LocalDate today = LocalDate.now();
-        yearSpinner = new JSpinner(new SpinnerNumberModel(today.getYear(), 2000, 2100, 1));
+        yearSpinner = UIHelper.createYearSpinner(today.getYear());
         monthSpinner = new JSpinner(new SpinnerNumberModel(today.getMonthValue(), 1, 12, 1));
         yearSpinner.addChangeListener(e -> load());
         monthSpinner.addChangeListener(e -> load());
