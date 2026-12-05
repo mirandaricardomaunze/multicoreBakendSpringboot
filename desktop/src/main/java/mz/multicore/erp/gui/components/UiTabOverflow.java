@@ -59,7 +59,7 @@ final class UiTabOverflow {
         for (int index : hiddenTabs(tabs)) {
             String title = TabTitles.titleAt(tabs, index);
             Icon icon = tabs.getIconAt(index);
-            JMenuItem item = new JMenuItem(title, icon == null ? null : UiTabIcons.tinted(icon, UIHelper.TEXT_MUTED));
+            JMenuItem item = new JMenuItem(title, icon == null ? null : UiTabIcons.readable(icon, UiTabIcons.menuBackground()));
             item.setFont(index == tabs.getSelectedIndex() ? Typography.EMPHASIS_BOLD : Typography.EMPHASIS);
             item.setEnabled(tabs.isEnabledAt(index));
             item.addActionListener(event -> tabs.setSelectedIndex(index));

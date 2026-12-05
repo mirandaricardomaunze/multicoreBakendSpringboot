@@ -34,7 +34,7 @@ public class ActionMenuButton extends ModernButton {
         if (popup.getComponentCount() >= MAX_ACTIONS) {
             throw new IllegalStateException("O menu de acções não pode ter mais de cinco opções.");
         }
-        JMenuItem item = new JMenuItem(cleanLabel, icon);
+        JMenuItem item = new JMenuItem(cleanLabel, UiTabIcons.readableInMenu(icon));
         item.setFont(Typography.EMPHASIS);
         item.setBorder(new EmptyBorder(Spacing.SM, Spacing.SM, Spacing.SM, Spacing.LG));
         item.getAccessibleContext().setAccessibleName(cleanLabel);
