@@ -1,7 +1,5 @@
 package mz.multicore.erp.gui.components;
 
-import org.kordamp.ikonli.swing.FontIcon;
-
 /**
  * Secondary button looks shared by every table header and dialog: quiet outline, and outline with red text for
  * destructive actions. Only the main action of a header or dialog keeps a solid colour (green).
@@ -24,7 +22,7 @@ public final class ButtonStyles {
     static ModernButton outlineDanger(ModernButton button) {
         outline(button);
         button.setForeground(UIHelper.REJECTED_RED_HOVER);
-        if (button.getIcon() instanceof FontIcon icon) icon.setIconColor(UIHelper.REJECTED_RED_HOVER);
+        button.setIconTint(UIHelper.REJECTED_RED_HOVER);
         button.putClientProperty(ModernButtonPainter.DANGER, Boolean.TRUE);
         return button;
     }

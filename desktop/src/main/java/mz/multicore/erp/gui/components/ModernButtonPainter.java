@@ -103,10 +103,11 @@ final class ModernButtonPainter {
         Color bg = btn.getBackground() != null ? btn.getBackground() : new Color(59, 130, 246);
 
         if (!btn.isEnabled()) {
-            Color disabledBg = ThemeColors.hairline();
-            g2.setColor(disabledBg);
+            // Quiet fill of the theme, line on the edge: hairline() as a fill is light grey (160) in High Contrast and
+            // the grey disabled text vanished on it (gallery review, 2026-12-05).
+            g2.setColor(ThemeColors.subtleFill());
             g2.fillRoundRect(0, 0, width, height, cornerRadius, cornerRadius);
-            g2.setColor(UIHelper.BORDER);
+            g2.setColor(ThemeColors.hairline());
             g2.drawRoundRect(0, 0, width - 1, height - 1, cornerRadius, cornerRadius);
         } else if (isGradient && hoverProgress > 0.0f) {
             Color s = UIHelper.blendColors(start, start.brighter(), hoverProgress);
@@ -127,6 +128,16 @@ final class ModernButtonPainter {
         g2.dispose();
     }
 
+    /**
+     * Icon keeps its semantic colour (green = save, red = delete, blue = action) whenever it reads well on the
+     * button background; only when contrast is too low does it follow the text colour.
+     */
+    static Color resolveIconColor(Color bg, Color textColor, Color iconTint) {
+        Color fg = textColor != null ? textColor : Color.WHITE;
+        if (iconTint == null || bg == null) return fg;
+        return UIHelper.contrastRatio(bg, iconTint) >= 3.0 ? iconTint : fg;
+    }
+
     static void syncIconAndForegroundContrast(ModernButton btn, Color textColor) {
         Color bg = btn.getBackground() != null ? btn.getBackground() : new Color(59, 130, 246);
         Color currentFg = btn.getForeground();
@@ -138,7 +149,7 @@ final class ModernButtonPainter {
             Color safeFg = UIHelper.readableTextOn(bg);
             btn.applySafeForeground(safeFg);
         } else if (btn.getIcon() instanceof FontIcon fi) {
-            fi.setIconColor(textColor != null ? textColor : Color.WHITE);
+            fi.setIconColor(btn.resolveIconColor());
         }
     }
 

@@ -101,4 +101,26 @@ public class ButtonIconContrastHarnessTest {
 
         assertTrue(fi.getIconColor().getAlpha() > 0, "Ícone do botão desabilitado não pode ser invisível");
     }
+
+    @Test
+    @DisplayName("BIC-07: Botão contornado mantém a cor semântica do ícone quando é legível sobre o fundo")
+    void testOutlineButtonKeepsSemanticIconColor() {
+        ModernButton btn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Exportar"));
+        btn.setIcon(UIHelper.icon("fas-file-excel", 14, UIHelper.APPROVED_GREEN_HOVER));
+        assertEquals(UIHelper.APPROVED_GREEN_HOVER, ((FontIcon) btn.getIcon()).getIconColor(),
+                "Ícone verde num botão contornado claro deve continuar verde");
+
+        btn.setColors(UIHelper.APPROVED_GREEN, UIHelper.APPROVED_GREEN_HOVER);
+        assertEquals(btn.getForeground(), ((FontIcon) btn.getIcon()).getIconColor(),
+                "Sobre fundo da mesma cor, o ícone passa à cor do texto para continuar visível");
+    }
+
+    @Test
+    @DisplayName("BIC-08: Botão destrutivo contornado tem ícone vermelho")
+    void testDestructiveOutlineIconIsRed() {
+        ModernButton btn = UIHelper.createSecondaryButton("Rejeitar");
+        btn.setIcon(UIHelper.icon("fas-ban", 14));
+        ButtonStyles.destructive(btn);
+        assertEquals(UIHelper.REJECTED_RED_HOVER, ((FontIcon) btn.getIcon()).getIconColor());
+    }
 }
