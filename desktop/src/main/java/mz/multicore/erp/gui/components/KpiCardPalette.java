@@ -123,8 +123,8 @@ public final class KpiCardPalette {
         return resolvePalette(accent).title;
     }
 
-    /** Grey-blue card icons were hard to see on black in High Contrast (gallery review, 2026-12-05): white there. */
+    /** Icon in the metric colour (KFC-09); white in High Contrast, where coloured glyphs were hard to see on black. */
     static Color iconTone(KpiCard.KpiPalette pal) {
-        return UIHelper.isHighContrast() ? UIHelper.TEXT_LIGHT : pal.title;
+        return UIHelper.isHighContrast() ? UIHelper.TEXT_LIGHT : pal.accent;
     }
 }

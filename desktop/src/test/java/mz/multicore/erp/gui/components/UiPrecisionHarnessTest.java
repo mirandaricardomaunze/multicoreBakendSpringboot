@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.components;
 
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeBrands;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeRegular;
@@ -141,6 +142,19 @@ class UiPrecisionHarnessTest {
         assertEquals(neutral, card.getClientProperty("kpi.accent"));
         value.setText("3 Artigos");
         assertEquals(KpiCard.redPalette(UIHelper.isLight()).accent, card.getClientProperty("kpi.accent"));
+    }
+
+    @Test // UP-14 (KFC-09)
+    void iconeDoCartaoLevaACorDaMetrica() {
+        Assumptions.assumeFalse(UIHelper.isHighContrast());
+        ModernPanel sales = KpiCard.createCard("Vendas", "12.500,00 MT", "Hoje", "fas-coins", UIHelper.ACCENT_BLUE);
+        assertEquals(KpiCard.resolvePalette(UIHelper.ACCENT_BLUE).accent, sales.getClientProperty(KpiAccent.ICON_ACCENT));
+
+        JLabel value = new JLabel("0 Artigos");
+        ModernPanel alerts = KpiCard.createCard("Alertas", value, "Stock baixo", "fas-exclamation-triangle", UIHelper.REJECTED_RED);
+        assertEquals(KpiCard.slatePalette(UIHelper.isLight()).accent, alerts.getClientProperty(KpiAccent.ICON_ACCENT));
+        value.setText("3 Artigos");
+        assertEquals(KpiCard.redPalette(UIHelper.isLight()).accent, alerts.getClientProperty(KpiAccent.ICON_ACCENT));
     }
 
     @Test // UP-13

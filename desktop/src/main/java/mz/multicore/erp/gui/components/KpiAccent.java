@@ -7,21 +7,27 @@ import java.awt.Component;
 import java.awt.Container;
 
 /**
- * Cor do cartão: a faixa e o ícone. Só um alerta com valor (vermelho, âmbar, laranja) tem cor; os restantes cartões
- * ficam no cinzento do tema. Azul, roxo e verde por cartão eram decoração e tiravam o sentido à cor (galeria ao vivo,
- * 2026-11-29; docs/KPI_FAIXA_COMPACTA_SPEC.md KFC-08).
+ * Cor do cartão. A faixa só tem cor num alerta com valor (vermelho, âmbar, laranja); os restantes ficam no cinzento
+ * do tema (docs/KPI_FAIXA_COMPACTA_SPEC.md KFC-08). O ícone leva sempre a cor da métrica, para o painel se ler por
+ * cor (KFC-09, 2026-12-05); só um alerta a zero fica neutro, para não alarmar sem motivo.
  */
 final class KpiAccent {
+
+    static final String ICON_ACCENT = "kpi.iconAccent";
 
     private KpiAccent() {}
 
     static void install(ModernPanel card, JLabel value, String iconCode, KpiCard.KpiPalette palette) {
         JLabel iconLabel = iconCode == null || iconCode.isBlank() ? null : findIcon(card);
         Runnable apply = () -> {
-            boolean alertWithValue = KpiCardPalette.isAlert(palette) && (value == null || !isZero(value.getText()));
-            Color accent = alertWithValue ? palette.accent : KpiCardPalette.slatePalette(UIHelper.isLight()).accent;
+            boolean alert = KpiCardPalette.isAlert(palette);
+            boolean alertWithValue = alert && (value == null || !isZero(value.getText()));
+            Color neutral = KpiCardPalette.slatePalette(UIHelper.isLight()).accent;
+            Color accent = alertWithValue ? palette.accent : neutral;
+            Color iconAccent = UIHelper.isHighContrast() ? UIHelper.TEXT_LIGHT : (alert && !alertWithValue ? neutral : palette.accent);
             card.putClientProperty("kpi.accent", accent);
-            if (iconLabel != null) iconLabel.setIcon(UIHelper.icon(iconCode, iconLabel.getIcon().getIconHeight(), accent));
+            card.putClientProperty(ICON_ACCENT, iconAccent);
+            if (iconLabel != null) iconLabel.setIcon(UIHelper.icon(iconCode, iconLabel.getIcon().getIconHeight(), iconAccent));
             card.repaint();
         };
         if (value != null) value.addPropertyChangeListener("text", event -> apply.run());
