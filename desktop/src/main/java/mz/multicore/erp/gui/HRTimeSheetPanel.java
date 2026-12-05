@@ -39,13 +39,10 @@ final class HRTimeSheetPanel {
         statusLabel = new JLabel(" ");
         statusLabel.setForeground(UIHelper.TEXT_LIGHT);
 
-        JPanel periodFilters = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        periodFilters.setOpaque(false);
-        periodFilters.add(new JLabel("Ano:"));
-        periodFilters.add(yearSpinner);
-        periodFilters.add(new JLabel("Mês:"));
-        periodFilters.add(monthSpinner);
-        periodFilters.add(statusLabel);
+        UIHelper.styleSpinner(yearSpinner);
+        UIHelper.styleSpinner(monthSpinner);
+        yearSpinner.setPreferredSize(new Dimension(84, UIHelper.FORM_CONTROL_HEIGHT));
+        monthSpinner.setPreferredSize(new Dimension(64, UIHelper.FORM_CONTROL_HEIGHT));
 
         ModernButton entryBtn = UIHelper.createSuccessButton("Registar Marcação");
         entryBtn.setIcon(UIHelper.icon("fas-clock", 14));
@@ -96,12 +93,10 @@ final class HRTimeSheetPanel {
 
         JTextField search = TableFilter.searchField("Colaborador…");
         TableFilter.install(table, search);
-        JPanel bar = TableFilter.bar(search);
-        bar.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
-        JPanel filters = new JPanel(new BorderLayout(0, 8));
-        filters.setOpaque(false);
-        filters.add(periodFilters, BorderLayout.NORTH);
-        filters.add(bar, BorderLayout.CENTER);
+        // One filter row like every other table: the search used to drop to a second row of its own (2026-12-05).
+        JPanel filters = TableFilter.bar(search, TableFilter.label("Ano:"), yearSpinner,
+                TableFilter.label("Mês:"), monthSpinner, statusLabel);
+        filters.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
         card.add(UIHelper.tableCardTop("Folha de Ponto", filters,
                 refreshBtn, moreBtn, closeBtn, entryBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);

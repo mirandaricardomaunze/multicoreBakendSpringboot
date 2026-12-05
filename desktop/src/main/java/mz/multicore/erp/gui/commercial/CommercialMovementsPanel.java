@@ -45,14 +45,14 @@ public final class CommercialMovementsPanel extends JPanel {
         this.inventoryApiClient = inventoryApiClient;
         setLayout(new BorderLayout(0, 12));
         setOpaque(false);
-        setBorder(new EmptyBorder(Spacing.LG, Spacing.XS, Spacing.XS, Spacing.XS));
+        setBorder(new EmptyBorder(Spacing.XS, 0, 0, 0)); // same margins as Cotações and Pedidos (2026-12-05)
 
         ModernButton refresh = UIHelper.createRefreshButton(() -> refresh());
         add(feedback, BorderLayout.NORTH);
 
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());
-        card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
+        card.setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
         model = new DefaultTableModel(new String[]{"Tipo", "Nº", "Cliente / Destino", "Artigos", "Qtd", "Armazém", "Data", "Estado", "Total"}, 0) {
             @Override public boolean isCellEditable(int row, int column) { return false; }
         };

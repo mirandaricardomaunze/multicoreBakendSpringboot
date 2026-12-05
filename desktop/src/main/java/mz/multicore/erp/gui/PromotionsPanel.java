@@ -39,7 +39,7 @@ public class PromotionsPanel extends JPanel {
 
         setLayout(new BorderLayout(0, 12));
         setOpaque(false);
-        setBorder(new EmptyBorder(Spacing.LG, Spacing.XS, Spacing.XS, Spacing.XS));
+        setBorder(new EmptyBorder(Spacing.XS, 0, 0, 0)); // same margins as Cotações and Pedidos (2026-12-05)
 
         ModernButton newBtn = UIHelper.createSuccessButton("Nova Promoção");
         newBtn.setIcon(UIHelper.icon("fas-tags", 14));
@@ -62,7 +62,7 @@ public class PromotionsPanel extends JPanel {
 
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());
-        card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
+        card.setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
         JScrollPane scroll = new JScrollPane(table);
         UIHelper.styleScrollPane(scroll);
 

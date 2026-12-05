@@ -101,10 +101,8 @@ public class HRPanel extends JPanel {
         setBackground(UIHelper.BG_DARK);
         setBorder(Spacing.moduleRoot());
 
-        JPanel north = new JPanel(); north.setOpaque(false);
-        north.setLayout(new BoxLayout(north, BoxLayout.Y_AXIS));
-        feedback.setAlignmentX(Component.LEFT_ALIGNMENT);
-        north.add(feedback); add(north, BorderLayout.NORTH);
+        // Feedback straight in NORTH: it hides itself when empty, so no layout gap pushes the tabs down (2026-12-05).
+        add(feedback, BorderLayout.NORTH);
 
         JTabbedPane tabs = new JTabbedPane();
         UIHelper.styleTabbedPaneMulticore(tabs);

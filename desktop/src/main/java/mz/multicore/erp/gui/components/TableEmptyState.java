@@ -78,6 +78,13 @@ public final class TableEmptyState {
         for (String key : new String[]{EMPTY_ACTION, EMPTY_FILTERS, EMPTY_TEXT, EMPTY_SUBTEXT}) {
             table.addPropertyChangeListener(key, e -> refresh.run());
         }
+        // Follow the linked button: disabled later (no price list chosen yet), the empty state still offered it.
+        table.addPropertyChangeListener(EMPTY_ACTION, e -> {
+            if (e.getNewValue() instanceof javax.swing.AbstractButton main) {
+                main.addPropertyChangeListener("enabled", ev -> refresh.run());
+                main.addPropertyChangeListener("visible", ev -> refresh.run());
+            }
+        });
         table.addPropertyChangeListener("model", e -> {
             table.getModel().addTableModelListener(ev -> refreshAfterSwingUpdate.run());
             refreshAfterSwingUpdate.run();

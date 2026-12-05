@@ -167,7 +167,7 @@ public class ProductionPlanPanel extends JPanel {
                 BomFormDialog.show(SwingUtilities.getWindowAncestor(this), products, productionApi, feedback, this::loadDay),
                 error -> feedback.show(FeedbackType.ERROR, "Não foi possível carregar os artigos", error.getMessage(), null, null)));
         return card("Receitas (fichas técnicas)", table(recipeModel, new int[]{5}, new int[]{3}, -1),
-                new JComponent[]{UIHelper.createRefreshButton(this::loadDay), newBtn});
+                new JComponent[]{newBtn}); // the day toolbar above already has "Actualizar" (2026-12-05)
     }
 
     public void reload() {

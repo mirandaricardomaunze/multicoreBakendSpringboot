@@ -41,7 +41,7 @@ public final class OutstandingAccountsPanel extends JPanel {
         this.posApiClient = posApiClient;
         setLayout(new BorderLayout(0, 12));
         setOpaque(false);
-        setBorder(new EmptyBorder(Spacing.LG, Spacing.XS, Spacing.XS, Spacing.XS));
+        setBorder(new EmptyBorder(Spacing.XS, 0, 0, 0)); // same margins as Cotações and Pedidos (2026-12-05)
 
         ModernButton pay = UIHelper.createSuccessButton("Receber Pagamento");
         pay.setIcon(UIHelper.icon("fas-money-bill-wave", 14));
@@ -58,7 +58,7 @@ public final class OutstandingAccountsPanel extends JPanel {
 
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());
-        card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
+        card.setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
         model = new DefaultTableModel(
                 new String[]{"Nº Fatura", "Data", "Negócio", "Cliente", "NUIT", "Total", "Pago", "Em Dívida",
                         "Vencimento", "Dias em Atraso", "Antiguidade", "Estado"}, 0) {
@@ -114,18 +114,20 @@ public final class OutstandingAccountsPanel extends JPanel {
         );
         filters.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
         agingSummary = new OutstandingAccountsAgingSummaryView();
-        JPanel filterHeader = new JPanel(new BorderLayout(0, 4));
-        filterHeader.setOpaque(false);
-        filterHeader.add(filters, BorderLayout.NORTH);
-        filterHeader.add(agingSummary, BorderLayout.SOUTH);
 
         TableQuickPeekController peekController = TableQuickPeekController.install(table, card,
                 (peek, mr) -> OutstandingAccountsOperationsCoordinator.populatePeek(peek, model, mr, pay::doClick));
         peekToggleBtn.addActionListener(e -> peekController.toggle());
 
-        card.add(UIHelper.tableCardTop("Contas Correntes — Faturas com Saldo em Dívida", filterHeader,
+        card.add(UIHelper.tableCardTop("Contas Correntes — Faturas com Saldo em Dívida", filters,
                 refresh, collectionActions, pay), BorderLayout.NORTH);
-        card.add(scroll, BorderLayout.CENTER);
+        // The aging cards sit above the table, full width: inside the filter area the peek toggle's column left a
+        // 55 px gap after "Em atraso" (gallery review, 2026-12-05).
+        JPanel tableArea = new JPanel(new BorderLayout(0, Spacing.SM));
+        tableArea.setOpaque(false);
+        tableArea.add(agingSummary, BorderLayout.NORTH);
+        tableArea.add(scroll, BorderLayout.CENTER);
+        card.add(tableArea, BorderLayout.CENTER);
         card.add(ClientTablePagination.install(table), BorderLayout.SOUTH);
         add(card, BorderLayout.CENTER);
     }

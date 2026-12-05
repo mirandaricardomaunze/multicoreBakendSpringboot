@@ -99,7 +99,7 @@ public final class DeliveryGuidesPanel extends JPanel {
                 .addAction("Imprimir", UIHelper.icon("fas-print", 14), this::print)
                 .addAction("Cancelar", UIHelper.icon("fas-ban", 14), this::cancel)
                 .addAction("Rejeitar", UIHelper.icon("fas-times", 14), this::reject);
-        ModernButton approve = button("Aprovar", "fas-check", UIHelper.createSuccessButton("Aprovar"), this::approve);
+        ModernButton approve = button("Aprovar", "fas-check", UIHelper.createSecondaryButton("Aprovar"), this::approve);
         ModernButton bill = button("Faturar", "fas-file-invoice-dollar", UIHelper.createPrimaryButton("Faturar"), this::bill);
         ModernButton peekToggleBtn = UIHelper.createSecondaryButton("");
         peekToggleBtn.setIcon(UIHelper.icon("fas-columns", 12));

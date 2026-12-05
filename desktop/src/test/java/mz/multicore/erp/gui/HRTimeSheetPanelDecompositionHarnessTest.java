@@ -47,7 +47,7 @@ class HRTimeSheetPanelDecompositionHarnessTest {
         assertTrue(content.contains("new ModernPanel(16)"), "Falta new ModernPanel(16)");
         assertTrue(content.contains("UIHelper.tableCardTop(\"Folha de Ponto\", filters,\n                refreshBtn, moreBtn, closeBtn, entryBtn)"),
                 "Falta UIHelper.tableCardTop com formatação exacta para Folha de Ponto");
-        assertTrue(content.contains("TableFilter.bar(search)"), "Falta TableFilter.bar(search)");
+        assertTrue(content.contains("TableFilter.bar(search, TableFilter.label(\"Ano:\")"), "Falta a linha única de filtros (pesquisa, ano, mês)");
         assertTrue(content.contains("UIHelper.ensureHeadersFit(table)"), "Falta UIHelper.ensureHeadersFit(table)");
         assertTrue(content.contains("TableQuickPeekController.install(table, card"),
                 "Falta TableQuickPeekController.install(table, card");
