@@ -293,7 +293,7 @@ public class POSPanel extends JPanel {
             statusLabel.setForeground(UIHelper.APPROVED_GREEN);
             statusLabel.setIcon(UIHelper.icon("fas-lock-open", 14, UIHelper.APPROVED_GREEN));
             statusLabel.setIconTextGap(8);
-            if (sessionBanner != null) { sessionBanner.setBackground(UIHelper.SELECTION_BG); sessionBanner.repaint(); }
+            if (sessionBanner != null) { sessionBanner.setBackground(mz.multicore.erp.gui.components.ThemeColors.highlightSurface()); sessionBanner.repaint(); }
             openSessionBtn.setVisible(false);
             closeSessionBtn.setVisible(true);
             cashMoveBtn.setVisible(true);

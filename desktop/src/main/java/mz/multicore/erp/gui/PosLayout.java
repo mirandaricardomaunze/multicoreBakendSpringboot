@@ -232,7 +232,7 @@ final class PosLayout {
     static mz.multicore.erp.gui.components.ModernPanel createTotalsRow(JLabel subtotalValue, JLabel ivaValue, JLabel totalValue) {
         mz.multicore.erp.gui.components.ModernPanel totalRow = new mz.multicore.erp.gui.components.ModernPanel(12);
         boolean isLight = UIHelper.isLight();
-        totalRow.setBackground(UIHelper.SELECTION_BG);
+        totalRow.setBackground(mz.multicore.erp.gui.components.ThemeColors.highlightSurface());
         totalRow.setLayout(new BorderLayout());
         totalRow.setBorder(new EmptyBorder(Spacing.SM, Spacing.LG, Spacing.SM, Spacing.LG));
 

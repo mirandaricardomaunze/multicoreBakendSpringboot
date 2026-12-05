@@ -17,6 +17,7 @@ devia ter preto puro e branco.
 | CT-02 | Cada token tem valor próprio em claro, escuro e alto contraste. |
 | CT-03 | Texto e ícones do cromo têm contraste de leitura (≥ 4.5:1) em todos os temas. |
 | CT-04 | Ninguém escreve `isLight() ? new Color(..) : new Color(..)`: usa `ThemeColors` ou os tokens do `UIHelper`. Excepções nomeadas: `KpiCardPalette` (famílias de acento dos KPI) e `ProfitAnalyticsWidget` (tons de estado). |
+| CT-05 | `SELECTION_BG` é só para linhas e itens seleccionados. Superfícies que levam texto colorido (faixa da caixa e total do POS) usam `ThemeColors.highlightSurface()`: no Alto Contraste a selecção é #0066CC e o verde e o azul deixavam de se ler (revisão ao vivo, 2026-12-05). |
 
 ## Tokens (`ThemeColors`)
 
