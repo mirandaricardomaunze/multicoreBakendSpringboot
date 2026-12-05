@@ -41,8 +41,6 @@ final class HRTimeSheetPanel {
 
         UIHelper.styleSpinner(yearSpinner);
         UIHelper.styleSpinner(monthSpinner);
-        yearSpinner.setPreferredSize(new Dimension(84, UIHelper.FORM_CONTROL_HEIGHT));
-        monthSpinner.setPreferredSize(new Dimension(64, UIHelper.FORM_CONTROL_HEIGHT));
 
         ModernButton entryBtn = UIHelper.createSuccessButton("Registar Marcação");
         entryBtn.setIcon(UIHelper.icon("fas-clock", 14));

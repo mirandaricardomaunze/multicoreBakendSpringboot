@@ -107,8 +107,6 @@ final class HRLiabilitiesPanel {
         costLabel.setForeground(UIHelper.TEXT_LIGHT);
         UIHelper.styleSpinner(yearSpinner);
         UIHelper.styleSpinner(monthSpinner);
-        yearSpinner.setPreferredSize(new Dimension(84, UIHelper.FORM_CONTROL_HEIGHT));
-        monthSpinner.setPreferredSize(new Dimension(64, UIHelper.FORM_CONTROL_HEIGHT));
 
         bar.add(TableFilter.label("Ano:"));
         bar.add(yearSpinner);
