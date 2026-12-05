@@ -141,6 +141,7 @@ public class ComercialApiClient {
     public byte[] reprintPicking(Long id, String u, String p, String r, String t) { return orderApiClient.reprintPicking(id, u, p, r, t); }
     public OrderPickingDetailsDTO getOrderPickingDetails(Long id) { return orderApiClient.getOrderPickingDetails(id); }
     public byte[] printPickingA4(Long id, String t) { return orderApiClient.printPickingA4(id, t); }
+    public byte[] printSeparationAdjustment(Long id) { return orderApiClient.printSeparationAdjustment(id); }
     public OrderDTO confirmOrderPicking(Long id, CompleteOrderPickingRequest r) { return orderApiClient.confirmOrderPicking(id, r); }
     public OrderDTO completeSeparation(Long id, String t) { return orderApiClient.completeSeparation(id, t); }
     public InvoiceDTO billFulfillmentOrder(Long id, String t) { return orderApiClient.billFulfillmentOrder(id, t); }

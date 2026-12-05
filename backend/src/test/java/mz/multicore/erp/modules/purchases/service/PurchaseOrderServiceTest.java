@@ -215,15 +215,97 @@ class PurchaseOrderServiceTest {
         verify(orderRepository, never()).saveAndFlush(any());
     }
 
-    @Test
-    void updateOrder_depoisDeRecepcaoParcial_recusa() {
+    @Test // PO-ED-01
+    void updateOrder_comRecepcaoParcial_naoDesceAbaixoDoRecebido() {
         PurchaseOrder order = orderInState(PurchaseOrder.PARTIALLY_RECEIVED,
                 new BigDecimal("10"), new BigDecimal("2"), 5L);
         order.setVersion(1L);
-        assertThrows(BusinessRuleException.class, () -> service.updateOrder(99L,
+        stubRefs(true);
+        BusinessRuleException error = assertThrows(BusinessRuleException.class, () -> service.updateOrder(99L,
                 new UpdatePurchaseOrderRequest(1L, 7L, 3L, null, null,
                         List.of(new CreatePurchaseOrderLineRequest(11L, BigDecimal.ONE,
-                                BigDecimal.ONE, null, null, null)))));
+                                new BigDecimal("25"), null, null, null)))));
+        assertTrue(error.getMessage().contains("abaixo do que já foi recebido"));
+        verify(orderRepository, never()).saveAndFlush(any());
+    }
+
+    @Test // PO-ED-02
+    void updateOrder_comRecepcaoParcial_gestorAumentaEAcrescentaArtigo_mantemALinhaRecebida() {
+        PurchaseOrder order = orderInState(PurchaseOrder.PARTIALLY_RECEIVED,
+                new BigDecimal("10"), new BigDecimal("2"), 5L);
+        order.setVersion(1L);
+        PurchaseOrderLine received = order.getLines().get(0);
+        stubRefs(true);
+        Product cafe = new Product(); cafe.setId(12L); cafe.setName("Café"); cafe.setSku("SKU-2");
+        when(productRepository.findByIdAndCompaniesId(12L, COMPANY_ID)).thenReturn(Optional.of(cafe));
+
+        PurchaseOrderDTO updated = service.updateOrder(99L, new UpdatePurchaseOrderRequest(1L, 7L, 3L, null, null,
+                List.of(new CreatePurchaseOrderLineRequest(11L, new BigDecimal("15"), new BigDecimal("25"), "L1", null, null),
+                        new CreatePurchaseOrderLineRequest(12L, new BigDecimal("4"), new BigDecimal("50"), null, null, null,
+                                BigDecimal.ZERO))));
+
+        assertEquals(PurchaseOrder.PARTIALLY_RECEIVED, updated.status());
+        assertEquals(2, order.getLines().size());
+        assertSame(received, order.getLines().get(0), "a linha recebida é alterada no lugar, não recriada");
+        assertEquals(0, new BigDecimal("15").compareTo(received.getQuantity()));
+        assertEquals(0, new BigDecimal("2").compareTo(received.getReceivedQuantity()));
+        assertEquals(0, new BigDecimal("575.00").compareTo(updated.totalAmount()));
+        verifyNoInteractions(inventoryService);
+    }
+
+    @Test // PO-ED-03
+    void updateOrder_comRecepcaoParcial_reduzirAteAoRecebido_fechaComoRecebida() {
+        PurchaseOrder order = orderInState(PurchaseOrder.PARTIALLY_RECEIVED,
+                new BigDecimal("10"), new BigDecimal("2"), 5L);
+        order.setVersion(1L);
+        stubRefs(true);
+
+        PurchaseOrderDTO updated = service.updateOrder(99L, new UpdatePurchaseOrderRequest(1L, 7L, 3L, null, null,
+                List.of(new CreatePurchaseOrderLineRequest(11L, new BigDecimal("2"), new BigDecimal("25"), "L1", null, null))));
+
+        assertEquals(PurchaseOrder.RECEIVED, updated.status());
+    }
+
+    @Test // PO-ED-04
+    void updateOrder_comRecepcaoParcial_naoRemoveNemMudaPrecoDoRecebido() {
+        PurchaseOrder order = orderInState(PurchaseOrder.PARTIALLY_RECEIVED,
+                new BigDecimal("10"), new BigDecimal("2"), 5L);
+        order.setVersion(1L);
+        stubRefs(true);
+        Product cafe = new Product(); cafe.setId(12L); cafe.setName("Café"); cafe.setSku("SKU-2");
+        when(productRepository.findByIdAndCompaniesId(12L, COMPANY_ID)).thenReturn(Optional.of(cafe));
+
+        assertThrows(BusinessRuleException.class, () -> service.updateOrder(99L, new UpdatePurchaseOrderRequest(
+                1L, 7L, 3L, null, null,
+                List.of(new CreatePurchaseOrderLineRequest(12L, BigDecimal.ONE, BigDecimal.ONE, null, null, null)))));
+        assertThrows(BusinessRuleException.class, () -> service.updateOrder(99L, new UpdatePurchaseOrderRequest(
+                1L, 7L, 3L, null, null,
+                List.of(new CreatePurchaseOrderLineRequest(11L, new BigDecimal("10"), new BigDecimal("30"), null, null, null)))));
+        verify(orderRepository, never()).saveAndFlush(any());
+    }
+
+    @Test // PO-ED-05
+    void updateOrder_comRecepcaoParcial_vendedorNaoAltera() {
+        PurchaseOrder order = orderInState(PurchaseOrder.PARTIALLY_RECEIVED,
+                new BigDecimal("10"), new BigDecimal("2"), 5L);
+        order.setVersion(1L);
+        stubRefs(true);
+        CurrentUserContext.setCurrentUser("vendedor", "SELLER");
+
+        assertThrows(RuntimeException.class, () -> service.updateOrder(99L, new UpdatePurchaseOrderRequest(
+                1L, 7L, 3L, null, null,
+                List.of(new CreatePurchaseOrderLineRequest(11L, new BigDecimal("12"), new BigDecimal("25"), null, null, null)))));
+        verify(orderRepository, never()).saveAndFlush(any());
+    }
+
+    @Test // PO-ED-06
+    void updateOrder_totalmenteRecebida_recusa() {
+        PurchaseOrder order = orderInState(PurchaseOrder.RECEIVED,
+                new BigDecimal("10"), new BigDecimal("10"), 5L);
+        order.setVersion(1L);
+        assertThrows(BusinessRuleException.class, () -> service.updateOrder(99L, new UpdatePurchaseOrderRequest(
+                1L, 7L, 3L, null, null,
+                List.of(new CreatePurchaseOrderLineRequest(11L, new BigDecimal("12"), new BigDecimal("25"), null, null, null)))));
     }
 
     private static mz.multicore.erp.modules.fiscal.model.TaxRate taxRateOf(String rate) {

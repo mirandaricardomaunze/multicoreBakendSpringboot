@@ -95,6 +95,11 @@ public class CommercialOrderApiClient {
                 new OrderActionRequest(null, terminal));
     }
 
+    /** Folha com o que mudou depois de a encomenda já estar em separação (última revisão). */
+    public byte[] printSeparationAdjustment(Long id) {
+        return clientFactory.authenticatedClient().getBytes("/api/comercial/orders/" + id + "/separation-adjustment-sheet");
+    }
+
     public OrderDTO confirmOrderPicking(Long id, CompleteOrderPickingRequest request) {
         return clientFactory.authenticatedClient()
                 .post("/api/comercial/orders/" + id + "/picking-confirm", request, OrderDTO.class);

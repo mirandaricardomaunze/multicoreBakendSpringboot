@@ -15,7 +15,7 @@ mesmo editor através de `CardLayout`; formulários modais deixam de ser usados 
 | Documento | Estado editável | Motivo |
 |---|---|---|
 | Cotação / pró-forma | `DRAFT` | Ainda não foi enviada nem aceite pelo cliente. |
-| Encomenda a fornecedor | `ORDERED`, sem qualquer quantidade recebida | Ainda não houve entrada física de stock. |
+| Encomenda a fornecedor | `ORDERED` sem recepção (qualquer comprador); `PARTIALLY_RECEIVED` (só gestor) | Altera-se o que ainda falta receber; o recebido fica intocado. |
 
 ## Documentos deliberadamente excluídos
 
@@ -23,7 +23,7 @@ mesmo editor através de `CardLayout`; formulários modais deixam de ser usados 
 - recibos e movimentos de tesouraria;
 - notas de crédito e débito emitidas;
 - cotações enviadas, aceites, recusadas, convertidas ou canceladas;
-- encomendas a fornecedor parcialmente recebidas, recebidas ou canceladas.
+- encomendas a fornecedor totalmente recebidas ou canceladas.
 
 Estes documentos são corrigidos pelas operações próprias do domínio: anulação controlada,
 documento rectificativo, extensão de validade, nova revisão ou recepção/cancelamento.
@@ -50,7 +50,11 @@ documento rectificativo, extensão de validade, nova revisão ou recepção/canc
 ## Regras da encomenda a fornecedor
 
 - Número, data e estado são imutáveis.
-- Apenas `ORDERED` sem quantidades recebidas pode ser actualizado.
+- `ORDERED` sem quantidades recebidas actualiza-se livremente.
+- Com recepção parcial (decidido em 2026-12-05) só MANAGER/ADMIN altera, e só o que falta receber:
+  acrescentar artigos e subir ou descer quantidades, nunca abaixo do já recebido. Linhas recebidas
+  mantêm preço, IVA e lote, não são removidas e são alteradas no lugar (as discrepâncias apontam para
+  elas). Fornecedor e armazém ficam fixos. Se tudo ficar recebido, a encomenda fecha em `RECEIVED`.
 - Fornecedor activo, armazém e produtos devem pertencer à empresa activa.
 - Preço e IVA acordados com o fornecedor são recalculados pelo backend.
 - Linhas mantêm lote, validade e série enquanto são alteradas.

@@ -53,9 +53,11 @@ final class PurchaseOrderOperationsCoordinator {
         PurchaseOrderDTO selected = panel.selectedPO();
         if (selected == null) return;
         panel.setEditingOrder(selected);
-        boolean editable = "ORDERED".equals(selected.status())
-                && selected.lines().stream().noneMatch(line -> line.receivedQuantity() != null
+        boolean anyReceived = selected.lines().stream().anyMatch(line -> line.receivedQuantity() != null
                 && line.receivedQuantity().signum() > 0);
+        boolean outstanding = "ORDERED".equals(selected.status()) || "PARTIALLY_RECEIVED".equals(selected.status());
+        // Com recepção parcial só gestor altera, e só o que falta receber (o backend valida linha a linha).
+        boolean editable = outstanding && (!anyReceived || mz.multicore.erp.desktop.session.SignedInUser.isManagerOrAdmin());
         panel.setLineGridEditable(editable);
         panel.setEditorDirty(false);
         selectSupplier(selected.supplierId());
@@ -77,6 +79,10 @@ final class PurchaseOrderOperationsCoordinator {
         panel.getEditorHost().setSaveText("Guardar alterações");
         panel.getEditorHost().setSaveEnabled(editable);
         panel.showEditorPage();
+        if (editable && anyReceived) {
+            owner.showPurchaseNotice(FeedbackType.WARNING, "Encomenda com recepção parcial", "Pode acrescentar artigos e mudar quantidades, "
+                    + "mas não abaixo do já recebido; preço e IVA dos artigos já recebidos ficam fixos.");
+        }
     }
 
     void executeSave(CreatePurchaseOrderRequest create, PurchaseOrderDTO editingOrder) {

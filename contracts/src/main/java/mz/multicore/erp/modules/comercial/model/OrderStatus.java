@@ -38,6 +38,8 @@ public enum OrderStatus {
     private static final Set<OrderStatus> CANCELLABLE_STATES =
             EnumSet.of(PENDING_APPROVAL, PENDING, AWAITING_SEPARATION, IN_SEPARATION, SEPARATED);
     private static final Set<OrderStatus> EDITABLE_STATES = EnumSet.of(PENDING_APPROVAL, PENDING, AWAITING_SEPARATION);
+    /** Já com o armazém mas ainda sem fatura nem guia: só gestor altera, e sai uma folha de ajuste. */
+    private static final Set<OrderStatus> AMENDABLE_IN_SEPARATION_STATES = EnumSet.of(IN_SEPARATION, SEPARATED);
 
     /** Estado gravado convertido; {@code null} se vazio ou desconhecido (nunca rebenta). */
     public static OrderStatus parse(String value) {
@@ -66,5 +68,10 @@ public enum OrderStatus {
 
     public static boolean isEditable(String value) {
         return EDITABLE_STATES.contains(parse(value));
+    }
+
+    /** Em separação ou separada: alterável por gestor/administrador, com folha de ajuste para o armazém. */
+    public static boolean isAmendableInSeparation(String value) {
+        return AMENDABLE_IN_SEPARATION_STATES.contains(parse(value));
     }
 }

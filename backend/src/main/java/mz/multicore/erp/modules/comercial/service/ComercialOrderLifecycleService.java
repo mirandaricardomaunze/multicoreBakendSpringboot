@@ -56,6 +56,8 @@ public class ComercialOrderLifecycleService {
     private final ComercialClientAndCreditService clientAndCreditService;
     private final ComercialInvoiceLifecycleService invoiceLifecycleService;
     private final PriceResolutionService priceResolver;
+    /** Nulo na montagem manual de testes: aí não há folha de ajuste a gravar. */
+    private final OrderSeparationAdjustmentService separationAdjustments;
 
     public ComercialOrderLifecycleService(
             OrderRepository orderRepository,
@@ -74,7 +76,9 @@ public class ComercialOrderLifecycleService {
             OrderRiskEvaluator orderRiskEvaluator,
             ComercialClientAndCreditService clientAndCreditService,
             ComercialInvoiceLifecycleService invoiceLifecycleService,
-            PriceResolutionService priceResolver) {
+            PriceResolutionService priceResolver,
+            OrderSeparationAdjustmentService separationAdjustments) {
+        this.separationAdjustments = separationAdjustments;
         this.priceResolver = priceResolver;
         this.orderRepository = orderRepository;
         this.orderLineRepository = orderLineRepository;
@@ -115,7 +119,9 @@ public class ComercialOrderLifecycleService {
                 .orElseThrow(() -> new BusinessRuleException("Encomenda não encontrada."));
         Long companyId = order.getCompany().getId();
         CurrentUserContext.requireCompany(companyId);
-        requireEditableOrder(order);
+        boolean amendingSeparation = OrderStatus.isAmendableInSeparation(order.getStatus());
+        if (amendingSeparation) PermissionGuard.requireManagerOrAdmin("alterar encomenda já em separação");
+        else requireEditableOrder(order);
         if (request.version() == null || request.version() != order.getVersion()) {
             throw new BusinessRuleException("A encomenda foi alterada noutro posto. Actualize a lista e tente novamente.");
         }
@@ -124,9 +130,10 @@ public class ComercialOrderLifecycleService {
                 : clientRepository.findByIdAndCompaniesId(request.clientId(), companyId)
                         .orElseThrow(() -> new BusinessRuleException("Cliente não encontrado."));
         Warehouse warehouse = requireActiveWarehouse(request.warehouseId(), companyId, "Armazém");
-        OrderKind kind = OrderKind.orDefault(order.getKind());
+         OrderKind kind = OrderKind.orDefault(order.getKind());
         Warehouse destination = resolveDestination(companyId, request.destinationWarehouseId(), kind, warehouse);
         List<OrderLine> replacement = buildOrderLines(companyId, client, request.lines());
+        OrderSeparationAmendment amendment = amendingSeparation ? OrderSeparationAmendment.snapshot(order, warehouse) : null;
         if (order.isReservationActive()) {
             revalidateReservation(order, warehouse, replacement);
             replacement.forEach(line -> line.setReservedQuantity(line.getQuantity()));
@@ -139,18 +146,20 @@ public class ComercialOrderLifecycleService {
         clientAndCreditService.validatePaymentTermsForClient(client, paymentTerms, companyId);
         order.setPaymentTerms(paymentTerms);
         order.setNotes(request.notes());
+        String previousStatus = order.getStatus();
+        List<OrderSeparationAmendment.Change> changes = amendment == null ? List.of() : amendment.applyTo(order, replacement);
         order.getLines().clear();
         replacement.forEach(order::addLine);
         recalculateOrderTotals(order);
-
-        if (kind.requiresApproval()) {
+        if (kind.requiresApproval() && !amendingSeparation) {
             approvalService.cancelPendingForDocument("ORDER", order.getId(), "Substituído por uma nova versão da encomenda.");
             order.setStatus(OrderStatus.PENDING_APPROVAL.name());
         }
         order = orderRepository.saveAndFlush(order);
-        if (kind.requiresApproval()) submitForApproval(order);
-        auditLogService.logCurrent("ORDER_UPDATE",
-                "Encomenda " + order.getOrderNumber() + " actualizada com " + DisplayCounts.of(order.getLines().size(), "linha", "linhas") + ".");
+        if (kind.requiresApproval() && !amendingSeparation) submitForApproval(order);
+        if (!changes.isEmpty() && separationAdjustments != null) separationAdjustments.record(order, previousStatus, changes);
+        auditLogService.logCurrent("ORDER_UPDATE", "Encomenda " + order.getOrderNumber() + " actualizada com "
+                + DisplayCounts.of(order.getLines().size(), "linha", "linhas") + (amendingSeparation ? " depois de entrar em separação." : "."));
         return toDTO(order);
     }
 

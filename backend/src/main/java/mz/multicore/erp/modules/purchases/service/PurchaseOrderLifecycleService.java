@@ -28,6 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Gestor do ciclo de vida comercial da encomenda a fornecedor (criação, alteração e cancelamento).
@@ -127,10 +129,14 @@ public class PurchaseOrderLifecycleService {
 
     @Transactional
     public PurchaseOrder updateOrder(PurchaseOrder order, UpdatePurchaseOrderRequest request) {
-        if (!PurchaseOrder.ORDERED.equals(order.getStatus())
-                || order.getLines().stream().anyMatch(line -> (line.getReceivedQuantity() != null && line.getReceivedQuantity().signum() > 0))) {
-            throw new BusinessRuleException(
-                    "A encomenda só pode ser alterada antes de iniciar qualquer recepção de mercadoria.");
+        boolean anyReceived = order.getLines().stream()
+                .anyMatch(line -> line.getReceivedQuantity() != null && line.getReceivedQuantity().signum() > 0);
+        if (!PurchaseOrder.ORDERED.equals(order.getStatus()) && !PurchaseOrder.PARTIALLY_RECEIVED.equals(order.getStatus())) {
+            throw new BusinessRuleException("A encomenda " + order.getOrderNumber()
+                    + " já não tem nada por receber (ou foi cancelada) e não pode ser alterada.");
+        }
+        if (anyReceived) {
+            PermissionGuard.requireManagerOrAdmin("alterar encomenda a fornecedor já com recepção");
         }
         if (request.version() == null || request.version() != order.getVersion()) {
             throw new BusinessRuleException(
@@ -150,42 +156,42 @@ public class PurchaseOrderLifecycleService {
         if (warehouse.getCompany() == null || !companyId.equals(warehouse.getCompany().getId())) {
             throw new BusinessRuleException("O armazém não pertence à empresa activa.");
         }
+        if (anyReceived && (!supplier.getId().equals(order.getSupplier().getId())
+                || !warehouse.getId().equals(order.getWarehouse().getId()))) {
+            throw new BusinessRuleException("A encomenda " + order.getOrderNumber() + " já tem mercadoria recebida: "
+                    + "o fornecedor e o armazém não podem ser trocados. Altere só os artigos e as quantidades.");
+        }
+
+        List<PurchaseOrderLineAmendment.Requested> requested = new ArrayList<>();
+        for (CreatePurchaseOrderLineRequest lineReq : request.lines()) {
+            Product product = productLookup.findForCompany(lineReq.productId(), companyId)
+                    .orElseThrow(() -> new BusinessRuleException("Produto não encontrado ID: " + lineReq.productId()));
+            BigDecimal taxRate = lineReq.taxRate() != null ? lineReq.taxRate() : product.effectiveTaxRate();
+            requested.add(new PurchaseOrderLineAmendment.Requested(lineReq, product, taxRate));
+        }
 
         order.setSupplier(supplier);
         order.setWarehouse(warehouse);
         order.setExpectedDate(request.expectedDate());
         order.setNotes(request.notes() == null || request.notes().isBlank() ? null : request.notes().trim());
-        order.getLines().clear();
+        PurchaseOrderLineAmendment.apply(order, requested);
 
         BigDecimal total = BigDecimal.ZERO;
         BigDecimal totalTax = BigDecimal.ZERO;
-        for (CreatePurchaseOrderLineRequest lineReq : request.lines()) {
-            Product product = productLookup.findForCompany(lineReq.productId(), companyId)
-                    .orElseThrow(() -> new BusinessRuleException("Produto não encontrado ID: " + lineReq.productId()));
-            BigDecimal taxRate = lineReq.taxRate() != null ? lineReq.taxRate() : product.effectiveTaxRate();
+        for (PurchaseOrderLine line : order.getLines()) {
             LineCalculator.LineAmounts amounts = LineCalculator.compute(
-                    lineReq.unitPrice(), lineReq.quantity(), BigDecimal.ZERO, taxRate);
-            PurchaseOrderLine line = new PurchaseOrderLine();
-            line.setProduct(product);
-            line.setQuantity(lineReq.quantity());
-            line.setReceivedQuantity(BigDecimal.ZERO);
-            line.setUnitPrice(lineReq.unitPrice());
-            line.setTaxRate(taxRate);
+                    line.getUnitPrice(), line.getQuantity(), BigDecimal.ZERO, line.getTaxRate());
             line.setLineTotal(amounts.total());
-            line.setBatchNumber(lineReq.batchNumber());
-            line.setExpirationDate(lineReq.expirationDate());
-            line.setSerialNumber(lineReq.serialNumber());
-            order.addLine(line);
             total = total.add(amounts.total());
             totalTax = totalTax.add(amounts.tax());
         }
         order.setTotalAmount(total.setScale(2, RoundingMode.HALF_UP));
         order.setTaxAmount(totalTax.setScale(2, RoundingMode.HALF_UP));
+        if (anyReceived) PurchaseOrderLineAmendment.recomputeReceiptStatus(order);
 
         PurchaseOrder saved = orderRepository.saveAndFlush(order);
-        auditLogService.logCurrent("PURCHASE_ORDER_UPDATE",
-                "Encomenda " + saved.getOrderNumber() + " actualizada antes da recepção. Total: "
-                        + DisplayNumbers.money(saved.getTotalAmount()) + " MT.");
+        auditLogService.logCurrent("PURCHASE_ORDER_UPDATE", "Encomenda " + saved.getOrderNumber() + " actualizada "
+                + (anyReceived ? "com recepção parcial" : "antes da recepção") + ". Total: " + DisplayNumbers.money(saved.getTotalAmount()) + " MT.");
         return saved;
     }
 

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.TableFilter;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -27,9 +28,20 @@ final class CommercialOrderLifecycleCoordinator {
         }
         Long orderId = (Long) owner.ordersTableModel.getValueAt(row, ComercialPanel.ORDERS_COL_ID);
         UIHelper.loadAsync(owner, () -> owner.comercialApiClient.getOrderById(orderId), order -> {
+            if (isAmendableInSeparation(order.status()) && SignedInUser.isManagerOrAdmin()) {
+                CommercialOrderEditorActions.load(owner, order);
+                owner.showCommercialNotice(FeedbackType.WARNING, "Encomenda já com o armazém",
+                        "Esta encomenda está em \"" + order.statusLabel() + "\". Pode acrescentar ou reduzir artigos; "
+                                + "ao guardar volta a \"Em separação\" e sai uma folha de ajuste só com o que mudou. "
+                                + "O armazém não pode ser trocado.");
+                return;
+            }
             if (!isEditableStatus(order.status())) {
+                String reason = isAmendableInSeparation(order.status())
+                        ? "Só um gestor ou administrador pode alterar uma encomenda que já está com o armazém."
+                        : "Já não pode ser alterada.";
                 owner.showCommercialNotice(FeedbackType.INFO, "Encomenda em consulta",
-                        "Esta encomenda está em \"" + order.statusLabel() + "\" e já não pode ser alterada. Foram abertos os detalhes.");
+                        "Esta encomenda está em \"" + order.statusLabel() + "\". " + reason + " Foram abertos os detalhes.");
                 owner.orderDetailsDialog.open(order.id());
                 return;
             }
@@ -45,6 +57,11 @@ final class CommercialOrderLifecycleCoordinator {
                 return;
             }
         }
+    }
+
+    /** Em separação ou separada: só gestor/administrador altera (ver OrderStatus.isAmendableInSeparation). */
+    static boolean isAmendableInSeparation(String status) {
+        return status != null && Set.of("IN_SEPARATION", "SEPARATED").contains(status.toUpperCase(Locale.ROOT));
     }
 
     static boolean isEditableStatus(String status) {

@@ -485,7 +485,7 @@ class ComercialServiceTest {
     @Test
     void updateOrder_estadoFechado_recusaAlteracao() {
         Order order = pendingOrder(BigDecimal.ONE);
-        order.setStatus("SEPARATED");
+        order.setStatus("INVOICED");
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
 
         BusinessRuleException error = assertThrows(BusinessRuleException.class,
@@ -518,6 +518,74 @@ class ComercialServiceTest {
         assertEquals("AWAITING_SEPARATION", updated.status());
         assertEquals(0, new BigDecimal("5").compareTo(order.getLines().getFirst().getReservedQuantity()));
         verify(approvalService, never()).submitRequest(any(), any(), any(), any());
+    }
+
+    // ── Alteração depois de entrar em separação (ORDER_EDITOR_SPEC §Alteração em separação) ──
+
+    private Order separatedOrder(String status, BigDecimal ordered, BigDecimal separated) {
+        Order order = pendingOrder(ordered);
+        order.setKind(mz.multicore.erp.modules.comercial.model.OrderKind.PICKING_REQUEST);
+        order.setStatus(status);
+        order.getLines().getFirst().setSeparatedQuantity(separated);
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(clientRepository.findByIdAndCompaniesId(CLIENT_ID, COMPANY_ID)).thenReturn(Optional.of(client));
+        when(warehouseRepository.findById(WAREHOUSE_ID)).thenReturn(Optional.of(warehouse));
+        when(productRepository.findByIdAndCompaniesId(PRODUCT_ID, COMPANY_ID)).thenReturn(Optional.of(product));
+        when(orderRepository.saveAndFlush(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+        return order;
+    }
+
+    @Test // OE-SEP-01
+    void updateOrder_separada_gestorAumenta_voltaAEmSeparacaoMantendoOSeparado() {
+        Order order = separatedOrder("SEPARATED", new BigDecimal("2"), new BigDecimal("2"));
+
+        OrderDTO updated = service.updateOrder(1L, updateOrderRequest(0L, new BigDecimal("5")));
+
+        assertEquals("IN_SEPARATION", updated.status());
+        assertEquals(0, new BigDecimal("5").compareTo(order.getLines().getFirst().getQuantity()));
+        assertEquals(0, new BigDecimal("2").compareTo(order.getLines().getFirst().getSeparatedQuantity()),
+                "o que já foi conferido continua conferido");
+        assertEquals("EC-2026/1", updated.orderNumber(), "a encomenda mantém o número");
+        verify(approvalService, never()).submitRequest(any(), any(), any(), any());
+    }
+
+    @Test // OE-SEP-02
+    void updateOrder_separada_soObservacoes_naoMandaNadaAoArmazem() {
+        separatedOrder("SEPARATED", new BigDecimal("2"), new BigDecimal("1"));
+
+        OrderDTO updated = service.updateOrder(1L, updateOrderRequest(0L, new BigDecimal("2")));
+
+        assertEquals("SEPARATED", updated.status(), "a falta da separação parcial não volta ao armazém sozinha");
+    }
+
+    @Test // OE-SEP-03
+    void updateOrder_emSeparacao_vendedorNaoAltera() {
+        separatedOrder("IN_SEPARATION", new BigDecimal("2"), BigDecimal.ZERO);
+        CurrentUserContext.setCurrentUser("vendedor", "SELLER");
+
+        BusinessRuleException error = assertThrows(BusinessRuleException.class,
+                () -> service.updateOrder(1L, updateOrderRequest(0L, new BigDecimal("3"))));
+
+        assertTrue(error.getMessage().contains("MANAGER ou ADMIN"));
+        verify(orderRepository, never()).saveAndFlush(any());
+    }
+
+    @Test // OE-SEP-04
+    void updateOrder_emSeparacao_naoTrocaDeArmazem() {
+        separatedOrder("IN_SEPARATION", new BigDecimal("2"), BigDecimal.ZERO);
+        Warehouse other = new Warehouse();
+        other.setId(11L);
+        other.setName("Filial");
+        other.setCompany(company);
+        other.setActive(true);
+        when(warehouseRepository.findById(11L)).thenReturn(Optional.of(other));
+
+        BusinessRuleException error = assertThrows(BusinessRuleException.class, () -> service.updateOrder(1L,
+                new UpdateOrderRequest(0L, CLIENT_ID, null, 11L, null,
+                        List.of(new CreateInvoiceLineRequest(PRODUCT_ID, BigDecimal.ONE, new BigDecimal("0.16"), null, null, null)))));
+
+        assertTrue(error.getMessage().contains("armazém não pode ser trocado"));
+        verify(orderRepository, never()).saveAndFlush(any());
     }
 
     private static mz.multicore.erp.modules.fiscal.model.TaxRate taxRateOf(String rate) {

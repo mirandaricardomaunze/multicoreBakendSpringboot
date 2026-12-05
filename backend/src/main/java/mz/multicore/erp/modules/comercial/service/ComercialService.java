@@ -129,7 +129,7 @@ public class ComercialService {
                         new ComercialInvoiceLifecycleService(invoiceRepository, clientRepository, productRepository,
                                 companyLookup, warehouseLookup, inventoryService, receiptRepository, financeService,
                                 approvalService, walkInClientProvider, documentNumberService, auditLogService,
-                                receivablesService, eventPublisher, businessUnitLookup, new SaleStockIssuer(inventoryService, orderLineRepository), null), null)
+                                receivablesService, eventPublisher, businessUnitLookup, new SaleStockIssuer(inventoryService, orderLineRepository), null), null, null)
         );
     }
 
