@@ -13,6 +13,7 @@ final class ButtonIconPalette {
     private static final Set<String> NEUTRAL = Set.of(
             "fas-times", "fas-chevron-left", "fas-chevron-right", "fas-chevron-up", "fas-chevron-down",
             "fas-angle-left", "fas-angle-right", "fas-angle-double-left", "fas-angle-double-right",
+            "fas-angle-double-up", "fas-angle-double-down",
             "fas-arrow-left", "fas-arrow-right", "fas-sync-alt", "fas-sync", "fas-redo", "fas-undo",
             "fas-ellipsis-h", "fas-ellipsis-v", "fas-bars", "fas-caret-down", "fas-sign-out-alt");
 
