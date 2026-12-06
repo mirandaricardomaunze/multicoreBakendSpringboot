@@ -136,11 +136,58 @@ class SecurityAttackSurfaceTest {
     }
 
     @Test
+    void rejectedTenantRequestClearsContextBeforeThreadReuse() throws Exception {
+        TenantAccessService access = mock(TenantAccessService.class);
+        SecurityInterceptor interceptor = new SecurityInterceptor(access, sessions);
+        AppUser manager = user("manager-a", "MANAGER", 1L);
+        String token = sessions.create(manager).token();
+        when(access.requireAccess("manager-a", 1L)).thenReturn(manager);
+
+        MockHttpServletRequest denied = new MockHttpServletRequest("GET", "/api/comercial/clients");
+        denied.addHeader("Authorization", "Bearer " + token);
+        denied.addHeader("X-Company-Id", "1");
+        denied.addParameter("companyId", "2");
+        HttpServletResponse deniedResponse = mock(HttpServletResponse.class);
+
+        assertFalse(interceptor.preHandle(denied, deniedResponse, new Object()));
+        verify(deniedResponse).sendError(eq(403), anyString());
+        assertNull(CurrentUserContext.findCurrentUser());
+        assertNull(CurrentUserContext.findCurrentCompanyId());
+
+        MockHttpServletRequest allowed = new MockHttpServletRequest("GET", "/api/comercial/clients");
+        allowed.addHeader("Authorization", "Bearer " + token);
+        allowed.addHeader("X-Company-Id", "1");
+        assertTrue(interceptor.preHandle(allowed, mock(HttpServletResponse.class), new Object()));
+        assertEquals("manager-a", CurrentUserContext.getUsername());
+        assertEquals(1L, CurrentUserContext.getCurrentCompanyId());
+        interceptor.afterCompletion(allowed, mock(HttpServletResponse.class), new Object(), null);
+        assertNull(CurrentUserContext.findCurrentUser());
+        assertNull(CurrentUserContext.findCurrentCompanyId());
+    }
+
+    @Test
     void forwardedIpRequiresDeclaredProxy() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setRemoteAddr("127.0.0.1");
         request.addHeader("X-Forwarded-For", "203.0.113.7");
         assertEquals("127.0.0.1", new ClientIpResolver("").resolve(request));
+        assertEquals("203.0.113.7", new ClientIpResolver("127.0.0.1").resolve(request));
+    }
+
+    @Test
+    void forwardedIpUsesTheHopAddedByTheTrustedProxy() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRemoteAddr("127.0.0.1");
+        request.addHeader("X-Forwarded-For", "198.51.100.99, 203.0.113.7");
+        assertEquals("203.0.113.7", new ClientIpResolver("127.0.0.1").resolve(request));
+
+        request.removeHeader("X-Forwarded-For");
+        request.addHeader("X-Forwarded-For", "198.51.100.99, invalid-address");
+        assertEquals("127.0.0.1", new ClientIpResolver("127.0.0.1").resolve(request));
+
+        request.removeHeader("X-Forwarded-For");
+        request.addHeader("X-Forwarded-For", "198.51.100.99");
+        request.addHeader("X-Forwarded-For", "203.0.113.7");
         assertEquals("203.0.113.7", new ClientIpResolver("127.0.0.1").resolve(request));
     }
 

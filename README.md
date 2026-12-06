@@ -128,8 +128,10 @@ docker compose up -d --build
 ```
 
 Guião completo, arquitetura e **checklist de hardening**: [docs/DEPLOY_VPS_SPEC.md](docs/DEPLOY_VPS_SPEC.md).
-Segurança: `/api/**` exige token válido (Spring Security + `SecurityInterceptor`); só `/actuator/health`
-e o login são públicos — ver [docs/SEGURANCA_HARDENING_SPEC.md](docs/SEGURANCA_HARDENING_SPEC.md).
+Segurança: `/api/**` exige token válido (Spring Security + `SecurityInterceptor`), salvo login,
+logout e consulta de versão; `/actuator/health` é público. Métricas e ferramentas de
+desenvolvimento só aceitam pedidos do próprio backend — ver
+[docs/SEGURANCA_HARDENING_SPEC.md](docs/SEGURANCA_HARDENING_SPEC.md).
 
 ## Documentação
 

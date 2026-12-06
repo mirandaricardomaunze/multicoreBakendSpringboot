@@ -126,6 +126,8 @@ public final class CurrentUserContext {
         setCurrentUser(SYSTEM_USERNAME, "ADMIN");
         if (companyId != null) {
             setCurrentCompanyId(companyId);
+        } else {
+            companyIdThreadLocal.remove();
         }
         try {
             return task.get();

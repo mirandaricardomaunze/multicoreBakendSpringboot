@@ -1,10 +1,12 @@
 package mz.multicore.erp.desktop.client;
 
+import mz.multicore.erp.architecture.security.dto.AuthDTOs.ChangePasswordRequest;
+import mz.multicore.erp.architecture.security.dto.AuthDTOs.LoginRequest;
+import mz.multicore.erp.architecture.security.dto.AuthDTOs.LoginResponse;
+import mz.multicore.erp.architecture.security.dto.AuthDTOs.TwoFactorCodeRequest;
+import mz.multicore.erp.architecture.security.dto.AuthDTOs.TwoFactorSetup;
 import mz.multicore.erp.desktop.config.DesktopApiConfig;
 import mz.multicore.erp.desktop.session.DesktopSession;
-
-import java.time.Instant;
-import java.util.List;
 
 public class AuthApiClient {
 
@@ -52,7 +54,7 @@ public class AuthApiClient {
             DesktopApiClient client = new DesktopApiClient(config, restricted(response));
             TwoFactorSetup setup = client.post("/api/auth/2fa/setup", null, TwoFactorSetup.class);
             code = answered(prompts == null ? null : prompts.setupCode(setup.secret()));
-            client.post("/api/auth/2fa/confirm", new TwoFactorCode(code));
+            client.post("/api/auth/2fa/confirm", new TwoFactorCodeRequest(code));
             response = send(username, password, code);
         }
         return toSession(response);
@@ -88,17 +90,4 @@ public class AuthApiClient {
         new DesktopApiClient(config, session).post("/api/auth/logout", null);
     }
 
-    record LoginRequest(String username, String password, String totpCode) {}
-
-    record ChangePasswordRequest(String currentPassword, String newPassword) {}
-
-    record TwoFactorCode(String code) {}
-
-    record TwoFactorSetup(String secret, String otpauthUri) {}
-
-    record LoginResponse(String token, Instant expiresAt, String username, String displayName, String role,
-                         boolean superAdmin, List<CompanyAccess> companies, boolean twoFactorRequired,
-                         boolean passwordChangeRequired, boolean twoFactorSetupRequired) {}
-
-    record CompanyAccess(Long id, String name, String role) {}
 }

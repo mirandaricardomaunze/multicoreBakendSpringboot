@@ -73,6 +73,20 @@ class MultiModuleArchitectureHarnessTest {
                 List.of("PermissionGuard.requireManagerOrAdmin", "PermissionGuard.isManagerOrAdmin"));
     }
 
+    @Test
+    void mutableUserContextStaysInEachProcess() throws Exception {
+        Path contextPath = Path.of("mz", "multicore", "erp", "architecture", "security",
+                "CurrentUserContext.java");
+        assertThat(ROOT.resolve(Path.of("contracts", "src", "main", "java")).resolve(contextPath))
+                .doesNotExist();
+        assertThat(ROOT.resolve(Path.of("backend", "src", "main", "java")).resolve(contextPath))
+                .exists();
+        Path desktopContext = ROOT.resolve(Path.of("desktop", "src", "main", "java"))
+                .resolve(contextPath);
+        assertThat(desktopContext).exists();
+        assertThat(Files.readString(desktopContext)).doesNotContain("runAsSystem");
+    }
+
     /**
      * <b>Quem desenha um documento é o servidor.</b>
      *

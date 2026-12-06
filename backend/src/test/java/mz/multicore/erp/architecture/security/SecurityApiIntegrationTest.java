@@ -3,6 +3,9 @@ package mz.multicore.erp.architecture.security;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import mz.multicore.erp.modules.company.repository.CompanyRepository;
+import mz.multicore.erp.modules.pos.dto.MobilePaymentProvider;
+import mz.multicore.erp.modules.pos.model.MobilePaymentTransaction;
+import mz.multicore.erp.modules.pos.repository.MobilePaymentRepository;
 import mz.multicore.erp.modules.users.model.AppUser;
 import mz.multicore.erp.modules.users.repository.AppUserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +18,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
@@ -32,7 +37,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Utilizadores semeados (DataLoader): maria=EMPLOYEE (só PT), joao=MANAGER (PT),
  * ana=ADMIN (PT+MZ). Password "password".
  */
-@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:security-api;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:security-api;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE",
+        "management.endpoints.web.exposure.include=health,info,metrics,prometheus"
+})
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
@@ -45,6 +53,7 @@ class SecurityApiIntegrationTest {
     @Autowired private ObjectMapper objectMapper;
     @Autowired private CompanyRepository companyRepository;
     @Autowired private AppUserRepository appUserRepository;
+    @Autowired private MobilePaymentRepository mobilePaymentRepository;
     @Autowired private PasswordEncoder passwordEncoder;
 
     @BeforeEach
@@ -66,6 +75,42 @@ class SecurityApiIntegrationTest {
     void endpointProtegido_semToken_retorna401() throws Exception {
         mockMvc.perform(get("/api/comercial/clients"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void actuatorHealthRemainsPublicButMetricsRejectRemoteRequests() throws Exception {
+        String token = login("ana");
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/actuator/metrics")
+                        .with(request -> {
+                            request.setRemoteAddr("127.0.0.1");
+                            return request;
+                        }))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/actuator/metrics")
+                        .header("Authorization", "Bearer " + token)
+                        .with(request -> {
+                            request.setRemoteAddr("203.0.113.50");
+                            return request;
+                        }))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/actuator/prometheus")
+                        .header("Authorization", "Bearer " + token)
+                        .with(request -> {
+                            request.setRemoteAddr("203.0.113.50");
+                            return request;
+                        }))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void unknownRoutesRejectRequests() throws Exception {
+        mockMvc.perform(get("/unclassified-route"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/unclassified-route")
+                        .header("Authorization", "Bearer " + login("ana")))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -147,6 +192,24 @@ class SecurityApiIntegrationTest {
                         .header("X-Company-Id", companyId(PT_TAX_ID))
                         .param("companyId", companyId(MZ_TAX_ID)))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void mobilePaymentStatusWithoutCompanyParameterCannotReadAnotherTenant() throws Exception {
+        MobilePaymentTransaction transaction = new MobilePaymentTransaction();
+        transaction.setCompanyId(Long.valueOf(companyId(MZ_TAX_ID)));
+        transaction.setTransactionId("TX-EMOLA-CROSS-TENANT-TEST");
+        transaction.setProvider(MobilePaymentProvider.EMOLA);
+        transaction.setPhoneNumber("861234567");
+        transaction.setAmount(new BigDecimal("25.00"));
+        mobilePaymentRepository.saveAndFlush(transaction);
+
+        String token = login("ana");
+        mockMvc.perform(get("/api/pos/mobile-payment/TX-EMOLA-CROSS-TENANT-TEST/status")
+                        .header("Authorization", "Bearer " + token)
+                        .header("X-Company-Id", companyId(PT_TAX_ID)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString("não encontrada")));
     }
 
     @Test

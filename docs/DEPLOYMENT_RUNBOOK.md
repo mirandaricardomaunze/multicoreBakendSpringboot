@@ -103,6 +103,11 @@ mvn -pl backend test   # so um modulo
 > Instancias antigas podem estar a correr codigo anterior a uma migracao ou a separacao em
 > modulos, o que e por si so razao para as reiniciar. Sem `clean`, o `verify` passa na mesma.
 
+Para executar o JAR empacotado no Windows, usar `scripts/run_backend.bat`. O script copia o JAR
+para `data/backend-runtime` antes de iniciar o Java e elimina essa copia quando o processo termina.
+Assim, o backend em execucao nao bloqueia nem le um artefacto incompleto durante `mvn clean` ou
+`mvn package`. Reiniciar o processo para passar a usar um novo build.
+
 Nota: erros `cannot find symbol: getX()` no IDE podem ser ruido de Lombok. O Maven e a verdade.
 
 ## Perfis

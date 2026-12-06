@@ -7,8 +7,9 @@ import org.springframework.stereotype.Component;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.Arrays;
+import java.util.Enumeration;
 
-/** Aceita X-Forwarded-For apenas da instancia de proxy declarada pelo operador. */
+/** Trusts the forwarding chain only when the immediate peer is the configured proxy. */
 @Component
 public class ClientIpResolver {
 
@@ -23,11 +24,16 @@ public class ClientIpResolver {
         String remote = request.getRemoteAddr();
         if (remote == null || remote.isBlank()) return "local";
         if (isTrustedProxy(remote)) {
-            String forwarded = request.getHeader("X-Forwarded-For");
+            Enumeration<String> values = request.getHeaders("X-Forwarded-For");
+            String forwarded = null;
+            while (values != null && values.hasMoreElements()) {
+                forwarded = values.nextElement();
+            }
             if (forwarded != null) {
-                String first = forwarded.split(",", 2)[0].trim();
-                if (first.length() <= 64 && first.matches("[0-9.]+|[0-9a-fA-F:]+")) {
-                    return first;
+                // The trusted proxy sets or appends the rightmost address after client-supplied entries.
+                String nearest = forwarded.substring(forwarded.lastIndexOf(',') + 1).trim();
+                if (nearest.length() <= 64 && nearest.matches("[0-9.]+|[0-9a-fA-F:]+")) {
+                    return nearest;
                 }
             }
         }

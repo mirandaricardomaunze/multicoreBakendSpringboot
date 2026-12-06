@@ -208,6 +208,10 @@ Regras permanentes:
 4. Regras de negócio permanecem em Services do backend; painéis tratam apenas interacção e apresentação.
 5. Impressão que depende do sistema operativo fica no desktop; geração documental de negócio fica no backend.
 
+O `CurrentUserContext` existe separadamente nos processos backend e desktop. O contexto do desktop
+serve apenas para apresentação; cada pedido HTTP é autenticado e autorizado de novo no backend.
+`contracts` transporta os records de autenticação, mas não partilha estado mutável da sessão.
+
 ---
 
 ## 8. Auditoria, segurança, contexto de utilizador
