@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.intelligence;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.desktop.client.AiAssistantApiClient;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.intelligence.dto.AiDocumentVersionDTO;
@@ -104,14 +105,11 @@ public class AiDocumentHistoryView extends JPanel {
     private void rejectSelectedDocument() {
         Long id = selectedDocumentId();
         if (id == null) return;
-        JTextArea reason = new JTextArea(4, 40);
-        reason.setLineWrap(true);
-        reason.setWrapStyleWord(true);
-        UIHelper.styleTextArea(reason);
+        JTextArea reason = new JTextArea();
         JPanel form = new JPanel(new BorderLayout(0, 6));
         form.setOpaque(false);
         form.add(new JLabel("Motivo da rejeição"), BorderLayout.NORTH);
-        form.add(new JScrollPane(reason), BorderLayout.CENTER);
+        form.add(NotesArea.wrap(reason, 4), BorderLayout.CENTER);
         ModernFormDialog dialog = new ModernFormDialog(SwingUtilities.getWindowAncestor(this),
                 "Rejeitar Documento", "fas-times-circle",
                 "Indique o motivo; o documento volta ao autor para correcção.", form).setConfirmButton("Rejeitar", "fas-times");

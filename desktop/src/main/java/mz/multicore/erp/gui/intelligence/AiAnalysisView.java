@@ -54,14 +54,8 @@ public class AiAnalysisView extends JPanel {
         card.setLayout(new BorderLayout(0, 8));
         card.setBorder(new EmptyBorder(Spacing.MD, Spacing.LG, Spacing.MD, Spacing.LG));
 
-        questionArea.setLineWrap(true);
-        questionArea.setWrapStyleWord(true);
         questionArea.setText("Como estão as vendas nos últimos 30 dias?");
-        questionArea.setRows(2);
-        UIHelper.styleTextArea(questionArea);
-        JScrollPane scroll = new JScrollPane(questionArea);
-        UIHelper.styleScrollPane(scroll);
-        scroll.setPreferredSize(new Dimension(500, 46));
+        JScrollPane scroll = NotesArea.wrap(questionArea, 2);
 
         // The screen's one main action, green like every other main action (TABELAS_CONSISTENCIA_SPEC rule 10).
         ModernButton button = UIHelper.createSuccessButton("Analisar");

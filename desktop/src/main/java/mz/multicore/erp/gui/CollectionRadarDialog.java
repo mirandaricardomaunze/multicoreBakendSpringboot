@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.gui.components.*;
@@ -206,19 +207,8 @@ public class CollectionRadarDialog {
         UIHelper.styleTextField(subjectField);
         subjectField.setEditable(false);
 
-        JTextArea messageArea = new JTextArea(10, 45);
-        messageArea.setFont(Typography.BODY);
-        messageArea.setLineWrap(true);
-        messageArea.setWrapStyleWord(true);
-        messageArea.setBackground(UIHelper.FIELD_BG);
-        messageArea.setForeground(UIHelper.TEXT_LIGHT);
-        messageArea.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UIHelper.BORDER),
-                new EmptyBorder(Spacing.SM, Spacing.SM, Spacing.SM, Spacing.SM)
-        ));
-
-        JScrollPane msgScroll = new JScrollPane(messageArea);
-        UIHelper.styleScrollPane(msgScroll);
+        JTextArea messageArea = new JTextArea();
+        JScrollPane msgScroll = NotesArea.wrap(messageArea, 10);
 
         Runnable fetchTemplate = () -> {
             String ch = (String) channelCombo.getSelectedItem();

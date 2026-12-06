@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -41,7 +42,7 @@ final class InternalReplenishmentActions {
                 "Motorista *", driverField,
                 "Matrícula do Veículo *", vehiclePlateField,
                 "Responsável", responsibleField,
-                "Observações", new JScrollPane(notesArea));
+                "Observações", NotesArea.wrap(notesArea));
 
         StockTransferDTO[] created = new StockTransferDTO[1];
         ModernFormDialog dialog = new ModernFormDialog(SwingUtilities.getWindowAncestor(owner),

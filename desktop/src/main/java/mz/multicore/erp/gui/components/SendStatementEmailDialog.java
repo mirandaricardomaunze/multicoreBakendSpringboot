@@ -4,14 +4,12 @@ import mz.multicore.erp.desktop.client.AccountStatementApiClient;
 import mz.multicore.erp.modules.comercial.dto.EmailDispatchResultDTO;
 import mz.multicore.erp.modules.comercial.dto.SendStatementEmailRequest;
 
-import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
-import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -81,18 +79,9 @@ public class SendStatementEmailDialog {
         JLabel lblMsg = new JLabel("Mensagem / Nota de Acompanhamento");
         lblMsg.setForeground(UIHelper.TEXT_LIGHT);
         lblMsg.setFont(Typography.CAPTION_BOLD);
-        messageArea = new JTextArea(4, 30);
-        messageArea.setLineWrap(true);
-        messageArea.setWrapStyleWord(true);
+        messageArea = new JTextArea();
         messageArea.setText("Exmo.(a) Cliente,\nSegue em anexo o extrato actualizado da sua conta corrente para reconciliação e conferência.");
-        messageArea.setBackground(UIHelper.FIELD_BG);
-        messageArea.setForeground(UIHelper.TEXT_LIGHT);
-        messageArea.setCaretColor(UIHelper.TEXT_LIGHT);
-        messageArea.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UIHelper.BORDER),
-                BorderFactory.createEmptyBorder(Spacing.XS, Spacing.SM, Spacing.XS, Spacing.SM)));
-        JScrollPane scrollMsg = new JScrollPane(messageArea);
-        scrollMsg.setPreferredSize(new Dimension(380, 80));
+        JScrollPane scrollMsg = NotesArea.wrap(messageArea, 4);
 
         int row = 0;
         g.gridy = row++; form.add(lblEmail, g);

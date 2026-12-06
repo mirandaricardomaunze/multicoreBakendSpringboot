@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.platform;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.desktop.client.PlatformApiClient;
 import mz.multicore.erp.gui.components.FeedbackType;
@@ -127,9 +128,7 @@ public class PlatformSupportTicketsView extends JPanel {
         JScrollPane threadScroll = new JScrollPane(thread);
         threadScroll.setMinimumSize(new Dimension(460, 200));
 
-        JTextArea reply = new JTextArea(3, 40);
-        reply.setLineWrap(true);
-        reply.setWrapStyleWord(true);
+        JTextArea reply = new JTextArea();
         JPanel form = new JPanel(new BorderLayout(0, 8));
         form.setOpaque(false);
         form.add(threadScroll, BorderLayout.CENTER);
@@ -138,7 +137,7 @@ public class PlatformSupportTicketsView extends JPanel {
         JLabel lbl = new JLabel("Resposta (deixe vazio para só consultar):");
         lbl.setForeground(UIHelper.TEXT_MUTED);
         replyBox.add(lbl, BorderLayout.NORTH);
-        replyBox.add(new JScrollPane(reply), BorderLayout.CENTER);
+        replyBox.add(NotesArea.wrap(reply), BorderLayout.CENTER);
         form.add(replyBox, BorderLayout.SOUTH);
 
         ModernFormDialog dlg = new ModernFormDialog(UIHelper.mainWindow, "Pedido #" + ticket.id(),

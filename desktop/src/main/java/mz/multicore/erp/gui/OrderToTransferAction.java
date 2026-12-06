@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -56,11 +57,7 @@ final class OrderToTransferAction {
         driverField.putClientProperty("JTextField.placeholderText", "Nome do motorista (obrigatório)");
         vehiclePlateField.putClientProperty("JTextField.placeholderText", "Matrícula do veículo (obrigatório, Ex: ABC-123-MC)");
         responsibleField.putClientProperty("JTextField.placeholderText", "Responsável pelo transporte (opcional)");
-        UIHelper.styleTextArea(notesArea);
-        notesArea.setLineWrap(true);
-        notesArea.setWrapStyleWord(true);
-        JScrollPane notesScroll = new JScrollPane(notesArea);
-        UIHelper.styleScrollPane(notesScroll);
+        JScrollPane notesScroll = NotesArea.wrap(notesArea);
 
         JPanel form = UIHelper.createDialogForm(
                 "Encomenda:", orderField,
