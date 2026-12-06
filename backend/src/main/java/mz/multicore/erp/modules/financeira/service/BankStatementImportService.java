@@ -101,16 +101,4 @@ public class BankStatementImportService {
         return BankReconciliationQueryService.toDTO(statement);
     }
 
-    @Transactional
-    public BankStatementDTO closeStatement(Long statementId) {
-        Long companyId = CurrentUserContext.getCurrentCompanyId();
-        BankStatement statement = statementRepository.findByIdAndCompanyId(statementId, companyId)
-                .orElseThrow(() -> new BusinessRuleException("Extracto não encontrado: " + statementId));
-
-        statement.setStatus(BankReconciliationStatus.CLOSED);
-        statement.setUpdatedAt(LocalDateTime.now());
-        statement = statementRepository.save(statement);
-
-        return BankReconciliationQueryService.toDTO(statement);
-    }
 }

@@ -52,7 +52,9 @@ final class PurchaseOrderEditorCoordinator {
         for (int i = 0; i < selected.size(); i++) {
             ProductDTO p = selected.get(i);
             if (p == null) continue;
-            BigDecimal price = p.purchasePrice() != null ? p.purchasePrice() : (p.unitPrice() != null ? p.unitPrice() : BigDecimal.ZERO);
+            // The average cost has 4 decimals; a document price has 2.
+            BigDecimal price = (p.purchasePrice() != null ? p.purchasePrice() : (p.unitPrice() != null ? p.unitPrice() : BigDecimal.ZERO))
+                    .setScale(2, java.math.RoundingMode.HALF_UP);
             if (i == 0 && fillCurrent) {
                 owner.poDraftLines.set(modelRow, new CreatePurchaseOrderLineRequest(
                         p.id(), BigDecimal.ONE, price, null, null, null));

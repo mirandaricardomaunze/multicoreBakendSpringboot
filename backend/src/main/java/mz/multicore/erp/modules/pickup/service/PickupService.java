@@ -163,11 +163,26 @@ public class PickupService {
         return detail(saved);
     }
 
+    /** Pickup account of an invoice, opening it when the invoice has none yet (SA-C20 §3.4, charge the difference). */
+    @Transactional
+    public PickupAccountDTO openOrGet(Long companyId, Long invoiceId, String notes) {
+        CurrentUserContext.requireCompany(companyId);
+        Optional<PickupAccount> existing = accountRepository.findByInvoiceId(invoiceId)
+                .filter(a -> a.getCompany().getId().equals(companyId));
+        return existing.map(this::detail)
+                .orElseGet(() -> open(new OpenPickupAccountRequest(companyId, invoiceId, null, notes)));
+    }
+
     @Transactional
     public MaterialPickupDTO issue(IssuePickupRequest request) {
         CurrentUserContext.requireCompany(request.companyId());
         PermissionGuard.requireSeller("entregar material por levantar");
         String requestKey = blankToNull(request.requestKey());
+        String offlineIssuedBy = blankToNull(request.offlineIssuedBy());
+        boolean offline = request.offlineIssuedAt() != null || offlineIssuedBy != null;
+        if (offline && (request.offlineIssuedAt() == null || offlineIssuedBy == null || requestKey == null)) {
+            throw new BusinessRuleException("O talão provisório tem de trazer a chave, a data/hora e quem o emitiu sem ligação.");
+        }
         if (requestKey != null) {
             Optional<MaterialPickup> previous = pickupRepository.findByCompanyIdAndRequestKey(request.companyId(), requestKey);
             if (previous.isPresent()) return toDto(previous.get());
@@ -209,6 +224,8 @@ public class PickupService {
                 : request.vehiclePlate().trim().toUpperCase(Locale.ROOT));
         pickup.setNotes(blankToNull(request.notes()));
         pickup.setRequestKey(requestKey);
+        pickup.setOfflineIssuedAt(request.offlineIssuedAt());
+        pickup.setOfflineIssuedBy(offlineIssuedBy);
         pickup.setStatus(MaterialPickupStatus.ISSUED);
         String operator = CurrentUserContext.getUsername();
         if (operator != null) pickup.setCreatedBy(operator);
@@ -227,7 +244,9 @@ public class PickupService {
         }
         auditLogService.logCurrent("MATERIAL_PICKUP_ISSUE", "Levantamento " + saved.getNumber() + " da fatura "
                 + invoice.getInvoiceNumber() + " por " + saved.getCollectorName()
-                + (saved.getVehiclePlate() == null ? "" : ", viatura " + saved.getVehiclePlate()));
+                + (saved.getVehiclePlate() == null ? "" : ", viatura " + saved.getVehiclePlate())
+                + (offline ? ", talão provisório " + requestKey + " emitido sem ligação em " + request.offlineIssuedAt()
+                        + " por " + offlineIssuedBy : ""));
         return toDto(saved);
     }
 
@@ -320,7 +339,8 @@ public class PickupService {
                 ProductUnitService.baseUnitCodeOf(l.getInvoiceLine().getProduct()), l.getQuantity())).toList();
         return new MaterialPickupDTO(pickup.getId(), pickup.getAccount().getId(), pickup.getNumber(), pickup.getPickedAt(),
                 pickup.getCollectorName(), pickup.getCollectorDocument(), pickup.getVehiclePlate(), pickup.getNotes(),
-                pickup.getStatus().name(), pickup.getStatus().label(), pickup.getCancelReason(), pickup.getCreatedBy(), lines);
+                pickup.getStatus().name(), pickup.getStatus().label(), pickup.getCancelReason(), pickup.getCreatedBy(), lines,
+                pickup.getRequestKey(), pickup.getOfflineIssuedAt(), pickup.getOfflineIssuedBy());
     }
 
     private PickupAccount requireAccount(Long companyId, Long accountId) {

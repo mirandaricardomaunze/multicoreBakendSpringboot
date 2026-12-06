@@ -29,8 +29,8 @@ public final class HrDeductionFormDialog {
         }
         JTextField descField = new JTextField(defaultDescription(kind));
         UIHelper.styleTextField(descField);
-        MoneyField principalField = new MoneyField("0.00");
-        MoneyField installmentField = new MoneyField("0.00");
+        MoneyField principalField = new MoneyField("0,00");
+        MoneyField installmentField = new MoneyField("0,00");
         JSpinner installmentsSpinner = new JSpinner(new SpinnerNumberModel(loan ? 6 : 1, 1, 120, 1));
         DateField startField = new DateField(LocalDate.now().withDayOfMonth(1));
         DateField endField = new DateField(null);

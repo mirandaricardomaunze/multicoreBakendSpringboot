@@ -52,7 +52,7 @@ class PrintModalHarnessTest {
             "PosCheckoutCoordinator.java",
             "PosSalesHistoryPanel.java",
             "StockBatchesViewCoordinator.java",
-            "StockInventoryCountActions.java",
+            "inventory/PhysicalInventoryCountSheetAction.java",
             "StockReportsCoordinator.java",
             "StockTransferActions.java");
 

@@ -17,8 +17,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "invoices", uniqueConstraints = @UniqueConstraint(
-        name = "uk_invoices_company_number", columnNames = {"company_id", "invoice_number"}))
+@Table(name = "invoices", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_invoices_company_number", columnNames = {"company_id", "invoice_number"}),
+        @UniqueConstraint(name = "uk_invoices_company_client_original",
+                columnNames = {"company_id", "client_id", "original_number"})})
 @Getter
 @Setter
 public class Invoice extends BaseEntity {
@@ -70,6 +72,11 @@ public class Invoice extends BaseEntity {
     @Column(name = "delivery_guide_id")
     private Long deliveryGuideId;
 
+    /** Money already given back on returns (cash, card, transfer, mobile or store voucher). */
+    @Column(name = "refunded_amount", nullable = false, precision = 14, scale = 2,
+            columnDefinition = "numeric(14,2) default 0 not null")
+    private BigDecimal refundedAmount = BigDecimal.ZERO;
+
     /** Efeito acumulado das notas aprovadas: débitos somam, créditos subtraem. */
     @Column(name = "note_adjustment", nullable = false, precision = 14, scale = 2,
             columnDefinition = "numeric(14,2) default 0 not null")
@@ -89,6 +96,27 @@ public class Invoice extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "sales_channel", nullable = false)
     private SalesChannel salesChannel = SalesChannel.MANUAL;
+
+    /** Venda ou "Saldo Inicial" importado (IMPORTACAO_DADOS_SPEC §5.2). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "document_kind", nullable = false, length = 20,
+            columnDefinition = "varchar(20) default 'SALE' not null")
+    private InvoiceDocumentKind documentKind = InvoiceDocumentKind.SALE;
+
+    /** Número da factura no sistema antigo; só no Saldo Inicial, onde com o cliente forma a chave da importação. */
+    @Column(name = "original_number", length = 60)
+    private String originalNumber;
+
+    /**
+     * Data do documento quando não é a do registo: no Saldo Inicial é a data da factura antiga. Nula nas vendas, que
+     * são datadas pela emissão ({@link #issueDate()}).
+     */
+    @Column(name = "document_date")
+    private LocalDate documentDate;
+
+    /** Descrição livre do Saldo Inicial, trazida do ficheiro importado. */
+    @Column(name = "description", length = 300)
+    private String description;
 
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<InvoiceLine> lines = new ArrayList<>();
@@ -131,6 +159,26 @@ public class Invoice extends BaseEntity {
         return remaining.compareTo(BigDecimal.ZERO) > 0 ? remaining : BigDecimal.ZERO;
     }
 
+    /**
+     * What the customer may still get back in money: what they paid beyond what they now owe (after notes), less
+     * what was already refunded. A sale on credit that was never paid has nothing to refund: the note lowers the debt.
+     */
+    public BigDecimal refundableAmount() {
+        BigDecimal refunded = refundedAmount == null ? BigDecimal.ZERO : refundedAmount;
+        return safePaid().subtract(payableTotal()).subtract(refunded).max(BigDecimal.ZERO);
+    }
+
+    /** Records money given back, never more than {@link #refundableAmount()}; returns this invoice to be saved. */
+    public Invoice registerRefund(BigDecimal amount) {
+        BigDecimal refundable = refundableAmount();
+        if (amount.compareTo(refundable) > 0) {
+            throw new BusinessRuleException("Só pode devolver " + mz.multicore.erp.architecture.format.DisplayNumbers.money(refundable)
+                    + " MT em dinheiro ou vale nesta fatura (o cliente não pagou mais do que isso); use o método Crédito para abater o resto à dívida.");
+        }
+        refundedAmount = (refundedAmount == null ? BigDecimal.ZERO : refundedAmount).add(amount).setScale(2, java.math.RoundingMode.HALF_UP);
+        return this;
+    }
+
     /** Total da fatura corrigido pelas notas de crédito e de débito aprovadas. */
     public BigDecimal payableTotal() {
         return safeTotal().add(noteAdjustment == null ? BigDecimal.ZERO : noteAdjustment);
@@ -143,8 +191,31 @@ public class Invoice extends BaseEntity {
         if (status != null && status.isRealisedSale()) status = deriveStatusFromPayments();
     }
 
-    /** Data de emissão do documento (a data civil do {@code createdAt}). */
+    /**
+     * É uma venda: tudo menos o "Saldo Inicial" importado, que não é documento fiscal e fica fora do SAF-T, do IVA e
+     * dos relatórios de vendas e receita (IMPORTACAO_DADOS_SPEC §5.2). Continua a ser cobrado como uma factura.
+     */
+    public boolean isSale() {
+        return documentKind != InvoiceDocumentKind.OPENING_BALANCE;
+    }
+
+    /** Venda realizada que conta nas vendas, na receita e no IVA: é venda e o estado é de venda realizada. */
+    public boolean countsAsSale() {
+        return isSale() && status != null && status.isRealisedSale();
+    }
+
+    /**
+     * Como o documento se identifica num recebimento: "Fatura FT-…" ou, no Saldo Inicial, "Saldo Inicial SI-… (nº
+     * original)" — não é factura fiscal e o cliente reconhece-o pelo número do sistema antigo (SPEC §5.2).
+     */
+    public String collectionLabel() {
+        if (isSale()) return "Fatura " + invoiceNumber;
+        return "Saldo Inicial " + invoiceNumber + (originalNumber == null ? "" : " (" + originalNumber + ")");
+    }
+
+    /** Data do documento: a {@code documentDate} quando existe (Saldo Inicial), senão a data civil do {@code createdAt}. */
     public LocalDate issueDate() {
+        if (documentDate != null) return documentDate;
         return getCreatedAt() == null ? null : getCreatedAt().toLocalDate();
     }
 

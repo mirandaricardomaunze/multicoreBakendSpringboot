@@ -232,7 +232,7 @@ public class ComercialService {
         invoice.setStatus(invoice.deriveStatusFromPayments());
         invoiceRepository.save(invoice);
 
-        String description = "Recebimento Fatura " + invoice.getInvoiceNumber() + " via " + paymentMethod + " (Recibo " + receiptNum + ")";
+        String description = "Recebimento " + invoice.collectionLabel() + " via " + paymentMethod + " (Recibo " + receiptNum + ")";
         financeService.registerTransaction(treasuryAccountId, "DEBIT", amountPaid, description);
 
         eventPublisher.publishEvent(new PaymentReceivedEvent(
@@ -271,7 +271,8 @@ public class ComercialService {
         String description = "Estorno Recibo " + receipt.getReceiptNumber() + " - Motivo: " + reason;
         financeService.registerTransaction(receipt.getTreasuryAccount().getId(), "CREDIT", receipt.getAmountPaid(), description);
         eventPublisher.publishEvent(new ReceiptCancelledEvent(
-                invoice.getCompany().getId(), receipt.getId(), receipt.getReceiptNumber(), LocalDate.now()));
+                invoice.getCompany().getId(), receipt.getId(), receipt.getReceiptNumber(), LocalDate.now(),
+                receipt.getReceiptDate() != null ? receipt.getReceiptDate().toLocalDate() : null));
         auditLogService.logCurrent("RECEIPT_CANCEL",
                 "Recibo " + receipt.getReceiptNumber() + " anulado. Motivo: " + reason);
     }

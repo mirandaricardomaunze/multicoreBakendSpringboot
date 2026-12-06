@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui.pos.contingency;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
@@ -107,10 +109,15 @@ public class PosContingencyDialog extends JDialog {
             }
         });
 
+        ModernButton resubmitBtn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Re-submeter"));
+        resubmitBtn.setIcon(UIHelper.icon("fas-redo", UIHelper.ICON_SM));
+        resubmitBtn.setToolTipText("Supervisor: depois de resolver a causa, volta a enviar a venda para rever");
+        resubmitBtn.addActionListener(e -> resubmitSelected());
+
         ModernButton closeBtn = ButtonStyles.secondary(UIHelper.createDangerButton("Fechar"));
         closeBtn.addActionListener(e -> dispose());
 
-        root.add(DialogChrome.footerWithNote(summaryLabel, closeBtn, reprintBtn, syncBtn), BorderLayout.SOUTH);
+        root.add(DialogChrome.footerWithNote(summaryLabel, closeBtn, reprintBtn, resubmitBtn, syncBtn), BorderLayout.SOUTH);
 
         setContentPane(root);
         loadData();
@@ -138,8 +145,27 @@ public class PosContingencyDialog extends JDialog {
 
         int pending = manager.getPendingCount();
         BigDecimal pendingTotal = manager.getPendingTotal();
+        int revision = manager.getRevisionCount();
         summaryLabel.setText("Vendas pendentes de envio: " + pending + "  |  Total acumulado: "
-                + mz.multicore.erp.architecture.format.DisplayNumbers.money(pendingTotal) + " MT");
+                + DisplayNumbers.money(pendingTotal) + " MT"
+                + (revision > 0 ? "  |  Para rever (sem fatura): " + revision : ""));
+    }
+
+    private void resubmitSelected() {
+        if (!SignedInUser.isManagerOrAdmin()) {
+            ToastManager.show(this, FeedbackType.WARNING, "Só um supervisor (gestor ou administrador) pode re-submeter.");
+            return;
+        }
+        int row = TableFilter.selectedModelRow(table);
+        if (row < 0 || tableModel.getValueAt(row, 4) != PosContingencyStatus.REVISION_NEEDED) {
+            ToastManager.show(this, FeedbackType.WARNING, "Seleccione uma venda no estado \"Atenção\" para re-submeter.");
+            return;
+        }
+        if (manager.resubmitForRevision((String) tableModel.getValueAt(row, 0)) && syncService != null) {
+            syncService.triggerManualSync(this, this::loadData);
+        } else {
+            loadData();
+        }
     }
 
     private void reprintSelected() {

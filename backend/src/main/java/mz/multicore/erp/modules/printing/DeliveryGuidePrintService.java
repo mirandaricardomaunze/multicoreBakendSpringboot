@@ -41,7 +41,7 @@ public class DeliveryGuidePrintService {
             LineRowMapper lineRowMapper,
             DocumentConfigService documentConfigService
     ) {
-        this(orderLookup, new DeliveryGuideDocumentRenderer(lineRowMapper, documentConfigService));
+        this(orderLookup, DeliveryGuideDocumentRenderer.withoutDeliveryProof(lineRowMapper, documentConfigService));
     }
 
     @Transactional(readOnly = true)

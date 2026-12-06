@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.printing;
 
+import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.company.service.CompanyService;
@@ -25,6 +26,7 @@ public class InventoryPhysicalCountingPrintService {
     }
 
     public byte[] render(InventorySessionDTO session, Long companyId) {
+        PermissionGuard.requireManagerOrAdmin("imprimir o dossiê de inventário");
         Company company = companyService.getCompanyById(companyId);
         if (company == null) {
             throw new BusinessRuleException("Empresa não encontrada.");

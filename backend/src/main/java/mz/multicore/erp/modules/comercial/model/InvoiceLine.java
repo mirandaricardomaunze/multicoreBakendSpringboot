@@ -52,7 +52,7 @@ public class InvoiceLine {
      * preço para a margem de vendas antigas mudar sozinha, e o histórico deixava de bater certo
      * com o que aconteceu. Nulo nas linhas anteriores à V37 — ver {@link #effectiveUnitCost()}.
      */
-    @Column(name = "unit_cost", precision = 14, scale = 2)
+    @Column(name = "unit_cost", precision = 16, scale = 4)
     private BigDecimal unitCost;
 
     /**

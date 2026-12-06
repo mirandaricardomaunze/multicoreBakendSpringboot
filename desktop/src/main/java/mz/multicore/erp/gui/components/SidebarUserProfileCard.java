@@ -18,6 +18,8 @@ public class SidebarUserProfileCard extends JPanel {
     private final AvatarWidget avatar;
     private final JPanel textStack;
     private final JButton logoutBtn;
+    private final java.util.List<JMenuItem> extraMenuItems = new java.util.ArrayList<>();
+    public void addMenuItem(JMenuItem item) { extraMenuItems.add(item); }
 
     public SidebarUserProfileCard() {
         setOpaque(false);
@@ -91,6 +93,7 @@ public class SidebarUserProfileCard extends JPanel {
         header.setEnabled(false);
         popup.add(header);
         popup.addSeparator();
+        extraMenuItems.forEach(popup::add);
         JMenuItem logoutItem = new JMenuItem("Terminar Sessão", UIHelper.icon("fas-sign-out-alt", 12, UIHelper.REJECTED_RED));
         logoutItem.setForeground(UIHelper.REJECTED_RED);
         logoutItem.addActionListener(ev -> UIHelper.requestLogout(SidebarUserProfileCard.this));

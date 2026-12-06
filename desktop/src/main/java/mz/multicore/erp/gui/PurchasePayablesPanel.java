@@ -27,17 +27,22 @@ final class PurchasePayablesPanel {
         payBtn.addActionListener(e -> openSupplierPaymentDialog());
 
         ModernButton refreshBtn = UIHelper.createRefreshButton(() -> refresh());
+        ModernButton agingBtn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Antiguidade"));
+        agingBtn.setIcon(UIHelper.icon("fas-hourglass-half", 14));
+        agingBtn.setToolTipText("Dívida a fornecedores por escalão de atraso, pelo vencimento");
+        agingBtn.addActionListener(e -> PayablesAgingDialog.show(owner, owner.purchaseApiClient));
 
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout(0, 10));
         card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
-        String[] cols = {"Nº Compra", "Negócio", "Fornecedor", "Total", "Pago", "Em Dívida", "Data"};
+        String[] cols = {"Nº Compra", "Negócio", "Fornecedor", "Moeda", "Total", "Pago", "Em Dívida", "Em Dívida (moeda base)", "Data",
+                "Fatura Fornecedor", "Vencimento", "Atraso (dias)"};
         owner.payablesModel = new DefaultTableModel(cols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
         owner.payablesTable = new JTable(owner.payablesModel);
         UIHelper.styleTable(owner.payablesTable);
-        for (int column : new int[]{3, 4, 5}) {
+        for (int column : new int[]{4, 5, 6, 7}) {
             owner.payablesTable.getColumnModel().getColumn(column).setCellRenderer(TableCellRenderers.money());
         }
         UIHelper.ensureHeadersFit(owner.payablesTable);
@@ -52,7 +57,7 @@ final class PurchasePayablesPanel {
 
         TableFilter.install(owner.payablesTable, paySearch,
                 List.of(new TableFilter.ColumnFilter(businessUnitCombo, 1)),
-                List.of(new TableFilter.PeriodFilter(payPeriodo, 6)));
+                List.of(new TableFilter.PeriodFilter(payPeriodo, 8)));
 
         JPanel payFilters = TableFilter.bar(
                 paySearch,
@@ -72,7 +77,7 @@ final class PurchasePayablesPanel {
         filtersRow.add(peekToggleBtn, BorderLayout.EAST);
 
         card.add(UIHelper.tableCardTop("Contas a Pagar a Fornecedores", filtersRow,
-                refreshBtn, payBtn), BorderLayout.NORTH);
+                refreshBtn, agingBtn, payBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
         payablesFooter = new JLabel(" ");
         payablesFooter.setForeground(UIHelper.TEXT_MUTED);

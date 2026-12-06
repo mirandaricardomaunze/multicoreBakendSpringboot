@@ -1,6 +1,5 @@
 package mz.multicore.erp.gui;
 
-import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.*;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.gui.users.UserManagementPanel;
@@ -34,11 +33,19 @@ public class ConfigPanel extends JPanel {
     private final ConfigSubscriptionPanel subscriptionPanel;
     /** Activity profile panel (SA-C01); {@code null} in legacy constructors. */
     private final mz.multicore.erp.gui.sector.ActivityProfilePanel activityPanel;
+    /** Exchange rates and base currency (FX-UI-03); {@code null} in legacy constructors. */
+    private final mz.multicore.erp.gui.currency.ExchangeRatesPanel exchangeRatesPanel;
+    /** Cost centres and the default centre (CC-UI-01); {@code null} in legacy constructors. */
+    private final mz.multicore.erp.gui.accounting.CostCentersPanel costCentersPanel;
+    /** Public API keys (API-UI-01); {@code null} in legacy constructors. */
+    private final mz.multicore.erp.gui.integrations.IntegrationsPanel integrationsPanel;
     private UserManagementPanel usersPanel;
 
     // TAB 1: AUDIT LOGS
     private DefaultTableModel auditTableModel;
     private JTable auditTable;
+    private TablePager auditPager;
+    private JTextField auditSearch;
 
     // TAB 5: SUPORTE À PLATAFORMA (compatibilidade retroativa)
     DefaultTableModel supportModel;
@@ -59,6 +66,98 @@ public class ConfigPanel extends JPanel {
                        MySubscriptionApiClient mySubscriptionApiClient,
                        SystemMonitoringApiClient monitoringApiClient,
                        mz.multicore.erp.desktop.client.ActivityApiClient activityApiClient) {
+        this(userApiClient, auditApiClient, backupApiClient, documentConfigApiClient, supportApiClient,
+                mySubscriptionApiClient, monitoringApiClient, activityApiClient, null);
+    }
+
+    /** With the CSV import screen (IMPORTACAO_DADOS_SPEC §3.4): appends "Importar dados" at the end. */
+    public ConfigPanel(UserApiClient userApiClient, AuditApiClient auditApiClient, BackupApiClient backupApiClient,
+                       DocumentConfigApiClient documentConfigApiClient, SupportApiClient supportApiClient,
+                       MySubscriptionApiClient mySubscriptionApiClient,
+                       SystemMonitoringApiClient monitoringApiClient,
+                       mz.multicore.erp.desktop.client.ActivityApiClient activityApiClient,
+                       DataImportApiClient dataImportApiClient) {
+        this(userApiClient, auditApiClient, backupApiClient, documentConfigApiClient, supportApiClient,
+                mySubscriptionApiClient, monitoringApiClient, activityApiClient, dataImportApiClient, null);
+    }
+
+    /** With the exchange-rate table and base currency (MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC §4.5): appended at the end. */
+    public ConfigPanel(UserApiClient userApiClient, AuditApiClient auditApiClient, BackupApiClient backupApiClient,
+                       DocumentConfigApiClient documentConfigApiClient, SupportApiClient supportApiClient,
+                       MySubscriptionApiClient mySubscriptionApiClient,
+                       SystemMonitoringApiClient monitoringApiClient,
+                       mz.multicore.erp.desktop.client.ActivityApiClient activityApiClient,
+                       DataImportApiClient dataImportApiClient,
+                       ExchangeRateApiClient exchangeRateApiClient) {
+        this(userApiClient, auditApiClient, backupApiClient, documentConfigApiClient, supportApiClient,
+                mySubscriptionApiClient, monitoringApiClient, activityApiClient, dataImportApiClient,
+                exchangeRateApiClient, null);
+    }
+
+    /** With the cost centres and the default centre (CENTROS_CUSTO_ORCAMENTO_SPEC §3.3): appended at the end. */
+    public ConfigPanel(UserApiClient userApiClient, AuditApiClient auditApiClient, BackupApiClient backupApiClient,
+                       DocumentConfigApiClient documentConfigApiClient, SupportApiClient supportApiClient,
+                       MySubscriptionApiClient mySubscriptionApiClient,
+                       SystemMonitoringApiClient monitoringApiClient,
+                       mz.multicore.erp.desktop.client.ActivityApiClient activityApiClient,
+                       DataImportApiClient dataImportApiClient,
+                       ExchangeRateApiClient exchangeRateApiClient,
+                       AccountingApiClient accountingApiClient) {
+        this(userApiClient, auditApiClient, backupApiClient, documentConfigApiClient, supportApiClient,
+                mySubscriptionApiClient, monitoringApiClient, activityApiClient, dataImportApiClient,
+                exchangeRateApiClient, accountingApiClient, null);
+    }
+
+    /** With the public API keys (API_PUBLICA_WEBHOOKS_SPEC §4.4.1): "Integrações" appended as the last tab. */
+    public ConfigPanel(UserApiClient userApiClient, AuditApiClient auditApiClient, BackupApiClient backupApiClient,
+                       DocumentConfigApiClient documentConfigApiClient, SupportApiClient supportApiClient,
+                       MySubscriptionApiClient mySubscriptionApiClient,
+                       SystemMonitoringApiClient monitoringApiClient,
+                       mz.multicore.erp.desktop.client.ActivityApiClient activityApiClient,
+                       DataImportApiClient dataImportApiClient,
+                       ExchangeRateApiClient exchangeRateApiClient,
+                       AccountingApiClient accountingApiClient,
+                       ApiKeyApiClient apiKeyApiClient) {
+        this(userApiClient, auditApiClient, backupApiClient, documentConfigApiClient, supportApiClient,
+                mySubscriptionApiClient, monitoringApiClient, activityApiClient, dataImportApiClient,
+                exchangeRateApiClient, accountingApiClient, apiKeyApiClient, null);
+    }
+
+    /** With the webhooks too (API_PUBLICA_WEBHOOKS_SPEC §4.4.2): second section of "Integrações". */
+    public ConfigPanel(UserApiClient userApiClient, AuditApiClient auditApiClient, BackupApiClient backupApiClient,
+                       DocumentConfigApiClient documentConfigApiClient, SupportApiClient supportApiClient,
+                       MySubscriptionApiClient mySubscriptionApiClient,
+                       SystemMonitoringApiClient monitoringApiClient,
+                       mz.multicore.erp.desktop.client.ActivityApiClient activityApiClient,
+                       DataImportApiClient dataImportApiClient,
+                       ExchangeRateApiClient exchangeRateApiClient,
+                       AccountingApiClient accountingApiClient,
+                       ApiKeyApiClient apiKeyApiClient,
+                       mz.multicore.erp.desktop.client.WebhookApiClient webhookApiClient) {
+        this(userApiClient, auditApiClient, backupApiClient, documentConfigApiClient, supportApiClient,
+                mySubscriptionApiClient, monitoringApiClient, activityApiClient, dataImportApiClient,
+                exchangeRateApiClient, accountingApiClient, apiKeyApiClient, webhookApiClient, null);
+    }
+
+    /** With the online shop settings too (LOJA_ONLINE_SPEC §3.5): third section of "Integrações". */
+    public ConfigPanel(UserApiClient userApiClient, AuditApiClient auditApiClient, BackupApiClient backupApiClient,
+                       DocumentConfigApiClient documentConfigApiClient, SupportApiClient supportApiClient,
+                       MySubscriptionApiClient mySubscriptionApiClient,
+                       SystemMonitoringApiClient monitoringApiClient,
+                       mz.multicore.erp.desktop.client.ActivityApiClient activityApiClient,
+                       DataImportApiClient dataImportApiClient,
+                       ExchangeRateApiClient exchangeRateApiClient,
+                       AccountingApiClient accountingApiClient,
+                       ApiKeyApiClient apiKeyApiClient,
+                       mz.multicore.erp.desktop.client.WebhookApiClient webhookApiClient,
+                       mz.multicore.erp.desktop.client.OnlineShopApiClient onlineShopApiClient) {
+        this.integrationsPanel = apiKeyApiClient == null ? null
+                : new mz.multicore.erp.gui.integrations.IntegrationsPanel(apiKeyApiClient, webhookApiClient,
+                onlineShopApiClient);
+        this.costCentersPanel = accountingApiClient == null ? null
+                : new mz.multicore.erp.gui.accounting.CostCentersPanel(accountingApiClient);
+        this.exchangeRatesPanel = exchangeRateApiClient == null ? null
+                : new mz.multicore.erp.gui.currency.ExchangeRatesPanel(exchangeRateApiClient);
         this.activityPanel = activityApiClient == null ? null
                 : new mz.multicore.erp.gui.sector.ActivityProfilePanel(activityApiClient);
         this.userApiClient = userApiClient;
@@ -84,7 +183,9 @@ public class ConfigPanel extends JPanel {
         UIHelper.styleTabbedPaneMulticore(tabbedPane);
 
         tabbedPane.addTab("Log de Auditoria Geral", UIHelper.icon("fas-clipboard-list", 16, UIHelper.ACCENT_BLUE), createAuditTab());
-        tabbedPane.addTab("Cópias de Segurança e Integridade", UIHelper.icon("fas-database", 16, UIHelper.ACCENT_CYAN), backupsPanel.buildPanel());
+        if (backupApiClient != null && backupApiClient.isAvailable()) { // whole-database backup: platform admin only
+            tabbedPane.addTab("Cópias de Segurança e Integridade", UIHelper.icon("fas-database", 16, UIHelper.ACCENT_CYAN), backupsPanel.buildPanel());
+        }
         tabbedPane.addTab("Utilizadores & Permissões", UIHelper.icon("fas-user-shield", 16, UIHelper.ACCENT), createUsersTab());
         tabbedPane.addTab("Colunas dos Documentos", UIHelper.icon("fas-table", 16, UIHelper.PENDING_YELLOW), columnsPanel.buildPanel());
         tabbedPane.addTab("Suporte à Plataforma", UIHelper.icon("fas-headset", 16, UIHelper.ACCENT_SKY), supportPanel.buildPanel());
@@ -95,6 +196,21 @@ public class ConfigPanel extends JPanel {
                     new mz.multicore.erp.gui.pos.scale.ScaleSettingsPanel());
             tabbedPane.addTab("Gaveta deste Posto", UIHelper.icon("fas-cash-register", 16, UIHelper.APPROVED_GREEN),
                     new mz.multicore.erp.gui.pos.drawer.DrawerSettingsPanel());
+        }
+        if (dataImportApiClient != null) {
+            tabbedPane.addTab("Importar dados", UIHelper.icon("fas-file-import", 16, UIHelper.ACCENT_BLUE),
+                    new mz.multicore.erp.gui.dataimport.DataImportPanel(dataImportApiClient));
+        }
+        if (exchangeRatesPanel != null) {
+            tabbedPane.addTab("Câmbios e Moeda Base", UIHelper.icon("fas-exchange-alt", 16, UIHelper.ACCENT_CYAN),
+                    exchangeRatesPanel);
+        }
+        if (costCentersPanel != null) {
+            tabbedPane.addTab("Centros de Custo", UIHelper.icon("fas-sitemap", 16, UIHelper.ACCENT_ORANGE),
+                    costCentersPanel);
+        }
+        if (integrationsPanel != null) {
+            tabbedPane.addTab("Integrações", UIHelper.icon("fas-plug", 16, UIHelper.ACCENT_SKY), integrationsPanel);
         }
 
         add(tabbedPane, BorderLayout.CENTER);
@@ -149,7 +265,8 @@ public class ConfigPanel extends JPanel {
         JScrollPane scroll = new JScrollPane(auditTable);
         UIHelper.styleScrollPane(scroll);
 
-        JTextField auditSearch = TableFilter.searchField("Utilizador, acção ou detalhe…");
+        auditSearch = TableFilter.searchField("Utilizador, acção ou detalhe… (Enter procura em todo o histórico)");
+        auditSearch.addActionListener(e -> loadAuditLogs());
         JComboBox<String> auditPeriodo = TableFilter.periodCombo();
         TableFilter.install(auditTable, auditSearch,
                 List.of(),
@@ -159,6 +276,8 @@ public class ConfigPanel extends JPanel {
         auditToolbar.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
         card.add(UIHelper.tableCardTop("Registo de Auditoria de Acções Críticas", auditToolbar, refreshBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
+        auditPager = new TablePager(this::loadAuditPage);
+        card.add(auditPager, BorderLayout.SOUTH);
         TableQuickPeekController.install(auditTable, card, (peek, row) -> {
             String data = String.valueOf(auditTableModel.getValueAt(row, 0));
             String user = String.valueOf(auditTableModel.getValueAt(row, 1));
@@ -191,12 +310,22 @@ public class ConfigPanel extends JPanel {
         if (supportPanel != null) supportPanel.refresh();
         if (subscriptionPanel != null) subscriptionPanel.refresh();
         if (activityPanel != null) activityPanel.refresh();
+        if (exchangeRatesPanel != null) exchangeRatesPanel.refresh();
+        if (costCentersPanel != null) costCentersPanel.refresh();
+        if (integrationsPanel != null) integrationsPanel.refresh();
     }
 
     void loadAuditLogs() {
-        Long companyId = CurrentUserContext.getCurrentCompanyId();
-        UIHelper.loadAsync(this, () -> auditApiClient.getLogsByCompany(companyId), this::applyAuditLogs,
-                error -> showConfigError("registo de auditoria", error));
+        if (auditPager != null) auditPager.reload();
+    }
+
+    /** The trail comes a page at a time; the search box (Enter) filters the whole history on the server. */
+    private void loadAuditPage(int page, int size) {
+        String search = auditSearch == null ? "" : auditSearch.getText();
+        UIHelper.loadAsync(this, () -> auditApiClient.getLogPage(page, size, search), response -> {
+            auditPager.apply(response);
+            applyAuditLogs(response.items());
+        }, error -> showConfigError("registo de auditoria", error));
     }
 
     private void applyAuditLogs(List<AuditLogDTO> logs) {

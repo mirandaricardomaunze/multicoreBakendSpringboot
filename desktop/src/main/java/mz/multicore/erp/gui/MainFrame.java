@@ -160,8 +160,8 @@ public class MainFrame extends JFrame {
             mz.multicore.erp.desktop.client.PickupApiClient pickupApiClient,
             mz.multicore.erp.desktop.client.BulkStockApiClient bulkStockApiClient,
             mz.multicore.erp.desktop.client.ProjectsApiClient projectsApiClient,
-            mz.multicore.erp.desktop.client.SectorApiClients sectorApiClients, mz.multicore.erp.desktop.client.ChangeFeedApiClient changeFeedApiClient
-    ) {
+            mz.multicore.erp.desktop.client.SectorApiClients sectorApiClients, mz.multicore.erp.desktop.client.ChangeFeedApiClient changeFeedApiClient,
+            mz.multicore.erp.desktop.client.DataImportApiClient dataImportApiClient, mz.multicore.erp.desktop.client.ExchangeRateApiClient exchangeRateApiClient, mz.multicore.erp.desktop.client.ApiKeyApiClient apiKeyApiClient, mz.multicore.erp.desktop.client.WebhookApiClient webhookApiClient, mz.multicore.erp.desktop.client.OnlineShopApiClient onlineShopApiClient) {
         this.desktopSessionStore = desktopSessionStore;
         this.versionApiClient = versionApiClient;
         this.mySubscriptionApiClient = mySubscriptionApiClient;
@@ -199,7 +199,7 @@ public class MainFrame extends JFrame {
                     : null;
             // "Ver detalhes" opens from any table: it needs printing (PDF) and the audit log (history).
             mz.multicore.erp.gui.components.RecordDetailsServices.register(printApiClient, auditApiClient);
-            stockPanel = sellerSession ? null : new StockPanel(inventoryApiClient, comercialApiClient, stockTransferApiClient, inventoryCountApiClient, productCategoryApiClient, printApiClient, stockWasteApiClient, inventoryPhysicalCountingApiClient);
+            stockPanel = sellerSession ? null : new StockPanel(inventoryApiClient, comercialApiClient, stockTransferApiClient, inventoryCountApiClient, productCategoryApiClient, printApiClient, stockWasteApiClient, inventoryPhysicalCountingApiClient, onlineShopApiClient);
             comercialPanel  = new ComercialPanel(comercialApiClient, inventoryApiClient, financeApiClient, creditNoteApiClient, debitNoteApiClient, posApiClient, movimentosApiClient, promotionApiClient, printApiClient,
                     productionApiClient, fleetApiClient,
                     () -> {
@@ -209,11 +209,11 @@ public class MainFrame extends JFrame {
                         if (stockPanel != null) stockPanel.showWarehouseTransfers();
                     });
             financeiroPanel = sellerSession ? null : new FinanceiroPanel(financeApiClient, comercialApiClient, bankReconciliationApiClient, cashFlowForecastApiClient);
-            hrPanel         = sellerSession ? null : new HRPanel(hrApiClient, printApiClient);
+            hrPanel         = sellerSession ? null : new HRPanel(hrApiClient, printApiClient, accountingApiClient);
             crmPanel        = new CRMPanel(crmApiClient, comercialApiClient);
             clientesPanel   = new ClientesPanel(comercialApiClient, printApiClient, creditRiskApiClient, accountStatementApiClient);
             fiscalPanel     = sellerSession ? null : new FiscalPanel(fiscalApiClient);
-            accountingPanel = sellerSession ? null : new mz.multicore.erp.gui.accounting.AccountingPanel(accountingApiClient);
+            accountingPanel = sellerSession ? null : new mz.multicore.erp.gui.accounting.AccountingPanel(accountingApiClient, printApiClient);
             assetsPanel     = sellerSession ? null : new AssetsPanel(assetApiClient, printApiClient);
             manufacturingPanel = sellerSession ? null : new ManufacturingPanel(productionApiClient, comercialApiClient, inventoryApiClient);
             fleetPanel      = sellerSession ? null : new FleetPanel(fleetApiClient);
@@ -223,13 +223,13 @@ public class MainFrame extends JFrame {
                     comercialApiClient, printApiClient);
             posPanel        = new POSPanel(posApiClient, comercialApiClient, inventoryApiClient, financeApiClient,
                     promotionApiClient, scaleBarcodeParser, printApiClient);
-            comprasPanel    = sellerSession ? null : new ComprasPanel(purchaseApiClient, inventoryApiClient, comercialApiClient, financeApiClient, accountStatementApiClient);
-            configPanel     = sellerSession ? null : new ConfigPanel(userApiClient, auditApiClient, backupApiClient, documentConfigApiClient, supportApiClient, mySubscriptionApiClient, systemMonitoringApiClient, activityApiClient);
+            comprasPanel    = sellerSession ? null : new ComprasPanel(purchaseApiClient, inventoryApiClient, comercialApiClient, financeApiClient, accountStatementApiClient, exchangeRateApiClient);
+            configPanel     = sellerSession ? null : new ConfigPanel(userApiClient, auditApiClient, backupApiClient, documentConfigApiClient, supportApiClient, mySubscriptionApiClient, systemMonitoringApiClient, activityApiClient, dataImportApiClient, exchangeRateApiClient, accountingApiClient, apiKeyApiClient, webhookApiClient, onlineShopApiClient);
             performancePanel = sellerSession ? null : new PerformancePanel(performanceApiClient, desktopSessionStore);
             forensicAuditPanel = sellerSession ? null : new ForensicAuditPanel(forensicAuditApiClient);
             aiAssistantPanel = sellerSession ? null : new AiManagementAssistantPanel(aiAssistantApiClient, this::navigate);
             notificationFeed = new NotificationFeed(approvalApiClient, inventoryApiClient,
-                    mySubscriptionApiClient, hrApiClient, performanceApiClient, creditRiskApiClient, stockWasteApiClient, systemMonitoringApiClient, stockTransferApiClient, qualityApiClient);
+                    mySubscriptionApiClient, hrApiClient, performanceApiClient, creditRiskApiClient, stockWasteApiClient, systemMonitoringApiClient, stockTransferApiClient, qualityApiClient).withBudgetAlerts(accountingApiClient).withWebhookAlerts(webhookApiClient).withOnlineShopOrders(onlineShopApiClient);
             notificationReadStore = new NotificationReadStore();
             notificationsPanel = new NotificationsPanel(notificationFeed, notificationReadStore,
                     this::navigateFromNotification, this::updateNotificationBadge);
@@ -260,7 +260,7 @@ public class MainFrame extends JFrame {
         setLayout(new BorderLayout());
         // A empresa guardada é escolhida primeiro: o nome e o menu da sidebar dependem dela.
         JComboBox<DesktopSession.CompanyAccess> companyCombo = buildCompanyCombo();
-        sidebar = buildSidebar();
+        sidebar = buildSidebar(hrApiClient);
         if (sectorModules != null) sectorModules.applyProfileAsync(sidebar);
         if (comercialPanel != null) comercialPanel.onTabChanged(() -> syncSidebar("comercial", ""));
         topBar = topBarBuilder.build(superAdmin, this, this::openGlobalSearch, this::openRecentItemsHistory,
@@ -359,12 +359,12 @@ public class MainFrame extends JFrame {
         return sidebar;
     }
 
-    private CollapsibleSidebar buildSidebar() {
+    private CollapsibleSidebar buildSidebar(HRApiClient hrApiClient) {
         return MainFrameSidebarBuilder.build(
                 desktopSessionStore.requireSession(),
                 superAdmin,
                 this::navigate,
-                comercialPanel, sectorModules
+                comercialPanel, sectorModules, hrApiClient
         );
     }
 
@@ -561,7 +561,7 @@ public class MainFrame extends JFrame {
     }
 
     public void openBackupDialog() {
-        new mz.multicore.erp.gui.components.DatabaseBackupDialog(this, backupApiClient).setVisible(true);
+        mz.multicore.erp.gui.components.DatabaseBackupDialog.openFor(this, backupApiClient);
     }
 
     public void openCurrencyDialog() {

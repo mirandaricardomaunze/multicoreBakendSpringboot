@@ -31,6 +31,7 @@ public class HrPayslipLifecycleService {
     private final PayrollLiabilityService payrollLiabilityService;
     private final PayrollDeductionService payrollDeductionService;
     private final ApplicationEventPublisher eventPublisher;
+    private final PayrollPeriodService payrollPeriodService;
 
     public HrPayslipLifecycleService(
             PayslipRepository payslipRepository,
@@ -39,7 +40,8 @@ public class HrPayslipLifecycleService {
             @Lazy FinanceService financeService,
             @Lazy PayrollLiabilityService payrollLiabilityService,
             @Lazy PayrollDeductionService payrollDeductionService,
-            ApplicationEventPublisher eventPublisher
+            ApplicationEventPublisher eventPublisher,
+            @Lazy PayrollPeriodService payrollPeriodService
     ) {
         this.payslipRepository = payslipRepository;
         this.guard = guard;
@@ -48,12 +50,14 @@ public class HrPayslipLifecycleService {
         this.payrollLiabilityService = payrollLiabilityService;
         this.payrollDeductionService = payrollDeductionService;
         this.eventPublisher = eventPublisher;
+        this.payrollPeriodService = payrollPeriodService;
     }
 
     public PayslipDTO approvePayslip(Long id) {
         guard.ensureHrManager();
         Payslip p = payslipRepository.findByIdWithEmployeeAndCompanyId(id, guard.currentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Recibo não encontrado."));
+        requirePeriodOpen(p);
         if (!"DRAFT".equals(p.getStatus())) {
             throw new BusinessRuleException("Apenas recibos em rascunho podem ser aprovados.");
         }
@@ -75,6 +79,7 @@ public class HrPayslipLifecycleService {
         guard.ensureHrManager();
         Payslip p = payslipRepository.findByIdWithEmployeeAndCompanyId(id, guard.currentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Recibo não encontrado."));
+        requirePeriodOpen(p);
         if (!"APPROVED".equals(p.getStatus())) {
             throw new BusinessRuleException(
                     "Só se paga um recibo aprovado. Aprove-o primeiro — é a segunda vista sobre os "
@@ -109,12 +114,18 @@ public class HrPayslipLifecycleService {
         guard.ensureHrManager();
         Payslip p = payslipRepository.findByIdWithEmployeeAndCompanyId(id, guard.currentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Recibo não encontrado."));
+        requirePeriodOpen(p);
         if ("PAID".equals(p.getStatus())) {
             throw new BusinessRuleException("Não é possível cancelar um recibo já pago.");
         }
         p.setStatus("CANCELLED");
+        p.setCancelSeq(p.getId()); // frees the month for a new payslip (decision 2026-12-01)
         Payslip saved = payslipRepository.save(p);
         payrollDeductionService.releaseFromPayslip(saved.getId());
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new mz.multicore.erp.architecture.events.PayslipCancelledEvent(
+                    guard.currentCompanyId(), saved.getId()));
+        }
         auditLogService.logCurrent("PAYSLIP_CANCEL", String.format(
                 "Recibo %s cancelado (%s)", saved.getPayslipNumber(), saved.getEmployee().getName()));
         return HrPayslipIssuanceService.payslipToDTO(saved);
@@ -136,5 +147,10 @@ public class HrPayslipLifecycleService {
                 .orElseThrow(() -> new BusinessRuleException("Recibo não encontrado."));
         guard.ensureCanActFor(payslip.getEmployee());
         return payslip;
+    }
+
+    /** FP-05: a closed payroll month refuses approving, paying and cancelling its payslips, not only issuing them. */
+    private void requirePeriodOpen(Payslip payslip) {
+        if (payrollPeriodService != null) payrollPeriodService.ensureOpen(payslip.getYear(), payslip.getMonth());
     }
 }

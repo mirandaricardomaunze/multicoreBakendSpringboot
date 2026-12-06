@@ -23,6 +23,7 @@ public class ComercialApiClient {
     private final CommercialQuotationApiClient quotationApiClient;
     private final CommercialDeliveryGuideApiClient deliveryGuideApiClient;
     private final CommercialInvoiceApiClient invoiceApiClient;
+    private final DeliveryScheduleApiClient deliveryScheduleApiClient;
 
     public ComercialApiClient(DesktopClientFactory clientFactory) {
         this(clientFactory,
@@ -48,6 +49,7 @@ public class ComercialApiClient {
         this.quotationApiClient = quotationApiClient;
         this.deliveryGuideApiClient = deliveryGuideApiClient;
         this.invoiceApiClient = invoiceApiClient;
+        this.deliveryScheduleApiClient = new DeliveryScheduleApiClient(clientFactory);
     }
 
     // ─── Clientes & Crédito ──────────────────────────────────────────────────
@@ -88,16 +90,16 @@ public class ComercialApiClient {
             BigDecimal wholesalePrice, BigDecimal wholesaleMinQty, BigDecimal netUnitWeightKg, BigDecimal grossUnitWeightKg) {
         return createProduct(sku, reference, barcode, name, unitPrice, purchasePrice, minStock, unitsPerBox,
                 packagesPerBox, unitsPerPackage, categoryId, saleType, stockTracked, taxRateId, description,
-                wholesalePrice, wholesaleMinQty, netUnitWeightKg, grossUnitWeightKg, null, null);
+                wholesalePrice, wholesaleMinQty, netUnitWeightKg, grossUnitWeightKg, null, null, null);
     }
     public ProductDTO createProduct(String sku, String reference, String barcode, String name, BigDecimal unitPrice,
             BigDecimal purchasePrice, BigDecimal minStock, int unitsPerBox, int packagesPerBox, int unitsPerPackage,
             Long categoryId, String saleType, boolean stockTracked, Long taxRateId, String description,
             BigDecimal wholesalePrice, BigDecimal wholesaleMinQty, BigDecimal netUnitWeightKg, BigDecimal grossUnitWeightKg,
-            Long businessUnitId, Boolean tracksExpiry) {
+            Long businessUnitId, Boolean tracksExpiry, Integer shelfLifeDays) {
         return productApiClient.createProduct(new CreateProductRequest(sku, reference, barcode, name, unitPrice, purchasePrice,
                 minStock, unitsPerBox, packagesPerBox, unitsPerPackage, categoryId, saleType, stockTracked, taxRateId,
-                description, wholesalePrice, wholesaleMinQty, netUnitWeightKg, grossUnitWeightKg, businessUnitId, tracksExpiry));
+                description, wholesalePrice, wholesaleMinQty, netUnitWeightKg, grossUnitWeightKg, businessUnitId, tracksExpiry, shelfLifeDays));
     }
     public ProductDTO updateProduct(Long id, String reference, String barcode, String name, BigDecimal unitPrice,
             BigDecimal purchasePrice, BigDecimal minStock, int unitsPerBox, int packagesPerBox, int unitsPerPackage,
@@ -105,17 +107,17 @@ public class ComercialApiClient {
             BigDecimal wholesalePrice, BigDecimal wholesaleMinQty, BigDecimal netUnitWeightKg, BigDecimal grossUnitWeightKg) {
         return updateProduct(id, reference, barcode, name, unitPrice, purchasePrice, minStock, unitsPerBox,
                 packagesPerBox, unitsPerPackage, categoryId, saleType, stockTracked, taxRateId, description,
-                wholesalePrice, wholesaleMinQty, netUnitWeightKg, grossUnitWeightKg, null, null);
+                wholesalePrice, wholesaleMinQty, netUnitWeightKg, grossUnitWeightKg, null, null, null);
     }
     public ProductDTO updateProduct(Long id, String reference, String barcode, String name, BigDecimal unitPrice,
             BigDecimal purchasePrice, BigDecimal minStock, int unitsPerBox, int packagesPerBox, int unitsPerPackage,
             Long categoryId, String saleType, boolean stockTracked, Long taxRateId, String description,
             BigDecimal wholesalePrice, BigDecimal wholesaleMinQty, BigDecimal netUnitWeightKg, BigDecimal grossUnitWeightKg,
-            Long businessUnitId, Boolean tracksExpiry) {
+            Long businessUnitId, Boolean tracksExpiry, Integer shelfLifeDays) {
         return productApiClient.updateProduct(id, new CreateProductRequest(null, reference, barcode, name, unitPrice,
                 purchasePrice, minStock, unitsPerBox, packagesPerBox, unitsPerPackage, categoryId, saleType,
                 stockTracked, taxRateId, description, wholesalePrice, wholesaleMinQty, netUnitWeightKg,
-                grossUnitWeightKg, businessUnitId, tracksExpiry));
+                grossUnitWeightKg, businessUnitId, tracksExpiry, shelfLifeDays));
     }
     public void updateProductImage(Long productId, byte[] imageData) { productApiClient.updateProductImage(productId, imageData); }
 
@@ -167,22 +169,19 @@ public class ComercialApiClient {
     // ─── Guias de Remessa ────────────────────────────────────────────────────
     public List<DeliveryGuideDTO> getDeliveryGuidesByCompany(Long companyId) { return deliveryGuideApiClient.getDeliveryGuidesByCompany(companyId); }
     public DeliveryGuideDTO getDeliveryGuideById(Long id) { return deliveryGuideApiClient.getDeliveryGuideById(id); }
-    public mz.multicore.erp.modules.inventory.dto.StockTransferDTO convertOrderToTransfer(Long orderId, String resp, String veh, String notes) {
-        return convertOrderToTransfer(orderId, resp, veh, notes, null, null);
-    }
+    public mz.multicore.erp.modules.inventory.dto.StockTransferDTO convertOrderToTransfer(Long orderId, String resp, String veh, String notes) { return convertOrderToTransfer(orderId, resp, veh, notes, null, null); }
     public mz.multicore.erp.modules.inventory.dto.StockTransferDTO convertOrderToTransfer(
             Long orderId, String resp, String veh, String notes, String driver, String plate) {
         return deliveryGuideApiClient.convertOrderToTransfer(orderId, resp, veh, notes, driver, plate);
     }
-    public DeliveryGuideDTO createDeliveryGuide(Long orderId, String resp, String veh, String notes) {
-        return deliveryGuideApiClient.createDeliveryGuide(orderId, resp, veh, notes);
-    }
+    public DeliveryGuideDTO createDeliveryGuide(Long orderId, String resp, String veh, String notes) { return deliveryGuideApiClient.createDeliveryGuide(orderId, resp, veh, notes); }
     public DeliveryGuideDTO createStandaloneDeliveryGuide(CreateStandaloneDeliveryGuideRequest req) { return deliveryGuideApiClient.createStandaloneDeliveryGuide(req); }
     public DeliveryGuideDTO approveDeliveryGuide(Long id) { return deliveryGuideApiClient.approveDeliveryGuide(id); }
     public InvoiceDTO billDeliveryGuide(Long id) { return deliveryGuideApiClient.billDeliveryGuide(id); }
     public DeliveryGuideDTO rejectDeliveryGuide(Long id, String reason) { return deliveryGuideApiClient.rejectDeliveryGuide(id, reason); }
     public DeliveryGuideDTO cancelDeliveryGuide(Long id) { return deliveryGuideApiClient.cancelDeliveryGuide(id); }
     public byte[] renderDeliveryGuide(Long id) { return deliveryGuideApiClient.renderDeliveryGuide(id); }
+    public DeliveryScheduleApiClient deliverySchedule() { return deliveryScheduleApiClient; }
 
     // ─── Faturas, Recibos & Cobrança ─────────────────────────────────────────
     public List<InvoiceDTO> getAllInvoices() { return invoiceApiClient.getAllInvoices(); }

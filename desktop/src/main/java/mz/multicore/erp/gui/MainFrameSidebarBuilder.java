@@ -25,6 +25,25 @@ final class MainFrameSidebarBuilder {
             boolean superAdmin,
             Consumer<String> navigate,
             ComercialPanel comercialPanel,
+            SectorModules sectors,
+            mz.multicore.erp.desktop.client.HRApiClient hrApiClient
+    ) {
+        CollapsibleSidebar sb = build(initialSession, superAdmin, navigate, comercialPanel, sectors);
+        // Self-service for every company role (decision 2026-12-03): own payslips and vacations from the profile menu.
+        if (hrApiClient != null && !superAdmin) {
+            javax.swing.JMenuItem self = new javax.swing.JMenuItem("Os meus recibos e férias",
+                    UIHelper.icon("fas-id-badge", 12, UIHelper.ACCENT));
+            self.addActionListener(e -> new MySelfServiceDialog(javax.swing.SwingUtilities.getWindowAncestor(sb), hrApiClient).setVisible(true));
+            sb.addProfileMenuItem(self);
+        }
+        return sb;
+    }
+
+    static CollapsibleSidebar build(
+            DesktopSession initialSession,
+            boolean superAdmin,
+            Consumer<String> navigate,
+            ComercialPanel comercialPanel,
             SectorModules sectors
     ) {
         CollapsibleSidebar sb = buildItems(initialSession, superAdmin, navigate, comercialPanel, sectors);

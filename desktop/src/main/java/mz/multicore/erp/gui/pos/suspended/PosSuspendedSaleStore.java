@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import mz.multicore.erp.desktop.config.DesktopDataDirectory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -11,7 +12,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,11 +38,7 @@ public class PosSuspendedSaleStore {
     }
 
     private static Path defaultFile() {
-        String localAppData = System.getenv("LOCALAPPDATA");
-        Path dir = localAppData != null && !localAppData.isBlank()
-                ? Paths.get(localAppData, "MulticoreERP", "data")
-                : Paths.get(System.getProperty("user.home"), ".multicore", "data");
-        return dir.resolve("pos_suspended_sales.json");
+        return DesktopDataDirectory.file("pos_suspended_sales.json");
     }
 
     private void load() {

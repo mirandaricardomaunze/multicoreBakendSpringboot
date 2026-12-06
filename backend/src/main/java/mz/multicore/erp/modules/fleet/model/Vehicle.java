@@ -61,6 +61,20 @@ public class Vehicle extends BaseEntity {
     @Column(name = "avg_consumption_km_per_liter", nullable = false, precision = 10, scale = 2)
     private BigDecimal averageFuelConsumptionKmPerLiter = BigDecimal.ZERO;
 
+    /** Service plan (V184): every N km and/or every N days; empty = no plan. */
+    @Column(name = "service_interval_km")
+    private Integer serviceIntervalKm;
+
+    @Column(name = "service_interval_days")
+    private Integer serviceIntervalDays;
+
+    /** The last service (type SERVICE) restarts the count to the next one. */
+    @Column(name = "last_service_date")
+    private LocalDate lastServiceDate;
+
+    @Column(name = "last_service_odometer_km", precision = 15, scale = 2)
+    private BigDecimal lastServiceOdometerKm;
+
     @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FuelLog> fuelLogs = new ArrayList<>();
 }

@@ -37,7 +37,7 @@ final class HRTerminationsPanel {
 
         // Pays the selected settlement, so outlined; starting a termination is the main action (and the one an empty
         // list should offer).
-        ModernButton payBtn = UIHelper.createSecondaryButton("Pagar Acerto");
+        ModernButton payBtn = TableEmptyState.notANextStep(UIHelper.createSecondaryButton("Pagar Acerto"));
         payBtn.setIcon(UIHelper.icon("fas-money-check-alt", 14));
         payBtn.addActionListener(e -> HRTerminationsOperationsCoordinator.paySettlement(owner, selected(), this::load));
 

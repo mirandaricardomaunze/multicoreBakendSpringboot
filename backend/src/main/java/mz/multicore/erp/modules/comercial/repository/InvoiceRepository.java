@@ -23,6 +23,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
     List<Invoice> findByCompanyId(Long companyId);
     Optional<Invoice> findByIdAndCompanyId(Long id, Long companyId);
 
+    boolean existsByCompanyId(Long companyId);
+
     /** Saldo equivalente a Invoice.outstandingAmount(), sem materializar o histórico. */
     @Query("""
             select coalesce(sum(coalesce(i.totalAmount, 0) + coalesce(i.noteAdjustment, 0) - coalesce(i.amountPaid, 0)), 0)
@@ -42,6 +44,9 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
             """)
     List<Invoice> findOutstandingWithClient(@Param("companyId") Long companyId,
                                           @Param("statuses") Collection<InvoiceStatus> statuses);
+
+    /** Chave do Saldo Inicial importado: cliente + número original, na empresa (IMPORTACAO_DADOS_SPEC §5.2). */
+    boolean existsByCompanyIdAndClientIdAndOriginalNumber(Long companyId, Long clientId, String originalNumber);
 
     /** Página de faturas da empresa, da mais recente para a mais antiga. */
     Page<Invoice> findByCompanyIdOrderByCreatedAtDesc(Long companyId, Pageable pageable);

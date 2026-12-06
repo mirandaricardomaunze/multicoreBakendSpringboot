@@ -35,9 +35,14 @@ class CarcassBreakdownHttpIntegrationTest {
         Ctx c = context();
         long carcass = product(c, "Boi inteiro (carcaça)", "0", "200");
         long fillet = product(c, "Lombo", "900", "0");
-        long steak = product(c, "Bife da pá", "420", "0");
+        send(put("/api/comercial/products/" + fillet), c, """
+                {"sku":"TL-LOMBO-%s","name":"Lombo","unitPrice":900,"purchasePrice":0,"minStock":0,"unitsPerBox":1,
+                 "saleType":"WEIGHT","stockTracked":true,"shelfLifeDays":5}""".formatted(UUID.randomUUID().toString().substring(0, 6)))
+                .andExpect(status().isOk());
+        long steak = product(c, "Bife da pá", "420", "300");
         long bones = product(c, "Ossos", "0", "0");
         entry(c, carcass, "250");
+        entry(c, steak, "100"); // 100 kg already in stock at 300/kg
 
         JsonNode template = json(send(put("/api/butchery/templates"), c, """
                 {"companyId":%s,"name":"Boi inteiro","sourceProductId":%d,"lossTolerancePct":8,"active":true,
@@ -65,7 +70,15 @@ class CarcassBreakdownHttpIntegrationTest {
 
         assertThat(stock(c, carcass)).isEqualByComparingTo("50");
         assertThat(stock(c, fillet)).isEqualByComparingTo("20");
-        assertThat(stock(c, steak)).isEqualByComparingTo("100");
+        // Decision 2026-12-03: the cut's lot expires its shelf life (5 days) after the breakdown.
+        JsonNode filletLot = null;
+        for (JsonNode lot : getJson("/api/inventory/batches?warehouseId=" + c.warehouseId(), c)) {
+            if (lot.get("productId").asLong() == fillet) filletLot = lot;
+        }
+        assertThat(filletLot).isNotNull();
+        assertThat(filletLot.get("expirationDate").asText()).isEqualTo(java.time.LocalDate.now().plusDays(5).toString());
+        assertThat(stock(c, steak)).isEqualByComparingTo("200");
+        assertThat(cost(c, steak)).as("100 kg a 300 + 100 kg a 350").isEqualByComparingTo("325");
 
         JsonNode retry = json(send(post("/api/butchery/breakdowns"), c, body));
         assertThat(retry.get("id").asLong()).isEqualTo(breakdown.get("id").asLong());
@@ -81,6 +94,15 @@ class CarcassBreakdownHttpIntegrationTest {
         assertThat(cancelled.get("status").asText()).isEqualTo("CANCELLED");
         assertThat(stock(c, carcass)).isEqualByComparingTo("250");
         assertThat(stock(c, fillet)).isEqualByComparingTo("0");
+        assertThat(cost(c, steak)).as("a anulação devolve o corte ao custo de entrada: o médio volta a 300")
+                .isEqualByComparingTo("300");
+    }
+
+    private BigDecimal cost(Ctx c, long productId) throws Exception {
+        for (JsonNode p : getJson("/api/comercial/products", c)) {
+            if (p.get("id").asLong() == productId) return money(p, "purchasePrice");
+        }
+        throw new AssertionError("Produto não encontrado: " + productId);
     }
 
     private long product(Ctx c, String name, String price, String cost) throws Exception {

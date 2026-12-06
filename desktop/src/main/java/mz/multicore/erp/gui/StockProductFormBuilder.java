@@ -19,6 +19,30 @@ final class StockProductFormBuilder {
     private StockProductFormBuilder() {}
 
     /** Perecível: compras e entradas de stock passam a exigir data de validade do lote. */
+    /** "Perishable" box plus the shelf life in days that a carcass breakdown gives the cut's lot (0 = none). */
+    record PerishableField(JCheckBox box, JSpinner days, JPanel component) {
+        boolean perishable() { return box.isSelected(); }
+        Integer shelfLifeDays() { return (Integer) days.getValue(); }
+        void set(boolean perishable, Integer shelfLifeDays) {
+            box.setSelected(perishable);
+            days.setValue(shelfLifeDays == null ? 0 : shelfLifeDays);
+        }
+    }
+
+    static PerishableField perishableField() {
+        JCheckBox box = perishableCheckBox();
+        JSpinner days = new JSpinner(new SpinnerNumberModel(0, 0, 3650, 1));
+        days.setToolTipText("Prazo de validade em dias: os cortes da desmancha vencem esta quantidade de dias depois. 0 = sem prazo.");
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        panel.setOpaque(false);
+        JLabel label = new JLabel("Prazo (dias):");
+        label.setForeground(UIHelper.TEXT_LIGHT);
+        panel.add(box);
+        panel.add(label);
+        panel.add(days);
+        return new PerishableField(box, days, panel);
+    }
+
     static JCheckBox perishableCheckBox() {
         JCheckBox box = new JCheckBox("Produto perecível (exige validade nas entradas)");
         box.setOpaque(false);
@@ -76,5 +100,19 @@ final class StockProductFormBuilder {
         UIHelper.onTextChange(packagesPerBoxField, recalculate);
         UIHelper.onTextChange(unitsPerPackageField, recalculate);
         recalculate.run();
+    }
+
+    /** IVA combo for a new product: "IVA Padrão (16%)" first, then the rates, with the standard rate selected. */
+    static JComboBox<String> vatComboWithStandardSelected(java.util.List<mz.multicore.erp.modules.fiscal.dto.TaxRateDTO> vatRates) {
+        String[] labels = new String[vatRates.size() + 1];
+        labels[0] = "IVA Padrão (16%)";
+        int defaultTaxIdx = 0;
+        for (int i = 0; i < vatRates.size(); i++) {
+            labels[i + 1] = vatRates.get(i).name();
+            if ("IVA_STANDARD".equals(vatRates.get(i).type())) defaultTaxIdx = i + 1;
+        }
+        JComboBox<String> taxCombo = UIHelper.createComboBox(labels, label -> label);
+        taxCombo.setSelectedIndex(defaultTaxIdx);
+        return taxCombo;
     }
 }

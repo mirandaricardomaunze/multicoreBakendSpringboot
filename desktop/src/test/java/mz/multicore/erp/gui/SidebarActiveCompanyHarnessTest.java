@@ -47,7 +47,7 @@ class SidebarActiveCompanyHarnessTest {
         String source = Files.readString(Path.of("src/main/java/mz/multicore/erp/gui/MainFrame.java"));
 
         assertThat(source.indexOf("companyCombo = buildCompanyCombo()"))
-                .isPositive().isLessThan(source.indexOf("sidebar = buildSidebar()"));
+                .isPositive().isLessThan(source.indexOf("sidebar = buildSidebar("));
     }
 
     @Test

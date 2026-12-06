@@ -33,6 +33,7 @@ public class InventoryPhysicalSession extends BaseEntity {
     @Column(name = "status", nullable = false, length = 30)
     private InventoryStatus status = InventoryStatus.DRAFT;
 
+    /** Legado: fica na base de dados mas já não decide nem é gravado (SPEC-ICF §4.2, perfil decide). */
     @Column(name = "blind_counting", nullable = false)
     private boolean blindCounting = false;
 
@@ -45,8 +46,10 @@ public class InventoryPhysicalSession extends BaseEntity {
     @Column(name = "company_id", nullable = false)
     private Long companyId;
 
-    @Column(name = "warehouse_id")
-    private Long warehouseId;
+    /** Armazém contado: o esperado e os acertos são só deste armazém. Vazio só em sessões antigas (SPEC-ICF §5.2). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "warehouse_id")
+    private Warehouse warehouse;
 
     @Column(name = "total_items", nullable = false)
     private int totalItems = 0;
@@ -79,12 +82,12 @@ public class InventoryPhysicalSession extends BaseEntity {
             item.recalculate();
             if (item.isCounted()) {
                 counted++;
-                BigDecimal impact = item.getFinancialImpact();
-                if (impact.compareTo(BigDecimal.ZERO) > 0) {
-                    surplus = surplus.add(impact);
-                } else if (impact.compareTo(BigDecimal.ZERO) < 0) {
-                    deficit = deficit.add(impact.abs());
-                }
+            }
+            BigDecimal impact = item.getFinancialImpact();
+            if (impact.compareTo(BigDecimal.ZERO) > 0) {
+                surplus = surplus.add(impact);
+            } else if (impact.compareTo(BigDecimal.ZERO) < 0) {
+                deficit = deficit.add(impact.abs());
             }
         }
         this.itemsCounted = counted;

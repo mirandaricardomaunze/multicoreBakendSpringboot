@@ -51,7 +51,7 @@ public class ProductionService {
         this(
                 new BillOfMaterialsService(bomRepository, companyLookup, productLookup),
                 new ProductionOrderLifecycleService(productionOrderRepository, bomRepository,
-                        companyLookup, warehouseLookup, stockLookup, eventPublisher, movementService, null)
+                        companyLookup, warehouseLookup, stockLookup, eventPublisher, movementService, null, null)
         );
     }
 

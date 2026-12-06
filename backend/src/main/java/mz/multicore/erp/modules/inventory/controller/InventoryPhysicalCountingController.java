@@ -60,6 +60,12 @@ public class InventoryPhysicalCountingController {
         return ResponseEntity.ok(service.recordCount(id, request, companyId));
     }
 
+    @GetMapping("/{id}/close-preview")
+    public ResponseEntity<InventoryClosePreviewDTO> closePreview(@PathVariable("id") Long id) {
+        Long companyId = CurrentUserContext.getCurrentCompanyId();
+        return ResponseEntity.ok(service.closePreview(id, companyId));
+    }
+
     @PostMapping("/{id}/close")
     public ResponseEntity<InventorySessionDTO> closeAndAdjustStock(@PathVariable("id") Long id) {
         Long companyId = CurrentUserContext.getCurrentCompanyId();

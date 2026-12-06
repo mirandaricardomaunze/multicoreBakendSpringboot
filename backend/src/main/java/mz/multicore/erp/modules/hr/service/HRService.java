@@ -98,7 +98,7 @@ public class HRService {
                         salaryHistoryService, payrollDeductionService, payrollPeriodService, salesGoalBonusLookup,
                         salesGoalBonusCommands),
                 new HrPayslipLifecycleService(payslipRepository, guard, auditLogService, financeService,
-                        payrollLiabilityService, payrollDeductionService, eventPublisher),
+                        payrollLiabilityService, payrollDeductionService, eventPublisher, payrollPeriodService),
                 new HrAbsenceAndVacationService(absenceRepository, vacationRepository, guard, auditLogService, timeSheetService, hrPolicyService)
         );
     }
@@ -132,6 +132,9 @@ public class HRService {
 
     @Transactional
     public PayslipDTO markPayslipPaid(Long id) { return payslipLifecycleService.markPayslipPaid(id); }
+
+    /** One transaction: payslip status, treasury payout, liabilities and the ledger entry succeed or fail together. */
+    @Transactional
     public PayslipDTO markPayslipPaid(Long id, Long financeAccountId) { return payslipLifecycleService.markPayslipPaid(id, financeAccountId); }
 
     @Transactional

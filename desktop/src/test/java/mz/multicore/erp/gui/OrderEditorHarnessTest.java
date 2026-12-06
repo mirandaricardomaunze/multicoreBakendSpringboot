@@ -100,6 +100,6 @@ class OrderEditorHarnessTest {
         assertThat(controller).contains("@GetMapping(\"/{id}/separation-adjustment-sheet\")");
         assertThat(coordinator).contains("isAmendableInSeparation(order.status()) && SignedInUser.isManagerOrAdmin()");
         assertThat(submission).contains("printSeparationAdjustment(updated.id())");
-        assertThat(spec).contains("## Alteração em separação", "SEPARATION_AMENDED", "V138");
+        assertThat(spec).contains("## Alteração em separação", "SEPARATION_AMENDED", "V185");
     }
 }

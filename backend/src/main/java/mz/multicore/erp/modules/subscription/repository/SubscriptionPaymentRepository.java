@@ -11,4 +11,6 @@ public interface SubscriptionPaymentRepository extends JpaRepository<Subscriptio
     List<SubscriptionPayment> findByCompanyIdOrderByPaidAtDesc(Long companyId);
 
     long countByCompanyId(Long companyId);
+
+    boolean existsByCompanyIdAndReference(Long companyId, String reference);
 }

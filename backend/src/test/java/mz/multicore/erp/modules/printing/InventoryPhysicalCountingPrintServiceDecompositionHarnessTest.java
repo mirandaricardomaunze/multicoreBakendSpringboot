@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.printing;
 
+import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.company.service.CompanyService;
 import mz.multicore.erp.modules.inventory.dto.InventorySessionDTO;
@@ -30,7 +31,12 @@ class InventoryPhysicalCountingPrintServiceDecompositionHarnessTest {
         when(companyService.getCompanyById(1L)).thenReturn(company);
         when(renderer.render(company, session)).thenReturn(expected);
 
-        assertSame(expected, service.render(session, 1L));
+        CurrentUserContext.setCurrentUser("gestor", "MANAGER");
+        try {
+            assertSame(expected, service.render(session, 1L));
+        } finally {
+            CurrentUserContext.clear();
+        }
         verify(renderer).render(company, session);
 
         Path base = findModuleRoot().resolve("src/main/java/mz/multicore/erp/modules/printing");

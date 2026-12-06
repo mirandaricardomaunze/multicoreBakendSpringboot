@@ -94,6 +94,7 @@ class SalesReturnServiceTest {
     void testCalculationOfReturnableLinesAndPackaging() {
         Invoice inv = createMockInvoiceWithLines();
         when(invoiceRepository.findById(100L)).thenReturn(Optional.of(inv));
+        when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(100L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(inv));
 
         // Linha 1 já teve 3 devolvidas -> Sobram 7 -> 7 / 4 = 1.75 cx
         when(creditNoteRepository.sumNonVoidedReturnedByInvoiceLineId(10L))
@@ -125,6 +126,7 @@ class SalesReturnServiceTest {
     void testExcessReturnRejection() {
         Invoice inv = createMockInvoiceWithLines();
         when(invoiceRepository.findById(100L)).thenReturn(Optional.of(inv));
+        when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(100L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(inv));
         when(creditNoteRepository.sumNonVoidedReturnedByInvoiceLineId(10L))
                 .thenReturn(new BigDecimal("3.00")); // Sobram 7
 
@@ -147,6 +149,7 @@ class SalesReturnServiceTest {
     void testSuccessfulReturnAndCreditNoteCreation() {
         Invoice inv = createMockInvoiceWithLines();
         when(invoiceRepository.findById(100L)).thenReturn(Optional.of(inv));
+        when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(100L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(inv));
         when(creditNoteRepository.sumNonVoidedReturnedByInvoiceLineId(10L)).thenReturn(BigDecimal.ZERO);
 
         CreditNoteDTO mockCn = new CreditNoteDTO(

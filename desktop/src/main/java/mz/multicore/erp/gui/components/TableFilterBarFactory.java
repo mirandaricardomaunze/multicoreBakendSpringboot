@@ -126,9 +126,8 @@ final class TableFilterBarFactory {
     static JPanel bar(JComponent... comps) {
         JPanel p = new JPanel(new SingleRowFilterLayout());
         p.setOpaque(false);
-        for (JComponent c : comps) {
-            if (c != null) p.add(c);
-        }
+        // Same hierarchy as a card header: one solid green action, every other button outline.
+        for (JComponent c : TableHeaderActions.arrange(comps)) p.add(c);
         return p;
     }
 
@@ -172,9 +171,7 @@ final class TableFilterBarFactory {
                 }
             });
             right.setOpaque(false);
-            for (JComponent c : actions) {
-                if (c != null) right.add(c);
-            }
+            for (JComponent c : TableHeaderActions.arrange(actions)) right.add(c);
             p.add(right, BorderLayout.EAST);
         }
         return p;

@@ -33,18 +33,18 @@ public class BankReconciliationMatcher {
     private final BankStatementRepository statementRepository;
     private final BankStatementItemRepository itemRepository;
     private final TreasuryTransactionRepository transactionRepository;
-    private final FinanceService financeService;
+    private final BankChargeRecorder bankChargeRecorder;
 
     public BankReconciliationMatcher(
             BankStatementRepository statementRepository,
             BankStatementItemRepository itemRepository,
             TreasuryTransactionRepository transactionRepository,
-            FinanceService financeService
+            BankChargeRecorder bankChargeRecorder
     ) {
         this.statementRepository = statementRepository;
         this.itemRepository = itemRepository;
         this.transactionRepository = transactionRepository;
-        this.financeService = financeService;
+        this.bankChargeRecorder = bankChargeRecorder;
     }
 
     @Transactional
@@ -52,7 +52,7 @@ public class BankReconciliationMatcher {
         Long companyId = CurrentUserContext.getCurrentCompanyId();
         BankStatement statement = statementRepository.findByIdAndCompanyId(statementId, companyId)
                 .orElseThrow(() -> new BusinessRuleException("Extracto não encontrado: " + statementId));
-
+        BankReconciliationGuards.requireOpen(statement);
         return autoMatchInternal(statement);
     }
 
@@ -143,8 +143,10 @@ public class BankReconciliationMatcher {
         BankStatementItem item = itemRepository.findByIdAndBankStatementCompanyId(statementItemId, companyId)
                 .orElseThrow(() -> new BusinessRuleException("Linha do extracto não encontrada."));
 
+        BankReconciliationGuards.requireOpen(item.getBankStatement());
         TreasuryTransaction tx = transactionRepository.findById(transactionId)
                 .orElseThrow(() -> new BusinessRuleException("Transacção de tesouraria não encontrada: " + transactionId));
+        BankReconciliationGuards.requireMatchable(item, tx);
 
         item.setStatus(BankStatementItemStatus.MATCHED);
         item.setMatchedTransaction(tx);
@@ -163,6 +165,7 @@ public class BankReconciliationMatcher {
         BankStatementItem item = itemRepository.findByIdAndBankStatementCompanyId(statementItemId, companyId)
                 .orElseThrow(() -> new BusinessRuleException("Linha do extracto não encontrada."));
 
+        BankReconciliationGuards.requireOpen(item.getBankStatement());
         item.setStatus(BankStatementItemStatus.UNMATCHED);
         item.setMatchedTransaction(null);
         item.setNotes(null);
@@ -180,6 +183,7 @@ public class BankReconciliationMatcher {
         BankStatementItem item = itemRepository.findByIdAndBankStatementCompanyId(statementItemId, companyId)
                 .orElseThrow(() -> new BusinessRuleException("Linha do extracto não encontrada."));
 
+        BankReconciliationGuards.requireOpen(item.getBankStatement());
         BigDecimal expenseAmount = amount != null ? amount : item.getAmount().abs();
         if (expenseAmount.signum() <= 0) {
             throw new BusinessRuleException("Valor do encargo bancário deve ser positivo.");
@@ -189,12 +193,8 @@ public class BankReconciliationMatcher {
                 ? description.trim()
                 : "Encargo Bancário s/ Extracto " + item.getBankStatement().getStatementReference() + " (" + item.getDescription() + ")";
 
-        TreasuryTransactionDTO createdTx = financeService.registerTransaction(
-                item.getBankStatement().getTreasuryAccount().getId(),
-                "CREDIT",
-                expenseAmount,
-                desc
-        );
+        TreasuryTransactionDTO createdTx = bankChargeRecorder.record(
+                item.getBankStatement().getTreasuryAccount().getId(), expenseAmount, desc);
 
         TreasuryTransaction tx = transactionRepository.findById(createdTx.id())
                 .orElseThrow(() -> new BusinessRuleException("Falha ao recuperar a transacção criada."));

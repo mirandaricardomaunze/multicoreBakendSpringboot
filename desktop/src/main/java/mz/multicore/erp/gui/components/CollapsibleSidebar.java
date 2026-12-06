@@ -110,6 +110,10 @@ public class CollapsibleSidebar extends JPanel {
         brandSubLabel.revalidate();
     }
 
+    public void addProfileMenuItem(JMenuItem item) {
+        userProfileCard.addMenuItem(item);
+    }
+
     public void setUserProfile(String displayName, String role) {
         userProfileCard.updateProfile(displayName, role);
     }

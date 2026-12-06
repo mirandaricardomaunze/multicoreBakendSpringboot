@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.manufacturing.dto;
 
 import mz.multicore.erp.modules.manufacturing.model.BomType;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -33,7 +34,7 @@ public record CreateBomRequest(
         BigDecimal estimatedOverheadCost,
 
         @NotEmpty(message = "A ficha técnica deve conter pelo menos uma matéria-prima.")
-        List<CreateBomItemRequest> items
+        @Valid List<CreateBomItemRequest> items
 ) {
     public record CreateBomItemRequest(
             @NotNull Long rawMaterialProductId,

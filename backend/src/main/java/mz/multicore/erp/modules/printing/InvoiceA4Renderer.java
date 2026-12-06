@@ -1,6 +1,5 @@
 package mz.multicore.erp.modules.printing;
 
-import com.lowagie.text.Element;
 import com.lowagie.text.FontFactory;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.pdf.PdfPCell;
@@ -9,6 +8,7 @@ import mz.multicore.erp.modules.comercial.model.Client;
 import mz.multicore.erp.modules.comercial.model.Invoice;
 import mz.multicore.erp.modules.comercial.model.InvoiceLine;
 import mz.multicore.erp.modules.company.model.Company;
+import mz.multicore.erp.modules.documents.dto.DocumentTemplateDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -36,45 +36,48 @@ public class InvoiceA4Renderer {
     }
 
     byte[] render(Invoice invoice, List<String> copies) {
-        List<String> bankDetails = companyBankDetails == null || invoice.getCompany() == null
-                ? List.of() : companyBankDetails.forCompany(invoice.getCompany().getId());
+        return render(invoice, copies, DocumentTemplateDTO.defaults());
+    }
+
+    /** Vias A4 com o modelo actual da empresa (DT-04): cor, logótipo, notas e contas do modelo. */
+    byte[] render(Invoice invoice, List<String> copies, DocumentTemplateDTO template) {
+        List<String> bankDetails = bankDetails(invoice, template);
         List<LineItemsTableRenderer.Row> rows = toRows(invoice.getLines());
         InvoicePageFooter footer = new InvoicePageFooter(invoice.getCompany(), copies, invoice.getInvoiceNumber());
         return PdfDocumentBuilder.buildA4(footer, document -> {
             for (int index = 0; index < copies.size(); index++) {
                 if (index > 0) document.newPage();
                 footer.startCopy(index);
-                renderCopy(document, invoice, copies.get(index), rows, bankDetails);
+                renderCopy(document, invoice, copies.get(index), rows, bankDetails, template);
             }
         });
     }
 
+    /** Contas do modelo quando existem; senão as contas bancárias de tesouraria da empresa (SPEC §3.1). */
+    private List<String> bankDetails(Invoice invoice, DocumentTemplateDTO template) {
+        List<String> fromTemplate = DocumentTemplateBlocks.bankAccountLines(template);
+        if (!fromTemplate.isEmpty()) return fromTemplate;
+        return companyBankDetails == null || invoice.getCompany() == null
+                ? List.of() : companyBankDetails.forCompany(invoice.getCompany().getId());
+    }
+
     private void renderCopy(com.lowagie.text.Document document, Invoice invoice, String copy,
-                            List<LineItemsTableRenderer.Row> rows, List<String> bankDetails) {
-        document.add(header(invoice.getCompany(), invoice, copy));
+                            List<LineItemsTableRenderer.Row> rows, List<String> bankDetails,
+                            DocumentTemplateDTO template) {
+        document.add(header(invoice.getCompany(), invoice, copy, template));
         document.add(clientAndMetadata(invoice));
         document.add(LineItemsTableRenderer.buildModelTable(rows));
         document.add(TotalsBlockRenderer.buildModelTotals(
                 invoice.getTotalBeforeTax(), totalDiscount(invoice), invoice.getTaxAmount(),
                 invoice.getTotalAmount(), TotalsBlockRenderer.calculateBreakdowns(rows)));
         document.add(paymentAndNotes(invoice, bankDetails));
+        Paragraph notes = DocumentTemplateBlocks.notes(template);
+        if (notes != null) document.add(notes);
         document.add(legalDisclaimer());
     }
 
-    private PdfPTable header(Company company, Invoice invoice, String copy) {
-        PdfPTable table = twoColumns();
-        table.setSpacingAfter(10f);
-        PdfPCell companyCell = borderless();
-        CompanyDetailsBlock.addTo(companyCell, company);
-        table.addCell(companyCell);
-
-        PdfPCell documentCell = borderless();
-        addRight(documentCell, "FATURA", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 22f, PdfTheme.BRAND));
-        addRight(documentCell, "N.º " + valueOrDash(invoice.getInvoiceNumber()),
-                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11f, PdfTheme.BRAND));
-        addRight(documentCell, copy, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, PdfTheme.MUTED));
-        table.addCell(documentCell);
-        return table;
+    private PdfPTable header(Company company, Invoice invoice, String copy, DocumentTemplateDTO template) {
+        return CommercialA4Header.build(company, template, "FATURA", "N.º " + valueOrDash(invoice.getInvoiceNumber()), copy);
     }
 
     private PdfPTable clientAndMetadata(Invoice invoice) {
@@ -161,7 +164,6 @@ public class InvoiceA4Renderer {
     private PdfPTable twoColumns() { PdfPTable table = new PdfPTable(new float[]{55f, 45f}); table.setWidthPercentage(100); return table; }
     private PdfPCell borderless() { PdfPCell cell = new PdfPCell(); cell.setBorder(PdfPCell.NO_BORDER); return cell; }
     private Paragraph title(String text) { Paragraph p = new Paragraph(text, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8f, PdfTheme.MUTED)); p.setSpacingAfter(3f); return p; }
-    private void addRight(PdfPCell cell, String text, com.lowagie.text.Font font) { Paragraph p = new Paragraph(text, font); p.setAlignment(Element.ALIGN_RIGHT); cell.addElement(p); }
     private void meta(PdfPTable grid, String label, String value) { PdfPCell cell = borderless(); cell.setPaddingBottom(6f); cell.addElement(new Paragraph(label, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.5f, PdfTheme.MUTED))); cell.addElement(new Paragraph(value, PdfTheme.bodyFont())); grid.addCell(cell); }
     private void append(StringBuilder text, String label, String value) { if (useful(value)) text.append('\n').append(label).append(value.trim()); }
     private boolean useful(String value) { return value != null && !value.isBlank() && !"-".equals(value) && !"—".equals(value); }

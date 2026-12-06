@@ -53,6 +53,13 @@ public class MaterialPickup extends BaseEntity {
     @Column(name = "request_key", length = 80)
     private String requestKey;
 
+    /** Real moment the provisional slip was printed without connection (LEVANTAMENTO_CONTINGENCIA §3.3). */
+    @Column(name = "offline_issued_at")
+    private LocalDateTime offlineIssuedAt;
+
+    @Column(name = "offline_issued_by", length = 100)
+    private String offlineIssuedBy;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private MaterialPickupStatus status = MaterialPickupStatus.ISSUED;

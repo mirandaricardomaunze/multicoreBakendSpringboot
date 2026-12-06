@@ -1,6 +1,5 @@
 package mz.multicore.erp.modules.subscription.service;
 
-import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
@@ -126,7 +125,7 @@ public class SubscriptionRenewalService {
                     provider,
                     request.phoneNumber(),
                     amount,
-                    "SUB-" + companyId + "-" + System.currentTimeMillis(),
+                    new SubscriptionRenewalReference(companyId, plan, months).format(System.currentTimeMillis()),
                     companyId,
                     CurrentUserContext.getUsername()
             );
@@ -167,11 +166,11 @@ public class SubscriptionRenewalService {
 
         auditLogService.logEvent(CurrentUserContext.getUsername(), companyId, "SUBSCRIPTION_RENEWAL",
                 String.format("Plano '%s' renovado por %s até %s para '%s'.",
-                        plan.label(), DisplayCounts.of(months, "mês", "meses"), newValidUntil, company.getName()));
+                        plan.label(), mz.multicore.erp.architecture.format.DisplayCounts.of(months, "mês", "meses"), newValidUntil, company.getName()));
 
         return new SubscriptionPaymentResultDTO(
                 true,
-                "Plano renovado com sucesso por " + DisplayCounts.of(months, "mês", "meses") + ".",
+                "Plano renovado com sucesso por " + mz.multicore.erp.architecture.format.DisplayCounts.of(months, "mês", "meses") + ".",
                 null,
                 lifecycleService.getMySubscription()
         );
@@ -191,16 +190,23 @@ public class SubscriptionRenewalService {
             var txOpt = posPaymentLookup.findMobilePaymentForCompany(transactionId, companyId);
             if (txOpt.isPresent()) {
                 var tx = txOpt.get();
-                boolean alreadyRecorded = paymentRepository.findByCompanyIdOrderByPaidAtDesc(companyId).stream()
-                        .anyMatch(p -> tx.getFinancialReference() != null && tx.getFinancialReference().equals(p.getReference()));
+                // Only the payment started by a renewal of this company, for exactly the price of what it renews.
+                SubscriptionRenewalReference renewal = SubscriptionRenewalReference.parse(tx.getReference())
+                        .filter(r -> companyId.equals(r.companyId()))
+                        .orElseThrow(() -> new BusinessRuleException("Este pagamento móvel não é uma renovação da assinatura."));
+                if (tx.getAmount() == null || tx.getAmount().compareTo(calculateRenewalPrice(renewal.plan().name(), renewal.months())) != 0) {
+                    throw new BusinessRuleException("O valor pago não corresponde ao preço da renovação pedida.");
+                }
+                Subscription sub = subscriptionRepository.lockByCompanyId(companyId)
+                        .orElseGet(() -> lifecycleService.newSubscription(companyId));
+                boolean alreadyRecorded = tx.getFinancialReference() != null
+                        && paymentRepository.existsByCompanyIdAndReference(companyId, tx.getFinancialReference());
 
                 if (!alreadyRecorded) {
-                    Subscription sub = subscriptionRepository.findByCompanyId(companyId)
-                            .orElseGet(() -> lifecycleService.newSubscription(companyId));
-
                     LocalDate baseDate = (sub.getValidUntil() != null && sub.getValidUntil().isAfter(LocalDate.now()))
                             ? sub.getValidUntil() : LocalDate.now();
-                    LocalDate newValidUntil = baseDate.plusMonths(1);
+                    LocalDate newValidUntil = baseDate.plusMonths(renewal.months());
+                    sub.setPlan(renewal.plan());
                     sub.setValidUntil(newValidUntil);
                     sub.setStatus(SubscriptionStatus.ACTIVE);
                     subscriptionRepository.save(sub);

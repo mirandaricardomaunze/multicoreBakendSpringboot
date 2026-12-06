@@ -63,11 +63,36 @@ class ApiRolePolicyTest {
     }
 
     @Test
+    void dataImport_isAdminOnlyAndClassified() {
+        for (String role : new String[] {"MANAGER", "SELLER", "EMPLOYEE"}) {
+            assertFalse(ApiRolePolicy.allows(role, "GET", "/api/data-import/clients/template"));
+            assertFalse(ApiRolePolicy.allows(role, "POST", "/api/data-import/products/preview"));
+            assertFalse(ApiRolePolicy.allows(role, "POST", "/api/data-import/suppliers/commit"));
+        }
+        assertTrue(ApiRolePolicy.allows("ADMIN", "POST", "/api/data-import/clients/commit"));
+        assertTrue(ApiRolePolicy.isExplicitlyClassified("POST", "/api/data-import/clients/commit"));
+    }
+
+    @Test
     void classification_distinguishesDeniedFromForgottenEndpoint() {
         assertTrue(ApiRolePolicy.isExplicitlyClassified("GET", "/api/finance/accounts"));
         assertTrue(ApiRolePolicy.isExplicitlyClassified("POST", "/api/comercial/orders"));
         assertTrue(ApiRolePolicy.isExplicitlyClassified("GET", "/api/platform/companies"));
         assertFalse(ApiRolePolicy.isExplicitlyClassified("GET", "/api/new-unclassified-area"));
         assertFalse(ApiRolePolicy.isExplicitlyClassified(null, "/api/finance/accounts"));
+    }
+
+    @org.junit.jupiter.api.Test
+    void employeeSelfService_ownPayslipsAndVacationRequests_onlyThose() {
+        // Decision 2026-12-03: employees and sellers see their own payslips and ask for their own vacations.
+        assertTrue(ApiRolePolicy.allows("EMPLOYEE", "GET", "/api/hr/payslips"));
+        assertTrue(ApiRolePolicy.allows("SELLER", "GET", "/api/hr/vacations"));
+        assertTrue(ApiRolePolicy.allows("EMPLOYEE", "POST", "/api/hr/vacations"));
+        // The rest of HR stays with management.
+        assertFalse(ApiRolePolicy.allows("SELLER", "POST", "/api/hr/vacations/5/decide"));
+        assertFalse(ApiRolePolicy.allows("EMPLOYEE", "GET", "/api/hr/employees"));
+        assertFalse(ApiRolePolicy.allows("EMPLOYEE", "POST", "/api/hr/payslips"));
+        assertFalse(ApiRolePolicy.allows("SELLER", "POST", "/api/hr/payslips/3/mark-paid"));
+        assertFalse(ApiRolePolicy.allows("", "GET", "/api/hr/payslips"));
     }
 }

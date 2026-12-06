@@ -179,7 +179,9 @@ public class CarcassBreakdownService {
             BreakdownCostRules.Allocation allocation = allocations.get(i);
             BigDecimal kg = request.lines().get(i).kg();
             averageCost.beforeEntry(cut, warehouse, kg, allocation.cost());
-            movementService.registerMovement(cut, warehouse, kg, MOVEMENT_TYPE, breakdown.getNumber(), null, description, null);
+            // Decision 2026-12-03: the cut's lot expires its shelf life (days, per product) after the breakdown.
+            java.time.LocalDate expiry = cut.getShelfLifeDays() == null ? null : java.time.LocalDate.now().plusDays(cut.getShelfLifeDays());
+            movementService.registerMovement(cut, warehouse, kg, MOVEMENT_TYPE, breakdown.getNumber(), null, description, expiry);
             CarcassBreakdownLine line = new CarcassBreakdownLine();
             line.setBreakdown(breakdown);
             line.setProduct(cut);
@@ -194,7 +196,7 @@ public class CarcassBreakdownService {
         // The carcass leaves stock at its book value and the cuts enter at the cost shared among them.
         eventPublisher.publishEvent(new mz.multicore.erp.architecture.events.InventoryValueChangedEvent(warehouse.getCompany().getId(),
                 mz.multicore.erp.modules.accounting.model.JournalSource.CARCASS_BREAKDOWN, breakdown.getId(), breakdown.getNumber(),
-                java.time.LocalDate.now(), carcassBookValue, inputCost, null));
+                java.time.LocalDate.now(), carcassBookValue, inputCost, null, null, warehouse.getId()));
         CarcassBreakdownDTO dto = toDto(breakdown);
         auditLogService.logCurrent("CARCASS_BREAKDOWN_POST", "Desmancha " + breakdown.getNumber() + ": "
                 + DisplayNumbers.qty(request.inputKg()) + " kg de " + source.getName() + " deram "
@@ -218,6 +220,8 @@ public class CarcassBreakdownService {
                 throw new BusinessRuleException("Já não há " + DisplayNumbers.qty(line.getKg()) + " kg de " + line.getProduct().getName()
                         + " em stock (há " + DisplayNumbers.qty(available) + " kg): parte já foi vendida e a desmancha não se anula.");
             }
+            // Undo the entry: the cut leaves at the cost per kg it came in with, so its average returns to what it was.
+            averageCost.beforeReturn(line.getProduct(), breakdown.getWarehouse(), line.getKg(), line.getCostPerKg());
             movementService.registerMovement(line.getProduct(), breakdown.getWarehouse(), line.getKg().negate(), "REVERSAL",
                     null, null, description, null);
         }
@@ -226,7 +230,8 @@ public class CarcassBreakdownService {
         eventPublisher.publishEvent(new mz.multicore.erp.architecture.events.InventoryValueChangedEvent(
                 breakdown.getCompany().getId(), mz.multicore.erp.modules.accounting.model.JournalSource.CARCASS_BREAKDOWN_CANCEL,
                 breakdown.getId(), breakdown.getNumber(), java.time.LocalDate.now(), breakdown.getInputCost(),
-                nz(breakdown.getSourceProduct().getPurchasePrice()).multiply(breakdown.getInputKg()).setScale(2, RoundingMode.HALF_UP), null));
+                nz(breakdown.getSourceProduct().getPurchasePrice()).multiply(breakdown.getInputKg()).setScale(2, RoundingMode.HALF_UP),
+                null, null, breakdown.getWarehouse().getId()));
         breakdown.setStatus(CarcassBreakdownStatus.CANCELLED);
         breakdown.setCancellationReason(request.reason().trim());
         breakdown.setCancelledAt(LocalDateTime.now());

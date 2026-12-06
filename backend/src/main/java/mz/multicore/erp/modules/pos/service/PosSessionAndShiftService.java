@@ -35,15 +35,17 @@ public class PosSessionAndShiftService {
     private final TillMovementRepository tillMovementRepository;
     private final ShiftReconciliationRepository shiftReconciliationRepository;
     private final AuditLogService auditLogService;
+    private final PosIncomingOperatorCheck incomingOperatorCheck;
 
     public PosSessionAndShiftService(TillSessionRepository tillSessionRepository,
                                      TillMovementRepository tillMovementRepository,
                                      ShiftReconciliationRepository shiftReconciliationRepository,
-                                     AuditLogService auditLogService) {
+                                     AuditLogService auditLogService, PosIncomingOperatorCheck incomingOperatorCheck) {
         this.tillSessionRepository = tillSessionRepository;
         this.tillMovementRepository = tillMovementRepository;
         this.shiftReconciliationRepository = shiftReconciliationRepository;
         this.auditLogService = auditLogService;
+        this.incomingOperatorCheck = incomingOperatorCheck;
     }
 
     public Optional<TillSession> getActiveSession(String operator, Long companyId) {
@@ -78,8 +80,9 @@ public class PosSessionAndShiftService {
     }
 
     public TillMovement addCashMovement(Long sessionId, String type, BigDecimal amount, String description) {
-        TillSession session = tillSessionRepository.findById(sessionId)
+        TillSession session = tillSessionRepository.lockByIdAndCompanyId(sessionId, CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Sessão de caixa não encontrada."));
+        requireOwnOperatorForSeller(session.getCurrentOperator() != null ? session.getCurrentOperator() : session.getOperator());
 
         if (!"OPEN".equals(session.getStatus())) {
             throw new BusinessRuleException("Sessão de caixa está fechada. Impossível realizar movimentos.");
@@ -121,7 +124,8 @@ public class PosSessionAndShiftService {
     }
 
     public ShiftReconciliationDTO performShiftHandover(ShiftHandoverRequest request) {
-        TillSession session = tillSessionRepository.findById(request.sessionId())
+        PermissionGuard.requireSeller("passagem de turno");
+        TillSession session = tillSessionRepository.lockByIdAndCompanyId(request.sessionId(), CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Sessão de caixa não encontrada."));
 
         if (!"OPEN".equals(session.getStatus())) {
@@ -141,6 +145,8 @@ public class PosSessionAndShiftService {
         if (request.outgoingOperator().equalsIgnoreCase(request.incomingOperator())) {
             throw new BusinessRuleException("O operador de entrada não pode ser o mesmo que o de saída.");
         }
+        requireOwnOperatorForSeller(effectiveOperator); // a seller hands over only their own shift
+        if (incomingOperatorCheck != null) incomingOperatorCheck.require(request.incomingOperator().trim(), session.getCompany().getId());
         if (request.countedCash() == null) {
             throw new BusinessRuleException("É obrigatório indicar o valor contado na gaveta.");
         }

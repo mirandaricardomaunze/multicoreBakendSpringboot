@@ -21,5 +21,7 @@ public enum StockMovementType {
     /** Saída por quebra, perda ou desperdício de stock. */
     WASTE,
     /** Saída da matéria-prima e entrada dos produtos obtidos numa desmancha ou produção. */
-    PRODUCTION
+    PRODUCTION,
+    /** Saída por devolução a fornecedor (documento DF), do lote da compra devolvida. */
+    SUPPLIER_RETURN
 }

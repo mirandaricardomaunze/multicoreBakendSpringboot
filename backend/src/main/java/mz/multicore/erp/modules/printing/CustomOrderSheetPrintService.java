@@ -11,6 +11,9 @@ import mz.multicore.erp.modules.customorders.dto.CustomOrderDTO;
 import mz.multicore.erp.modules.customorders.dto.CustomOrderLineDTO;
 import mz.multicore.erp.modules.customorders.model.DeliveryMode;
 import mz.multicore.erp.modules.customorders.service.CustomOrderService;
+import mz.multicore.erp.modules.documents.dto.DocumentTemplateDTO;
+import mz.multicore.erp.modules.documents.model.DocumentType;
+import mz.multicore.erp.modules.documents.service.DocumentConfigService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,17 +29,22 @@ public class CustomOrderSheetPrintService {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEEE, dd/MM/yyyy", new java.util.Locale("pt", "MZ"));
 
     private final CustomOrderService customOrderService;
+    private final DocumentConfigService documentConfigService;
 
-    public CustomOrderSheetPrintService(CustomOrderService customOrderService) {
+    public CustomOrderSheetPrintService(CustomOrderService customOrderService,
+                                        DocumentConfigService documentConfigService) {
         this.customOrderService = customOrderService;
+        this.documentConfigService = documentConfigService;
     }
 
     @Transactional(readOnly = true)
     public byte[] render(Long companyId, Long orderId) {
         CustomOrderService.Sheet sheet = customOrderService.sheet(orderId, companyId);
         CustomOrderDTO view = sheet.view();
+        DocumentTemplateDTO template = documentConfigService.getTemplate(companyId, DocumentType.COMMERCIAL);
         return PdfDocumentBuilder.buildA4(doc -> {
-            doc.add(CompanyHeaderRenderer.build(sheet.order().getCompany(), "Ficha de Encomenda", view.orderNumber(), null));
+            doc.add(CompanyHeaderRenderer.build(sheet.order().getCompany(), "Ficha de Encomenda", view.orderNumber(),
+                    null, null, template));
             doc.add(info(view));
             doc.add(PdfDocumentBuilder.spacer(10f));
             doc.add(lines(view));

@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -65,11 +66,20 @@ public class ProductBatchMutationService {
     }
 
     public List<BatchConsumption> consumeFEFO(Product product, Warehouse warehouse, BigDecimal quantity) {
+        return consumePreferring(product, warehouse, quantity, null);
+    }
+
+    /** The document's own batch leaves first (supplier return, sale of a chosen lot); any shortfall leaves FEFO. */
+    public List<BatchConsumption> consumePreferring(Product product, Warehouse warehouse, BigDecimal quantity,
+                                                    String batchNumber) {
         if (quantity.compareTo(BigDecimal.ZERO) <= 0) {
             throw new BusinessRuleException("Quantidade de saída deve ser positiva.");
         }
-
-        List<ProductBatch> available = batchRepository.findAvailableFEFO(product.getId(), warehouse.getId());
+        List<ProductBatch> available = new ArrayList<>(batchRepository.findAvailableFEFO(product.getId(), warehouse.getId()));
+        if (batchNumber != null && !batchNumber.isBlank()) {
+            // Stable sort: the named batch moves to the front, the rest keep their FEFO order behind it.
+            available.sort(Comparator.comparing(batch -> !batchNumber.equals(batch.getBatchNumber())));
+        }
         BigDecimal totalAvailable = available.stream()
                 .map(ProductBatch::getQuantity)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -79,13 +89,10 @@ public class ProductBatchMutationService {
                     "Stock insuficiente de '%s' no armazém '%s'. Requerido: %s, Disponível em lotes: %s",
                     product.getName(), warehouse.getName(), DisplayNumbers.qty(quantity), DisplayNumbers.qty(totalAvailable)));
         }
-
         List<BatchConsumption> debits = new ArrayList<>();
         BigDecimal remaining = quantity;
-
         for (ProductBatch batch : available) {
             if (remaining.compareTo(BigDecimal.ZERO) <= 0) break;
-
             BigDecimal take = batch.getQuantity().min(remaining);
             batch.setQuantity(batch.getQuantity().subtract(take));
             batchRepository.save(batch);

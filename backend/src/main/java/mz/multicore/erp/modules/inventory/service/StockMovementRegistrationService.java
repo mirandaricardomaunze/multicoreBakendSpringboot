@@ -83,7 +83,7 @@ public class StockMovementRegistrationService {
 
         StockMovement movement = quantity.compareTo(BigDecimal.ZERO) > 0
                 ? registerEntry(product, warehouse, quantity, type, batchNumber, serialNumber, description, expirationDate)
-                : registerExit(product, warehouse, quantity.negate(), type, serialNumber, description);
+                : registerExit(product, warehouse, quantity.negate(), type, batchNumber, serialNumber, description);
         InventoryValueEvents.publish(eventPublisher, product, warehouse, quantity, type, movement, description);
         return movement;
     }
@@ -115,9 +115,12 @@ public class StockMovementRegistrationService {
     }
 
     private StockMovement registerExit(Product product, Warehouse warehouse, BigDecimal absQty,
-                                       StockMovementType movementType, String serialNumber, String description) {
+                                       StockMovementType movementType, String batchNumber, String serialNumber,
+                                       String description) {
         ensureLegacyBatchIfNeeded(product, warehouse);
-        List<ProductBatchService.BatchConsumption> debits = productBatchService.consumeFEFO(product, warehouse, absQty);
+        List<ProductBatchService.BatchConsumption> debits = batchNumber == null || batchNumber.isBlank()
+                ? productBatchService.consumeFEFO(product, warehouse, absQty)
+                : productBatchService.consumePreferring(product, warehouse, absQty, batchNumber);
         List<StockMovement> generated = new ArrayList<>(debits.size());
         for (ProductBatchService.BatchConsumption d : debits) {
             StockMovement movement = saveMovement(product, warehouse, d.quantity().negate(),

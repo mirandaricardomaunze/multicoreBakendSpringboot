@@ -26,6 +26,9 @@ public enum JournalSource {
     /** Payment settling a supplier purchase. */
     SUPPLIER_PAYMENT("Pagamento a fornecedor"),
 
+    /** Confirmed "Custos de Importação" document: freight, duties and brokerage spread over imported goods. */
+    LANDED_COST("Custos de importação"),
+
     /** Approved credit note. */
     CREDIT_NOTE("Nota de crédito"),
 
@@ -50,6 +53,8 @@ public enum JournalSource {
 
     /** Fuel supplied to a fleet vehicle. */
     FLEET_FUEL("Combustível de frota"),
+    /** Maintenance (service, repair, tyres) of a fleet vehicle. */
+    FLEET_MAINTENANCE("Manutenção de frota"),
     STOCK_WASTE("Quebra de existências"),
     STOCK_ADJUSTMENT("Acerto de existências"),
     CARCASS_BREAKDOWN("Desmancha"),

@@ -45,6 +45,21 @@ public class ClientLookup {
         return id == null ? Optional.empty() : clientRepository.findById(id);
     }
 
+    /** Há um cliente com este NUIT ligado à empresa (mesma chave do registo manual). */
+    public boolean existsForCompanyByTaxId(String taxId, Long companyId) {
+        return taxId != null && clientRepository.findByTaxIdAndCompaniesId(taxId, companyId).isPresent();
+    }
+
+    /** Cliente ligado à empresa com este NUIT (a referência das dívidas importadas, IMPORTACAO_DADOS_SPEC §5.2). */
+    public Optional<Client> findForCompanyByTaxId(String taxId, Long companyId) {
+        return taxId == null ? Optional.empty() : clientRepository.findByTaxIdAndCompaniesId(taxId, companyId);
+    }
+
+    /** Há um cliente com este NUIT em qualquer empresa (cliente partilhado). */
+    public boolean existsByTaxId(String taxId) {
+        return taxId != null && clientRepository.findByTaxId(taxId).isPresent();
+    }
+
     /** Clientes da empresa ordenados por nome. */
     public List<Client> listForCompany(Long companyId) {
         return clientRepository.findDistinctByCompaniesIdOrderByName(companyId);

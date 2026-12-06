@@ -350,7 +350,7 @@ public class ComercialProductCatalogService {
                 p.getBusinessUnit() != null ? p.getBusinessUnit().getId() : null,
                 p.getBusinessUnit() != null ? p.getBusinessUnit().getName() : null,
                 p.getBusinessUnit() != null ? p.getBusinessUnit().getCode() : null,
-                p.isTracksExpiry()
+                p.isTracksExpiry(), p.getShelfLifeDays()
         );
     }
 
@@ -360,7 +360,7 @@ public class ComercialProductCatalogService {
                 r.purchasePrice(), r.minStock(), r.unitsPerBox(), r.packagesPerBox(), r.unitsPerPackage(),
                 r.categoryId(), r.saleType(), r.stockTracked(), r.taxRateId(), r.description(), r.wholesalePrice(),
                 r.wholesaleMinQty(), r.netUnitWeightKg(), r.grossUnitWeightKg(), r.businessUnitId());
-        return applyExpiryTracking(created.id(), r.tracksExpiry());
+        return applyExpiryTracking(created.id(), r.tracksExpiry(), r.shelfLifeDays());
     }
 
     public ProductDTO updateProduct(Long id, CreateProductRequest r) {
@@ -368,17 +368,19 @@ public class ComercialProductCatalogService {
                 r.unitsPerBox(), r.packagesPerBox(), r.unitsPerPackage(), r.categoryId(), r.saleType(),
                 r.stockTracked(), r.taxRateId(), r.description(), r.wholesalePrice(), r.wholesaleMinQty(),
                 r.netUnitWeightKg(), r.grossUnitWeightKg(), r.businessUnitId());
-        return applyExpiryTracking(id, r.tracksExpiry());
+        return applyExpiryTracking(id, r.tracksExpiry(), r.shelfLifeDays());
     }
 
     /** Perecível = validade obrigatória nas entradas. {@code null} (cliente anterior) mantém o valor actual. */
-    private ProductDTO applyExpiryTracking(Long productId, Boolean tracksExpiry) {
+    private ProductDTO applyExpiryTracking(Long productId, Boolean tracksExpiry, Integer shelfLifeDays) {
         Product product = productRepository.findByIdAndCompaniesId(productId, CurrentUserContext.getCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Produto não encontrado."));
-        if (tracksExpiry != null && tracksExpiry != product.isTracksExpiry()) {
-            product.setTracksExpiry(tracksExpiry);
-            product = productRepository.save(product);
+        if (tracksExpiry != null) product.setTracksExpiry(tracksExpiry);
+        if (shelfLifeDays != null) {
+            if (shelfLifeDays < 0) throw new BusinessRuleException("O prazo de validade em dias não pode ser negativo.");
+            product.setShelfLifeDays(shelfLifeDays == 0 ? null : shelfLifeDays); // 0 clears it
         }
+        if (tracksExpiry != null || shelfLifeDays != null) product = productRepository.save(product);
         return toDTO(product);
     }
 

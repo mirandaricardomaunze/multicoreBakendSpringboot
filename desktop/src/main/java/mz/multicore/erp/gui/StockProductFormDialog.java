@@ -37,18 +37,11 @@ final class StockProductFormDialog {
         categoryCombo.addItem("Sem categoria");
         for (var c : categories) categoryCombo.addItem(c.name() + "  (" + c.code() + ")");
 
-        JComboBox<String> taxCombo = new JComboBox<>();
-        UIHelper.styleComboBox(taxCombo);
-        taxCombo.addItem("IVA Padrão (16%)");
-        int defaultTaxIdx = 0;
-        for (int i = 0; i < vatRates.size(); i++) {
-            taxCombo.addItem(vatRates.get(i).name());
-            if ("IVA_STANDARD".equals(vatRates.get(i).type())) defaultTaxIdx = i + 1;
-        }
-        if (taxCombo.getItemCount() > 0) taxCombo.setSelectedIndex(defaultTaxIdx);
+        JComboBox<String> taxCombo = StockProductFormBuilder.vatComboWithStandardSelected(vatRates);
 
         final byte[][] imageHolder = {null};
-        JPanel imagePanel = StockProductFormBuilder.createImageChooserPanel(owner, imageHolder); JCheckBox perishableBox = StockProductFormBuilder.perishableCheckBox(); // validade obrigatória se ligado
+        JPanel imagePanel = StockProductFormBuilder.createImageChooserPanel(owner, imageHolder); StockProductFormBuilder.PerishableField perishableBox = StockProductFormBuilder.perishableField(); // validade obrigatória se ligado
+        OnlineShopPublishBox publishBox = OnlineShopPublishBox.forNewProduct(); // LO-UI-02: só depois de gravado
 
         JPanel dialogPanel = UIHelper.createDialogForm(
                 "SKU / Código (Único):", skuField, "Referência:", referenceField, "Código de Barras:", barcodeField,
@@ -57,7 +50,8 @@ final class StockProductFormDialog {
                 "Embalagens por Caixa:", packagesPerBoxField, "Unidades por Embalagem:", unitsPerPackageField,
                 "Total de Unidades por Caixa:", unitsPerBoxField, "Peso líquido/unidade (kg):", netWeightField,
                 "Peso bruto/unidade (kg):", grossWeightField, "Preço Grosso (MT):", wholesalePriceField,
-                "Qtd mín. grosso:", wholesaleMinQtyField, "Validade:", perishableBox, "Descrição:", descField, "Imagem (opcional):", imagePanel
+                "Qtd mín. grosso:", wholesaleMinQtyField, "Validade:", perishableBox.component(), "Loja online:", publishBox.checkBox(),
+                "Descrição:", descField, "Imagem (opcional):", imagePanel
         );
 
         ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow, "Registar Novo Produto", "fas-boxes",
@@ -69,14 +63,14 @@ final class StockProductFormDialog {
                     skuField, referenceField, barcodeField, nameField, salesPriceField, purchasePriceField,
                     minStockField, packagesPerBoxField, unitsPerPackageField, descField, wholesalePriceField,
                     wholesaleMinQtyField, netWeightField, grossWeightField, categoryCombo, taxCombo, categories, vatRates);
-            byte[] selectedImage = imageHolder[0]; boolean perishable = perishableBox.isSelected();
+            byte[] selectedImage = imageHolder[0]; boolean perishable = perishableBox.perishable(); Integer shelfLife = perishableBox.shelfLifeDays();
 
             return () -> {
                 ProductDTO created = owner.comercialApiClient.createProduct(
                         data.sku(), data.reference(), data.barcode(), data.name(), data.salesPrice(), data.purchasePrice(),
                         data.minStock(), data.packaging().unitsPerBox(), data.packaging().packagesPerBox(), data.packaging().unitsPerPackage(),
                         data.categoryId(), "UNIT", true, data.taxRateId(), data.description(),
-                        data.wholesalePrice(), data.wholesaleMinQty(), data.netWeightKg(), data.grossWeightKg(), null, perishable);
+                        data.wholesalePrice(), data.wholesaleMinQty(), data.netWeightKg(), data.grossWeightKg(), null, perishable, shelfLife);
                 if (selectedImage != null) owner.comercialApiClient.updateProductImage(created.id(), selectedImage);
                 createdHolder[0] = created;
                 return created;
@@ -124,7 +118,8 @@ final class StockProductFormDialog {
         for (var r : vatRates) taxCombo.addItem(r.name());
 
         final byte[][] imageHolder = {null};
-        JPanel imagePanel = StockProductFormBuilder.createImageChooserPanel(owner, imageHolder); JCheckBox perishableBox = StockProductFormBuilder.perishableCheckBox(); // validade obrigatória se ligado
+        JPanel imagePanel = StockProductFormBuilder.createImageChooserPanel(owner, imageHolder); StockProductFormBuilder.PerishableField perishableBox = StockProductFormBuilder.perishableField(); // validade obrigatória se ligado
+        OnlineShopPublishBox publishBox = OnlineShopPublishBox.forProduct(owner.onlineShopApiClient); // LO-UI-02
 
         Runnable prefill = () -> {
             ProductDTO p = productCombo.selectedProduct();
@@ -135,7 +130,7 @@ final class StockProductFormDialog {
             packagesPerBoxField.setText(String.valueOf(p.packagesPerBox())); unitsPerPackageField.setText(String.valueOf(p.unitsPerPackage())); unitsPerBoxField.setText(String.valueOf(p.unitsPerBox()));
             netWeightField.setText(p.netUnitWeightKg() == null ? "" : p.netUnitWeightKg().toPlainString()); grossWeightField.setText(p.grossUnitWeightKg() == null ? "" : p.grossUnitWeightKg().toPlainString());
             wholesalePriceField.setText(p.wholesalePrice() == null ? "" : p.wholesalePrice().toPlainString()); wholesaleMinQtyField.setText(p.wholesaleMinQty() == null ? "" : p.wholesaleMinQty().toPlainString());
-            descField.setText(p.description() == null ? "" : p.description()); perishableBox.setSelected(p.tracksExpiry());
+            descField.setText(p.description() == null ? "" : p.description()); perishableBox.set(p.tracksExpiry(), p.shelfLifeDays());
             categoryCombo.setSelectedIndex(0);
             if (p.categoryId() != null) {
                 for (int i = 0; i < categories.size(); i++) {
@@ -149,6 +144,7 @@ final class StockProductFormDialog {
                 }
             }
             imageHolder[0] = null;
+            publishBox.load(p.id());
         };
         productCombo.addActionListener(e -> prefill.run());
         prefill.run();
@@ -160,7 +156,8 @@ final class StockProductFormDialog {
                 "Stock Mínimo:", minStockField, "Embalagens por Caixa:", packagesPerBoxField, "Unidades por Embalagem:", unitsPerPackageField,
                 "Total de Unidades por Caixa:", unitsPerBoxField, "Peso líquido/unidade (kg):", netWeightField,
                 "Peso bruto/unidade (kg):", grossWeightField, "Preço Grosso (MT):", wholesalePriceField,
-                "Qtd mín. grosso:", wholesaleMinQtyField, "Validade:", perishableBox, "Descrição:", descField, "Nova Imagem (opcional):", imagePanel
+                "Qtd mín. grosso:", wholesaleMinQtyField, "Validade:", perishableBox.component(), "Loja online:", publishBox.checkBox(),
+                "Descrição:", descField, "Nova Imagem (opcional):", imagePanel
         );
 
         ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow, "Editar Produto", "fas-edit",
@@ -173,15 +170,17 @@ final class StockProductFormDialog {
                     null, referenceField, barcodeField, nameField, salesPriceField, purchasePriceField,
                     minStockField, packagesPerBoxField, unitsPerPackageField, descField, wholesalePriceField,
                     wholesaleMinQtyField, netWeightField, grossWeightField, categoryCombo, taxCombo, categories, vatRates);
-            byte[] selectedImage = imageHolder[0]; boolean perishable = perishableBox.isSelected();
+            byte[] selectedImage = imageHolder[0]; boolean perishable = perishableBox.perishable(); Integer shelfLife = perishableBox.shelfLifeDays();
+            Runnable publishIfChanged = publishBox.pendingSave(selected.id());
 
             return () -> {
                 owner.comercialApiClient.updateProduct(
                         selected.id(), data.reference(), data.barcode(), data.name(), data.salesPrice(), data.purchasePrice(),
                         data.minStock(), data.packaging().unitsPerBox(), data.packaging().packagesPerBox(), data.packaging().unitsPerPackage(),
                         data.categoryId(), selected.saleType() != null ? selected.saleType() : "UNIT", selected.stockTracked(), data.taxRateId(),
-                        data.description(), data.wholesalePrice(), data.wholesaleMinQty(), data.netWeightKg(), data.grossWeightKg(), selected.businessUnitId(), perishable);
+                        data.description(), data.wholesalePrice(), data.wholesaleMinQty(), data.netWeightKg(), data.grossWeightKg(), selected.businessUnitId(), perishable, shelfLife);
                 if (selectedImage != null) owner.comercialApiClient.updateProductImage(selected.id(), selectedImage);
+                publishIfChanged.run();
                 return null;
             };
         });
