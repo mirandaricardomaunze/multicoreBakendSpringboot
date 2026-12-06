@@ -21,6 +21,7 @@ import jakarta.persistence.LockModeType;
 @Repository
 public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
     List<Invoice> findByCompanyId(Long companyId);
+    Optional<Invoice> findByIdAndCompanyId(Long id, Long companyId);
 
     boolean existsByCompanyId(Long companyId);
 

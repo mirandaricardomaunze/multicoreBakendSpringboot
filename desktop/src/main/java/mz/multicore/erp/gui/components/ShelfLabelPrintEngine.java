@@ -53,7 +53,9 @@ final class ShelfLabelPrintEngine {
         if (job.printDialog()) {
             try {
                 job.print();
-                ToastManager.show(parent, FeedbackType.SUCCESS, "Etiquetas enviadas para a impressora com sucesso.");
+                int labelCount = productsToPrint.size() * copies;
+                ToastManager.show(parent, FeedbackType.SUCCESS, labelCount
+                        + (labelCount == 1 ? " etiqueta enviada" : " etiquetas enviadas") + " para a impressora.");
             } catch (PrinterException ex) {
                 UserErrors.toast(parent, "imprimir etiquetas", ex);
             }

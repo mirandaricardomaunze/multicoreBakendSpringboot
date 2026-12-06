@@ -44,4 +44,12 @@ public final class Spacing {
         XL = Math.round(BASE[5] * f);
         XXL = Math.round(BASE[6] * f);
     }
+
+    /**
+     * The padding around every module of the main window, the same as Vendas (the reference screen). Different
+     * paddings made the tab strip start at 97, 104, 112, 117 or 133 px and jump when changing module.
+     */
+    public static javax.swing.border.EmptyBorder moduleRoot() {
+        return new javax.swing.border.EmptyBorder(SM, SM, SM, SM);
+    }
 }

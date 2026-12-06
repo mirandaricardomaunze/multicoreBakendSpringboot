@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.inventory.service;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
@@ -121,7 +122,7 @@ public class StockAdjustmentCoordinator {
                 null,
                 null,
                 "Ajuste de stock. Motivo: " + request.reason()
-                        + ". Stock anterior: " + current + "; contado: " + request.countedQuantity(),
+                        + ". Stock anterior: " + DisplayNumbers.qty(current) + "; contado: " + DisplayNumbers.qty(request.countedQuantity()),
                 null
         );
         if (operation != null) {
@@ -130,8 +131,8 @@ public class StockAdjustmentCoordinator {
         }
         auditLogService.logCurrent("STOCK_ADJUSTMENT",
                 "Produto " + product.getSku() + " no armazém " + warehouse.getName()
-                        + ". Anterior: " + current + "; contado: " + request.countedQuantity()
-                        + "; diferença: " + delta + ". Motivo: " + request.reason());
+                        + ". Anterior: " + DisplayNumbers.qty(current) + "; contado: " + DisplayNumbers.qty(request.countedQuantity())
+                        + "; diferença: " + DisplayNumbers.qty(delta) + ". Motivo: " + request.reason());
         return queryService.toDTO(movement);
     }
 

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.session.DesktopSession;
 import mz.multicore.erp.desktop.session.DesktopSessionStore;
@@ -39,19 +40,11 @@ import mz.multicore.erp.gui.components.RecentItemsHistoryManager;
 import mz.multicore.erp.desktop.client.HRApiClient;
 import mz.multicore.erp.desktop.client.AiAssistantApiClient;
 
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.DefaultListCellRenderer;
-import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
-import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -167,7 +160,7 @@ public class MainFrame extends JFrame {
             mz.multicore.erp.desktop.client.PickupApiClient pickupApiClient,
             mz.multicore.erp.desktop.client.BulkStockApiClient bulkStockApiClient,
             mz.multicore.erp.desktop.client.ProjectsApiClient projectsApiClient,
-            mz.multicore.erp.desktop.client.SectorApiClients sectorApiClients,
+            mz.multicore.erp.desktop.client.SectorApiClients sectorApiClients, mz.multicore.erp.desktop.client.ChangeFeedApiClient changeFeedApiClient,
             mz.multicore.erp.desktop.client.DataImportApiClient dataImportApiClient, mz.multicore.erp.desktop.client.ExchangeRateApiClient exchangeRateApiClient, mz.multicore.erp.desktop.client.ApiKeyApiClient apiKeyApiClient, mz.multicore.erp.desktop.client.WebhookApiClient webhookApiClient, mz.multicore.erp.desktop.client.OnlineShopApiClient onlineShopApiClient) {
         this.desktopSessionStore = desktopSessionStore;
         this.versionApiClient = versionApiClient;
@@ -204,6 +197,8 @@ public class MainFrame extends JFrame {
             sellerDashboardPanel = sellerSession
                     ? new SellerDashboardPanel(comercialApiClient, posApiClient, this::handleSellerDashboardAction)
                     : null;
+            // "Ver detalhes" opens from any table: it needs printing (PDF) and the audit log (history).
+            mz.multicore.erp.gui.components.RecordDetailsServices.register(printApiClient, auditApiClient);
             stockPanel = sellerSession ? null : new StockPanel(inventoryApiClient, comercialApiClient, stockTransferApiClient, inventoryCountApiClient, productCategoryApiClient, printApiClient, stockWasteApiClient, inventoryPhysicalCountingApiClient, onlineShopApiClient);
             comercialPanel  = new ComercialPanel(comercialApiClient, inventoryApiClient, financeApiClient, creditNoteApiClient, debitNoteApiClient, posApiClient, movimentosApiClient, promotionApiClient, printApiClient,
                     productionApiClient, fleetApiClient,
@@ -275,6 +270,10 @@ public class MainFrame extends JFrame {
         if (notificationCoordinator != null) notificationCoordinator.attachNavComponents(topBar, sidebar);
         breadcrumb = new MainFrameBreadcrumb(topBar, contentPanel);
         statusBar = new mz.multicore.erp.gui.components.StatusBar();
+        if (versionApiClient != null) {
+            statusBar.setOnUpdateClick(new MainFrameClientUpdate(this, statusBar, versionApiClient, posApiClient,
+                    desktopSessionStore)::start);
+        }
 
         JPanel centerContainer = new JPanel(new BorderLayout());
         centerContainer.setOpaque(false);
@@ -304,6 +303,10 @@ public class MainFrame extends JFrame {
         }
 
         startSubscriptionWatch();
+        // Reloads the visible screen when another station changes data; stops when this frame closes.
+        mz.multicore.erp.gui.components.AutoRefreshCoordinator.start(this, changeFeedApiClient::current,
+                () -> desktopSessionStore.requireSession().activeCompanyId(), this::refreshActivePanel,
+                this::refreshNotificationBadgeAsync);
     }
 
     private void addCard(JComponent panel, String name) {
@@ -324,13 +327,7 @@ public class MainFrame extends JFrame {
         }
     }
 
-    /**
-     * Aviso discreto no rodapé quando o servidor já tem versão mais recente.
-     *
-     * <p>Fora do EDT (a chamada é HTTP) e <b>à prova de falha</b>: se o servidor não responder,
-     * não há aviso nenhum e a loja continua a trabalhar. Um problema a verificar a versão nunca
-     * pode impedir alguém de vender.
-     */
+    /** Aviso no rodapé de versão nova no servidor; fora do EDT e nunca impede de vender. */
     private void adjustSidebarForPos(boolean entering) {
         if (sidebar == null) return;
         if (entering && !sidebar.isCollapsedState() && PosLayout.shouldCollapseSidebar(getWidth())) {
@@ -519,6 +516,7 @@ public class MainFrame extends JFrame {
             else if (comp instanceof RecurringContractsPanel p) p.onPanelSelected();
             else if (comp instanceof QualityPanel p)    p.onPanelSelected();
             else if (comp instanceof ApprovalsPanel p)  p.onPanelSelected();
+            else if (comp instanceof ForensicAuditPanel p) p.loadData();
             else if (comp instanceof POSPanel p)        p.onPanelSelected();
             else if (comp instanceof StockPanel p)      p.onPanelSelected();
             else if (comp instanceof StockSideScreen p) p.onPanelSelected();
@@ -526,6 +524,7 @@ public class MainFrame extends JFrame {
             else if (comp instanceof ConfigPanel p)     p.onPanelSelected();
             else if (comp instanceof NotificationsPanel p) p.onPanelSelected();
             else if (comp instanceof PlataformaPanel p) p.onPanelSelected();
+            else if (comp instanceof JComponent page && sectorModules != null) sectorModules.onSelected(page);
         }
     }
 
@@ -567,7 +566,7 @@ public class MainFrame extends JFrame {
 
     public void openCurrencyDialog() {
         new mz.multicore.erp.gui.components.CurrencyExchangeDialog(this, BigDecimal.valueOf(1000), res -> {
-            ToastManager.success(this, "Câmbio: " + res.foreignAmount() + " " + res.currency().name() + " = " + res.mznEquivalent() + " MT");
+            ToastManager.success(this, "Câmbio: " + DisplayNumbers.money(res.foreignAmount()) + " " + res.currency().name() + " = " + DisplayNumbers.money(res.mznEquivalent()) + " MT");
         }).setVisible(true);
     }
 

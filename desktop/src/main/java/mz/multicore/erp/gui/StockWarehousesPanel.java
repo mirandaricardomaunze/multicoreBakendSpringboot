@@ -15,7 +15,7 @@ final class StockWarehousesPanel {
     private final StockPanel owner;
 
     private final JLabel kpiActiveWarehouses = new JLabel("0");
-    private final JLabel kpiActiveSubtitle = new JLabel("0 loja(s) POS · 0 depósito(s)");
+    private final JLabel kpiActiveSubtitle = new JLabel("0 lojas POS · 0 depósitos");
     private final JLabel kpiTotalCapacity = new JLabel("—");
     private final JLabel kpiTotalStockValue = new JLabel("0,00 MT");
     private final JLabel kpiDistributionNetwork = new JLabel("0 Tipos");

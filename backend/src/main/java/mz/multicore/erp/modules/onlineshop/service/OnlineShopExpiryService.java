@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.onlineshop.service;
 
+import mz.multicore.erp.architecture.format.DisplayDurations;
+
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.comercial.model.Order;
@@ -26,7 +28,7 @@ import java.time.LocalDateTime;
 @Service
 public class OnlineShopExpiryService {
 
-    static final String AUTO_CANCEL_REASON = "Cancelada automaticamente: encomenda da loja online não facturada em %d dia(s).";
+    static final String AUTO_CANCEL_REASON = "Cancelada automaticamente: encomenda da loja online não facturada em %s.";
 
     private static final Logger log = LoggerFactory.getLogger(OnlineShopExpiryService.class);
 
@@ -53,7 +55,7 @@ public class OnlineShopExpiryService {
 
     private int cancelExpired(OnlineShopSettings shop, Long companyId, LocalDateTime now) {
         int days = shop.getAutoCancelDays();
-        String reason = String.format(AUTO_CANCEL_REASON, days);
+        String reason = String.format(AUTO_CANCEL_REASON, DisplayDurations.days(days));
         int cancelled = 0;
         for (Order order : orderLookup.listCancellableByOriginCreatedBefore(companyId, OrderOrigin.LOJA_ONLINE,
                 now.minusDays(days))) {

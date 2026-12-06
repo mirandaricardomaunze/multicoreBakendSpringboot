@@ -142,7 +142,7 @@ class PrintModalHarnessTest {
     void intervaloRecusaOQueNaoExisteEExplicaPorque() {
         assertThatThrownBy(() -> withRange("7").resolvePages(3))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("3 página(s)");
+                .hasMessageContaining("3 páginas");
         assertThatThrownBy(() -> withRange("abc").resolvePages(3))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("1,3-5");

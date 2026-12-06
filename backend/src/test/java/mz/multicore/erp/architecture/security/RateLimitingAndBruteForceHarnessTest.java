@@ -100,7 +100,7 @@ class RateLimitingAndBruteForceHarnessTest {
         BusinessRuleException ex = assertThrows(BusinessRuleException.class,
                 () -> loginRateLimiter.checkAllowed(username, ip));
         assertTrue(ex.getMessage().contains("Demasiadas tentativas falhadas"));
-        assertTrue(ex.getMessage().contains("minuto(s)"));
+        assertTrue(ex.getMessage().contains(" minutos.") || ex.getMessage().contains(" minuto."));
     }
 
     @Test
@@ -174,7 +174,7 @@ class RateLimitingAndBruteForceHarnessTest {
         UserSecurityRequestsDTOs.VerifyManagerPinResponse res4 = appUserService.verifyManagerPin("4444", clientIp);
         assertFalse(res4.approved());
         assertTrue(res4.message().contains("Bloqueado por"));
-        assertTrue(res4.message().contains("minuto(s)"));
+        assertTrue(res4.message().contains(" minutos ") || res4.message().contains(" minuto "));
     }
 
     @Test

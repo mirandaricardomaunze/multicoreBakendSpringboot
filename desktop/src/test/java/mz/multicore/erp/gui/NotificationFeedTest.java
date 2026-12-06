@@ -90,7 +90,7 @@ class NotificationFeedTest {
         assertEquals(1, items.size());
         assertEquals("Contratos", items.get(0).type());
         assertTrue(items.get(0).title().contains("Ana Sitoe"));
-        assertTrue(items.get(0).title().contains("12 dia(s)"));
+        assertTrue(items.get(0).title().contains("12 dias"));
         assertTrue(items.get(0).detail().contains("CTR-2026/3"));
     }
 

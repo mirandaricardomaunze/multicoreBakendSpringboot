@@ -38,6 +38,9 @@ credenciais previsíveis, anexos clínicos em claro, sessões sem limite e conta
 - As sessões expiradas são removidas de 10 em 10 minutos e em cada login.
 - Cada utilizador tem até 10 sessões; ao exceder, cai a mais antiga.
 - Um login válido limpa só o contador da própria conta. O contador do IP expira sozinho.
+- O IP do login só usa `X-Forwarded-For` quando a ligação imediata vem do proxy configurado;
+  usa o último endereço da cadeia para impedir que um prefixo enviado pelo cliente altere
+  o contador de tentativas.
 - As sessões ficam na base de dados (`auth_sessions`, V136): reiniciar ou actualizar o backend não
   desliga ninguém, e várias instâncias partilham as mesmas sessões.
 - A tabela guarda só o SHA-256 do token. Quem a lê não consegue usar uma sessão.

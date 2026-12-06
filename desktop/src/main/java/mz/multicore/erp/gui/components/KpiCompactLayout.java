@@ -49,7 +49,7 @@ final class KpiCompactLayout {
         card.setMinimumSize(new Dimension(KpiCard.STANDARD_CARD_MIN_WIDTH, HEIGHT));
 
         if (parts.icon() != null && parts.iconCode() != null) {
-            Color accent = card.getClientProperty("kpi.accent") instanceof Color c ? c : parts.title().getForeground();
+            Color accent = card.getClientProperty(KpiAccent.ICON_ACCENT) instanceof Color c ? c : parts.title().getForeground();
             parts.icon().setIcon(UIHelper.icon(parts.iconCode(), ICON_SIZE, accent));
             card.add(parts.icon(), BorderLayout.WEST);
         }

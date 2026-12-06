@@ -12,6 +12,7 @@ import java.util.Set;
  */
 public final class StatusTone {
 
+    /** A draft ("Rascunho") is NEUTRAL: it has not entered any flow yet, and blue text read as a link. */
     public enum Tone { GOOD, BAD, WARN, INFO, NEUTRAL }
 
     private static final Set<String> GOOD = Set.of(

@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.users.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.ManagerPinRateLimiter;
@@ -21,7 +22,6 @@ import java.util.List;
 public class ManagerPinService {
 
     private static final String LOCKED_PREFIX = "Demasiadas tentativas de PIN incorrecto. Bloqueado por ";
-    private static final String LOCKED_SUFFIX = " minuto(s) para protecção de segurança.";
 
     private final AppUserRepository appUserRepository;
     private final PasswordEncoder passwordEncoder;
@@ -98,6 +98,6 @@ public class ManagerPinService {
     }
 
     private static VerifyManagerPinResponse locked(long remainingMinutes) {
-        return new VerifyManagerPinResponse(false, null, LOCKED_PREFIX + remainingMinutes + LOCKED_SUFFIX);
+        return new VerifyManagerPinResponse(false, null, LOCKED_PREFIX + DisplayCounts.of(remainingMinutes, "minuto", "minutos") + " para protecção de segurança.");
     }
 }

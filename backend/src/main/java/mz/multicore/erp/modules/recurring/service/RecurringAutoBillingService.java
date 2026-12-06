@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.recurring.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
@@ -103,8 +105,8 @@ public class RecurringAutoBillingService {
     }
 
     static String summary(BatchBillingResultDTO result) {
-        String text = result.invoicesGenerated() + " fatura(s), " + DisplayNumbers.money(result.totalBilledAmount())
-                + " MT, de " + result.contractsProcessed() + " contrato(s) a facturar";
+        String text = DisplayCounts.of(result.invoicesGenerated(), "fatura", "faturas") + ", " + DisplayNumbers.money(result.totalBilledAmount())
+                + " MT, de " + DisplayCounts.of(result.contractsProcessed(), "contrato", "contratos") + " a facturar";
         return result.errors().isEmpty() ? text + "." : text + "; " + result.errors().size() + " com erro: "
                 + String.join(" | ", result.errors());
     }

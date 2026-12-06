@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui.integrations;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+
 import mz.multicore.erp.desktop.client.ApiKeyApiClient;
 import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.*;
@@ -96,7 +98,7 @@ public class ApiKeysPanel extends JPanel {
             if (key.active()) active++;
         }
         statusLabel.setText(SignedInUser.isAdmin()
-                ? active + " chave(s) activa(s) de " + keys.size()
+                ? DisplayCounts.of(active, "chave activa", "chaves activas") + " de " + keys.size()
                 : ADMIN_ONLY);
         updateActions();
     }

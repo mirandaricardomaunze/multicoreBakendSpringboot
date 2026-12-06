@@ -57,7 +57,7 @@ public class SystemMonitoringTabsBuilder {
                 boolean upToDate = "UP_TO_DATE".equalsIgnoreCase(st);
                 boolean failed = "FAILED".equalsIgnoreCase(st);
                 l.setForeground(upToDate ? UIHelper.APPROVED_GREEN : (failed ? UIHelper.REJECTED_RED : UIHelper.TEXT_MUTED));
-                l.setText(upToDate ? "Actualizado" : (failed ? "Falhado" : "Nao agendado"));
+                l.setText(upToDate ? "Actualizado" : (failed ? "Falhado" : "Não agendado"));
                 l.setFont(l.getFont().deriveFont(Font.BOLD));
                 return l;
             }
@@ -81,7 +81,7 @@ public class SystemMonitoringTabsBuilder {
         testSoundBtn.setIcon(UIHelper.icon("fas-volume-up", 14, Color.WHITE));
         testSoundBtn.addActionListener(e -> {
             SoundAlertManager.getInstance().playTestAlertAsync();
-            ToastManager.success(parentDialog, "Tom de alarme de emergência disparado para o canal de áudio.");
+            ToastManager.success(parentDialog, "Alarme sonoro de teste tocado no altifalante deste posto.");
         });
         leftActions.add(testSoundBtn);
 

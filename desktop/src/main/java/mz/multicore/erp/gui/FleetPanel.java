@@ -24,7 +24,7 @@ public final class FleetPanel extends JPanel {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DecimalFormat KM_FMT = new DecimalFormat("#,##0 Km");
-    private static final DecimalFormat CONSUMPTION_FMT = new DecimalFormat("#0.0 Km/L");
+    private static final DecimalFormat CONSUMPTION_FMT = new DecimalFormat("#0.0 Km/L", java.text.DecimalFormatSymbols.getInstance(java.util.Locale.forLanguageTag("pt-MZ")));
 
     private final FleetApiClient fleetApiClient;
     private final FuelOperationsCoordinator fuelCoordinator;
@@ -41,7 +41,7 @@ public final class FleetPanel extends JPanel {
 
     private final JTextField searchField = TableFilter.searchField("Pesquisar por matrícula, marca, modelo ou condutor...");
     private final JComboBox<String> fuelFilterCombo = TableFilter.combo("Todos os Combustíveis", "Gasóleo (Diesel)", "Gasolina", "Híbrido", "Eléctrico");
-    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os Estados", "Operacional", "Manutenção", "Inspecção", "Fora de serviço", "Vendido");
+    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os estados", "Operacional", "Manutenção", "Inspecção", "Fora de serviço", "Vendido");
 
     public FleetPanel(FleetApiClient fleetApiClient) {
         this.fleetApiClient = fleetApiClient;
@@ -49,20 +49,10 @@ public final class FleetPanel extends JPanel {
 
         setLayout(new BorderLayout(0, 12));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.LG, Spacing.XL, Spacing.XL, Spacing.XL));
+        setBorder(Spacing.moduleRoot());
 
-        JPanel headerPanel = new JPanel();
-        headerPanel.setOpaque(false);
-        headerPanel.setLayout(new BoxLayout(headerPanel, BoxLayout.Y_AXIS));
-
-        JPanel titleRow = new JPanel(new BorderLayout());
-        titleRow.setOpaque(false);
-
-        feedback.setAlignmentX(Component.LEFT_ALIGNMENT);
-        titleRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        headerPanel.add(titleRow);
-        headerPanel.add(Box.createVerticalStrut(6));
-        headerPanel.add(feedback);
+        // Only the feedback banner sits above the KPIs: it hides itself when empty, so the KPI strip starts at the
+        // module margin like Armazéns. An empty title row and a strut used to push it 18 px lower.
 
         JPanel kpiGrid = KpiCard.createGrid(4);
         kpiGrid.add(KpiCard.createCard("Viaturas em Operação", kpiActiveCount, "Frota operacional activa",
@@ -76,7 +66,7 @@ public final class FleetPanel extends JPanel {
 
         JPanel northStack = new JPanel(new BorderLayout(0, 12));
         northStack.setOpaque(false);
-        northStack.add(headerPanel, BorderLayout.NORTH);
+        northStack.add(feedback, BorderLayout.NORTH);
         northStack.add(kpiGrid, BorderLayout.CENTER);
         add(northStack, BorderLayout.NORTH);
 

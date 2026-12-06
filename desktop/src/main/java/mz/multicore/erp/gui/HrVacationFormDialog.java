@@ -25,7 +25,7 @@ public final class HrVacationFormDialog {
 
         DateField startField = new DateField(LocalDate.now());
         DateField endField = new DateField(LocalDate.now().plusDays(15));
-        JSpinner yearSpinner = new JSpinner(new SpinnerNumberModel(LocalDate.now().getYear(), 2000, 2100, 1));
+        JSpinner yearSpinner = UIHelper.createYearSpinner(LocalDate.now().getYear());
         JTextField notesField = new JTextField();
         UIHelper.styleTextField(notesField);
 
@@ -53,7 +53,7 @@ public final class HrVacationFormDialog {
             UIHelper.runWithProgress(owner, "A submeter pedido de férias…",
                     () -> owner.hrApiClient.submitVacation(req),
                     ignored -> {
-                        owner.showSuccess("Pedido de férias submetido.");
+                        owner.showSuccess("Pedido de férias de " + emp.name() + " submetido.");
                         onSubmitted.run();
                     }, owner::showActionError);
         } catch (Exception ex) {

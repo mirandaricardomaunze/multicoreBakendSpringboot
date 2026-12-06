@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.accounting;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.desktop.client.AccountingApiClient;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.accounting.dto.TrialBalanceLineDTO;
@@ -56,10 +57,12 @@ public final class AccountingTrialBalanceTab extends JPanel {
 
     private void adjustInventory() {
         UIHelper.runWithProgress(this, "A acertar existências…", accountingApiClient::adjustInventory, result -> {
-            String detail = String.format("Mercadorias: stock %,.2f MT, contabilidade %,.2f MT. Produtos acabados: stock %,.2f MT, "
-                            + "contabilidade %,.2f MT.", result.goodsStockValue(), result.goodsBookValue(),
-                    result.finishedStockValue(), result.finishedBookValue());
-            feedback.show(FeedbackType.SUCCESS, result.posted() ? "Existências acertadas" : "Existências já estavam certas",
+            String detail = "Mercadorias: stock " + DisplayNumbers.money(result.goodsStockValue())
+                    + " MT, contabilidade " + DisplayNumbers.money(result.goodsBookValue())
+                    + " MT. Produtos acabados: stock " + DisplayNumbers.money(result.finishedStockValue())
+                    + " MT, contabilidade " + DisplayNumbers.money(result.finishedBookValue()) + " MT.";
+            feedback.show(FeedbackType.SUCCESS, result.posted()
+                            ? "Existências acertadas ao stock físico" : "Existências já coincidiam com o stock",
                     detail, null, null);
             loadTrialBalance();
         }, error -> feedback.show(FeedbackType.ERROR, "Não foi possível acertar as existências", error.getMessage(), null, null));

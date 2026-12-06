@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.components;
 
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeBrands;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeRegular;
@@ -129,7 +130,8 @@ class UiPrecisionHarnessTest {
     void cartaoUsaFundoDoTemaEFaixaDaMetrica() {
         ModernPanel card = KpiCard.createCard("Vendas", "12.500,00 MT", "Hoje", "fas-coins", UIHelper.ACCENT_BLUE);
         assertEquals(UIHelper.BG_CARD, card.getBackground());
-        assertEquals(KpiCard.resolvePalette(UIHelper.ACCENT_BLUE).accent, card.getClientProperty("kpi.accent"));
+        // KFC-08: uma métrica sem alerta não leva cor própria (o azul era só decoração).
+        assertEquals(KpiCard.slatePalette(UIHelper.isLight()).accent, card.getClientProperty("kpi.accent"));
     }
 
     @Test // UP-11, UP-12
@@ -140,6 +142,21 @@ class UiPrecisionHarnessTest {
         assertEquals(neutral, card.getClientProperty("kpi.accent"));
         value.setText("3 Artigos");
         assertEquals(KpiCard.redPalette(UIHelper.isLight()).accent, card.getClientProperty("kpi.accent"));
+    }
+
+    @Test // UP-14 (KFC-09)
+    void iconeDoCartaoLevaACorDaMetrica() {
+        Assumptions.assumeFalse(UIHelper.isHighContrast());
+        ModernPanel sales = KpiCard.createCard("Vendas", "12.500,00 MT", "Hoje", "fas-coins", UIHelper.ACCENT_BLUE);
+        assertEquals(KpiCard.resolvePalette(UIHelper.ACCENT_BLUE).accent, sales.getClientProperty(KpiAccent.ICON_ACCENT));
+
+        JLabel value = new JLabel("0 Artigos");
+        ModernPanel alerts = KpiCard.createCard("Alertas", value, "Stock baixo", "fas-exclamation-triangle", UIHelper.REJECTED_RED);
+        Color red = KpiCard.redPalette(UIHelper.isLight()).accent;
+        assertEquals(red, alerts.getClientProperty(KpiAccent.ICON_ACCENT), "ícone com cor mesmo a zero; o aviso é a faixa");
+        assertEquals(KpiCard.slatePalette(UIHelper.isLight()).accent, alerts.getClientProperty("kpi.accent"));
+        value.setText("3 Artigos");
+        assertEquals(red, alerts.getClientProperty(KpiAccent.ICON_ACCENT));
     }
 
     @Test // UP-13

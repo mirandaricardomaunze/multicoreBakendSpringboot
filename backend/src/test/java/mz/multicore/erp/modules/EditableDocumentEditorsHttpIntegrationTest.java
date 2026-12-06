@@ -72,7 +72,7 @@ class EditableDocumentEditorsHttpIntegrationTest {
     }
 
     @Test
-    void purchaseOrderCanBeUpdatedBeforeReceiptAndLocksAfterPartialReceipt() throws Exception {
+    void purchaseOrderCanBeUpdatedBeforeReceiptAndOnlyAboveReceivedAfterPartialReceipt() throws Exception {
         Context context = context();
         long supplierId = supplierId(context);
         JsonNode created = json(postJson("/api/purchases/orders", context, """
@@ -106,9 +106,20 @@ class EditableDocumentEditorsHttpIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PARTIALLY_RECEIVED")));
 
-        putJson("/api/purchases/orders/" + id, context,
+        // Com recepção parcial o gestor ainda altera o que falta receber (decisão 2026-12-05)...
+        JsonNode amended = json(putJson("/api/purchases/orders/" + id, context,
                 purchaseOrderUpdate(context, supplierId, received.get("version").asLong(), 6,
-                        "Tentativa bloqueada"))
+                        "Mais artigos depois da primeira entrega"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.orderNumber").value(number))
+                .andExpect(jsonPath("$.status").value("PARTIALLY_RECEIVED"))
+                .andExpect(jsonPath("$.lines[0].quantity").value(6))
+                .andExpect(jsonPath("$.lines[0].receivedQuantity").value(1)));
+
+        // ...mas nunca abaixo do que já entrou em stock.
+        putJson("/api/purchases/orders/" + id, context,
+                purchaseOrderUpdate(context, supplierId, amended.get("version").asLong(), 0,
+                        "Tentativa abaixo do recebido").replace("\"quantity\":0", "\"quantity\":0.5"))
                 .andExpect(status().isBadRequest());
     }
 

@@ -74,14 +74,21 @@ public class WeighbridgePanel extends JPanel {
     private JComponent buildLive() {
         liveWeight.setFont(Typography.HERO);
         liveWeight.setForeground(UIHelper.TEXT_LIGHT);
-        liveWeight.setIcon(UIHelper.icon("fas-truck", 26, UIHelper.ACCENT_BLUE));
-        liveWeight.setIconTextGap(12);
         liveStatus.setForeground(UIHelper.TEXT_MUTED);
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout(14, 2));
         card.setBorder(new EmptyBorder(Spacing.MD, Spacing.LG, Spacing.MD, Spacing.LG));
-        card.add(liveWeight, BorderLayout.WEST);
-        card.add(liveStatus, BorderLayout.CENTER);
+        card.add(new JLabel(UIHelper.icon("fas-truck", 26, UIHelper.ACCENT_BLUE)), BorderLayout.WEST);
+        // A caption over the reading, like the base-unit card: a lone "—" next to a truck said nothing (2026-12-05).
+        JLabel caption = new JLabel("Peso na báscula");
+        caption.setFont(Typography.BODY);
+        caption.setForeground(UIHelper.TEXT_MUTED);
+        JPanel reading = new JPanel(new BorderLayout(0, 2));
+        reading.setOpaque(false);
+        reading.add(caption, BorderLayout.NORTH);
+        reading.add(liveWeight, BorderLayout.CENTER);
+        card.add(reading, BorderLayout.CENTER);
+        card.add(liveStatus, BorderLayout.EAST);
         return card;
     }
 

@@ -83,7 +83,8 @@ public class DrawerSettingsPanel extends JPanel {
         UIHelper.runWithProgress(this, "A abrir a gaveta…", () -> {
             CashDrawer.open(settings);
             return null;
-        }, ok -> ToastManager.success(this, "Comando enviado. Se a gaveta não abriu, experimente o outro pino."),
+        }, ok -> ToastManager.success(this, "Comando de abertura enviado pela impressora " + settings.printer()
+                + ". Se a gaveta não abriu, experimente o outro pino."),
                 error -> ToastManager.show(this, FeedbackType.ERROR, error.getMessage()));
     }
 }

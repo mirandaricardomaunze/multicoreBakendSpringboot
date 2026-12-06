@@ -222,7 +222,7 @@ public class ReturnablesPanel extends JPanel {
             return () -> { result[0] = api.record(request); return null; };
         });
         if (!dialog.showDialog() || result[0] == null) return;
-        ToastManager.success(this, qty(result[0].quantity()) + " " + result[0].itemName() + (out ? " entregue(s) a " : " recebido(s) de ")
+        ToastManager.success(this, qty(result[0].quantity()) + " " + result[0].itemName() + (out ? " — entrega a " : " — devolução de ")
                 + result[0].clientName() + ".");
         reload();
     }

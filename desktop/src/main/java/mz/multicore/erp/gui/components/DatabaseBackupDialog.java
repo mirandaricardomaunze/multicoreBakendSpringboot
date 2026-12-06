@@ -67,7 +67,7 @@ public class DatabaseBackupDialog extends JDialog {
         statusLabel.setFont(Typography.EMPHASIS_BOLD);
         statusLabel.setForeground(UIHelper.TEXT_LIGHT);
 
-        lastRunLabel = new JLabel("Última cópia automática: --");
+        lastRunLabel = new JLabel("Última cópia automática: —");
         lastRunLabel.setFont(Typography.BODY);
         lastRunLabel.setForeground(UIHelper.TEXT_MUTED);
 
@@ -194,7 +194,7 @@ public class DatabaseBackupDialog extends JDialog {
                     String path = get();
                     if (path != null) {
                         resultSummaryLabel.setIcon(UIHelper.icon("fas-check-circle", 14, UIHelper.APPROVED_GREEN));
-                        resultSummaryLabel.setText("Cópia de segurança gerada com sucesso: " + path);
+                        resultSummaryLabel.setText("Cópia de segurança gerada em " + path + ".");
                         resultSummaryLabel.setForeground(UIHelper.APPROVED_GREEN);
                         loadData();
                     }

@@ -132,7 +132,7 @@ public class RecentItemsDialog extends JDialog {
         body.add(scroll, BorderLayout.CENTER);
 
 
-        ModernButton clearBtn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Limpar Histórico"));
+        ModernButton clearBtn = ButtonStyles.destructive(UIHelper.createSecondaryButton("Limpar Histórico"));
         clearBtn.setIcon(UIHelper.icon("fas-trash-alt", 13, UIHelper.REJECTED_RED));
         clearBtn.addActionListener(e -> {
             boolean confirmed = ModernMessageDialog.confirm(

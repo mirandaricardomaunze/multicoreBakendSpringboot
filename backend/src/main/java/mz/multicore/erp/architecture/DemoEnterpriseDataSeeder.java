@@ -90,17 +90,17 @@ public class DemoEnterpriseDataSeeder {
             referenceSeeder.seedDefaultAdmin();
             return;
         }
-        Company ptCompany = createCompany("Multicore Portugal Lda", "501982736", "contacto@multicore.pt", "Avenida da Liberdade 100, Lisboa");
+        Company matolaCompany = createCompany("Multicore Matola Lda", "401982736", "geral@multicore-matola.co.mz", "Avenida União Africana 210, Matola");
         Company mzCompany = createCompany("Multicore Moçambique Lda", "400123456", "contacto@multicore.co.mz", "Avenida 24 de Julho 1500, Maputo");
-        referenceSeeder.seedDefaultAdmin(ptCompany, mzCompany);
+        referenceSeeder.seedDefaultAdmin(matolaCompany, mzCompany);
 
         productLookup.findAllCategories().forEach(category -> {
-            category.getCompanies().add(ptCompany);
+            category.getCompanies().add(matolaCompany);
             category.getCompanies().add(mzCompany);
             productCommandService.saveCategory(category);
         });
         taxRateLookup.listAll().forEach(rate -> {
-            rate.getCompanies().add(ptCompany);
+            rate.getCompanies().add(matolaCompany);
             rate.getCompanies().add(mzCompany);
             taxRateCommands.saveTaxRate(rate);
         });
@@ -108,48 +108,50 @@ public class DemoEnterpriseDataSeeder {
         AppUser mariaUser = createAppUser("maria", "Maria Santos", "EMPLOYEE");
         AppUser joaoUser = createAppUser("joao", "João Silva", "MANAGER");
         AppUser anaUser = createAppUser("ana", "Ana Costa", "ADMIN");
-        mariaUser.grantCompany(ptCompany, "EMPLOYEE");
-        joaoUser.grantCompany(ptCompany, "MANAGER");
-        anaUser.grantCompany(ptCompany, "ADMIN");
+        mariaUser.grantCompany(matolaCompany, "EMPLOYEE");
+        joaoUser.grantCompany(matolaCompany, "MANAGER");
+        anaUser.grantCompany(matolaCompany, "ADMIN");
         anaUser.grantCompany(mzCompany, "ADMIN");
         userCommands.saveUsers(List.of(mariaUser, joaoUser, anaUser));
 
-        Warehouse whLisboa = createWarehouse("Armazém Lisboa Central", "Lisboa", ptCompany);
-        createWarehouse("Armazém Porto Norte", "Porto", ptCompany);
+        Warehouse whMatola = createWarehouse("Armazém Matola Central", "Matola", matolaCompany);
+        createWarehouse("Armazém Machava", "Machava", matolaCompany);
         Warehouse whMaputo = createWarehouse("Armazém Maputo Porto", "Maputo", mzCompany);
         createWarehouse("Armazém Beira Centro", "Beira", mzCompany);
 
-        createSupplier("Distribuidor Software Portugal Lda", "509182736", "contacto@distribuidores.pt", "Zona Industrial, Porto", ptCompany);
+        createSupplier("Distribuidora Grossista da Matola, Lda", "400918273", "vendas@grossistamatola.co.mz", "Parque Industrial de Beluluane, Matola", matolaCompany);
         createSupplier("Importadora Tecnológica Maputo", "400987654", "contacto@importadortec.co.mz", "Avenida de Angola, Maputo", mzCompany);
 
-        Employee maria = createEmployee(ptCompany, "PT-001", "Maria Santos", "maria.santos@multicore.pt",
+        Employee maria = createEmployee(matolaCompany, "MT-001", "Maria Santos", "maria.santos@multicore.co.mz",
                 "Recursos Humanos", "1250.00", "EMPLOYEE", LocalDate.of(2022, 1, 10), mariaUser);
-        Employee joao = createEmployee(ptCompany, "PT-002", "João Silva", "joao.silva@multicore.pt",
+        Employee joao = createEmployee(matolaCompany, "MT-002", "João Silva", "joao.silva@multicore.co.mz",
                 "Comercial", "2100.00", "MANAGER", LocalDate.of(2021, 5, 3), joaoUser);
-        createEmployee(mzCompany, "MZ-001", "Ana Costa", "ana.costa@multicore.pt",
+        createEmployee(mzCompany, "MZ-001", "Ana Costa", "ana.costa@multicore.co.mz",
                 "Administração", "3800.00", "ADMIN", LocalDate.of(2020, 2, 17), null);
 
-        Client techSol = createClient("Tech Solutions Lda", "501234567", "financeiro@techsolutions.pt", "Avenida da Boavista 1200, Porto", ptCompany);
-        Client padaria = createClient("Padaria Central do Minho", "509876543", "geral@padariaminho.pt", "Rua Principal 45, Braga", ptCompany);
+        Client techSol = createClient("Soluções Tecnológicas da Matola, Lda", "400234567", "financeiro@solucoestec.co.mz", "Avenida Samora Machel 1200, Matola", matolaCompany);
+        Client padaria = createClient("Padaria Central da Machava", "400876543", "geral@padariamachava.co.mz", "Rua Principal 45, Machava", matolaCompany);
 
         TaxRate ivaExempt = taxRateLookup.findByCode("IVAEXMT").orElse(null);
         TaxRate ivaReduced = taxRateLookup.findByCode("IVA5").orElse(null);
         TaxRate ivaNormal = taxRateLookup.findByCode("IVA16").orElse(null);
 
-        Product erpLic = createProduct("MER-ARROZ-5KG", "MRC-0001", "5601000000017", "Arroz Agulha 5kg", "550.00", "430.00", "20.000", "Saco de arroz agulha de 5kg", ivaExempt, ptCompany, mzCompany);
-        Product support = createProduct("MER-ACUCAR-1KG", "MRC-0002", "5601000000024", "Açúcar Branco 1kg", "95.00", "72.00", "40.000", "Pacote de açúcar branco refinado de 1kg", ivaExempt, ptCompany, mzCompany);
-        Product techServ = createProduct("MER-OLEO-1L", "MRC-0003", "5601000000031", "Óleo Alimentar 1L", "165.00", "130.00", "30.000", "Garrafa de óleo alimentar de 1 litro", ivaNormal, ptCompany, mzCompany);
-        Product partsProduct = createProduct("MER-FARINHA-1KG", "MRC-0004", "5601000000048", "Farinha de Trigo 1kg", "80.00", "58.00", "35.000", "Pacote de farinha de trigo de 1kg", ivaExempt, ptCompany, mzCompany);
-        Product feijao = createProduct("MER-FEIJAO-1KG", "MRC-0005", "5601000000055", "Feijão Manteiga 1kg", "180.00", "140.00", "25.000", "Pacote de feijão manteiga de 1kg", ivaExempt, ptCompany, mzCompany);
-        Product massa = createProduct("MER-MASSA-500G", "MRC-0006", "5601000000062", "Massa Esparguete 500g", "70.00", "48.00", "50.000", "Pacote de massa esparguete de 500g", ivaReduced, ptCompany, mzCompany);
+        Product erpLic = createProduct("MER-ARROZ-5KG", "MRC-0001", "5601000000017", "Arroz Agulha 5kg", "550.00", "430.00", "20.000", "Saco de arroz agulha de 5kg", ivaExempt, matolaCompany, mzCompany);
+        Product support = createProduct("MER-ACUCAR-1KG", "MRC-0002", "5601000000024", "Açúcar Branco 1kg", "95.00", "72.00", "40.000", "Pacote de açúcar branco refinado de 1kg", ivaExempt, matolaCompany, mzCompany);
+        Product techServ = createProduct("MER-OLEO-1L", "MRC-0003", "5601000000031", "Óleo Alimentar 1L", "165.00", "130.00", "30.000", "Garrafa de óleo alimentar de 1 litro", ivaNormal, matolaCompany, mzCompany);
+        Product partsProduct = createProduct("MER-FARINHA-1KG", "MRC-0004", "5601000000048", "Farinha de Trigo 1kg", "80.00", "58.00", "35.000", "Pacote de farinha de trigo de 1kg", ivaExempt, matolaCompany, mzCompany);
+        Product feijao = createProduct("MER-FEIJAO-1KG", "MRC-0005", "5601000000055", "Feijão Manteiga 1kg", "180.00", "140.00", "25.000", "Pacote de feijão manteiga de 1kg", ivaExempt, matolaCompany, mzCompany);
+        Product massa = createProduct("MER-MASSA-500G", "MRC-0006", "5601000000062", "Massa Esparguete 500g", "70.00", "48.00", "50.000", "Pacote de massa esparguete de 500g", ivaReduced, matolaCompany, mzCompany);
 
-        seedWarehouseStocks(whLisboa, erpLic, support, "120.000", techServ, partsProduct, feijao, massa);
+        seedWarehouseStocks(whMatola, erpLic, support, "120.000", techServ, partsProduct, feijao, massa);
         seedWarehouseStocks(whMaputo, erpLic, support, "95.000", techServ, partsProduct, feijao, massa);
 
-        createTreasuryAccount("Caixa Geral de Depósitos - Conta à Ordem", "PT50 0035 0123 4567 8901 23", "18500.00", ptCompany);
-        createTreasuryAccount("Millennium BCP - Investimentos", "PT50 0033 0987 6543 2101 24", "45000.00", mzCompany);
+        createTreasuryAccount("BCI — Conta à Ordem", "MZ59 0008 0000 1234 5678 9012 3", "18500.00", matolaCompany);
+        treasuryAccounts.openCashAccount(matolaCompany, "Caixa da Loja", new BigDecimal("5000.00"));
+        createTreasuryAccount("Millennium bim — Conta à Ordem", "MZ59 0001 0000 9876 5432 1012 4", "45000.00", mzCompany);
+        treasuryAccounts.openCashAccount(mzCompany, "Caixa da Loja", new BigDecimal("5000.00"));
 
-        CurrentUserContext.runAsSystem(ptCompany.getId(), () -> seedTicketsAndExpenses(padaria, techSol, maria, joao));
+        CurrentUserContext.runAsSystem(matolaCompany.getId(), () -> seedTicketsAndExpenses(padaria, techSol, maria, joao));
     }
 
     private Company createCompany(String name, String taxId, String email, String address) {
@@ -265,9 +267,9 @@ public class DemoEnterpriseDataSeeder {
                 techSol.getId(), "Migração de Base de Dados para Nuvem",
                 "Pretende-se migrar as tabelas de faturação históricas para a nuvem Multicore."));
 
-        submitExpenseAs("maria", "EMPLOYEE", new CreateExpenseClaimRequest(maria.getId(), new BigDecimal("35.50"), "MEALS", "Almoço com cliente de Braga"));
-        submitExpenseAs("maria", "EMPLOYEE", new CreateExpenseClaimRequest(maria.getId(), new BigDecimal("180.00"), "TRAVEL", "Deslocação em trabalho a Braga (combustível e portagens)"));
-        submitExpenseAs("joao", "MANAGER", new CreateExpenseClaimRequest(joao.getId(), new BigDecimal("750.00"), "LODGING", "Estadia de 4 dias no Hotel Ritz para conferência anual de parceiros"));
+        submitExpenseAs("maria", "EMPLOYEE", new CreateExpenseClaimRequest(maria.getId(), new BigDecimal("35.50"), "MEALS", "Almoço com cliente na Machava"));
+        submitExpenseAs("maria", "EMPLOYEE", new CreateExpenseClaimRequest(maria.getId(), new BigDecimal("180.00"), "TRAVEL", "Deslocação em trabalho a Xai-Xai (combustível e portagens)"));
+        submitExpenseAs("joao", "MANAGER", new CreateExpenseClaimRequest(joao.getId(), new BigDecimal("750.00"), "LODGING", "Estadia de 4 dias no Hotel Cardoso para conferência anual de parceiros"));
     }
 
     private void submitExpenseAs(String username, String role, CreateExpenseClaimRequest request) {

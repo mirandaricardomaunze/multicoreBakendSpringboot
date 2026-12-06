@@ -106,7 +106,8 @@ public final class HrTerminationFormDialog {
         UIHelper.runWithProgress(owner, "A cessar o vínculo…",
                 () -> owner.hrApiClient.terminate(request),
                 ignored -> {
-                    owner.showSuccess("Cessação registada; o acerto fica por pagar até ser liquidado.");
+                    owner.showSuccess("Cessação de " + preview.employeeName()
+                            + " registada; o acerto fica por pagar até ser liquidado.");
                     if (onSuccess != null) onSuccess.run();
                     owner.refreshData();
                 }, owner::showActionError);

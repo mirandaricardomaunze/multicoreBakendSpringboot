@@ -76,7 +76,7 @@ class ProductSearchComboBoxHarnessTest {
         assertTrue(label.contains("REF-AG"));
         assertTrue(label.contains("5600001"));
         assertTrue(label.contains("Água Mineral"));
-        assertTrue(label.contains("100.00 MT"));
+        assertTrue(label.contains("100,00 MT"));
     }
 
     private ProductSearchComboBox createCombo() throws Exception {

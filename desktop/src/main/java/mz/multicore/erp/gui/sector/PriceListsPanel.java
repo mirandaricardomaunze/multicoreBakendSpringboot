@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.sector;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.PricingApiClient;
@@ -323,7 +324,8 @@ public class PriceListsPanel extends JPanel {
 
     private void openListDialog(PriceListDTO existing) {
         PriceListFormDialog.show(this, pricingApiClient, existing, saved -> {
-            ToastManager.success(this, existing == null ? "Tabela criada." : "Tabela actualizada.");
+            ToastManager.success(this, "Tabela de preços «" + saved.name() + "» "
+                    + (existing == null ? "criada." : "actualizada."));
             Long companyId = CurrentUserContext.findCurrentCompanyId();
             UIHelper.loadAsync(this, () -> pricingApiClient.lists(companyId), loaded -> {
                 applyLists(loaded, saved.id());
@@ -353,7 +355,7 @@ public class PriceListsPanel extends JPanel {
                 ignored -> {
                     listTable.clearSelection();
                     reload();
-                    ToastManager.success(this, "Tabela eliminada.");
+                    ToastManager.success(this, "Tabela de preços «" + list.name() + "» eliminada.");
                 },
                 error -> feedback.show(FeedbackType.ERROR, "Não foi possível eliminar a tabela", error.getMessage(), null, null));
     }
@@ -364,7 +366,8 @@ public class PriceListsPanel extends JPanel {
         PriceListItemDialog.show(this, pricingApiClient, comercialApiClient, list, existing, saved -> {
             loadSelectedDetail();
             reload();
-            ToastManager.success(this, "Preço guardado.");
+            ToastManager.success(this, "Preço de «" + saved.productName() + "» na tabela «" + list.name()
+                    + "» guardado: " + DisplayNumbers.money(saved.price()) + " MT.");
         }, feedback);
     }
 

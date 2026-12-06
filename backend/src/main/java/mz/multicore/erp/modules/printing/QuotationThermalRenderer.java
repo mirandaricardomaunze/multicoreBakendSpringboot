@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.printing;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import com.lowagie.text.Chunk;
 import com.lowagie.text.Element;
 import com.lowagie.text.Phrase;
@@ -55,7 +56,7 @@ public class QuotationThermalRenderer {
         for (QuotationLine line : quotation.getLines()) {
             Phrase phrase = new Phrase();
             phrase.add(new Chunk(line.getProduct().getName(), PdfTheme.bodyFont()));
-            String detail = line.getQuantity() + " un. × " + MoneyFormat.formatPlain(line.getUnitPrice());
+            String detail = DisplayNumbers.qty(line.getQuantity()) + " un. × " + MoneyFormat.formatPlain(line.getUnitPrice());
             if (line.getDiscountPercentage() != null && line.getDiscountPercentage().signum() > 0) detail += " (-" + MoneyFormat.formatQty(line.getDiscountPercentage()) + "%)";
             phrase.add(new Chunk("\n" + detail, PdfTheme.smallFont()));
             PdfPCell cell = new PdfPCell(phrase);

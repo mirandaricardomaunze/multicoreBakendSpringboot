@@ -1,9 +1,12 @@
 package mz.multicore.erp.architecture.security;
 
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletRequest;
 import mz.multicore.erp.modules.publicapi.service.ApiKeyAuthenticationService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -14,37 +17,25 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.IpAddressMatcher;
 
 /**
- * Configuração de segurança endurecida para hospedagem: o {@link TokenAuthenticationFilter} valida o
- * token opaco e o filtro recusa {@code /api/**} sem token válido (login/logout e health públicos).
- * O {@link SecurityInterceptor} continua por cima a resolver empresa/papel e a auditar. As chamadas
- * em processo do desktop não passam por este filtro (não são HTTP), pelo que não são afectadas.
- * Exemplo do endurecimento aplicado:
- *
- *   .authorizeHttpRequests(auth -> auth
- *       .requestMatchers("/api/auth/**").permitAll()
- *       .requestMatchers("/api/admin/**").hasRole("ADMIN")
- *       .anyRequest().authenticated()
- *   )
- *
- * O {@link PasswordEncoder} já é BCrypt — usado em {@code AppUserService} para hash novo
- * e migração suave dos hashes em texto-plano legados.
+ * Protects the HTTP boundary with opaque bearer sessions. Only login, logout, version and
+ * health are accessible remotely without a session. Operational endpoints remain
+ * available inside the backend host for diagnostics.
  */
 @Configuration
 public class SecurityConfig {
+
+    private static final IpAddressMatcher LOOPBACK_IPV4 = new IpAddressMatcher("127.0.0.0/8");
+    private static final IpAddressMatcher LOOPBACK_IPV6 = new IpAddressMatcher("::1");
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    /**
-     * Stub vazio para suprimir {@code UserDetailsServiceAutoConfiguration} (que gera uma
-     * password aleatória no arranque). A autenticação real é feita pelo desktop via
-     * {@code AppUserService.authenticate(...)}. Quando existir login HTTP, substituir este
-     * stub por um adaptador que delega ao {@code AppUserService}.
-     */
+    /** Prevents Spring from creating a default user; authentication uses opaque sessions. */
     @Bean
     public UserDetailsService userDetailsService() {
         return new InMemoryUserDetailsManager();
@@ -71,15 +62,22 @@ public class SecurityConfig {
                 // o SecurityContext). Login/logout e o health check ficam públicos. O SecurityInterceptor
                 // continua a resolver empresa/papel e a auditar por cima disto.
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                         .requestMatchers("/api/auth/login", "/api/auth/logout").permitAll()
-                        // Versão é pública como o health: o desktop pergunta-a ANTES do login,
-                        // e um cliente bloqueado por ser antigo tem de a poder consultar.
                         .requestMatchers("/api/version").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers("/actuator/info", "/actuator/metrics", "/actuator/metrics/**",
+                                "/actuator/prometheus").access((authentication, context) ->
+                                new AuthorizationDecision(isLoopback(context.getRequest())))
+                        .requestMatchers("/h2-console/**", "/swagger-ui.html", "/swagger-ui/**",
+                                "/v3/api-docs", "/v3/api-docs/**").access((authentication, context) ->
+                                new AuthorizationDecision(isLoopback(context.getRequest())))
                         // Loja online: montra e encomendas sem login; limites por IP no filtro abaixo. LO-04.
                         .requestMatchers(OnlineShopRoutes.PATTERN).permitAll()
+                        // Static pages of the manager portal and the online shop; their API calls stay under /api/**.
+                        .requestMatchers("/portal", "/portal/**", "/loja", "/loja/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
-                        .anyRequest().permitAll()
+                        .anyRequest().denyAll()
                 )
                 .exceptionHandling(e -> e.authenticationEntryPoint((request, response, ex) ->
                         response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Autenticação necessária.")))
@@ -95,5 +93,9 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable);
         return http.build();
+    }
+
+    private static boolean isLoopback(HttpServletRequest request) {
+        return LOOPBACK_IPV4.matches(request) || LOOPBACK_IPV6.matches(request);
     }
 }

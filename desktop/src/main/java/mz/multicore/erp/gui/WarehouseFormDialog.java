@@ -36,11 +36,11 @@ final class WarehouseFormDialog {
         allowsSalesCheck.setForeground(UIHelper.TEXT_LIGHT);
 
         JPanel dialogPanel = UIHelper.createDialogForm(
-                "Nome do Armazem:", nameField,
-                "Numero do Armazem:", numberField,
+                "Nome do Armazém:", nameField,
+                "Número do Armazém:", numberField,
                 "Tipo:", typeCombo,
                 "Capacidade:", capacityField,
-                "Localizacao / Endereco:", locField,
+                "Localização / Endereço:", locField,
                 "Responsável:", managerField,
                 "Telefone:", phoneField,
                 "Vendas:", allowsSalesCheck
@@ -80,8 +80,8 @@ final class WarehouseFormDialog {
                 return owner.inventoryApiClient.createWarehouse(new CreateWarehouseRequest(
                         name, warehouseNumber, capacity, location, companyId, type, allowsSales, manager, phone));
             }, ignored -> {
-                owner.showStockSuccess(editing ? "Armazém '" + name + "' actualizado."
-                        : "Armazém '" + name + "' criado com sucesso.");
+                owner.showStockSuccess(editing ? "Armazém «" + name + "» actualizado."
+                        : "Armazém «" + name + "» criado.");
                 owner.onPanelSelected();
             }, owner::showStockError);
         } catch (NumberFormatException ex) {

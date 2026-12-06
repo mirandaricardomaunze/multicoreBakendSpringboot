@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.comercial.service;
 
+import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.comercial.dto.CollectionRadarItemDTO;
 import mz.multicore.erp.modules.comercial.dto.CollectionRadarSummaryDTO;
 import mz.multicore.erp.modules.comercial.dto.CollectionReminderTemplateDTO;
@@ -9,6 +11,7 @@ import mz.multicore.erp.modules.comercial.model.Invoice;
 import mz.multicore.erp.modules.comercial.model.InvoiceStatus;
 import mz.multicore.erp.modules.comercial.repository.InvoiceRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -23,6 +26,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 
 class CollectionRadarServiceTest {
 
@@ -33,6 +38,12 @@ class CollectionRadarServiceTest {
     void setUp() {
         invoiceRepository = Mockito.mock(InvoiceRepository.class);
         radarService = new CollectionRadarService(invoiceRepository);
+        CurrentUserContext.setCurrentCompanyId(1L);
+    }
+
+    @AfterEach
+    void tearDown() {
+        CurrentUserContext.clear();
     }
 
     private Invoice createMockInvoice(Long id, String number, Client client, BigDecimal total, BigDecimal paid,
@@ -146,7 +157,7 @@ class CollectionRadarServiceTest {
         Invoice inv = createMockInvoice(10L, "FT-2026/99", c, new BigDecimal("50000.00"), BigDecimal.ZERO,
                 LocalDate.now().minusDays(45), LocalDate.now().minusDays(15));
 
-        when(invoiceRepository.findById(10L)).thenReturn(Optional.of(inv));
+        when(invoiceRepository.findByIdAndCompanyId(10L, 1L)).thenReturn(Optional.of(inv));
 
         CollectionReminderTemplateDTO wa = radarService.generateReminderTemplate(10L, "WHATSAPP");
         assertNotNull(wa);
@@ -166,5 +177,22 @@ class CollectionRadarServiceTest {
         assertNotNull(sms);
         assertEquals("SMS", sms.channel());
         assertTrue(sms.message().startsWith("Multicore ERP:"));
+    }
+
+    @Test
+    void rejectsReminderForInvoiceOutsideActiveCompany() {
+        assertThrows(BusinessRuleException.class,
+                () -> radarService.generateReminderTemplate(99L, "EMAIL"));
+        verify(invoiceRepository).findByIdAndCompanyId(99L, 1L);
+        verify(invoiceRepository, never()).findById(99L);
+    }
+
+    @Test
+    void rejectsForeignCompanyForRadarLists() {
+        assertThrows(BusinessRuleException.class,
+                () -> radarService.getRadarSummary(2L, LocalDate.now()));
+        assertThrows(BusinessRuleException.class,
+                () -> radarService.getRadarItems(2L, null, LocalDate.now()));
+        verify(invoiceRepository, never()).findOutstandingWithClient(eq(2L), any());
     }
 }

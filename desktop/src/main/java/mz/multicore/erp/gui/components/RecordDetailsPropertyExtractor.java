@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.components;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.modules.comercial.dto.ClientDTO;
 import mz.multicore.erp.modules.comercial.dto.OrderDTO;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
@@ -12,9 +13,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Extrator semântico de propriedades e resolutor de temas para a ficha de detalhes.
- */
+/** Fields, header line and highlighted values of the details dialog, all in the table's own formatting. */
 public final class RecordDetailsPropertyExtractor {
 
     public record HeaderTheme(String icon, Color accent) {}
@@ -30,7 +29,7 @@ public final class RecordDetailsPropertyExtractor {
             if (order.clientTaxId() != null) list.add(new RecordDetailsDialog.PropertyItem("NUIT / NIF", order.clientTaxId()));
             if (order.walkInName() != null && !order.walkInName().isBlank()) list.add(new RecordDetailsDialog.PropertyItem("Comprador", order.walkInName()));
             list.add(new RecordDetailsDialog.PropertyItem("Estado", order.statusLabel() != null ? order.statusLabel() : order.status()));
-            list.add(new RecordDetailsDialog.PropertyItem("Valor Total", String.format("%.2f MT", order.totalAmount())));
+            list.add(new RecordDetailsDialog.PropertyItem("Valor Total", UIHelper.formatMzn(order.totalAmount())));
             if (order.kindLabel() != null) list.add(new RecordDetailsDialog.PropertyItem("Via / Tipo de Encomenda", order.kindLabel()));
             if (order.warehouseName() != null) list.add(new RecordDetailsDialog.PropertyItem("Armazém Origem", order.warehouseName()));
             if (order.paymentTerms() != null) list.add(new RecordDetailsDialog.PropertyItem("Termos de Pagamento", order.paymentTerms()));
@@ -40,16 +39,14 @@ public final class RecordDetailsPropertyExtractor {
                 list.add(new RecordDetailsDialog.PropertyItem("Data de Entrega Prevista", order.deliveryOverdue() ? d + " (em atraso)" : d));
             }
             if (order.quotationNumber() != null && !order.quotationNumber().isBlank()) list.add(new RecordDetailsDialog.PropertyItem("Cotação de Origem", order.quotationNumber()));
-            list.add(new RecordDetailsDialog.PropertyItem("Impressões Oficiais", order.printCount() + " vez(es)"));
+            list.add(new RecordDetailsDialog.PropertyItem("Impressões Oficiais", DisplayCounts.of(order.printCount(), "vez", "vezes")));
             return list;
         }
 
         for (int col = 0; col < table.getColumnCount(); col++) {
             if (RecordDetailsDialog.isHidden(table, col)) continue;
-            String label = table.getColumnName(col);
-            Object rawVal = table.getValueAt(row, col);
-            String val = RecordDetailsDialog.valueText(rawVal);
-            list.add(new RecordDetailsDialog.PropertyItem(label, val.isBlank() ? "—" : val));
+            String val = RecordDetailsText.shown(table, row, col);
+            list.add(new RecordDetailsDialog.PropertyItem(table.getColumnName(col), val.isBlank() ? "—" : val));
         }
 
         if (product != null) {
@@ -63,17 +60,17 @@ public final class RecordDetailsPropertyExtractor {
                 list.add(new RecordDetailsDialog.PropertyItem("Referência de Fabricante", product.reference()));
             }
             if (product.purchasePrice() != null && list.stream().noneMatch(p -> p.label().toLowerCase().contains("custo") || p.label().toLowerCase().contains("compra"))) {
-                list.add(new RecordDetailsDialog.PropertyItem("Preço de Custo (Compra)", String.format("%.2f MT", product.purchasePrice())));
+                list.add(new RecordDetailsDialog.PropertyItem("Preço de Custo (Compra)", UIHelper.formatMzn(product.purchasePrice())));
             }
             if (product.unitPrice() != null && product.purchasePrice() != null) {
                 BigDecimal margin = product.unitPrice().subtract(product.purchasePrice());
                 if (product.purchasePrice().compareTo(BigDecimal.ZERO) > 0) {
                     BigDecimal pct = margin.multiply(BigDecimal.valueOf(100)).divide(product.purchasePrice(), 1, RoundingMode.HALF_UP);
-                    list.add(new RecordDetailsDialog.PropertyItem("Margem Bruta Estimada", String.format("%.2f MT (%s%%)", margin, pct.toPlainString())));
+                    list.add(new RecordDetailsDialog.PropertyItem("Margem Bruta Estimada", UIHelper.formatMzn(margin) + " (" + mz.multicore.erp.architecture.format.DisplayNumbers.qty(pct) + "%)"));
                 }
             }
             if (product.minStock() != null && list.stream().noneMatch(p -> p.label().toLowerCase().contains("mínimo") || p.label().toLowerCase().contains("minimo"))) {
-                list.add(new RecordDetailsDialog.PropertyItem("Stock Mínimo de Segurança", product.minStock().toPlainString() + " un."));
+                list.add(new RecordDetailsDialog.PropertyItem("Stock Mínimo de Segurança", mz.multicore.erp.architecture.format.DisplayNumbers.qty(product.minStock()) + " un"));
             }
             if (product.taxRateLabel() != null && list.stream().noneMatch(p -> p.label().toLowerCase().contains("taxa") || p.label().toLowerCase().contains("iva"))) {
                 list.add(new RecordDetailsDialog.PropertyItem("Taxa de IVA", product.taxRateLabel()));
@@ -95,7 +92,7 @@ public final class RecordDetailsPropertyExtractor {
                 list.add(new RecordDetailsDialog.PropertyItem("Morada / Sede", client.address()));
             }
             if (client.creditLimit() != null && list.stream().noneMatch(p -> p.label().toLowerCase().contains("limite"))) {
-                list.add(new RecordDetailsDialog.PropertyItem("Limite de Crédito", String.format("%.2f MT", client.creditLimit())));
+                list.add(new RecordDetailsDialog.PropertyItem("Limite de Crédito", UIHelper.formatMzn(client.creditLimit())));
             }
         }
 
@@ -128,7 +125,7 @@ public final class RecordDetailsPropertyExtractor {
         for (int col = 0; col < table.getColumnCount(); col++) {
             if (RecordDetailsDialog.isHidden(table, col)) continue;
             String colName = table.getColumnName(col);
-            String valStr = RecordDetailsDialog.valueText(table.getValueAt(row, col));
+            String valStr = RecordDetailsText.shown(table, row, col);
             if (colName == null) continue;
             String colLower = colName.toLowerCase();
 
@@ -149,20 +146,22 @@ public final class RecordDetailsPropertyExtractor {
                 Color accent = (colLower.contains("total") || colLower.contains("valor") || colLower.contains("preço") || colLower.contains("saldo"))
                         ? UIHelper.APPROVED_GREEN : UIHelper.ACCENT_CYAN;
                 String kpiIcon = colLower.contains("qtd") || colLower.contains("quantidade") ? "fas-boxes" : "fas-money-bill-wave";
-                dialog.addKpi(colName, valStr.isBlank() ? "—" : valStr, "Atributo destacado", accent, kpiIcon);
+                dialog.addKpi(colName, valStr.isBlank() ? "—" : valStr, null, accent, kpiIcon);
                 kpiCount++;
             }
         }
 
         if (order != null && kpiCount == 0) {
-            dialog.addKpi("Valor Total", String.format("%.2f MT", order.totalAmount()), "Total com impostos", UIHelper.APPROVED_GREEN, "fas-money-bill-wave");
+            dialog.addKpi("Valor Total", UIHelper.formatMzn(order.totalAmount()), "Com impostos", UIHelper.APPROVED_GREEN, "fas-money-bill-wave");
             if (order.lines() != null) dialog.addKpi("Linhas de Artigos", String.valueOf(order.lines().size()), "Produtos no documento", UIHelper.ACCENT_BLUE, "fas-boxes");
             if (order.warehouseName() != null) dialog.addKpi("Armazém Origem", order.warehouseName(), "Local de expedição", UIHelper.ACCENT_CYAN, "fas-warehouse");
         } else if (product != null && kpiCount == 0) {
-            if (product.unitPrice() != null) dialog.addKpi("Preço de Venda", String.format("%.2f MT", product.unitPrice()), "Preço unitário", UIHelper.APPROVED_GREEN, "fas-money-bill-wave");
-            if (product.purchasePrice() != null) dialog.addKpi("Preço de Custo", String.format("%.2f MT", product.purchasePrice()), "Custo de aquisição", UIHelper.ACCENT_CYAN, "fas-coins");
-            if (product.minStock() != null) dialog.addKpi("Stock Mínimo", product.minStock().toPlainString() + " un.", "Segurança", UIHelper.PENDING_YELLOW, "fas-cubes");
+            if (product.unitPrice() != null) dialog.addKpi("Preço de Venda", UIHelper.formatMzn(product.unitPrice()), null, UIHelper.APPROVED_GREEN, "fas-money-bill-wave");
+            if (product.purchasePrice() != null) dialog.addKpi("Preço de Custo", UIHelper.formatMzn(product.purchasePrice()), null, UIHelper.ACCENT_CYAN, "fas-coins");
+            if (product.minStock() != null) dialog.addKpi("Stock Mínimo", mz.multicore.erp.architecture.format.DisplayNumbers.qty(product.minStock()) + " un", null, UIHelper.PENDING_YELLOW, "fas-cubes");
         }
-        dialog.setStatusBadge(statusText != null && !statusText.isBlank() ? statusText : (order != null ? order.status() : "REGISTO"), severity);
+        String status = statusText != null && !statusText.isBlank() ? statusText : (order != null ? order.statusLabel() : null);
+        if (status != null && !status.isBlank()) dialog.setStatusBadge(status, severity);
+        else dialog.hideStatusBadge();
     }
 }

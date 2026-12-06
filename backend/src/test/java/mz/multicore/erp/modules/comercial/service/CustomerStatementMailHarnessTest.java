@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.comercial.service;
 
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.comercial.dto.EmailDispatchResultDTO;
@@ -12,14 +14,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.MailSendException;
 
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.when;
 
 class CustomerStatementMailHarnessTest {
@@ -83,6 +89,7 @@ class CustomerStatementMailHarnessTest {
                 LocalDate.now()
         );
 
+        mailService = new CustomerStatementMailService(printService, clientRepository, mailSenderProvider, true);
         EmailDispatchResultDTO result = mailService.sendStatementEmail(req);
 
         assertNotNull(result);
@@ -90,5 +97,53 @@ class CustomerStatementMailHarnessTest {
         assertEquals("financeiro@automecanica.co.mz", result.recipientEmail());
         assertNotNull(result.messageId());
         assertTrue(result.messageId().startsWith("SIM-"));
+    }
+
+    @Test
+    void missingSmtpDoesNotReportDeliveryByDefault() {
+        SendStatementEmailRequest request = validRequest();
+        when(mailSenderProvider.getIfAvailable()).thenReturn(null);
+
+        BusinessRuleException error = assertThrows(BusinessRuleException.class,
+                () -> mailService.sendStatementEmail(request));
+        assertTrue(error.getMessage().contains("não está configurado"));
+    }
+
+    @Test
+    void productionProfileCannotSimulateDelivery() {
+        SendStatementEmailRequest request = validRequest();
+        MockEnvironment environment = new MockEnvironment();
+        environment.setActiveProfiles("prod");
+        mailService = new CustomerStatementMailService(
+                printService, clientRepository, mailSenderProvider, true, environment);
+        when(mailSenderProvider.getIfAvailable()).thenReturn(null);
+
+        BusinessRuleException error = assertThrows(BusinessRuleException.class,
+                () -> mailService.sendStatementEmail(request));
+        assertTrue(error.getMessage().contains("não está configurado"));
+    }
+
+    @Test
+    void smtpFailureDoesNotReportDelivery() {
+        SendStatementEmailRequest request = validRequest();
+        JavaMailSender sender = Mockito.mock(JavaMailSender.class);
+        when(mailSenderProvider.getIfAvailable()).thenReturn(sender);
+        when(sender.createMimeMessage()).thenReturn(new MimeMessage(Session.getInstance(new Properties())));
+        Mockito.doThrow(new MailSendException("SMTP unavailable")).when(sender).send(any(MimeMessage.class));
+
+        BusinessRuleException error = assertThrows(BusinessRuleException.class,
+                () -> mailService.sendStatementEmail(request));
+        assertTrue(error.getMessage().contains("Não foi possível enviar"));
+    }
+
+    private SendStatementEmailRequest validRequest() {
+        Long clientId = 5L;
+        Client client = new Client();
+        client.setId(clientId);
+        client.setName("Cliente Matola");
+        when(clientRepository.findByIdAndCompaniesId(clientId, 1L)).thenReturn(Optional.of(client));
+        when(printService.render(eq(1L), eq(clientId), isNull(), isNull()))
+                .thenReturn("%PDF-1.4 test document".getBytes());
+        return new SendStatementEmailRequest(clientId, "cliente@matola.co.mz", null, null, null, null);
     }
 }

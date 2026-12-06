@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernMessageDialog;
 import mz.multicore.erp.gui.components.PrintPreviewDialog;
@@ -82,7 +83,7 @@ final class BankReconciliationOperationsCoordinator {
         UIHelper.loadAsync(owner,
                 () -> owner.apiClient.closeStatement(st.id(), reason),
                 closed -> {
-                    ToastManager.success(owner, "Extracto bancário fechado e reconciliado com sucesso.");
+                    ToastManager.success(owner, "Extracto " + st.statementReference() + " fechado e reconciliado.");
                     owner.onAccountChanged();
                 },
                 error -> owner.showNotice(FeedbackType.ERROR, "Não foi possível fechar extracto", error.getMessage()));
@@ -91,12 +92,10 @@ final class BankReconciliationOperationsCoordinator {
     /** The manager's reason for closing with lines still pending, or {@code null} when cancelled or left blank. */
     private static String askJustification(BankReconciliationPanel owner, BankStatementDTO st, long pending) {
         JTextArea reasonArea = new JTextArea(4, 40);
-        reasonArea.setLineWrap(true);
-        reasonArea.setWrapStyleWord(true);
-        JPanel form = UIHelper.createDialogForm("Justificação:", new JScrollPane(reasonArea));
+        JPanel form = UIHelper.createDialogForm("Justificação:", NotesArea.wrap(reasonArea, 4));
         boolean accepted = new mz.multicore.erp.gui.components.ModernFormDialog(SwingUtilities.getWindowAncestor(owner),
-                "Fechar com linhas por conciliar", "fas-lock", "O extracto " + st.statementReference() + " tem " + pending
-                        + " linha(s) por conciliar. Explique porque fecha assim; fica gravado e auditado.", form)
+                "Fechar com linhas por conciliar", "fas-lock", "O extracto " + st.statementReference() + " tem "
+                        + mz.multicore.erp.architecture.format.DisplayCounts.of(pending, "linha", "linhas") + " por conciliar. Explique porque fecha assim; fica gravado e auditado.", form)
                 .setConfirmButton("Fechar Extracto", "fas-lock").showDialog();
         if (!accepted) return null;
         String reason = reasonArea.getText().trim();
@@ -119,7 +118,7 @@ final class BankReconciliationOperationsCoordinator {
         UIHelper.loadAsync(owner,
                 () -> owner.apiClient.unmatch(item.id()),
                 unmatched -> {
-                    ToastManager.success(owner, "Conciliação desfeita com sucesso.");
+                    ToastManager.success(owner, "Conciliação do movimento «" + item.description() + "» desfeita.");
                     owner.onStatementChanged();
                 },
                 error -> owner.showNotice(FeedbackType.ERROR, "Erro ao desfazer conciliação", error.getMessage()));

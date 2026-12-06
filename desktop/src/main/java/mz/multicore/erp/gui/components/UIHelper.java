@@ -153,12 +153,12 @@ public class UIHelper {
     public static Color blendColors(Color c1, Color c2, float ratio) { return UiThemeAndWindowSupport.blendColors(c1, c2, ratio); }
     public static Color withAlpha(Color color, int alpha) { return UiThemeAndWindowSupport.withAlpha(color, alpha); }
     public static void initGlobalTheme() { UiThemeAndWindowSupport.initGlobalTheme(); }
-    // ── Botões e controlos de formulário (delega para UiFormControlAndFormatSupport) ──────────
+    // ── Botões e controlos (UiFormControlAndFormatSupport). Secundário e perigo nascem de contorno (regra 10) ──
     public static ModernButton createPrimaryButton(String text) { return new ModernButton(text, ACCENT_BLUE, ACCENT_BLUE_HOVER); }
     public static ModernButton createSuccessButton(String text) { return new ModernButton(text, APPROVED_GREEN, APPROVED_GREEN_HOVER); }
-    public static ModernButton createDangerButton(String text) { return new ModernButton(text, REJECTED_RED, REJECTED_RED_HOVER); }
+    public static ModernButton createDangerButton(String text) { return ButtonStyles.outlineDanger(new ModernButton(text, REJECTED_RED, REJECTED_RED_HOVER)); }
     public static ModernButton createWarningButton(String text) { return new ModernButton(text, PENDING_YELLOW, KPI_WARNING_DARK); }
-    public static ModernButton createSecondaryButton(String text) { return new ModernButton(text, SECONDARY, SECONDARY_HOVER); }
+    public static ModernButton createSecondaryButton(String text) { return ButtonStyles.outline(new ModernButton(text, SECONDARY, SECONDARY_HOVER)); }
     public static ModernButton createButton(String text, Icon icon, Color baseColor, ActionListener listener) { return UiFormControlAndFormatSupport.createButton(text, icon, baseColor, listener); }
     public static ModernButton createRefreshButton(Runnable refreshAction) { return UiFormControlAndFormatSupport.createRefreshButton(refreshAction); }
     public static ModernButton createExportButton(JTable table, String defaultBaseName) { return UiFormControlAndFormatSupport.createExportButton(table, defaultBaseName); }
@@ -169,7 +169,7 @@ public class UIHelper {
     public static JPanel wrapTableWithQuickFilter(JScrollPane scrollPane, JTable table) { return TableQuickFilterBar.wrapWithFilter(scrollPane, table); }
     public static ActionMenuButton createActionMenuButton(String text) {
         ActionMenuButton button = new ActionMenuButton(text);
-        button.setColors(SECONDARY, SECONDARY_HOVER);
+        ButtonStyles.outline(button);
         return button;
     }
     public static ModernButton createIconButton(String accessibleName, String iconCode) { return UiFormControlAndFormatSupport.createIconButton(accessibleName, iconCode); }
@@ -233,7 +233,7 @@ public class UIHelper {
     static boolean looksNumeric(String raw) { return UiTabbedAndTableStyler.looksNumeric(raw); }
     static boolean isNumericColumn(JTable table, int viewCol) { return UiTabbedAndTableStyler.isNumericColumn(table, viewCol); }
     public static void showRowDetailsDialog(JTable table) { RowDetailsInspector.open(table); }
-    public static void styleScrollPane(JScrollPane scroll) { UiTabbedAndTableStyler.styleScrollPane(scroll); }
+    public static void styleScrollPane(JScrollPane scroll) { UiTabbedAndTableStyler.styleScrollPane(scroll); }  public static JScrollPane styledScroll(JTable table) { JScrollPane s = new JScrollPane(table); styleScrollPane(s); return s; }
     public static void styleEmbeddedTableScrollPane(JScrollPane scroll, JTable table, int visibleRows) { UiTabbedAndTableStyler.styleEmbeddedTableScrollPane(scroll, table, visibleRows); }
     public static void ensureHeadersFit(JTable table) { UiTabbedAndTableStyler.ensureHeadersFit(table); }
     public static void ensureColumnFits(JTable table, int column, String widestValue) { UiTabbedAndTableStyler.ensureColumnFits(table, column, widestValue); }

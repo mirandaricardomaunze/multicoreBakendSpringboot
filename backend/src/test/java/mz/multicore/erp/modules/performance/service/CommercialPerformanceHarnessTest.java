@@ -153,10 +153,13 @@ class CommercialPerformanceHarnessTest {
     @Test
     @DisplayName("CDC-BIZ-04: Meta ACHIEVED, MISSED ou CANCELLED não pode ser editada")
     void cdcBiz04_immutableTerminalStatus() {
+        Company company = new Company();
+        company.setId(1L);
         SalesGoal goal = new SalesGoal();
         goal.setId(10L);
+        goal.setCompany(company);
         goal.setStatus(GoalStatus.ACHIEVED);
-        when(salesGoalRepository.findById(10L)).thenReturn(Optional.of(goal));
+        when(salesGoalRepository.findByIdAndCompanyId(10L, 1L)).thenReturn(Optional.of(goal));
 
         UpdateSalesGoalRequest update = new UpdateSalesGoalRequest(
                 "Novo Nome", new BigDecimal("100000.00"), null, null, null, null, null, null, null
@@ -210,10 +213,13 @@ class CommercialPerformanceHarnessTest {
     @Test
     @DisplayName("CDC-BIZ-08: Um SalesGoalBonus já PAID não pode ser alterado")
     void cdcBiz08_paidBonusCannotBeModified() {
+        Company company = new Company();
+        company.setId(1L);
         SalesGoalBonus bonus = new SalesGoalBonus();
         bonus.setId(20L);
+        bonus.setCompany(company);
         bonus.setStatus(BonusStatus.PAID);
-        when(bonusRepository.findById(20L)).thenReturn(Optional.of(bonus));
+        when(bonusRepository.findByIdAndCompanyId(20L, 1L)).thenReturn(Optional.of(bonus));
 
         assertThatThrownBy(() -> salesGoalService.adjustBonus(20L, new AdjustBonusRequest(new BigDecimal("500.00"), "Ajuste")))
                 .isInstanceOf(BusinessRuleException.class)
@@ -237,7 +243,7 @@ class CommercialPerformanceHarnessTest {
         bonus.setStatus(BonusStatus.APPROVED);
         bonus.setApprovedAmount(new BigDecimal("4000.00"));
 
-        when(bonusRepository.findById(30L)).thenReturn(Optional.of(bonus));
+        when(bonusRepository.findByIdAndCompanyId(30L, 1L)).thenReturn(Optional.of(bonus));
         when(payrollPeriodService.isClosed(2026, 10)).thenReturn(true); // Fechado!
 
         assertThatThrownBy(() -> salesGoalService.integrateBonusWithPayroll(30L, 2026, 10))
@@ -259,7 +265,7 @@ class CommercialPerformanceHarnessTest {
         goal.setTargetRevenue(new BigDecimal("50000.00"));
         goal.setBonusValue(BigDecimal.ZERO);
 
-        when(salesGoalRepository.findById(10L)).thenReturn(Optional.of(goal));
+        when(salesGoalRepository.findByIdAndCompanyId(10L, 1L)).thenReturn(Optional.of(goal));
 
         UpdateSalesGoalRequest update = new UpdateSalesGoalRequest(
                 "Meta Outubro Actualizada", new BigDecimal("70000.00"), null, null, null, null, null, null, null
@@ -270,6 +276,92 @@ class CommercialPerformanceHarnessTest {
         verify(auditLogService, times(1)).logEvent(
                 eq("admin"), eq(1L), eq("GOAL_UPDATED"), any(String.class)
         );
+    }
+
+    @Test
+    void partialGoalUpdatePreservesTargetsAndBonusCap() {
+        Company company = new Company();
+        company.setId(1L);
+        SalesGoal goal = new SalesGoal();
+        goal.setId(10L);
+        goal.setCompany(company);
+        goal.setName("Meta inicial");
+        goal.setStatus(GoalStatus.ACTIVE);
+        goal.setTargetRevenue(new BigDecimal("50000.00"));
+        goal.setTargetMargin(new BigDecimal("10000.00"));
+        goal.setBonusCap(new BigDecimal("2000.00"));
+        when(salesGoalRepository.findByIdAndCompanyId(10L, 1L)).thenReturn(Optional.of(goal));
+
+        salesGoalService.updateGoal(10L, new UpdateSalesGoalRequest(
+                "Meta actualizada", null, null, null, null, null, null, null, null));
+
+        assertThat(goal.getTargetRevenue()).isEqualByComparingTo("50000.00");
+        assertThat(goal.getTargetMargin()).isEqualByComparingTo("10000.00");
+        assertThat(goal.getBonusCap()).isEqualByComparingTo("2000.00");
+    }
+
+    @Test
+    void tenantBoundaryRejectsForeignGoalCreationAndQueries() {
+        CreateSalesGoalRequest foreignRequest = new CreateSalesGoalRequest(
+                99L, "Meta externa", GoalPeriod.MONTHLY,
+                LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31),
+                GoalScope.COMPANY, null, null,
+                new BigDecimal("50000.00"), null, null,
+                BonusType.FIXED, BigDecimal.ZERO, null, true);
+
+        assertThatThrownBy(() -> salesGoalService.createGoal(foreignRequest))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("outra empresa");
+        assertThatThrownBy(() -> salesGoalService.listGoals(99L, null, null))
+                .isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> salesGoalService.getGoal(10L, 99L))
+                .isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> salesGoalService.getActiveGoalsSummary(99L))
+                .isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> salesGoalService.listBonuses(99L, null))
+                .isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> employeeRankingService.getRanking(99L, null, null))
+                .isInstanceOf(BusinessRuleException.class);
+        verifyNoInteractions(companyRepository);
+        verify(salesGoalRepository, never()).save(any());
+        verify(bonusRepository, never()).save(any());
+    }
+
+    @Test
+    void tenantBoundaryRejectsForeignGoalIdsBeforeMutationOrProgress() {
+        UpdateSalesGoalRequest update = new UpdateSalesGoalRequest(
+                "Outra meta", new BigDecimal("100000.00"), null, null, null, null, null, null, null);
+
+        assertThatThrownBy(() -> salesGoalService.updateGoal(77L, update))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("Meta não encontrada");
+        assertThatThrownBy(() -> salesGoalService.cancelGoal(77L))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("Meta não encontrada");
+        assertThatThrownBy(() -> salesGoalService.getGoalProgress(77L))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("Meta não encontrada");
+        verify(salesGoalRepository, times(3)).findByIdAndCompanyId(77L, 1L);
+        verify(salesGoalRepository, never()).findById(77L);
+        verify(salesGoalRepository, never()).save(any());
+    }
+
+    @Test
+    void tenantBoundaryRejectsForeignBonusIdsBeforeMutationOrPayroll() {
+        assertThatThrownBy(() -> salesGoalService.approveBonus(88L, null))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("Registo de prémio não encontrado");
+        assertThatThrownBy(() -> salesGoalService.adjustBonus(88L,
+                new AdjustBonusRequest(new BigDecimal("500.00"), "Ajuste autorizado")))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("Registo de prémio não encontrado");
+        assertThatThrownBy(() -> salesGoalService.integrateBonusWithPayroll(88L, 2026, 10))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("Prémio não encontrado");
+        verify(bonusRepository, times(3)).findByIdAndCompanyId(88L, 1L);
+        verify(bonusRepository, never()).findById(88L);
+        verify(bonusRepository, never()).save(any());
+        verifyNoInteractions(payrollPeriodService);
     }
 
     @Test

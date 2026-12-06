@@ -52,6 +52,7 @@ public class ClientesPanel extends JPanel {
         this.customerStatementPanel = statementApiClient != null ? new CustomerStatementPanel(statementApiClient, comercialApiClient) : null;
 
         setLayout(new BorderLayout());
+        setBorder(Spacing.moduleRoot());
         setBackground(UIHelper.BG_DARK);
 
         tabs = new JTabbedPane();
@@ -94,7 +95,7 @@ public class ClientesPanel extends JPanel {
     private JPanel buildDirectoryTab() {
         JPanel panel = new JPanel(new BorderLayout(0, 10));
         panel.setBackground(UIHelper.BG_DARK);
-        panel.setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
+        panel.setBorder(new EmptyBorder(Spacing.XS, 0, 0, 0)); // same margins as Cotações and Pedidos (2026-12-05)
 
         ModernButton viewBtn = UIHelper.createSecondaryButton("Ver Ficha");
         viewBtn.setIcon(UIHelper.icon("fas-id-card", 14, UIHelper.ACCENT_CYAN));
@@ -142,7 +143,7 @@ public class ClientesPanel extends JPanel {
         searchRow.setBorder(new EmptyBorder(0, 0, Spacing.XS, 0));
         card.add(UIHelper.tableCardTop("Gestão de Clientes", searchRow, refreshBtn, moreBtn, newBtn), BorderLayout.NORTH);
 
-        String[] cols = {"ID", "Nome", "NUIT / NIF", "Email", "Endereço", "Prazo (dias)", "Limite de Crédito"};
+        String[] cols = {"ID", "Nome", "NUIT / NIF", "Email", "Endereço", "Prazo de pagamento", "Limite de Crédito"};
         model = new DefaultTableModel(cols, 0) {
             @Override
             public boolean isCellEditable(int r, int c) {

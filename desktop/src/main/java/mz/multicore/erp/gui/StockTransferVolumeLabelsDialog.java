@@ -34,7 +34,7 @@ public class StockTransferVolumeLabelsDialog extends JDialog {
     private final JPanel previewCardContainer = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 10));
 
     public StockTransferVolumeLabelsDialog(Window owner, StockTransferDTO transfer) {
-        super(owner, "Etiquetas de Volume — " + transfer.transferNumber(), ModalityType.APPLICATION_MODAL);
+        super(owner, "Etiquetas de Volume — " + orDash(transfer.transferNumber()), ModalityType.APPLICATION_MODAL);
         this.transfer = transfer;
 
         setLayout(new BorderLayout(0, 12));
@@ -125,6 +125,16 @@ public class StockTransferVolumeLabelsDialog extends JDialog {
         previewCardContainer.repaint();
     }
 
+    // The preview is a printed label: white paper with dark ink in every theme. Theme text colours made it near-white on
+    // white in Dark and High Contrast (gallery review, 2026-12-05).
+    private static final Color PAPER_INK = Color.BLACK;
+    private static final Color PAPER_MUTED = Color.DARK_GRAY;
+    private static final Color PAPER_EDGE = Color.LIGHT_GRAY;
+
+    private static String orDash(String value) {
+        return value == null || value.isBlank() ? "—" : value;
+    }
+
     private JPanel createLabelCard(int volumeIndex, int totalVolumes) {
         JPanel card = new JPanel() {
             @Override
@@ -134,7 +144,7 @@ public class StockTransferVolumeLabelsDialog extends JDialog {
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 g2.setColor(Color.WHITE);
                 g2.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
-                g2.setColor(UIHelper.BORDER);
+                g2.setColor(PAPER_EDGE);
                 g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
                 g2.dispose();
             }
@@ -149,13 +159,13 @@ public class StockTransferVolumeLabelsDialog extends JDialog {
         top.setOpaque(false);
         JLabel comp = new JLabel("MULTICORE LOGÍSTICA & CARGA");
         comp.setFont(new Font("Arial", Font.BOLD, 10));
-        comp.setForeground(UIHelper.PAPER_INK);
+        comp.setForeground(PAPER_MUTED);
 
         JLabel date = new JLabel(transfer.transferDate() != null
                 ? transfer.transferDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
                 : "");
         date.setFont(new Font("Arial", Font.PLAIN, 10));
-        date.setForeground(UIHelper.PAPER_INK);
+        date.setForeground(PAPER_MUTED);
         top.add(comp, BorderLayout.WEST);
         top.add(date, BorderLayout.EAST);
         card.add(top, BorderLayout.NORTH);
@@ -167,7 +177,7 @@ public class StockTransferVolumeLabelsDialog extends JDialog {
 
         JLabel guide = new JLabel("GUIA: " + orDash(transfer.transferNumber()));
         guide.setFont(new Font("Arial", Font.BOLD, 16));
-        guide.setForeground(UIHelper.PAPER_INK);
+        guide.setForeground(PAPER_INK);
 
         JLabel vol = new JLabel("VOLUME " + volumeIndex + " DE " + totalVolumes);
         vol.setFont(new Font("Arial", Font.BOLD, 19));
@@ -175,7 +185,7 @@ public class StockTransferVolumeLabelsDialog extends JDialog {
 
         JLabel route = new JLabel(orDash(transfer.originWarehouseName()) + " › " + orDash(transfer.destinationWarehouseName()));
         route.setFont(new Font("Arial", Font.BOLD, 12));
-        route.setForeground(UIHelper.PAPER_INK);
+        route.setForeground(PAPER_MUTED);
 
         center.add(guide);
         center.add(Box.createVerticalStrut(4));
@@ -194,12 +204,12 @@ public class StockTransferVolumeLabelsDialog extends JDialog {
 
         JLabel trans = new JLabel("Motorista: " + driver + " | Viatura: " + plate);
         trans.setFont(new Font("Arial", Font.PLAIN, 10));
-        trans.setForeground(UIHelper.PAPER_INK);
+        trans.setForeground(PAPER_MUTED);
 
         int linesCount = transfer.lines() != null ? transfer.lines().size() : 0;
         JLabel items = new JLabel(linesCount + " itens");
         items.setFont(new Font("Arial", Font.BOLD, 10));
-        items.setForeground(UIHelper.PAPER_INK);
+        items.setForeground(PAPER_INK);
 
         bottom.add(trans, BorderLayout.WEST);
         bottom.add(items, BorderLayout.EAST);
@@ -242,15 +252,12 @@ public class StockTransferVolumeLabelsDialog extends JDialog {
         if (job.printDialog()) {
             try {
                 job.print();
-                ToastManager.show(this, FeedbackType.SUCCESS, "Etiquetas de volume enviadas para a impressora.");
+                ToastManager.show(this, FeedbackType.SUCCESS, (totalVolumes * copiesPerVol) + " etiquetas de volume da guia "
+                        + orDash(transfer.transferNumber()) + " enviadas para a impressora.");
                 dispose();
             } catch (PrinterException ex) {
                 UserErrors.toast(this, "imprimir etiquetas", ex);
             }
         }
-    }
-
-    private static String orDash(String value) {
-        return value == null || value.isBlank() ? "—" : value;
     }
 }

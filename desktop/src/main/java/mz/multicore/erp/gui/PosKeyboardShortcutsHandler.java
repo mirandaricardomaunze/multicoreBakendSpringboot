@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.gui.components.ModernMessageDialog;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
@@ -142,7 +143,7 @@ public final class PosKeyboardShortcutsHandler {
 
         if (clear) {
             panel.clearCart();
-            ToastManager.show(panel, FeedbackType.INFO, "Carrinho limpo com sucesso.");
+            ToastManager.show(panel, FeedbackType.INFO, "Venda cancelada e carrinho limpo.");
         }
     }
 
@@ -197,7 +198,8 @@ public final class PosKeyboardShortcutsHandler {
 
         if (confirmed) {
             panel.updateCartTotal(selectedModel);
-            ToastManager.success(panel, "Desconto aplicado ao artigo com sucesso.");
+            ToastManager.success(panel, "Desconto de " + DisplayNumbers.qty(item.discount) + "% aplicado a «"
+                    + item.product.name() + "».");
         }
     }
 

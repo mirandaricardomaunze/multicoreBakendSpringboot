@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui.integrations;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+
 import mz.multicore.erp.desktop.client.WebhookApiClient;
 import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.*;
@@ -120,7 +122,7 @@ public class WebhooksPanel extends JPanel {
             if (subscription.active()) active++;
         }
         statusLabel.setText(SignedInUser.isAdmin()
-                ? active + " webhook(s) activo(s) de " + subscriptions.size()
+                ? DisplayCounts.of(active, "webhook activo", "webhooks activos") + " de " + subscriptions.size()
                 : ADMIN_ONLY);
         applyDeliveries(List.of());
         updateActions();

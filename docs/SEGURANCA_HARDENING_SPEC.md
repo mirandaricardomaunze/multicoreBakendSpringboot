@@ -21,12 +21,16 @@ para o container.
    de ser `permitAll()`. Agora:
    - `permitAll`: `/api/auth/login`, `/api/auth/logout`, `/actuator/health`.
    - `authenticated`: `/api/**` (recusa 401 sem token válido).
+   - `denyAll`: caminhos não classificados; H2/Swagger de desenvolvimento apenas via loopback.
+   - `metrics`, `info` e `prometheus` em produção apenas via loopback no próprio backend.
    - entry point devolve **401** quando falta autenticação.
    - o filtro é registado antes do `UsernamePasswordAuthenticationFilter`.
 3. **`SecurityInterceptor`** mantém-se por cima — resolve empresa/papel (`X-Company-Id`), superadmin em
    `/api/platform/**`, e audita. Redundância deliberada (o token é validado nas duas camadas).
-4. **Actuator** (nova dependência) — expõe **só** `/actuator/health` (`show-details=never`); nada de
-   `env`/`beans`/`mappings`. Usado pelo `HEALTHCHECK` do [Dockerfile](../deployment/Dockerfile).
+4. **Actuator** — `/actuator/health` é público, sem detalhes (`show-details=never`). Em produção,
+   `info`, `metrics` e `prometheus` são expostos apenas para diagnóstico local no contentor;
+   `env`, `beans` e `mappings` não são expostos. O health é usado pelo `HEALTHCHECK` do
+   [Dockerfile](../deployment/Dockerfile).
 
 **Importante:** as chamadas **em processo** do desktop (painéis ainda não migrados) **não passam por
 este filtro** — não são HTTP. Logo o endurecimento não afecta a app a correr; só fecha a superfície HTTP.

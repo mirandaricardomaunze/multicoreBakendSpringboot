@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.PrintApiClient;
@@ -93,7 +94,7 @@ final class CommercialOrderActions {
                     SwingUtilities.getWindowAncestor(panel),
                     FeedbackType.INFO,
                     "Emitir Guia de Transporte",
-                    "Encomenda " + orderNum + " faturada com sucesso!\n"
+                    "Encomenda " + orderNum + " faturada.\n"
                             + "Fatura: " + invoice.invoiceNumber() + " (stock movimentado pelo faturador).\n\n"
                             + "Deseja emitir e visualizar a Guia de Remessa / Transporte agora para acompanhar a mercadoria?",
                     "Emitir Guia"
@@ -127,7 +128,7 @@ final class CommercialOrderActions {
             UIHelper.runWithProgress(panel, "A aprovar encomenda…",
                     () -> panel.comercialApiClient.approveOrder(orderId, notes),
                     approved -> {
-                        ToastManager.success(panel, "Encomenda " + orderNum + " aprovada com sucesso! Liberada para o armazém.");
+                        ToastManager.success(panel, "Encomenda " + orderNum + " aprovada e libertada para o armazém.");
                         panel.loadOrdersTable();
                     },
                     error -> panel.showCommercialError("aprovar encomenda", error));
@@ -148,7 +149,7 @@ final class CommercialOrderActions {
             UIHelper.runWithProgress(panel, "A rejeitar encomenda…",
                     () -> panel.comercialApiClient.rejectOrder(orderId, reason.trim()),
                     rejected -> {
-                        ToastManager.show(panel, FeedbackType.WARNING, "Encomenda " + orderNum + " rejeitada com sucesso.");
+                        ToastManager.show(panel, FeedbackType.WARNING, "Encomenda " + orderNum + " rejeitada.");
                         panel.loadOrdersTable();
                     },
                     error -> panel.showCommercialError("rejeitar encomenda", error));
@@ -200,11 +201,7 @@ final class CommercialOrderActions {
         totalField.setEditable(false);
         responsibleField.putClientProperty("JTextField.placeholderText", "Nome de quem acompanha a expedição");
         vehicleField.putClientProperty("JTextField.placeholderText", "Matrícula ou identificação da viatura");
-        UIHelper.styleTextArea(notesArea);
-        notesArea.setLineWrap(true);
-        notesArea.setWrapStyleWord(true);
-        JScrollPane notesScroll = new JScrollPane(notesArea);
-        UIHelper.styleScrollPane(notesScroll);
+        JScrollPane notesScroll = NotesArea.wrap(notesArea);
 
         JComboBox<String> fleetCombo = UIHelper.createComboBox(
                 new String[]{"(Viatura externa / digitação manual)"}, s -> s);

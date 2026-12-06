@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.backup.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,7 +52,7 @@ public class BackupPlainFileSealer {
             }
         }
         if (sealed > 0) {
-            auditLogService.logEvent(null, null, "BACKUP_PLAIN_SEALED", sealed + " backup(s) em claro cifrado(s).");
+            auditLogService.logEvent(null, null, "BACKUP_PLAIN_SEALED", DisplayCounts.of(sealed, "cópia em claro cifrada", "cópias em claro cifradas") + ".");
         }
         return sealed;
     }

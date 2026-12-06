@@ -208,7 +208,7 @@ public class ReturnableService {
         ReturnableMovement movement = save(request.companyId(), client, item, ReturnableMovementType.CHARGED, request.quantity(),
                 invoice.invoiceNumber(), request.notes(), request.requestKey(), invoiceLookup.find(invoice.id()).orElseThrow());
         auditLogService.logCurrent("RETURNABLE_CHARGED", DisplayNumbers.qty(request.quantity()) + " " + product.getName()
-                + " não devolvido(s) por " + client.getName() + ": fatura " + invoice.invoiceNumber() + ".");
+                + " por devolver de " + client.getName() + ": fatura " + invoice.invoiceNumber() + ".");
         return toDto(movement);
     }
 

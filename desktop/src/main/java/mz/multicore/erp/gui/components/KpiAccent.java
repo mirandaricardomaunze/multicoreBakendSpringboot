@@ -6,18 +6,28 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 
-/** Cor do cartão: a faixa e o ícone. Vermelho e âmbar só ficam quando há mesmo algo a tratar. */
+/**
+ * Cor do cartão. A faixa só tem cor num alerta com valor (vermelho, âmbar, laranja); os restantes ficam no cinzento
+ * do tema (docs/KPI_FAIXA_COMPACTA_SPEC.md KFC-08). O ícone leva sempre a cor da métrica, para o painel se ler por
+ * cor (KFC-09, 2026-12-06), também num alerta a zero: o aviso é a faixa, não o ícone.
+ */
 final class KpiAccent {
+
+    static final String ICON_ACCENT = "kpi.iconAccent";
 
     private KpiAccent() {}
 
     static void install(ModernPanel card, JLabel value, String iconCode, KpiCard.KpiPalette palette) {
         JLabel iconLabel = iconCode == null || iconCode.isBlank() ? null : findIcon(card);
         Runnable apply = () -> {
-            Color accent = value != null && KpiCardPalette.isAlert(palette) && isZero(value.getText())
-                    ? KpiCardPalette.slatePalette(UIHelper.isLight()).accent : palette.accent;
+            boolean alert = KpiCardPalette.isAlert(palette);
+            boolean alertWithValue = alert && (value == null || !isZero(value.getText()));
+            Color neutral = KpiCardPalette.slatePalette(UIHelper.isLight()).accent;
+            Color accent = alertWithValue ? palette.accent : neutral;
+            Color iconAccent = UIHelper.isHighContrast() ? UIHelper.TEXT_LIGHT : palette.accent;
             card.putClientProperty("kpi.accent", accent);
-            if (iconLabel != null) iconLabel.setIcon(UIHelper.icon(iconCode, iconLabel.getIcon().getIconHeight(), accent));
+            card.putClientProperty(ICON_ACCENT, iconAccent);
+            if (iconLabel != null) iconLabel.setIcon(UIHelper.icon(iconCode, iconLabel.getIcon().getIconHeight(), iconAccent));
             card.repaint();
         };
         if (value != null) value.addPropertyChangeListener("text", event -> apply.run());

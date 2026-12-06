@@ -61,7 +61,7 @@ public class RankingTab extends JPanel {
 
         ModernButton btnRefresh = UIHelper.createRefreshButton(() -> reload());
 
-        ModernButton btnPrint = UIHelper.createPrimaryButton("Imprimir Relatório PDF");
+        ModernButton btnPrint = UIHelper.createSecondaryButton("Imprimir Relatório PDF");
         btnPrint.setIcon(UIHelper.icon("fas-print", 14));
         btnPrint.addActionListener(e -> printReport());
 

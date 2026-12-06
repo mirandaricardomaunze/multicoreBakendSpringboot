@@ -42,7 +42,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:multicore-services;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @org.springframework.test.context.ActiveProfiles("test")
 public class MulticoreServicesTest {
 

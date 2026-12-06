@@ -33,13 +33,13 @@ import java.util.stream.Collectors;
  */
 public class AdvancesPanel extends JPanel {
 
-    static final String OPEN_LABEL = "EM ABERTO";
-    static final String APPLIED_LABEL = "APLICADO";
-    static final String REFUNDED_LABEL = "DEVOLVIDO";
+    static final String OPEN_LABEL = "Em aberto";
+    static final String APPLIED_LABEL = "Aplicado";
+    static final String REFUNDED_LABEL = "Devolvido";
     private static final String[] COLUMNS = {"Data", "Cliente", "Valor", "Estado", "Fatura do sinal", "Recibo",
             "Fatura final", "Nota de crédito", "Observações"};
-    private static final String[][] METHODS = {{"CASH", "Numerário"}, {"MPESA", "M-Pesa"}, {"EMOLA", "E-Mola"},
-            {"CARD", "Cartão"}, {"BANK_TRANSFER", "Transferência"}};
+    private static final PaymentMethods.Method[] METHODS = {PaymentMethods.Method.CASH, PaymentMethods.Method.MPESA,
+            PaymentMethods.Method.EMOLA, PaymentMethods.Method.CARD, PaymentMethods.Method.BANK_TRANSFER};
 
     private final AdvancesApiClient api;
     private final ComercialApiClient comercialApi;
@@ -190,7 +190,7 @@ public class AdvancesPanel extends JPanel {
                 c -> c.name() + (c.taxId() == null ? "" : "  ·  NUIT " + c.taxId()), c -> c.name() + " " + c.taxId());
         client.setItems(data.clients().stream().filter(c -> !"000000000".equals(c.taxId())).toList());
         MoneyField amount = new MoneyField("");
-        JComboBox<String> method = new JComboBox<>(java.util.Arrays.stream(METHODS).map(m -> m[1]).toArray(String[]::new));
+        JComboBox<String> method = new JComboBox<>(PaymentMethods.labels(METHODS));
         UIHelper.styleComboBox(method);
         JComboBox<String> account = new JComboBox<>(data.accounts().stream().map(TreasuryAccountDTO::name).toArray(String[]::new));
         UIHelper.styleComboBox(account);
@@ -220,7 +220,7 @@ public class AdvancesPanel extends JPanel {
                 throw new IllegalArgumentException("Indique o valor recebido.");
             }
             ReceiveAdvanceRequest request = new ReceiveAdvanceRequest(companyId, c.id(), data.warehouses().get(0).id(),
-                    data.accounts().get(account.getSelectedIndex()).id(), METHODS[method.getSelectedIndex()][0], value,
+                    data.accounts().get(account.getSelectedIndex()).id(), METHODS[method.getSelectedIndex()].code(), value,
                     null, notes.getText().trim(), requestKey);
             return () -> { result[0] = api.receive(request); return null; };
         });

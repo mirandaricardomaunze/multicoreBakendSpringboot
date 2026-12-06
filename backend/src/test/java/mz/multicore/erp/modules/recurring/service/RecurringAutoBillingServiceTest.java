@@ -50,7 +50,7 @@ class RecurringAutoBillingServiceTest {
         assertEquals(2, service.runForAllCompanies(today));
 
         assertEquals("Falhou: Armazém em falta.", a.getLastRunSummary());
-        assertEquals("2 fatura(s), 3.500,00 MT, de 2 contrato(s) a facturar.", b.getLastRunSummary());
+        assertEquals("2 faturas, 3.500,00 MT, de 2 contratos a facturar.", b.getLastRunSummary());
         assertNotNull(b.getLastRunAt());
     }
 

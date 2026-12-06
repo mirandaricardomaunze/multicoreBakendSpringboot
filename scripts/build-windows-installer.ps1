@@ -39,6 +39,11 @@ try {
     }
     $icon = Join-Path $workspace "installer\app-icon.ico"
     New-Item -ItemType Directory -Force -Path $output | Out-Null
+    # Só o jar entra no instalador: com desktop\target inteiro iam classes, test-classes e jars de outras versões.
+    $inputStage = Join-Path $output "jpackage-input"
+    if (Test-Path -LiteralPath $inputStage) { Remove-Item -Recurse -Force -LiteralPath $inputStage }
+    New-Item -ItemType Directory -Force -Path $inputStage | Out-Null
+    Copy-Item -LiteralPath $desktopJar.FullName -Destination $inputStage
     jpackage `
         --type exe `
         --name "Multicore" `
@@ -46,20 +51,29 @@ try {
         --vendor "Multicore" `
         --description "Sistema integrado de gestão Multicore" `
         --icon $icon `
-        --input $desktopTarget `
+        --input $inputStage `
         --main-jar $desktopJar.Name `
         --main-class "org.springframework.boot.loader.launch.JarLauncher" `
         --license-file $license `
         --dest $output `
         --win-per-user-install `
         --win-menu `
+        --win-menu-group "Multicore" `
         --win-shortcut `
         --win-dir-chooser
     if ($LASTEXITCODE -ne 0) { throw "A criação do instalador falhou." }
     # Nome fixo para publicar em <servidor>/downloads/ (scripts/publicar-instalador.sh).
     $built = Join-Path $output "Multicore-$Version.exe"
-    Copy-Item -LiteralPath $built -Destination (Join-Path $output "Multicore-instalador.exe") -Force
-    Write-Host "Instalador $Version pronto: $output\Multicore-instalador.exe"
+    $published = Join-Path $output "Multicore-instalador.exe"
+    Copy-Item -LiteralPath $built -Destination $published -Force
+    # Manifesto da actualização de um clique (docs/ACTUALIZACAO_UM_CLIQUE_SPEC.md §3): o posto só instala
+    # um ficheiro com exactamente esta versão, este SHA-256 e este tamanho.
+    $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $published).Hash.ToLowerInvariant()
+    $size = (Get-Item -LiteralPath $published).Length
+    $manifest = "{`"version`":`"$Version`",`"sha256`":`"$sha`",`"size`":$size}"
+    [System.IO.File]::WriteAllText((Join-Path $output "Multicore-instalador.json"), $manifest)
+    Write-Host "Instalador $Version pronto: $published"
+    Write-Host "Manifesto: $output\Multicore-instalador.json (sha256 $sha)"
 } finally {
     Pop-Location
 }

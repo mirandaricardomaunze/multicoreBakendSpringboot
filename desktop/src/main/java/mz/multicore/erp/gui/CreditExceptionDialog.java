@@ -1,7 +1,9 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.ButtonStyles;
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.CreditRiskApiClient;
 import mz.multicore.erp.gui.components.*;
@@ -46,18 +48,8 @@ public final class CreditExceptionDialog {
 
         // Motivo / Justificação
         content.add(createFormLabel("Justificação Comercial / Motivo da Excepção:"));
-        JTextArea reasonArea = new JTextArea(4, 30);
-        reasonArea.setLineWrap(true);
-        reasonArea.setWrapStyleWord(true);
-        reasonArea.setBackground(UIHelper.BG_CARD);
-        reasonArea.setForeground(UIHelper.TEXT_LIGHT);
-        reasonArea.setCaretColor(UIHelper.TEXT_LIGHT);
-        reasonArea.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UIHelper.BORDER),
-                BorderFactory.createEmptyBorder(Spacing.XS, Spacing.SM, Spacing.XS, Spacing.SM)
-        ));
-        JScrollPane reasonScroll = new JScrollPane(reasonArea);
-        UIHelper.styleScrollPane(reasonScroll);
+        JTextArea reasonArea = new JTextArea();
+        JScrollPane reasonScroll = NotesArea.wrap(reasonArea, 4);
         content.add(reasonScroll);
 
 
@@ -107,8 +99,9 @@ public final class CreditExceptionDialog {
                     dialog.dispose();
                     try {
                         ApprovalRequestDTO approval = get();
-                        ToastManager.success(parent,
-                                "Pedido de excepção submetido com sucesso. ID: #" + approval.id() + " (Perfil: " + approval.requiredRole() + ")");
+                        ToastManager.success(parent, "Pedido de excepção de crédito de "
+                                + DisplayNumbers.money(approval.amount()) + " MT para " + selected.clientName()
+                                + " submetido ao perfil " + UIHelper.humanRole(approval.requiredRole()) + ".");
                         if (onSuccess != null) onSuccess.run();
                     } catch (Exception ex) {
                         UserErrors.toast(parent, "submeter excepção", ex);

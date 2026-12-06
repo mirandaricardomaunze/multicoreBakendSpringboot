@@ -46,6 +46,7 @@ public class CollectionRadarService {
     @Transactional(readOnly = true)
     public CollectionRadarSummaryDTO getRadarSummary(Long companyId, LocalDate referenceDate) {
         Long resolvedCompanyId = companyId != null ? companyId : CurrentUserContext.requireCurrentCompanyId();
+        CurrentUserContext.requireCompany(resolvedCompanyId);
         LocalDate ref = referenceDate != null ? referenceDate : LocalDate.now();
         return radarAnalyzer.buildSummary(resolvedCompanyId, ref);
     }
@@ -53,6 +54,7 @@ public class CollectionRadarService {
     @Transactional(readOnly = true)
     public List<CollectionRadarItemDTO> getRadarItems(Long companyId, CollectionRadarBucket filterBucket, LocalDate referenceDate) {
         Long resolvedCompanyId = companyId != null ? companyId : CurrentUserContext.requireCurrentCompanyId();
+        CurrentUserContext.requireCompany(resolvedCompanyId);
         LocalDate ref = referenceDate != null ? referenceDate : LocalDate.now();
         return radarAnalyzer.buildItems(resolvedCompanyId, filterBucket, ref);
     }
@@ -60,8 +62,8 @@ public class CollectionRadarService {
     @Transactional(readOnly = true)
     public CollectionReminderTemplateDTO generateReminderTemplate(Long invoiceId, String channel) {
         if (invoiceId == null) throw new BusinessRuleException("ID da fatura obrigatório.");
-        Invoice invoice = invoiceRepository.findById(invoiceId)
-                .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada: " + invoiceId));
+        Invoice invoice = invoiceRepository.findByIdAndCompanyId(invoiceId, CurrentUserContext.requireCurrentCompanyId())
+                .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada na empresa activa."));
         return templateBuilder.build(invoice, channel);
     }
 }

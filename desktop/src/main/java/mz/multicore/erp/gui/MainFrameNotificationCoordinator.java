@@ -65,7 +65,8 @@ final class MainFrameNotificationCoordinator {
         bell.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         bell.setToolTipText("Notificações");
 
-        JLabel icon = new JLabel(UIHelper.icon("fas-bell", 19, UIHelper.TEXT_MUTED));
+        // Amber bell: darker amber on the light theme so it still reads on white.
+        JLabel icon = new JLabel(UIHelper.icon("fas-bell", 19, UIHelper.isLight() ? UIHelper.KPI_WARNING_DARK : UIHelper.PENDING_YELLOW));
         bell.add(icon);
         bell.add(notificationBadgeLabel);
 
@@ -104,7 +105,7 @@ final class MainFrameNotificationCoordinator {
                         popup.setVisible(false);
                     })));
                     popup.addSeparator();
-                    JMenuItem markAll = new JMenuItem("Marcar todas como lidas", UIHelper.icon("fas-check-double", 13));
+                    JMenuItem markAll = new JMenuItem("Marcar todas como lidas", UIHelper.icon("fas-check-double", 13, UIHelper.APPROVED_GREEN_HOVER));
                     markAll.setEnabled(!unread.isEmpty());
                     markAll.addActionListener(e -> {
                         notificationReadStore.markAllRead(items);
@@ -112,7 +113,7 @@ final class MainFrameNotificationCoordinator {
                         popup.setVisible(false);
                     });
                     popup.add(markAll);
-                    JMenuItem viewAll = new JMenuItem("Ver todas", UIHelper.icon("fas-list", 13));
+                    JMenuItem viewAll = new JMenuItem("Ver todas", UIHelper.icon("fas-list", 13, UIHelper.ACCENT_BLUE));
                     viewAll.addActionListener(e -> {
                         if (topBar != null) topBar.setActive("__notifications__");
                         onNavigate.accept("notifications");

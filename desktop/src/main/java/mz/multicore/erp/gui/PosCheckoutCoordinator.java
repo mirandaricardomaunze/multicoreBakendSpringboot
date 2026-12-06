@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.CustomerCreditValidator;
 import mz.multicore.erp.gui.components.FeedbackType;
@@ -54,7 +55,7 @@ public class PosCheckoutCoordinator {
         String walkInName = (client == null && owner.clientSearchField != null) ? owner.clientSearchField.getText().trim() : null;
         if (client == null && (walkInName == null || walkInName.isBlank())) {
             walkInName = UIHelper.promptRequiredText("Identificação do Cliente", "fas-user",
-                    "Venda a Cliente Não Cadastrado", "Introduza o nome do cliente:");
+                    "Venda a Cliente Não Registado", "Introduza o nome do cliente:");
             if (walkInName == null || walkInName.isBlank()) {
                 owner.showPosNotice(FeedbackType.WARNING, "Nome do cliente obrigatório",
                         "É obrigatório indicar o nome do cliente para efectuar a venda no POS.");
@@ -108,7 +109,7 @@ public class PosCheckoutCoordinator {
                 inv -> {
                     String paymentLabel = fiado ? "EM DÍVIDA (fiado)" : "PAGO";
                     ToastManager.success(owner, "Venda concluída · " + inv.invoiceNumber() + " · "
-                            + inv.totalAmount() + " MT · " + paymentLabel + ".");
+                            + DisplayNumbers.money(inv.totalAmount()) + " MT · " + paymentLabel + ".");
 
                     if (!fiado) mz.multicore.erp.modules.pos.drawer.CashDrawer.afterSale(payments.get(0).method());
                     PosReceiptPrinter.printReceiptIfConfirmed(owner, inv);

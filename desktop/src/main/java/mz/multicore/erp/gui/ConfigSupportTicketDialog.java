@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.support.dto.CreateTicketRequest;
 import mz.multicore.erp.modules.support.dto.SupportTicketDTO;
@@ -19,13 +20,12 @@ public final class ConfigSupportTicketDialog {
         JTextField subjectField = new JTextField();
         JComboBox<String> priorityCombo = new JComboBox<>(TICKET_PRIORITIES);
         priorityCombo.setSelectedItem("NORMAL");
-        JTextArea descArea = new JTextArea(4, 30);
-        descArea.setLineWrap(true); descArea.setWrapStyleWord(true);
+        JTextArea descArea = new JTextArea();
         UIHelper.styleTextField(subjectField);
         UIHelper.styleComboBox(priorityCombo);
 
         JPanel form = UIHelper.createDialogForm(
-                "Assunto:", subjectField, "Prioridade:", priorityCombo, "Descrição:", new JScrollPane(descArea)
+                "Assunto:", subjectField, "Prioridade:", priorityCombo, "Descrição:", NotesArea.wrap(descArea, 4)
         );
 
         ModernFormDialog dlg = new ModernFormDialog(UIHelper.mainWindow, "Novo Pedido de Assistência",
@@ -40,7 +40,7 @@ public final class ConfigSupportTicketDialog {
         });
 
         if (dlg.showDialog()) {
-            ToastManager.success(owner, "Pedido enviado ao suporte.");
+            ToastManager.success(owner, "Pedido «" + subjectField.getText().trim() + "» enviado ao suporte.");
             if (onRefresh != null) onRefresh.run();
         }
     }
@@ -57,8 +57,7 @@ public final class ConfigSupportTicketDialog {
         JScrollPane threadScroll = new JScrollPane(thread);
         threadScroll.setMinimumSize(new Dimension(420, 180));
 
-        JTextArea reply = new JTextArea(3, 40);
-        reply.setLineWrap(true); reply.setWrapStyleWord(true);
+        JTextArea reply = new JTextArea();
         JPanel form = new JPanel(new BorderLayout(0, 8));
         form.setOpaque(false);
         form.add(threadScroll, BorderLayout.CENTER);
@@ -67,7 +66,7 @@ public final class ConfigSupportTicketDialog {
         JLabel lbl = new JLabel("Responder (deixe vazio para só consultar):");
         lbl.setForeground(UIHelper.TEXT_MUTED);
         replyBox.add(lbl, BorderLayout.NORTH);
-        replyBox.add(new JScrollPane(reply), BorderLayout.CENTER);
+        replyBox.add(NotesArea.wrap(reply), BorderLayout.CENTER);
         form.add(replyBox, BorderLayout.SOUTH);
 
         ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow,

@@ -81,7 +81,7 @@ final class StockProductFormDialog {
             owner.onPanelSelected();
             ProductDTO created = createdHolder[0];
             if (created != null && ModernMessageDialog.confirm(SwingUtilities.getWindowAncestor(owner), FeedbackType.INFO,
-                    "Adicionar Stock Inicial", "Produto '" + created.name() + "' cadastrado com sucesso.\nDeseja adicionar stock inicial agora?", "Adicionar Stock")) {
+                    "Adicionar Stock Inicial", "Produto «" + created.name() + "» registado.\nDeseja adicionar stock inicial agora?", "Adicionar Stock")) {
                 StockBatchEntryDialog.show(owner, created);
             }
         }
@@ -187,7 +187,7 @@ final class StockProductFormDialog {
 
         if (dialog.showDialog()) {
             owner.onPanelSelected();
-            owner.showStockSuccess("Produto actualizado com sucesso.");
+            owner.showStockSuccess("Produto «" + nameField.getText().trim() + "» actualizado.");
         }
     }
 }

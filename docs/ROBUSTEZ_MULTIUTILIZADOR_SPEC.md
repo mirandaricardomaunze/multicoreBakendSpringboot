@@ -38,8 +38,9 @@ tecnicas que envolvem essas regras.
 - Tomcat: `HTTP_MAX_THREADS`, `HTTP_MIN_SPARE_THREADS`, `HTTP_MAX_CONNECTIONS` e
   `HTTP_ACCEPT_COUNT`.
 - Shutdown gracioso com `SHUTDOWN_TIMEOUT`.
-- Actuator interno: health, readiness, liveness, metrics e Prometheus. O Caddy publico continua a
-  encaminhar exclusivamente `/api/*`.
+- Actuator interno: health, readiness, liveness, metrics e Prometheus. `metrics`, `info` e
+  `prometheus` aceitam apenas pedidos originados no próprio host/contentor do backend; o Caddy
+  público encaminha `/api/*` e o caminho exacto `/actuator/health`.
 - Uma instancia e o baseline funcional. Alta disponibilidade exige pelo menos duas replicas e
   todas as garantias criticas na BD, nunca em memoria local.
 

@@ -3,8 +3,12 @@ package mz.multicore.erp.gui.components;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.FlowLayout;
 
 /**
@@ -19,15 +23,32 @@ public final class DialogChrome {
 
     private DialogChrome() {}
 
-    /** Header, body and footer inside the standard margin; the footer may be null. */
+    /**
+     * Header, body and footer inside the standard margin; the footer may be null. A form body scrolls when the
+     * dialog is shorter than the form (small screens, long forms): header and buttons stay fixed, nothing is cut.
+     * A body that already has its own scrolling list or table is left as it is, so the table keeps filling.
+     */
     public static JPanel frame(String iconCode, String title, String subtitle, JComponent body, JComponent footer) {
         JPanel root = new JPanel(new BorderLayout(0, Spacing.LG));
         root.setBackground(UIHelper.BG_DARK);
         root.setBorder(new EmptyBorder(Spacing.XL, Spacing.XL, Spacing.XL, Spacing.XL));
         root.add(UIHelper.buildPremiumHeader(iconCode, title, subtitle), BorderLayout.NORTH);
-        if (body != null) root.add(body, BorderLayout.CENTER);
+        if (body != null) root.add(hasOwnScrolling(body) ? body : new ArrowScrollPanel(body), BorderLayout.CENTER);
         if (footer != null) root.add(footer, BorderLayout.SOUTH);
         return root;
+    }
+
+    /** True when the body holds a scroll pane other than a notes field (a table, a list, a document view). */
+    static boolean hasOwnScrolling(Component component) {
+        if (component instanceof JScrollPane scroll) {
+            return !(scroll.getViewport().getView() instanceof JTextArea);
+        }
+        if (component instanceof Container container) {
+            for (Component child : container.getComponents()) {
+                if (hasOwnScrolling(child)) return true;
+            }
+        }
+        return false;
     }
 
     /** Buttons on the right, under a divider; the main (green) button goes last. */

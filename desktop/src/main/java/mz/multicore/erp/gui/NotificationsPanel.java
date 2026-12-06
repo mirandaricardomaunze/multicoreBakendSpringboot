@@ -44,7 +44,7 @@ public class NotificationsPanel extends JPanel {
         this.unreadCountListener = onUnreadCountChanged;
         setLayout(new BorderLayout(0, 16));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.XL, Spacing.XL, Spacing.XL, Spacing.XL));
+        setBorder(Spacing.moduleRoot());
         summaryLabel = new JLabel("Alertas operacionais da empresa activa");
         summaryLabel.setFont(Typography.EMPHASIS);
         summaryLabel.setForeground(UIHelper.TEXT_MUTED);

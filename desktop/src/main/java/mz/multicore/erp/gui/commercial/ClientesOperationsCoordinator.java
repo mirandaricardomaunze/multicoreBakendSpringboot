@@ -37,7 +37,7 @@ public class ClientesOperationsCoordinator {
 
         try {
             comercialApiClient.deleteClient(client.id());
-            ToastManager.success(parent, "Cliente eliminado.");
+            ToastManager.success(parent, "Cliente «" + client.name() + "» eliminado.");
             if (onSuccess != null) onSuccess.run();
         } catch (Exception ex) {
             if (feedback != null) {
@@ -67,15 +67,16 @@ public class ClientesOperationsCoordinator {
                 new QuickPeekPanel.PeekItem("ID", id, false),
                 new QuickPeekPanel.PeekItem("Email", email, false),
                 new QuickPeekPanel.PeekItem("Endereço", address, false),
-                new QuickPeekPanel.PeekItem("Prazo de Pagamento", term + " dias", false),
+                new QuickPeekPanel.PeekItem("Prazo de Pagamento", term, false),
                 new QuickPeekPanel.PeekItem("Limite de Crédito", limit, true)
         ));
         peek.getOpenFullButton().setText("Ver Ficha");
         peek.setOnOpenFullAction(v -> onOpenFull.run());
     }
 
-    public static Object formatTerms(int days) {
-        return days == 0 ? "Pronto pagamento" : days;
+    /** Always text ("30 dias", "Pronto pagamento"): numbers and words mixed in one column broke its alignment. */
+    public static String formatTerms(int days) {
+        return days == 0 ? "Pronto pagamento" : mz.multicore.erp.architecture.format.DisplayCounts.of(days, "dia", "dias");
     }
 
     public static String formatCreditLimit(BigDecimal limit) {

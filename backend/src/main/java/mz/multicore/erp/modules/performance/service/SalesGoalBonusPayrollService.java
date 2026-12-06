@@ -52,7 +52,7 @@ public class SalesGoalBonusPayrollService {
     }
 
     public SalesGoalBonus integrateBonusWithPayroll(Long bonusId, int year, int month) {
-        SalesGoalBonus bonus = bonusRepository.findById(bonusId)
+        SalesGoalBonus bonus = bonusRepository.findByIdAndCompanyId(bonusId, CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Prémio não encontrado."));
         if (bonus.getStatus() != BonusStatus.APPROVED) {
             throw new BusinessRuleException("Apenas prémios no estado APROVADO podem ser integrados na folha salarial.");

@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.comercial.service;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.pricing.LineCalculator;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
@@ -111,7 +112,7 @@ public class QuotationLifecycleService {
         Quotation saved = quotationRepository.save(quotation);
         auditLogService.logCurrent("QUOTATION_CREATE",
                 "Cotação " + saved.getQuotationNumber() + " emitida para " + saved.clientLabel()
-                        + ". Total: " + saved.getTotalAmount() + " MT. Válida até "
+                        + ". Total: " + DisplayNumbers.money(saved.getTotalAmount()) + " MT. Válida até "
                         + saved.getValidUntil().format(DATE_FMT) + ".");
         return queryService.toDTO(saved);
     }
@@ -152,7 +153,7 @@ public class QuotationLifecycleService {
         Quotation saved = quotationRepository.saveAndFlush(quotation);
         auditLogService.logCurrent("QUOTATION_UPDATE",
                 "Cotação " + saved.getQuotationNumber() + " actualizada em rascunho. Total: "
-                        + saved.getTotalAmount() + " MT.");
+                        + DisplayNumbers.money(saved.getTotalAmount()) + " MT.");
         return queryService.toDTO(saved);
     }
 

@@ -1,7 +1,11 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
+import mz.multicore.erp.gui.components.FeedbackType;
+import mz.multicore.erp.gui.components.ModernMessageDialog;
+import mz.multicore.erp.gui.components.PrintPreviewDialog;
 import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.comercial.dto.CreateOrderRequest;
 import mz.multicore.erp.modules.comercial.dto.OrderDTO;
@@ -9,7 +13,11 @@ import mz.multicore.erp.modules.comercial.dto.UpdateOrderRequest;
 import mz.multicore.erp.modules.comercial.model.OrderKind;
 import mz.multicore.erp.modules.inventory.dto.WarehouseDTO;
 
+import javax.swing.SwingUtilities;
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -39,7 +47,7 @@ final class CommercialOrderSubmission {
                 UIHelper.runWithProgress(owner, "A registar encomenda e submeter a aprovação…",
                         () -> api.createOrder(request),
                         created -> announce(owner, created,
-                                "Submetida a aprovação (" + created.totalAmount() + " MT)."),
+                                "Submetida a aprovação (" + DisplayNumbers.money(created.totalAmount()) + " MT)."),
                         error -> owner.showCommercialError("criar encomenda", error));
                 return;
             }
@@ -56,7 +64,7 @@ final class CommercialOrderSubmission {
                     () -> api.submitFulfillmentOrder(request, idempotencyKey,
                             CustomerOrderFulfillmentActions.terminalName()),
                     created -> announce(owner, created,
-                            "Enviado para separação e stock reservado (" + created.totalAmount() + " MT)."),
+                            "Enviado para separação e stock reservado (" + DisplayNumbers.money(created.totalAmount()) + " MT)."),
                     error -> owner.showCommercialError("criar encomenda", error));
         } catch (Exception ex) {
             owner.showCommercialError("criar encomenda", ex);
@@ -73,13 +81,40 @@ final class CommercialOrderSubmission {
     }
 
     private static void announceUpdate(ComercialPanel owner, OrderDTO updated) {
+        boolean wasWithWarehouse = owner.editingOrder != null
+                && CommercialOrderLifecycleCoordinator.isAmendableInSeparation(owner.editingOrder.status());
+        boolean warehouseHasWork = wasWithWarehouse && "IN_SEPARATION".equalsIgnoreCase(updated.status())
+                && !quantitiesByProduct(owner.editingOrder).equals(quantitiesByProduct(updated));
         OrderEditorExtras.afterSave(owner, updated);
         owner.lastCreatedOrder = updated;
         owner.editingOrder = updated;
         owner.clearOrderEditorDirty();
-        owner.showCommercialSuccess("Encomenda " + updated.orderNumber() + " actualizada com sucesso.");
+        owner.showCommercialSuccess("Encomenda " + updated.orderNumber() + " actualizada.");
         owner.loadOrdersTable();
         owner.backToOrdersList();
+        if (warehouseHasWork) offerAdjustmentSheet(owner, updated);
+    }
+
+    private static Map<Long, BigDecimal> quantitiesByProduct(OrderDTO order) {
+        Map<Long, BigDecimal> totals = new HashMap<>();
+        if (order.lines() != null) {
+            order.lines().forEach(line -> totals.merge(line.productId(), line.quantity(), BigDecimal::add));
+        }
+        totals.replaceAll((id, qty) -> qty.stripTrailingZeros());
+        return totals;
+    }
+
+    /** A encomenda já estava com o armazém: a folha de ajuste diz o que separar a mais e o que devolver. */
+    private static void offerAdjustmentSheet(ComercialPanel owner, OrderDTO updated) {
+        if (!ModernMessageDialog.confirm(SwingUtilities.getWindowAncestor(owner), FeedbackType.INFO,
+                "Folha de ajuste de separação",
+                "A encomenda " + updated.orderNumber() + " voltou a \"Em separação\". Imprimir agora a folha de ajuste "
+                        + "com os artigos a separar e a devolver à prateleira?",
+                "Imprimir folha")) return;
+        UIHelper.runWithProgress(owner, "A gerar folha de ajuste de separação…",
+                () -> owner.comercialApiClient.printSeparationAdjustment(updated.id()),
+                pdf -> PrintPreviewDialog.show(owner, pdf, "ajuste-separacao-" + updated.id()),
+                error -> owner.showCommercialError("imprimir folha de ajuste de separação", error));
     }
 
     private static UpdateOrderRequest buildUpdateRequest(ComercialPanel owner) {

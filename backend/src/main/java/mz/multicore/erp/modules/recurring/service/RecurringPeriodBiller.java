@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.recurring.service;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.modules.comercial.model.Invoice;
 import mz.multicore.erp.modules.recurring.model.BillingFrequency;
 import mz.multicore.erp.modules.recurring.model.ContractStatus;
@@ -58,7 +59,7 @@ public class RecurringPeriodBiller {
         contract.setNextBillingDate(next);
         contractRepository.save(contract);
         return new Billed(invoice.getInvoiceNumber() + " (" + contract.getClient().getName() + " - "
-                + invoice.getTotalAmount() + " MT)", invoice.getTotalAmount());
+                + DisplayNumbers.money(invoice.getTotalAmount()) + " MT)", invoice.getTotalAmount());
     }
 
     /** Logs a period that could not be billed and returns the message shown in the batch result. */

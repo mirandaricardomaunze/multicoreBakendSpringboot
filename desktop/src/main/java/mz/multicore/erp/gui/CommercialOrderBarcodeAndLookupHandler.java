@@ -24,7 +24,7 @@ final class CommercialOrderBarcodeAndLookupHandler {
 
         if (product == null) {
             java.awt.Toolkit.getDefaultToolkit().beep();
-            owner.showCommercialNotice(FeedbackType.WARNING, "Artigo não encontrado", "Nenhum produto cadastrado com o código ou SKU: " + code);
+            owner.showCommercialNotice(FeedbackType.WARNING, "Artigo não encontrado", "Nenhum produto registado com o código ou SKU: " + code);
             return;
         }
 

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.inventory;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.desktop.client.InventoryApiClient;
 import mz.multicore.erp.desktop.client.InventoryPhysicalCountingApiClient;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
@@ -15,7 +16,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Coordenador das operações de ciclo de vida e relatórios de sessões de inventário físico.
+ * Coordinates physical inventory session actions and reports.
  */
 public final class PhysicalInventoryOperationsCoordinator {
 
@@ -84,7 +85,8 @@ public final class PhysicalInventoryOperationsCoordinator {
         UIHelper.submitAsync(menu, () -> apiClient.closePreview(currentSession.id()), preview -> {
             if (!PhysicalInventoryCloseSummary.confirm(parent, preview)) return;
             UIHelper.submitAsync(menu, () -> apiClient.closeAndAdjustStock(currentSession.id()), updated -> {
-                ToastManager.success(parent, "Inventário fechado: " + preview.adjustLines() + " artigo(s) acertado(s).");
+                ToastManager.success(parent, "Inventário fechado: "
+                        + DisplayCounts.of(preview.adjustLines(), "artigo acertado", "artigos acertados") + ".");
                 if (onSuccess != null) onSuccess.accept(updated);
             }, null);
         }, null);

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.gui.components.ModernMessageDialog;
 import mz.multicore.erp.desktop.client.CRMApiClient;
@@ -70,12 +71,8 @@ final class CrmTicketActions {
 
         JTextField subjectField = new JTextField();
         JTextField technicianField = new JTextField();
-        JTextArea descArea = new JTextArea(5, 20);
-        descArea.setLineWrap(true);
-        descArea.setWrapStyleWord(true);
-        UIHelper.styleTextArea(descArea);
-        JScrollPane descScroll = new JScrollPane(descArea);
-        UIHelper.styleScrollPane(descScroll);
+        JTextArea descArea = new JTextArea();
+        JScrollPane descScroll = NotesArea.wrap(descArea, 5);
 
         JPanel form = UIHelper.createDialogForm(
                 "Cliente:", clientCombo,
@@ -101,7 +98,8 @@ final class CrmTicketActions {
         });
 
         if (dlg.showDialog()) {
-            owner.showSuccess("Pedido de assistência aberto.");
+            owner.showSuccess("Pedido de assistência «" + subjectField.getText().trim() + "» aberto para "
+                    + clients.get(Math.max(0, clientCombo.getSelectedIndex())).name() + ".");
             owner.refreshData();
         }
     }
@@ -128,13 +126,9 @@ final class CrmTicketActions {
         JTextField technicianField = new JTextField(
                 ticket.assignedTechnician() == null ? "" : ticket.assignedTechnician());
 
-        JTextArea descArea = new JTextArea(ticket.description(), 5, 20);
-        descArea.setLineWrap(true);
-        descArea.setWrapStyleWord(true);
-        UIHelper.styleTextArea(descArea);
+        JTextArea descArea = new JTextArea(ticket.description());
+        JScrollPane descScroll = NotesArea.wrap(descArea, 5);
         UIHelper.setReadOnly(descArea, true);
-        JScrollPane descScroll = new JScrollPane(descArea);
-        UIHelper.styleScrollPane(descScroll);
 
         JPanel form = UIHelper.createDialogForm(
                 "Cliente:", readOnly(ticket.clientName()),

@@ -52,7 +52,7 @@ public class FleetManifestsViewDialog {
         UIHelper.styleScrollPane(scroll);
 
         JTextField searchField = TableFilter.searchField("Pesquisar por número, viatura, motorista ou rota...");
-        JComboBox<String> statusFilter = TableFilter.combo("Todos os Estados", "Em Trânsito", "Concluído", "Cancelado");
+        JComboBox<String> statusFilter = TableFilter.combo("Todos os estados", "Em Trânsito", "Concluído", "Cancelado");
         TableFilter.install(table, searchField, new TableFilter.ColumnFilter(statusFilter, 9));
 
         JPanel filterBar = TableFilter.bar(searchField, TableFilter.label("Estado:"), statusFilter);
@@ -94,6 +94,7 @@ public class FleetManifestsViewDialog {
                 parent,
                 "Manifestos de Carga & Rotas de Distribuição",
                 "fas-route",
+                "Manifestos emitidos, com a viatura, a rota e o estado de cada entrega.",
                 content
         );
 

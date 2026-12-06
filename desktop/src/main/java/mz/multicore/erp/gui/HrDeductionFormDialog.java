@@ -16,7 +16,7 @@ public final class HrDeductionFormDialog {
 
     public static void open(HRPanel owner, String kind, Runnable onSuccess) {
         if (owner.employeesList.isEmpty()) {
-            owner.showNotice(FeedbackType.WARNING, "Colaboradores Necessários", "Cadastre colaboradores primeiro.");
+            owner.showNotice(FeedbackType.WARNING, "Colaboradores Necessários", "Registe primeiro os colaboradores.");
             return;
         }
         boolean recurring = "RECORRENTE".equals(kind);
@@ -75,7 +75,8 @@ public final class HrDeductionFormDialog {
             UIHelper.runWithProgress(owner, "A registar…",
                     () -> owner.hrApiClient.createDeduction(request),
                     ignored -> {
-                        owner.showNotice(FeedbackType.SUCCESS, "Desconto Registado", confirmationOf(kind));
+                        owner.showNotice(FeedbackType.SUCCESS, "Desconto registado",
+                                confirmationOf(kind, employee.name()));
                         onSuccess.run();
                     }, owner::showActionError);
         } catch (RuntimeException ex) {
@@ -108,13 +109,13 @@ public final class HrDeductionFormDialog {
         };
     }
 
-    private static String confirmationOf(String kind) {
+    private static String confirmationOf(String kind, String employeeName) {
         return switch (kind) {
-            case "ADIANTAMENTO" -> "Adiantamento registado. O valor saiu da tesouraria e será "
-                    + "descontado no recibo do período.";
-            case "EMPRESTIMO" -> "Empréstimo registado. O capital saiu da tesouraria e as prestações "
-                    + "são descontadas nos recibos seguintes.";
-            default -> "Desconto recorrente registado.";
+            case "ADIANTAMENTO" -> "Adiantamento a «" + employeeName + "» registado. O valor saiu da tesouraria "
+                    + "e será descontado no recibo do período.";
+            case "EMPRESTIMO" -> "Empréstimo a «" + employeeName + "» registado. O capital saiu da tesouraria "
+                    + "e as prestações são descontadas nos recibos seguintes.";
+            default -> "Desconto recorrente de «" + employeeName + "» registado.";
         };
     }
 }

@@ -108,12 +108,10 @@ public class HRPanel extends JPanel {
 
         setLayout(new BorderLayout(0, 8));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
+        setBorder(Spacing.moduleRoot());
 
-        JPanel north = new JPanel(); north.setOpaque(false);
-        north.setLayout(new BoxLayout(north, BoxLayout.Y_AXIS));
-        feedback.setAlignmentX(Component.LEFT_ALIGNMENT);
-        north.add(feedback); add(north, BorderLayout.NORTH);
+        // Feedback straight in NORTH: it hides itself when empty, so no layout gap pushes the tabs down (2026-12-05).
+        add(feedback, BorderLayout.NORTH);
 
         JTabbedPane tabs = new JTabbedPane();
         UIHelper.styleTabbedPaneMulticore(tabs);
@@ -212,14 +210,13 @@ public class HRPanel extends JPanel {
         TableFilter.install(employeesTable, empSearch,
                 new TableFilter.ColumnFilter(empEstado, 7));
         ModernButton refreshEmployeesBtn = UIHelper.createRefreshButton(this::loadEmployees);
-        JPanel empBar = TableFilter.bar(empSearch, TableFilter.label("Estado:"), empEstado,
-                refreshEmployeesBtn);
+        JPanel empBar = TableFilter.bar(empSearch, TableFilter.label("Estado:"), empEstado);
         empBar.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
         ActionMenuButton consultationBtn = UIHelper.createActionMenuButton("Consulta")
                 .addAction("Alternar Detalhes", UIHelper.icon("fas-columns", 14), peekController::toggle)
                 .addAction("Ver Perfil", UIHelper.icon("fas-id-card", 14), this::openSelectedEmployeeProfile);
         card.add(UIHelper.tableCardTop("Quadro de Colaboradores", empBar,
-                consultationBtn, moreBtn, newBtn), BorderLayout.NORTH);
+                refreshEmployeesBtn, consultationBtn, moreBtn, newBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
         tab.add(card, BorderLayout.CENTER);
         return tab;
@@ -326,12 +323,12 @@ public class HRPanel extends JPanel {
                 java.util.List.of(new TableFilter.ColumnFilter(psEstado, 6)),
                 java.util.List.of(new TableFilter.PeriodFilter(psPeriodo, 7)));
         JPanel psBar = TableFilter.toolbar(
-                new JComponent[]{psSearch, TableFilter.label("Estado:"), psEstado, TableFilter.label("Data pag.:", "fas-calendar-alt"), psPeriodo, refreshPayslipsBtn},
+                new JComponent[]{psSearch, TableFilter.label("Estado:"), psEstado, TableFilter.label("Data pag.:", "fas-calendar-alt"), psPeriodo},
                 null
         );
         psBar.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
         card.add(UIHelper.tableCardTop("Recibos de Salário", psBar,
-                documentsBtn, actionsBtn, newBtn), BorderLayout.NORTH);
+                refreshPayslipsBtn, documentsBtn, actionsBtn, newBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
         tab.add(card, BorderLayout.CENTER);
         return tab;
@@ -367,7 +364,7 @@ public class HRPanel extends JPanel {
             Long accountId = PayslipPaymentAccountDialog.choose(this, sel, accounts);
             if (accountId == null) return;
             UIHelper.runWithProgress(this, "A actualizar recibo…", () -> hrApiClient.markPayslipPaid(sel.id(), accountId), ignored -> {
-                showSuccess("Recibo marcado como pago.");
+                showSuccess("Recibo " + sel.payslipNumber() + " de " + sel.employeeName() + " marcado como pago.");
                 loadPayslips();
             }, this::showActionError);
         }, this::showActionError);
@@ -446,10 +443,10 @@ public class HRPanel extends JPanel {
                 java.util.List.of(new TableFilter.PeriodFilter(absPeriodo, 3)));
         JPanel absBar = TableFilter.bar(absSearch,
                 TableFilter.label("Tipo:"), absTipo,
-                TableFilter.label("Início:", "fas-calendar-alt"), absPeriodo, refreshAbsencesBtn);
+                TableFilter.label("Início:", "fas-calendar-alt"), absPeriodo);
         absBar.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
         card.add(UIHelper.tableCardTop("Registo de Faltas", absBar,
-                exportBtn, actionsBtn, newBtn), BorderLayout.NORTH);
+                refreshAbsencesBtn, exportBtn, actionsBtn, newBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
         tab.add(card, BorderLayout.CENTER);
         return tab;

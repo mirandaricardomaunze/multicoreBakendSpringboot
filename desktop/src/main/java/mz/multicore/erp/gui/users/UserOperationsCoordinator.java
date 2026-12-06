@@ -85,7 +85,7 @@ public final class UserOperationsCoordinator {
         if (pin != null && !pin.isBlank()) {
             try {
                 client.setManagerPin(selected.username(), pin.trim());
-                ToastManager.success(parent, "PIN de gestor atribuído com sucesso a " + selected.name());
+                ToastManager.success(parent, "PIN de gestor atribuído a «" + selected.username() + "».");
                 onDone.run();
             } catch (Exception ex) {
                 UserErrors.toast(parent, "definir PIN", ex);
@@ -100,7 +100,7 @@ public final class UserOperationsCoordinator {
         if (pass != null && !pass.isBlank()) {
             try {
                 client.resetPassword(selected.username(), pass.trim());
-                ToastManager.success(parent, "Senha redefinida com sucesso para " + selected.name());
+                ToastManager.success(parent, "Senha de «" + selected.username() + "» redefinida.");
                 onDone.run();
             } catch (Exception ex) {
                 UserErrors.toast(parent, "redefinir senha", ex);
@@ -111,7 +111,7 @@ public final class UserOperationsCoordinator {
     public static void toggleStatus(Component parent, UserApiClient client, AppUserDTO selected, Runnable onDone) {
         if (selected == null) return;
         boolean newStatus = !selected.active();
-        String actionStr = newStatus ? "ativar" : "desativar";
+        String actionStr = newStatus ? "activar" : "desactivar";
 
         boolean confirmed = ModernMessageDialog.confirm(SwingUtilities.getWindowAncestor(parent),
                 FeedbackType.WARNING, "Confirmar Alteração de Estado",
@@ -119,7 +119,8 @@ public final class UserOperationsCoordinator {
         if (confirmed) {
             try {
                 client.toggleStatus(selected.username(), newStatus);
-                ToastManager.success(parent, "Estado do utilizador alterado com sucesso.");
+                ToastManager.success(parent, "Utilizador «" + selected.username() + "» "
+                        + (newStatus ? "activado." : "desactivado."));
                 onDone.run();
             } catch (Exception ex) {
                 UserErrors.toast(parent, "alterar estado", ex);

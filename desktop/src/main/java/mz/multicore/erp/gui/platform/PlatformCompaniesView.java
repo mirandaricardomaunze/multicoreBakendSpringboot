@@ -138,7 +138,7 @@ public class PlatformCompaniesView extends JPanel {
             feedbackHandler.showNotice(FeedbackType.WARNING, "Logótipo não carregado",
                     "Os dados da empresa foram guardados, mas o logótipo não foi carregado. Tente de novo.");
         } else {
-            feedbackHandler.showSuccess("Empresa actualizada.");
+            feedbackHandler.showSuccess("Empresa «" + displayName(outcome.company()) + "» actualizada.");
         }
         loadCompanies();
     }

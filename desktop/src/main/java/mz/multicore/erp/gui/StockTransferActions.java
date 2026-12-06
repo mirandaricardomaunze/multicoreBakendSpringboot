@@ -189,7 +189,7 @@ final class StockTransferActions {
                     : "Guia " + selected.transferNumber() + " aprovada · stock movimentado.";
             owner.showStockSuccess(successMsg);
             boolean print = ModernMessageDialog.confirm(SwingUtilities.getWindowAncestor(owner), FeedbackType.INFO, "Impressão de Guia",
-                    "Guia " + selected.transferNumber() + " aprovada com sucesso!\n\nDeseja imprimir a Guia de Transferência Oficial (3 vias) agora?", "Imprimir");
+                    "Guia " + selected.transferNumber() + " aprovada.\n\nDeseja imprimir a Guia de Transferência Oficial (3 vias) agora?", "Imprimir");
             if (print) printTransfer(approved.id(), approved.transferNumber());
         }, owner::showStockError);
     }
@@ -237,7 +237,7 @@ final class StockTransferActions {
                         String msg = withDiscrepancy
                                 ? "Recepção da guia " + selected.transferNumber() + " confirmada com divergência · quantidades recebidas creditadas em '"
                                 + selected.destinationWarehouseName() + "' e faltas devolvidas à origem '" + selected.originWarehouseName() + "'."
-                                : "Recepção da guia " + selected.transferNumber() + " confirmada com sucesso · stock creditado em '"
+                                : "Recepção da guia " + selected.transferNumber() + " confirmada · stock creditado em '"
                                 + selected.destinationWarehouseName() + "'.";
                         owner.showStockSuccess(msg);
                     }, owner::showStockError);

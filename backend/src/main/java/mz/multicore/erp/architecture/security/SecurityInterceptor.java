@@ -25,6 +25,19 @@ public class SecurityInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        CurrentUserContext.clear();
+        boolean accepted = false;
+        try {
+            accepted = authorizeRequest(request, response);
+            return accepted;
+        } finally {
+            if (!accepted) {
+                CurrentUserContext.clear();
+            }
+        }
+    }
+
+    private boolean authorizeRequest(HttpServletRequest request, HttpServletResponse response) throws Exception {
         String authorization = request.getHeader("Authorization");
 
         // Endpoints de plataforma são geridos pelo superadmin: token obrigatório, mas sem empresa.

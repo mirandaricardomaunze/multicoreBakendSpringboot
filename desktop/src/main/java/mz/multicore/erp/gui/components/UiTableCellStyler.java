@@ -57,17 +57,17 @@ final class UiTableCellStyler {
             @Override
             public Component getTableCellRendererComponent(JTable t, Object value, boolean isSelected, boolean hasFocus, int row, int col) {
                 super.getTableCellRendererComponent(t, value, isSelected, hasFocus, row, col);
-                boolean numeric = (value instanceof Number) || (value != null && looksNumeric(value.toString()));
+                boolean numeric = !isIdentifierColumn(t, col)
+                        && ((value instanceof Number) || (value != null && looksNumeric(value.toString()))
+                        // "Sem limite" / "—" sit where the column's numbers sit.
+                        || (value != null && EMPTY_MARKERS.contains(value.toString().trim()) && isNumericColumn(t, col)));
                 setHorizontalAlignment(numeric ? SwingConstants.RIGHT : SwingConstants.LEFT);
                 setBorder(new EmptyBorder(0, numeric ? 10 : 12, 0, numeric ? 14 : 10));
 
                 if (isSelected) {
                     setBackground(t.getSelectionBackground());
                 } else {
-                    Color base = row % 2 == 0 ? UIHelper.BG_CARD : UIHelper.ROW_ALT;
-                    Color status = rowStatusColor(t, row);
-                    // Só o que precisa de atenção pinta a linha: o estado normal fica no texto.
-                    setBackground(status == null ? base : blend(base, status, 0.10f));
+                    setBackground(rowBackground(t, row));
                 }
 
                 if (value == null) {
@@ -101,6 +101,8 @@ final class UiTableCellStyler {
      * sempre como dd/MM/yyyy (com HH:mm quando há hora), mesmo quando chegam em ISO (2026-11-14T10:20).
      */
     static String formatValue(Object value) {
+        // One sign for "nothing here" in every table: screens wrote "-" or "—" (live gallery, 2026-11-29).
+        if (value instanceof String s && s.trim().equals("-")) return "—";
         String date = formatDate(value);
         if (date != null) return date;
         if (value instanceof BigDecimal bd) return TableCellRenderers.format(bd, 2, "");
@@ -174,6 +176,17 @@ final class UiTableCellStyler {
         return -1;
     }
 
+    /**
+     * Background of an unselected row: zebra stripe, tinted when the row's status needs attention. Every renderer of
+     * the row uses it, so a cancelled row is tinted across all its cells (live review, 2026-12-04).
+     */
+    static Color rowBackground(JTable t, int viewRow) {
+        Color base = viewRow % 2 == 0 ? UIHelper.BG_CARD : UIHelper.ROW_ALT;
+        Color status = rowStatusColor(t, viewRow);
+        // Só o que precisa de atenção pinta a linha: o estado normal fica no texto.
+        return status == null ? base : blend(base, status, 0.10f);
+    }
+
     private static Color rowStatusColor(JTable t, int viewRow) {
         int col = statusColumnIndex(t);
         if (col < 0) return null;
@@ -202,7 +215,22 @@ final class UiTableCellStyler {
                 || cleaned.matches("-?\\d+([.,]\\d+)?");
     }
 
+    static final java.util.Set<String> EMPTY_MARKERS = java.util.Set.of("—", "-", "Sem limite", "N/D");
+
+    /**
+     * Digits that name something rather than count it (NUIT, telephone, account): read left to right like text. A
+     * right-aligned NUIT looked like an amount (live review, 2026-12-04).
+     */
+    private static final java.util.regex.Pattern IDENTIFIER_HEADER = java.util.regex.Pattern.compile(
+            "(?iU).*\\b(nuit|nif|telefone|telemóvel|telemovel|contacto|celular|iban|nib|matrícula|matricula|bi)\\b.*");
+
+    static boolean isIdentifierColumn(JTable table, int viewCol) {
+        String name = table.getColumnName(viewCol);
+        return name != null && IDENTIFIER_HEADER.matcher(name).matches();
+    }
+
     static boolean isNumericColumn(JTable table, int viewCol) {
+        if (isIdentifierColumn(table, viewCol)) return false;
         int modelCol = table.convertColumnIndexToModel(viewCol);
         Class<?> declared = table.getModel().getColumnClass(modelCol);
         if (Number.class.isAssignableFrom(declared)) return true;
@@ -214,6 +242,9 @@ final class UiTableCellStyler {
             for (int r = 0; r < rows && r < table.getRowCount(); r++) {
                 Object v = table.getValueAt(r, viewCol);
                 if (v == null || v.toString().trim().isEmpty()) continue;
+                // "Nothing here" markers do not make a money column textual ("Sem limite" next to 400.000,00 MT),
+                // and a column of nothing but "—" is not a number column either (Responsável in Armazéns).
+                if (EMPTY_MARKERS.contains(v.toString().trim())) continue;
                 sawValue = true;
                 if (v instanceof Number) continue;
                 if (!looksNumeric(v.toString())) return false;

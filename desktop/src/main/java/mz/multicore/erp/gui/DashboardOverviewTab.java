@@ -28,8 +28,8 @@ final class DashboardOverviewTab {
 
     private SimpleBarChart financialChart;
     private DashboardPendingWork pendingWork;
-    private SimplePieChart salesChannelPieChart;
-    private SimplePieChart financialStructurePieChart;
+    private ShareBarChart salesChannelChart;
+    private ShareBarChart financialStructureChart;
     JPanel financialRow;
     private TopProductsWidget topProductsWidget;
     private RecentActivityWidget recentActivityWidget;
@@ -87,12 +87,13 @@ final class DashboardOverviewTab {
         tab1Center.setLayout(new BoxLayout(tab1Center, BoxLayout.Y_AXIS));
 
         financialChart = new SimpleBarChart("Vendas, Compras e IVA");
-        salesChannelPieChart = new SimplePieChart("Vendas por Canal (POS vs Faturas)", false);
+        // Share bars, not pies: a 99%/1% pie showed a sliver nobody could read (DASHBOARD_APRESENTACAO_SPEC DA-14).
+        salesChannelChart = new ShareBarChart("Vendas por Canal (POS vs Faturas)");
         pendingWork = new DashboardPendingWork(navigationHandler);
-        financialStructurePieChart = new SimplePieChart("Estrutura Financeira (Receita, Compras, IVA)", false);
+        financialStructureChart = new ShareBarChart("Estrutura Financeira (Receita, Compras, IVA)");
         financialChart.setEmptyHint(NEXT_STEP_HINT);
-        salesChannelPieChart.setEmptyHint(NEXT_STEP_HINT);
-        financialStructurePieChart.setEmptyHint(NEXT_STEP_HINT);
+        salesChannelChart.setEmptyHint(NEXT_STEP_HINT);
+        financialStructureChart.setEmptyHint(NEXT_STEP_HINT);
 
         // Pending items come first because they represent work the manager can resolve today.
         JPanel priorityRow = new JPanel(new GridLayout(1, 2, 12, 12));
@@ -104,8 +105,8 @@ final class DashboardOverviewTab {
         financialRow = new JPanel(new GridLayout(1, 2, 12, 12));
         financialRow.setOpaque(false);
         financialRow.setBorder(new EmptyBorder(Spacing.MD, 0, 0, 0));
-        financialRow.add(createChartCard(salesChannelPieChart));
-        financialRow.add(createChartCard(financialStructurePieChart));
+        financialRow.add(createChartCard(salesChannelChart));
+        financialRow.add(createChartCard(financialStructureChart));
         tab1Center.add(financialRow);
 
         tab1Center.add(Box.createVerticalStrut(12));
@@ -157,13 +158,13 @@ final class DashboardOverviewTab {
         salesValLabel.setText(String.format("%,.2f MT", data.totalSales()));
         boolean comparable = DashboardTrendCalculator.hasComparison(data.compLabel());
         salesTrendBadge.updateTrend(data.salesTrendPercent(), data.compLabel());
-        salesTrendBadge.setVisible(comparable);
+        salesTrendBadge.setVisible(comparable && data.salesTrendPercent() != null); // RF-02: no base, no badge
         salesSubLabel.setText(DashboardTrendCalculator.activityHint(data.totalSales(), data.previousSales(), data.compLabel(),
                 "Valor médio: " + DashboardTrendCalculator.formatAverageTicket(data.salesAvgTicket())));
 
         posSalesValLabel.setText(String.format("%,.2f MT", data.posSalesAmount()));
         posTrendBadge.updateTrend(data.posTrendPercent(), data.compLabel());
-        posTrendBadge.setVisible(comparable);
+        posTrendBadge.setVisible(comparable && data.posTrendPercent() != null);
         posSalesCountSub.setText(DashboardTrendCalculator.activityHint(data.posSalesAmount(), data.previousPosSales(), data.compLabel(),
                 String.format("%d venda%s · média: %,.2f MT", data.posSalesCount(), data.posSalesCount() == 1 ? "" : "s", data.posAvgTicket())));
 
@@ -178,13 +179,13 @@ final class DashboardOverviewTab {
         financialChart.setData(
                 new String[]{"Vendas", "Compras", "IVA"},
                 new BigDecimal[]{data.totalSales(), data.totalPurchases(), data.netVat().abs()},
-                new Color[]{UIHelper.ACCENT_BLUE, UIHelper.APPROVED_GREEN, UIHelper.PENDING_YELLOW}
+                new Color[]{UIHelper.ACCENT_BLUE, UIHelper.ACCENT_BLUE, UIHelper.ACCENT_BLUE}
         );
 
         BigDecimal directCommercialSales = data.totalSales().subtract(data.posSalesAmount());
         if (directCommercialSales.signum() < 0) directCommercialSales = BigDecimal.ZERO;
 
-        salesChannelPieChart.setData(
+        salesChannelChart.setData(
                 new String[]{"Balcão POS", "Faturas Comerciais"},
                 new BigDecimal[]{data.posSalesAmount(), directCommercialSales},
                 new Color[]{UIHelper.APPROVED_GREEN, UIHelper.ACCENT_BLUE}
@@ -198,10 +199,11 @@ final class DashboardOverviewTab {
                 new DashboardPendingWork.Item("Stock baixo", "Artigos abaixo do mínimo", "fas-box-open",
                         UIHelper.REJECTED_RED, data.lowStockCount(), "stock")));
 
-        financialStructurePieChart.setData(
+        financialStructureChart.setData(
                 new String[]{"Receitas Vendas", "Compras Stock", "IVA Líquido"},
                 new BigDecimal[]{data.totalSales(), data.totalPurchases(), data.netVat().abs()},
-                new Color[]{UIHelper.ACCENT_BLUE, UIHelper.REJECTED_RED, UIHelper.PENDING_YELLOW}
+                // Purchases are not an error: no red (red means something to fix).
+                new Color[]{UIHelper.ACCENT_BLUE, UIHelper.TEXT_MUTED, UIHelper.PENDING_YELLOW}
         );
 
         topProductsWidget.setProducts(data.topProducts());

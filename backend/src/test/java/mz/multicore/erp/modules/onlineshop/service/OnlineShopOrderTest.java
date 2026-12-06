@@ -603,7 +603,7 @@ class OnlineShopOrderTest {
     /** Only {@code toDTO} is used: it reads the order alone. */
     private static ComercialOrderLifecycleService lifecycle() {
         return new ComercialOrderLifecycleService(null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null);
+                null, null, null, null, null, null, null);
     }
 
     private static Order order() {

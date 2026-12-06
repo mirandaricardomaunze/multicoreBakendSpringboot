@@ -84,7 +84,7 @@ public class CurrencyExchangeDialog extends JDialog {
 
         gbc.gridy = 4;
         gbc.insets = new Insets(2, 4, 12, 4);
-        totalForeignLabel = new JLabel("$ 0.00");
+        totalForeignLabel = new JLabel("$ 0,00");
         totalForeignLabel.setFont(Typography.TITLE);
         totalForeignLabel.setForeground(UIHelper.PENDING_YELLOW);
         card.add(totalForeignLabel, gbc);

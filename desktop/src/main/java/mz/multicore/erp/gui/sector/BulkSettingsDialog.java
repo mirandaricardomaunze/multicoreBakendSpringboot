@@ -86,7 +86,7 @@ final class BulkSettingsDialog {
         });
         if (dialog.showDialog() && saved[0]) {
             onSaved.run();
-            ToastManager.success(parent, "Produtos a granel actualizados.");
+            ToastManager.success(parent, "Definição de granel de «" + productCombo.selectedProduct().name() + "» guardada.");
         }
     }
 

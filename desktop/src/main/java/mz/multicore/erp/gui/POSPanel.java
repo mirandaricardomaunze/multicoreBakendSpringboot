@@ -43,7 +43,7 @@ import mz.multicore.erp.gui.pos.contingency.PosContingencySyncService;
  */
 public class POSPanel extends JPanel {
 
-    static final double CATALOG_WIDTH_RATIO = 0.36;
+    static final double CATALOG_WIDTH_RATIO = 0.42; // three catalogue columns at 1366 px (POS_DESIGN_ECRA_SPEC PD-16)
     static final int CATALOG_MIN_WIDTH = 380;
     static final int CART_MIN_WIDTH = 650;
 
@@ -293,7 +293,7 @@ public class POSPanel extends JPanel {
             statusLabel.setForeground(UIHelper.APPROVED_GREEN);
             statusLabel.setIcon(UIHelper.icon("fas-lock-open", 14, UIHelper.APPROVED_GREEN));
             statusLabel.setIconTextGap(8);
-            if (sessionBanner != null) { sessionBanner.setBackground(UIHelper.SELECTION_BG); sessionBanner.repaint(); }
+            if (sessionBanner != null) { sessionBanner.setBackground(mz.multicore.erp.gui.components.ThemeColors.highlightSurface()); sessionBanner.repaint(); }
             openSessionBtn.setVisible(false);
             closeSessionBtn.setVisible(true);
             cashMoveBtn.setVisible(true);

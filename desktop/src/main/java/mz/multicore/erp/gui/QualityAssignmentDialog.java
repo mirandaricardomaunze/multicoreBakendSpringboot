@@ -12,6 +12,7 @@ import mz.multicore.erp.gui.components.DateField;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernButton;
 import mz.multicore.erp.gui.components.ModernPanel;
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.PrintPreviewDialog;
 import mz.multicore.erp.gui.components.ToastManager;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -38,11 +39,15 @@ public class QualityAssignmentDialog extends JDialog {
     private final JComboBox<EmployeeDTO> employeeCombo = new JComboBox<>();
     private final JComboBox<EquipmentDTO> equipmentCombo = new JComboBox<>();
     private final DateField assignedDateField = new DateField(LocalDate.now());
-    private final JLabel calculatedExpiryLabel = new JLabel("-");
+    /** Validade: vem calculada pelo período do equipamento e pode ser alterada à mão. */
+    private final DateField expiryDateField = new DateField();
+    private final JLabel expiryHintLabel = new JLabel(" ");
+    private boolean expiryEditedByUser;
+    private boolean settingExpiry;
     private final JSpinner quantitySpinner = new JSpinner(new SpinnerNumberModel(1, 1, 999, 1));
     private final JTextField sizeOrSpecField = new JTextField();
     private final JTextField serialNumberField = new JTextField();
-    private final JTextArea notesArea = new JTextArea(2, 20);
+    private final JTextArea notesArea = new JTextArea();
     private final JCheckBox printSheetCheck = new JCheckBox("Imprimir Termo de Entrega (EPI) após gravar", true);
 
     private List<EmployeeDTO> employees = new ArrayList<>();
@@ -92,15 +97,20 @@ public class QualityAssignmentDialog extends JDialog {
         sizeOrSpecField.putClientProperty("JTextField.placeholderText", "Ex: Tam. 42, XL, L, 50mm...");
         serialNumberField.putClientProperty("JTextField.placeholderText", "Ex: Lote ou Nº de série do fabricante (opcional)");
 
-        calculatedExpiryLabel.setFont(Typography.EMPHASIS_BOLD);
-        calculatedExpiryLabel.setForeground(UIHelper.TEXT_MUTED);
-        calculatedExpiryLabel.setText("Aguardando selecção de equipamento...");
+        UIHelper.styleTextField(expiryDateField);
+        expiryHintLabel.setFont(Typography.CAPTION);
+        expiryHintLabel.setForeground(UIHelper.TEXT_MUTED);
+        expiryDateField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { onExpiryEdited(); }
+            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { onExpiryEdited(); }
+            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { onExpiryEdited(); }
+        });
+        JPanel expiryPanel = new JPanel(new BorderLayout(0, 2));
+        expiryPanel.setOpaque(false);
+        expiryPanel.add(expiryDateField, BorderLayout.CENTER);
+        expiryPanel.add(expiryHintLabel, BorderLayout.SOUTH);
 
-        notesArea.setLineWrap(true);
-        notesArea.setWrapStyleWord(true);
-        notesArea.setFont(Typography.EMPHASIS);
-        JScrollPane notesScroll = new JScrollPane(notesArea);
-        notesScroll.setBorder(BorderFactory.createLineBorder(UIHelper.BORDER));
+        JScrollPane notesScroll = NotesArea.wrap(notesArea);
 
         employeeCombo.setRenderer(new DefaultListCellRenderer() {
             @Override
@@ -122,7 +132,7 @@ public class QualityAssignmentDialog extends JDialog {
                 if (val instanceof EquipmentDTO eq) {
                     setText(eq.code() + " - " + eq.name() + " [Validade: " + eq.periodValue() + " " + eq.periodUnitLabel() + "]");
                 } else if (val == null) {
-                    setText(equipments.isEmpty() ? "- Nenhum equipamento cadastrado (clique [+] para criar) -" : "- Seleccione o Equipamento -");
+                    setText(equipments.isEmpty() ? "- Nenhum equipamento registado (clique [+] para criar) -" : "- Seleccione o Equipamento -");
                 }
                 return this;
             }
@@ -142,7 +152,7 @@ public class QualityAssignmentDialog extends JDialog {
         });
         eqComboPanel.add(addEqBtn, BorderLayout.EAST);
 
-        equipmentCombo.addActionListener(e -> updateCalculatedExpiry());
+        equipmentCombo.addActionListener(e -> { expiryEditedByUser = false; updateCalculatedExpiry(); });
         assignedDateField.addActionListener(e -> updateCalculatedExpiry());
         assignedDateField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { updateCalculatedExpiry(); }
@@ -181,10 +191,12 @@ public class QualityAssignmentDialog extends JDialog {
         addFormRow(card, g, row++, "Colaborador (RH):", employeeCombo);
         addFormRow(card, g, row++, "Equipamento a Atribuir:", eqComboPanel);
         addFormRow(card, g, row++, "Data de Entrega:", assignedDateField);
-        addFormRow(card, g, row++, "Data Prevista de Expiração:", calculatedExpiryLabel);
+        addFormRow(card, g, row++, "Validade até:", expiryPanel);
         addFormRow(card, g, row++, "Quantidade & Tamanho:", qtyAndSpecPanel);
         addFormRow(card, g, row++, "Nº Série (se aplicável):", serialNumberField);
+        g.anchor = GridBagConstraints.NORTHWEST;
         addFormRow(card, g, row++, "Observações da Entrega:", notesScroll);
+        g.anchor = GridBagConstraints.CENTER;
 
         printSheetCheck.setOpaque(false);
         addFormRow(card, g, row++, "", printSheetCheck);
@@ -197,10 +209,10 @@ public class QualityAssignmentDialog extends JDialog {
         saveBtn.addActionListener(e -> save());
 
         setContentPane(DialogChrome.frame("fas-hard-hat", getTitle(),
-                "Entrega de equipamento de protecção a um trabalhador, com validade calculada.", content, DialogChrome.footer(cancelBtn, saveBtn)));
+                "Entrega de EPI a um trabalhador, com validade calculada e editável.", content, DialogChrome.footer(cancelBtn, saveBtn)));
 
         pack();
-        UIHelper.applyStandardModalBounds(this, 580, 560);
+        UIHelper.applyStandardModalBounds(this, 580, 640);
     }
 
     private void addFormRow(JPanel p, GridBagConstraints g, int row, String labelText, Component field) {
@@ -246,24 +258,31 @@ public class QualityAssignmentDialog extends JDialog {
         });
     }
 
+    /** Preenche a validade pelo período do equipamento, salvo se o utilizador já a escreveu à mão. */
     private void updateCalculatedExpiry() {
         EquipmentDTO eq = (EquipmentDTO) equipmentCombo.getSelectedItem();
         if (eq == null) {
-            calculatedExpiryLabel.setText("Aguardando selecção de equipamento...");
-            calculatedExpiryLabel.setForeground(UIHelper.TEXT_MUTED);
+            expiryHintLabel.setText("Seleccione o equipamento para calcular a validade.");
             return;
         }
         LocalDate date = assignedDateField.getDate();
         if (date == null) date = LocalDate.now();
-
-        LocalDate expiry = calculateExpiryDate(date, eq.periodValue(), eq.periodUnit());
-        if (expiry != null) {
-            calculatedExpiryLabel.setText(expiry.format(DATE_FMT) + " (Válido por " + eq.periodValue() + " " + eq.periodUnitLabel() + ")");
-            calculatedExpiryLabel.setForeground(UIHelper.APPROVED_GREEN);
-        } else {
-            calculatedExpiryLabel.setText("-");
-            calculatedExpiryLabel.setForeground(UIHelper.TEXT_MUTED);
+        LocalDate calculated = calculateExpiryDate(date, eq.periodValue(), eq.periodUnit());
+        String period = eq.periodValue() + " " + eq.periodUnitLabel();
+        if (!expiryEditedByUser && calculated != null) {
+            settingExpiry = true;
+            try { expiryDateField.setDate(calculated); } finally { settingExpiry = false; }
         }
+        LocalDate chosen = expiryDateField.getDate();
+        expiryHintLabel.setText(chosen != null && chosen.equals(calculated)
+                ? "Calculada: " + period + " após a entrega."
+                : "Definida à mão (o equipamento prevê " + period + ": " + (calculated == null ? "-" : calculated.format(DATE_FMT)) + ").");
+    }
+
+    private void onExpiryEdited() {
+        if (settingExpiry) return;
+        expiryEditedByUser = true;
+        updateCalculatedExpiry();
     }
 
     public static LocalDate calculateExpiryDate(LocalDate assignedDate, int periodValue, PeriodUnit periodUnit) {
@@ -297,6 +316,18 @@ public class QualityAssignmentDialog extends JDialog {
             return;
         }
 
+        LocalDate expiry = expiryDateField.getDate();
+        if (expiry == null) {
+            ToastManager.show(this, FeedbackType.WARNING, "Indique a data de validade do equipamento.");
+            expiryDateField.requestFocus();
+            return;
+        }
+        if (!expiry.isAfter(delivery)) {
+            ToastManager.show(this, FeedbackType.WARNING, "A validade deve ser posterior à data de entrega.");
+            expiryDateField.requestFocus();
+            return;
+        }
+
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (companyId == null) companyId = 1L;
         final Long cid = companyId;
@@ -306,7 +337,7 @@ public class QualityAssignmentDialog extends JDialog {
         String notes = notesArea.getText().trim();
 
         EquipmentAssignmentRequest req = new EquipmentAssignmentRequest(
-                companyId, eq.id(), emp.id(), delivery, qty, size, sn, notes
+                companyId, eq.id(), emp.id(), delivery, qty, size, sn, notes, expiry
         );
 
         if (qualityApiClient == null) {

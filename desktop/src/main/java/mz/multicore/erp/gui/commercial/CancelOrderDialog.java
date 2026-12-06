@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -44,7 +45,7 @@ public final class CancelOrderDialog {
             combo.removeAllItems();
             for (OrderDTO order : orders) {
                 String state = "PENDING_APPROVAL".equals(order.status()) ? "por aprovar" : "aprovada";
-                combo.addItem(order.orderNumber() + " — " + order.clientName() + " — " + order.totalAmount() + " MT (" + state + ")");
+                combo.addItem(order.orderNumber() + " — " + order.clientName() + " — " + DisplayNumbers.money(order.totalAmount()) + " MT (" + state + ")");
             }
             if (!orders.isEmpty()) combo.setSelectedIndex(0);
         };

@@ -113,11 +113,11 @@ public final class CommercialNotesPanel {
                             ModernButton... buttons) {
         JPanel tab = new JPanel(new BorderLayout(0, 12));
         tab.setOpaque(false);
-        tab.setBorder(new EmptyBorder(Spacing.LG, Spacing.XS, Spacing.XS, Spacing.XS));
+        tab.setBorder(new EmptyBorder(Spacing.XS, 0, 0, 0)); // same margins as Cotações and Pedidos (2026-12-05)
         tab.add(table == creditTable ? creditFeedback : debitFeedback, BorderLayout.NORTH);
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());
-        card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
+        card.setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
 
         JTextField search = TableFilter.searchField("Nº nota, fatura ou cliente…");
         JComboBox<String> reason = TableFilter.combo(withFirst("Todos os motivos", reasons));

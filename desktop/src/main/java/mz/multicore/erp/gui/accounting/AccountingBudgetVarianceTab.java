@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui.accounting;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+
 import mz.multicore.erp.desktop.client.AccountingApiClient;
 import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.*;
@@ -131,8 +133,9 @@ public final class AccountingBudgetVarianceTab extends JPanel {
         String when = report.cumulative() ? "Janeiro a " + monthName(report.month()) : monthName(report.month());
         summary.setText(report.lines().isEmpty()
                 ? String.format("<html><b>%s de %d:</b> sem orçamento nem real no período.</html>", when, report.year())
-                : String.format("<html><b>%s de %d</b> &nbsp;·&nbsp; %d linha(s) &nbsp;·&nbsp; %d desfavorável(eis)</html>",
-                        when, report.year(), report.lines().size(), unfavourable));
+                : String.format("<html><b>%s de %d</b> &nbsp;·&nbsp; %s &nbsp;·&nbsp; %s</html>",
+                        when, report.year(), DisplayCounts.of(report.lines().size(), "linha", "linhas"),
+                        DisplayCounts.of(unfavourable, "desfavorável", "desfavoráveis")));
     }
 
     static String directionLabel(BudgetVarianceDirection direction) {

@@ -20,6 +20,8 @@ Conviviam as duas normas: "Actualizar" 77 vezes e "Atualizar" 3; "Seleccione" 16
 |-------|-------|
 | OR-01 | Nenhum texto entre aspas, no desktop ou no backend, usa a grafia de 1990. Ficam de fora códigos de estado de uma palavra em maiúsculas (`"ATIVO"`), chaves (`"atividade"`), URLs e SQL — são dados, não texto para pessoas. |
 | OR-02 | Nenhum termo inglês nos textos do desktop. "Backup" passa a "cópia de segurança" (como o separador já dizia); "backup" fica só como palavra-chave da pesquisa global. |
+| OR-03 | Nenhum texto do desktop perde o acento ("Número do Armazém", "Não agendado"). A revisão ao vivo de 2026-12-05 encontrou quatro no diálogo de armazém e na monitorização. |
+| OR-04 | Nenhum texto do desktop usa a família "cadastro" (brasileiro): cadastrado passa a registado, cadastro a ficha ou registo, "Dados Cadastrais" a "Dados Gerais". Em 2026-12-06 ainda havia nove casos, como "Fornecedores Cadastrados". |
 
 Foram trocados cerca de 525 textos no desktop e no backend, incluindo as mensagens de `BusinessRuleException`.
 Os comentários e os identificadores Java não mudam.

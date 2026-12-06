@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.comercial.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
@@ -72,8 +74,8 @@ public class SiteReturnReceiptService {
         returnRepository.save(siteReturn);
 
         auditLogService.logCurrent("SITE_RETURN_RECEIVE", String.format(
-                "Devolução na obra da guia %s recebida no armazém (%d linha(s)) — stock reposto.",
-                guide.getGuideNumber(), siteReturn.getLines().size()));
+                "Devolução na obra da guia %s recebida no armazém (%s) — stock reposto.",
+                guide.getGuideNumber(), DisplayCounts.of(siteReturn.getLines().size(), "linha", "linhas")));
         return SiteReturnService.toDTO(siteReturn);
     }
 }

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.ConfigDocumentTemplateOperations.TemplateForm;
 import mz.multicore.erp.gui.components.ModernButton;
 import mz.multicore.erp.gui.components.ModernPanel;
@@ -43,7 +44,7 @@ final class ConfigDocumentTemplatePanel {
         c.fill = GridBagConstraints.HORIZONTAL;
         addRow(fields, c, 0, "Cor de destaque (#RRGGBB):", colorRow());
         addRow(fields, c, 1, "Posição do logótipo:", form.logoCombo());
-        addRow(fields, c, 2, "Notas (até 500 caracteres):", scroll(form.notesArea()));
+        addRow(fields, c, 2, "Notas (até 500 caracteres):", NotesArea.wrap(form.notesArea()));
         banksTable = new JTable(form.banksModel());
         UIHelper.styleTable(banksTable);
         JScrollPane banksScroll = scroll(banksTable);

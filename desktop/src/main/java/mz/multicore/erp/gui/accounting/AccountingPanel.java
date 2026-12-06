@@ -43,19 +43,10 @@ public final class AccountingPanel extends JPanel {
         this.accountingApiClient = accountingApiClient;
         setLayout(new BorderLayout(0, 15));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.XL, Spacing.XL, Spacing.XL, Spacing.XL));
+        setBorder(Spacing.moduleRoot());
 
-        JPanel top = new JPanel(new BorderLayout());
-        top.setOpaque(false);
-
-        JPanel north = new JPanel();
-        north.setOpaque(false);
-        north.setLayout(new BoxLayout(north, BoxLayout.Y_AXIS));
-        top.setAlignmentX(Component.LEFT_ALIGNMENT);
-        feedback.setAlignmentX(Component.LEFT_ALIGNMENT);
-        north.add(top);
-        north.add(feedback);
-        add(north, BorderLayout.NORTH);
+        // Feedback straight in NORTH: it hides itself when empty, so no layout gap pushes the tabs down (2026-12-05).
+        add(feedback, BorderLayout.NORTH);
 
         this.chartTab = new AccountingChartTab(accountingApiClient, feedback);
         this.journalTab = new AccountingJournalTab(accountingApiClient, feedback);

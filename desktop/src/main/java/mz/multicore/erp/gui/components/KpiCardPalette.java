@@ -122,4 +122,9 @@ public final class KpiCardPalette {
     public static Color resolveKpiSoftColor(Color accent) {
         return resolvePalette(accent).title;
     }
+
+    /** Icon in the metric colour (KFC-09); white in High Contrast, where coloured glyphs were hard to see on black. */
+    static Color iconTone(KpiCard.KpiPalette pal) {
+        return UIHelper.isHighContrast() ? UIHelper.TEXT_LIGHT : pal.accent;
+    }
 }

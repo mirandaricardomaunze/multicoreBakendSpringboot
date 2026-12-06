@@ -52,4 +52,23 @@ public class TreasuryAccountProvisioningService {
         account.setCreatedBy(CurrentUserContext.getUsername());
         return treasuryAccountRepository.save(account).getId();
     }
+
+    /** Opens the shop's cash account (the POS default), with the given opening balance. */
+    @Transactional
+    public Long openCashAccount(Company company, String name, BigDecimal openingBalance) {
+        if (company == null || company.getId() == null) {
+            throw new BusinessRuleException("Empresa não encontrada.");
+        }
+        if (name == null || name.isBlank()) {
+            throw new BusinessRuleException("Indique o nome da caixa.");
+        }
+        TreasuryAccount account = new TreasuryAccount();
+        account.setName(name.trim());
+        account.setAccountNumber(null); // a cash drawer has no bank account number
+        account.setAccountType(TreasuryAccountType.CASH);
+        account.setBalance(openingBalance == null ? BigDecimal.ZERO : openingBalance);
+        account.setCompany(company);
+        account.setCreatedBy(CurrentUserContext.getUsername());
+        return treasuryAccountRepository.save(account).getId();
+    }
 }

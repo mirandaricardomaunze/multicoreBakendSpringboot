@@ -150,9 +150,9 @@ public class PurchaseOrderReceiptExecutor {
         }
 
         auditLogService.logCurrent("PURCHASE_ORDER_DISCREPANCY", String.format(
-                "Encomenda %s, artigo %s: %s danificada(s), %s em falta. %s",
+                "Encomenda %s, artigo %s: %s danificadas, %s em falta. %s",
                 order.getOrderNumber(), line.getProduct().getName(),
-                item.safeDamaged().toPlainString(), item.safeMissing().toPlainString(),
+                DisplayNumbers.qty(item.safeDamaged()), DisplayNumbers.qty(item.safeMissing()),
                 item.notes() == null ? "" : item.notes()));
     }
 

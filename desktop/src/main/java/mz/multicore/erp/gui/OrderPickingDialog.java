@@ -301,7 +301,8 @@ public class OrderPickingDialog {
         content.add(bottomPanel, BorderLayout.SOUTH);
 
         // Modal canónico
-        ModernFormDialog dialog = new ModernFormDialog(parent, "Conferência Óptica de Separação", "fas-boxes", content);
+        ModernFormDialog dialog = new ModernFormDialog(parent, "Conferência Óptica de Separação", "fas-boxes",
+                "Leia cada artigo da encomenda " + details.orderNumber() + " de " + details.clientName() + ".", content);
         dialog.setConfirmButton("Concluir Separação", "fas-check");
 
         if (onPrintA4 != null) {

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
@@ -138,12 +139,8 @@ public final class QuotationEditorDialog {
         deliveryDaysField.putClientProperty("JTextField.placeholderText",
                 "Dias após confirmação — vazio = sem data prometida");
 
-        notesArea = new JTextArea(3, 28);
-        UIHelper.styleTextArea(notesArea);
-        notesArea.setLineWrap(true);
-        notesArea.setWrapStyleWord(true);
-        JScrollPane notesScroll = new JScrollPane(notesArea);
-        UIHelper.styleScrollPane(notesScroll);
+        notesArea = new JTextArea();
+        JScrollPane notesScroll = NotesArea.wrap(notesArea);
 
         return UIHelper.createDialogForm(
                 "Cliente:", clientCombo,

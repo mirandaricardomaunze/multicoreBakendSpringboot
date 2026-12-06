@@ -28,19 +28,21 @@ class BrightButtonsHarnessTest {
         assertThat(UIHelper.BUTTON_NEUTRAL).isEqualTo(new Color(99, 102, 241));
     }
 
+    // TABELAS_CONSISTENCIA_SPEC regra 10: só a acção principal é cheia (verde). Secundário e "Actualizar" nascem de
+    // contorno — fora de um tableCardTop ficavam blocos azuis (galeria ao vivo, 2026-11-29).
     @Test
-    void createSecondaryButtonInstantiatesVibrantButton() {
+    void createSecondaryButtonIsOutline() {
         ModernButton btn = UIHelper.createSecondaryButton("Exportar");
-        assertThat(btn.getBackground()).isEqualTo(UIHelper.SECONDARY);
-        assertThat(btn.getForeground()).isEqualTo(Color.WHITE);
+        assertThat(btn.getBackground()).isEqualTo(UIHelper.BG_CARD);
+        assertThat(UIHelper.contrastRatio(btn.getBackground(), btn.getForeground())).isGreaterThanOrEqualTo(4.5);
         assertThat(btn.getText()).isEqualTo("Exportar");
     }
 
     @Test
-    void createRefreshButtonInstantiatesBrightActionButton() {
+    void createRefreshButtonIsOutline() {
         ModernButton btn = UIHelper.createRefreshButton(() -> {});
-        assertThat(btn.getBackground()).isEqualTo(UIHelper.SECONDARY);
-        assertThat(btn.getForeground()).isEqualTo(Color.WHITE);
+        assertThat(btn.getBackground()).isEqualTo(UIHelper.BG_CARD);
+        assertThat(UIHelper.contrastRatio(btn.getBackground(), btn.getForeground())).isGreaterThanOrEqualTo(4.5);
         assertThat(btn.getIcon()).isNotNull();
         assertThat(btn.getText()).isEqualTo("Actualizar");
     }

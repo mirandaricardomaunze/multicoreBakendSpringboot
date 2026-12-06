@@ -36,7 +36,7 @@ public final class TableCellRenderers {
      * linha <em>que via é</em> em vez de compararem texto traduzido.
      */
     public static TableCellRenderer orderKind() {
-        return new DefaultTableCellRenderer() {
+        return new RowRenderer() {
             @Override protected void setValue(Object value) {
                 setText(value instanceof mz.multicore.erp.modules.comercial.model.OrderKind kind
                         ? kind.label() : "—");
@@ -45,7 +45,7 @@ public final class TableCellRenderers {
     }
 
     public static TableCellRenderer role() {
-        return new DefaultTableCellRenderer() {
+        return new RowRenderer() {
             @Override protected void setValue(Object value) {
                 setText(UIHelper.humanRole(value == null ? null : value.toString()));
             }
@@ -66,7 +66,18 @@ public final class TableCellRenderers {
 
     // ── Renderer numérico (dinheiro / quantidade) ─────────────────────────────────────────────
 
-    private static final class NumericRenderer extends DefaultTableCellRenderer {
+    /** Takes the row's stripe and attention tint from the table's default renderer, so a row reads as one band. */
+    private static class RowRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean selected, boolean focus,
+                                                       int row, int column) {
+            super.getTableCellRendererComponent(table, value, selected, focus, row, column);
+            if (!selected) setBackground(UiTableCellStyler.rowBackground(table, row));
+            return this;
+        }
+    }
+
+    private static final class NumericRenderer extends RowRenderer {
         private final int scale;
         private final String suffix;
 
@@ -98,7 +109,7 @@ public final class TableCellRenderers {
 
     // ── Renderer de estado: texto semântico ──────────────────────────────────────────────────
 
-    private static final class StatusRenderer extends DefaultTableCellRenderer {
+    private static final class StatusRenderer extends RowRenderer {
 
         private StatusRenderer() {
             setHorizontalAlignment(SwingConstants.LEFT);

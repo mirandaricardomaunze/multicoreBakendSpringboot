@@ -39,13 +39,15 @@ o defeito, que afecta ecrãs, Relatório Z, etiquetas, vales e PDFs de inventár
 | FN-09 | Painel de espreitar (Espaço) com valor ou quantidade | `1.460,00 MT` / `4,00`, como a coluna; nenhum `String.valueOf(...getValueAt` num `PeekItem` | `QuickPeekCellTextHarnessTest` |
 | FN-10 | Painel de espreitar com filtro ou ordenação activos | Mostra a linha seleccionada; o populador não volta a converter a linha | `QuickPeekCellTextHarnessTest` |
 | FN-11 | `BusinessRuleException` com `toPlainString()` ou `%.2f` | Reprova com ficheiro e linha; usar `DisplayNumbers` | `DisplayNumberFormatHarnessTest` |
+| FN-12 | Texto colado a um valor (`"Total: " + x.getTotalAmount()`) em auditoria, avisos, toasts e talões, no backend e no desktop | Reprova com ficheiro, linha e expressão; usar `DisplayNumbers.money` / `qty` | `DisplayNumberFormatHarnessTest` |
+| FN-13 | Plurais entre parênteses (`dia(s)`, `útil(eis)`) | Reprova; usar `DisplayDurations` ("1 dia", "5 dias", "há 6 anos e 9 meses") | `DisplayNumberFormatHarnessTest` |
 
 ## Limites
 
 - No backend, FN-02 só vê chamadas com o formato na mesma linha de `String.format`.
 - Um texto `1.500` sem vírgula é lido como 1,5: valores com milhares têm de ser mostrados com decimais.
-- FN-11 não detecta um `BigDecimal` concatenado directamente (`"(" + total + ")"`): o tipo não se vê
-  no texto. As mensagens existentes foram revistas à mão em 2026-11-06.
+- FN-12 reconhece o valor pelo nome do getter (`…Amount()`, `…Quantity()`, `…Price()`, …). Uma variável local
+  (`"(" + total + ")"`) continua invisível: as encontradas em 2026-11-29 foram corrigidas à mão.
 - Ficheiros para máquinas (SAF-T, ficheiro bancário, chaves de idempotência) mantêm o ponto.
 - Formatos sem separador de milhares (`%.2f`) ficam fora: dependem do locale do processo.
 - A suite do desktop corre com `pt-BR` em `argLine`, para ser igual em qualquer máquina.

@@ -1,10 +1,12 @@
 package mz.multicore.erp.modules.pos.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.pos.dto.*;
 import mz.multicore.erp.modules.pos.model.MobilePaymentTransaction;
 import mz.multicore.erp.modules.pos.repository.MobilePaymentRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -24,8 +26,14 @@ class MobilePaymentHarnessTest {
 
     @BeforeEach
     void setUp() {
+        CurrentUserContext.setCurrentCompanyId(1L);
         repository = mock(MobilePaymentRepository.class);
         service = new MobilePaymentService(repository, true);
+    }
+
+    @AfterEach
+    void clearSecurityContext() {
+        CurrentUserContext.clear();
     }
 
     @Test
@@ -104,7 +112,7 @@ class MobilePaymentHarnessTest {
         // Criado há 3 segundos para acionar simulação de sucesso
         tx.setCreatedAt(LocalDateTime.now().minusSeconds(3));
 
-        when(repository.findByTransactionId("TX-MPESA-20260925-1234")).thenReturn(Optional.of(tx));
+        when(repository.findByTransactionIdAndCompanyId("TX-MPESA-20260925-1234", 1L)).thenReturn(Optional.of(tx));
 
         MobilePaymentStatusResponse status = service.checkStatus("TX-MPESA-20260925-1234", 1L);
 
@@ -117,14 +125,54 @@ class MobilePaymentHarnessTest {
     @Test
     @DisplayName("MPI-06: Isolamento Multi-Tenant da transacção")
     void testMultiTenantIsolation() {
-        MobilePaymentTransaction tx = new MobilePaymentTransaction();
-        tx.setCompanyId(2L);
-        tx.setTransactionId("TX-EMOLA-20260925-8888");
-
-        when(repository.findByTransactionId("TX-EMOLA-20260925-8888")).thenReturn(Optional.of(tx));
-
-        // Empresa 1 tentando acessar transação da Empresa 2
         assertThrows(BusinessRuleException.class, () ->
                 service.checkStatus("TX-EMOLA-20260925-8888", 1L));
+        verify(repository).findByTransactionIdAndCompanyId("TX-EMOLA-20260925-8888", 1L);
+    }
+
+    @Test
+    void omittedCompanyIdUsesAuthenticatedTenantForCreationAndStatus() {
+        CurrentUserContext.setCurrentCompanyId(2L);
+        when(repository.save(any(MobilePaymentTransaction.class))).thenAnswer(inv -> inv.getArgument(0));
+        InitiateMobilePaymentRequest request = new InitiateMobilePaymentRequest(
+                MobilePaymentProvider.MPESA, "841234567", new BigDecimal("250.00"), "POS-2", null, "operador.pos");
+
+        MobilePaymentResponse created = service.initiatePayment(request);
+        ArgumentCaptor<MobilePaymentTransaction> captor = ArgumentCaptor.forClass(MobilePaymentTransaction.class);
+        verify(repository).save(captor.capture());
+        assertEquals(2L, captor.getValue().getCompanyId());
+
+        when(repository.findByTransactionIdAndCompanyId(created.transactionId(), 2L))
+                .thenReturn(Optional.of(captor.getValue()));
+        assertNotNull(service.checkStatus(created.transactionId(), null));
+        verify(repository).findByTransactionIdAndCompanyId(created.transactionId(), 2L);
+    }
+
+    @Test
+    void explicitOtherCompanyIsRejectedBeforeRepositoryAccess() {
+        CurrentUserContext.setCurrentCompanyId(2L);
+        InitiateMobilePaymentRequest request = new InitiateMobilePaymentRequest(
+                MobilePaymentProvider.MPESA, "841234567", new BigDecimal("250.00"), "POS-2", 1L, "operador.pos");
+
+        assertThrows(BusinessRuleException.class, () -> service.initiatePayment(request));
+        assertThrows(BusinessRuleException.class, () -> service.checkStatus("TX-1", 1L));
+        assertThrows(BusinessRuleException.class, () -> service.simulateComplete("TX-1", 1L, true));
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void missingCompanyWithoutAuthenticatedTenantIsRejected() {
+        CurrentUserContext.clear();
+        InitiateMobilePaymentRequest request = new InitiateMobilePaymentRequest(
+                MobilePaymentProvider.MPESA, "841234567", new BigDecimal("250.00"), "POS-2", null, "operador.pos");
+        InitiateMobilePaymentRequest explicitCompanyRequest = new InitiateMobilePaymentRequest(
+                MobilePaymentProvider.MPESA, "841234567", new BigDecimal("250.00"), "POS-2", 1L, "operador.pos");
+
+        assertThrows(BusinessRuleException.class, () -> service.initiatePayment(request));
+        assertThrows(BusinessRuleException.class, () -> service.initiatePayment(explicitCompanyRequest));
+        assertThrows(BusinessRuleException.class, () -> service.checkStatus("TX-1", null));
+        assertThrows(BusinessRuleException.class, () -> service.checkStatus("TX-1", 1L));
+        assertThrows(BusinessRuleException.class, () -> service.simulateComplete("TX-1", null, true));
+        verifyNoInteractions(repository);
     }
 }

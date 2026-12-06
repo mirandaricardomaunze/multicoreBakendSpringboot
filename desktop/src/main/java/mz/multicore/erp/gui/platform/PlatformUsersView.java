@@ -144,7 +144,7 @@ public class PlatformUsersView extends JPanel {
             return () -> platformApiClient.updateUser(user.username(), name);
         });
         if (dlg.showDialog()) {
-            feedbackHandler.showSuccess("Utilizador actualizado.");
+            feedbackHandler.showSuccess("Utilizador «" + user.username() + "» actualizado.");
             loadUsers();
         }
     }
@@ -191,7 +191,7 @@ public class PlatformUsersView extends JPanel {
         });
 
         if (dlg.showDialog()) {
-            feedbackHandler.showSuccess("Utilizador criado.");
+            feedbackHandler.showSuccess("Utilizador «" + usernameField.getText().trim() + "» criado.");
             loadUsers();
         }
     }
@@ -220,7 +220,7 @@ public class PlatformUsersView extends JPanel {
         });
 
         if (dlg.showDialog()) {
-            feedbackHandler.showSuccess("Acesso actualizado.");
+            feedbackHandler.showSuccess("Acesso de «" + user.username() + "» a «" + companyCombo.getSelectedItem() + "» actualizado.");
             loadUsers();
         }
     }
@@ -250,7 +250,7 @@ public class PlatformUsersView extends JPanel {
         });
 
         if (dlg.showDialog()) {
-            feedbackHandler.showSuccess("Acesso revogado.");
+            feedbackHandler.showSuccess("Acesso de «" + user.username() + "» a «" + combo.getSelectedItem() + "» revogado.");
             loadUsers();
         }
     }
@@ -274,7 +274,7 @@ public class PlatformUsersView extends JPanel {
             };
         });
         if (dlg.showDialog()) {
-            feedbackHandler.showSuccess("Senha reposta.");
+            feedbackHandler.showSuccess("Senha do utilizador «" + user.username() + "» reposta.");
         }
     }
 

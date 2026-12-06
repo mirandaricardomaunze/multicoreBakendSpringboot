@@ -363,7 +363,7 @@ final class UiThemeAndWindowSupport {
             UIManager.put("PasswordField.background", UIHelper.FIELD_BG);
             UIManager.put("PasswordField.foreground", UIHelper.TEXT_LIGHT);
             UIManager.put("PasswordField.caretForeground", UIHelper.TEXT_LIGHT);
-            UIManager.put("TextArea.background", UIHelper.BG_DARK);
+            UiInputColors.apply(); UIManager.put("TextArea.background", UIHelper.BG_DARK);
             UIManager.put("TextArea.foreground", UIHelper.TEXT_LIGHT);
             UIManager.put("TextArea.caretForeground", UIHelper.TEXT_LIGHT);
 

@@ -235,10 +235,10 @@ nodes:
   - id: BRANCH-PROTECTION
     title: "Enforce required build checks on main"
     owner: platform
-    status: BLOCKED
+    status: TODO
     priority: HIGH
     dependsOn: [ARCH-MULTI-MODULE]
-    blockedBy: ["GitHub repository administrator action"]
+    blockedBy: []
     verification: ["main ruleset screenshot", "blocked failing pull request"]
     doneWhen: ["main requires build and postgres-parity checks with no unauthorised bypass"]
 

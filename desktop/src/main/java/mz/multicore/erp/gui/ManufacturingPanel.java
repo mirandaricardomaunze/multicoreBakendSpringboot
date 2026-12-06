@@ -48,7 +48,7 @@ public final class ManufacturingPanel extends JPanel {
     private List<WarehouseDTO> cachedWarehouses = new ArrayList<>();
 
     private final JTextField searchField = TableFilter.searchField("Pesquisar ordem por número, produto ou ficha técnica...");
-    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os Estados", "Planeada", "Em produção", "Concluída", "Cancelada");
+    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os estados", "Planeada", "Em produção", "Concluída", "Cancelada");
 
     public ManufacturingPanel(ProductionApiClient productionApiClient,
                               ComercialApiClient comercialApiClient,
@@ -60,20 +60,10 @@ public final class ManufacturingPanel extends JPanel {
 
         setLayout(new BorderLayout(0, 12));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.LG, Spacing.XL, Spacing.XL, Spacing.XL));
+        setBorder(Spacing.moduleRoot());
 
-        JPanel headerPanel = new JPanel();
-        headerPanel.setOpaque(false);
-        headerPanel.setLayout(new BoxLayout(headerPanel, BoxLayout.Y_AXIS));
-
-        JPanel titleRow = new JPanel(new BorderLayout());
-        titleRow.setOpaque(false);
-
-        feedback.setAlignmentX(Component.LEFT_ALIGNMENT);
-        titleRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        headerPanel.add(titleRow);
-        headerPanel.add(Box.createVerticalStrut(6));
-        headerPanel.add(feedback);
+        // Only the feedback banner sits above the KPIs: it hides itself when empty, so the KPI strip starts at the
+        // module margin like Armazéns. An empty title row and a strut used to push it 18 px lower.
 
         JPanel kpiGrid = KpiCard.createGrid(4);
         kpiGrid.add(KpiCard.createCard("Ordens em Produção", kpiInProgress, "Ordens em fabrico activo",
@@ -87,7 +77,7 @@ public final class ManufacturingPanel extends JPanel {
 
         JPanel northStack = new JPanel(new BorderLayout(0, 12));
         northStack.setOpaque(false);
-        northStack.add(headerPanel, BorderLayout.NORTH);
+        northStack.add(feedback, BorderLayout.NORTH);
         northStack.add(kpiGrid, BorderLayout.CENTER);
         add(northStack, BorderLayout.NORTH);
 

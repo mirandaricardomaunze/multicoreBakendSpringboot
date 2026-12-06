@@ -24,9 +24,9 @@ final class NotificationPreviewItems {
     static JMenu itemMenu(NotificationFeed.NotificationItem item, Consumer<String> onNavigate, Runnable onMarkRead) {
         JMenu itemMenu = new JMenu(item.type() + " · " + shorten(item.title(), MAX_TITLE_LENGTH));
         itemMenu.setToolTipText(item.detail());
-        JMenuItem open = new JMenuItem("Abrir módulo", UIHelper.icon("fas-external-link-alt", 12));
+        JMenuItem open = new JMenuItem("Abrir módulo", UIHelper.icon("fas-external-link-alt", 12, UIHelper.ACCENT_BLUE));
         open.addActionListener(e -> onNavigate.accept(item.moduleCard()));
-        JMenuItem markRead = new JMenuItem("Marcar como lida", UIHelper.icon("fas-check", 12));
+        JMenuItem markRead = new JMenuItem("Marcar como lida", UIHelper.icon("fas-check", 12, UIHelper.APPROVED_GREEN_HOVER));
         markRead.addActionListener(e -> onMarkRead.run());
         itemMenu.add(open);
         itemMenu.add(markRead);

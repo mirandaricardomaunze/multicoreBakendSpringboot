@@ -70,6 +70,8 @@ public class ProductionPlanPanel extends JPanel {
         this.inventoryApi = inventoryApi;
         setLayout(new BorderLayout(0, 10));
         setOpaque(false);
+        // A little air above the day toolbar: its buttons touched the top edge (gallery review, 2026-12-05).
+        setBorder(new EmptyBorder(Spacing.SM, 0, 0, 0));
         JPanel north = new JPanel(new BorderLayout(0, 8));
         north.setOpaque(false);
         north.add(feedback, BorderLayout.NORTH);
@@ -165,7 +167,7 @@ public class ProductionPlanPanel extends JPanel {
                 BomFormDialog.show(SwingUtilities.getWindowAncestor(this), products, productionApi, feedback, this::loadDay),
                 error -> feedback.show(FeedbackType.ERROR, "Não foi possível carregar os artigos", error.getMessage(), null, null)));
         return card("Receitas (fichas técnicas)", table(recipeModel, new int[]{5}, new int[]{3}, -1),
-                new JComponent[]{UIHelper.createRefreshButton(this::loadDay), newBtn});
+                new JComponent[]{newBtn}); // the day toolbar above already has "Actualizar" (2026-12-05)
     }
 
     public void reload() {
@@ -282,7 +284,8 @@ public class ProductionPlanPanel extends JPanel {
                 planModel.setValueAt(qty(value), r, 2);
                 if (value != null && BreakdownFormDialog.parse(planModel.getValueAt(r, 3)).signum() == 0) planModel.setValueAt(plain(value), r, 3);
             }
-            ToastManager.success(this, "Sugestão pelas vendas do mesmo dia da semana. Ajuste e guarde o plano.");
+            ToastManager.success(this, "Sugestão para " + UIHelper.formatDate(day)
+                    + " calculada pelas vendas do mesmo dia da semana. Ajuste e guarde o plano.");
         }, error -> feedback.show(FeedbackType.ERROR, "Não foi possível calcular a sugestão", error.getMessage(), null, null));
     }
 
@@ -324,7 +327,10 @@ public class ProductionPlanPanel extends JPanel {
         SaveProductionPlanRequest request = new SaveProductionPlanRequest(companyId, wh.id(),
                 date.getDate() == null ? LocalDate.now() : date.getDate(), plan == null ? null : plan.notes(), lines);
         UIHelper.runWithProgress(this, "A guardar o plano…", () -> api.save(request), saved -> {
-            ToastManager.success(this, message == null ? "Plano do dia guardado." : message);
+            ToastManager.success(this, message == null
+                    ? "Plano de produção de " + UIHelper.formatDate(request.planDate()) + " para " + wh.name()
+                            + " guardado."
+                    : message);
             loadDay();
         }, error -> feedback.show(FeedbackType.ERROR, "Não foi possível guardar o plano", error.getMessage(), null, null));
     }
@@ -394,7 +400,7 @@ public class ProductionPlanPanel extends JPanel {
             return () -> { result[0] = api.close(plan.id(), request); return null; };
         });
         if (!dialog.showDialog() || result[0] == null) return;
-        ToastManager.success(this, "Dia de produção fechado.");
+        ToastManager.success(this, "Dia de produção " + UIHelper.formatDate(plan.planDate()) + " fechado.");
         loadDay();
     }
 

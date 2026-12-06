@@ -46,6 +46,8 @@ desktop ─────→ contracts ←───── backend
 - `desktop` nunca depende de `backend`.
 - `backend` nunca depende de `desktop`.
 - `contracts` não conhece Spring, Swing, JPA, JDBC, Flyway, repositórios ou serviços.
+- `contracts` não contém contexto de utilizador mutável nem métodos de elevação de privilégios;
+  backend e desktop mantêm contextos locais independentes.
 - DTOs HTTP são records e vivem em `contracts`.
 - Tipos internos JPA nunca atravessam a API.
 

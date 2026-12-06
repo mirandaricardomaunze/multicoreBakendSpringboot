@@ -56,6 +56,14 @@ public final class ThemeColors {
         return pick(rgb(241, 245, 249), rgb(30, 41, 59), rgb(40, 40, 40));
     }
 
+    /**
+     * Quiet tinted surface that holds coloured text: the POS session banner and totals band. Not the row selection
+     * colour, which in High Contrast is #0066CC and turned green and blue text unreadable (live review 2026-12-05).
+     */
+    public static Color highlightSurface() {
+        return pick(rgb(219, 234, 254), rgb(55, 65, 81), rgb(26, 26, 26));
+    }
+
     /** Veil painted over a hovered control. */
     public static Color hoverOverlay() {
         return pick(new Color(0, 0, 0, 18), new Color(255, 255, 255, 20), new Color(255, 255, 255, 56));

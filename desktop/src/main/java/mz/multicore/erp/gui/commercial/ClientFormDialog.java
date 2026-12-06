@@ -19,8 +19,10 @@ public final class ClientFormDialog {
         ClientFormFields fields = new ClientFormFields(existing);
 
         String title = existing == null ? "Novo Cliente" : "Editar Cliente — " + existing.name();
-        ModernFormDialog dialog = new ModernFormDialog(
-                UIHelper.mainWindow, title, null, "Dados de cadastro do cliente", fields.form());
+        ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow, title,
+                existing == null ? "fas-user-plus" : "fas-edit",
+                existing == null ? "Registe um novo cliente com NUIT, contactos e condições de crédito."
+                        : "Alterar os dados do cliente " + existing.name() + ".", fields.form());
         dialog.setOnSaveAsync(() -> {
             if (!fields.validateAll()) throw new IllegalArgumentException("Corrija os campos assinalados com formato inválido.");
 
@@ -42,7 +44,8 @@ public final class ClientFormDialog {
         });
 
         if (dialog.showDialog()) {
-            ToastManager.success(parent, existing == null ? "Cliente criado." : "Cliente actualizado.");
+            ToastManager.success(parent, "Cliente «" + fields.name()
+                    + (existing == null ? "» criado." : "» actualizado."));
             if (onSuccess != null) onSuccess.run();
         }
     }

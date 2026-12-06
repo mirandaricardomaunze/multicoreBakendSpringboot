@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.printing;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import com.lowagie.text.Chunk;
 import com.lowagie.text.Element;
 import com.lowagie.text.Phrase;
@@ -67,7 +68,7 @@ public class InvoiceThermalRenderer {
         for (InvoiceLine line : invoice.getLines()) {
             Phrase description = new Phrase();
             description.add(new Chunk(line.getProduct().getName(), PdfTheme.bodyFont()));
-            String detail = line.getQuantity() + " un. × " + MoneyFormat.formatPlain(line.getUnitPrice());
+            String detail = DisplayNumbers.qty(line.getQuantity()) + " un. × " + MoneyFormat.formatPlain(line.getUnitPrice());
             if (line.getDiscountPercentage() != null && line.getDiscountPercentage().signum() > 0) {
                 detail += " (-" + MoneyFormat.formatQty(line.getDiscountPercentage()) + "%)";
             }

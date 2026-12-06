@@ -43,7 +43,7 @@ final class PurchaseBusinessUnitsPanel {
         panel.setBorder(new EmptyBorder(Spacing.XS, 0, 0, 0));
 
         JPanel kpiGrid = KpiCard.createGrid(3, 8, 8);
-        kpiGrid.add(KpiCard.createCard("Total de Negócios", kpiTotalValue, "Linhas cadastradas", "fas-briefcase", UIHelper.ACCENT_BLUE));
+        kpiGrid.add(KpiCard.createCard("Total de Negócios", kpiTotalValue, "Linhas registadas", "fas-briefcase", UIHelper.ACCENT_BLUE));
         kpiGrid.add(KpiCard.createCard("Negócios Activos", kpiActiveValue, "Em operação comercial", "fas-check-circle", UIHelper.APPROVED_GREEN));
         kpiGrid.add(KpiCard.createCard("Artigos Vinculados", kpiProductsValue, "Total de produtos associados", "fas-boxes", UIHelper.ACCENT));
 

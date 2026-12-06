@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.hr.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.AttachmentCrypto;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
@@ -63,8 +64,8 @@ public class OccupationalHealthQueryService {
         List<OccupationalHealthExamDTO> history =
                 repository.findHistory(companyId(), employeeId).stream().map(OccupationalHealthMapper::toDTO).toList();
         auditLogService.logCurrent("OCCUPATIONAL_HEALTH_ACCESS", String.format(
-                "%s consultou o historial de saúde ocupacional de %s (%d registo(s))",
-                CurrentUserContext.getUsername(), employee.getName(), history.size()));
+                "%s consultou o historial de saúde ocupacional de %s (%s)",
+                CurrentUserContext.getUsername(), employee.getName(), DisplayCounts.of(history.size(), "registo", "registos")));
         return history;
     }
 

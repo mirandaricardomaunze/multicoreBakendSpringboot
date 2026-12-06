@@ -160,7 +160,7 @@ public class TopNavBar extends JPanel {
         navPanel.add(menuItem);
 
         for (MenuEntry entry : entries) {
-            JMenuItem option = new JMenuItem(entry.label(), entry.icon());
+            JMenuItem option = new JMenuItem(entry.label(), UiTabIcons.readableInMenu(entry.icon()));
             option.setFont(Typography.EMPHASIS);
             option.setBorder(new EmptyBorder(Spacing.SM, Spacing.SM, Spacing.SM, Spacing.LG));
             option.getAccessibleContext().setAccessibleName(entry.label());

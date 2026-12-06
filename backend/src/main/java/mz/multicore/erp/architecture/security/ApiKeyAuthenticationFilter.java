@@ -1,5 +1,7 @@
 package mz.multicore.erp.architecture.security;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -69,7 +71,7 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
         if (retryAfter.isPresent()) {
             JsonErrorResponses.tooManyRequests(response, retryAfter.getAsLong(), "Limite de " + PublicApiRateLimiter.REQUESTS_PER_MINUTE
                     + " pedidos por minuto atingido para esta chave. Tente novamente em "
-                    + retryAfter.getAsLong() + " segundo(s).");
+                    + DisplayCounts.of(retryAfter.getAsLong(), "segundo", "segundos") + ".");
             return;
         }
         Optional<ApiKeyPermission> required = PublicApiPermissions.required(request.getMethod(), path);

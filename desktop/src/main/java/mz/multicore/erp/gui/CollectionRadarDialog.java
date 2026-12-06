@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.gui.components.*;
@@ -178,12 +179,11 @@ public class CollectionRadarDialog {
 
         JPanel filterBar = TableFilter.bar(
                 searchField,
-                TableFilter.label("Horizonte:"), bucketCombo,
-                refreshBtn,
-                reminderBtn
+                TableFilter.label("Horizonte:"), bucketCombo
         );
 
-        tableCard.add(UIHelper.tableCardTop("Faturas no Radar de Cobrança e Prevenção", filterBar), BorderLayout.NORTH);
+        tableCard.add(UIHelper.tableCardTop("Faturas no Radar de Cobrança e Prevenção", filterBar,
+                refreshBtn, reminderBtn), BorderLayout.NORTH);
         tableCard.add(scroll, BorderLayout.CENTER);
         tableCard.add(ClientTablePagination.install(table), BorderLayout.SOUTH);
 
@@ -207,19 +207,8 @@ public class CollectionRadarDialog {
         UIHelper.styleTextField(subjectField);
         subjectField.setEditable(false);
 
-        JTextArea messageArea = new JTextArea(10, 45);
-        messageArea.setFont(Typography.BODY);
-        messageArea.setLineWrap(true);
-        messageArea.setWrapStyleWord(true);
-        messageArea.setBackground(UIHelper.FIELD_BG);
-        messageArea.setForeground(UIHelper.TEXT_LIGHT);
-        messageArea.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UIHelper.BORDER),
-                new EmptyBorder(Spacing.SM, Spacing.SM, Spacing.SM, Spacing.SM)
-        ));
-
-        JScrollPane msgScroll = new JScrollPane(messageArea);
-        UIHelper.styleScrollPane(msgScroll);
+        JTextArea messageArea = new JTextArea();
+        JScrollPane msgScroll = NotesArea.wrap(messageArea, 10);
 
         Runnable fetchTemplate = () -> {
             String ch = (String) channelCombo.getSelectedItem();
@@ -271,7 +260,8 @@ public class CollectionRadarDialog {
             String text = messageArea.getText();
             if (text != null && !text.isBlank()) {
                 Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
-                ToastManager.success(parent, "Mensagem copiada para a área de transferência!");
+                ToastManager.success(parent, "Lembrete por " + channelCombo.getSelectedItem()
+                        + " copiado para a área de transferência.");
             }
         });
         actionsRow.add(copyBtn);

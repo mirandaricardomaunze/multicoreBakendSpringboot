@@ -30,13 +30,12 @@ public class CustomerDetailDialog {
         ExecutiveDetailDialog dialog = ExecutiveDetailDialog.create(parent, "Ficha do Cliente — " + client.name());
 
         // Iniciais para o avatar
-        String initials = extractInitials(client.name());
         dialog.setTitle(client.name())
                 .setSubtitle("Código: " + (client.code() != null ? client.code() : "CLI-" + client.id()) + " | NUIT: " + (client.taxId() != null ? client.taxId() : "—"))
-                .setHeaderAvatar(initials, UIHelper.ACCENT_BLUE);
+                .setHeaderIcon("fas-user-tie", 0, UIHelper.ACCENT_BLUE);
 
         // Status badge
-        dialog.setStatusBadge("ATIVO", ExecutiveDetailDialog.StatusSeverity.SUCCESS);
+        dialog.setStatusBadge("Activo", ExecutiveDetailDialog.StatusSeverity.SUCCESS);
 
         // KPIs
         String limitStr = client.creditLimit() != null ? String.format("%,.2f MT", client.creditLimit()) : "Sem limite";
@@ -52,7 +51,7 @@ public class CustomerDetailDialog {
         dialog.addKpi("Ref. Fidelidade", refStr, "Cartão / Identificador", UIHelper.ACCENT, "fas-id-card");
 
         // Abas
-        dialog.addTab("Dados Cadastrais & Fiscais", "fas-id-badge", UIHelper.ACCENT_BLUE, buildInfoTab());
+        dialog.addTab("Dados Gerais & Fiscais", "fas-id-badge", UIHelper.ACCENT_BLUE, buildInfoTab());
         dialog.addTab("Condições Comerciais", "fas-file-invoice-dollar", UIHelper.APPROVED_GREEN, buildCommercialTab());
 
         // Ações à esquerda
@@ -85,7 +84,6 @@ public class CustomerDetailDialog {
         items.add(new RecordDetailsDialog.PropertyItem("NUIT / NIF", client.taxId() != null ? client.taxId() : "Consumidor Final"));
         items.add(new RecordDetailsDialog.PropertyItem("Correio Electrónico (E-mail)", client.email() != null && !client.email().isBlank() ? client.email() : "Não registado"));
         items.add(new RecordDetailsDialog.PropertyItem("Endereço / Sede", client.address() != null && !client.address().isBlank() ? client.address() : "Não especificado"));
-        items.add(new RecordDetailsDialog.PropertyItem("Código de Registo", "#" + client.id()));
         return RecordDetailsDialog.buildPropertySheet(items);
     }
 
@@ -100,12 +98,4 @@ public class CustomerDetailDialog {
         return RecordDetailsDialog.buildPropertySheet(items);
     }
 
-    private String extractInitials(String name) {
-        if (name == null || name.isBlank()) return "CL";
-        String[] parts = name.trim().split("\\s+");
-        if (parts.length == 1) {
-            return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase();
-        }
-        return ("" + parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
-    }
 }

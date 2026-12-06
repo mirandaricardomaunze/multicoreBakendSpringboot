@@ -289,8 +289,8 @@ class BudgetUiHarnessTest {
                     .isEqualTo(StatusTone.colorOf(StatusTone.Tone.GOOD));
             assertThat(foreground(table, 3, AccountingBudgetVarianceTab.DIRECTION_COLUMN))
                     .isEqualTo(StatusTone.colorOf(StatusTone.Tone.INFO));
-            assertThat(tab.summaryLabel().getText()).contains("Março de 2026").contains("4 linha(s)")
-                    .contains("2 desfavorável");
+            assertThat(tab.summaryLabel().getText()).contains("Março de 2026").contains("4 linhas")
+                    .contains("2 desfavoráveis");
             assertThat(SwingUtilities.getAncestorOfClass(ModernPanel.class, table)).as("tabela num card").isNotNull();
         });
     }

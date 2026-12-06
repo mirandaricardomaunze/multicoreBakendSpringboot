@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.documents.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
@@ -127,7 +129,7 @@ public class DocumentConfigService {
         return "Modelo de documento alterado (" + documentType + "): cor "
                 + (template.accentColor() == null ? "por omissão" : template.accentColor())
                 + ", logótipo " + template.logoPosition()
-                + ", " + template.bankAccounts().size() + " conta(s) bancária(s)"
+                + ", " + DisplayCounts.of(template.bankAccounts().size(), "conta bancária", "contas bancárias")
                 + ", QR " + (template.showQrCode() ? "sim" : "não")
                 + (template.notes() == null ? ", sem notas." : ", notas: " + template.notes());
     }

@@ -82,4 +82,24 @@ class OrderEditorHarnessTest {
         assertThat(view).contains("owner::isOrderEditorDirty")
                 .contains("owner.markOrderEditorDirty()");
     }
+
+    @Test
+    void oe05_alteracaoEmSeparacaoSoGestorComFolhaDeAjuste() throws Exception {
+        String statuses = root("contracts/src/main/java/mz/multicore/erp/modules/comercial/model/OrderStatus.java");
+        String service = root("backend/src/main/java/mz/multicore/erp/modules/comercial/service/ComercialOrderLifecycleService.java");
+        String controller = root("backend/src/main/java/mz/multicore/erp/modules/comercial/controller/CustomerOrderFulfillmentController.java");
+        String coordinator = gui("CommercialOrderLifecycleCoordinator.java");
+        String submission = gui("CommercialOrderSubmission.java");
+        String spec = root("docs/ORDER_EDITOR_SPEC.md");
+
+        assertThat(statuses).contains("AMENDABLE_IN_SEPARATION_STATES = EnumSet.of(IN_SEPARATION, SEPARATED)");
+        assertThat(service).contains("OrderStatus.isAmendableInSeparation(order.getStatus())")
+                .contains("PermissionGuard.requireManagerOrAdmin(\"alterar encomenda já em separação\")")
+                .contains("OrderSeparationAmendment.snapshot(order, warehouse)")
+                .contains("separationAdjustments.record(order, previousStatus, changes)");
+        assertThat(controller).contains("@GetMapping(\"/{id}/separation-adjustment-sheet\")");
+        assertThat(coordinator).contains("isAmendableInSeparation(order.status()) && SignedInUser.isManagerOrAdmin()");
+        assertThat(submission).contains("printSeparationAdjustment(updated.id())");
+        assertThat(spec).contains("## Alteração em separação", "SEPARATION_AMENDED", "V185");
+    }
 }

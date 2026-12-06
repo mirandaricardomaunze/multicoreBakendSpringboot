@@ -1,5 +1,7 @@
 package mz.multicore.erp.architecture.security;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,7 +40,7 @@ public class OnlineShopRateLimitFilter extends OncePerRequestFilter {
         OptionalLong retryAfter = rateLimiter.acquireRequest(clientIp);
         if (retryAfter.isPresent()) {
             JsonErrorResponses.tooManyRequests(response, retryAfter.getAsLong(), "Demasiados pedidos à loja. "
-                    + "Tente novamente em " + retryAfter.getAsLong() + " segundo(s).");
+                    + "Tente novamente em " + DisplayCounts.of(retryAfter.getAsLong(), "segundo", "segundos") + ".");
             return;
         }
         if (OnlineShopRoutes.isOrderPlacement(request.getMethod(), RequestPaths.withinApplication(request))) {

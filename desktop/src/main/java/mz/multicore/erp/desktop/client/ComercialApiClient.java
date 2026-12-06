@@ -12,11 +12,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Fachada canónica de cliente HTTP para o módulo Comercial no Desktop.
- * Delega para sub-clientes especializados por subdomínio comercial, preservando 100%
- * de compatibilidade retrocompatível com todos os ecrãs e testes.
- */
+/** Desktop HTTP facade that delegates commercial requests to specialized clients. */
 @Component
 @Profile("desktop")
 public class ComercialApiClient {
@@ -143,6 +139,7 @@ public class ComercialApiClient {
     public byte[] reprintPicking(Long id, String u, String p, String r, String t) { return orderApiClient.reprintPicking(id, u, p, r, t); }
     public OrderPickingDetailsDTO getOrderPickingDetails(Long id) { return orderApiClient.getOrderPickingDetails(id); }
     public byte[] printPickingA4(Long id, String t) { return orderApiClient.printPickingA4(id, t); }
+    public byte[] printSeparationAdjustment(Long id) { return orderApiClient.printSeparationAdjustment(id); }
     public OrderDTO confirmOrderPicking(Long id, CompleteOrderPickingRequest r) { return orderApiClient.confirmOrderPicking(id, r); }
     public OrderDTO completeSeparation(Long id, String t) { return orderApiClient.completeSeparation(id, t); }
     public InvoiceDTO billFulfillmentOrder(Long id, String t) { return orderApiClient.billFulfillmentOrder(id, t); }
@@ -218,7 +215,6 @@ public class ComercialApiClient {
     public List<ReturnableInvoiceLineDTO> getReturnableInvoiceLines(Long invoiceId) { return invoiceApiClient.getReturnableInvoiceLines(invoiceId); }
     public SalesReturnWizardResultDTO processSalesReturn(Long invoiceId, SalesReturnWizardRequest req) { return invoiceApiClient.processSalesReturn(invoiceId, req); }
 
-    // Compatibilidade retrocompatível de classes internas
     public static record SaveClientRequest(String name, String taxId, String email, String address, int paymentTermsDays, BigDecimal creditLimit) {}
     public static record RejectGuideRequest(String rejectionReason) {}
 }

@@ -311,7 +311,7 @@ final class QuotationEditorForm {
                 || (p.reference() != null && code.equalsIgnoreCase(p.reference()))).findFirst().orElse(null);
         if (product == null) {
             Toolkit.getDefaultToolkit().beep();
-            owner.showNotice(FeedbackType.WARNING, "Artigo não encontrado", "Nenhum produto cadastrado com o código ou SKU: " + code);
+            owner.showNotice(FeedbackType.WARNING, "Artigo não encontrado", "Nenhum produto registado com o código ou SKU: " + code);
             return;
         }
         int existingIndex = -1;

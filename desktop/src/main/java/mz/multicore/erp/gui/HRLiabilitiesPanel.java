@@ -9,6 +9,7 @@ import mz.multicore.erp.gui.components.ModernPanel;
 import mz.multicore.erp.gui.components.TableCellRenderers;
 import mz.multicore.erp.gui.components.TableFilter;
 import mz.multicore.erp.gui.components.TableQuickPeekController;
+import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.hr.dto.PayrollLiabilityDTO;
 
@@ -49,7 +50,8 @@ final class HRLiabilitiesPanel {
                 .addAction("Apurar Período", UIHelper.icon("fas-calculator", 14), this::accrue)
                 .addAction("Valores Legais", UIHelper.icon("fas-balance-scale", 14), () -> HrPolicyConfigDialog.show(owner, this::load));
 
-        ModernButton deliverBtn = TableEmptyState.notANextStep(UIHelper.createSuccessButton("Marcar Entregue"));
+        // Acts on the selected retention, so outlined and never offered by an empty list (gallery review, 2026-12-05).
+        ModernButton deliverBtn = TableEmptyState.notANextStep(UIHelper.createSecondaryButton("Marcar Entregue"));
         deliverBtn.setIcon(UIHelper.icon("fas-check-double", 14));
         deliverBtn.addActionListener(e -> deliver());
 
@@ -94,8 +96,7 @@ final class HRLiabilitiesPanel {
         bar.setBorder(new EmptyBorder(Spacing.MD, 0, 0, 0));
 
         LocalDate today = LocalDate.now();
-        yearSpinner = new JSpinner(new SpinnerNumberModel(today.getYear(), 2000, 2100, 1));
-        yearSpinner.setEditor(new JSpinner.NumberEditor(yearSpinner, "#"));
+        yearSpinner = UIHelper.createYearSpinner(today.getYear());
         monthSpinner = new JSpinner(new SpinnerNumberModel(today.getMonthValue(), 1, 12, 1));
 
         ModernButton costBtn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Custo do Mês"));
@@ -103,7 +104,10 @@ final class HRLiabilitiesPanel {
         costBtn.addActionListener(e -> loadCost());
 
         costLabel = new JLabel("Custo total do trabalhador: —");
+        costLabel.setFont(Typography.BODY_BOLD);
         costLabel.setForeground(UIHelper.TEXT_LIGHT);
+        UIHelper.styleSpinner(yearSpinner);
+        UIHelper.styleSpinner(monthSpinner);
 
         bar.add(TableFilter.label("Ano:"));
         bar.add(yearSpinner);

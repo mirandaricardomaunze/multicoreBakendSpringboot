@@ -20,6 +20,8 @@ public interface AuditLogRepository extends Repository<AuditLog, Long> {
     List<AuditLog> findByOrderByEventTimeDesc();
     List<AuditLog> findByCompanyIdOrderByEventTimeDesc(Long companyId);
 
+    /** Events of one company whose description mentions a fragment (a document number such as FT-2026/2). */
+    List<AuditLog> findTop200ByCompanyIdAndDetailsContainingOrderByEventTimeDesc(Long companyId, String fragment);
     /** Newest first, one page at a time; {@code text} (lower case, empty for all) matches user, action or details. */
     @Query(value = "SELECT a FROM AuditLog a WHERE a.companyId = :companyId AND (:text = ''"
             + " OR LOWER(a.username) LIKE CONCAT('%', :text, '%') OR LOWER(a.action) LIKE CONCAT('%', :text, '%')"

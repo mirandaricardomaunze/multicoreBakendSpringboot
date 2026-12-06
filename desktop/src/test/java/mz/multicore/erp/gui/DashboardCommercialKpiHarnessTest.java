@@ -84,20 +84,20 @@ class DashboardCommercialKpiHarnessTest {
     @Test
     @DisplayName("DKPI-03: Casos de borda na variação percentual (divisão por zero, nulos e valores zerados)")
     void dkpi03_edgeCasesPercentageVariation() {
-        // 1. Anterior zero e atual positivo -> +100.0%
+        // 1. Anterior zero e atual positivo -> sem base de comparação (nada de "+100%")
         BigDecimal fromZero = DashboardTrendCalculator.calculatePercentageChange(
                 new BigDecimal("450.00"), BigDecimal.ZERO);
-        assertThat(fromZero).isEqualByComparingTo("100.0");
+        assertThat(fromZero).isNull();
 
         // 2. Anterior zero e atual zero -> 0.0%
         BigDecimal bothZero = DashboardTrendCalculator.calculatePercentageChange(
                 BigDecimal.ZERO, BigDecimal.ZERO);
         assertThat(bothZero).isEqualByComparingTo("0.0");
 
-        // 3. Anterior positivo e atual zero -> -100.0%
+        // 3. Anterior positivo e atual zero -> sem selo (o cartão já mostra o valor anterior, DA-01)
         BigDecimal toZero = DashboardTrendCalculator.calculatePercentageChange(
                 BigDecimal.ZERO, new BigDecimal("800.00"));
-        assertThat(toZero).isEqualByComparingTo("-100.0");
+        assertThat(toZero).isNull();
 
         // 4. Parâmetros nulos -> retorno seguro sem NPE
         BigDecimal nullSafe = DashboardTrendCalculator.calculatePercentageChange(null, null);
@@ -163,6 +163,10 @@ class DashboardCommercialKpiHarnessTest {
             assertTrue(badge.isZero());
             assertThat(badge.getText()).contains("0,0%");
             assertThat(badge.getLabel().getForeground()).isEqualTo(UIHelper.TEXT_MUTED);
+            // Sem base de comparação o selo não aparece (RF-02): nada de "+100%" num mês novo.
+            assertFalse(badge.isVisible());
+            badge.updateTrend(new BigDecimal("4.0"), "vs mês anterior");
+            assertTrue(badge.isVisible());
         });
     }
 

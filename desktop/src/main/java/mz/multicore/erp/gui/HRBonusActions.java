@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.ModernMessageDialog;
 import mz.multicore.erp.gui.components.TableCellRenderers;
@@ -30,7 +31,7 @@ final class HRBonusActions {
     }
 
     void openThirteenthMonth() {
-        JSpinner year = new JSpinner(new SpinnerNumberModel(LocalDate.now().getYear(), 2000, 2100, 1));
+        JSpinner year = UIHelper.createYearSpinner(LocalDate.now().getYear());
         JPanel form = UIHelper.createDialogForm("Ano de referência:", year);
         boolean confirmed = new ModernFormDialog(UIHelper.mainWindow, "Apurar 13.º Mês",
                 "fas-gift", "Cálculo proporcional devolvido pelo servidor", form)
@@ -61,8 +62,8 @@ final class HRBonusActions {
         UIHelper.styleScrollPane(scroll);
         scroll.setPreferredSize(new Dimension(720, 310));
 
-        JLabel total = new JLabel(String.format("Total apurado: %,.2f MT · %d colaborador(es)",
-                dto.total(), dto.lines().size()));
+        JLabel total = new JLabel(String.format("Total apurado: %,.2f MT · %s",
+                dto.total(), DisplayCounts.of(dto.lines().size(), "colaborador", "colaboradores")));
         total.setForeground(UIHelper.TEXT_LIGHT);
         JPanel content = new JPanel(new BorderLayout(0, 10));
         content.setOpaque(false);
@@ -79,12 +80,12 @@ final class HRBonusActions {
             return;
         }
         if (!ModernMessageDialog.confirm(UIHelper.mainWindow, FeedbackType.WARNING,
-                "Confirmar Pagamento", String.format("Pagar %,.2f MT de 13.º mês a %d colaborador(es)?",
-                        dto.total(), dto.lines().size()), "Pagar")) return;
+                "Confirmar Pagamento", String.format("Pagar %,.2f MT de 13.º mês a %s?",
+                        dto.total(), DisplayCounts.of(dto.lines().size(), "colaborador", "colaboradores")), "Pagar")) return;
         UIHelper.runWithProgress(owner, "A pagar o 13.º mês…",
                 () -> owner.hrApiClient.payThirteenthMonth(dto.year()), paid ->
-                        owner.showSuccess(String.format("13.º mês pago a %d colaborador(es) · %,.2f MT.",
-                                paid.lines().size(), paid.total())), owner::showActionError);
+                        owner.showSuccess(String.format("13.º mês pago a %s · %,.2f MT.",
+                                DisplayCounts.of(paid.lines().size(), "colaborador", "colaboradores"), paid.total())), owner::showActionError);
     }
 
     void openVacationAllowance(VacationDTO vacation) {

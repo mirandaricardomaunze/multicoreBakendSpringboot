@@ -78,8 +78,8 @@ class UiFinishHarnessTest {
     void ua05_dashboardHints() throws IOException {
         String source = Files.readString(SOURCES.resolve("mz/multicore/erp/gui/DashboardOverviewTab.java"));
 
-        assertThat(source).contains("financialChart.setEmptyHint(", "salesChannelPieChart.setEmptyHint(",
-                "financialStructurePieChart.setEmptyHint(");
+        assertThat(source).contains("financialChart.setEmptyHint(", "salesChannelChart.setEmptyHint(",
+                "financialStructureChart.setEmptyHint(");
     }
 
     @Test

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.PrintPreviewDialog;
 import mz.multicore.erp.gui.components.ToastManager;
@@ -40,9 +41,6 @@ public final class ConfigDocumentTemplateOperations {
         JComboBox<DocumentLogoPosition> logo = UIHelper.createComboBox(DocumentLogoPosition.values(),
                 ConfigDocumentTemplateOperations::logoLabel);
         JTextArea notes = new JTextArea(3, 40);
-        notes.setLineWrap(true);
-        notes.setWrapStyleWord(true);
-        UIHelper.styleTextArea(notes);
         DefaultTableModel banks = new DefaultTableModel(BANK_COLUMNS, MAX_BANK_ACCOUNTS);
         JCheckBox qr = new JCheckBox("Mostrar QR code de consulta quando existir", true);
         qr.setOpaque(false);
@@ -126,7 +124,7 @@ public final class ConfigDocumentTemplateOperations {
                 () -> owner.documentConfigApiClient.saveTemplate(companyId, documentType, dto),
                 saved -> {
                     apply(form, saved);
-                    ToastManager.success(owner, "Modelo de " + documentType.label() + " guardado com sucesso.");
+                    ToastManager.success(owner, "Modelo de " + documentType.label() + " guardado.");
                     owner.loadAuditLogs();
                 }, error -> owner.showConfigError("modelo do documento", error));
     }

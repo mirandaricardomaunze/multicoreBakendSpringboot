@@ -73,9 +73,7 @@ public class CashFlowForecastPanel extends JPanel {
         JPanel bar = new JPanel(new BorderLayout(10, 0));
         bar.setOpaque(false);
 
-        JLabel title = new JLabel("Previsão do Fluxo de Caixa");
-        title.setFont(Typography.TITLE);
-        title.setForeground(UIHelper.TEXT_LIGHT);
+        JLabel title = UIHelper.createSubheading("Previsão do Fluxo de Caixa");
         bar.add(title, BorderLayout.WEST);
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
@@ -85,9 +83,9 @@ public class CashFlowForecastPanel extends JPanel {
         btnRefresh.setPreferredSize(new Dimension(130, UIHelper.FORM_CONTROL_HEIGHT));
         actions.add(btnRefresh);
 
-        ModernButton btnPrint = new ModernButton("Imprimir / PDF");
-        btnPrint.setIcon(UIHelper.icon("fas-file-pdf", 13, Color.WHITE));
-        btnPrint.setColors(UIHelper.ACCENT_BLUE, UIHelper.ACCENT_BLUE_HOVER);
+        // A document action, not the screen's main one: outlined like every other "Imprimir".
+        ModernButton btnPrint = UIHelper.createSecondaryButton("Imprimir / PDF");
+        btnPrint.setIcon(UIHelper.icon("fas-file-pdf", 13));
         btnPrint.setPreferredSize(new Dimension(140, UIHelper.FORM_CONTROL_HEIGHT));
         btnPrint.addActionListener(e -> printForecastPdf());
         actions.add(btnPrint);
@@ -108,7 +106,8 @@ public class CashFlowForecastPanel extends JPanel {
     private ModernPanel buildAlertBannerPanel() {
         alertBanner.setLayout(new BorderLayout(0, 2));
         alertBanner.setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
-        alertBanner.setBackground(UIHelper.KPI_INFO_SOFT);
+        // Theme surface while loading: KPI_INFO_SOFT is a fixed pale blue and the theme's white text vanished on it.
+        alertBanner.setBackground(ThemeColors.highlightSurface());
 
         lblAlertTitle.setFont(Typography.BODY_BOLD);
         lblAlertTitle.setForeground(UIHelper.TEXT_LIGHT);

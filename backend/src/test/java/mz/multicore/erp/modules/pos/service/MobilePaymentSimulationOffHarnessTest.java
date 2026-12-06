@@ -1,12 +1,15 @@
 package mz.multicore.erp.modules.pos.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.pos.dto.InitiateMobilePaymentRequest;
 import mz.multicore.erp.modules.pos.dto.MobilePaymentProvider;
 import mz.multicore.erp.modules.pos.dto.MobilePaymentStatus;
 import mz.multicore.erp.modules.pos.model.MobilePaymentTransaction;
 import mz.multicore.erp.modules.pos.repository.MobilePaymentRepository;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -25,6 +28,16 @@ class MobilePaymentSimulationOffHarnessTest {
     private final MobilePaymentRepository repository = mock(MobilePaymentRepository.class);
     private final MobilePaymentService service = new MobilePaymentService(repository, false);
 
+    @BeforeEach
+    void setCompanyContext() {
+        CurrentUserContext.setCurrentCompanyId(1L);
+    }
+
+    @AfterEach
+    void clearCompanyContext() {
+        CurrentUserContext.clear();
+    }
+
     @Test
     @DisplayName("PP-01: Sem simulação, nenhum pagamento móvel é iniciado")
     void pp01_initiateIsRefused() {
@@ -39,7 +52,7 @@ class MobilePaymentSimulationOffHarnessTest {
     @DisplayName("PP-02: Sem simulação, uma transacção pendente nunca é confirmada sozinha")
     void pp02_pendingIsNeverApproved() {
         MobilePaymentTransaction tx = pending();
-        when(repository.findByTransactionId("TX-1")).thenReturn(Optional.of(tx));
+        when(repository.findByTransactionIdAndCompanyId("TX-1", 1L)).thenReturn(Optional.of(tx));
 
         assertEquals(MobilePaymentStatus.PENDING, service.checkStatus("TX-1", 1L).status());
         assertNull(tx.getFinancialReference());

@@ -68,8 +68,8 @@ public final class ConfigBackupOperations {
         if (!SignedInUser.isAdmin()) { ToastManager.show(owner, FeedbackType.ERROR, "Apenas administradores podem iniciar cópias manuais."); return; }
         appendLog(logArea, ">> A iniciar cópia manual (" + CurrentUserContext.getUsername() + ")...");
         UIHelper.runWithProgress(owner, "A efectuar cópia de segurança…", owner.backupApiClient::executeBackup, path -> {
-            appendLog(logArea, ">> Cópia concluída com sucesso!\n>> Destino: " + path);
-            ToastManager.success(owner, "Cópia de segurança gravada com sucesso em: " + path);
+            appendLog(logArea, ">> Cópia de segurança concluída.\n>> Destino: " + path);
+            ToastManager.success(owner, "Cópia de segurança gravada em " + path + ".");
             loadBackupFilesList(owner, filesModel);
             owner.loadAuditLogs();
         }, error -> {
@@ -99,7 +99,7 @@ public final class ConfigBackupOperations {
         appendLog(logArea, ">> A verificar cópia: " + fileName);
         UIHelper.runWithProgress(owner, "A verificar cópia de segurança…", () -> owner.backupApiClient.verify(fileName), verification -> {
             appendLog(logArea, ">> " + BackupFileLabels.verificationSummary(verification));
-            ToastManager.success(owner, "Cópia verificada com sucesso. Ficheiro: " + verification.fileName());
+            ToastManager.success(owner, "Cópia de segurança " + verification.fileName() + " verificada.");
             owner.loadAuditLogs();
         }, error -> {
             appendLog(logArea, ">> ERRO DE VERIFICAÇÃO: " + error.getMessage());

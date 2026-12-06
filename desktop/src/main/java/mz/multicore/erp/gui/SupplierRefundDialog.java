@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernButton;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -60,7 +61,8 @@ final class SupplierRefundDialog {
             return () -> owner.purchaseApiClient.registerSupplierRefund(purchase.id(), value, accountId, ref);
         });
         if (dialog.showDialog()) {
-            ToastManager.success(owner, "Reembolso registado.");
+            ToastManager.success(owner, "Reembolso de " + DisplayNumbers.money(amount.value()) + " MT da compra "
+                    + purchase.purchaseNumber() + " de " + purchase.supplierName() + " registado.");
             owner.loadPurchasesHistory();
         }
     }

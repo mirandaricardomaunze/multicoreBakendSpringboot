@@ -73,7 +73,7 @@ class OnlineShopExpiryTest {
         ArgumentCaptor<String> reason = ArgumentCaptor.forClass(String.class);
         verify(comercialService).cancelOrder(eq(100L), reason.capture());
         verify(comercialService).cancelOrder(eq(101L), any());
-        assertEquals("Cancelada automaticamente: encomenda da loja online não facturada em 7 dia(s).",
+        assertEquals("Cancelada automaticamente: encomenda da loja online não facturada em 7 dias.",
                 reason.getValue());
         assertEquals(List.of("SYSTEM|ADMIN|1", "SYSTEM|ADMIN|1"), contexts);
     }

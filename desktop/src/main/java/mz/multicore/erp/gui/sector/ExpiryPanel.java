@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.sector;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.ExpiryApiClient;
@@ -185,8 +186,8 @@ public class ExpiryPanel extends JPanel {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (companyId == null) return;
         UIHelper.loadAsync(this, () -> api.applyRules(companyId), result -> {
-            if (result.created() > 0) ToastManager.success(this, result.created() + " artigo(s) remarcado(s) pelas regras.");
-            else if (!silent) ToastManager.success(this, "Nada a remarcar: os lotes já têm o desconto das regras.");
+            if (result.created() > 0) ToastManager.success(this, DisplayCounts.of(result.created(), "artigo remarcado", "artigos remarcados") + " pelas regras.");
+            else if (!silent) ToastManager.success(this, "Nenhum artigo remarcado: os lotes já têm o desconto das regras.");
             loadBoardOnly(companyId);
         }, error -> {
             if (!silent) feedback.show(FeedbackType.ERROR, "Não foi possível aplicar as regras", error.getMessage(), null, null);
@@ -298,7 +299,8 @@ public class ExpiryPanel extends JPanel {
             return () -> { result[0] = api.saveRule(request); return null; };
         });
         if (!dialog.showDialog() || result[0] == null) return;
-        ToastManager.success(this, "Regra de remarcação guardada.");
+        ToastManager.success(this, "Regra de remarcação de «" + (result[0].categoryName() == null
+                ? "Todos os perecíveis" : result[0].categoryName()) + "» guardada (" + pct(result[0].percent()) + ").");
         rulesAppliedOn = null;
         reload();
     }

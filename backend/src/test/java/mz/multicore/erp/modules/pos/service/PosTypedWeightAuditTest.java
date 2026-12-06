@@ -37,7 +37,7 @@ class PosTypedWeightAuditTest {
                 new POSCheckoutLineRequest(2L, new BigDecimal("0.800"), BigDecimal.ZERO, null, null, null, POSCheckoutLineRequest.WEIGHT_FROM_SCALE),
                 new POSCheckoutLineRequest(3L, BigDecimal.ONE, BigDecimal.ZERO, null, null, null, null));
         guard.requireAuthorized(new POSCheckoutRequest("caixa", 1L, null, "Cliente", 1L, null, lines, List.of(), (String) null));
-        verify(audit, times(1)).logCurrent(eq("POS_WEIGHT_MANUAL"), startsWith("Venda ao peso com peso escrito à mão: 1.250"));
+        verify(audit, times(1)).logCurrent(eq("POS_WEIGHT_MANUAL"), startsWith("Venda ao peso com peso escrito à mão: 1,25"));
         verifyNoMoreInteractions(audit);
     }
 }

@@ -101,7 +101,7 @@ public class QualityAssignmentsTab extends JPanel {
 
         ModernButton refreshBtn = UIHelper.createRefreshButton(this::refresh);
         ModernButton newAssignBtn = UIHelper.createSuccessButton("Atribuir Equipamento");
-        newAssignBtn.setIcon(UIHelper.icon("fas-plus", 13, Color.WHITE));
+        newAssignBtn.setIcon(UIHelper.icon("fas-plus", 14));
         newAssignBtn.addActionListener(e -> openNewAssignmentDialog());
 
         ActionMenuButton actionsMenu = UIHelper.createActionMenuButton("Gerir Entrega");
@@ -110,9 +110,8 @@ public class QualityAssignmentsTab extends JPanel {
         actionsMenu.addAction("Devolver Equipamento", UIHelper.icon("fas-undo", 13), this::returnSelectedAssignment);
         actionsMenu.addAction("Exportar Lista (PDF)", UIHelper.icon("fas-file-pdf", 13), this::exportAssignmentsList);
 
-        // Filters first, then the actions: the card header keeps one green action and outlines the rest.
-        card.add(UIHelper.tableCardTop("Atribuições Registadas", filterBar, refreshBtn, actionsMenu, newAssignBtn), BorderLayout.NORTH);
-        card.add(new JScrollPane(assignmentsTable), BorderLayout.CENTER);
+        card.add(UIHelper.tableCardTop("Atribuições", filterBar, refreshBtn, actionsMenu, newAssignBtn), BorderLayout.NORTH);
+        card.add(UIHelper.styledScroll(assignmentsTable), BorderLayout.CENTER);
 
         assignmentsPager = new TablePager(this::loadPage);
         card.add(assignmentsPager, BorderLayout.SOUTH);
@@ -208,13 +207,15 @@ public class QualityAssignmentsTab extends JPanel {
         }
         int modelRow = assignmentsTable.convertRowIndexToModel(row);
         Long id = (Long) assignmentsTableModel.getValueAt(modelRow, 0);
+        String returnedLabel = "«" + assignmentsTableModel.getValueAt(modelRow, 4) + "» de "
+                + assignmentsTableModel.getValueAt(modelRow, 1);
         final Long cid = companyIdSupplier != null ? companyIdSupplier.get() : 1L;
 
         UIHelper.runWithProgress(this, "A registar devolução...", () -> {
             qualityApiClient.returnAssignment(id, cid, "Devolvido ao stock");
             return null;
         }, done -> {
-            ToastManager.show(this, FeedbackType.SUCCESS, "Equipamento Devolvido ao stock com sucesso.");
+            ToastManager.show(this, FeedbackType.SUCCESS, "Equipamento " + returnedLabel + " devolvido ao stock.");
             if (onDataChanged != null) onDataChanged.run();
         }, err -> UserErrors.toast(this, "devolver", err));
     }

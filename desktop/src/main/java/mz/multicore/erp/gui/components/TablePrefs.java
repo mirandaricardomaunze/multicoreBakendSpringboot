@@ -215,7 +215,7 @@ public final class TablePrefs {
             menu = new JPopupMenu();
             header.setComponentPopupMenu(menu);
         }
-        JMenuItem reset = new JMenuItem(RESET_LABEL, UIHelper.icon("fas-undo", 12));
+        JMenuItem reset = new JMenuItem(RESET_LABEL, UIHelper.icon("fas-undo", 12, UIHelper.ACCENT_BLUE));
         reset.addActionListener(e -> reset(table));
         menu.add(reset);
     }

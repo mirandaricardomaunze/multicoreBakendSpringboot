@@ -2,6 +2,7 @@ package mz.multicore.erp.gui;
 
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.ActionMenuButton;
+import mz.multicore.erp.gui.components.ButtonStyles;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernButton;
 import mz.multicore.erp.gui.components.ModernMessageDialog;
@@ -52,6 +53,9 @@ final class HRDeductionsPanel {
                 .addAction("Adiantamento Salarial", UIHelper.icon("fas-hand-holding-usd", 14), () -> HrDeductionFormDialog.open(owner, "ADIANTAMENTO", this::load))
                 .addAction("Empréstimo", UIHelper.icon("fas-file-invoice-dollar", 14), () -> HrDeductionFormDialog.open(owner, "EMPRESTIMO", this::load))
                 .addAction("Desconto Recorrente", UIHelper.icon("fas-redo", 14), () -> HrDeductionFormDialog.open(owner, "RECORRENTE", this::load));
+        // Creating a deduction is this screen's main action: green, like "Novo …" everywhere else.
+        ButtonStyles.main(newDeductionBtn);
+        newDeductionBtn.setIcon(UIHelper.icon("fas-chevron-down", 12, java.awt.Color.WHITE));
 
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());

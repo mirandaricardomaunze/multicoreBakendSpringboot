@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.HRApiClient;
 import mz.multicore.erp.desktop.client.PrintApiClient;
@@ -19,7 +20,7 @@ public class QualityPanel extends JPanel {
     private final PrintApiClient printApiClient;
 
     // Top KPIs (Linha horizontal única com altura uniforme de 96px)
-    private final JLabel activeAssignmentsVal = new JLabel("0");
+    private final JLabel activeAssignmentsVal = new JLabel("0 Atribuições");
     private final JLabel expiringSoonVal = new JLabel("0");
     private final JLabel expiredVal = new JLabel("0");
     private final JLabel totalEquipmentsVal = new JLabel("0");
@@ -27,7 +28,7 @@ public class QualityPanel extends JPanel {
     private final ModernPanel activeAssignmentsKpi = KpiCard.createMetricCard("Atribuições Activas", activeAssignmentsVal, "EPIs e ferramentas em uso", "fas-clipboard-check", UIHelper.ACCENT_BLUE);
     private final ModernPanel expiringSoonKpi = KpiCard.createMetricCard("A Expirar em 30d", expiringSoonVal, "Exigem renovação próxima", "fas-exclamation-circle", UIHelper.PENDING_YELLOW);
     private final ModernPanel expiredKpi = KpiCard.createMetricCard("Validade Expirada", expiredVal, "Situação irregular", "fas-exclamation-triangle", UIHelper.REJECTED_RED);
-    private final ModernPanel totalEquipmentsKpi = KpiCard.createMetricCard("Equipamentos", totalEquipmentsVal, "Cadastrados no catálogo", "fas-boxes", UIHelper.APPROVED_GREEN);
+    private final ModernPanel totalEquipmentsKpi = KpiCard.createMetricCard("Equipamentos", totalEquipmentsVal, "Registados no catálogo", "fas-boxes", UIHelper.APPROVED_GREEN);
 
     // Abas Especializadas
     private QualityAssignmentsTab assignmentsTab;
@@ -45,7 +46,7 @@ public class QualityPanel extends JPanel {
         this.printApiClient = printApiClient;
 
         setOpaque(false);
-        setBorder(BorderFactory.createEmptyBorder(Spacing.MD, Spacing.LG, Spacing.MD, Spacing.LG));
+        setBorder(Spacing.moduleRoot());
 
         initComponents();
     }
@@ -71,9 +72,9 @@ public class QualityPanel extends JPanel {
         expiredRadarTab = new QualityExpiredRadarTab(qualityApiClient, printApiClient, this::getCompanyId, this::refreshAll);
         catalogTab = new QualityCatalogTab(qualityApiClient, printApiClient, this::getCompanyId, this::refreshAll);
 
-        tabbedPane.addTab("Atribuições a Colaboradores", assignmentsTab);
-        tabbedPane.addTab("Radar de Validades Expiradas", expiredRadarTab);
-        tabbedPane.addTab("Catálogo de Equipamentos", catalogTab);
+        tabbedPane.addTab("Atribuições a Colaboradores", UIHelper.icon("fas-user-shield", 16, UIHelper.ACCENT_BLUE), assignmentsTab);
+        tabbedPane.addTab("Radar de Validades Expiradas", UIHelper.icon("fas-exclamation-triangle", 16, UIHelper.REJECTED_RED), expiredRadarTab);
+        tabbedPane.addTab("Catálogo de Equipamentos", UIHelper.icon("fas-hard-hat", 16, UIHelper.APPROVED_GREEN), catalogTab);
 
         add(tabbedPane, BorderLayout.CENTER);
     }
@@ -97,10 +98,10 @@ public class QualityPanel extends JPanel {
         UIHelper.runWithProgress(this, "A carregar KPIs de qualidade...", () -> {
             return qualityApiClient.getQualityKpis(companyId);
         }, kpis -> {
-            activeAssignmentsVal.setText(String.valueOf(kpis.activeAssignmentsCount()));
-            expiringSoonVal.setText(String.valueOf(kpis.expiringSoonCount()));
-            expiredVal.setText(String.valueOf(kpis.expiredWorkersCount()));
-            totalEquipmentsVal.setText(String.valueOf(kpis.totalEquipmentsCount()));
+            activeAssignmentsVal.setText(DisplayCounts.of(kpis.activeAssignmentsCount(), "Atribuição", "Atribuições"));
+            expiringSoonVal.setText(DisplayCounts.of(kpis.expiringSoonCount(), "Equipamento", "Equipamentos"));
+            expiredVal.setText(DisplayCounts.of(kpis.expiredWorkersCount(), "Colaborador", "Colaboradores"));
+            totalEquipmentsVal.setText(DisplayCounts.of(kpis.totalEquipmentsCount(), "Equipamento", "Equipamentos"));
         }, null);
     }
 }

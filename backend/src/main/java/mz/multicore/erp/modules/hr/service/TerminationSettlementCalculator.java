@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.hr.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
@@ -122,9 +123,10 @@ public class TerminationSettlementCalculator {
         int entitlement = configured.orElse(FALLBACK_ANNUAL_VACATION_DAYS);
         if (configured.isEmpty()) {
             warnings.add(String.format(
-                    "O direito anual de férias não está configurado para %d ano(s) de casa. O acerto "
+                    "O direito anual de férias não está configurado para %s de casa. O acerto "
                             + "usa o valor histórico de %d dias — confirme-o com o contabilista em "
-                            + "RH › Valores Legais.", completedYears, FALLBACK_ANNUAL_VACATION_DAYS));
+                            + "RH › Valores Legais.", DisplayCounts.of(completedYears, "ano", "anos"),
+                    FALLBACK_ANNUAL_VACATION_DAYS));
         }
         int taken = vacationRepository.sumReservedDays(employee.getId(), exit.getYear());
         int unused = entitlement - taken;

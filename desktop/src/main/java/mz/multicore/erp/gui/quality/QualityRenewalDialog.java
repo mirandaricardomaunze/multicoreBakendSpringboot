@@ -62,7 +62,8 @@ public final class QualityRenewalDialog {
                 return client.renewAssignment(assignmentId, companyId, newDate, notes);
             }, renewed -> {
                 dialog.dispose();
-                ToastManager.show(parent, FeedbackType.SUCCESS, "Equipamento renovado com sucesso!");
+                ToastManager.show(parent, FeedbackType.SUCCESS, "Equipamento «" + renewed.equipmentName()
+                        + "» de " + renewed.employeeName() + " renovado.");
                 if (onComplete != null) onComplete.run();
                 if (print && client != null) {
                     QualityPrintHelper.printDeliverySheet(parent, client, renewed.id(), companyId);

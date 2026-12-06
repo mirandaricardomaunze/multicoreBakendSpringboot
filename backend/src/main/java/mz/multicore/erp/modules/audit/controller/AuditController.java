@@ -30,6 +30,15 @@ public class AuditController {
                 .toList();
     }
 
+    /** History of one record of the active company, by the reference its events quote (e.g. FT-2026/2). */
+    @GetMapping("/logs/reference")
+    public List<AuditLogDTO> logsByReference(@RequestParam("ref") String reference) {
+        Long companyId = CurrentUserContext.getCurrentCompanyId();
+        return auditLogService.getLogsMentioning(companyId, reference).stream()
+                .map(AuditLogService::toDto)
+                .toList();
+    }
+
     /** The trail a page at a time (50 by default, at most 200), with a search over the whole history. */
     @GetMapping("/logs/page")
     public PageResponse<AuditLogDTO> page(@RequestParam(required = false) Integer page,

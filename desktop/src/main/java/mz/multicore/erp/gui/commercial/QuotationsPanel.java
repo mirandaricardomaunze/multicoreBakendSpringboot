@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.ProductionApiClient;
@@ -186,7 +187,7 @@ public final class QuotationsPanel extends JPanel {
 
     private void finishSave(QuotationDTO saved, String action) {
         editorForm.markClean();
-        ToastManager.success(this, "Cotação " + saved.quotationNumber() + " " + action + "; total " + saved.totalAmount() + " MT.");
+        ToastManager.success(this, "Cotação " + saved.quotationNumber() + " " + action + "; total " + DisplayNumbers.money(saved.totalAmount()) + " MT.");
         showList();
         refresh();
     }
@@ -254,7 +255,7 @@ public final class QuotationsPanel extends JPanel {
     }
 
     void showSuccess(String message) {
-        showNotice(FeedbackType.SUCCESS, "Operação Concluída", message);
+        showNotice(FeedbackType.SUCCESS, "Cotação actualizada", message);
     }
 
     void showError(String action, Throwable error) {

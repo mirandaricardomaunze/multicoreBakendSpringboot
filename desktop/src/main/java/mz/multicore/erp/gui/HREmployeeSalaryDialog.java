@@ -118,7 +118,7 @@ final class HREmployeeSalaryDialog {
         UIHelper.runWithProgress(owner, "A registar alteração salarial…",
                 () -> owner.hrApiClient.registerSalaryChange(request),
                 ignored -> {
-                    owner.showSuccess("Alteração salarial registada.");
+                    owner.showSuccess("Alteração salarial de " + employee.name() + " registada.");
                     owner.refreshData();
                 }, owner::showActionError);
     }

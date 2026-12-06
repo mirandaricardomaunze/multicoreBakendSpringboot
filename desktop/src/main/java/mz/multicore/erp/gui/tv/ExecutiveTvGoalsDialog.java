@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.tv;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.MoneyField;
 import mz.multicore.erp.gui.components.ModernButton;
 import mz.multicore.erp.gui.components.ToastManager;
@@ -68,7 +69,10 @@ final class ExecutiveTvGoalsDialog {
 
         dialog.content(content).onSave("Gravar metas", () -> save(globalField, checks, fields, onSaved));
         if (dialog.show(760, 600)) {
-            ToastManager.success(parent, "Metas e módulos de negócio gravados.");
+            long included = checks.values().stream().filter(JCheckBox::isSelected).count();
+            String globalGoal = DisplayNumbers.money(BusinessUnitGoalManager.getGlobalGoal());
+            ToastManager.success(parent, "Meta global de " + globalGoal + " MT gravada; " + included
+                    + (included == 1 ? " módulo de negócio incluído." : " módulos de negócio incluídos."));
         }
     }
 

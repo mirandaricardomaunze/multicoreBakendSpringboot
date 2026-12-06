@@ -45,6 +45,7 @@ public class DocumentEditorHost extends JPanel {
                               BooleanSupplier dirty) {
         this.dirty = dirty;
         this.onBack = onBack;
+        putClientProperty(AutoRefreshPolicy.PROTECTED_FORM_PROPERTY, Boolean.TRUE);
         setLayout(new BorderLayout(0, 12));
         setOpaque(false);
         setBorder(new EmptyBorder(Spacing.XS, Spacing.XS, Spacing.XS, Spacing.XS));

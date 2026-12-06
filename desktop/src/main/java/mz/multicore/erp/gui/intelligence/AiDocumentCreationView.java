@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.intelligence;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.desktop.client.AiAssistantApiClient;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.intelligence.dto.AiAssistantResponse;
@@ -22,7 +23,7 @@ public class AiDocumentCreationView extends JPanel {
     private final JComboBox<String> documentType = new JComboBox<>(new String[]{
             "Relatório", "Memorando", "Proposta", "Carta", "Acta", "Plano de Acção"});
     private final JTextField documentTitle = new JTextField();
-    private final JTextArea documentInstructions = new JTextArea(3, 60);
+    private final JTextArea documentInstructions = new JTextArea();
     private final ModernButton documentButton = UIHelper.createSuccessButton("Gerar Documento");
     private final ModernButton saveDocumentButton = UIHelper.createSecondaryButton("Guardar no Histórico");
     private final InlineFeedbackPanel feedback = new InlineFeedbackPanel();
@@ -48,10 +49,7 @@ public class AiDocumentCreationView extends JPanel {
         UIHelper.styleComboBox(documentType);
         UIHelper.styleTextField(documentTitle);
         documentTitle.putClientProperty("JTextField.placeholderText", "Título do documento (ex.: Relatório Mensal de Operações)");
-        documentInstructions.setLineWrap(true);
-        documentInstructions.setWrapStyleWord(true);
         documentInstructions.setText("Descreva o objectivo, destinatário e os pontos que devem constar no documento.");
-        UIHelper.styleTextArea(documentInstructions);
 
         documentButton.setIcon(UIHelper.icon("fas-file-pdf", 14, UIHelper.REJECTED_RED));
         documentButton.addActionListener(event -> generateProfessionalDocument());
@@ -68,8 +66,7 @@ public class AiDocumentCreationView extends JPanel {
         topRow.add(documentTitle, BorderLayout.CENTER);
         formFields.add(topRow, BorderLayout.NORTH);
 
-        JScrollPane instructionsScroll = new JScrollPane(documentInstructions);
-        UIHelper.styleScrollPane(instructionsScroll);
+        JScrollPane instructionsScroll = NotesArea.wrap(documentInstructions);
         formFields.add(instructionsScroll, BorderLayout.CENTER);
 
         JLabel hint = new JLabel("Documentos fiscais e transaccionais continuam a exigir confirmação no módulo responsável.");

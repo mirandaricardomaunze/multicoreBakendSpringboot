@@ -2,6 +2,7 @@ package mz.multicore.erp.modules.comercial.controller;
 
 import mz.multicore.erp.modules.comercial.dto.*;
 import mz.multicore.erp.modules.comercial.service.CustomerOrderFulfillmentService;
+import mz.multicore.erp.modules.comercial.service.OrderSeparationAdjustmentService;
 import jakarta.validation.Valid;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
@@ -15,9 +16,12 @@ import java.util.List;
 @RequestMapping("/api/comercial/orders")
 public class CustomerOrderFulfillmentController {
     private final CustomerOrderFulfillmentService service;
+    private final OrderSeparationAdjustmentService separationAdjustmentService;
 
-    public CustomerOrderFulfillmentController(CustomerOrderFulfillmentService service) {
+    public CustomerOrderFulfillmentController(CustomerOrderFulfillmentService service,
+                                              OrderSeparationAdjustmentService separationAdjustmentService) {
         this.service = service;
+        this.separationAdjustmentService = separationAdjustmentService;
     }
 
     @PostMapping("/fulfillment")
@@ -47,6 +51,12 @@ public class CustomerOrderFulfillmentController {
     public ResponseEntity<ByteArrayResource> printA4(@PathVariable Long id,
             @RequestBody(required = false) @Valid OrderActionRequest request) {
         return pdf(service.printForPickingA4(id, request == null ? null : request.terminalName()), "guia-separacao-a4-" + id);
+    }
+
+    /** Folha com o que mudou depois de a encomenda já estar em separação. Não muda o estado. */
+    @GetMapping("/{id}/separation-adjustment-sheet")
+    public ResponseEntity<ByteArrayResource> printSeparationAdjustment(@PathVariable Long id) {
+        return pdf(separationAdjustmentService.printLatest(id), "ajuste-separacao-" + id);
     }
 
     @PostMapping("/{id}/picking-confirm")

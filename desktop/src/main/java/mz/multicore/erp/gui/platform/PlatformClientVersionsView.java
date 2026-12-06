@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.platform;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.desktop.client.PlatformApiClient;
 import mz.multicore.erp.gui.components.ModernButton;
@@ -88,8 +89,10 @@ public class PlatformClientVersionsView extends JPanel {
             }
             versionsSummary.setText(loaded.isEmpty()
                     ? "Ainda não foi registada nenhuma versão. Os clientes identificam-se ao usar o sistema."
-                    : String.format("<html><b>%d</b> registo(s) · <b>%d</b> versão(ões) diferente(s) em uso: %s</html>",
-                            loaded.size(), distinctVersions.size(), String.join(", ", distinctVersions)));
+                    : String.format("<html><b>%s</b> · <b>%s</b> em uso: %s</html>",
+                            DisplayCounts.of(loaded.size(), "registo", "registos"),
+                            DisplayCounts.of(distinctVersions.size(), "versão", "versões diferentes"),
+                            String.join(", ", distinctVersions)));
         }, error -> feedbackHandler.showError("versões dos clientes", error, this::loadClientVersions));
     }
 }

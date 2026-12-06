@@ -165,12 +165,12 @@ public class SubscriptionRenewalService {
         paymentRepository.save(payment);
 
         auditLogService.logEvent(CurrentUserContext.getUsername(), companyId, "SUBSCRIPTION_RENEWAL",
-                String.format("Plano '%s' renovado por %d mês(es) até %s para '%s'.",
-                        plan.label(), months, newValidUntil, company.getName()));
+                String.format("Plano '%s' renovado por %s até %s para '%s'.",
+                        plan.label(), mz.multicore.erp.architecture.format.DisplayCounts.of(months, "mês", "meses"), newValidUntil, company.getName()));
 
         return new SubscriptionPaymentResultDTO(
                 true,
-                "Plano renovado com sucesso por " + months + " mês(es).",
+                "Plano renovado com sucesso por " + mz.multicore.erp.architecture.format.DisplayCounts.of(months, "mês", "meses") + ".",
                 null,
                 lifecycleService.getMySubscription()
         );

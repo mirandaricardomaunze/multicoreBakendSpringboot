@@ -107,7 +107,7 @@ public final class CustomerCreditValidator {
             return new CreditAssessment(
                     CreditCheckStatus.NO_CREDIT_ALLOWED,
                     BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
-                    "Vendas a crédito exigem a selecção de um cliente cadastrado."
+                    "Vendas a crédito exigem a selecção de um cliente registado."
             );
         }
         if (client.creditLimit() != null && client.creditLimit().compareTo(BigDecimal.ZERO) <= 0) {

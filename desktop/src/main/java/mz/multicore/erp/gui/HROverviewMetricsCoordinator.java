@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+import mz.multicore.erp.architecture.format.DisplayDurations;
 import mz.multicore.erp.gui.components.SimpleBarChart;
 import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.hr.dto.*;
@@ -47,20 +49,20 @@ public final class HROverviewMetricsCoordinator {
         BigDecimal inss = monthSlips.stream().map(PayslipDTO::employerInss).reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal retained = monthSlips.stream().map(p -> p.irpsDeduction().add(p.inssDeduction())).reduce(BigDecimal.ZERO, BigDecimal::add);
         lbl.payrollNet().setText(String.format("%,.2f MT", net));
-        lbl.payrollGrossSub().setText(String.format("Bruto: %,.2f MT · %d recibo(s)", gross, monthSlips.size()));
+        lbl.payrollGrossSub().setText(String.format("Bruto: %,.2f MT · %s", gross, DisplayCounts.of(monthSlips.size(), "recibo", "recibos")));
         lbl.employerInss().setText(String.format("%,.2f MT", inss));
         lbl.employerInssSub().setText(String.format("IRPS+INSS retido: %,.2f MT", retained));
 
         List<VacationDTO> pendingVac = owner.vacationsList.stream().filter(v -> "PENDING".equalsIgnoreCase(v.status())).toList();
         lbl.pendingVacations().setText(String.valueOf(pendingVac.size()));
-        lbl.pendingVacationsSub().setText(pendingVac.stream().mapToInt(VacationDTO::totalDays).sum() + " dia(s) por decidir");
+        lbl.pendingVacationsSub().setText(DisplayDurations.days(pendingVac.stream().mapToInt(VacationDTO::totalDays).sum()) + " por decidir");
 
         LocalDate first = today.withDayOfMonth(1), last = today.withDayOfMonth(today.lengthOfMonth());
         List<AbsenceDTO> monthAbs = owner.absencesList.stream()
                 .filter(a -> a.startDate() != null && a.endDate() != null && !a.startDate().isAfter(last) && !a.endDate().isBefore(first)).toList();
         int unjustified = monthAbs.stream().filter(a -> "UNJUSTIFIED".equalsIgnoreCase(a.absenceType())).mapToInt(AbsenceDTO::totalDays).sum();
         lbl.monthAbsences().setText(String.valueOf(monthAbs.size()));
-        lbl.monthAbsencesSub().setText(unjustified + " dia(s) não justificados");
+        lbl.monthAbsencesSub().setText(DisplayDurations.days(unjustified) + (unjustified == 1 ? " não justificado" : " não justificados"));
 
         List<ExpenseClaimDTO> pendingExp = owner.expensesList.stream().filter(c -> c.status() == ExpenseStatus.PENDING_APPROVAL).toList();
         BigDecimal pendingSum = pendingExp.stream().map(ExpenseClaimDTO::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -99,12 +101,11 @@ public final class HROverviewMetricsCoordinator {
         String[] deptLabels = new String[top.size()];
         BigDecimal[] deptValues = new BigDecimal[top.size()];
         Color[] deptColors = new Color[top.size()];
-        Color[] palette = {UIHelper.ACCENT_BLUE, UIHelper.APPROVED_GREEN, UIHelper.PENDING_YELLOW, UIHelper.ACCENT, UIHelper.REJECTED_RED};
+        // One colour: departments are categories, not states; a colour per bar read as a rainbow (KFC-08).
         for (int i = 0; i < top.size(); i++) {
-            String d = top.get(i).getKey();
-            deptLabels[i] = d.length() > 9 ? d.substring(0, 9) : d;
+            deptLabels[i] = top.get(i).getKey();
             deptValues[i] = BigDecimal.valueOf(top.get(i).getValue());
-            deptColors[i] = palette[i % palette.length];
+            deptColors[i] = UIHelper.ACCENT;
         }
         chart.setData(deptLabels, deptValues, deptColors);
     }

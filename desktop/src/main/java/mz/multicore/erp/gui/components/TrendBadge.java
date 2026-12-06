@@ -52,6 +52,8 @@ public class TrendBadge extends JPanel {
 
         label.setText(text);
         label.setForeground(fg);
+        // No base to compare with (previous period zero or none): no badge, rather than a made-up "+100%".
+        setVisible(percent != null);
 
         putClientProperty("trend.percent", percent);
         putClientProperty("trend.bg", bg);

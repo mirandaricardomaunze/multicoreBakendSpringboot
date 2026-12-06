@@ -60,6 +60,7 @@ final class ScreenFactory {
         if (type == long.class) return 0L;
         if (type == double.class) return 0d;
         if (type == String.class) return "";
+        if (type == java.math.BigDecimal.class) return java.math.BigDecimal.ZERO; // a Mockito BigDecimal returns null from setScale
         if (type == Runnable.class) return (Runnable) () -> { };
         if (type == java.util.function.Consumer.class) return (java.util.function.Consumer<Object>) x -> { };
         if (type == Supplier.class) return (Supplier<Object>) () -> null;

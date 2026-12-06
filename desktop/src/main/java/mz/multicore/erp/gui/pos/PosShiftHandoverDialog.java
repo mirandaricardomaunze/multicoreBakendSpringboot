@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.pos;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
@@ -100,12 +101,9 @@ public class PosShiftHandoverDialog extends JDialog {
         JLabel lbl = new JLabel("Observações / Justificação (opcional):");
         lbl.setFont(Typography.BODY_BOLD); lbl.setForeground(UIHelper.TEXT_LIGHT);
 
-        notesArea = new JTextArea(2, 20); notesArea.setFont(Typography.BODY);
-        notesArea.setLineWrap(true); notesArea.setWrapStyleWord(true);
-        notesArea.setBackground(UIHelper.ROW_ALT); notesArea.setForeground(Color.WHITE);
-        notesArea.setCaretColor(Color.WHITE); notesArea.setBorder(BorderFactory.createEmptyBorder(Spacing.XS, Spacing.XS, Spacing.XS, Spacing.XS));
+        notesArea = new JTextArea(); // white text on ROW_ALT was invisible in the light theme
 
-        panel.add(lbl, BorderLayout.NORTH); panel.add(notesArea, BorderLayout.CENTER);
+        panel.add(lbl, BorderLayout.NORTH); panel.add(NotesArea.wrap(notesArea, 2), BorderLayout.CENTER);
         return panel;
     }
 

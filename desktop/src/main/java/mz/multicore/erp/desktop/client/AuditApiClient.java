@@ -25,6 +25,12 @@ public class AuditApiClient {
         return clientFactory.authenticatedClient().getList("/api/audit/logs", AuditLogDTO.class);
     }
 
+    /** Events of the active company that name one record, newest first (e.g. every event of FT-2026/2). */
+    public List<AuditLogDTO> getLogsMentioning(String reference) {
+        String ref = URLEncoder.encode(reference == null ? "" : reference, StandardCharsets.UTF_8);
+        return clientFactory.authenticatedClient().getList("/api/audit/logs/reference?ref=" + ref, AuditLogDTO.class);
+    }
+
     /** Uma página do registo, mais recente primeiro; {@code search} procura em todo o histórico. */
     @SuppressWarnings("unchecked")
     public PageResponse<AuditLogDTO> getLogPage(int page, int size, String search) {

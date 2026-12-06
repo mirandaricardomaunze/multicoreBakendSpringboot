@@ -160,6 +160,7 @@ public class CreateFleetManifestDialog {
                 parent,
                 "Gerar Manifesto de Carga e Rota",
                 "fas-truck-loading",
+                "Escolha a viatura, o motorista e as guias que seguem nesta rota.",
                 content
         );
 
@@ -196,7 +197,7 @@ public class CreateFleetManifestDialog {
             UIHelper.runWithProgress(dialog.getDialog(), "A emitir manifesto de carga…", () -> fleetApi.createManifest(request),
                     created -> {
                         dialog.close();
-                        ToastManager.show(parent, FeedbackType.SUCCESS, "Manifesto " + created.manifestNumber() + " emitido com sucesso.");
+                        ToastManager.show(parent, FeedbackType.SUCCESS, "Manifesto " + created.manifestNumber() + " emitido para a rota " + route + ".");
                         if (onSuccess != null) {
                             onSuccess.accept(created);
                         }

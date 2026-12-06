@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.comercial.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
@@ -83,8 +85,8 @@ public class SiteReturnService {
         SiteReturn saved = returnRepository.save(siteReturn);
 
         auditLogService.logCurrent("SITE_RETURN_REGISTER", String.format(
-                "Devolução na obra da guia %s registada (%d linha(s)): %s.",
-                guide.getGuideNumber(), saved.getLines().size(), reason));
+                "Devolução na obra da guia %s registada (%s): %s.",
+                guide.getGuideNumber(), DisplayCounts.of(saved.getLines().size(), "linha", "linhas"), reason));
         return toDTO(saved);
     }
 

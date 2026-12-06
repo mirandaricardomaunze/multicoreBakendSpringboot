@@ -147,7 +147,8 @@ public class BarcodeScannerCollectorDialog {
             detailsCard.setActionEnabled(false);
             BarcodeScannerExecutionEngine.launchProductionOrder(
                     detailsCard.getMatchedBom(), qty, inventoryApiClient, productionApiClient,
-                    () -> { feedback.show(FeedbackType.SUCCESS, "Ordem de Fabrico lançada e iniciada com sucesso!"); if (onActionCompleted != null) onActionCompleted.run(); },
+                    () -> { feedback.show(FeedbackType.SUCCESS, "Ordem de fabrico de " + qty + " un de «"
+                            + p.name() + "» lançada e iniciada."); if (onActionCompleted != null) onActionCompleted.run(); },
                     err -> feedback.show(FeedbackType.ERROR, "Falha ao lançar ordem: " + err),
                     () -> { detailsCard.setActionEnabled(true); scanField.requestFocusInWindow(); }
             );

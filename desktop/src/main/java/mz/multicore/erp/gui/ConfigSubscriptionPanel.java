@@ -30,7 +30,7 @@ final class ConfigSubscriptionPanel {
         header.setOpaque(false);
         header.add(UIHelper.createHeading("Estado da Assinatura"), BorderLayout.WEST);
 
-        ModernButton renewBtn = UIHelper.createPrimaryButton("Renovar / Activar Plano");
+        ModernButton renewBtn = UIHelper.createSuccessButton("Renovar / Activar Plano");
         renewBtn.setIcon(UIHelper.icon("fas-crown", 13, Color.WHITE));
         renewBtn.addActionListener(e -> SubscriptionRenewalDialog.show(owner, owner.mySubscriptionApiClient, this::applyMySubscription));
 
@@ -38,8 +38,9 @@ final class ConfigSubscriptionPanel {
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         actions.setOpaque(false);
-        actions.add(renewBtn);
+        // "Actualizar" first, the green main action last, as on every other header.
         actions.add(refreshBtn);
+        actions.add(renewBtn);
         header.add(actions, BorderLayout.EAST);
         panel.add(header, BorderLayout.NORTH);
 

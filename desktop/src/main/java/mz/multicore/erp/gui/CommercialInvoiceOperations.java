@@ -75,7 +75,7 @@ final class CommercialInvoiceOperations {
             owner.comercialApiClient.cancelInvoice(invoiceId, reason);
             return null;
         }, ignored -> {
-            ToastManager.success(owner, "Fatura " + invoiceNum + " anulada com sucesso.");
+            ToastManager.success(owner, "Fatura " + invoiceNum + " anulada.");
             owner.loadInvoicesTable();
             owner.getReceiptsPanel().refresh();
         }, error -> owner.showCommercialError("anular fatura", error));

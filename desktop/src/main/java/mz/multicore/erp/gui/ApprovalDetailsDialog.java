@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.desktop.client.ApprovalApiClient;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
@@ -69,7 +70,7 @@ public final class ApprovalDetailsDialog extends JDialog {
         JPanel strip = new JPanel(new FlowLayout(FlowLayout.LEFT, Spacing.LG, 0)); strip.setOpaque(false);
         JLabel amountLbl = new JLabel(String.format("%,.2f MT", request.amount() != null ? request.amount() : BigDecimal.ZERO));
         amountLbl.setFont(Typography.METRIC); amountLbl.setForeground(UIHelper.APPROVED_GREEN);
-        JLabel roleChip = new JLabel("Perfil Requerido: " + (request.requiredRole() != null ? request.requiredRole() : "MANAGER"));
+        JLabel roleChip = new JLabel("Perfil Requerido: " + UIHelper.humanRole(request.requiredRole() != null ? request.requiredRole() : "MANAGER"));
         roleChip.setFont(Typography.CAPTION_BOLD); roleChip.setForeground(UIHelper.ACCENT_BLUE);
         strip.add(amountLbl); strip.add(roleChip);
         return strip;
@@ -116,7 +117,8 @@ public final class ApprovalDetailsDialog extends JDialog {
         UIHelper.submitAsync(trigger, () -> {
             approvalApiClient.rejectRequest(request.id(), reason); return null;
         }, ignored -> {
-            decisionTaken = true; ToastManager.success(this, "Documento rejeitado com sucesso.");
+            decisionTaken = true; ToastManager.success(this, humanType(request.documentType()) + " "
+                    + request.documentId() + " — pedido de aprovação rejeitado.");
             dispose(); if (onDecisionCompleted != null) onDecisionCompleted.run();
         }, error -> UserErrors.toast(this, "rejeitar", error));
     }
@@ -135,7 +137,8 @@ public final class ApprovalDetailsDialog extends JDialog {
         UIHelper.submitAsync(trigger, () -> {
             approvalApiClient.approveRequest(request.id(), "Aprovado via Central de Aprovações."); return null;
         }, ignored -> {
-            decisionTaken = true; ToastManager.success(this, "Documento aprovado com sucesso!");
+            decisionTaken = true; ToastManager.success(this, humanType(request.documentType()) + " " + request.documentId()
+                    + " — pedido de aprovação aceite (" + DisplayNumbers.money(request.amount()) + " MT).");
             dispose(); if (onDecisionCompleted != null) onDecisionCompleted.run();
         }, error -> UserErrors.toast(this, "aprovar", error));
     }

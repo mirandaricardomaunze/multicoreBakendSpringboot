@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.sector;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.ConsignmentApiClient;
@@ -31,8 +32,8 @@ public class ConsignmentPanel extends JPanel {
 
     private static final String[] COLUMNS = {"Data", "Guia", "Revendedor", "Rota", "Artigos", "Entregue", "Vendido", "Estado", "Fatura", "Faturado"};
     private static final String[] LINE_COLUMNS = {"Artigo", "Entregue", "Voltou bom", "Estragado", "Vendido"};
-    static final String OPEN = "NO REVENDEDOR";
-    static final String SETTLED = "ACERTADA";
+    static final String OPEN = "No revendedor";
+    static final String SETTLED = "Acertada";
 
     private final ConsignmentApiClient api;
     private final ComercialApiClient comercialApi;
@@ -311,8 +312,10 @@ public class ConsignmentPanel extends JPanel {
             return () -> { result[0] = api.settle(d.id(), body); return null; };
         });
         if (!dialog.showDialog() || result[0] == null) return;
-        ToastManager.success(this, result[0].invoiceNumber() == null ? "Guia acertada: nada vendido."
-                : "Guia acertada: fatura " + result[0].invoiceNumber() + " de " + UIHelper.formatMzn(result[0].invoiceTotal()) + ".");
+        ToastManager.success(this, result[0].invoiceNumber() == null
+                ? "Guia " + d.number() + " de " + d.clientName() + " acertada sem nada vendido."
+                : "Guia " + d.number() + " acertada com a fatura " + result[0].invoiceNumber() + " de "
+                        + DisplayNumbers.money(result[0].invoiceTotal()) + " MT.");
         Long id = result[0].id();
         UIHelper.loadAsync(this, () -> api.list(companyId, 30), loaded -> apply(loaded, id), error -> reload());
     }

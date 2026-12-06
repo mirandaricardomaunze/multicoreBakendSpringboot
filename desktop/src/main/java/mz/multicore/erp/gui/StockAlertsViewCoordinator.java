@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.gui.components.QuickPeekPanel;
 import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.inventory.dto.ProductBatchDTO;
@@ -63,7 +64,7 @@ public final class StockAlertsViewCoordinator {
             if (!"—".equals(buName)) outBus.add(buName);
             owner.alertsOutModel.addRow(new Object[]{
                     a.sku(), a.name(),
-                    hide ? MASK : (a.currentStock() == null ? "0" : a.currentStock().toPlainString()),
+                    hide ? MASK : (a.currentStock() == null ? java.math.BigDecimal.ZERO : a.currentStock()),
                     buName});
         }
         syncCombo(outBusinessUnitCombo, outBus);
@@ -81,21 +82,23 @@ public final class StockAlertsViewCoordinator {
             owner.alertsExpModel.addRow(new Object[]{
                     b.sku(), b.productName(), BatchDisplay.number(b.batchNumber()), b.warehouseName(),
                     b.expirationDate() == null ? "—" : b.expirationDate().toString(),
-                    days, hide ? MASK : (b.quantity() == null ? "" : b.quantity().toPlainString()),
+                    days, hide ? MASK : b.quantity(),
                     isExpired ? "Expirado" : "A expirar"});
         }
 
         if (owner.alertsSummary != null) {
+            // Hidden, not blank: an empty line kept a 40 px gap between the filters and the table (live review 2026-12-04).
+            owner.alertsSummary.setVisible(hide || expired > 0 || soon > 0);
             if (hide) {
                 owner.alertsSummary.setForeground(UIHelper.TEXT_MUTED);
                 owner.alertsSummary.setText("Quantidades ocultas — stock trancado (visível só para administradores).");
             } else if (expired == 0 && soon == 0) {
-                owner.alertsSummary.setForeground(UIHelper.APPROVED_GREEN);
-                owner.alertsSummary.setText("Nenhum lote expirado ou a expirar nos próximos 30 dias.");
+                // The empty table already says it; a second green sentence above it was noise.
+                owner.alertsSummary.setText(" ");
             } else {
                 owner.alertsSummary.setForeground(expired > 0 ? UIHelper.REJECTED_RED : UIHelper.PENDING_YELLOW);
                 syncCombo(expBusinessUnitCombo, expBus);
-                owner.alertsSummary.setText(String.format("%d lote(s) expirado(s)  ·  %d a expirar em até 30 dias", expired, soon));
+                owner.alertsSummary.setText(DisplayCounts.of(expired, "lote expirado", "lotes expirados") + "  ·  " + soon + " a expirar em até 30 dias");
             }
         }
 
@@ -104,11 +107,10 @@ public final class StockAlertsViewCoordinator {
                 outSummary.setForeground(UIHelper.TEXT_MUTED);
                 outSummary.setText("Quantidades ocultas — stock trancado.");
             } else if (esgotados.isEmpty()) {
-                outSummary.setForeground(UIHelper.APPROVED_GREEN);
-                outSummary.setText("Nenhum artigo esgotado no armazém.");
+                outSummary.setText(" ");
             } else {
                 outSummary.setForeground(UIHelper.REJECTED_RED);
-                outSummary.setText(esgotados.size() + " artigo(s) actualmente sem stock.");
+                outSummary.setText(DisplayCounts.of(esgotados.size(), "artigo", "artigos") + " sem stock.");
             }
         }
     }

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.quality;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.desktop.client.PrintApiClient;
 import mz.multicore.erp.desktop.client.QualityApiClient;
 import mz.multicore.erp.gui.components.*;
@@ -71,16 +72,18 @@ public class QualityExpiredRadarTab extends JPanel {
         expiredSummaryLabel.setFont(Typography.BODY);
 
         ModernButton refreshBtn = UIHelper.createRefreshButton(this::refresh);
+        // Acts on a selected row, so not the green main action: an empty radar would offer it with nothing to renew.
         ModernButton renewBtn = UIHelper.createSecondaryButton("Renovar Seleccionado");
+        renewBtn.setIcon(UIHelper.icon("fas-sync", 14));
         renewBtn.addActionListener(e -> renewSelectedFromRadar());
 
         ActionMenuButton radarMenu = UIHelper.createActionMenuButton("Documentos");
         radarMenu.addAction("Imprimir Termo de Entrega", UIHelper.icon("fas-print", 13), this::printSelectedDeliverySheet);
         radarMenu.addAction("Exportar Relatório (PDF)", UIHelper.icon("fas-file-pdf", 13), this::exportRadarList);
 
-        card.add(UIHelper.tableCardTop("Radar Automático de Colaboradores com Validade Expirada", expiredSummaryLabel,
-                refreshBtn, radarMenu, renewBtn), BorderLayout.NORTH);
-        card.add(new JScrollPane(expiredTable), BorderLayout.CENTER);
+        card.add(UIHelper.tableCardTop("Validades Expiradas", expiredSummaryLabel, refreshBtn, radarMenu, renewBtn),
+                BorderLayout.NORTH);
+        card.add(UIHelper.styledScroll(expiredTable), BorderLayout.CENTER);
 
         add(card, BorderLayout.CENTER);
     }
@@ -115,7 +118,8 @@ public class QualityExpiredRadarTab extends JPanel {
                     });
                 }
             }
-            expiredSummaryLabel.setText(totalWorkers + " colaborador(es) com " + totalItems + " equipamento(s) expirados");
+            expiredSummaryLabel.setText(DisplayCounts.of(totalWorkers, "colaborador", "colaboradores") + " com "
+                    + DisplayCounts.of(totalItems, "equipamento expirado", "equipamentos expirados"));
         }, err -> ToastManager.show(this, FeedbackType.ERROR, "Erro no radar: " + err.getMessage()));
     }
 

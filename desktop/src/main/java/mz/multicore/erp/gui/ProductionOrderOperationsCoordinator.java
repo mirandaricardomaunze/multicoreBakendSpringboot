@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.InventoryApiClient;
 import mz.multicore.erp.desktop.client.ProductionApiClient;
@@ -130,7 +131,10 @@ public final class ProductionOrderOperationsCoordinator {
         });
 
         if (dialog.showDialog()) {
-            feedback.show(FeedbackType.SUCCESS, "Ordem de produção criada com sucesso.");
+            BillOfMaterialsDTO createdBom = (BillOfMaterialsDTO) bomCombo.getSelectedItem();
+            BigDecimal createdQty = new BigDecimal(qtyField.getText().trim().replace(",", "."));
+            feedback.show(FeedbackType.SUCCESS, "Ordem de produção de " + DisplayNumbers.qty(createdQty) + " de «"
+                    + createdBom.finishedProductName() + "» criada.");
             if (onSuccess != null) onSuccess.run();
         }
     }
@@ -175,7 +179,7 @@ public final class ProductionOrderOperationsCoordinator {
         startBtn.addActionListener(e -> {
             try {
                 productionApiClient.startOrder(order.id());
-                feedback.show(FeedbackType.SUCCESS, "Ordem " + order.orderNumber() + " iniciada com sucesso.");
+                feedback.show(FeedbackType.SUCCESS, "Ordem " + order.orderNumber() + " iniciada.");
                 dialog.close();
                 if (onSuccess != null) onSuccess.run();
             } catch (Exception ex) {

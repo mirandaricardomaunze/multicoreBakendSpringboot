@@ -21,6 +21,8 @@ final class PosCatalogController {
     static final int CARD_IMAGE_HEIGHT = 42;
     static final int CARD_PADDING = 5;
     static final int CARD_CONTENT_GAP = 2;
+    /** Text width inside the narrowest card (PosLayout.CATALOG_CARD_MIN_WIDTH less padding). */
+    static final int NAME_WIDTH = PosLayout.CATALOG_CARD_MIN_WIDTH - 2 * CARD_PADDING - 12;
     static final int PAGE_SIZE = 36;
     static final String NEW_CLIENT_HINT = "Novo cliente: usar o nome escrito";
     private static final String WALK_IN_CLIENT = "Consumidor Final";
@@ -141,7 +143,7 @@ final class PosCatalogController {
         owner.productGrid.removeAll();
         if (owner.filteredProducts.isEmpty()) {
             JLabel empty = new JLabel(owner.productsList.isEmpty()
-                    ? "Não há produtos cadastrados."
+                    ? "Não há produtos registados."
                     : "Nenhum produto corresponde à pesquisa.");
             empty.setForeground(UIHelper.TEXT_MUTED);
             empty.setBorder(new EmptyBorder(Spacing.XL, Spacing.SM, Spacing.XL, Spacing.SM));
@@ -176,9 +178,13 @@ final class PosCatalogController {
         }
         card.add(image, BorderLayout.NORTH);
 
-        JLabel name = new JLabel("<html><div style='text-align:center'>" + escapeHtml(p.name()) + "</div></html>", SwingConstants.CENTER);
+        JLabel name = new JLabel("", SwingConstants.CENTER);
         name.setForeground(sellable ? UIHelper.TEXT_LIGHT : UIHelper.TEXT_MUTED);
         name.setFont(Typography.CAPTION_BOLD);
+        // Always two lines: an HTML label measured its height for one line and cut long names mid-word.
+        String[] lines = nameLines(p.name(), name.getFontMetrics(name.getFont()), NAME_WIDTH);
+        name.setText("<html><div style='text-align:center'>" + escapeHtml(lines[0]) + "<br>"
+                + (lines[1].isEmpty() ? "&nbsp;" : escapeHtml(lines[1])) + "</div></html>");
         card.add(name, BorderLayout.CENTER);
 
         JLabel price = new JLabel(String.format("%,.2f MT", p.unitPrice()), SwingConstants.CENTER);
@@ -263,6 +269,45 @@ final class PosCatalogController {
 
     static boolean includeByAvailability(boolean showAll, boolean sellable) {
         return showAll || sellable;
+    }
+
+    /**
+     * Splits a product name into two lines by words, the second ending in "…" when the name is longer. The full name
+     * stays in the card's tooltip.
+     */
+    static String[] nameLines(String text, FontMetrics metrics, int width) {
+        String[] words = (text == null ? "" : text.trim()).split("\\s+");
+        StringBuilder first = new StringBuilder();
+        int i = 0;
+        while (i < words.length && metrics.stringWidth(first + (first.isEmpty() ? "" : " ") + words[i]) <= width) {
+            first.append(first.isEmpty() ? "" : " ").append(words[i++]);
+        }
+        if (first.isEmpty() && i < words.length) {
+            first.append(fit(words[i++], metrics, width));
+        }
+        StringBuilder second = new StringBuilder();
+        while (i < words.length) {
+            String next = second + (second.isEmpty() ? "" : " ") + words[i];
+            if (metrics.stringWidth(next) > width) break;
+            second.setLength(0);
+            second.append(next);
+            i++;
+        }
+        if (i < words.length) {
+            String rest = second + (second.isEmpty() ? "" : " ") + words[i];
+            second.setLength(0);
+            second.append(fit(rest + "…", metrics, width));
+        }
+        return new String[]{first.toString(), second.toString()};
+    }
+
+    private static String fit(String text, FontMetrics metrics, int width) {
+        if (metrics.stringWidth(text) <= width) return text;
+        String body = text.endsWith("…") ? text.substring(0, text.length() - 1) : text;
+        while (!body.isEmpty() && metrics.stringWidth(body.strip() + "…") > width) {
+            body = body.substring(0, body.length() - 1);
+        }
+        return body.strip() + "…";
     }
 
     private static String escapeHtml(String s) {

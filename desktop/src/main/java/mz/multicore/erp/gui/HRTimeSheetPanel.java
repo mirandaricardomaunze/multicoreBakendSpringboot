@@ -31,7 +31,7 @@ final class HRTimeSheetPanel {
         tab.setBorder(new EmptyBorder(Spacing.LG, Spacing.XS, Spacing.XS, Spacing.XS));
 
         LocalDate today = LocalDate.now();
-        yearSpinner = new JSpinner(new SpinnerNumberModel(today.getYear(), 2000, 2100, 1));
+        yearSpinner = UIHelper.createYearSpinner(today.getYear());
         monthSpinner = new JSpinner(new SpinnerNumberModel(today.getMonthValue(), 1, 12, 1));
         yearSpinner.addChangeListener(e -> load());
         monthSpinner.addChangeListener(e -> load());
@@ -39,13 +39,8 @@ final class HRTimeSheetPanel {
         statusLabel = new JLabel(" ");
         statusLabel.setForeground(UIHelper.TEXT_LIGHT);
 
-        JPanel periodFilters = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        periodFilters.setOpaque(false);
-        periodFilters.add(new JLabel("Ano:"));
-        periodFilters.add(yearSpinner);
-        periodFilters.add(new JLabel("Mês:"));
-        periodFilters.add(monthSpinner);
-        periodFilters.add(statusLabel);
+        UIHelper.styleSpinner(yearSpinner);
+        UIHelper.styleSpinner(monthSpinner);
 
         ModernButton entryBtn = UIHelper.createSuccessButton("Registar Marcação");
         entryBtn.setIcon(UIHelper.icon("fas-clock", 14));
@@ -96,14 +91,12 @@ final class HRTimeSheetPanel {
 
         JTextField search = TableFilter.searchField("Colaborador…");
         TableFilter.install(table, search);
-        JPanel bar = TableFilter.bar(search, refreshBtn);
-        bar.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
-        JPanel filters = new JPanel(new BorderLayout(0, 8));
-        filters.setOpaque(false);
-        filters.add(periodFilters, BorderLayout.NORTH);
-        filters.add(bar, BorderLayout.CENTER);
+        // One filter row like every other table: the search used to drop to a second row of its own (2026-12-05).
+        JPanel filters = TableFilter.bar(search, TableFilter.label("Ano:"), yearSpinner,
+                TableFilter.label("Mês:"), monthSpinner, statusLabel);
+        filters.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
         card.add(UIHelper.tableCardTop("Folha de Ponto", filters,
-                moreBtn, closeBtn, entryBtn), BorderLayout.NORTH);
+                refreshBtn, moreBtn, closeBtn, entryBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
         tab.add(card, BorderLayout.CENTER);
 

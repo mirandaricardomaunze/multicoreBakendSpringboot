@@ -28,7 +28,7 @@ final class HRPayslipFormDialog {
         for (EmployeeDTO e : owner.employeesList) empCombo.addItem(e.name() + " — " + e.department());
 
         LocalDate today = LocalDate.now();
-        JSpinner yearSpinner = new JSpinner(new SpinnerNumberModel(today.getYear(), 2000, 2100, 1));
+        JSpinner yearSpinner = UIHelper.createYearSpinner(today.getYear());
         JSpinner monthSpinner = new JSpinner(new SpinnerNumberModel(today.getMonthValue(), 1, 12, 1));
 
         MoneyField allowancesField = new MoneyField("0");
@@ -74,7 +74,7 @@ final class HRPayslipFormDialog {
             UIHelper.runWithProgress(owner, "A gerar recibo de salário…", () -> owner.hrApiClient.createPayslip(req),
                     created -> {
                         owner.loadPayslips();
-                        owner.showSuccess("Recibo " + created.payslipNumber() + " gerado com sucesso.");
+                        owner.showSuccess("Recibo " + created.payslipNumber() + " de " + emp.name() + " gerado.");
                     }, owner::showActionError);
         } catch (IllegalArgumentException ex) {
             owner.showNotice(FeedbackType.ERROR, "Não foi possível gerar o recibo", ex.getMessage());
@@ -85,7 +85,7 @@ final class HRPayslipFormDialog {
 
     static void processMonthlyPayroll(HRPanel owner) {
         LocalDate today = LocalDate.now();
-        JSpinner year = new JSpinner(new SpinnerNumberModel(today.getYear(), 2000, 2100, 1));
+        JSpinner year = UIHelper.createYearSpinner(today.getYear());
         JSpinner month = new JSpinner(new SpinnerNumberModel(today.getMonthValue(), 1, 12, 1));
         JPanel form = UIHelper.createDialogForm("Ano:", year, "Mês:", month);
 

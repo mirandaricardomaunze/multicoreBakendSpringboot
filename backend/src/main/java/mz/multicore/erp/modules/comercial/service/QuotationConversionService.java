@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.comercial.service;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import mz.multicore.erp.modules.comercial.dto.InvoiceDTO;
@@ -94,7 +95,7 @@ public class QuotationConversionService {
 
         auditLogService.logCurrent("QUOTATION_CONVERT",
                 "Cotação " + quotation.getQuotationNumber() + " convertida na encomenda "
-                        + order.orderNumber() + ". Total: " + order.totalAmount() + " MT.");
+                        + order.orderNumber() + ". Total: " + DisplayNumbers.money(order.totalAmount()) + " MT.");
         return order;
     }
 
@@ -130,7 +131,7 @@ public class QuotationConversionService {
 
         auditLogService.logCurrent("QUOTATION_CONVERT_INVOICE",
                 "Cotação " + quotation.getQuotationNumber() + " convertida directamente na factura "
-                        + invoice.invoiceNumber() + ". Total: " + invoice.totalAmount() + " MT.");
+                        + invoice.invoiceNumber() + ". Total: " + DisplayNumbers.money(invoice.totalAmount()) + " MT.");
         return invoice;
     }
 }

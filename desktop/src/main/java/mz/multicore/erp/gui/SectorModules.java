@@ -402,6 +402,16 @@ final class SectorModules {
         return true;
     }
 
+    /** Reloads the active sector page without relying on its navigation key. */
+    boolean onSelected(JComponent page) {
+        for (Module module : modules.values()) {
+            if (module.page() != page) continue;
+            module.onSelected().run();
+            return true;
+        }
+        return false;
+    }
+
     static String title(String card) {
         return TITLES.getOrDefault(card, card);
     }

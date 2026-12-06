@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.gui.components.FeedbackType;
@@ -53,7 +55,7 @@ public class PosQuotationActions {
         // Se o carrinho já tem artigos, pede confirmação para substituir
         if (!owner.cartItems.isEmpty()) {
             boolean replace = ModernMessageDialog.confirm(owner, FeedbackType.WARNING, "Importar Cotação",
-                    "O carrinho actual contém " + owner.cartItems.size() + " artigo(s).\n"
+                    "O carrinho actual contém " + DisplayCounts.of(owner.cartItems.size(), "artigo", "artigos") + ".\n"
                             + "Deseja substituir o conteúdo actual pelos artigos da cotação " + quotation.quotationNumber() + "?",
                     "Substituir carrinho");
             if (!replace) return;
@@ -94,8 +96,8 @@ public class PosQuotationActions {
         owner.updateCartTotal(-1);
         owner.updateQuotationBanner();
 
-        ToastManager.success(owner, "Cotação " + quotation.quotationNumber() + " importada com sucesso ("
-                + quotation.lines().size() + " artigos, " + quotation.totalAmount() + " MT).");
+        ToastManager.success(owner, "Cotação " + quotation.quotationNumber() + " importada para o carrinho ("
+                + quotation.lines().size() + " artigos, " + DisplayNumbers.money(quotation.totalAmount()) + " MT).");
     }
 
     public void clearQuotationLink() {

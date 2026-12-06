@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayDurations;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -71,8 +72,8 @@ final class HREmployeeActions {
 
         boolean confirmed = new ModernFormDialog(UIHelper.mainWindow, "Justificar Falta",
                 "fas-user-check",
-                String.format("%s — %s (%d dia(s)), actualmente %s", absence.employeeName(),
-                        absence.startDate().format(DATE_FMT), absence.totalDays(),
+                String.format("%s — %s (%s), actualmente %s", absence.employeeName(),
+                        absence.startDate().format(DATE_FMT), DisplayDurations.days(absence.totalDays()),
                         UIHelper.humanStatus(absence.absenceType())), form).showDialog();
         if (!confirmed) return;
 

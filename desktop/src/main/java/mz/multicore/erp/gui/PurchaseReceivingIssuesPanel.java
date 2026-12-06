@@ -125,11 +125,9 @@ final class PurchaseReceivingIssuesPanel extends JPanel {
             return;
         }
         JTextArea notes = new JTextArea(3, 36);
-        notes.setLineWrap(true);
-        notes.setWrapStyleWord(true);
         boolean confirmed = new ModernFormDialog(SwingUtilities.getWindowAncestor(this), "Resolver Divergência",
                 "fas-check", selected.productName() + " · " + selected.typeLabel() + " · encomenda " + selected.orderNumber(),
-                UIHelper.createDialogForm("Como foi resolvida:", new JScrollPane(notes)))
+                UIHelper.createDialogForm("Como foi resolvida:", NotesArea.wrap(notes)))
                 .setConfirmButton("Marcar como Resolvida", "fas-check").showDialog();
         if (!confirmed) return;
         String text = notes.getText().trim();

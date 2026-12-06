@@ -9,7 +9,5 @@ import java.util.Optional;
 @Repository
 public interface MobilePaymentRepository extends JpaRepository<MobilePaymentTransaction, Long> {
 
-    Optional<MobilePaymentTransaction> findByTransactionId(String transactionId);
-
     Optional<MobilePaymentTransaction> findByTransactionIdAndCompanyId(String transactionId, Long companyId);
 }

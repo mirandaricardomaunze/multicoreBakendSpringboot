@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 class HRApiIntegrationTest {
 
-    private static final String PT_TAX_ID = "501982736";
+    private static final String PT_TAX_ID = "401982736"; // Multicore Matola Lda (demo)
     private static final String MZ_TAX_ID = "400123456";
 
     @Autowired private MockMvc mockMvc;

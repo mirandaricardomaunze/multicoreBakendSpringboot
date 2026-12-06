@@ -52,7 +52,7 @@ public class AiOperationalDraftsView extends JPanel {
         prepare.addActionListener(event -> prepareOperationalDraft(prepare));
         prepare.setPreferredSize(new Dimension(180, 46));
 
-        JLabel hint = new JLabel("Extrai apenas dados explícitos; não grava, não emite e não inventa cadastros.");
+        JLabel hint = new JLabel("Extrai apenas dados explícitos; não grava, não emite e não inventa registos.");
         hint.setForeground(UIHelper.TEXT_MUTED);
         hint.setFont(Typography.BODY);
 

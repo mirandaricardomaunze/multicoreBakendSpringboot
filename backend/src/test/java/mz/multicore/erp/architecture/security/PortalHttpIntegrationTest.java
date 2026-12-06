@@ -42,7 +42,7 @@ class PortalHttpIntegrationTest {
     @AfterEach
     void removeExtraAccess() {
         jdbc.update("delete from app_user_companies where user_id = (select id from app_users where username = 'joao')"
-                + " and company_id <> ?", companyId("Multicore Portugal Lda"));
+                + " and company_id <> ?", companyId("Multicore Matola Lda"));
         jdbc.update("delete from approval_history where approval_request_id in"
                 + " (select id from approval_requests where document_type = ?)", PORTAL_DOC);
         jdbc.update("delete from approval_requests where document_type = ?", PORTAL_DOC);

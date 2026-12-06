@@ -145,7 +145,7 @@ public class UserAccountAdministrationService {
             authSessionService.revokeUser(user.getUsername());
         }
         audit("USER_STATUS_CHANGE", "Estado do utilizador " + username + " alterado para "
-                + (active ? "ATIVO" : "INATIVO"));
+                + (active ? "activo" : "inactivo"));
         return saved;
     }
 

@@ -68,7 +68,7 @@ class OpeningReceivableStatementTest {
         client.setId(CLIENT_ID);
         client.setName("Acme Lda");
         client.setTaxId("400111222");
-        when(clientRepository.findById(CLIENT_ID)).thenReturn(Optional.of(client));
+        when(clientRepository.findByIdAndCompaniesId(CLIENT_ID, COMPANY_ID)).thenReturn(Optional.of(client));
         when(receiptRepository.findByCompanyId(COMPANY_ID)).thenReturn(List.of());
         when(creditNoteRepository.findByCompanyId(COMPANY_ID)).thenReturn(List.of());
         when(debitNoteRepository.findByCompanyId(COMPANY_ID)).thenReturn(List.of());

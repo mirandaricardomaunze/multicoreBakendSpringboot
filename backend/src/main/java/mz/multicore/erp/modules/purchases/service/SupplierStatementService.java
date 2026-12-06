@@ -47,8 +47,8 @@ public class SupplierStatementService {
             throw new BusinessRuleException("Identificador de fornecedor é obrigatório.");
         }
 
-        Supplier supplier = supplierRepository.findById(supplierId)
-                .orElseThrow(() -> new BusinessRuleException("Fornecedor não encontrado: " + supplierId));
+        Supplier supplier = supplierRepository.findByIdAndCompanyId(supplierId, companyId)
+                .orElseThrow(() -> new BusinessRuleException("Fornecedor não encontrado na empresa activa."));
 
         LocalDate from = startDate != null ? startDate : LocalDate.now().withDayOfYear(1);
         LocalDate to = endDate != null ? endDate : LocalDate.now();

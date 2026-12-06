@@ -100,7 +100,8 @@ final class SupplierReturnDialog {
             return () -> owner.purchaseApiClient.registerSupplierReturn(purchase.id(), request);
         });
         if (dialog.showDialog()) {
-            ToastManager.success(owner, "Devolução registada. A dívida ao fornecedor e o stock foram actualizados.");
+            ToastManager.success(owner, "Devolução da compra " + purchase.purchaseNumber() + " a "
+                    + purchase.supplierName() + " registada. A dívida e o stock foram actualizados.");
             owner.loadPurchasesHistory();
             owner.loadPayables();
         }

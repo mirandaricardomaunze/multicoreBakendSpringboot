@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.inventory.service;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
@@ -119,7 +120,7 @@ public class StockTransferReceiptService {
                 anyDiscrepancy = true;
                 if (discrepancySummary.length() > 0) discrepancySummary.append("; ");
                 discrepancySummary.append(line.getProduct().getName()).append(": ")
-                        .append(returnedOrigin.stripTrailingZeros().toPlainString()).append(" devolvido(s) — ")
+                        .append(DisplayNumbers.qty(returnedOrigin)).append(" devolvidas à origem — ")
                         .append(req.discrepancyReason().trim());
             }
             if (lostQty.signum() > 0) anyDiscrepancy = TransitLoss.record(transfer, line, lostQty, req, eventPublisher, discrepancySummary);

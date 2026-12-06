@@ -109,7 +109,8 @@ final class BankStatementImportDialog {
         });
 
         if (dlg.showDialog()) {
-            ToastManager.success(owner, "Extracto bancário importado com sucesso!");
+            ToastManager.success(owner, "Extracto «" + refField.getText().trim() + "» importado na conta "
+                    + acc.name() + ".");
             owner.onAccountChanged();
         }
     }

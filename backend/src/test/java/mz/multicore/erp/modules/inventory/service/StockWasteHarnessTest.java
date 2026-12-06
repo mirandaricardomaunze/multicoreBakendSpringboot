@@ -82,7 +82,7 @@ class StockWasteHarnessTest {
 
         when(companyRepository.findById(1L)).thenReturn(Optional.of(company));
         when(warehouseRepository.findById(10L)).thenReturn(Optional.of(warehouse));
-        when(productRepository.findById(100L)).thenReturn(Optional.of(product));
+        when(productRepository.findByIdAndCompaniesId(100L, 1L)).thenReturn(Optional.of(product));
         when(wasteRepository.save(any(StockWaste.class))).thenAnswer(i -> {
             StockWaste sw = i.getArgument(0);
             if (sw.getId() == null) sw.setId(999L);
@@ -185,7 +185,7 @@ class StockWasteHarnessTest {
         pending.setStatus(WasteStatus.PENDING_APPROVAL);
         pending.setReason(WasteReason.THEFT_OR_SHRINKAGE);
 
-        when(wasteRepository.findById(42L)).thenReturn(Optional.of(pending));
+        when(wasteRepository.findByIdAndCompanyId(42L, 1L)).thenReturn(Optional.of(pending));
 
         StockMovement mockMovement = new StockMovement();
         mockMovement.setId(888L);
@@ -217,7 +217,7 @@ class StockWasteHarnessTest {
         pending.setStatus(WasteStatus.PENDING_APPROVAL);
         pending.setReason(WasteReason.DAMAGED);
 
-        when(wasteRepository.findById(42L)).thenReturn(Optional.of(pending));
+        when(wasteRepository.findByIdAndCompanyId(42L, 1L)).thenReturn(Optional.of(pending));
 
         CurrentUserContext.setCurrentUser("gerente", "MANAGER");
 
@@ -235,9 +235,10 @@ class StockWasteHarnessTest {
     void approveWaste_alreadyProcessed_throwsBusinessRuleException() {
         StockWaste approved = new StockWaste();
         approved.setId(42L);
+        approved.setCompany(company);
         approved.setStatus(WasteStatus.APPROVED);
 
-        when(wasteRepository.findById(42L)).thenReturn(Optional.of(approved));
+        when(wasteRepository.findByIdAndCompanyId(42L, 1L)).thenReturn(Optional.of(approved));
 
         assertThrows(BusinessRuleException.class, () ->
                 service.approveWaste(42L, new ApproveWasteRequest(true, "re-aprovar")));
@@ -254,6 +255,61 @@ class StockWasteHarnessTest {
                 1L, 10L, 100L, null, new BigDecimal("-5"), WasteReason.EXPIRED, "Negativo"
         );
         assertThrows(BusinessRuleException.class, () -> service.registerWaste(negQty));
+    }
+
+    @Test
+    void registerWaste_rejectsForeignWarehouseBeforeSaving() {
+        Company foreignCompany = new Company();
+        foreignCompany.setId(2L);
+        warehouse.setCompany(foreignCompany);
+
+        CreateStockWasteRequest request = new CreateStockWasteRequest(
+                1L, 10L, 100L, null, BigDecimal.ONE, WasteReason.DAMAGED, "Dano");
+
+        assertThrows(BusinessRuleException.class, () -> service.registerWaste(request));
+        verify(wasteRepository, never()).save(any());
+        verifyNoInteractions(inventoryService);
+    }
+
+    @Test
+    void registerWaste_rejectsForeignProductBeforeSaving() {
+        when(productRepository.findByIdAndCompaniesId(100L, 1L)).thenReturn(Optional.empty());
+        CreateStockWasteRequest request = new CreateStockWasteRequest(
+                1L, 10L, 100L, null, BigDecimal.ONE, WasteReason.DAMAGED, "Dano");
+
+        assertThrows(BusinessRuleException.class, () -> service.registerWaste(request));
+        verify(wasteRepository, never()).save(any());
+        verifyNoInteractions(inventoryService);
+    }
+
+    @Test
+    void registerWaste_rejectsBatchFromAnotherWarehouse() {
+        Warehouse otherWarehouse = new Warehouse();
+        otherWarehouse.setId(11L);
+        otherWarehouse.setCompany(company);
+        ProductBatch batch = new ProductBatch();
+        batch.setId(20L);
+        batch.setProduct(product);
+        batch.setWarehouse(otherWarehouse);
+        when(batchRepository.findById(20L)).thenReturn(Optional.of(batch));
+        CreateStockWasteRequest request = new CreateStockWasteRequest(
+                1L, 10L, 100L, 20L, BigDecimal.ONE, WasteReason.DAMAGED, "Dano");
+
+        assertThrows(BusinessRuleException.class, () -> service.registerWaste(request));
+        verify(wasteRepository, never()).save(any());
+        verifyNoInteractions(inventoryService);
+    }
+
+    @Test
+    void approveWaste_rejectsForeignIdBeforeMutation() {
+        when(wasteRepository.findByIdAndCompanyId(42L, 1L)).thenReturn(Optional.empty());
+
+        assertThrows(BusinessRuleException.class,
+                () -> service.approveWaste(42L, new ApproveWasteRequest(true, "Aprovar")));
+        verify(wasteRepository).findByIdAndCompanyId(42L, 1L);
+        verify(wasteRepository, never()).findById(42L);
+        verify(wasteRepository, never()).save(any());
+        verifyNoInteractions(inventoryService);
     }
 
     @Test

@@ -63,7 +63,7 @@ public class ApprovalsPanel extends JPanel {
 
         setLayout(new BorderLayout(0, 10));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
+        setBorder(Spacing.moduleRoot());
 
         JPanel kpiGrid = KpiCard.createGrid(4);
         kpiGrid.add(KpiCard.createCard("Pedidos Pendentes", kpiPendingCount = new JLabel("0"), "Aguardam decisão", "fas-hourglass-half", UIHelper.PENDING_YELLOW));
@@ -199,11 +199,14 @@ public class ApprovalsPanel extends JPanel {
     private void openDecisionForSelected() {
         int row = TableFilter.selectedModelRow(pendingTable);
         if (row < 0 || row >= pendingList.size()) return;
+        ApprovalRequestDTO selected = pendingList.get(row);
+        String decided = "Pedido de aprovação de " + ApprovalsOperationsCoordinator.humanType(selected.documentType())
+                + " " + selected.documentId() + " de «" + selected.submitter() + "» decidido.";
         ApprovalsOperationsCoordinator.openDecision(
-                this, pendingList.get(row),
+                this, selected,
                 approvalApiClient, stockTransferApiClient, comercialApiClient, printApiClient,
                 () -> {
-                    ToastManager.success(this, "Decisão de aprovação processada.");
+                    ToastManager.success(this, decided);
                     refreshData();
                 }
         );

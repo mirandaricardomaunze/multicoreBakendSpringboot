@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.desktop.client.InventoryApiClient;
 import mz.multicore.erp.desktop.client.StockTransferApiClient;
 import mz.multicore.erp.desktop.client.StockWasteApiClient;
@@ -32,7 +34,7 @@ final class NotificationInventoryAlertProvider {
                     ? stock.minStock() : defaultLowStock;
             if (stock.quantity() == null || stock.quantity().compareTo(threshold) >= 0) continue;
             String warehouse = stock.warehouseName() == null ? "Armazém" : stock.warehouseName();
-            String detail = warehouse + " — disponível " + stock.quantity() + ", mínimo " + threshold;
+            String detail = warehouse + " — disponível " + DisplayNumbers.qty(stock.quantity()) + ", mínimo " + DisplayNumbers.qty(threshold);
             items.add(new NotificationItem("Stock", "Stock baixo: " + stock.productName(), detail,
                     "Repor stock", "stock", 2));
         }
@@ -64,7 +66,7 @@ final class NotificationInventoryAlertProvider {
                         .map(StockWasteDTO::totalCost)
                         .filter(v -> v != null)
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
-                String title = String.format("%d Quebra(s) de Stock pendente(s) de validação", pending.size());
+                String title = DisplayCounts.of(pending.size(), "quebra de stock por validar", "quebras de stock por validar");
                 String detail = String.format("Perda estimada: %s. Alçada gerencial requerida.", UIHelper.formatMzn(totalLoss));
                 items.add(new NotificationItem("Quebras de Stock", title, detail, "Aprovação pendente", "stock_waste", 2));
             }

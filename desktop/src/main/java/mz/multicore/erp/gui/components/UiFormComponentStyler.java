@@ -35,12 +35,14 @@ final class UiFormComponentStyler {
 
     static ModernButton createRefreshButton(Runnable refreshAction) {
         Objects.requireNonNull(refreshAction, "A acção de actualização é obrigatória.");
-        ModernButton button = new ModernButton("Actualizar", UIHelper.SECONDARY, UIHelper.SECONDARY_HOVER);
-        button.setIcon(UIHelper.icon("fas-sync-alt", 14, Color.WHITE));
-        button.setForeground(Color.WHITE);
+        // Outline from birth: outside a tableCardTop it stayed a solid blue block (live gallery, 2026-11-29).
+        ModernButton button = ButtonStyles.outline(new ModernButton("Actualizar", UIHelper.SECONDARY, UIHelper.SECONDARY_HOVER));
+        button.setIcon(UIHelper.icon("fas-sync-alt", 14, UIHelper.ACCENT_BLUE));
         button.setToolTipText("Carregar os dados mais recentes");
         button.getAccessibleContext().setAccessibleName("Actualizar dados");
         button.addActionListener(event -> refreshAction.run());
+        // Auto-refresh presses on-screen refresh buttons when another station changes data.
+        RefreshRegistry.register(button);
         return button;
     }
 
@@ -74,7 +76,8 @@ final class UiFormComponentStyler {
     }
 
     static JButton createIconButton(String code, int size, String tooltip, Runnable action) {
-        JButton btn = new JButton(UIHelper.icon(code, size));
+        Color tint = ButtonIconPalette.actionColorFor(code);
+        JButton btn = new JButton(UIHelper.icon(code, size, tint != null ? tint : UIHelper.TEXT_LIGHT));
         btn.setFocusPainted(false);
         btn.setContentAreaFilled(false);
         btn.setBorderPainted(false);
@@ -342,85 +345,8 @@ final class UiFormComponentStyler {
     }
 
     static String humanStatus(String status) {
-        String taxType = UiStatusLabels.taxType(status);
-        if (taxType != null) return taxType;
-        if (status == null || status.isBlank()) return "—";
-        String s = status.trim().toUpperCase(Locale.ROOT);
-        return switch (s) {
-            case "ACTIVE", "ACTIVO" -> "Activo";
-            case "ACTIVA" -> "Activa";
-            case "INACTIVE", "INACTIVO" -> "Inactivo";
-            case "INACTIVA" -> "Inactiva";
-            case "OPEN", "ABERTO" -> "Aberto";
-            case "IN_PROGRESS", "EM_CURSO", "EM CURSO" -> "Em curso";
-            case "RESOLVED", "RESOLVIDO" -> "Resolvido";
-            case "CLOSED", "FECHADO" -> "Fechado";
-            case "DRAFT", "RASCUNHO" -> "Rascunho";
-            case "PENDING", "PENDENTE" -> "Pendente";
-            case "PENDING_APPROVAL", "PENDENTE_APROVACAO", "PENDENTE DE APROVAÇÃO", "PENDENTE DE APROVACAO" -> "Pendente de aprovação";
-            case "PENDING_DISCOUNT_APPROVAL" -> "Aprovação de desconto";
-            case "POR_FACTURAR", "POR_FATURAR", "POR FACTURAR", "POR FATURAR" -> "Por faturar";
-            case "AWAITING_SEPARATION", "AGUARDA_SEPARACAO", "AGUARDA SEPARAÇÃO", "AGUARDA SEPARACAO" -> "Aguarda separação";
-            case "IN_SEPARATION", "EM_SEPARACAO", "EM SEPARAÇÃO", "EM SEPARACAO" -> "Em separação";
-            case "SEPARATED", "SEPARADO" -> "Separado";
-            case "GUIDE_PENDING", "GUIA_POR_APROVAR", "GUIA POR APROVAR" -> "Guia por aprovar";
-            case "GUIDED", "EXPEDIDO_POR_GUIA", "EXPEDIDO POR GUIA" -> "Expedido por guia";
-            case "TRANSFER_PENDING", "TRANSFERENCIA_POR_APROVAR", "TRANSFERÊNCIA POR APROVAR" -> "Transferência por aprovar";
-            case "TRANSFERRED", "TRANSFERIDO", "TRANSFERIDO PARA A LOJA" -> "Transferido para a loja";
-            case "BILLED", "INVOICED", "FACTURADO", "FACTURADA", "FATURADO", "FATURADA" -> "Faturado";
-            case "APPROVED", "APROVADO", "APROVADA" -> "Aprovado";
-            case "REJECTED", "REJEITADO", "REJEITADA" -> "Rejeitado";
-            case "CANCELLED", "CANCELADO", "CANCELADA", "ANULADO", "ANULADA" -> "Cancelado";
-            case "PAID", "PAGA", "PAGO" -> "Paga";
-            case "PARTIALLY_PAID", "PARCIALMENTE_PAGA", "PARCIALMENTE PAGA" -> "Parcialmente paga";
-            case "OVERDUE", "EM_ATRASO", "EM ATRASO" -> "Em atraso";
-            case "ORDERED", "ENCOMENDADO" -> "Encomendado";
-            case "PARTIALLY_RECEIVED", "PARCIALMENTE_RECEBIDO", "PARCIALMENTE RECEBIDO" -> "Parcialmente recebido";
-            case "RECEIVED", "RECEBIDO" -> "Recebido";
-            case "RECEIVED_WITH_DISCREPANCY", "RECEBIDO C/ DIVERGÊNCIA", "RECEBIDO C/ DIVERGENCIA" -> "Recebido c/ divergência";
-            case "COMPLETED", "CONCLUIDO", "CONCLUÍDO", "CONCLUIDA", "CONCLUÍDA" -> "Concluído";
-            case "SUSPENDED", "SUSPENSO", "SUSPENSA" -> "Suspenso";
-            case "EXPIRED", "EXPIRADO", "EXPIRADA" -> "Expirado";
-            case "OPERATIONAL", "OPERACIONAL" -> "Operacional";
-            case "MAINTENANCE", "MANUTENCAO", "MANUTENÇÃO" -> "Manutenção";
-            case "INSPECTION", "INSPECCAO", "INSPECÇÃO" -> "Inspecção";
-            case "OUT_OF_SERVICE", "FORA_DE_SERVICO", "FORA DE SERVIÇO" -> "Fora de serviço";
-            case "SOLD", "VENDIDO" -> "Vendido";
-            case "PLANEADA" -> "Planeada";
-            case "EM_PRODUCAO", "EM PRODUÇÃO", "EM PRODUCAO" -> "Em produção";
-            case "ISSUED", "EMITIDA", "EMITIDO" -> "Emitida";
-            case "SHIPPED", "ENVIADO", "EM TRANSITO", "EM TRÂNSITO", "IN_TRANSIT" -> "Em trânsito";
-            case "DELIVERED", "ENTREGUE" -> "Entregue";
-            case "MATCHED", "CONCILIADO" -> "Conciliado";
-            case "UNMATCHED", "POR_CONCILIAR", "POR CONCILIAR" -> "Por conciliar";
-            case "PENDING_JUSTIFICATION", "POR JUSTIFICAR" -> "Por justificar";
-            case "JUSTIFIED", "JUSTIFICADA" -> "Justificada";
-            case "UNJUSTIFIED", "INJUSTIFICADA" -> "Injustificada";
-            case "SICK", "BAIXA MEDICA", "BAIXA MÉDICA" -> "Baixa médica";
-            case "MATERNITY", "MATERNIDADE" -> "Maternidade";
-            case "UNPAID_LEAVE", "LICENCA SEM VENCIMENTO", "LICENÇA SEM VENCIMENTO" -> "Licença sem vencimento";
-            case "PURCHASE", "COMPRA" -> "Compra";
-            case "ENTRY", "ENTRADA" -> "Entrada";
-            case "SALE", "VENDA" -> "Venda";
-            case "TRANSFER", "TRANSFERENCIA", "TRANSFERÊNCIA" -> "Transferência";
-            case "ADJUSTMENT", "AJUSTE" -> "Ajuste";
-            case "RETURN", "DEVOLUCAO", "DEVOLUÇÃO" -> "Devolução";
-            case "SUPPLIER_RETURN" -> "Devolução a fornecedor";
-            case "REVERSAL", "ESTORNO" -> "Estorno";
-            case "ESGOTADO" -> "Esgotado";
-            case "CRITICO", "CRÍTICO" -> "Crítico";
-            case "BAIXO" -> "Baixo";
-            case "TERMINATED", "RESCINDIDO", "DEMITIDO" -> "Rescindido";
-            case "SUPERADMIN" -> "SuperAdmin";
-            case "DEBIT", "DEBITO", "DÉBITO" -> "Débito";
-            case "CREDIT", "CREDITO", "CRÉDITO" -> "Crédito";
-            case "CASH", "DINHEIRO" -> "Dinheiro";
-            case "BANK_TRANSFER" -> "Transferência";
-            case "CARD", "CARTAO", "CARTÃO" -> "Cartão";
-            case "MPESA", "M-PESA" -> "M-Pesa";
-            case "EMOLA", "E-MOLA" -> "E-Mola";
-            default -> status.trim().replace('_', ' ');
-        };
+        // One vocabulary for the whole app: the copy that lived here drifted from UiStatusLabels (2026-12-06).
+        return UiStatusLabels.humanStatus(status);
     }
 
     private static void flattenComboArrow(JComboBox<?> combo) {

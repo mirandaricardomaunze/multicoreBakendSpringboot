@@ -69,7 +69,7 @@ public final class ConfigDocumentColumnsOperations {
             owner.documentConfigApiClient.save(companyId, documentType, dto);
             return null;
         }, ignored -> {
-            ToastManager.success(owner, "Configuração de " + documentType.label() + " guardada com sucesso.");
+            ToastManager.success(owner, "Colunas e rodapé do documento " + documentType.label() + " guardados.");
             owner.loadAuditLogs();
         }, error -> owner.showConfigError("configuração do documento", error));
     }

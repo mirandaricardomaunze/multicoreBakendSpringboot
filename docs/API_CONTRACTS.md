@@ -72,6 +72,8 @@ Controllers nao fazem:
 - Output: `XxxDTO`.
 - DTO de input usa Bean Validation.
 - DTO de output nao expoe campos sensiveis, hashes, entidades ou detalhes internos de auditoria.
+- Os records de `/api/auth/**` vivem em `contracts` (`AuthDTOs`); backend e desktop usam os
+  mesmos tipos sem alterar o formato JSON existente.
 
 Exemplo:
 
@@ -109,6 +111,14 @@ public record CreateProductRequest(
 - `/api/monitoring/**` requer `ADMIN` da empresa indicada em `X-Company-Id` ou `SUPERADMIN`
   sem empresa. `ADMIN` recebe apenas dados da propria empresa; incidentes globais e teste de
   email exigem `SUPERADMIN`.
+- Em `/api/pos/mobile-payment/**`, `companyId` omitido usa a empresa autenticada em
+  `X-Company-Id`. Um valor explicito diferente e recusado. A consulta de transaccoes filtra
+  pelo ID e pela empresa antes de devolver o estado ou concluir uma simulacao.
+- Extractos de cliente/fornecedor e lembretes de cobrança filtram o ID do registo pela empresa
+  autenticada, inclusive nas emissões PDF. IDs de outra empresa devolvem erro de negócio sem dados.
+- `POST /api/comercial/statements/customer/email` só confirma sucesso após envio SMTP, ou em
+  simulação explicitamente activada fora do perfil `prod`. SMTP ausente ou com falha devolve
+  erro de negócio (`400`), sem confirmação de entrega.
 
 Detalhes e casos de regressao: [SECURITY_ATTACK_SURFACE_REMEDIATION_SPEC.md](SECURITY_ATTACK_SURFACE_REMEDIATION_SPEC.md).
 
@@ -213,3 +223,16 @@ na SPEC indicada, evitando transformar este documento num histórico de implemen
 - `POST /api/hr/occupational-health/{id}/pay` — paga o exame à clínica por saída de tesouraria.
   Encargo do empregador; pagar duas vezes é recusado. Ver
   [CONFORMIDADE_LEGAL_MZ_SPEC.md](CONFORMIDADE_LEGAL_MZ_SPEC.md).
+
+### Inventário físico por armazém
+
+- `POST /api/inventory/physical-counting` exige `warehouseId` em
+  `CreateInventorySessionRequest`. O armazém deve estar activo e pertencer à empresa autenticada.
+- `InventorySessionDTO` inclui `warehouseId`. Os construtores anteriores dos records permanecem
+  disponíveis para os clientes já compilados; novos pedidos sem armazém são recusados.
+- `POST /api/inventory/physical-counting/{id}/count` aceita apenas `itemId` da própria sessão.
+- Antes do fecho de uma contagem cega, os campos de quantidade esperada, diferença e impacto
+  financeiro são projectados como zero; `blindCounting` identifica que esses valores estão ocultos.
+  Após `CLOSED`, o DTO devolve os valores reais.
+- O fecho ajusta apenas os itens contados no armazém indicado. Uma contagem explícita de zero
+  é distinta de uma linha não contada.

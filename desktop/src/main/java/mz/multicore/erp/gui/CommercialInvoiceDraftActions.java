@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.CustomerCreditValidator;
 import mz.multicore.erp.gui.components.FeedbackType;
@@ -80,7 +81,7 @@ final class CommercialInvoiceDraftActions {
         if (product == null) {
             Toolkit.getDefaultToolkit().beep();
             panel.showCommercialNotice(FeedbackType.WARNING, "Artigo não encontrado",
-                    "Nenhum produto cadastrado com o código ou SKU: " + code);
+                    "Nenhum produto registado com o código ou SKU: " + code);
             return;
         }
 
@@ -390,9 +391,9 @@ final class CommercialInvoiceDraftActions {
                 if (created.status() == InvoiceStatus.PENDING_DISCOUNT_APPROVAL) {
                     panel.showCommercialNotice(FeedbackType.WARNING, "Fatura aguarda aprovação",
                             "Fatura " + created.invoiceNumber() + " emitida com desconto superior a 10%. Valor: "
-                                    + created.totalAmount() + " MT.");
+                                    + DisplayNumbers.money(created.totalAmount()) + " MT.");
                 } else {
-                    ToastManager.success(panel, "Fatura " + created.invoiceNumber() + " emitida · " + created.totalAmount() + " MT.");
+                    ToastManager.success(panel, "Fatura " + created.invoiceNumber() + " emitida · " + DisplayNumbers.money(created.totalAmount()) + " MT.");
                 }
                 panel.loadInvoicesTable();
                 panel.backToInvoicesList();

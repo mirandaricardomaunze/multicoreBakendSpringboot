@@ -157,7 +157,10 @@ final class StockReportsCoordinator {
             return () -> panel.inventoryApiClient.adjustStock(request);
         });
         if (dialog.showDialog()) {
-            ToastManager.success(panel, "Contagem de stock registada com sucesso.");
+            ProductDTO countedProduct = prodCombo.selectedProduct();
+            WarehouseDTO countedWarehouse = (WarehouseDTO) whCombo.getSelectedItem();
+            ToastManager.success(panel, "Contagem de «" + countedProduct.name() + "» no armazém «"
+                    + countedWarehouse.name() + "» registada.");
             panel.onPanelSelected();
         }
     }

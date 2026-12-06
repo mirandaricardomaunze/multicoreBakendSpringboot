@@ -45,7 +45,7 @@ public final class AssetsPanel extends JPanel {
     // Filtros
     private final JTextField searchField = TableFilter.searchField("Pesquisar activo por código, nome, local ou responsável...");
     private final JComboBox<String> categoryFilterCombo = TableFilter.combo("Todas as Categorias", "Edifícios & Construções", "Equipamento Básico & Máquinas", "Equipamento de Transporte", "Equipamento Administrativo & Informático", "Imobilizações Corpóreas Diversas", "Activos Intangíveis / Software");
-    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os Estados", "Em Operação", "Em Depreciação", "Totalmente Depreciado", "Em Manutenção", "Abatido", "Alienado / Vendido");
+    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os estados", "Em Operação", "Em Depreciação", "Totalmente Depreciado", "Em Manutenção", "Abatido", "Alienado / Vendido");
 
     public AssetsPanel(AssetApiClient assetApiClient) {
         this(assetApiClient, null);
@@ -56,7 +56,7 @@ public final class AssetsPanel extends JPanel {
         this.printApiClient = printApiClient;
         setLayout(new BorderLayout(0, 12));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.LG, Spacing.XL, Spacing.XL, Spacing.XL));
+        setBorder(Spacing.moduleRoot());
 
         JPanel headerPanel = new JPanel();
         headerPanel.setOpaque(false);
@@ -207,14 +207,15 @@ public final class AssetsPanel extends JPanel {
 
     private void openNewAssetDialog() {
         if (AssetFormDialog.show(this, assetApiClient)) {
-            feedback.show(FeedbackType.SUCCESS, "Activo registado com sucesso.");
+            feedback.show(FeedbackType.SUCCESS, "Novo activo fixo registado no imobilizado.");
             loadAssets();
         }
     }
 
     private void openDepreciationDialog() {
         if (AssetDepreciationCoordinator.openDepreciationDialog(this, assetApiClient)) {
-            feedback.show(FeedbackType.SUCCESS, "Amortizações processadas com sucesso.");
+            feedback.show(FeedbackType.SUCCESS,
+                    "Amortizações do período calculadas e valor líquido dos activos actualizado.");
             loadAssets();
         }
     }

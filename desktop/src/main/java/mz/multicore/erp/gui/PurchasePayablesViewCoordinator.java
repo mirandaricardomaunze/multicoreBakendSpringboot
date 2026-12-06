@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.QuickPeekPanel;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -82,8 +83,8 @@ public final class PurchasePayablesViewCoordinator {
         businessUnitCombo.addItem("Todos os negócios");
         for (String b : bus) businessUnitCombo.addItem(b);
         if (sel != null) businessUnitCombo.setSelectedItem(sel);
-        payablesFooter.setText(String.format("%d fatura(s) em dívida · Total a pagar (moeda base): %s",
-                owner.payablesList.size(), DisplayNumbers.money(totalDivida)));
+        payablesFooter.setText(DisplayCounts.of(owner.payablesList.size(), "fatura", "faturas")
+                + " em dívida · Total a pagar (moeda base): " + DisplayNumbers.money(totalDivida));
     }
 
     /** Compra sem moeda (servidor anterior à moeda estrangeira) está na moeda base. */

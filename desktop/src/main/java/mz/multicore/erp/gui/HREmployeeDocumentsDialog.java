@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayDurations;
 import mz.multicore.erp.gui.components.DateField;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -63,8 +64,8 @@ final class HREmployeeDocumentsDialog {
 
     static String situationOf(EmployeeDocumentDTO d) {
         if (d.expiryDate() == null) return "Sem validade";
-        if (d.expired()) return "Caducado há " + Math.abs(d.daysUntilExpiry()) + " dia(s)";
-        return "Válido — faltam " + d.daysUntilExpiry() + " dia(s)";
+        if (d.expired()) return "Caducado há " + DisplayDurations.days(d.daysUntilExpiry());
+        return "Válido — faltam " + DisplayDurations.days(d.daysUntilExpiry());
     }
 
     static void openDocumentDialog(HRPanel owner, EmployeeDTO employee) {
@@ -97,7 +98,8 @@ final class HREmployeeDocumentsDialog {
                 notesField.getText().trim().isEmpty() ? null : notesField.getText().trim());
         UIHelper.runWithProgress(owner, "A gravar documento…",
                 () -> owner.hrApiClient.saveEmployeeDocument(request),
-                ignored -> owner.showSuccess("Documento registado."),
+                ignored -> owner.showSuccess("Documento " + typeCombo.getSelectedItem() + " de "
+                        + employee.name() + " registado."),
                 owner::showActionError);
     }
 }

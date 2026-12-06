@@ -832,7 +832,7 @@ class HRServiceTest {
                 new CreateVacationRequest(5L, LocalDate.of(2026, 6, 1), LocalDate.of(2026, 7, 20), 2026, null)));
 
         assertEquals(true, ex.getMessage().contains("direito anual 30"));
-        assertEquals(true, ex.getMessage().contains("útil(eis)"));
+        assertEquals(true, ex.getMessage().contains(" dias úteis") || ex.getMessage().contains(" dia útil"));
     }
 
     @Test

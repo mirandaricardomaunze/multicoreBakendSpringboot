@@ -115,8 +115,9 @@ public final class TableContextMenu {
     }
 
     private static JMenuItem item(String text, String iconCode, Runnable action) {
-        JMenuItem mi = new JMenuItem(text, UIHelper.icon(iconCode, 13, Color.WHITE));
-        mi.setForeground(Color.WHITE);
+        // Theme text colour (white looked empty in the light theme, 2026-12-05); icon in its action colour (UiTabIcons).
+        JMenuItem mi = new JMenuItem(text, UiTabIcons.readableInMenu(UIHelper.icon(iconCode, 13)));
+        mi.setForeground(UIHelper.TEXT_LIGHT);
         mi.addActionListener(e -> action.run());
         return mi;
     }

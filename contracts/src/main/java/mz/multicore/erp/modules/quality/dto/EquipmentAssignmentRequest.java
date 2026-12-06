@@ -24,8 +24,23 @@ public record EquipmentAssignmentRequest(
         @Size(max = 120, message = "O número de série deve ter no máximo 120 caracteres.")
         String serialNumber,
         @Size(max = 1000, message = "As observações devem ter no máximo 1000 caracteres.")
-        String notes
+        String notes,
+        /** Validade definida à mão; vazia = calculada pelo período do equipamento. */
+        LocalDate expiryDate
 ) {
+    public EquipmentAssignmentRequest(
+            Long companyId,
+            Long equipmentId,
+            Long employeeId,
+            LocalDate assignedDate,
+            int quantity,
+            String sizeOrSpec,
+            String serialNumber,
+            String notes
+    ) {
+        this(companyId, equipmentId, employeeId, assignedDate, quantity, sizeOrSpec, serialNumber, notes, null);
+    }
+
     public EquipmentAssignmentRequest(
             Long companyId,
             Long equipmentId,
@@ -33,6 +48,6 @@ public record EquipmentAssignmentRequest(
             LocalDate assignedDate,
             int quantity
     ) {
-        this(companyId, equipmentId, employeeId, assignedDate, quantity, null, null, null);
+        this(companyId, equipmentId, employeeId, assignedDate, quantity, null, null, null, null);
     }
 }

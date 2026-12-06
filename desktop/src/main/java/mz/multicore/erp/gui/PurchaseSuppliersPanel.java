@@ -71,7 +71,7 @@ final class PurchaseSuppliersPanel {
         filtersRow.add(supFilters, BorderLayout.WEST);
         filtersRow.add(peekToggleBtn, BorderLayout.EAST);
 
-        listCard.add(UIHelper.tableCardTop("Fornecedores Cadastrados", filtersRow,
+        listCard.add(UIHelper.tableCardTop("Fornecedores Registados", filtersRow,
                 refreshSupsBtn, actionsMenu, newSupBtn), BorderLayout.NORTH);
         listCard.add(scroll, BorderLayout.CENTER);
         listCard.add(ClientTablePagination.install(owner.suppliersTable), BorderLayout.SOUTH);

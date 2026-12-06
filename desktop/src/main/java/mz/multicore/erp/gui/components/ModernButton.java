@@ -131,15 +131,24 @@ public class ModernButton extends JButton {
         setBackground(base);
         this.textColor = UIHelper.readableTextOn(base);
         setForeground(this.textColor);
-        if (getIcon() instanceof FontIcon fi) fi.setIconColor(this.textColor);
         repaint();
     }
 
+    private Color iconTint; // semantic colour the icon was created with, see ModernButtonPainter.resolveIconColor
+
     @Override
     public void setIcon(Icon icon) {
-        if (icon instanceof FontIcon fi) fi.setIconColor(this.textColor != null ? this.textColor : Color.WHITE);
+        if (icon instanceof FontIcon fi && fi.getIconColor() instanceof Color c) iconTint = c;
         super.setIcon(icon);
+        refreshIconColor();
     }
+
+    /** Overrides the semantic colour of the current icon (e.g. red on a destructive outline button). */
+    public void setIconTint(Color tint) { this.iconTint = tint; refreshIconColor(); }
+
+    Color resolveIconColor() { return ModernButtonPainter.resolveIconColor(getBackground(), textColor, iconTint, getIcon()); }
+
+    private void refreshIconColor() { if (getIcon() instanceof FontIcon fi) fi.setIconColor(resolveIconColor()); }
 
     @Override
     public void setBackground(Color bg) {
@@ -159,7 +168,7 @@ public class ModernButton extends JButton {
     void applySafeForeground(Color safeFg) {
         super.setForeground(safeFg);
         this.textColor = safeFg;
-        if (getIcon() instanceof FontIcon fi) fi.setIconColor(safeFg != null ? safeFg : Color.WHITE);
+        refreshIconColor();
     }
 
     public void setGradient(Color start, Color end) {

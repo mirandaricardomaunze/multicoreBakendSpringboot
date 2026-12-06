@@ -159,7 +159,9 @@ final class HREmployeeFormDialog {
                             : owner.hrApiClient.updateEmployee(existing.id(), request), ignored -> {
                         owner.loadEmployees();
                         owner.loadExpenses();
-                        owner.showSuccess("Dados do colaborador guardados.");
+                        owner.showSuccess(existing == null
+                                ? "Colaborador «" + nameField.getText().trim() + "» criado."
+                                : "Dados do colaborador «" + nameField.getText().trim() + "» guardados.");
                     }, owner::showActionError);
         } catch (Exception ex) {
             owner.showNotice(FeedbackType.ERROR, "Não foi possível guardar o colaborador", ex.getMessage());

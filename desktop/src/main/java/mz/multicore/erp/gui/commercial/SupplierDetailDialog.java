@@ -28,16 +28,15 @@ public class SupplierDetailDialog {
     public void show() {
         ExecutiveDetailDialog dialog = ExecutiveDetailDialog.create(parent, "Ficha do Fornecedor — " + supplier.name());
 
-        String initials = extractInitials(supplier.name());
         dialog.setTitle(supplier.name())
                 .setSubtitle("Código: FORN-" + supplier.id() + " | NUIT: " + (supplier.taxId() != null ? supplier.taxId() : "—"))
-                .setHeaderAvatar(initials, UIHelper.APPROVED_GREEN);
+                .setHeaderIcon("fas-truck", 0, UIHelper.APPROVED_GREEN);
 
         // Status badge
         if (supplier.active()) {
-            dialog.setStatusBadge("ATIVO", ExecutiveDetailDialog.StatusSeverity.SUCCESS);
+            dialog.setStatusBadge("Activo", ExecutiveDetailDialog.StatusSeverity.SUCCESS);
         } else {
-            dialog.setStatusBadge("INATIVO", ExecutiveDetailDialog.StatusSeverity.DANGER);
+            dialog.setStatusBadge("Inactivo", ExecutiveDetailDialog.StatusSeverity.DANGER);
         }
 
         // KPIs
@@ -54,7 +53,7 @@ public class SupplierDetailDialog {
         dialog.addKpi("Identificador", idStr, "Registo de Compras", UIHelper.ACCENT_ORANGE, "fas-hashtag");
 
         // Abas
-        dialog.addTab("Dados Cadastrais & Empresa", "fas-id-card", UIHelper.APPROVED_GREEN, buildCompanyInfoTab());
+        dialog.addTab("Dados Gerais & Empresa", "fas-id-card", UIHelper.APPROVED_GREEN, buildCompanyInfoTab());
         dialog.addTab("Contactos & Localização", "fas-map-marked-alt", UIHelper.ACCENT_BLUE, buildContactTab());
 
         // Ações
@@ -87,7 +86,6 @@ public class SupplierDetailDialog {
         items.add(new RecordDetailsDialog.PropertyItem("NUIT / NIF", supplier.taxId() != null ? supplier.taxId() : "—"));
         items.add(new RecordDetailsDialog.PropertyItem("Pessoa de Contacto", supplier.contactPerson() != null && !supplier.contactPerson().isBlank() ? supplier.contactPerson() : "Departamento Comercial"));
         items.add(new RecordDetailsDialog.PropertyItem("Estado do Fornecedor", supplier.active() ? "Habilitado para Compras" : "Bloqueado / Inactivo"));
-        items.add(new RecordDetailsDialog.PropertyItem("Identificador Único", "#" + supplier.id()));
         return RecordDetailsDialog.buildPropertySheet(items);
     }
 
@@ -100,12 +98,4 @@ public class SupplierDetailDialog {
         return RecordDetailsDialog.buildPropertySheet(items);
     }
 
-    private String extractInitials(String name) {
-        if (name == null || name.isBlank()) return "FO";
-        String[] parts = name.trim().split("\\s+");
-        if (parts.length == 1) {
-            return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase();
-        }
-        return ("" + parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
-    }
 }

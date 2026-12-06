@@ -84,7 +84,9 @@ public final class ModernMessageDialog {
         JPanel form = UIHelper.createDialogForm(message == null ? "Valor:" : message, field);
         String[] result = {null};
         ModernFormDialog dialog = new ModernFormDialog(resolveOwner(owner), title,
-                (type == null ? FeedbackType.INFO : type).iconCode(), null, form)
+                (type == null ? FeedbackType.INFO : type).iconCode(),
+                secret ? "Introduza a palavra-passe pedida e confirme." : "Introduza o valor pedido e confirme.",
+                form)
                 .setConfirmButton("Confirmar", "fas-check");
         dialog.setOnSave(() -> result[0] = field instanceof JPasswordField password
                 ? new String(password.getPassword())

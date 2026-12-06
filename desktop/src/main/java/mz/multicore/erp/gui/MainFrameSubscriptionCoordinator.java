@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayDurations;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.ModernMessageDialog;
 import mz.multicore.erp.gui.components.Typography;
@@ -54,7 +55,7 @@ final class MainFrameSubscriptionCoordinator {
         Color color = expired ? UIHelper.REJECTED_RED : UIHelper.PENDING_YELLOW;
         String text = expired
                 ? "Assinatura " + s.statusLabel().toLowerCase()
-                : (s.daysRemaining() == 0 ? "Assinatura expira hoje" : "Assinatura: " + s.daysRemaining() + " dia(s)");
+                : (s.daysRemaining() == 0 ? "Assinatura expira hoje" : "Assinatura: " + DisplayDurations.days(s.daysRemaining()));
 
         JLabel chip = new JLabel(text, UIHelper.icon("fas-exclamation-triangle", 14, color), JLabel.LEFT);
         chip.setFont(Typography.BODY_BOLD);
@@ -73,7 +74,7 @@ final class MainFrameSubscriptionCoordinator {
             return;
         }
         String msg = "A assinatura da sua empresa expira "
-                + (s.daysRemaining() == 0 ? "hoje" : "em " + s.daysRemaining() + " dia(s)")
+                + (s.daysRemaining() == 0 ? "hoje" : "em " + DisplayDurations.days(s.daysRemaining()))
                 + " (" + s.validUntil() + ").\nContacte o suporte da plataforma para renovar a tempo.";
         ToastManager.show(parent, FeedbackType.WARNING, msg);
     }

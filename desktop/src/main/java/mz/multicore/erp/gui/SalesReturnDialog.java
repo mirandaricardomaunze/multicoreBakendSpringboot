@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.*;
@@ -121,7 +122,7 @@ public class SalesReturnDialog {
                     }
                     ReturnableInvoiceLineDTO line = linesData.get(r);
                     if (qty.compareTo(line.returnableQuantity()) > 0) {
-                        ToastManager.show(tableCard, FeedbackType.WARNING, "Qtd a devolver não pode exceder o disponível (" + line.returnableQuantity() + ")");
+                        ToastManager.show(tableCard, FeedbackType.WARNING, "Qtd a devolver não pode exceder o disponível (" + DisplayNumbers.qty(line.returnableQuantity()) + ")");
                         model.setValueAt(line.returnableQuantity(), r, 8);
                     }
                 }
@@ -223,7 +224,8 @@ public class SalesReturnDialog {
             UIHelper.runWithProgress(dialog.getDialog(), "A processar devolução e Nota de Crédito...", () ->
                     api.processSalesReturn(invoice.id(), req),
                     result -> {
-                        ToastManager.success(parent, "Nota de Crédito " + result.creditNoteNumber() + " emitida com sucesso!");
+                        ToastManager.success(parent, "Nota de Crédito " + result.creditNoteNumber()
+                                + " emitida sobre a fatura " + invoice.invoiceNumber() + ".");
                         dialog.close();
                         if (onSuccess != null) onSuccess.run();
                     },

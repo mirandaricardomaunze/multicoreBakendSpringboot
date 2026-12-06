@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
 import mz.multicore.erp.modules.comercial.model.OrderKind;
@@ -244,9 +246,9 @@ final class CommercialOrdersView {
             }
 
             if (order.lines() != null && !order.lines().isEmpty()) {
-                items.add(new QuickPeekPanel.PeekItem("— ARTIGOS DA ENCOMENDA —", order.lines().size() + " produto(s)", false));
+                items.add(new QuickPeekPanel.PeekItem("— ARTIGOS DA ENCOMENDA —", DisplayCounts.of(order.lines().size(), "produto", "produtos"), false));
                 for (var line : order.lines()) {
-                    String lineDesc = line.quantity() + " un. × " + String.format("%.2f MT", line.unitPrice());
+                    String lineDesc = DisplayNumbers.qty(line.quantity()) + " un. × " + DisplayNumbers.money(line.unitPrice()) + " MT";
                     if (line.batchNumber() != null && !line.batchNumber().isBlank() && !line.batchNumber().startsWith("LEGACY")) {
                         lineDesc += " [Lote: " + line.batchNumber() + "]";
                     }

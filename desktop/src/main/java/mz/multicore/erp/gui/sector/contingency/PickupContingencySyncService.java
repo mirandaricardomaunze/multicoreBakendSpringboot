@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui.sector.contingency;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import mz.multicore.erp.desktop.client.PickupApiClient;
@@ -114,9 +116,9 @@ public class PickupContingencySyncService {
 
     static String summary(PickupContingencySyncResult result) {
         StringBuilder text = new StringBuilder("Talões provisórios: ");
-        text.append(result.synced()).append(" confirmado(s) como LV");
+        text.append(DisplayCounts.of(result.synced(), "confirmado", "confirmados")).append(" como LV");
         if (result.reviewNeeded() > 0) {
-            text.append(", ").append(result.reviewNeeded()).append(" recusado(s) e enviado(s) ao gestor (Para rever)");
+            text.append(", ").append(DisplayCounts.of(result.reviewNeeded(), "recusado e enviado", "recusados e enviados")).append(" ao gestor (Para rever)");
         }
         if (result.stillPending() > 0) {
             text.append(", ").append(result.stillPending()).append(" ainda por sincronizar");

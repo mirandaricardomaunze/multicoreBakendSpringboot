@@ -36,14 +36,10 @@ public class CRMPanel extends JPanel {
 
         setLayout(new BorderLayout(0, 15));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.XL, Spacing.XL, Spacing.XL, Spacing.XL));
+        setBorder(Spacing.moduleRoot());
 
-        JPanel north = new JPanel();
-        north.setOpaque(false);
-        north.setLayout(new BoxLayout(north, BoxLayout.Y_AXIS));
-        feedback.setAlignmentX(Component.LEFT_ALIGNMENT);
-        north.add(feedback);
-        add(north, BorderLayout.NORTH);
+        // Feedback straight in NORTH: it hides itself when empty, so no layout gap pushes the tabs down (2026-12-05).
+        add(feedback, BorderLayout.NORTH);
 
         JTabbedPane tabbedPane = new JTabbedPane();
         UIHelper.styleTabbedPaneMulticore(tabbedPane);
@@ -164,10 +160,10 @@ public class CRMPanel extends JPanel {
                 List.of(new TableFilter.ColumnFilter(wsEstado, 7)),
                 List.of(new TableFilter.PeriodFilter(wsPeriodo, 1)));
         JPanel wsBar = TableFilter.bar(wsSearch, TableFilter.label("Estado:"), wsEstado,
-                TableFilter.label("Data:", "fas-calendar-alt"), wsPeriodo, refreshWsBtn);
+                TableFilter.label("Data:", "fas-calendar-alt"), wsPeriodo);
         wsBar.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
         wsCard.add(UIHelper.tableCardTop("Folhas de Obra Registadas", wsBar,
-                moreBtn, billBtn, newWsBtn), BorderLayout.NORTH);
+                refreshWsBtn, moreBtn, billBtn, newWsBtn), BorderLayout.NORTH);
         wsCard.add(wsScroll, BorderLayout.CENTER);
         wsPanel.add(wsCard, BorderLayout.CENTER);
         return wsPanel;

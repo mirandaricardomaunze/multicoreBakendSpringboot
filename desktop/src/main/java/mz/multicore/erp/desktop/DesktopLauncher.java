@@ -43,6 +43,9 @@ public class DesktopLauncher {
             UIHelper.onThemeChanged = () -> EventQueue.invokeLater(this::rebuildMainFrame);
             // Assinatura expirada com a app aberta → volta ao ecrã de login (re-login bloqueado).
             UIHelper.onForcedLogout = () -> EventQueue.invokeLater(this::logoutToLogin);
+            // Sessão terminada no servidor (8 horas ou revogada) → avisa uma vez e volta ao login.
+            mz.multicore.erp.desktop.client.SessionExpiry.onExpired(
+                    () -> EventQueue.invokeLater(this::sessionExpiredToLogin));
 
             showLogin();
         });
@@ -130,6 +133,17 @@ public class DesktopLauncher {
         }
         session = null;
         showLogin();
+    }
+
+    /** The server stopped accepting the session: explain why before showing the login screen again. */
+    private void sessionExpiredToLogin() {
+        if (currentFrame == null) {
+            return;
+        }
+        mz.multicore.erp.gui.components.ModernMessageDialog.show(currentFrame,
+                mz.multicore.erp.gui.components.FeedbackType.INFO, "Sessão terminada",
+                "Por segurança, a sessão termina ao fim de 8 horas. Entre novamente para continuar.");
+        logoutToLogin();
     }
 
     private void rebuildMainFrame() {

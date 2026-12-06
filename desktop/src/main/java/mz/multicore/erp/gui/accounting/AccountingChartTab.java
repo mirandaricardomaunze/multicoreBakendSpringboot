@@ -46,7 +46,7 @@ public final class AccountingChartTab extends JPanel {
 
         ModernButton refresh = UIHelper.createRefreshButton(() -> loadAccounts());
 
-        JPanel chartToolbar = UIHelper.tableCardTop("Plano de Contas", null, refresh, create, seed);
+        JPanel chartToolbar = UIHelper.tableCardTop("Plano de Contas", null, refresh, seed, create);
         JPanel chartNorth = new JPanel(new BorderLayout(0, 8));
         chartNorth.setOpaque(false);
         chartNorth.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
@@ -67,7 +67,7 @@ public final class AccountingChartTab extends JPanel {
             for (AccountDTO account : accounts) {
                 accountsModel.addRow(new Object[]{
                         account.code(), account.name(), account.classLabel(),
-                        account.nature() == null ? "-" : account.nature().name(),
+                        account.nature() == null ? "—" : natureLabel(account.nature().name()),
                         account.postable() ? "Sim" : "Não (conta-mãe)"});
             }
             emptyChartWarning.setVisible(accounts.isEmpty());
@@ -93,6 +93,7 @@ public final class AccountingChartTab extends JPanel {
         UIHelper.styleTextField(name);
         JComboBox<String> nature = new JComboBox<>(new String[]{"DEVEDORA", "CREDORA"});
         UIHelper.styleComboBox(nature);
+        nature.setRenderer(UIHelper.labelRenderer(AccountingChartTab::natureLabel));
         JCheckBox postable = new JCheckBox("Aceita lançamentos (conta folha)", true);
         postable.setOpaque(false);
         postable.setForeground(UIHelper.TEXT_LIGHT);
@@ -115,5 +116,11 @@ public final class AccountingChartTab extends JPanel {
             return () -> accountingApiClient.createAccount(request);
         });
         if (dialog.showDialog()) loadAccounts();
+    }
+
+    /** "Devedora" / "Credora": the enum name is a code, not text for people. */
+    static String natureLabel(String nature) {
+        if (nature == null || nature.isBlank()) return "—";
+        return nature.substring(0, 1) + nature.substring(1).toLowerCase(java.util.Locale.ROOT);
     }
 }

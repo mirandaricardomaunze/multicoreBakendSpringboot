@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+import mz.multicore.erp.architecture.format.DisplayDurations;
 import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.DateField;
 import mz.multicore.erp.gui.components.FeedbackType;
@@ -33,7 +35,7 @@ final class HREmployeeOccupationalHealthDialog {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final String[] FITNESS_RESULTS = {"FIT", "FIT_WITH_RESTRICTIONS", "UNFIT"};
     private static final String[] FITNESS_LABELS = {"Apto", "Apto com restrições", "Inapto"};
-    private static final String NO_PROVIDER = "Sem prestador cadastrado";
+    private static final String NO_PROVIDER = "Sem prestador registado";
 
     private HREmployeeOccupationalHealthDialog() {}
 
@@ -153,7 +155,7 @@ final class HREmployeeOccupationalHealthDialog {
         if (!confirmed) return;
         UIHelper.runWithProgress(owner, "A pagar exame ocupacional…",
                 () -> owner.hrApiClient.payOccupationalHealthExam(exam.id()),
-                ignored -> owner.showSuccess("Pagamento registado na tesouraria."), owner::showActionError);
+                ignored -> owner.showSuccess("Pagamento de " + UIHelper.formatMzn(exam.cost()) + " do exame registado."), owner::showActionError);
     }
 
     static void openOccupationalHealthCompliance(HRPanel owner) {
@@ -189,10 +191,10 @@ final class HREmployeeOccupationalHealthDialog {
                         "Trabalhadores no activo que nunca fizeram exame de aptidão. Quem nunca fez "
                                 + "não aparece nos avisos de validade — é aqui que aparece."));
         tabs.addTab("Custos do ano", UIHelper.icon("fas-coins", 14, UIHelper.APPROVED_GREEN), complianceTable(costs,
-                String.format("De %s a %s · %d exame(s) com custo · total %s · por pagar %s. "
+                String.format("De %s a %s · %s com custo · total %s · por pagar %s. "
                                 + "O exame de aptidão é encargo do empregador, nunca do trabalhador.",
                         snapshot.costs().from().format(DATE_FMT), snapshot.costs().to().format(DATE_FMT),
-                        snapshot.costs().examCount(), money(snapshot.costs().total()), money(snapshot.costs().pending()))));
+                        DisplayCounts.of(snapshot.costs().examCount(), "exame", "exames"), money(snapshot.costs().total()), money(snapshot.costs().pending()))));
 
         ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow,
                 "Saúde Ocupacional — Conformidade e Custos", "fas-shield-alt",
@@ -256,8 +258,8 @@ final class HREmployeeOccupationalHealthDialog {
                 "Data do exame:", examDate,
                 "Validade:", expiryDate,
                 "Resultado:", resultCombo,
-                "Prestador (cadastrado):", providerCombo,
-                "Clínica (se não cadastrada):", clinicField,
+                "Prestador (registado):", providerCombo,
+                "Clínica (se não registada):", clinicField,
                 "Médico responsável:", doctorField,
                 "Restrições laborais:", restrictionsField,
                 "Observações:", notesField,
@@ -286,7 +288,7 @@ final class HREmployeeOccupationalHealthDialog {
                 cost, blank(invoiceField.getText()), attachmentName[0], attachment[0]);
         UIHelper.runWithProgress(owner, "A registar exame ocupacional…",
                 () -> owner.hrApiClient.registerOccupationalHealthExam(request),
-                ignored -> owner.showSuccess("Exame ocupacional registado; o histórico anterior foi preservado."),
+                ignored -> owner.showSuccess("Exame ocupacional de " + employee.name() + " registado."),
                 owner::showActionError);
     }
 
@@ -296,8 +298,8 @@ final class HREmployeeOccupationalHealthDialog {
 
     private static String healthSituation(OccupationalHealthExamDTO exam) {
         return switch (exam.validityStatus()) {
-            case "EXPIRED" -> "Expirado há " + Math.abs(exam.daysUntilExpiry()) + " dia(s)";
-            case "EXPIRING" -> "Renovar em " + exam.daysUntilExpiry() + " dia(s)";
+            case "EXPIRED" -> "Expirado há " + DisplayDurations.days(exam.daysUntilExpiry());
+            case "EXPIRING" -> "Renovar em " + DisplayDurations.days(exam.daysUntilExpiry());
             default -> "Válido";
         };
     }

@@ -105,6 +105,8 @@ public class InvoiceInstallmentsDialog {
                 parent,
                 "Prestações e Vencimentos Fracionados",
                 "fas-calendar-alt",
+                "Divida o pagamento da fatura " + (invoice.invoiceNumber() != null ? invoice.invoiceNumber() : "")
+                        + " em prestações com datas de vencimento.",
                 content
         );
 

@@ -42,6 +42,7 @@ final class FiscalPayrollTab {
         payrollMonthSpinner = new JSpinner(new SpinnerNumberModel(LocalDate.now().getMonthValue(), 1, 12, 1));
         payrollYearSpinner = UIHelper.createYearSpinner(LocalDate.now().getYear());
         ModernButton refresh = ButtonStyles.secondary(UIHelper.createSecondaryButton("Actualizar Mapa"));
+        refresh.setIcon(UIHelper.icon("fas-sync-alt", 14));
         refresh.addActionListener(e -> loadPayrollFiscal());
         ModernButton printBtn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Imprimir Mapa Fiscal"));
         printBtn.setIcon(UIHelper.icon("fas-print", 14));

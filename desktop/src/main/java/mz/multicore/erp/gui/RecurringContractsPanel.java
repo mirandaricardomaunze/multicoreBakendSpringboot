@@ -39,14 +39,14 @@ public final class RecurringContractsPanel extends JPanel {
 
     private final JTextField searchField = TableFilter.searchField("Pesquisar por contrato, cliente, NUIT ou serviço...");
     private final JComboBox<String> frequencyFilterCombo = TableFilter.combo("Todas as Frequências", "Mensal", "Trimestral", "Semestral", "Anual");
-    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os Estados", "Activo", "Suspenso", "Expirado", "Cancelado");
+    private final JComboBox<String> statusFilterCombo = TableFilter.combo("Todos os estados", "Activo", "Suspenso", "Expirado", "Cancelado");
 
     public RecurringContractsPanel(RecurringContractApiClient contractApiClient) {
         this.contractApiClient = contractApiClient;
 
         setLayout(new BorderLayout(0, 12));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.LG, Spacing.XL, Spacing.XL, Spacing.XL));
+        setBorder(Spacing.moduleRoot());
 
         JPanel headerPanel = new JPanel();
         headerPanel.setOpaque(false);
@@ -200,7 +200,7 @@ public final class RecurringContractsPanel extends JPanel {
 
     private void openNewContractDialog() {
         if (RecurringContractFormDialog.show(this, contractApiClient)) {
-            feedback.show(FeedbackType.SUCCESS, "Contrato registado com sucesso.");
+            feedback.show(FeedbackType.SUCCESS, "Novo contrato de faturação recorrente registado.");
             loadContracts();
         }
     }

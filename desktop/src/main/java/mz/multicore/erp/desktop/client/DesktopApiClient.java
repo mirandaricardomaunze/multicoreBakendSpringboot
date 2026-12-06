@@ -132,6 +132,9 @@ public class DesktopApiClient {
         HttpRequest httpRequest = request(path).header("Accept", accept).GET().build();
         try {
             HttpResponse<byte[]> response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofByteArray());
+            if (response.statusCode() == 401) {
+                throw sessionExpired("O servidor recusou o pedido de documento.");
+            }
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new ApiClientException(response.statusCode(), "O servidor recusou o pedido de documento.");
             }
@@ -151,15 +154,18 @@ public class DesktopApiClient {
                         : HttpRequest.BodyPublishers.ofString(writeJson(body))).build();
         try {
             HttpResponse<byte[]> response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofByteArray());
+            if (response.statusCode() == 401) {
+                throw sessionExpired("O servidor recusou o pedido de documento.");
+            }
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new ApiClientException(response.statusCode(), "O servidor recusou o pedido de documento.");
             }
             return response.body();
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            throw new ApiClientException("A comunicacao com o servidor foi interrompida.", ex);
+            throw new ApiClientException("A comunicação com o servidor foi interrompida.", ex);
         } catch (IOException ex) {
-            throw new ApiClientException("Nao foi possivel obter o documento do servidor.", ex);
+            throw new ApiClientException("Não foi possível obter o documento do servidor.", ex);
         }
     }
 
@@ -202,6 +208,9 @@ public class DesktopApiClient {
                 // percebia que bastava actualizar.
                 throw new ApiClientException(426, upgradeMessage(response.body()));
             }
+            if (response.statusCode() == 401) {
+                throw sessionExpired(errorMessage(response.body()));
+            }
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new ApiClientException(response.statusCode(), errorMessage(response.body()));
             }
@@ -213,6 +222,18 @@ public class DesktopApiClient {
         } catch (IOException | IllegalArgumentException ex) {
             throw new ApiClientException("Não foi possível comunicar com o servidor em " + config.baseUrl() + ".", ex);
         }
+    }
+
+    /**
+     * 401 with a token means the session ended (8 hours, or revoked): tell the launcher once so it returns to the login
+     * screen. Without a token (the login flow itself) the server's own message is kept.
+     */
+    private ApiClientException sessionExpired(String serverMessage) {
+        if (session == null || session.token() == null) {
+            return new ApiClientException(401, serverMessage);
+        }
+        SessionExpiry.report(session.token());
+        return new ApiClientException(401, SessionExpiry.MESSAGE);
     }
 
     private String writeJson(Object body) {

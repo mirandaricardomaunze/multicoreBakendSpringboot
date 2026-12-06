@@ -1,5 +1,9 @@
 package mz.multicore.erp.modules.onlineshop.service;
 
+import mz.multicore.erp.architecture.format.DisplayDurations;
+
+import mz.multicore.erp.architecture.format.DisplayCounts;
+
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
@@ -98,9 +102,9 @@ public class OnlineShopSettingsService {
     private static String describe(OnlineShopSettings settings) {
         return "Loja online " + (settings.isEnabled() ? "activada" : "desactivada")
                 + (settings.getPublicCode() != null ? " em /loja/" + settings.getPublicCode() : "")
-                + ", " + settings.getPickupWarehouseIds().size() + " loja(s) de levantamento, "
-                + settings.getDeliveryZones().size() + " zona(s) de entrega, prazo "
-                + settings.getAutoCancelDays() + " dia(s)";
+                + ", " + DisplayCounts.of(settings.getPickupWarehouseIds().size(), "loja", "lojas") + " de levantamento, "
+                + DisplayCounts.of(settings.getDeliveryZones().size(), "zona", "zonas") + " de entrega, prazo "
+                + DisplayDurations.days(settings.getAutoCancelDays());
     }
 
     private static OnlineShopSettingsDTO toDTO(OnlineShopSettings settings) {

@@ -76,6 +76,19 @@ class CurrentUserContextTest {
         assertNull(CurrentUserContext.findCurrentUser());
     }
 
+    @Test
+    void systemTaskWithoutCompanyDoesNotInheritCallerTenant() {
+        CurrentUserContext.setCurrentUser("gerente", "MANAGER");
+        CurrentUserContext.setCurrentCompanyId(7L);
+
+        Long companyInside = CurrentUserContext.runAsSystem(CurrentUserContext::findCurrentCompanyId);
+
+        assertNull(companyInside);
+        assertEquals("gerente", CurrentUserContext.getUsername());
+        assertEquals("MANAGER", CurrentUserContext.getRole());
+        assertEquals(7L, CurrentUserContext.getCurrentCompanyId());
+    }
+
     /** CF-06 — uma tarefa que rebenta não pode deixar o contexto elevado para trás. */
     @Test
     void runAsSystem_comExcepcao_propagaMasRepoeContexto() {

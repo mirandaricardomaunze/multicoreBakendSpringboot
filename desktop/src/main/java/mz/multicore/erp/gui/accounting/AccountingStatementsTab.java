@@ -40,11 +40,11 @@ public final class AccountingStatementsTab extends JPanel {
         AccountingUiHelper.applyMoneyRenderers(balance, 3);
 
         JPanel incomeCard = AccountingUiHelper.createTableCard(income);
-        incomeCard.add(UIHelper.createSubheading("Demonstração de resultados"), BorderLayout.NORTH);
+        incomeCard.add(cardTitle("Demonstração de resultados"), BorderLayout.NORTH);
         incomeCard.setPreferredSize(new Dimension(0, 300));
 
         JPanel balanceCard = AccountingUiHelper.createTableCard(balance);
-        balanceCard.add(UIHelper.createSubheading("Balanço"), BorderLayout.NORTH);
+        balanceCard.add(cardTitle("Balanço"), BorderLayout.NORTH);
         balanceCard.setPreferredSize(new Dimension(0, 300));
 
         JPanel tablesContainer = new JPanel();
@@ -103,4 +103,11 @@ public final class AccountingStatementsTab extends JPanel {
     }
 
     private record StatementsData(IncomeStatementDTO income, BalanceSheetDTO balance) {}
+
+    /** Card title with room below it: flush on the table border, the cedilla of "Balanço" was cut. */
+    private static JLabel cardTitle(String text) {
+        JLabel title = UIHelper.createSubheading(text);
+        title.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, Spacing.SM, 0));
+        return title;
+    }
 }

@@ -28,6 +28,7 @@ class TableValuesFormatHarnessTest {
         assertThat(UiTableCellStyler.formatValue(String.format("%.2f MT", 1234.5))).isEqualTo("1.234,50 MT");
         assertThat(UiTableCellStyler.formatValue(String.format("%,.2f MT", 1234567.5))).isEqualTo("1.234.567,50 MT");
         assertThat(UiTableCellStyler.formatValue("-1234.50 MT")).as("negativo também formatado").isEqualTo("-1.234,50 MT");
+        assertThat(UiTableCellStyler.formatValue("-")).as("vazio com um só sinal em todas as tabelas").isEqualTo("—");
         assertThat(UiTableCellStyler.formatValue("+250.00 MT")).isEqualTo("+250,00 MT");
 
         assertThat(UiTableCellStyler.looksNumeric("+250,00 MT")).as("com sinal fica à direita").isTrue();
@@ -41,5 +42,15 @@ class TableValuesFormatHarnessTest {
         assertThat(UiTableCellStyler.formatValue("2026-11-14T10:20:30.123")).isEqualTo("14/11/2026 10:20");
         assertThat(UiTableCellStyler.formatValue("2026-13-45")).as("data inválida fica como está").isEqualTo("2026-13-45");
         assertThat(UiTableCellStyler.formatValue("FT 2026/0012")).isEqualTo("FT 2026/0012");
+    }
+
+    @Test
+    @DisplayName("Marcador de vazio não tira a coluna de valores do alinhamento à direita")
+    void marcadorDeVazioMantemColunaNumerica() {
+        javax.swing.table.DefaultTableModel model = new javax.swing.table.DefaultTableModel(new Object[]{"Limite"}, 0);
+        model.addRow(new Object[]{"400.000,00 MT"});
+        model.addRow(new Object[]{"Sem limite"});
+        model.addRow(new Object[]{"—"});
+        assertThat(UiTableCellStyler.isNumericColumn(new javax.swing.JTable(model), 0)).isTrue();
     }
 }

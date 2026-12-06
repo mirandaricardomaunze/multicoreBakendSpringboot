@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.performance.service;
 
+import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.comercial.model.Invoice;
 import mz.multicore.erp.modules.comercial.model.InvoiceLine;
 import mz.multicore.erp.modules.comercial.service.InvoiceLookup;
@@ -41,6 +42,7 @@ public class EmployeeRankingService {
 
     @Transactional(readOnly = true)
     public List<EmployeeRankingDTO> getRanking(Long companyId, LocalDate from, LocalDate to) {
+        CurrentUserContext.requireCompany(companyId);
         LocalDateTime start = (from != null ? from : LocalDate.now().withDayOfMonth(1)).atStartOfDay();
         LocalDateTime end = (to != null ? to : LocalDate.now()).atTime(LocalTime.MAX);
 

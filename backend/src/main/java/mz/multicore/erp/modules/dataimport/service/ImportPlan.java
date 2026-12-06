@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.dataimport.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.modules.dataimport.dto.ImportPreviewDTO;
 import mz.multicore.erp.modules.dataimport.dto.ImportRowDTO;
@@ -50,7 +52,7 @@ record ImportPlan<T>(List<Line<T>> lines, List<String> extraColumns, List<String
                 .toList();
         if (!errors.isEmpty()) {
             ImportRowDTO first = errors.get(0);
-            throw new BusinessRuleException("O ficheiro tem " + errors.size() + " linha(s) com erro; nada foi gravado. "
+            throw new BusinessRuleException("O ficheiro tem " + DisplayCounts.of(errors.size(), "linha", "linhas") + " com erro; nada foi gravado. "
                     + "Primeiro erro: linha " + first.lineNumber() + ", coluna " + first.column() + ": "
                     + first.message() + " Corrija o ficheiro e pré-visualize de novo.");
         }

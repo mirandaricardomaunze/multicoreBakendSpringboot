@@ -18,7 +18,7 @@ final class PlatformTwoFactorAction {
         UIHelper.runWithProgress(parent, "A repor…", () -> {
             client.resetTwoFactor(username);
             return null;
-        }, ignored -> ToastManager.success(parent, "Dupla autenticação reposta."),
+        }, ignored -> ToastManager.success(parent, "Dupla autenticação de " + username + " reposta."),
                 error -> ToastManager.show(parent, FeedbackType.ERROR, error.getMessage()));
     }
 }

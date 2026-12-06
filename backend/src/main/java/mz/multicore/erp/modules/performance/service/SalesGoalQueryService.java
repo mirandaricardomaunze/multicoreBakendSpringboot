@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.performance.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.performance.dto.SalesGoalDTO;
 import mz.multicore.erp.modules.performance.model.GoalPeriod;
 import mz.multicore.erp.modules.performance.model.GoalStatus;
@@ -25,6 +26,7 @@ public class SalesGoalQueryService {
 
     @Transactional(readOnly = true)
     public List<SalesGoalDTO> listGoals(Long companyId, GoalStatus status, GoalPeriod period) {
+        CurrentUserContext.requireCompany(companyId);
         List<SalesGoal> list;
         if (status != null && period != null) {
             list = salesGoalRepository.findByCompanyIdAndStatusAndPeriodOrderByPeriodStartDesc(companyId, status, period);
@@ -45,6 +47,7 @@ public class SalesGoalQueryService {
     }
 
     public SalesGoal findGoal(Long id, Long companyId) {
+        CurrentUserContext.requireCompany(companyId);
         return salesGoalRepository.findByIdAndCompanyId(id, companyId)
                 .orElseThrow(() -> new BusinessRuleException("Meta não encontrada."));
     }

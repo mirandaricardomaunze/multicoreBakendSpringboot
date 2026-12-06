@@ -27,7 +27,7 @@ public class PerformanceReportService {
         this.employeeRankingService = employeeRankingService;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public PerformanceReportDTO generateReport(Long companyId, LocalDate from, LocalDate to) {
         LocalDate startDate = from != null ? from : LocalDate.now().withDayOfMonth(1);
         LocalDate endDate = to != null ? to : LocalDate.now();

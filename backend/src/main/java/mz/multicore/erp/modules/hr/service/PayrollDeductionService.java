@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.hr.service;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
@@ -88,10 +90,12 @@ public class PayrollDeductionService {
             deductionRepository.save(saved);
         }
         auditLogService.logCurrent("PAYROLL_DEDUCTION_CREATE", String.format(
-                "%s de %s para %s: %s, %s prestação(ões) de %s a partir de %s",
-                kind.getLabel(), saved.getPrincipalAmount() == null ? "valor variável" : saved.getPrincipalAmount(),
+                "%s de %s para %s: %s, %s de %s MT a partir de %s",
+                kind.getLabel(), saved.getPrincipalAmount() == null ? "valor variável"
+                        : DisplayNumbers.money(saved.getPrincipalAmount()) + " MT",
                 employee.getName(), saved.getDescription(), saved.getInstallments() == null
-                        ? "sem limite de" : saved.getInstallments(), saved.getInstallmentAmount(), saved.getStartDate()));
+                        ? "prestações sem limite" : DisplayCounts.of(saved.getInstallments(), "prestação", "prestações"),
+                DisplayNumbers.money(saved.getInstallmentAmount()), saved.getStartDate()));
         return queryService.toDTO(saved);
     }
 

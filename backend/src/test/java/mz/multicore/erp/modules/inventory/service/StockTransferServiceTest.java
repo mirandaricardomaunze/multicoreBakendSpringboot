@@ -101,6 +101,27 @@ class StockTransferServiceTest {
         CurrentUserContext.clear();
     }
 
+    @Test
+    void workflowApprovalRejectsTransferOutsideActiveCompany() {
+        BusinessRuleException error = assertThrows(BusinessRuleException.class,
+                () -> service.approveFromWorkflow(99L));
+        assertTrue(error.getMessage().contains("Transferência não encontrada"));
+        verify(transferRepository).findByIdWithLinesAndCompanyId(99L, 1L);
+        verify(transferRepository, never()).findById(99L);
+        verify(transferRepository, never()).save(any());
+        verifyNoInteractions(productBatchService, stockMovementRepository);
+    }
+
+    @Test
+    void workflowRejectionRejectsTransferOutsideActiveCompany() {
+        BusinessRuleException error = assertThrows(BusinessRuleException.class,
+                () -> service.rejectFromWorkflow(99L, "Sem stock"));
+        assertTrue(error.getMessage().contains("Transferência não encontrada"));
+        verify(transferRepository).findByIdWithLinesAndCompanyId(99L, 1L);
+        verify(transferRepository, never()).findById(99L);
+        verify(transferRepository, never()).save(any());
+    }
+
     // ────────────────────────── create ──────────────────────────
 
     @Test

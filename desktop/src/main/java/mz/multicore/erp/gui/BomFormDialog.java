@@ -101,7 +101,9 @@ public final class BomFormDialog {
         });
 
         if (dialog.showDialog()) {
-            if (feedback != null) feedback.show(FeedbackType.SUCCESS, "Ficha técnica registada com sucesso.");
+            if (feedback != null) feedback.show(FeedbackType.SUCCESS,
+                    "Ficha técnica " + codeField.getText().trim()
+                    + " «" + nameField.getText().trim() + "» registada.");
             if (onSuccess != null) onSuccess.run();
         }
     }

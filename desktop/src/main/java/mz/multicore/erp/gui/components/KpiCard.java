@@ -91,7 +91,7 @@ public final class KpiCard {
         titleLabel.setFont(Typography.CAPTION_BOLD);
         titleLabel.setForeground(pal.title);
         titleRow.add(titleLabel, BorderLayout.CENTER);
-        JLabel iconLabel = iconCode == null || iconCode.isBlank() ? null : new JLabel(UIHelper.icon(iconCode, 18, pal.title));
+        JLabel iconLabel = iconCode == null || iconCode.isBlank() ? null : new JLabel(UIHelper.icon(iconCode, 18, KpiCardPalette.iconTone(pal)));
         if (iconLabel != null) titleRow.add(iconLabel, BorderLayout.EAST);
 
         card.add(titleRow, BorderLayout.NORTH);
@@ -130,7 +130,7 @@ public final class KpiCard {
             JPanel iconBox = new JPanel(new GridBagLayout());
             iconBox.setPreferredSize(new Dimension(40, 40));
             iconBox.setOpaque(false);
-            iconBox.add(iconLabel = new JLabel(UIHelper.icon(iconName, 22, pal.title)));
+            iconBox.add(iconLabel = new JLabel(UIHelper.icon(iconName, 22, KpiCardPalette.iconTone(pal))));
             card.add(iconBox, BorderLayout.WEST);
         }
 

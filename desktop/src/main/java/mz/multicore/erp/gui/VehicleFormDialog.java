@@ -115,7 +115,7 @@ public final class VehicleFormDialog {
         });
 
         if (dialog.showDialog()) {
-            feedback.show(FeedbackType.SUCCESS, "Viatura registada com sucesso.");
+            feedback.show(FeedbackType.SUCCESS, "Viatura " + plateField.getText().trim() + " registada na frota.");
             if (onSuccess != null) onSuccess.run();
         }
     }

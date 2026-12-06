@@ -13,10 +13,7 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Centro de Gestão de Stock e Armazéns.
- * Orquestrador desacoplado alinhado com o Design System Multicore e rastreabilidade total.
- */
+/** Coordinates the stock and warehouse screens. */
 public class StockPanel extends JPanel {
     final InventoryApiClient inventoryApiClient;
     final PrintApiClient printApiClient;
@@ -107,7 +104,7 @@ public class StockPanel extends JPanel {
 
         setLayout(new BorderLayout(0, 8));
         setBackground(UIHelper.BG_DARK);
-        setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
+        setBorder(Spacing.moduleRoot());
 
         JPanel topBar = new JPanel(new BorderLayout());
         topBar.setOpaque(false);
@@ -135,7 +132,11 @@ public class StockPanel extends JPanel {
         northWrap.setOpaque(false);
         northWrap.add(topBar, BorderLayout.NORTH);
         northWrap.add(stockLockBanner, BorderLayout.SOUTH);
-        JPanel northStack = new JPanel();
+        JPanel northStack = new JPanel() {
+            @Override public boolean isVisible() {
+                return super.isVisible() && (topBar.isVisible() || stockLockBanner.isVisible() || feedback.isVisible());
+            }
+        };
         northStack.setOpaque(false);
         northStack.setLayout(new BoxLayout(northStack, BoxLayout.Y_AXIS));
         northStack.add(northWrap);

@@ -201,7 +201,8 @@ public final class TableDataExporter {
                     fos.write(0xBF);
                     pw.print(csv);
                 }
-                ToastManager.show(parent, FeedbackType.SUCCESS, "Ficheiro CSV guardado com sucesso: " + file.getName());
+                ToastManager.show(parent, FeedbackType.SUCCESS, "Tabela exportada para o ficheiro CSV «"
+                        + file.getName() + "».");
             } catch (Exception ex) {
                 UserErrors.toast(parent, "gravar CSV", ex);
             }
@@ -233,7 +234,8 @@ public final class TableDataExporter {
                      PrintWriter pw = new PrintWriter(osw)) {
                     pw.print(xml);
                 }
-                ToastManager.show(parent, FeedbackType.SUCCESS, "Folha de cálculo Excel guardada com sucesso: " + file.getName());
+                ToastManager.show(parent, FeedbackType.SUCCESS, "Tabela exportada para a folha de cálculo «"
+                        + file.getName() + "».");
             } catch (Exception ex) {
                 UserErrors.toast(parent, "gravar folha Excel", ex);
             }

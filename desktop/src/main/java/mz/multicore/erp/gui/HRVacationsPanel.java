@@ -67,10 +67,10 @@ final class HRVacationsPanel {
                 List.of(new TableFilter.PeriodFilter(vacPeriodo, 2)));
         JPanel vacBar = TableFilter.bar(vacSearch,
                 TableFilter.label("Estado:"), vacEstado,
-                TableFilter.label("Início:", "fas-calendar-alt"), vacPeriodo, refreshBtn);
+                TableFilter.label("Início:", "fas-calendar-alt"), vacPeriodo);
         vacBar.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
         card.add(UIHelper.tableCardTop("Pedidos de Férias", vacBar,
-                exportBtn, decisionBtn, newBtn), BorderLayout.NORTH);
+                refreshBtn, exportBtn, decisionBtn, newBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
         tab.add(card, BorderLayout.CENTER);
         return tab;

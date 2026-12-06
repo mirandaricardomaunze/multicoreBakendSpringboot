@@ -1,19 +1,23 @@
 package mz.multicore.erp.architecture.security;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.security.dto.AuthDTOs.ChangePasswordRequest;
+import mz.multicore.erp.architecture.security.dto.AuthDTOs.CompanyAccess;
+import mz.multicore.erp.architecture.security.dto.AuthDTOs.LoginRequest;
+import mz.multicore.erp.architecture.security.dto.AuthDTOs.LoginResponse;
+import mz.multicore.erp.architecture.security.dto.AuthDTOs.TwoFactorCodeRequest;
+import mz.multicore.erp.architecture.security.dto.AuthDTOs.TwoFactorSetup;
 import mz.multicore.erp.modules.subscription.service.SubscriptionService;
 import mz.multicore.erp.modules.users.model.AppUser;
 import mz.multicore.erp.modules.users.service.AccountSecurityService;
 import mz.multicore.erp.modules.users.service.AppUserService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.Instant;
 import java.util.List;
 
 @RestController
@@ -103,8 +107,9 @@ public class AuthController {
     }
 
     @PostMapping("/2fa/setup")
-    public AccountSecurityService.TwoFactorSetup beginTwoFactorSetup(@RequestHeader("Authorization") String authorization) {
-        return accountSecurityService.beginTwoFactorSetup(sessionUser(authorization));
+    public TwoFactorSetup beginTwoFactorSetup(@RequestHeader("Authorization") String authorization) {
+        var setup = accountSecurityService.beginTwoFactorSetup(sessionUser(authorization));
+        return new TwoFactorSetup(setup.secret(), setup.otpauthUri());
     }
 
     @PostMapping("/2fa/confirm")
@@ -128,37 +133,4 @@ public class AuthController {
                 : null;
     }
 
-    /** {@code channel}: vazio = desktop; {@code PORTAL} = portal web do gestor (PORTAL_GESTOR_SPEC §3.1). */
-    public record LoginRequest(@NotBlank String username, @NotBlank String password, String totpCode, String channel) {
-        public LoginRequest(String username, String password) {
-            this(username, password, null, null);
-        }
-
-        public LoginRequest(String username, String password, String totpCode) {
-            this(username, password, totpCode, null);
-        }
-    }
-
-    public record ChangePasswordRequest(@NotBlank String currentPassword, @NotBlank String newPassword) {}
-
-    public record TwoFactorCodeRequest(@NotBlank String code) {}
-
-    public record LoginResponse(
-            String token,
-            Instant expiresAt,
-            String username,
-            String displayName,
-            String role,
-            boolean superAdmin,
-            List<CompanyAccess> companies,
-            boolean twoFactorRequired,
-            boolean passwordChangeRequired,
-            boolean twoFactorSetupRequired
-    ) {
-        static LoginResponse twoFactorChallenge(String username) {
-            return new LoginResponse(null, null, username, null, null, false, List.of(), true, false, false);
-        }
-    }
-
-    public record CompanyAccess(Long id, String name, String role) {}
 }

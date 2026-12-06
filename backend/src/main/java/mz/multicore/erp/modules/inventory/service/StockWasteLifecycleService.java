@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.inventory.service;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.approvals.service.ApprovalService;
@@ -104,7 +105,10 @@ public class StockWasteLifecycleService {
         Company company = companyLookup.require(req.companyId());
         Warehouse warehouse = warehouseRepository.findById(req.warehouseId())
                 .orElseThrow(() -> new BusinessRuleException("Armazém não encontrado: " + req.warehouseId()));
-        Product product = productLookup.require(req.productId());
+        if (warehouse.getCompany() == null || !req.companyId().equals(warehouse.getCompany().getId())) {
+            throw new BusinessRuleException("O armazém não pertence à empresa activa.");
+        }
+        Product product = productLookup.requireForCompany(req.productId(), req.companyId());
 
         ProductBatch batch = null;
         if (req.batchId() != null) {
@@ -112,6 +116,9 @@ public class StockWasteLifecycleService {
                     .orElseThrow(() -> new BusinessRuleException("Lote não encontrado: " + req.batchId()));
             if (!batch.getProduct().getId().equals(product.getId())) {
                 throw new BusinessRuleException("O lote seleccionado não pertence ao produto indicado.");
+            }
+            if (batch.getWarehouse() == null || !warehouse.getId().equals(batch.getWarehouse().getId())) {
+                throw new BusinessRuleException("O lote seleccionado não pertence ao armazém indicado.");
             }
         }
 
@@ -163,7 +170,7 @@ public class StockWasteLifecycleService {
         if (auditLogService != null) {
             auditLogService.logEvent(saved.getRegisteredBy(), company.getId(), "STOCK_WASTE_REGISTER",
                     "Registo de quebra de stock #" + saved.getId() + " (" + product.getSku() + " - " + product.getName()
-                            + "): quantidade=" + req.quantity() + ", total=" + totalCost + " MZN, motivo=" + req.reason()
+                            + "): quantidade=" + DisplayNumbers.qty(req.quantity()) + ", total=" + DisplayNumbers.money(totalCost) + " MT, motivo=" + req.reason()
                             + ", estado=" + saved.getStatus());
         }
         return StockWasteQueryService.toDTO(saved);
@@ -171,7 +178,7 @@ public class StockWasteLifecycleService {
 
     @Transactional
     public StockWasteDTO approveWaste(Long id, ApproveWasteRequest req) {
-        StockWaste waste = wasteRepository.findById(id)
+        StockWaste waste = wasteRepository.findByIdAndCompanyId(id, CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Registo de quebra não encontrado: " + id));
 
         if (waste.getStatus() != WasteStatus.PENDING_APPROVAL) {
@@ -216,7 +223,7 @@ public class StockWasteLifecycleService {
             auditLogService.logEvent(approver, saved.getCompany().getId(), action,
                     "Quebra de stock #" + saved.getId() + " (" + saved.getProduct().getSku() + ") "
                             + (saved.getStatus() == WasteStatus.APPROVED ? "aprovada" : "rejeitada")
-                            + " por " + approver + ", quantidade=" + saved.getQuantity() + ", valor=" + saved.getTotalCost() + " MZN");
+                            + " por " + approver + ", quantidade=" + DisplayNumbers.qty(saved.getQuantity()) + ", valor=" + DisplayNumbers.money(saved.getTotalCost()) + " MT");
         }
         return StockWasteQueryService.toDTO(saved);
     }

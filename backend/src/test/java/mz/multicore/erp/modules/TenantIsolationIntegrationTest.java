@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:tenant-isolation;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @ActiveProfiles("test")
 class TenantIsolationIntegrationTest {
 
@@ -51,7 +51,7 @@ class TenantIsolationIntegrationTest {
         assertFalse(comercialService.getAllProducts().isEmpty());
         assertEquals(2, crmService.getAllTickets().size());
         assertFalse(approvalService.getAllRequests().isEmpty());
-        assertEquals(1, financeService.getAllAccounts().size());
+        assertEquals(2, financeService.getAllAccounts().size()); // bank + "Caixa da Loja" from the demo seed
         int firstCompanyTaxRates = taxRateService.getAll().size();
 
         CurrentUserContext.setCurrentCompanyId(secondCompany);
@@ -62,7 +62,7 @@ class TenantIsolationIntegrationTest {
         assertFalse(comercialService.getAllProducts().isEmpty());
         assertTrue(crmService.getAllTickets().isEmpty());
         assertTrue(approvalService.getAllRequests().isEmpty());
-        assertEquals(1, financeService.getAllAccounts().size());
+        assertEquals(2, financeService.getAllAccounts().size()); // bank + "Caixa da Loja" from the demo seed
         assertEquals(firstCompanyTaxRates, taxRateService.getAll().size());
     }
 

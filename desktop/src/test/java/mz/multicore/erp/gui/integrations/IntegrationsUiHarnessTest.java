@@ -258,7 +258,7 @@ class IntegrationsUiHarnessTest {
             assertThat(model.getValueAt(2, 3)).isEqualTo("24/11/2026 10:00");
             assertThat(model.getValueAt(2, 4)).isEqualTo("Inactiva");
             assertThat(model.isCellEditable(0, 0)).isFalse();
-            assertThat(panel.statusLabel().getText()).isEqualTo("1 webhook(s) activo(s) de 3");
+            assertThat(panel.statusLabel().getText()).isEqualTo("1 webhook activo de 3");
             assertThat(SwingUtilities.getAncestorOfClass(ModernPanel.class, table)).as("tabela num card").isNotNull();
         });
     }

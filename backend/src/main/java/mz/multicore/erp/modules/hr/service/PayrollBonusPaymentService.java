@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.hr.service;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import mz.multicore.erp.modules.financeira.service.FinanceService;
@@ -64,7 +66,8 @@ public class PayrollBonusPaymentService {
                 .map(ThirteenthMonthDTO.ThirteenthMonthLineDTO::amount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         auditLogService.logCurrent("BONUS_13TH_PAY", String.format(
-                "13.º mês %d pago a %d colaborador(es), total %s", year, paid.size(), total));
+                "13.º mês %d pago a %s, total %s", year, DisplayCounts.of(paid.size(), "colaborador", "colaboradores"),
+                DisplayNumbers.money(total)));
         return new ThirteenthMonthDTO(year, total, paid);
     }
 

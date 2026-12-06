@@ -12,6 +12,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
 import javax.swing.plaf.UIResource;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Graphics;
 import java.io.IOException;
@@ -91,6 +92,23 @@ class TabStripHarnessTest {
     }
 
     @Test
+    @DisplayName("TAB-07: separadores e menus mantêm a cor do ícone, ajustada só quando não se lê")
+    void tab07_iconsKeepTheirColour() {
+        Color white = Theme.LIGHT.card;
+        FontIcon blue = (FontIcon) UIHelper.icon("fas-book", 16, UIHelper.ACCENT_BLUE);
+        assertThat(UiTabIcons.readableColour(blue, white)).as("cor legível fica igual").isEqualTo(UIHelper.ACCENT_BLUE);
+
+        FontIcon yellow = (FontIcon) UIHelper.icon("fas-list-alt", 16, UIHelper.PENDING_YELLOW);
+        Color shade = UiTabIcons.readableColour(yellow, white);
+        assertThat(UIHelper.contrastRatio(white, shade)).as("amarelo escurece até se ler").isGreaterThanOrEqualTo(3.0);
+        assertThat(shade.getRed()).as("mantém o tom").isGreaterThan(shade.getBlue());
+
+        FontIcon plain = (FontIcon) UIHelper.icon("fas-trash", 14);
+        assertThat(UiTabIcons.readableColour(plain, white)).as("branco por defeito ganha a cor da acção")
+                .isEqualTo(UIHelper.REJECTED_RED_HOVER);
+    }
+
+    @Test
     @DisplayName("TAB-05: a memória reconhece a barra pelos nomes, ignorando contadores")
     void tab05_memoryKeyAndLookup() {
         JTabbedPane a = new JTabbedPane();
@@ -113,7 +131,7 @@ class TabStripHarnessTest {
         String multicore = styler.substring(styler.indexOf("static void styleTabbedPaneMulticore"));
         assertThat(multicore)
                 .contains("UiTabOverflow.button(tabPane, direction)")
-                .contains("UiTabIcons.tinted(icon, isSelected ? UIHelper.ACCENT : UIHelper.TEXT_MUTED)")
+                .contains("UiTabIcons.readable(icon, tabPane.getBackground())")
                 .contains("font.deriveFont(Font.PLAIN)")
                 .contains("UiTabMemory.install(tabbedPane)");
         String memory = Files.readString(Path.of("src/main/java/mz/multicore/erp/gui/components/UiTabMemory.java"));

@@ -91,7 +91,7 @@ public final class MobilePaymentWaitingPanel extends ModernPanel {
     }
 
     public void showSuccess(String financialRef) {
-        statusDescLabel.setText("Aprovado com sucesso! (" + financialRef + ")");
+        statusDescLabel.setText("Pagamento aprovado com a referência " + financialRef + ".");
         statusDescLabel.setForeground(UIHelper.APPROVED_GREEN);
         progressBar.setForeground(UIHelper.APPROVED_GREEN);
         countdownLabel.setIcon(UIHelper.icon("fas-check", 16, UIHelper.APPROVED_GREEN));

@@ -225,7 +225,7 @@ class OpeningReceivableSettlementTest {
     @Test
     void receiptIsACreditAgainstTheOpeningBalanceInTheStatement() {
         comercialService.createReceipt(SI_ID, TREASURY_ID, "CASH", new BigDecimal("200.00"));
-        when(clientRepository.findById(CLIENT_ID)).thenReturn(Optional.of(client));
+        when(clientRepository.findByIdAndCompaniesId(CLIENT_ID, COMPANY_ID)).thenReturn(Optional.of(client));
         when(invoiceRepository.findByCompanyId(COMPANY_ID)).thenReturn(List.of(openingBalance));
         when(receiptRepository.findByCompanyId(COMPANY_ID)).thenReturn(List.copyOf(savedReceipts));
         CreditNoteRepository creditNotes = mock(CreditNoteRepository.class);

@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.financeira.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
+
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
@@ -34,10 +36,10 @@ public class BankStatementCloser {
         long pending = statement.getItems().stream().filter(i -> i.getStatus() == BankStatementItemStatus.UNMATCHED).count();
         String reason = justification == null ? "" : justification.trim();
         if (pending > 0 && reason.isEmpty()) {
-            throw new BusinessRuleException("O extracto tem " + pending + " linha(s) por conciliar: indique a justificação do fecho.");
+            throw new BusinessRuleException("O extracto tem " + DisplayCounts.of(pending, "linha", "linhas") + " por conciliar: indique a justificação do fecho.");
         }
         if (pending > 0) {
-            String note = "Fechado com " + pending + " linha(s) por conciliar por " + CurrentUserContext.getUsername() + ": " + reason;
+            String note = "Fechado com " + DisplayCounts.of(pending, "linha", "linhas") + " por conciliar por " + CurrentUserContext.getUsername() + ": " + reason;
             statement.setNotes(statement.getNotes() == null || statement.getNotes().isBlank() ? note : statement.getNotes() + "\n" + note);
             if (auditLogService != null) {
                 auditLogService.logCurrent("BANK_STATEMENT_CLOSE_PENDING", "Extracto " + statement.getStatementReference() + ": " + note);

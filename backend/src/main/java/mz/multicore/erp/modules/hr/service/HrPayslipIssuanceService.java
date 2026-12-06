@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.hr.service;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
@@ -156,8 +157,9 @@ public class HrPayslipIssuanceService {
         }
 
         auditLogService.logCurrent("PAYROLL_PROCESS", String.format(
-                "Folha mensal %d/%d processada: %d recibo(s) gerado(s), %d colaborador(es) sem contrato vigente",
-                month, year, generated.size(), skipped.size()));
+                "Folha mensal %d/%d processada: %s, %s sem contrato vigente",
+                month, year, DisplayCounts.of(generated.size(), "recibo gerado", "recibos gerados"),
+                DisplayCounts.of(skipped.size(), "colaborador", "colaboradores")));
         return new PayrollRunDTO(generated, skipped);
     }
 

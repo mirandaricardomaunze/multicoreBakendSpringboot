@@ -111,7 +111,7 @@ final class PromotionFormDialog {
         });
         if (dialog.showDialog()) {
             onSuccess.run();
-            ToastManager.success(parent, "Promoção criada.");
+            ToastManager.success(parent, "Promoção «" + nameField.getText().trim() + "» criada.");
         }
     }
 

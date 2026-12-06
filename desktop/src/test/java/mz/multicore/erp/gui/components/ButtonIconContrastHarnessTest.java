@@ -38,7 +38,8 @@ public class ButtonIconContrastHarnessTest {
         assertNotEquals(Color.WHITE, btn.getForeground(), "Texto sobre fundo claro deve ser escuro");
         Icon icon = btn.getIcon();
         assertTrue(icon instanceof FontIcon);
-        assertEquals(btn.getForeground(), ((FontIcon) icon).getIconColor(), "Ícone deve acompanhar a cor escura do texto");
+        assertEquals(UIHelper.ACCENT_BLUE, ((FontIcon) icon).getIconColor(),
+                "Ícone branco por defeito, ilegível sobre fundo claro, passa à cor da acção (azul)");
 
         // Transição de volta para activo
         btn.setColors(UIHelper.ACCENT_BLUE, UIHelper.ACCENT_BLUE_HOVER);
@@ -69,12 +70,10 @@ public class ButtonIconContrastHarnessTest {
     @DisplayName("BIC-05: Todos os botões auxiliares canónicos produzem texto e ícones brancos legíveis")
     void testAllHelperButtonsHaveWhiteIcons() {
         ModernButton[] buttons = new ModernButton[]{
+                // Solid buttons only: secondary, refresh and danger are outline now (rule 10) and use dark text.
                 UIHelper.createPrimaryButton("Gravar"),
                 UIHelper.createSuccessButton("Aprovar"),
-                UIHelper.createDangerButton("Eliminar"),
-                UIHelper.createWarningButton("Atenção"),
-                UIHelper.createSecondaryButton("Voltar"),
-                UIHelper.createRefreshButton(() -> {})
+                UIHelper.createWarningButton("Atenção")
         };
 
         for (ModernButton btn : buttons) {
@@ -102,5 +101,48 @@ public class ButtonIconContrastHarnessTest {
         g2.dispose();
 
         assertTrue(fi.getIconColor().getAlpha() > 0, "Ícone do botão desabilitado não pode ser invisível");
+    }
+
+    @Test
+    @DisplayName("BIC-07: Botão contornado mantém a cor semântica do ícone quando é legível sobre o fundo")
+    void testOutlineButtonKeepsSemanticIconColor() {
+        ModernButton btn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Exportar"));
+        btn.setIcon(UIHelper.icon("fas-file-excel", 14, UIHelper.APPROVED_GREEN_HOVER));
+        assertEquals(UIHelper.APPROVED_GREEN_HOVER, ((FontIcon) btn.getIcon()).getIconColor(),
+                "Ícone verde num botão contornado claro deve continuar verde");
+
+        btn.setColors(UIHelper.APPROVED_GREEN, UIHelper.APPROVED_GREEN_HOVER);
+        assertEquals(btn.getForeground(), ((FontIcon) btn.getIcon()).getIconColor(),
+                "Sobre fundo da mesma cor, o ícone passa à cor do texto para continuar visível");
+    }
+
+    @Test
+    @DisplayName("BIC-08: Botão destrutivo contornado tem ícone vermelho")
+    void testDestructiveOutlineIconIsRed() {
+        ModernButton btn = UIHelper.createSecondaryButton("Rejeitar");
+        btn.setIcon(UIHelper.icon("fas-ban", 14));
+        ButtonStyles.destructive(btn);
+        assertEquals(UIHelper.REJECTED_RED_HOVER, ((FontIcon) btn.getIcon()).getIconColor());
+    }
+
+    @Test
+    @DisplayName("BIC-09: Ícone sem cor num botão contornado ganha a cor da acção; fechar e navegar ficam neutros")
+    void testDefaultIconOnOutlineTakesActionColour() {
+        assertEquals(UIHelper.REJECTED_RED_HOVER, outlineIconColour("fas-trash"), "Apagar = vermelho");
+        assertEquals(UIHelper.APPROVED_GREEN_HOVER, outlineIconColour("fas-save"), "Gravar = verde");
+        assertEquals(UIHelper.ACCENT_BLUE, outlineIconColour("fas-print"), "Outras acções = azul");
+        ModernButton cancel = onLightCard(ButtonStyles.cancelButton());
+        assertEquals(cancel.getForeground(), ((FontIcon) cancel.getIcon()).getIconColor(), "Cancelar nunca é colorido");
+    }
+
+    private static Color outlineIconColour(String code) {
+        ModernButton btn = UIHelper.createSecondaryButton("Acção");
+        btn.setIcon(UIHelper.icon(code, 14));
+        return (Color) ((FontIcon) onLightCard(btn).getIcon()).getIconColor();
+    }
+
+    private static ModernButton onLightCard(ModernButton btn) {
+        btn.setColors(Theme.LIGHT.card, Theme.LIGHT.border);
+        return btn;
     }
 }

@@ -6,7 +6,12 @@
 {$DOMAIN} {
 	encode gzip
 
-	# Faz proxy só da API. Qualquer outro caminho devolve 404 (reduz superfície).
+	# Public readiness check used by the deployment smoke test; other actuator paths stay private.
+	handle /actuator/health {
+		reverse_proxy backend:8080
+	}
+
+	# Route the API; all paths outside the API, health check, and downloads return 404.
 	handle /api/* {
 		reverse_proxy backend:8080 {
 			header_up X-Forwarded-For {remote_host}

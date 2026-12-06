@@ -54,7 +54,7 @@ final class MainFrameTopBarBuilder {
     }
 
     private JComponent buildHistoryButton(Runnable openHistory) {
-        JLabel btn = new JLabel(UIHelper.icon("fas-history", 18, UIHelper.TEXT_MUTED));
+        JLabel btn = new JLabel(UIHelper.icon("fas-history", 18, UIHelper.ACCENT_BLUE));
         btn.setToolTipText("Histórico de Itens Recentes (Ctrl+H)");
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.setBorder(BorderFactory.createEmptyBorder(0, Spacing.XS, 0, Spacing.XS));
@@ -69,7 +69,9 @@ final class MainFrameTopBarBuilder {
         String tip = UIHelper.isHighContrast()
                 ? "Mudar para Tema Escuro (Actual: Alto Contraste)"
                 : (UIHelper.isLight() ? "Mudar para Alto Contraste (Actual: Claro)" : "Mudar para Tema Claro (Actual: Escuro)");
-        JLabel toggle = new JLabel(UIHelper.icon(code, 18, UIHelper.TEXT_MUTED));
+        // Moon in the brand purple on light, sun in amber on dark, plain in High Contrast.
+        Color tone = UIHelper.isHighContrast() ? UIHelper.TEXT_LIGHT : (UIHelper.isLight() ? UIHelper.ACCENT : UIHelper.PENDING_YELLOW);
+        JLabel toggle = new JLabel(UIHelper.icon(code, 18, tone));
         toggle.setToolTipText(tip);
         toggle.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         toggle.setBorder(BorderFactory.createEmptyBorder(0, Spacing.XS, 0, Spacing.XS));

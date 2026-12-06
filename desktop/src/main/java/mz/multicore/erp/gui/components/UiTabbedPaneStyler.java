@@ -91,11 +91,11 @@ final class UiTabbedPaneStyler {
                 super.layoutLabel(tabPlacement, metrics, tabIndex, TabShortNames.of(title), icon, tabRect, iconRect, textRect, isSelected);
             }
 
-            /** One quiet icon colour: muted, accent only on the selected tab. */
+            /** Each tab keeps its icon colour, adjusted only when it would not read on the tab background. */
             @Override
             protected void paintIcon(Graphics g, int tabPlacement, int tabIndex, javax.swing.Icon icon, Rectangle iconRect, boolean isSelected) {
                 if (icon == null) return;
-                UiTabIcons.tinted(icon, isSelected ? UIHelper.ACCENT : UIHelper.TEXT_MUTED).paintIcon(tabPane, g, iconRect.x, iconRect.y);
+                UiTabIcons.readable(icon, tabPane.getBackground()).paintIcon(tabPane, g, iconRect.x, iconRect.y);
             }
 
             @Override

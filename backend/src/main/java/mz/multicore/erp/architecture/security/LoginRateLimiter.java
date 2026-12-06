@@ -1,5 +1,6 @@
 package mz.multicore.erp.architecture.security;
 
+import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -68,7 +69,7 @@ public class LoginRateLimiter {
             if (ipAttempt != null && ipAttempt.lockedUntil != null && now.isBefore(ipAttempt.lockedUntil)) {
                 long mins = Duration.between(now, ipAttempt.lockedUntil).toMinutes() + 1;
                 throw new BusinessRuleException(
-                        "Demasiadas tentativas de autenticação a partir deste endereço IP. Tente novamente em " + mins + " minuto(s).");
+                        "Demasiadas tentativas de autenticação a partir deste endereço IP. Tente novamente em " + DisplayCounts.of(mins, "minuto", "minutos") + ".");
             }
         }
 
@@ -77,7 +78,7 @@ public class LoginRateLimiter {
         if (userAttempt != null && userAttempt.lockedUntil != null && now.isBefore(userAttempt.lockedUntil)) {
             long mins = Duration.between(now, userAttempt.lockedUntil).toMinutes() + 1;
             throw new BusinessRuleException(
-                    "Demasiadas tentativas falhadas. Tente novamente em " + mins + " minuto(s).");
+                    "Demasiadas tentativas falhadas. Tente novamente em " + DisplayCounts.of(mins, "minuto", "minutos") + ".");
         }
     }
 

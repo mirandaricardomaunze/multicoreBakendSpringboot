@@ -37,7 +37,9 @@ public final class SupplierFormDialog {
         );
 
         Window parent = SwingUtilities.getWindowAncestor(owner);
-        ModernFormDialog dlg = new ModernFormDialog(parent, editing ? "Editar Fornecedor" : "Novo Fornecedor", form);
+        ModernFormDialog dlg = new ModernFormDialog(parent, editing ? "Editar Fornecedor" : "Novo Fornecedor",
+                editing ? "fas-edit" : "fas-truck", editing ? "Alterar os dados do fornecedor " + existing.name() + "."
+                : "Registe um novo fornecedor com NUIT e contactos.", form);
         dlg.setSize(520, 530);
         dlg.setOnSaveAsync(() -> {
             String name = nameField.getText().trim();

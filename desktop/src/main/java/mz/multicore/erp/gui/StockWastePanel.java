@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
@@ -104,12 +105,12 @@ public class StockWastePanel extends JPanel {
         panel.setOpaque(false);
         panel.setBorder(new EmptyBorder(Spacing.XXS, 0, 0, 0));
 
-        statusFilterCombo = new JComboBox<>(new String[]{"Todos os Estados", "Aprovado", "Pendente Aprovação", "Rejeitado"});
+        statusFilterCombo = new JComboBox<>(new String[]{"Todos os estados", "Aprovado", "Pendente Aprovação", "Rejeitado"});
         UIHelper.styleComboBox(statusFilterCombo);
         statusFilterCombo.setPreferredSize(new Dimension(135, UIHelper.FORM_CONTROL_HEIGHT));
         statusFilterCombo.addActionListener(e -> applyWasteFilters());
 
-        reasonFilterCombo = new JComboBox<>(new String[]{"Todos os Motivos", "Validade Expirada", "Avaria / Quebra Física",
+        reasonFilterCombo = new JComboBox<>(new String[]{"Todos os motivos", "Validade Expirada", "Avaria / Quebra Física",
                 "Falha de Refrigeração", "Consumo Interno / Amostra", "Furto / Quebra Desconhecida", "Outro Motivo"});
         UIHelper.styleComboBox(reasonFilterCombo);
         reasonFilterCombo.setPreferredSize(new Dimension(150, UIHelper.FORM_CONTROL_HEIGHT));
@@ -130,11 +131,12 @@ public class StockWastePanel extends JPanel {
 
         ModernButton reloadBtn = UIHelper.createRefreshButton(() -> reloadData());
 
-        ModernButton registerBtn = UIHelper.createDangerButton("Registar Quebra");
+        // Registering is the screen's main action (green); approve/reject act on the selected row, so they are outlined.
+        ModernButton registerBtn = UIHelper.createSuccessButton("Registar Quebra");
         registerBtn.setIcon(UIHelper.icon("fas-plus", 14));
         registerBtn.addActionListener(e -> openRegisterWasteDialog(null));
 
-        approveBtn = UIHelper.createSuccessButton("Aprovar");
+        approveBtn = UIHelper.createSecondaryButton("Aprovar");
         approveBtn.setIcon(UIHelper.icon("fas-check", 14));
         approveBtn.setEnabled(false);
         approveBtn.addActionListener(e -> handleApproveSelected(true));
@@ -151,7 +153,8 @@ public class StockWastePanel extends JPanel {
         peekToggleBtn.setPreferredSize(new Dimension(30, UIHelper.FORM_CONTROL_HEIGHT));
 
         JPanel filters = TableFilter.bar(wasteSearchField, TableFilter.label("Negócio:"), wasteBusinessUnitCombo,
-                statusFilterCombo, reasonFilterCombo, periodFilterCombo, peekToggleBtn);
+                TableFilter.label("Estado:"), statusFilterCombo, TableFilter.label("Motivo:"), reasonFilterCombo,
+                TableFilter.label("Data:", "fas-calendar-alt"), periodFilterCombo, peekToggleBtn);
         filters.setBorder(new EmptyBorder(0, 0, Spacing.XS, 0));
 
         String[] cols = {"ID", "Data", "Produto", "Armazém", "Lote", "Motivo", "Quantidade", "Custo Unit.", "Total Perda", "Estado", "Registado Por", "Aprovado Por", "Negócio"};
@@ -275,8 +278,8 @@ public class StockWastePanel extends JPanel {
     private void updateKpisFromSummary(WasteSummaryDTO s) {
         if (s == null) return;
         kpiTotalCost.setText(UIHelper.formatMzn(s.totalWasteCost()));
-        kpiTotalQty.setText(s.totalWasteQuantity().stripTrailingZeros().toPlainString() + " un");
-        kpiWasteRate.setText(s.wasteRatePercentage().toPlainString() + "%");
+        kpiTotalQty.setText(DisplayNumbers.qty(s.totalWasteQuantity()) + " un");
+        kpiWasteRate.setText(DisplayNumbers.qty(s.wasteRatePercentage()) + "%");
     }
 
     void applyWasteFilters() {
@@ -293,8 +296,8 @@ public class StockWastePanel extends JPanel {
                 String wBu = w.businessUnitName() != null ? w.businessUnitName() : "";
                 if (!buSel.equalsIgnoreCase(wBu)) continue;
             }
-            if (!"Todos os Estados".equals(statusSel) && !w.status().getDescription().equals(statusSel)) continue;
-            if (!"Todos os Motivos".equals(reasonSel) && !w.reason().getDescription().equals(reasonSel)) continue;
+            if (!"Todos os estados".equals(statusSel) && !w.status().getDescription().equals(statusSel)) continue;
+            if (!"Todos os motivos".equals(reasonSel) && !w.reason().getDescription().equals(reasonSel)) continue;
             if (w.createdAt() != null && !TableFilter.matchesPeriod(w.createdAt().toLocalDate(), periodSel, today)) continue;
             if (!query.isEmpty()) {
                 boolean match = (w.productName() != null && w.productName().toLowerCase().contains(query))
@@ -338,21 +341,21 @@ public class StockWastePanel extends JPanel {
             return;
         }
         Long id = (Long) wasteTableModel.getValueAt(row, 0);
+        String wasteLabel = wasteTableModel.getValueAt(row, 6) + " de «" + wasteTableModel.getValueAt(row, 2) + "»";
         String actionTitle = approve ? "Aprovar Registo de Quebra" : "Rejeitar Registo de Quebra";
         String prompt = approve ? "Deseja aprovar esta quebra de stock? O stock será abatido no sistema." : "Indique o motivo da rejeição da quebra:";
-
         JPanel form = new JPanel(new BorderLayout(0, 10));
         form.setOpaque(false);
         JLabel lbl = new JLabel("<html><body style='width:360px'>" + prompt + "</body></html>");
         lbl.setForeground(UIHelper.TEXT_LIGHT);
         lbl.setFont(Typography.EMPHASIS);
         form.add(lbl, BorderLayout.NORTH);
-
         JTextField notesField = new JTextField();
         UIHelper.styleTextField(notesField);
         if (!approve) form.add(notesField, BorderLayout.CENTER);
 
-        ModernFormDialog dlg = new ModernFormDialog(SwingUtilities.getWindowAncestor(this), actionTitle, form);
+        ModernFormDialog dlg = new ModernFormDialog(SwingUtilities.getWindowAncestor(this), actionTitle,
+                approve ? "fas-check" : "fas-times", "Quebra de " + wasteLabel + ".", form);
         dlg.setConfirmButton(approve ? "Aprovar" : "Rejeitar", approve ? "fas-check" : "fas-times");
         final String[] resultNotes = new String[1];
         dlg.setOnSave(() -> {
@@ -366,7 +369,7 @@ public class StockWastePanel extends JPanel {
             wasteApiClient.approve(id, approve, resultNotes[0]);
             return null;
         }, res -> {
-            ToastManager.success(this, "Registo " + (approve ? "aprovado" : "rejeitado") + " com sucesso!");
+            ToastManager.success(this, "Quebra de " + wasteLabel + (approve ? " aprovada." : " rejeitada."));
             reloadData();
         }, err -> UserErrors.toast(this, "processar", err));
     }

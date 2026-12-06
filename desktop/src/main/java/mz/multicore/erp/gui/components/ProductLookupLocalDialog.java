@@ -65,7 +65,7 @@ public final class ProductLookupLocalDialog {
                 parentWindow, "Catálogo de Artigos & Produtos", "fas-boxes",
                 "Pesquisa de produtos com paginação. Faça duplo clique para seleccionar.", card
         );
-        dialog.setConfirmButton(multiSelect ? "Seleccionar Artigo(s)" : "Seleccionar Artigo", "fas-check");
+        dialog.setConfirmButton(multiSelect ? "Seleccionar Artigos" : "Seleccionar Artigo", "fas-check");
         dialog.setCancelButton("Cancelar", "fas-times");
         dialog.setSize(940, 560);
 
