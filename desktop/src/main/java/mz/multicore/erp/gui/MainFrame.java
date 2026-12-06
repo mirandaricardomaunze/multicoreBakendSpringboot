@@ -326,13 +326,7 @@ public class MainFrame extends JFrame {
         }
     }
 
-    /**
-     * Aviso discreto no rodapé quando o servidor já tem versão mais recente.
-     *
-     * <p>Fora do EDT (a chamada é HTTP) e <b>à prova de falha</b>: se o servidor não responder,
-     * não há aviso nenhum e a loja continua a trabalhar. Um problema a verificar a versão nunca
-     * pode impedir alguém de vender.
-     */
+    /** Aviso no rodapé de versão nova no servidor; fora do EDT e nunca impede de vender. */
     private void adjustSidebarForPos(boolean entering) {
         if (sidebar == null) return;
         if (entering && !sidebar.isCollapsedState() && PosLayout.shouldCollapseSidebar(getWidth())) {
