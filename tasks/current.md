@@ -10,6 +10,12 @@ concluídos devem ser movidos para `tasks/archive/` no fecho de cada fase.
 
 ## Trabalho activo
 
+- Alteração de encomendas já com o armazém em 2026-12-05 (`6b72da90`): regras do dono do
+  negócio. Encomenda de cliente em `IN_SEPARATION`/`SEPARATED` é alterável só por gestor,
+  mantém o número, volta a `IN_SEPARATION` e gera folha de ajuste (V138,
+  `SEPARATION_AMENDED`); faturadas continuam bloqueadas (NC/ND). Encomenda a fornecedor com
+  recepção parcial: gestor altera o que falta receber, nunca abaixo do recebido. Ver
+  `docs/ORDER_EDITOR_SPEC.md` e `docs/EDITABLE_DOCUMENT_EDITORS_SPEC.md`.
 - Grafo profissional de entrega em `tasks/graph.yaml`, governado por
   `docs/DELIVERY_GRAPH_SPEC.md`. O `DeliveryGraphHarnessTest` valida dependências, ciclos, estados e
   evidências e gera `backend/target/delivery-graph-report.md` com trabalho executável e bloqueios.
