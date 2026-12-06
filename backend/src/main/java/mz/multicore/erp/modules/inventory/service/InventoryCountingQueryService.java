@@ -3,6 +3,7 @@ package mz.multicore.erp.modules.inventory.service;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.modules.inventory.dto.InventoryItemDTO;
 import mz.multicore.erp.modules.inventory.dto.InventorySessionDTO;
+import mz.multicore.erp.modules.inventory.dto.InventoryStatus;
 import mz.multicore.erp.modules.inventory.model.InventoryPhysicalSession;
 import mz.multicore.erp.modules.inventory.model.Stock;
 import mz.multicore.erp.modules.inventory.repository.InventoryPhysicalSessionRepository;
@@ -12,7 +13,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Consultas tenant-scoped, stock esperado e projecção DTO de inventário físico. */
+/** Provides tenant-scoped physical inventory queries and DTO projections. */
 @Component
 public class InventoryCountingQueryService {
 
@@ -30,6 +31,11 @@ public class InventoryCountingQueryService {
                 .orElseThrow(() -> new BusinessRuleException("Sessão de inventário não encontrada."));
     }
 
+    public InventoryPhysicalSession getSessionEntityForUpdate(Long id, Long companyId) {
+        return sessionRepository.findForUpdateByIdAndCompanyId(id, companyId)
+                .orElseThrow(() -> new BusinessRuleException("Sessão de inventário não encontrada."));
+    }
+
     public InventorySessionDTO getSessionById(Long sessionId, Long companyId) {
         return toDTO(getSessionEntity(sessionId, companyId), false);
     }
@@ -40,24 +46,26 @@ public class InventoryCountingQueryService {
                 .toList();
     }
 
-    public BigDecimal calculateTotalStock(Long productId) {
-        List<Stock> stocks = stockRepository.findByProductId(productId);
-        BigDecimal total = BigDecimal.ZERO;
-        for (Stock s : stocks) {
-            if (s.getQuantity() != null) {
-                total = total.add(s.getQuantity());
-            }
-        }
-        return total;
+    public BigDecimal calculateStockInWarehouse(Long productId, Long warehouseId) {
+        return stockRepository.findByProductIdAndWarehouseId(productId, warehouseId)
+                .map(Stock::getQuantity)
+                .orElse(BigDecimal.ZERO);
+    }
+
+    public BigDecimal calculateStockInWarehouseForUpdate(Long productId, Long warehouseId) {
+        return stockRepository.findForReservation(productId, warehouseId)
+                .map(Stock::getQuantity)
+                .orElse(BigDecimal.ZERO);
     }
 
     public InventorySessionDTO toDTO(InventoryPhysicalSession session, boolean summaryOnly) {
+        boolean blind = session.isBlindCounting() && session.getStatus() != InventoryStatus.CLOSED;
         List<InventoryItemDTO> itemDTOs = summaryOnly ? List.of() : session.getItems().stream()
                 .map(item -> new InventoryItemDTO(
                         item.getId(), item.getProduct().getId(), item.getProductCode(),
-                        item.getProductName(), item.getBarcode(), item.getExpectedQuantity(),
-                        item.getCountedQuantity(), item.getDifference(), item.getUnitCost(),
-                        item.getFinancialImpact(), item.getNotes()
+                        item.getProductName(), item.getBarcode(), blind ? BigDecimal.ZERO : item.getExpectedQuantity(),
+                        item.getCountedQuantity(), blind || !item.isCounted() ? BigDecimal.ZERO : item.getDifference(), item.getUnitCost(),
+                        blind || !item.isCounted() ? BigDecimal.ZERO : item.getFinancialImpact(), item.getNotes()
                 ))
                 .toList();
 
@@ -65,9 +73,10 @@ public class InventoryCountingQueryService {
                 session.getId(), session.getInventoryNumber(), session.getDescription(),
                 session.getStatus(), session.isBlindCounting(), session.getStartDate(),
                 session.getEndDate(), session.getCompanyId(), session.getTotalItems(),
-                session.getItemsCounted(), session.getTotalSurplusValue(),
-                session.getTotalDeficitValue(), session.getNetFinancialImpact(),
-                itemDTOs, session.getNotes()
+                session.getItemsCounted(), blind ? BigDecimal.ZERO : session.getTotalSurplusValue(),
+                blind ? BigDecimal.ZERO : session.getTotalDeficitValue(),
+                blind ? BigDecimal.ZERO : session.getNetFinancialImpact(),
+                itemDTOs, session.getNotes(), session.getWarehouseId()
         );
     }
 }

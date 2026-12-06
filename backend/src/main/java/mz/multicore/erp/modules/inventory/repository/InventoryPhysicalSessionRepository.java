@@ -2,6 +2,8 @@ package mz.multicore.erp.modules.inventory.repository;
 
 import mz.multicore.erp.modules.inventory.model.InventoryPhysicalSession;
 import mz.multicore.erp.modules.inventory.dto.InventoryStatus;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -17,5 +19,10 @@ public interface InventoryPhysicalSessionRepository extends JpaRepository<Invent
 
     Optional<InventoryPhysicalSession> findByIdAndCompanyId(Long id, Long companyId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<InventoryPhysicalSession> findForUpdateByIdAndCompanyId(Long id, Long companyId);
+
     boolean existsByCompanyIdAndStatus(Long companyId, InventoryStatus status);
+
+    boolean existsByCompanyIdAndWarehouseIdAndStatus(Long companyId, Long warehouseId, InventoryStatus status);
 }

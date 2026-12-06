@@ -6,9 +6,11 @@ import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.company.repository.CompanyRepository;
 import mz.multicore.erp.modules.inventory.dto.*;
 import mz.multicore.erp.modules.inventory.model.Warehouse;
+import mz.multicore.erp.modules.inventory.repository.WarehouseRepository;
 import mz.multicore.erp.modules.inventory.service.InventoryPhysicalCountingService;
 import mz.multicore.erp.modules.inventory.service.InventoryService;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,6 +39,9 @@ public class PhysicalInventoryHarnessTest {
 
     @Autowired
     private CompanyRepository companyRepository;
+
+    @Autowired
+    private WarehouseRepository warehouseRepository;
 
     private Company testCompany;
     private Warehouse testWarehouse;
@@ -88,11 +93,13 @@ public class PhysicalInventoryHarnessTest {
     @Test
     void testFullPhysicalInventoryLifecycle() {
         // 1. Criar sessão de inventário
-        CreateInventorySessionRequest createReq = new CreateInventorySessionRequest("Inventário Mensal Armazém", false, null);
+        CreateInventorySessionRequest createReq = new CreateInventorySessionRequest(
+                "Inventário Mensal Armazém", false, null, testWarehouse.getId());
         InventorySessionDTO session = countingService.createSession(createReq, testCompany.getId());
 
         assertNotNull(session);
         assertEquals(InventoryStatus.DRAFT, session.status());
+        assertEquals(testWarehouse.getId(), session.warehouseId());
         assertEquals(2, session.totalItems());
 
         // 2. Iniciar contagem
@@ -137,5 +144,75 @@ public class PhysicalInventoryHarnessTest {
 
         assertEquals(BigDecimal.valueOf(12).setScale(4), newStockA.setScale(4));
         assertEquals(BigDecimal.valueOf(3).setScale(4), newStockB.setScale(4));
+    }
+
+    @Test
+    void countAdjustsOnlySelectedWarehouseAndOnlyCountedItems() {
+        Warehouse otherWarehouse = inventoryService.createWarehouse(
+                "Armazém Secundário", "WH-02", BigDecimal.valueOf(1000), "Matola", testCompany);
+        inventoryService.registerMovement(prodA, otherWarehouse, BigDecimal.valueOf(7),
+                "ENTRY", null, null, "Stock no armazém secundário");
+
+        InventorySessionDTO session = countingService.createSession(new CreateInventorySessionRequest(
+                "Contagem por armazém", false, null, testWarehouse.getId()), testCompany.getId());
+        InventoryItemDTO itemA = session.items().stream()
+                .filter(item -> item.productId().equals(prodA.getId())).findFirst().orElseThrow();
+        assertEquals(new BigDecimal("10"), itemA.expectedQuantity());
+        assertEquals(0, itemA.difference().signum());
+        assertEquals(0, session.totalDeficitValue().signum());
+        assertEquals(0, session.itemsCounted());
+
+        session = countingService.recordCount(session.id(), new UpdateInventoryItemCountRequest(
+                itemA.id(), new BigDecimal("12"), null, false, null), testCompany.getId());
+        assertEquals(1, session.itemsCounted());
+        assertEquals(0, session.items().stream().filter(item -> item.productId().equals(prodB.getId()))
+                .findFirst().orElseThrow().difference().signum());
+        assertEquals(0, session.totalDeficitValue().signum());
+        inventoryService.registerMovement(prodA, testWarehouse, BigDecimal.ONE,
+                "ENTRY", null, null, "Entrada durante a contagem");
+        countingService.closeAndAdjustStock(session.id(), testCompany.getId());
+
+        assertEquals(new BigDecimal("12"), stockInWarehouse(testWarehouse, prodA));
+        assertEquals(new BigDecimal("7"), stockInWarehouse(otherWarehouse, prodA));
+        assertEquals(new BigDecimal("5"), stockInWarehouse(testWarehouse, prodB));
+    }
+
+    @Test
+    void explicitZeroCountAdjustsStockToZero() {
+        InventorySessionDTO session = countingService.createSession(new CreateInventorySessionRequest(
+                "Contagem zero", false, null, testWarehouse.getId()), testCompany.getId());
+        InventoryItemDTO itemB = session.items().stream()
+                .filter(item -> item.productId().equals(prodB.getId())).findFirst().orElseThrow();
+
+        countingService.recordCount(session.id(), new UpdateInventoryItemCountRequest(
+                itemB.id(), BigDecimal.ZERO, null, false, null), testCompany.getId());
+        countingService.closeAndAdjustStock(session.id(), testCompany.getId());
+
+        assertEquals(0, stockInWarehouse(testWarehouse, prodB).signum());
+        assertEquals(new BigDecimal("10"), stockInWarehouse(testWarehouse, prodA));
+    }
+
+    @Test
+    void rejectsWarehouseFromAnotherCompany() {
+        Company foreign = new Company();
+        foreign.setName("Empresa externa");
+        foreign.setTaxId("999888778");
+        foreign = companyRepository.save(foreign);
+        Warehouse foreignWarehouse = new Warehouse();
+        foreignWarehouse.setName("Armazém externo");
+        foreignWarehouse.setWarehouseNumber("WH-EXT");
+        foreignWarehouse.setCompany(foreign);
+        foreignWarehouse = warehouseRepository.save(foreignWarehouse);
+
+        CreateInventorySessionRequest request = new CreateInventorySessionRequest(
+                "Contagem externa", false, null, foreignWarehouse.getId());
+        assertThrows(BusinessRuleException.class,
+                () -> countingService.createSession(request, testCompany.getId()));
+    }
+
+    private BigDecimal stockInWarehouse(Warehouse warehouse, Product product) {
+        return inventoryService.getStocksByWarehouse(warehouse.getId()).stream()
+                .filter(stock -> stock.getProduct().getId().equals(product.getId()))
+                .map(stock -> stock.getQuantity()).findFirst().orElse(BigDecimal.ZERO);
     }
 }

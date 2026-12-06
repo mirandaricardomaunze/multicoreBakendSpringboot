@@ -108,7 +108,7 @@ public class PhysicalInventoryPanelHarnessTest {
 
     private static class MockApiClient extends InventoryPhysicalCountingApiClient {
         public MockApiClient() {
-            super(null);
+            super(null, null);
         }
 
         @Override

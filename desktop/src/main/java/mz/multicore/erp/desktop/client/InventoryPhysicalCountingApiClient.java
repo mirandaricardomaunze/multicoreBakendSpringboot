@@ -1,6 +1,7 @@
 package mz.multicore.erp.desktop.client;
 
 import mz.multicore.erp.modules.inventory.dto.*;
+import mz.multicore.erp.desktop.session.DesktopSessionStore;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -11,9 +12,17 @@ import java.util.List;
 public class InventoryPhysicalCountingApiClient {
 
     private final DesktopClientFactory clientFactory;
+    private final DesktopSessionStore sessionStore;
 
-    public InventoryPhysicalCountingApiClient(DesktopClientFactory clientFactory) {
+    public InventoryPhysicalCountingApiClient(DesktopClientFactory clientFactory, DesktopSessionStore sessionStore) {
         this.clientFactory = clientFactory;
+        this.sessionStore = sessionStore;
+    }
+
+    public List<WarehouseDTO> listWarehouses() {
+        Long companyId = sessionStore.requireSession().activeCompanyId();
+        return clientFactory.authenticatedClient()
+                .getList("/api/inventory/warehouses?companyId=" + companyId, WarehouseDTO.class);
     }
 
     public List<InventorySessionDTO> listSessions() {

@@ -4,14 +4,16 @@ import mz.multicore.erp.desktop.client.InventoryPhysicalCountingApiClient;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.inventory.dto.CreateInventorySessionRequest;
 import mz.multicore.erp.modules.inventory.dto.InventorySessionDTO;
+import mz.multicore.erp.modules.inventory.dto.WarehouseDTO;
 
 import javax.swing.*;
 import java.awt.*;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Coordenador das operações de ciclo de vida e relatórios de sessões de inventário físico.
+ * Coordinates physical inventory session actions and reports.
  */
 public final class PhysicalInventoryOperationsCoordinator {
 
@@ -22,27 +24,45 @@ public final class PhysicalInventoryOperationsCoordinator {
     }
 
     public void openNewSessionDialog(Component parent, ModernButton triggerBtn, Runnable onCreated) {
+        UIHelper.submitAsync(triggerBtn, apiClient::listWarehouses, warehouses -> {
+            List<WarehouseDTO> activeWarehouses = warehouses.stream().filter(WarehouseDTO::active).toList();
+            if (activeWarehouses.isEmpty()) {
+                ToastManager.show(parent, FeedbackType.WARNING, "Crie um armazém activo antes de abrir a contagem.");
+                return;
+            }
+            showNewSessionDialog(parent, activeWarehouses, onCreated);
+        }, null);
+    }
+
+    private void showNewSessionDialog(Component parent, List<WarehouseDTO> warehouses, Runnable onCreated) {
         JTextField descField = new JTextField("Inventário Físico Armazém " + LocalDate.now());
         UIHelper.styleTextField(descField);
+        JComboBox<WarehouseDTO> warehouseCombo = UIHelper.createComboBox(
+                warehouses.toArray(WarehouseDTO[]::new), WarehouseDTO::toString);
         JCheckBox blindCheckBox = new JCheckBox("Activar Contagem Cega (Oculta stock esperado até o fecho)");
         blindCheckBox.setForeground(UIHelper.TEXT_LIGHT);
         blindCheckBox.setOpaque(false);
 
-        JPanel panel = new JPanel(new GridLayout(2, 1, 0, 8));
+        JPanel panel = new JPanel(new GridLayout(3, 1, 0, 8));
         panel.add(UIHelper.createFilterGroup("Descrição:", descField));
+        panel.add(UIHelper.createFilterGroup("Armazém:", warehouseCombo));
         panel.add(blindCheckBox);
 
         ModernFormDialog dialog = new ModernFormDialog(SwingUtilities.getWindowAncestor(parent),
                 "Abertura de Nova Sessão de Inventário", "fas-clipboard-list",
                 "Defina o âmbito da contagem física", panel)
                 .setConfirmButton("Abrir Sessão", "fas-play");
-        if (dialog.showDialog()) {
+        dialog.setOnSaveAsync(() -> {
+            WarehouseDTO warehouse = (WarehouseDTO) warehouseCombo.getSelectedItem();
+            if (warehouse == null) {
+                throw FieldValidationException.of(warehouseCombo, "Seleccione o armazém da contagem.");
+            }
             String desc = descField.getText().trim();
-            CreateInventorySessionRequest req = new CreateInventorySessionRequest(desc, blindCheckBox.isSelected(), null);
-            UIHelper.submitAsync(triggerBtn, () -> apiClient.createSession(req), created -> {
-                if (onCreated != null) onCreated.run();
-            }, null);
-        }
+            CreateInventorySessionRequest req = new CreateInventorySessionRequest(
+                    desc, blindCheckBox.isSelected(), null, warehouse.id());
+            return () -> apiClient.createSession(req);
+        });
+        if (dialog.showDialog() && onCreated != null) onCreated.run();
     }
 
     public void handleStartCounting(Component parent, InventorySessionDTO currentSession, ActionMenuButton menu, Consumer<InventorySessionDTO> onSuccess) {

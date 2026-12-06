@@ -19,7 +19,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Ciclo de vida das sessões de contagem física e ajustes de stock resultantes. */
+/** Manages physical counting sessions and their resulting stock adjustments. */
 @Component
 public class InventoryCountingLifecycleService {
 
@@ -45,13 +45,20 @@ public class InventoryCountingLifecycleService {
     }
 
     public InventorySessionDTO createSession(CreateInventorySessionRequest request, Long companyId) {
-        if (sessionRepository.existsByCompanyIdAndStatus(companyId, InventoryStatus.IN_PROGRESS)) {
+        if (request.warehouseId() == null) {
+            throw new BusinessRuleException("Seleccione o armazém da contagem.");
+        }
+        Warehouse warehouse = warehouseRepository.findById(request.warehouseId())
+                .orElseThrow(() -> new BusinessRuleException("Armazém não encontrado."));
+        if (warehouse.getCompany() == null || !companyId.equals(warehouse.getCompany().getId()) || !warehouse.isActive()) {
+            throw new BusinessRuleException("Seleccione um armazém activo da empresa.");
+        }
+        if (sessionRepository.existsByCompanyIdAndWarehouseIdAndStatus(
+                companyId, warehouse.getId(), InventoryStatus.IN_PROGRESS)) {
             throw new BusinessRuleException("Já existe uma sessão de inventário físico em curso. Conclua ou cancele a sessão activa antes de iniciar outra.");
         }
-
         long count = sessionRepository.findByCompanyIdOrderByCreatedAtDesc(companyId).size() + 1;
         String invNumber = String.format("INV-%d/%03d", LocalDateTime.now().getYear(), count);
-
         InventoryPhysicalSession session = new InventoryPhysicalSession();
         session.setInventoryNumber(invNumber);
         session.setDescription(request.description() != null && !request.description().isBlank()
@@ -61,11 +68,10 @@ public class InventoryCountingLifecycleService {
         session.setStatus(InventoryStatus.DRAFT);
         session.setStartDate(LocalDateTime.now());
         session.setCompanyId(companyId);
-
+        session.setWarehouseId(warehouse.getId());
         List<Product> products = productLookup.listForCompany(companyId).stream()
                 .filter(Product::isStockTracked)
                 .toList();
-
         if (request.categoryFilter() != null && !request.categoryFilter().isBlank()) {
             String cat = request.categoryFilter().trim().toLowerCase();
             products = products.stream()
@@ -77,7 +83,6 @@ public class InventoryCountingLifecycleService {
         if (products.isEmpty()) {
             throw new BusinessRuleException("Nenhum produto activo com controlo de stock encontrado para o filtro seleccionado.");
         }
-
         for (Product product : products) {
             InventoryPhysicalItem item = new InventoryPhysicalItem();
             item.setSession(session);
@@ -85,7 +90,7 @@ public class InventoryCountingLifecycleService {
             item.setProductCode(product.getSku());
             item.setProductName(product.getName());
             item.setBarcode(product.getBarcode());
-            item.setExpectedQuantity(queryService.calculateTotalStock(product.getId()));
+            item.setExpectedQuantity(queryService.calculateStockInWarehouse(product.getId(), warehouse.getId()));
             item.setCountedQuantity(BigDecimal.ZERO);
             item.setUnitCost(product.getPurchasePrice() != null ? product.getPurchasePrice() : BigDecimal.ZERO);
             item.recalculate();
@@ -97,30 +102,32 @@ public class InventoryCountingLifecycleService {
     }
 
     public InventorySessionDTO startCounting(Long sessionId, Long companyId) {
-        InventoryPhysicalSession session = queryService.getSessionEntity(sessionId, companyId);
+        InventoryPhysicalSession session = queryService.getSessionEntityForUpdate(sessionId, companyId);
         if (session.getStatus() != InventoryStatus.DRAFT) {
             throw new BusinessRuleException("Apenas inventários em estado de Rascunho podem ser iniciados.");
+        }
+        if (sessionRepository.existsByCompanyIdAndWarehouseIdAndStatus(
+                companyId, session.getWarehouseId(), InventoryStatus.IN_PROGRESS)) {
+            throw new BusinessRuleException("Já existe uma contagem em curso neste armazém.");
         }
         session.setStatus(InventoryStatus.IN_PROGRESS);
         return queryService.toDTO(sessionRepository.save(session), false);
     }
 
     public InventorySessionDTO recordCount(Long sessionId, UpdateInventoryItemCountRequest request, Long companyId) {
-        InventoryPhysicalSession session = queryService.getSessionEntity(sessionId, companyId);
+        InventoryPhysicalSession session = queryService.getSessionEntityForUpdate(sessionId, companyId);
         if (session.getStatus() == InventoryStatus.CLOSED || session.getStatus() == InventoryStatus.CANCELLED) {
             throw new BusinessRuleException("Não é possível alterar a contagem de uma sessão já encerrada ou cancelada.");
         }
-
         InventoryPhysicalItem item = null;
         if (request.itemId() != null) {
-            item = itemRepository.findById(request.itemId()).orElse(null);
+            item = itemRepository.findByIdAndSessionId(request.itemId(), sessionId).orElse(null);
         } else if (request.barcode() != null && !request.barcode().isBlank()) {
             item = itemRepository.findBySessionIdAndBarcode(sessionId, request.barcode().trim()).orElse(null);
         }
         if (item == null) {
             throw new BusinessRuleException("Item de inventário não encontrado para actualização.");
         }
-
         BigDecimal newCount = request.countedQuantity() != null ? request.countedQuantity() : BigDecimal.ZERO;
         if (request.incrementMode()) {
             BigDecimal current = item.getCountedQuantity() != null ? item.getCountedQuantity() : BigDecimal.ZERO;
@@ -129,20 +136,19 @@ public class InventoryCountingLifecycleService {
         if (newCount.compareTo(BigDecimal.ZERO) < 0) {
             throw new BusinessRuleException("A quantidade contada não pode ser negativa.");
         }
-
         item.setCountedQuantity(newCount);
+        item.setCounted(true);
         if (request.notes() != null) {
             item.setNotes(request.notes().trim());
         }
         item.recalculate();
         itemRepository.save(item);
-
         session.recalculateTotals();
         return queryService.toDTO(sessionRepository.save(session), false);
     }
 
     public InventorySessionDTO closeAndAdjustStock(Long sessionId, Long companyId) {
-        InventoryPhysicalSession session = queryService.getSessionEntity(sessionId, companyId);
+        InventoryPhysicalSession session = queryService.getSessionEntityForUpdate(sessionId, companyId);
         if (session.getStatus() == InventoryStatus.CLOSED) {
             throw new BusinessRuleException("Esta sessão de inventário já se encontra encerrada.");
         }
@@ -150,31 +156,35 @@ public class InventoryCountingLifecycleService {
             throw new BusinessRuleException("Sessões canceladas não podem ser encerradas.");
         }
 
-        List<Warehouse> warehouses = warehouseRepository.findByCompanyId(companyId);
-        if (warehouses.isEmpty()) {
-            throw new BusinessRuleException("Nenhum armazém encontrado para a empresa.");
+        if (session.getWarehouseId() == null) {
+            throw new BusinessRuleException("Esta sessão antiga não tem armazém definido. Abra uma nova contagem por armazém.");
         }
-        Warehouse defaultWarehouse = warehouses.stream()
-                .filter(Warehouse::isActive)
-                .findFirst()
-                .orElse(warehouses.get(0));
-
-        session.recalculateTotals();
+        Warehouse warehouse = warehouseRepository.findById(session.getWarehouseId())
+                .orElseThrow(() -> new BusinessRuleException("Armazém da contagem não encontrado."));
+        if (warehouse.getCompany() == null || !companyId.equals(warehouse.getCompany().getId())) {
+            throw new BusinessRuleException("O armazém da contagem não pertence à empresa activa.");
+        }
         for (InventoryPhysicalItem item : session.getItems()) {
+            if (!item.isCounted()) {
+                continue;
+            }
+            item.setExpectedQuantity(queryService.calculateStockInWarehouseForUpdate(item.getProduct().getId(), warehouse.getId()));
+            item.recalculate();
             BigDecimal diff = item.getDifference();
             if (diff != null && diff.compareTo(BigDecimal.ZERO) != 0) {
                 String desc = String.format("Ajuste de Inventário Físico (%s)", session.getInventoryNumber());
-                inventoryService.registerMovement(item.getProduct(), defaultWarehouse, diff, "ADJUSTMENT", null, null, desc);
+                inventoryService.registerMovement(item.getProduct(), warehouse, diff, "ADJUSTMENT", null, null, desc);
             }
         }
 
+        session.recalculateTotals();
         session.setStatus(InventoryStatus.CLOSED);
         session.setEndDate(LocalDateTime.now());
         return queryService.toDTO(sessionRepository.save(session), false);
     }
 
     public InventorySessionDTO cancelSession(Long sessionId, Long companyId) {
-        InventoryPhysicalSession session = queryService.getSessionEntity(sessionId, companyId);
+        InventoryPhysicalSession session = queryService.getSessionEntityForUpdate(sessionId, companyId);
         if (session.getStatus() == InventoryStatus.CLOSED) {
             throw new BusinessRuleException("Não é possível cancelar uma sessão de inventário já encerrada.");
         }

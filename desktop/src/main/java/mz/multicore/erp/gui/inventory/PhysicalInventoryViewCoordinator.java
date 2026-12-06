@@ -19,7 +19,7 @@ public final class PhysicalInventoryViewCoordinator {
         if (session == null || session.items() == null) return;
 
         for (InventoryItemDTO item : session.items()) {
-            boolean blind = session.blindCounting();
+            boolean blind = session.blindCounting() && session.status() != InventoryStatus.CLOSED;
             tableModel.addRow(new Object[]{
                     item.productCode(), item.productName(),
                     blind ? "***" : String.format("%.2f", item.expectedQuantity()),
@@ -71,8 +71,9 @@ public final class PhysicalInventoryViewCoordinator {
         }
         total.setText(String.valueOf(session.totalItems()));
         counted.setText(String.valueOf(session.itemsCounted()));
-        surplus.setText(String.format("%,.2f MT", session.totalSurplusValue()));
-        deficit.setText(String.format("%,.2f MT", session.totalDeficitValue()));
+        boolean blind = session.blindCounting() && session.status() != InventoryStatus.CLOSED;
+        surplus.setText(blind ? "***" : String.format("%,.2f MT", session.totalSurplusValue()));
+        deficit.setText(blind ? "***" : String.format("%,.2f MT", session.totalDeficitValue()));
         status.setText(" [" + session.status().getDescription() + "] ");
         countMode.setText(session.blindCounting() ? "(Cega)" : "(Aberta)");
         countMode.setToolTipText(session.blindCounting() ? "Contagem cega: quantidades esperadas ocultas" : "Contagem aberta");

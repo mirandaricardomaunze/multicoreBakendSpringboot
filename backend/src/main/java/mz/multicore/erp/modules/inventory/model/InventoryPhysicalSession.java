@@ -45,6 +45,9 @@ public class InventoryPhysicalSession extends BaseEntity {
     @Column(name = "company_id", nullable = false)
     private Long companyId;
 
+    @Column(name = "warehouse_id")
+    private Long warehouseId;
+
     @Column(name = "total_items", nullable = false)
     private int totalItems = 0;
 
@@ -74,14 +77,14 @@ public class InventoryPhysicalSession extends BaseEntity {
 
         for (InventoryPhysicalItem item : items) {
             item.recalculate();
-            if (item.getCountedQuantity().compareTo(BigDecimal.ZERO) > 0 || item.getNotes() != null) {
+            if (item.isCounted()) {
                 counted++;
-            }
-            BigDecimal impact = item.getFinancialImpact();
-            if (impact.compareTo(BigDecimal.ZERO) > 0) {
-                surplus = surplus.add(impact);
-            } else if (impact.compareTo(BigDecimal.ZERO) < 0) {
-                deficit = deficit.add(impact.abs());
+                BigDecimal impact = item.getFinancialImpact();
+                if (impact.compareTo(BigDecimal.ZERO) > 0) {
+                    surplus = surplus.add(impact);
+                } else if (impact.compareTo(BigDecimal.ZERO) < 0) {
+                    deficit = deficit.add(impact.abs());
+                }
             }
         }
         this.itemsCounted = counted;

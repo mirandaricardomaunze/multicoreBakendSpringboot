@@ -12,6 +12,8 @@ public interface InventoryPhysicalItemRepository extends JpaRepository<Inventory
 
     List<InventoryPhysicalItem> findBySessionId(Long sessionId);
 
+    Optional<InventoryPhysicalItem> findByIdAndSessionId(Long id, Long sessionId);
+
     Optional<InventoryPhysicalItem> findBySessionIdAndProductId(Long sessionId, Long productId);
 
     Optional<InventoryPhysicalItem> findBySessionIdAndBarcode(Long sessionId, String barcode);

@@ -43,6 +43,10 @@ public class InventoryPhysicalItem extends BaseEntity {
     @Column(name = "counted_quantity", nullable = false, precision = 19, scale = 4)
     private BigDecimal countedQuantity = BigDecimal.ZERO;
 
+    // Default na DDL: o ddl-auto do H2 de desenvolvimento acrescenta a coluna a tabelas já com linhas.
+    @Column(name = "counted", nullable = false, columnDefinition = "boolean default false not null")
+    private boolean counted = false;
+
     @Column(name = "difference", nullable = false, precision = 19, scale = 4)
     private BigDecimal difference = BigDecimal.ZERO;
 
