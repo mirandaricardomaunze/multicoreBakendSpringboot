@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.architecture.paging.PageResponse;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.gui.components.*;
@@ -39,12 +40,9 @@ final class StandaloneDeliveryGuideDialog {
                 warehouses.toArray(WarehouseDTO[]::new), WarehouseDTO::name);
         JTextField responsible = new JTextField();
         JTextField vehicle = new JTextField();
-        JTextArea notes = new JTextArea(2, 30);
+        JTextArea notes = new JTextArea();
         UIHelper.styleTextField(responsible);
         UIHelper.styleTextField(vehicle);
-        UIHelper.styleTextArea(notes);
-        notes.setLineWrap(true);
-        notes.setWrapStyleWord(true);
 
         DefaultTableModel lines = new DefaultTableModel(
                 new String[]{"Produto", "Qtd", "Referência", "Cód. barras", "Valor unit.", "IVA", "Total"}, 0) {
@@ -115,8 +113,7 @@ final class StandaloneDeliveryGuideDialog {
         UIHelper.styleScrollPane(tableScroll);
         lineCard.add(tableScroll, BorderLayout.CENTER);
 
-        JScrollPane notesScroll = new JScrollPane(notes);
-        UIHelper.styleScrollPane(notesScroll);
+        JScrollPane notesScroll = NotesArea.wrap(notes, 2);
         JPanel form = UIHelper.createDialogForm(
                 "Cliente *:", clientCombo,
                 "Armazém de saída *:", warehouseCombo,

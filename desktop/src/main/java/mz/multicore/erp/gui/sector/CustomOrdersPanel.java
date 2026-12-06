@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.sector;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.CustomOrdersApiClient;
@@ -274,11 +275,8 @@ public class CustomOrdersPanel extends JPanel {
         UIHelper.styleTextField(address);
         JTextField phone = new JTextField(existing == null || existing.contactPhone() == null ? "" : existing.contactPhone());
         UIHelper.styleTextField(phone);
-        JTextArea personalization = new JTextArea(existing == null || existing.personalization() == null ? "" : existing.personalization(), 4, 30);
-        personalization.setLineWrap(true);
-        personalization.setWrapStyleWord(true);
-        JScrollPane personalizationScroll = new JScrollPane(personalization);
-        UIHelper.styleScrollPane(personalizationScroll);
+        JTextArea personalization = new JTextArea(existing == null || existing.personalization() == null ? "" : existing.personalization());
+        JScrollPane personalizationScroll = NotesArea.wrap(personalization, 4);
         String[] image = new String[1];
         boolean[] remove = new boolean[1];
         JLabel photoState = new JLabel(existing != null && existing.hasImage() ? "Tem fotografia (escolha outra para substituir)" : "Sem fotografia");

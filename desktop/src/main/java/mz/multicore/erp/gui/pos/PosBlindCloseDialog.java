@@ -1,6 +1,7 @@
 package mz.multicore.erp.gui.pos;
 
 import mz.multicore.erp.architecture.format.DisplayNumbers;
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.UserErrors;
 import mz.multicore.erp.gui.components.Spacing;
@@ -96,20 +97,10 @@ public class PosBlindCloseDialog extends JDialog {
         lbl.setFont(Typography.BODY_BOLD);
         lbl.setForeground(UIHelper.TEXT_LIGHT);
 
-        notesArea = new JTextArea(2, 20);
-        notesArea.setLineWrap(true);
-        notesArea.setWrapStyleWord(true);
-        notesArea.setFont(Typography.BODY);
-        notesArea.setBackground(UIHelper.BG_CARD);
-        notesArea.setForeground(UIHelper.TEXT_LIGHT);
-        notesArea.setCaretColor(Color.WHITE);
-        notesArea.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UIHelper.BORDER, 1),
-                BorderFactory.createEmptyBorder(Spacing.XS, Spacing.XS, Spacing.XS, Spacing.XS)
-        ));
+        notesArea = new JTextArea();
 
         card.add(lbl, BorderLayout.NORTH);
-        card.add(notesArea, BorderLayout.CENTER);
+        card.add(NotesArea.wrap(notesArea, 2), BorderLayout.CENTER);
         return card;
     }
 

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.PrintApiClient;
@@ -200,11 +201,7 @@ final class CommercialOrderActions {
         totalField.setEditable(false);
         responsibleField.putClientProperty("JTextField.placeholderText", "Nome de quem acompanha a expedição");
         vehicleField.putClientProperty("JTextField.placeholderText", "Matrícula ou identificação da viatura");
-        UIHelper.styleTextArea(notesArea);
-        notesArea.setLineWrap(true);
-        notesArea.setWrapStyleWord(true);
-        JScrollPane notesScroll = new JScrollPane(notesArea);
-        UIHelper.styleScrollPane(notesScroll);
+        JScrollPane notesScroll = NotesArea.wrap(notesArea);
 
         JComboBox<String> fleetCombo = UIHelper.createComboBox(
                 new String[]{"(Viatura externa / digitação manual)"}, s -> s);
