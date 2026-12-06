@@ -136,6 +136,25 @@ class QualityEquipmentServiceTest {
     }
 
     @Test
+    @DisplayName("QST-03b: Validade definida à mão substitui a calculada; tem de ser posterior à entrega")
+    void testAssignEquipmentWithManualExpiry() {
+        when(companyService.getCompanyById(1L)).thenReturn(company);
+        when(equipmentRepository.findByIdAndCompanyId(20L, 1L)).thenReturn(Optional.of(equipment));
+        when(employeeRepository.findByIdAndCompanyId(10L, 1L)).thenReturn(Optional.of(employee));
+        when(assignmentRepository.save(any(WorkerEquipmentAssignment.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        LocalDate delivery = LocalDate.of(2026, 1, 15);
+        EquipmentAssignmentRequest manual = new EquipmentAssignmentRequest(
+                1L, 20L, 10L, delivery, 1, "42", null, null, LocalDate.of(2026, 3, 31));
+        assertEquals(LocalDate.of(2026, 3, 31), service.assignEquipment(manual).expiryDate());
+
+        EquipmentAssignmentRequest sameDay = new EquipmentAssignmentRequest(
+                1L, 20L, 10L, delivery, 1, "42", null, null, delivery);
+        BusinessRuleException ex = assertThrows(BusinessRuleException.class, () -> service.assignEquipment(sameDay));
+        assertTrue(ex.getMessage().contains("posterior à data de entrega"));
+    }
+
+    @Test
     @DisplayName("QST-04: Renovação encerra a atribuição anterior e gera novo registo com prazo renovado")
     void testRenewAssignment() {
         WorkerEquipmentAssignment current = new WorkerEquipmentAssignment();

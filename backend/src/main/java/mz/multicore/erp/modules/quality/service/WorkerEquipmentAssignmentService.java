@@ -74,9 +74,12 @@ public class WorkerEquipmentAssignmentService {
         Employee employee = employeeLookup.requireForCompany(req.employeeId(), companyId);
 
         LocalDate assignedDate = req.assignedDate() != null ? req.assignedDate() : LocalDate.now();
-        LocalDate expiryDate = WorkerEquipmentAssignment.calculateExpiryDate(
+        LocalDate expiryDate = req.expiryDate() != null ? req.expiryDate() : WorkerEquipmentAssignment.calculateExpiryDate(
                 assignedDate, equipment.getPeriodValue(), equipment.getPeriodUnit()
         );
+        if (expiryDate != null && !expiryDate.isAfter(assignedDate)) {
+            throw new BusinessRuleException("A validade deve ser posterior à data de entrega.");
+        }
 
         WorkerEquipmentAssignment assignment = new WorkerEquipmentAssignment();
         assignment.setCompany(company);
