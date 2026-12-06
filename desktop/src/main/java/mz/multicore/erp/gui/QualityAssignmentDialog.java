@@ -209,10 +209,10 @@ public class QualityAssignmentDialog extends JDialog {
         saveBtn.addActionListener(e -> save());
 
         setContentPane(DialogChrome.frame("fas-hard-hat", getTitle(),
-                "Entrega de equipamento de protecção a um trabalhador; a validade vem calculada e pode ser alterada.", content, DialogChrome.footer(cancelBtn, saveBtn)));
+                "Entrega de EPI a um trabalhador, com validade calculada e editável.", content, DialogChrome.footer(cancelBtn, saveBtn)));
 
         pack();
-        UIHelper.applyStandardModalBounds(this, 580, 560);
+        UIHelper.applyStandardModalBounds(this, 580, 640);
     }
 
     private void addFormRow(JPanel p, GridBagConstraints g, int row, String labelText, Component field) {
