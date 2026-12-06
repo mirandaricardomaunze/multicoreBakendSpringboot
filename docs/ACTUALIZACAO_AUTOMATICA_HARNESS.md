@@ -15,3 +15,5 @@
 | AA-07 | Todo o botão Actualizar fica registado; só os visíveis e activos são executados (§4.2) | `RefreshRegistryTest` |
 | AA-08 | Página e linha seleccionada repostas pela chave depois de os dados mudarem; linha apagada fica sem selecção (§4.4) | `TableStateKeeperTest` |
 | AA-09 | O botão Actualizar continua em todos os ecrãs que o tinham (BAU-01) | `RefreshButtonUnificationHarnessTest` |
+| AA-10 | Tabela visível sem botão usa a recarga do módulo activo; com botão preserva a acção e os filtros do ecrã | `AutoRefreshCoordinatorTest` |
+| AA-11 | Editor de documento e formulário protegido adiam a recarga; formulário escondido não bloqueia | `AutoRefreshPolicyTest` · `AutoRefreshCoordinatorTest` |

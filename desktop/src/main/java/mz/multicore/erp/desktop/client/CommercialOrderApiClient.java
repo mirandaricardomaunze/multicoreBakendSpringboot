@@ -19,9 +19,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-/**
- * Cliente HTTP especializado para encomendas comerciais, picking, fulfillment e aprovações.
- */
+/** HTTP client for commercial orders, picking, fulfillment, and approvals. */
 @Component
 @Profile("desktop")
 public class CommercialOrderApiClient {
@@ -33,8 +31,7 @@ public class CommercialOrderApiClient {
     }
 
     public List<OrderDTO> getOrdersByCompany(Long companyId) {
-        return clientFactory.authenticatedClient()
-                .getList("/api/comercial/orders?companyId=" + companyId, OrderDTO.class);
+        return clientFactory.authenticatedClient().getList("/api/comercial/orders?companyId=" + companyId, OrderDTO.class);
     }
 
     public PageResponse<OrderDTO> getOrdersPage(Long companyId, int page, int size) {
@@ -44,8 +41,7 @@ public class CommercialOrderApiClient {
     }
 
     public List<OrderDTO> getPendingOrdersByCompany(Long companyId) {
-        return clientFactory.authenticatedClient()
-                .getList("/api/comercial/orders/pending?companyId=" + companyId, OrderDTO.class);
+        return clientFactory.authenticatedClient().getList("/api/comercial/orders/pending?companyId=" + companyId, OrderDTO.class);
     }
 
     public List<OrderDTO> searchPendingOrders(String query) {
@@ -95,7 +91,7 @@ public class CommercialOrderApiClient {
                 new OrderActionRequest(null, terminal));
     }
 
-    /** Folha com o que mudou depois de a encomenda já estar em separação (última revisão). */
+    /** Prints changes made after picking started. */
     public byte[] printSeparationAdjustment(Long id) {
         return clientFactory.authenticatedClient().getBytes("/api/comercial/orders/" + id + "/separation-adjustment-sheet");
     }

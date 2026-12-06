@@ -25,8 +25,9 @@ import java.util.function.Supplier;
  * Reloads the visible screen when another station changes data (docs/ACTUALIZACAO_AUTOMATICA_SPEC.md §4).
  *
  * <p>The poll runs on a daemon thread every {@link AutoRefreshPolicy#POLL_INTERVAL_MS}; the
- * reload itself presses the on-screen "Actualizar" buttons on the EDT, only when the user is not
- * busy, and puts back each visible table's page and selected row afterwards.
+ * reload itself presses the on-screen "Actualizar" buttons on the EDT, or reloads the active
+ * module for a table without one. It waits while the user is busy and restores each visible
+ * table's page and selected row afterwards.
  */
 public final class AutoRefreshCoordinator {
 
@@ -44,6 +45,7 @@ public final class AutoRefreshCoordinator {
     private final JFrame frame;
     private final Supplier<ChangeVersionDTO> versionSource;
     private final Supplier<Long> companySource;
+    private final Runnable refreshWithoutButton;
     private final Runnable afterRefresh;
     private final ScheduledExecutorService executor;
 
@@ -52,10 +54,12 @@ public final class AutoRefreshCoordinator {
     private volatile boolean pending;
 
     private AutoRefreshCoordinator(JFrame frame, Supplier<ChangeVersionDTO> versionSource,
-                                   Supplier<Long> companySource, Runnable afterRefresh) {
+                                   Supplier<Long> companySource, Runnable refreshWithoutButton,
+                                   Runnable afterRefresh) {
         this.frame = frame;
         this.versionSource = versionSource;
         this.companySource = companySource;
+        this.refreshWithoutButton = refreshWithoutButton;
         this.afterRefresh = afterRefresh;
         this.executor = Executors.newSingleThreadScheduledExecutor(runnable -> {
             Thread thread = new Thread(runnable, "auto-refresh");
@@ -69,8 +73,10 @@ public final class AutoRefreshCoordinator {
      * A failing {@code companySource} (no session yet) counts as "no company": nothing is polled.
      */
     public static AutoRefreshCoordinator start(JFrame frame, Supplier<ChangeVersionDTO> versionSource,
-                                               Supplier<Long> companySource, Runnable afterRefresh) {
-        AutoRefreshCoordinator coordinator = new AutoRefreshCoordinator(frame, versionSource, companySource, afterRefresh);
+                                               Supplier<Long> companySource, Runnable refreshWithoutButton,
+                                               Runnable afterRefresh) {
+        AutoRefreshCoordinator coordinator = new AutoRefreshCoordinator(frame, versionSource, companySource,
+                refreshWithoutButton, afterRefresh);
         long interval = AutoRefreshPolicy.POLL_INTERVAL_MS;
         coordinator.executor.scheduleWithFixedDelay(coordinator::poll, interval, interval, TimeUnit.MILLISECONDS);
         frame.addWindowListener(new java.awt.event.WindowAdapter() {
@@ -111,17 +117,26 @@ public final class AutoRefreshCoordinator {
                 modalOpen(),
                 System.currentTimeMillis() - lastKeyAt,
                 tables.stream().anyMatch(JTable::isEditing),
+                containsProtectedForm(frame.getContentPane()),
                 (frame.getExtendedState() & Frame.ICONIFIED) != 0,
                 UiAsyncTaskSupport.activeLoads(frame) > 0);
         if (!AutoRefreshPolicy.canRefresh(state)) return;
-        pending = false;
+        List<AbstractButton> buttons = RefreshRegistry.visibleOnScreen(frame);
+        if (buttons.stream().anyMatch(button -> !button.isEnabled())) return;
         for (JTable table : tables) {
             TableStateKeeper.restoreAfterReload(table, TableStateKeeper.capture(table));
         }
-        for (AbstractButton button : RefreshRegistry.onScreen(frame)) {
-            button.doClick(0);
-        }
+        dispatch(buttons, !tables.isEmpty(), refreshWithoutButton);
+        pending = false;
         if (afterRefresh != null) afterRefresh.run();
+    }
+
+    static void dispatch(List<AbstractButton> buttons, boolean hasVisibleTable, Runnable refreshWithoutButton) {
+        if (!buttons.isEmpty()) {
+            buttons.forEach(button -> button.doClick(0));
+        } else if (hasVisibleTable && refreshWithoutButton != null) {
+            refreshWithoutButton.run();
+        }
     }
 
     private boolean modalOpen() {
@@ -135,6 +150,18 @@ public final class AutoRefreshCoordinator {
         List<JTable> tables = new ArrayList<>();
         collect(root, tables);
         return tables;
+    }
+
+    static boolean containsProtectedForm(Container root) {
+        for (Component child : root.getComponents()) {
+            if (!child.isVisible()) continue;
+            if (child instanceof javax.swing.JComponent component
+                    && Boolean.TRUE.equals(component.getClientProperty(AutoRefreshPolicy.PROTECTED_FORM_PROPERTY))) {
+                return true;
+            }
+            if (child instanceof Container nested && containsProtectedForm(nested)) return true;
+        }
+        return false;
     }
 
     private static void collect(Container container, List<JTable> tables) {

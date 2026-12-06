@@ -12,13 +12,14 @@ public final class AutoRefreshPolicy {
 
     public static final long POLL_INTERVAL_MS = 5_000;
     public static final long TYPING_QUIET_MS = 3_000;
+    public static final String PROTECTED_FORM_PROPERTY = "multicore.autoRefreshProtectedForm";
 
     private AutoRefreshPolicy() {
     }
 
     /** What the user is doing right now; any busy flag postpones the reload. */
     public record UiState(boolean modalOpen, long millisSinceLastKey, boolean editingCell,
-                          boolean minimized, boolean loading) {
+                          boolean protectedFormVisible, boolean minimized, boolean loading) {
     }
 
     /**
@@ -35,6 +36,7 @@ public final class AutoRefreshPolicy {
         return !state.modalOpen()
                 && state.millisSinceLastKey() >= TYPING_QUIET_MS
                 && !state.editingCell()
+                && !state.protectedFormVisible()
                 && !state.minimized()
                 && !state.loading();
     }

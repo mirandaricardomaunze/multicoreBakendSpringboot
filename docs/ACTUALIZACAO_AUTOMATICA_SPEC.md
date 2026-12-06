@@ -50,7 +50,10 @@ sobre números velhos.
 - `UIHelper.createRefreshButton(acção)` regista o botão num `RefreshRegistry` (referência fraca).
 - Numa alteração, executa a acção de **cada botão Actualizar que está à vista e activo** na janela
   principal — exactamente o que o clique faria — e actualiza o contador do sino.
-- Ecrãs escondidos não recarregam. Ecrãs sem botão Actualizar não mudam.
+- Se houver uma tabela visível sem botão Actualizar, executa a recarga do módulo activo. Os ecrãs
+  escondidos não recarregam. A recarga alternativa não se aplica a ecrãs sem tabela.
+- Um botão Actualizar visível mas temporariamente desactivado adia a recarga; não usa a alternativa
+  enquanto a operação do ecrã estiver em curso.
 
 ### 4.3 Não interromper
 
@@ -61,6 +64,8 @@ A actualização fica **pendente** (e volta a ser tentada a cada volta) enquanto
 - uma tabela à vista está a editar uma célula;
 - a janela está minimizada;
 - já há um carregamento em curso na janela principal.
+- está aberto um editor de documento no ecrã principal ou outro formulário marcado como protegido
+  contra actualização automática; a recarga aguarda até o utilizador sair desse formulário.
 
 ### 4.4 Preservar o estado
 

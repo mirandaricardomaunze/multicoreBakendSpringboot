@@ -305,7 +305,8 @@ public class MainFrame extends JFrame {
         startSubscriptionWatch();
         // Reloads the visible screen when another station changes data; stops when this frame closes.
         mz.multicore.erp.gui.components.AutoRefreshCoordinator.start(this, changeFeedApiClient::current,
-                () -> desktopSessionStore.requireSession().activeCompanyId(), this::refreshNotificationBadgeAsync);
+                () -> desktopSessionStore.requireSession().activeCompanyId(), this::refreshActivePanel,
+                this::refreshNotificationBadgeAsync);
     }
 
     private void addCard(JComponent panel, String name) {
@@ -515,6 +516,7 @@ public class MainFrame extends JFrame {
             else if (comp instanceof RecurringContractsPanel p) p.onPanelSelected();
             else if (comp instanceof QualityPanel p)    p.onPanelSelected();
             else if (comp instanceof ApprovalsPanel p)  p.onPanelSelected();
+            else if (comp instanceof ForensicAuditPanel p) p.loadData();
             else if (comp instanceof POSPanel p)        p.onPanelSelected();
             else if (comp instanceof StockPanel p)      p.onPanelSelected();
             else if (comp instanceof StockSideScreen p) p.onPanelSelected();
@@ -522,6 +524,7 @@ public class MainFrame extends JFrame {
             else if (comp instanceof ConfigPanel p)     p.onPanelSelected();
             else if (comp instanceof NotificationsPanel p) p.onPanelSelected();
             else if (comp instanceof PlataformaPanel p) p.onPanelSelected();
+            else if (comp instanceof JComponent page && sectorModules != null) sectorModules.onSelected(page);
         }
     }
 

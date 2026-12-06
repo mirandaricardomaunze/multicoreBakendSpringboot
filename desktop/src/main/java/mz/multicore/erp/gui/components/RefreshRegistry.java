@@ -35,9 +35,14 @@ public final class RefreshRegistry {
         return result;
     }
 
-    /** On screen right now, enabled and inside {@code window}. */
-    public static List<AbstractButton> onScreen(java.awt.Window window) {
-        return matching(button -> button.isShowing() && button.isEnabled()
+    /** On screen right now and inside {@code window}, including temporarily disabled buttons. */
+    public static List<AbstractButton> visibleOnScreen(java.awt.Window window) {
+        return matching(button -> button.isShowing()
                 && javax.swing.SwingUtilities.getWindowAncestor(button) == window);
+    }
+
+    /** Enabled refresh buttons on screen right now. */
+    public static List<AbstractButton> onScreen(java.awt.Window window) {
+        return visibleOnScreen(window).stream().filter(AbstractButton::isEnabled).toList();
     }
 }
