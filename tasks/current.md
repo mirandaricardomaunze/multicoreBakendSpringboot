@@ -128,6 +128,12 @@ concluídos devem ser movidos para `tasks/archive/` no fecho de cada fase.
     só formulário (`PaymentForm`). SPEC `docs/PAGAMENTOS_DIALOGO_SPEC.md`.
 61. **Diálogos com o mesmo desenho e mensagens próprias (2026-12-06, decisão do responsável):** subtítulo próprio em todos
     os formulários; resultados com número, nome ou valor, sem "com sucesso". SPEC `docs/DIALOGOS_SPEC.md`.
+62. **Ícones com cor, não cinzentos (2026-12-06, decisão do responsável):** cor semântica nos botões
+    (`ButtonIconPalette`: apagar vermelho, gravar/exportar verde, restantes azul), cor do módulo no menu lateral, cor
+    própria em separadores, menus, topbar e cartões KPI (KFC-09; a faixa continua só para alertas). Neutros só lupa,
+    fechar, setas de paginação e Cancelar. Desactivado = cor da acção esbatida.
+63. **Formulários que não cortam (2026-12-06):** `DialogChrome.frame` desliza o corpo quando não cabe (TC-16b); todas
+    as observações usam `NotesArea` (NA-02). Validade do EPI editável (`expiryDate` opcional, QST-03b).
 
 35. **Painel Executivo com Tema e Modais Próprios:**
     - O painel abre no tema da aplicação e acompanha a troca de tema sem fechar.
