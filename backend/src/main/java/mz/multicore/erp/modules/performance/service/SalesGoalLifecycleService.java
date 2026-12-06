@@ -23,9 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/**
- * Criação, edição, cancelamento e validações de regras de negócio de metas comerciais.
- */
+/** Manages sales goal lifecycle and validates its business rules. */
 @Service
 public class SalesGoalLifecycleService {
 
@@ -50,6 +48,7 @@ public class SalesGoalLifecycleService {
     @Transactional
     public SalesGoalDTO createGoal(CreateSalesGoalRequest request) {
         PermissionGuard.requireManagerOrAdmin("criar meta comercial");
+        CurrentUserContext.requireCompany(request.companyId());
 
         validateGoalDefinition(request.name(), request.periodStart(), request.periodEnd(),
                 request.targetRevenue(), request.targetMargin(), request.scope(), request.scopeRefId(), request.companyId());
@@ -91,7 +90,7 @@ public class SalesGoalLifecycleService {
     public SalesGoalDTO updateGoal(Long id, UpdateSalesGoalRequest request) {
         PermissionGuard.requireManagerOrAdmin("actualizar meta comercial");
 
-        SalesGoal goal = salesGoalRepository.findById(id)
+        SalesGoal goal = salesGoalRepository.findByIdAndCompanyId(id, CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Meta não encontrada."));
 
         if (goal.getStatus() == GoalStatus.ACHIEVED || goal.getStatus() == GoalStatus.MISSED || goal.getStatus() == GoalStatus.CANCELLED) {
@@ -111,8 +110,8 @@ public class SalesGoalLifecycleService {
         if (request.name() != null && !request.name().isBlank()) {
             goal.setName(request.name().trim());
         }
-        goal.setTargetRevenue(request.targetRevenue());
-        goal.setTargetMargin(request.targetMargin());
+        goal.setTargetRevenue(newRevenue);
+        goal.setTargetMargin(newMargin);
         if (request.targetMarginPct() != null) {
             goal.setTargetMarginPct(request.targetMarginPct());
         }
@@ -122,7 +121,9 @@ public class SalesGoalLifecycleService {
         if (request.bonusValue() != null) {
             goal.setBonusValue(request.bonusValue());
         }
-        goal.setBonusCap(request.bonusCap());
+        if (request.bonusCap() != null) {
+            goal.setBonusCap(request.bonusCap());
+        }
         if (request.autoApplyBonus() != null) {
             goal.setAutoApplyBonus(request.autoApplyBonus());
         }
@@ -144,7 +145,7 @@ public class SalesGoalLifecycleService {
     public void cancelGoal(Long id) {
         PermissionGuard.requireManagerOrAdmin("cancelar meta comercial");
 
-        SalesGoal goal = salesGoalRepository.findById(id)
+        SalesGoal goal = salesGoalRepository.findByIdAndCompanyId(id, CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Meta não encontrada."));
 
         if (goal.getStatus() == GoalStatus.CANCELLED) {

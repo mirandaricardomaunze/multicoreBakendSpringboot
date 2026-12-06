@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.pos.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.pos.dto.InitiateMobilePaymentRequest;
 import mz.multicore.erp.modules.pos.dto.MobilePaymentResponse;
 import mz.multicore.erp.modules.pos.dto.MobilePaymentStatus;
@@ -49,7 +50,7 @@ public class MobilePaymentTransactionProcessor {
         String txId = phoneValidator.generateTransactionId(request.provider());
 
         MobilePaymentTransaction tx = new MobilePaymentTransaction();
-        tx.setCompanyId(request.companyId() != null ? request.companyId() : 1L);
+        tx.setCompanyId(resolveCompanyId(request.companyId()));
         tx.setTransactionId(txId);
         tx.setProvider(request.provider());
         tx.setPhoneNumber(normalizedPhone);
@@ -84,12 +85,8 @@ public class MobilePaymentTransactionProcessor {
     }
 
     public MobilePaymentStatusResponse checkStatus(String transactionId, Long companyId) {
-        MobilePaymentTransaction tx = repository.findByTransactionId(transactionId)
+        MobilePaymentTransaction tx = repository.findByTransactionIdAndCompanyId(transactionId, resolveCompanyId(companyId))
                 .orElseThrow(() -> new BusinessRuleException("Transacção de pagamento móvel não encontrada: " + transactionId));
-
-        if (companyId != null && !companyId.equals(tx.getCompanyId())) {
-            throw new BusinessRuleException("Acesso não autorizado à transacção de outra empresa.");
-        }
 
         if (tx.getStatus() == MobilePaymentStatus.PENDING) {
             LocalDateTime createdAt = tx.getCreatedAt() != null ? tx.getCreatedAt() : LocalDateTime.now();
@@ -117,12 +114,8 @@ public class MobilePaymentTransactionProcessor {
 
     public MobilePaymentStatusResponse simulateComplete(String transactionId, Long companyId, boolean approve) {
         simulationPolicy.requireEnabled();
-        MobilePaymentTransaction tx = repository.findByTransactionId(transactionId)
+        MobilePaymentTransaction tx = repository.findByTransactionIdAndCompanyId(transactionId, resolveCompanyId(companyId))
                 .orElseThrow(() -> new BusinessRuleException("Transacção não encontrada: " + transactionId));
-
-        if (companyId != null && !companyId.equals(tx.getCompanyId())) {
-            throw new BusinessRuleException("Acesso não autorizado.");
-        }
 
         if (approve) {
             tx.setStatus(MobilePaymentStatus.SUCCESS);
@@ -135,5 +128,13 @@ public class MobilePaymentTransactionProcessor {
 
         repository.save(tx);
         return new MobilePaymentStatusResponse(tx.getTransactionId(), tx.getStatus(), tx.getFinancialReference(), tx.getMessage());
+    }
+
+    private static Long resolveCompanyId(Long requestedCompanyId) {
+        Long authenticatedCompanyId = CurrentUserContext.requireCurrentCompanyId();
+        if (requestedCompanyId != null && !authenticatedCompanyId.equals(requestedCompanyId)) {
+            throw new BusinessRuleException("Operação recusada: os dados pertencem a outra empresa.");
+        }
+        return authenticatedCompanyId;
     }
 }

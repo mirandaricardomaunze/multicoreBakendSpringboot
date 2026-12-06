@@ -186,7 +186,7 @@ public class StockTransferService {
 
     @Transactional
     public StockTransferDTO approveFromWorkflow(Long id) {
-        StockTransfer transfer = transferRepository.findById(id)
+        StockTransfer transfer = transferRepository.findByIdWithLinesAndCompanyId(id, CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Transferência não encontrada ID: " + id));
         if (transfer.getStatus() == TransferStatus.APPROVED || transfer.getStatus() == TransferStatus.IN_TRANSIT || transfer.getStatus().isReceived()) {
             return StockTransferDtoMapper.toDTO(transfer);
@@ -209,7 +209,7 @@ public class StockTransferService {
 
     @Transactional
     public StockTransferDTO rejectFromWorkflow(Long id, String reason) {
-        StockTransfer transfer = transferRepository.findById(id)
+        StockTransfer transfer = transferRepository.findByIdWithLinesAndCompanyId(id, CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Transferência não encontrada ID: " + id));
         if (transfer.getStatus() == TransferStatus.REJECTED) {
             return StockTransferDtoMapper.toDTO(transfer);

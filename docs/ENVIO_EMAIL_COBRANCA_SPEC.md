@@ -13,7 +13,7 @@ O **Envio Directo de Extratos por Email (SMTP com PDF Anexado)** permite:
 1. Enviar com 1 clique o extrato de conta corrente em PDF oficial A4 diretamente para o e-mail cadastrado do cliente.
 2. Permitir ao operador ajustar ou personalizar o e-mail de destino, assunto e nota de acompanhamento amigável.
 3. Gerar o documento probatório em PDF no backend via `CustomerStatementPrintService` e anexá-lo de forma segura e atómica (`MimeMessageHelper`).
-4. Operar em modo de resiliência (se o servidor SMTP não estiver configurado no ambiente de desenvolvimento/teste, regista a operação com sucesso simulado e log de auditoria, garantindo que o ERP nunca bloqueia).
+4. Permitir simulação apenas quando `comercial.statement-email.simulation-enabled=true` for configurado explicitamente em desenvolvimento/teste. Sem SMTP ou com falha de envio, apresentar erro ao operador e manter o diálogo aberto; nunca declarar entrega bem-sucedida.
 
 ---
 
@@ -47,6 +47,8 @@ public record EmailDispatchResultDTO(
   - Validação de endereço de e-mail (RFC 5322 regex).
   - Anexo de PDF gerado em memória (`ByteArrayResource`) com cabeçalho corporativo e extrato completo.
 - **Endpoint:** `POST /api/comercial/statements/customer/email`
+- **Isolamento:** o cliente do pedido deve estar associado à empresa autenticada antes de gerar o PDF.
+- **Produção:** o perfil `prod` impede a simulação mesmo se a propriedade for ligada; falhas SMTP devolvem erro de negócio, sem mensagem de sucesso.
 
 ---
 

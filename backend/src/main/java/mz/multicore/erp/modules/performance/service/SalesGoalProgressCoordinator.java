@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.performance.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import mz.multicore.erp.modules.performance.dto.SalesGoalProgressDTO;
 import mz.multicore.erp.modules.performance.model.GoalStatus;
@@ -37,13 +38,14 @@ public class SalesGoalProgressCoordinator {
 
     @Transactional(readOnly = true)
     public SalesGoalProgressDTO getGoalProgress(Long id) {
-        SalesGoal goal = salesGoalRepository.findById(id)
+        SalesGoal goal = salesGoalRepository.findByIdAndCompanyId(id, CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Meta não encontrada."));
         return progressEngine.calculateProgress(goal, LocalDate.now());
     }
 
     @Transactional
     public List<SalesGoalProgressDTO> getActiveGoalsSummary(Long companyId) {
+        CurrentUserContext.requireCompany(companyId);
         List<SalesGoal> active = salesGoalRepository.findByCompanyIdAndStatus(companyId, GoalStatus.ACTIVE);
         List<SalesGoalProgressDTO> summaries = new ArrayList<>();
 

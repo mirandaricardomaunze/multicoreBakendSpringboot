@@ -95,3 +95,12 @@ Mas erros de utilizador devem ser tratados antes no Service com `BusinessRuleExc
 - A migration `V92__stock_transfer_in_transit.sql` adiciona `requires_receipt`, `dispatched_at`, `dispatched_by`, `received_at`, `received_by` e `receipt_notes` a `stock_transfers`.
 - Cria a tabela `stock_transfer_line_batches` (com FK para `stock_transfer_lines`), registando os lotes e validades exactos que saíram da origem e estão a viajar, permitindo creditar com precisão o armazém de destino na confirmação de recepção.
 
+## Sessões de inventário físico por armazém
+
+- `V137__physical_inventory_warehouse_scope.sql` adiciona `warehouse_id` anulável às sessões
+  existentes, com FK para `warehouses`, e o marcador `counted` às linhas.
+- Sessões antigas sem armazém permanecem legíveis, mas não podem ser fechadas com ajuste de stock;
+  é necessário abrir uma nova sessão num armazém explícito.
+- O índice `(company_id, warehouse_id, status)` apoia as consultas; um índice único parcial
+  impede duas sessões `IN_PROGRESS` no mesmo armazém da mesma empresa.
+

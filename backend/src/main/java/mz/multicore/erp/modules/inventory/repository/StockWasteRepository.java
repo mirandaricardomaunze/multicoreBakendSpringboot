@@ -14,6 +14,8 @@ import java.util.Optional;
 @Repository
 public interface StockWasteRepository extends JpaRepository<StockWaste, Long> {
 
+    Optional<StockWaste> findByIdAndCompanyId(Long id, Long companyId);
+
     @Query("SELECT w FROM StockWaste w " +
             "JOIN FETCH w.warehouse JOIN FETCH w.product " +
             "LEFT JOIN FETCH w.batch " +

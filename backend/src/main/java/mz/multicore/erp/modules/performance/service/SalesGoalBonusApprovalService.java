@@ -30,6 +30,7 @@ public class SalesGoalBonusApprovalService {
     }
 
     public List<SalesGoalBonusDTO> listBonuses(Long companyId, BonusStatus status) {
+        CurrentUserContext.requireCompany(companyId);
         List<SalesGoalBonus> list = status != null
                 ? bonusRepository.findByCompanyIdAndStatusOrderByCreatedAtDesc(companyId, status)
                 : bonusRepository.findByCompanyIdOrderByCreatedAtDesc(companyId);
@@ -37,7 +38,7 @@ public class SalesGoalBonusApprovalService {
     }
 
     public SalesGoalBonusDTO approveBonus(Long id, ApproveBonusRequest request) {
-        SalesGoalBonus bonus = bonusRepository.findById(id)
+        SalesGoalBonus bonus = bonusRepository.findByIdAndCompanyId(id, CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Registo de prémio não encontrado."));
         if (bonus.getStatus() == BonusStatus.PAID) {
             throw new BusinessRuleException("Não é permitido alterar um prémio já pago.");
@@ -71,7 +72,7 @@ public class SalesGoalBonusApprovalService {
             throw new BusinessRuleException("A justificação do ajuste é obrigatória (mínimo 3 caracteres).");
         }
 
-        SalesGoalBonus bonus = bonusRepository.findById(id)
+        SalesGoalBonus bonus = bonusRepository.findByIdAndCompanyId(id, CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Registo de prémio não encontrado."));
         if (bonus.getStatus() == BonusStatus.PAID) {
             throw new BusinessRuleException("Não é permitido alterar um prémio já pago.");

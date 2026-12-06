@@ -47,6 +47,8 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -130,6 +132,24 @@ class AccountStatementHarnessTest {
     }
 
     @Test
+    void customerStatementRejectsClientOutsideActiveCompany() {
+        assertThrows(mz.multicore.erp.architecture.exception.BusinessRuleException.class,
+                () -> customerStatementService.getStatement(TEST_CLIENT_ID, null, null));
+        verify(clientRepository).findByIdAndCompaniesId(TEST_CLIENT_ID, TEST_COMPANY_ID);
+        verify(clientRepository, never()).findById(TEST_CLIENT_ID);
+        verify(invoiceRepository, never()).findByCompanyId(TEST_COMPANY_ID);
+    }
+
+    @Test
+    void supplierStatementRejectsSupplierOutsideActiveCompany() {
+        assertThrows(mz.multicore.erp.architecture.exception.BusinessRuleException.class,
+                () -> supplierStatementService.getStatement(TEST_SUPPLIER_ID, null, null));
+        verify(supplierRepository).findByIdAndCompanyId(TEST_SUPPLIER_ID, TEST_COMPANY_ID);
+        verify(supplierRepository, never()).findById(TEST_SUPPLIER_ID);
+        verify(purchaseRepository, never()).findByCompanyId(TEST_COMPANY_ID);
+    }
+
+    @Test
     @DisplayName("ECC-01: Contratos de DTO são records puros e imutáveis")
     void testStatementDtoStructureAndImmutability() {
         assertTrue(CustomerStatementDTO.class.isRecord());
@@ -144,7 +164,7 @@ class AccountStatementHarnessTest {
         LocalDate start = LocalDate.of(2026, 1, 1);
         LocalDate end = LocalDate.of(2026, 1, 31);
 
-        when(clientRepository.findById(TEST_CLIENT_ID)).thenReturn(Optional.of(testClient));
+        when(clientRepository.findByIdAndCompaniesId(TEST_CLIENT_ID, TEST_COMPANY_ID)).thenReturn(Optional.of(testClient));
 
         // FT 10.000 MT em 02/01
         Invoice inv = new Invoice();
@@ -229,7 +249,7 @@ class AccountStatementHarnessTest {
         LocalDate start = LocalDate.of(2026, 2, 1);
         LocalDate end = LocalDate.of(2026, 2, 28);
 
-        when(clientRepository.findById(TEST_CLIENT_ID)).thenReturn(Optional.of(testClient));
+        when(clientRepository.findByIdAndCompaniesId(TEST_CLIENT_ID, TEST_COMPANY_ID)).thenReturn(Optional.of(testClient));
 
         // FT em 15/01 (anterior a fevereiro)
         Invoice oldInv = new Invoice();
@@ -267,7 +287,7 @@ class AccountStatementHarnessTest {
         LocalDate start = LocalDate.of(2026, 1, 1);
         LocalDate end = LocalDate.of(2026, 1, 31);
 
-        when(supplierRepository.findById(TEST_SUPPLIER_ID)).thenReturn(Optional.of(testSupplier));
+        when(supplierRepository.findByIdAndCompanyId(TEST_SUPPLIER_ID, TEST_COMPANY_ID)).thenReturn(Optional.of(testSupplier));
 
         Purchase p = new Purchase();
         p.setId(1L);
@@ -304,7 +324,7 @@ class AccountStatementHarnessTest {
     @Test
     @DisplayName("ECC-05: Emissão de PDF canónico de extrato de clientes e fornecedores")
     void testCustomerStatementPdfGeneration() {
-        when(clientRepository.findById(TEST_CLIENT_ID)).thenReturn(Optional.of(testClient));
+        when(clientRepository.findByIdAndCompaniesId(TEST_CLIENT_ID, TEST_COMPANY_ID)).thenReturn(Optional.of(testClient));
         when(invoiceRepository.findByCompanyId(TEST_COMPANY_ID)).thenReturn(Collections.emptyList());
         when(receiptRepository.findByCompanyId(TEST_COMPANY_ID)).thenReturn(Collections.emptyList());
         when(creditNoteRepository.findByCompanyId(TEST_COMPANY_ID)).thenReturn(Collections.emptyList());
@@ -321,7 +341,7 @@ class AccountStatementHarnessTest {
     @Test
     @DisplayName("ECC-08: Robustez contra nulls, exclusão de rascunhos e quitação no balcão sem recibo autónomo")
     void testCustomerStatementRobustnessAndDirectPayments() {
-        when(clientRepository.findById(TEST_CLIENT_ID)).thenReturn(Optional.of(testClient));
+        when(clientRepository.findByIdAndCompaniesId(TEST_CLIENT_ID, TEST_COMPANY_ID)).thenReturn(Optional.of(testClient));
 
         // 1. Factura paga a pronto (POS / Balcão) no valor de 3.000 MT, amountPaid = 3.000 MT, sem recibo na tabela
         Invoice paidInv = new Invoice();

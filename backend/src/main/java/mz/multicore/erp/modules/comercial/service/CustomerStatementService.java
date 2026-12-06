@@ -58,8 +58,8 @@ public class CustomerStatementService {
             throw new BusinessRuleException("Identificador de cliente é obrigatório.");
         }
 
-        Client client = clientRepository.findById(clientId)
-                .orElseThrow(() -> new BusinessRuleException("Cliente não encontrado: " + clientId));
+        Client client = clientRepository.findByIdAndCompaniesId(clientId, companyId)
+                .orElseThrow(() -> new BusinessRuleException("Cliente não encontrado na empresa activa."));
 
         LocalDate from = startDate != null ? startDate : LocalDate.now().withDayOfYear(1);
         LocalDate to = endDate != null ? endDate : LocalDate.now();

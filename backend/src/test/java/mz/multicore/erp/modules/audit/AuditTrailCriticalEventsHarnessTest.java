@@ -84,6 +84,7 @@ class AuditTrailCriticalEventsHarnessTest {
         mz.multicore.erp.modules.inventory.model.Warehouse wh = new mz.multicore.erp.modules.inventory.model.Warehouse();
         wh.setId(10L);
         wh.setName("Armazém Central");
+        wh.setCompany(company);
         when(warehouseRepo.findById(10L)).thenReturn(Optional.of(wh));
 
         mz.multicore.erp.modules.comercial.model.Product prod = new mz.multicore.erp.modules.comercial.model.Product();
@@ -91,7 +92,7 @@ class AuditTrailCriticalEventsHarnessTest {
         prod.setSku("PRD-AUD-01");
         prod.setName("Produto Auditoria");
         prod.setPurchasePrice(new BigDecimal("150.00"));
-        when(prodRepo.findById(20L)).thenReturn(Optional.of(prod));
+        when(prodRepo.findByIdAndCompaniesId(20L, COMPANY_ID)).thenReturn(Optional.of(prod));
 
         when(wasteRepo.save(any(StockWaste.class))).thenAnswer(invocation -> {
             StockWaste w = invocation.getArgument(0);
@@ -140,7 +141,7 @@ class AuditTrailCriticalEventsHarnessTest {
         waste.setTotalCost(new BigDecimal("5000.00"));
         waste.setReason(WasteReason.EXPIRED);
 
-        when(wasteRepo.findById(55L)).thenReturn(Optional.of(waste));
+        when(wasteRepo.findByIdAndCompanyId(55L, COMPANY_ID)).thenReturn(Optional.of(waste));
         when(wasteRepo.save(any(StockWaste.class))).thenAnswer(i -> i.getArgument(0));
 
         StockWasteService wasteService = new StockWasteService(

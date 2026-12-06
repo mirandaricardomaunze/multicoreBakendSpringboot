@@ -105,7 +105,10 @@ public class StockWasteLifecycleService {
         Company company = companyLookup.require(req.companyId());
         Warehouse warehouse = warehouseRepository.findById(req.warehouseId())
                 .orElseThrow(() -> new BusinessRuleException("Armazém não encontrado: " + req.warehouseId()));
-        Product product = productLookup.require(req.productId());
+        if (warehouse.getCompany() == null || !req.companyId().equals(warehouse.getCompany().getId())) {
+            throw new BusinessRuleException("O armazém não pertence à empresa activa.");
+        }
+        Product product = productLookup.requireForCompany(req.productId(), req.companyId());
 
         ProductBatch batch = null;
         if (req.batchId() != null) {
@@ -113,6 +116,9 @@ public class StockWasteLifecycleService {
                     .orElseThrow(() -> new BusinessRuleException("Lote não encontrado: " + req.batchId()));
             if (!batch.getProduct().getId().equals(product.getId())) {
                 throw new BusinessRuleException("O lote seleccionado não pertence ao produto indicado.");
+            }
+            if (batch.getWarehouse() == null || !warehouse.getId().equals(batch.getWarehouse().getId())) {
+                throw new BusinessRuleException("O lote seleccionado não pertence ao armazém indicado.");
             }
         }
 
@@ -172,7 +178,7 @@ public class StockWasteLifecycleService {
 
     @Transactional
     public StockWasteDTO approveWaste(Long id, ApproveWasteRequest req) {
-        StockWaste waste = wasteRepository.findById(id)
+        StockWaste waste = wasteRepository.findByIdAndCompanyId(id, CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Registo de quebra não encontrado: " + id));
 
         if (waste.getStatus() != WasteStatus.PENDING_APPROVAL) {
