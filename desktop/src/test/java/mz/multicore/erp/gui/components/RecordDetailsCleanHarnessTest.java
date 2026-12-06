@@ -61,6 +61,8 @@ class RecordDetailsCleanHarnessTest {
         assertThat(RecordHistoryTab.searchable("Consumidor Final", false)).isNull();
         assertThat(RecordHistoryTab.searchable("Consumidor Final", true)).isEqualTo("Consumidor Final");
         assertThat(RecordHistoryTab.searchable("—", true)).isNull();
+        assertThat(RecordHistoryTab.noHistory("FT-2026/2")).isEqualTo("Ainda não existe nenhum histórico para FT-2026/2.");
+        assertThat(RecordHistoryTab.noHistory(null)).isEqualTo("Ainda não existe nenhum histórico para este registo.");
     }
 
     @Test

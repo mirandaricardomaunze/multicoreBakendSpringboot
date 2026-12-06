@@ -67,7 +67,7 @@ public final class AssetFormDialog {
         );
 
         ModernFormDialog dialog = new ModernFormDialog(window, "Registar Novo Activo Fixo", "fas-building",
-                "Cadastramento de imobilizado e definição das quotas de amortização", dialogForm);
+                "Registo de imobilizado e definição das quotas de amortização", dialogForm);
 
         dialog.setOnSave(() -> {
             String code = codeField.getText().trim();

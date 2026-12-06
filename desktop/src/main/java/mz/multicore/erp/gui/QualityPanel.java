@@ -28,7 +28,7 @@ public class QualityPanel extends JPanel {
     private final ModernPanel activeAssignmentsKpi = KpiCard.createMetricCard("Atribuições Activas", activeAssignmentsVal, "EPIs e ferramentas em uso", "fas-clipboard-check", UIHelper.ACCENT_BLUE);
     private final ModernPanel expiringSoonKpi = KpiCard.createMetricCard("A Expirar em 30d", expiringSoonVal, "Exigem renovação próxima", "fas-exclamation-circle", UIHelper.PENDING_YELLOW);
     private final ModernPanel expiredKpi = KpiCard.createMetricCard("Validade Expirada", expiredVal, "Situação irregular", "fas-exclamation-triangle", UIHelper.REJECTED_RED);
-    private final ModernPanel totalEquipmentsKpi = KpiCard.createMetricCard("Equipamentos", totalEquipmentsVal, "Cadastrados no catálogo", "fas-boxes", UIHelper.APPROVED_GREEN);
+    private final ModernPanel totalEquipmentsKpi = KpiCard.createMetricCard("Equipamentos", totalEquipmentsVal, "Registados no catálogo", "fas-boxes", UIHelper.APPROVED_GREEN);
 
     // Abas Especializadas
     private QualityAssignmentsTab assignmentsTab;

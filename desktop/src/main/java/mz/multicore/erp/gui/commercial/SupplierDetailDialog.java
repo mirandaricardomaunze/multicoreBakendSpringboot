@@ -54,7 +54,7 @@ public class SupplierDetailDialog {
         dialog.addKpi("Identificador", idStr, "Registo de Compras", UIHelper.ACCENT_ORANGE, "fas-hashtag");
 
         // Abas
-        dialog.addTab("Dados Cadastrais & Empresa", "fas-id-card", UIHelper.APPROVED_GREEN, buildCompanyInfoTab());
+        dialog.addTab("Dados Gerais & Empresa", "fas-id-card", UIHelper.APPROVED_GREEN, buildCompanyInfoTab());
         dialog.addTab("Contactos & Localização", "fas-map-marked-alt", UIHelper.ACCENT_BLUE, buildContactTab());
 
         // Ações

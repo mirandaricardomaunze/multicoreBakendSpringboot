@@ -45,7 +45,7 @@ public final class ClientFormDialog {
                 "", nameForm, "", taxForm, "", emailForm, "", addressForm, "", termsForm, "", creditForm);
 
         String title = existing == null ? "Novo Cliente" : "Editar Cliente — " + existing.name();
-        ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow, title, null, "Dados de cadastro do cliente", form);
+        ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow, title, null, "Dados do cliente", form);
         dialog.setOnSaveAsync(() -> {
             boolean valid = nameForm.validateMinLength(3, "Nome")
                     & taxForm.validateNuit()

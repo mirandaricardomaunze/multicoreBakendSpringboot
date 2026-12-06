@@ -70,6 +70,17 @@ class OrthographyHarnessTest {
                     "Cod" + "igo", "Per" + "iodo", "Na" + "o", "Ses" + "sao", "Ver" + "sao", "Relat" + "orio",
                     "Hist" + "orico", "Respons" + "avel", "Dispon" + "ivel") + ")(?![\\p{L}])");
 
+    /** Brazilian "cadastr…" (cadastrado, cadastro, Cadastrais, Cadastre…): "registado", "ficha", "dados" (2026-12-06). */
+    private static final Pattern BRAZILIAN_REGISTER = Pattern.compile(
+            "(?<![\\p{L}])" + "cadastr" + "(?:o|os|e|ado|ada|ados|adas|ais|al|amento)(?![\\p{L}])",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    @Test
+    @DisplayName("OR-04: nenhum texto do desktop usa \"cadastr" + "ado\"; diz-se \"registado\"")
+    void or04_noBrazilianRegister() {
+        assertThat(scan(DESKTOP, BRAZILIAN_REGISTER)).isEmpty();
+    }
+
     @Test
     @DisplayName("OR-03: nenhum texto do desktop perde o acento (N" + "umero, Armaz" + "em, N" + "ao…)")
     void or03_noMissingAccents() {

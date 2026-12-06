@@ -16,7 +16,7 @@ public final class HrDeductionFormDialog {
 
     public static void open(HRPanel owner, String kind, Runnable onSuccess) {
         if (owner.employeesList.isEmpty()) {
-            owner.showNotice(FeedbackType.WARNING, "Colaboradores Necessários", "Cadastre colaboradores primeiro.");
+            owner.showNotice(FeedbackType.WARNING, "Colaboradores Necessários", "Registe primeiro os colaboradores.");
             return;
         }
         boolean recurring = "RECORRENTE".equals(kind);

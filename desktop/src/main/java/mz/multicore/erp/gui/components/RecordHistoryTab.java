@@ -68,7 +68,7 @@ final class RecordHistoryTab {
 
         AuditApiClient audit = RecordDetailsServices.audit();
         if (reference == null || audit == null) {
-            show(cards, message, "Este registo não tem um número de documento a que o histórico se possa ligar.");
+            show(cards, message, noHistory(null));
             return root;
         }
         show(cards, message, "A carregar o histórico…");
@@ -82,7 +82,7 @@ final class RecordHistoryTab {
                     List<AuditLogDTO> events = get();
                     loaded.set(events);
                     if (events.isEmpty()) {
-                        show(cards, message, "Ainda não há alterações registadas para " + reference + ".");
+                        show(cards, message, noHistory(reference));
                         return;
                     }
                     for (AuditLogDTO e : events) {
@@ -94,11 +94,16 @@ final class RecordHistoryTab {
                     Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
                     boolean forbidden = cause instanceof ApiClientException api && api.getStatusCode() == 403;
                     show(cards, message, forbidden ? "O seu perfil não tem acesso ao histórico de alterações."
-                            : "Não foi possível carregar o histórico. Tente novamente mais tarde.");
+                            : noHistory(reference));
                 }
             }
         }.execute();
         return root;
+    }
+
+    /** Said both when nothing was recorded and when the history cannot be read (decision of 2026-12-06, DR-06). */
+    static String noHistory(String reference) {
+        return "Ainda não existe nenhum histórico para " + (reference == null ? "este registo" : reference) + ".";
     }
 
     private static void show(JPanel cards, JLabel message, String text) {

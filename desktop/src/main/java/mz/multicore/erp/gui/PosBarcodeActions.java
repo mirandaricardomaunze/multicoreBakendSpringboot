@@ -69,7 +69,7 @@ final class PosBarcodeActions {
         }
         if (!"WEIGHT".equalsIgnoreCase(product.saleType())) {
             owner.showPosNotice(FeedbackType.WARNING, "Artigo sem venda ao peso",
-                    "Defina o Tipo de Venda = Peso no cadastro de '" + product.name() + "'.");
+                    "Defina o Tipo de Venda = Peso na ficha de '" + product.name() + "'.");
             owner.barcodeField.setText("");
             owner.barcodeField.requestFocusInWindow();
             return;

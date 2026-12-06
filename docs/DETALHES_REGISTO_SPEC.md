@@ -29,7 +29,7 @@ programador. Na revisão de 2026-12-05, numa fatura real, mostrava:
 | DR-03 | O estado é texto colorido numa pílula discreta, com o vocabulário comum (`StatusTone`): "Aprovado" a verde. Sem estado, a pílula não aparece. |
 | DR-04 | O separador "Histórico" mostra os eventos da empresa activa que citam a referência do registo (data, o que aconteceu, por quem, descrição), mais recentes primeiro. `GET /api/audit/logs/reference?ref=…`. |
 | DR-05 | A referência é procurada como palavra inteira: FT-2026/2 não traz os eventos de FT-2026/20. Referências com menos de 3 caracteres não devolvem nada. |
-| DR-06 | Só se procura uma referência real: um número de documento (letras e algarismos) ou o nome de um cliente ou artigo conhecido. Para outros registos o separador explica que não há número a que o histórico se possa ligar. Sem permissão (403), diz que o perfil não tem acesso. |
+| DR-06 | Só se procura uma referência real: um número de documento (letras e algarismos) ou o nome de um cliente ou artigo conhecido. Para outros registos diz "Ainda não existe nenhum histórico para este registo." Sem permissão (403), diz que o perfil não tem acesso. Sem eventos, ou se o histórico não puder ser lido, diz "Ainda não existe nenhum histórico para FT-2026/2." (decisão do responsável, 2026-12-06). |
 | DR-07 | "Copiar" põe no clipboard um texto limpo: título, linha de contexto, "Campo: valor" e o histórico. |
 | DR-08 | "Exportar PDF" (botão verde) gera o PDF com o cabeçalho da empresa pelo mesmo serviço da exportação de tabelas (`/api/print`), com os campos e o histórico. |
 

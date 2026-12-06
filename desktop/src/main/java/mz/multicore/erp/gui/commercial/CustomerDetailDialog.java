@@ -52,7 +52,7 @@ public class CustomerDetailDialog {
         dialog.addKpi("Ref. Fidelidade", refStr, "Cartão / Identificador", UIHelper.ACCENT, "fas-id-card");
 
         // Abas
-        dialog.addTab("Dados Cadastrais & Fiscais", "fas-id-badge", UIHelper.ACCENT_BLUE, buildInfoTab());
+        dialog.addTab("Dados Gerais & Fiscais", "fas-id-badge", UIHelper.ACCENT_BLUE, buildInfoTab());
         dialog.addTab("Condições Comerciais", "fas-file-invoice-dollar", UIHelper.APPROVED_GREEN, buildCommercialTab());
 
         // Ações à esquerda
