@@ -1,6 +1,7 @@
 package mz.multicore.erp.gui;
 
 import mz.multicore.erp.gui.components.DialogChrome;
+import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.UserErrors;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
@@ -67,15 +68,7 @@ public class QualityEquipmentFormDialog extends JDialog {
         activeCheck.setForeground(UIHelper.TEXT_LIGHT);
         activeCheck.setFont(Typography.EMPHASIS);
 
-        descriptionArea.setLineWrap(true);
-        descriptionArea.setWrapStyleWord(true);
-        descriptionArea.setFont(Typography.EMPHASIS);
-        JScrollPane descScroll = new JScrollPane(descriptionArea);
-        descScroll.setBorder(BorderFactory.createLineBorder(UIHelper.BORDER));
-        // Three lines tall: inside the GridBag row it collapsed to a 14 px strip (gallery review, 2026-12-05).
-        Dimension descSize = new Dimension(300, 72);
-        descScroll.setPreferredSize(descSize);
-        descScroll.setMinimumSize(descSize);
+        JScrollPane descScroll = NotesArea.wrap(descriptionArea);
         UIHelper.styleSpinner(periodValueSpinner);
         UIHelper.styleSpinner(warningDaysSpinner);
 

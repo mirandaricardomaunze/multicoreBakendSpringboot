@@ -40,6 +40,22 @@ class DialogChromeHarnessTest {
     private static final Set<String> NO_FOOTER = Set.of("MobilePaymentModal.java");
 
     @Test
+    @DisplayName("TC-16b: corpo de formulário desliza quando não cabe; corpo com tabela fica como está")
+    void tc16b_formBodyScrolls() {
+        JPanel form = new JPanel();
+        form.add(NotesArea.wrap(new javax.swing.JTextArea()));
+        JPanel framed = DialogChrome.frame("fas-check", "T", "S", form, null);
+        assertThat(((BorderLayout) framed.getLayout()).getLayoutComponent(BorderLayout.CENTER))
+                .as("formulário (mesmo com observações) dentro de scroll").isInstanceOf(ArrowScrollPanel.class);
+
+        JPanel withTable = new JPanel(new BorderLayout());
+        withTable.add(new javax.swing.JScrollPane(new javax.swing.JTable()), BorderLayout.CENTER);
+        JPanel framedTable = DialogChrome.frame("fas-check", "T", "S", withTable, null);
+        assertThat(((BorderLayout) framedTable.getLayout()).getLayoutComponent(BorderLayout.CENTER))
+                .as("a tabela continua a encher o diálogo").isSameAs(withTable);
+    }
+
+    @Test
     @DisplayName("TC-16: moldura comum — cabeçalho comum, margem XL, rodapé à direita sob uma linha")
     void tc16_everyDialogUsesTheSharedFrame() throws IOException {
         JButton cancel = new JButton("Cancelar");
