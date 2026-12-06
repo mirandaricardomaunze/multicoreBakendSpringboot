@@ -152,9 +152,11 @@ class UiPrecisionHarnessTest {
 
         JLabel value = new JLabel("0 Artigos");
         ModernPanel alerts = KpiCard.createCard("Alertas", value, "Stock baixo", "fas-exclamation-triangle", UIHelper.REJECTED_RED);
-        assertEquals(KpiCard.slatePalette(UIHelper.isLight()).accent, alerts.getClientProperty(KpiAccent.ICON_ACCENT));
+        Color red = KpiCard.redPalette(UIHelper.isLight()).accent;
+        assertEquals(red, alerts.getClientProperty(KpiAccent.ICON_ACCENT), "ícone com cor mesmo a zero; o aviso é a faixa");
+        assertEquals(KpiCard.slatePalette(UIHelper.isLight()).accent, alerts.getClientProperty("kpi.accent"));
         value.setText("3 Artigos");
-        assertEquals(KpiCard.redPalette(UIHelper.isLight()).accent, alerts.getClientProperty(KpiAccent.ICON_ACCENT));
+        assertEquals(red, alerts.getClientProperty(KpiAccent.ICON_ACCENT));
     }
 
     @Test // UP-13

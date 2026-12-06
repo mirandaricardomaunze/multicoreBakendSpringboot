@@ -20,6 +20,7 @@ public class ActionMenuButton extends ModernButton {
         setToolTipText(text);
         getAccessibleContext().setAccessibleName(text);
         setIcon(UIHelper.icon("fas-chevron-down", 12));
+        setIconTint(UIHelper.ACCENT_BLUE); // dropdown chevron in the action colour on outline buttons
         popup.setBorder(javax.swing.BorderFactory.createCompoundBorder(
                 javax.swing.BorderFactory.createLineBorder(UIHelper.BORDER),
                 new EmptyBorder(Spacing.XS, Spacing.XS, Spacing.XS, Spacing.XS)));

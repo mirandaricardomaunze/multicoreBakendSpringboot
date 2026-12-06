@@ -37,7 +37,7 @@ final class UiFormComponentStyler {
         Objects.requireNonNull(refreshAction, "A acção de actualização é obrigatória.");
         // Outline from birth: outside a tableCardTop it stayed a solid blue block (live gallery, 2026-11-29).
         ModernButton button = ButtonStyles.outline(new ModernButton("Actualizar", UIHelper.SECONDARY, UIHelper.SECONDARY_HOVER));
-        button.setIcon(UIHelper.icon("fas-sync-alt", 14, UIHelper.TEXT_LIGHT));
+        button.setIcon(UIHelper.icon("fas-sync-alt", 14, UIHelper.ACCENT_BLUE));
         button.setToolTipText("Carregar os dados mais recentes");
         button.getAccessibleContext().setAccessibleName("Actualizar dados");
         button.addActionListener(event -> refreshAction.run());

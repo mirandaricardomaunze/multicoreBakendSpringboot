@@ -6,7 +6,7 @@ import java.util.Set;
 /**
  * Colour of a button icon by the action it stands for, used when the icon was created without a colour of its own
  * (the white default) and white does not read on the button. Destructive = red, create/confirm/export = green,
- * navigation and closing = neutral (text colour), every other action = brand blue.
+ * navigation and closing = neutral (text colour), every other action (refresh and undo included) = brand blue.
  */
 final class ButtonIconPalette {
 
@@ -14,7 +14,7 @@ final class ButtonIconPalette {
             "fas-times", "fas-chevron-left", "fas-chevron-right", "fas-chevron-up", "fas-chevron-down",
             "fas-angle-left", "fas-angle-right", "fas-angle-double-left", "fas-angle-double-right",
             "fas-angle-double-up", "fas-angle-double-down",
-            "fas-arrow-left", "fas-arrow-right", "fas-sync-alt", "fas-sync", "fas-redo", "fas-undo",
+            "fas-arrow-left", "fas-arrow-right",
             "fas-ellipsis-h", "fas-ellipsis-v", "fas-bars", "fas-caret-down", "fas-sign-out-alt");
 
     private static final Set<String> DESTRUCTIVE = Set.of(

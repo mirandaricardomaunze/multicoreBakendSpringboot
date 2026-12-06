@@ -9,7 +9,7 @@ import java.awt.Container;
 /**
  * Cor do cartão. A faixa só tem cor num alerta com valor (vermelho, âmbar, laranja); os restantes ficam no cinzento
  * do tema (docs/KPI_FAIXA_COMPACTA_SPEC.md KFC-08). O ícone leva sempre a cor da métrica, para o painel se ler por
- * cor (KFC-09, 2026-12-05); só um alerta a zero fica neutro, para não alarmar sem motivo.
+ * cor (KFC-09, 2026-12-06), também num alerta a zero: o aviso é a faixa, não o ícone.
  */
 final class KpiAccent {
 
@@ -24,7 +24,7 @@ final class KpiAccent {
             boolean alertWithValue = alert && (value == null || !isZero(value.getText()));
             Color neutral = KpiCardPalette.slatePalette(UIHelper.isLight()).accent;
             Color accent = alertWithValue ? palette.accent : neutral;
-            Color iconAccent = UIHelper.isHighContrast() ? UIHelper.TEXT_LIGHT : (alert && !alertWithValue ? neutral : palette.accent);
+            Color iconAccent = UIHelper.isHighContrast() ? UIHelper.TEXT_LIGHT : palette.accent;
             card.putClientProperty("kpi.accent", accent);
             card.putClientProperty(ICON_ACCENT, iconAccent);
             if (iconLabel != null) iconLabel.setIcon(UIHelper.icon(iconCode, iconLabel.getIcon().getIconHeight(), iconAccent));

@@ -147,8 +147,8 @@ final class ModernButtonPainter {
         Color bg = btn.getBackground() != null ? btn.getBackground() : new Color(59, 130, 246);
         Color currentFg = btn.getForeground();
         if (!btn.isEnabled()) {
-            if (btn.getIcon() instanceof FontIcon fi) {
-                fi.setIconColor(ThemeColors.controlSubtle());
+            if (btn.getIcon() instanceof FontIcon fi) { // disabled: the action colour faded, not one grey for every action
+                fi.setIconColor(UIHelper.blendColors(btn.resolveIconColor(), bg, 0.55f));
             }
         } else if (currentFg == null || UIHelper.contrastRatio(bg, currentFg) < 3.0) {
             Color safeFg = UIHelper.readableTextOn(bg);
