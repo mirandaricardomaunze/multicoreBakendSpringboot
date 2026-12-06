@@ -52,7 +52,8 @@ final class MainFrameNotificationCoordinator {
         bell.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         bell.setToolTipText("Notificações");
 
-        JLabel icon = new JLabel(UIHelper.icon("fas-bell", 19, UIHelper.TEXT_MUTED));
+        // Amber bell: darker amber on the light theme so it still reads on white.
+        JLabel icon = new JLabel(UIHelper.icon("fas-bell", 19, UIHelper.isLight() ? UIHelper.KPI_WARNING_DARK : UIHelper.PENDING_YELLOW));
         bell.add(icon);
         bell.add(notificationBadgeLabel);
 
