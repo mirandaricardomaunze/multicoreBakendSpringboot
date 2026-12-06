@@ -74,11 +74,9 @@ public final class AccountingPeriodsTab extends JPanel {
         AccountingPeriodRows.Row row = selected();
         if (row == null) return;
         JTextArea reason = new JTextArea(3, 36);
-        reason.setLineWrap(true);
-        reason.setWrapStyleWord(true);
         boolean accepted = new ModernFormDialog(SwingUtilities.getWindowAncestor(this), "Reabrir " + row.label(),
                 "fas-lock-open", "Reabrir um mês fechado fica registado na auditoria com o motivo.",
-                UIHelper.createDialogForm("Motivo:", new JScrollPane(reason)))
+                UIHelper.createDialogForm("Motivo:", NotesArea.wrap(reason)))
                 .setConfirmButton("Reabrir", "fas-lock-open").showDialog();
         if (!accepted) return;
         String text = reason.getText().trim();
