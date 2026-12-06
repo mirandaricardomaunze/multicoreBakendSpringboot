@@ -118,6 +118,16 @@ concluídos devem ser movidos para `tasks/archive/` no fecho de cada fase.
     plurais em bruto (FN-12/FN-13, `DisplayCounts`/`DisplayDurations`), auditoria toda em português (`AuditActionCatalog`),
     semente moçambicana, POS com 3 colunas e nomes em 2 linhas (PD-16/17), Painel sem "+100%" nem 100% inventado,
     botões de contorno de raiz, margem única dos módulos (ECR-12), cor dos KPIs só em alertas (KFC-08). SPEC `docs/GALERIA_VISUAL_SPEC.md`.
+57. **Sessão expirada (2026-12-04):** um 401 com sessão avisa uma vez e volta ao login, em vez de "O servidor recusou
+    o pedido" em todos os ecrãs. SPEC `docs/SESSAO_EXPIRADA_SPEC.md`.
+58. **Revisão da galeria nos três temas (2026-12-05):** 378 imagens revistas e corrigidas (desactivados, spinners, formatos,
+    botões principais, cortes). Registo em `docs/GALERIA_VISUAL_SPEC.md` §4.
+59. **"Ver detalhes" limpo (2026-12-06, decisão do responsável):** sem cardinais nem jargão, valores como na tabela,
+    histórico real (`GET /api/audit/logs/reference`) e exportação PDF. SPEC `docs/DETALHES_REGISTO_SPEC.md`.
+60. **Recebimentos e métodos de pagamento (2026-12-06):** um só catálogo (`PaymentMethods`, "CASH" lê-se "Numerário") e um
+    só formulário (`PaymentForm`). SPEC `docs/PAGAMENTOS_DIALOGO_SPEC.md`.
+61. **Diálogos com o mesmo desenho e mensagens próprias (2026-12-06, decisão do responsável):** subtítulo próprio em todos
+    os formulários; resultados com número, nome ou valor, sem "com sucesso". SPEC `docs/DIALOGOS_SPEC.md`.
 
 35. **Painel Executivo com Tema e Modais Próprios:**
     - O painel abre no tema da aplicação e acompanha a troca de tema sem fechar.
