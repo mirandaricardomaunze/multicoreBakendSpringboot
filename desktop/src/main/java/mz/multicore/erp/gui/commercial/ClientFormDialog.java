@@ -45,7 +45,10 @@ public final class ClientFormDialog {
                 "", nameForm, "", taxForm, "", emailForm, "", addressForm, "", termsForm, "", creditForm);
 
         String title = existing == null ? "Novo Cliente" : "Editar Cliente — " + existing.name();
-        ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow, title, null, "Dados do cliente", form);
+        ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow, title,
+                existing == null ? "fas-user-plus" : "fas-edit",
+                existing == null ? "Registe um novo cliente com NUIT, contactos e condições de crédito."
+                        : "Alterar os dados do cliente " + existing.name() + ".", form);
         dialog.setOnSaveAsync(() -> {
             boolean valid = nameForm.validateMinLength(3, "Nome")
                     & taxForm.validateNuit()
@@ -70,7 +73,8 @@ public final class ClientFormDialog {
         });
 
         if (dialog.showDialog()) {
-            ToastManager.success(parent, existing == null ? "Cliente criado." : "Cliente actualizado.");
+            ToastManager.success(parent, "Cliente «" + nameField.getText().trim()
+                    + (existing == null ? "» criado." : "» actualizado."));
             if (onSuccess != null) onSuccess.run();
         }
     }

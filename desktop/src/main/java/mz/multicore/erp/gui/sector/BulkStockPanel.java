@@ -162,9 +162,10 @@ public class BulkStockPanel extends JPanel {
         if (dialog.showDialog() && saved[0] != null) {
             BulkMeasurementDTO dto = saved[0];
             reload();
-            ToastManager.success(this, "APPLIED".equals(dto.status()) ? "Medição registada e stock acertado."
-                    : "PENDING_APPROVAL".equals(dto.status()) ? "Medição registada: aguarda aprovação de um gestor."
-                    : "Medição registada: o monte bate certo com o sistema.");
+            String measured = "Medição de «" + dto.productName() + "» registada";
+            ToastManager.success(this, "APPLIED".equals(dto.status()) ? measured + " e stock acertado."
+                    : "PENDING_APPROVAL".equals(dto.status()) ? measured + ": aguarda aprovação de um gestor."
+                    : measured + ": o monte bate certo com o sistema.");
         }
     }
 
@@ -304,7 +305,8 @@ public class BulkStockPanel extends JPanel {
         UIHelper.submitAsync(button, () -> approve ? api.approve(companyId, m.id()) : api.reject(companyId, m.id(), finalReason.trim()),
                 done -> {
                     reload();
-                    ToastManager.success(this, approve ? "Stock acertado." : "Medição rejeitada.");
+                    ToastManager.success(this, approve ? "Stock de «" + m.productName() + "» acertado."
+                            : "Medição de «" + m.productName() + "» rejeitada.");
                 },
                 error -> feedback.show(FeedbackType.ERROR, "Não foi possível decidir a medição", error.getMessage(), null, null));
     }

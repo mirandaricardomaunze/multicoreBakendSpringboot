@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.desktop.client.RecurringContractApiClient;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.recurring.dto.BatchBillingResultDTO;
@@ -39,9 +40,9 @@ public final class RecurringContractsOperationsCoordinator {
             protected void done() {
                 try {
                     BatchBillingResultDTO result = get();
-                    String formattedTotal = currencyFmt != null ? currencyFmt.format(result.totalBilledAmount()) : String.valueOf(result.totalBilledAmount());
-                    String msg = String.format("Faturação em lote concluída com sucesso: %d contratos processados, %d faturas geradas (%s MT).",
-                            result.contractsProcessed(), result.invoicesGenerated(), formattedTotal);
+                    String msg = "Faturação em lote concluída: " + result.contractsProcessed()
+                            + " contratos processados, " + result.invoicesGenerated() + " faturas emitidas ("
+                            + DisplayNumbers.money(result.totalBilledAmount()) + " MT).";
                     if (feedback != null) feedback.show(FeedbackType.SUCCESS, msg);
                     if (reload != null) reload.run();
                     if (feedback != null && !result.errors().isEmpty()) {

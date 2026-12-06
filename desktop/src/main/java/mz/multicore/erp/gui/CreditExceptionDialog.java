@@ -2,6 +2,7 @@ package mz.multicore.erp.gui;
 
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.ButtonStyles;
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.CreditRiskApiClient;
 import mz.multicore.erp.gui.components.*;
@@ -107,8 +108,9 @@ public final class CreditExceptionDialog {
                     dialog.dispose();
                     try {
                         ApprovalRequestDTO approval = get();
-                        ToastManager.success(parent,
-                                "Pedido de excepção submetido com sucesso. ID: #" + approval.id() + " (Perfil: " + approval.requiredRole() + ")");
+                        ToastManager.success(parent, "Pedido de excepção de crédito de "
+                                + DisplayNumbers.money(approval.amount()) + " MT para " + selected.clientName()
+                                + " submetido ao perfil " + UIHelper.humanRole(approval.requiredRole()) + ".");
                         if (onSuccess != null) onSuccess.run();
                     } catch (Exception ex) {
                         UserErrors.toast(parent, "submeter excepção", ex);

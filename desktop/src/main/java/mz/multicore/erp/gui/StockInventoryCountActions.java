@@ -220,7 +220,7 @@ final class StockInventoryCountActions {
                             d.signum() > 0 ? "+" : "", d.stripTrailingZeros().toPlainString()));
                 }
             }
-            owner.showStockNotice(FeedbackType.SUCCESS, "Inventário aplicado",
+            owner.showStockNotice(FeedbackType.SUCCESS, "Inventário de " + result.warehouseName() + " aplicado",
                     DisplayCounts.of(applied, "artigo reconciliado", "artigos reconciliados") + ".\n"
                             + (diffs.length() == 0 ? "Sem diferenças face ao sistema." : "Diferenças:\n" + diffs));
             }, this::showError);

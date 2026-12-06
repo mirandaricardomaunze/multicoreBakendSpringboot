@@ -82,7 +82,7 @@ final class BankReconciliationMatchDialogs {
         });
 
         if (dlg.showDialog()) {
-            ToastManager.success(owner, "Movimento conciliado manualmente!");
+            ToastManager.success(owner, "Movimento «" + item.description() + "» conciliado manualmente.");
             owner.onStatementChanged();
         }
     }
@@ -121,7 +121,8 @@ final class BankReconciliationMatchDialogs {
         });
 
         if (dlg.showDialog()) {
-            ToastManager.success(owner, "Encargo bancário debitado e conciliado!");
+            ToastManager.success(owner,
+                    "Encargo bancário «" + descField.getText().trim() + "» debitado e conciliado.");
             owner.onStatementChanged();
         }
     }

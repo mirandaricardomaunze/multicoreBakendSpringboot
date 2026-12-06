@@ -98,7 +98,8 @@ final class HREmployeeDocumentsDialog {
                 notesField.getText().trim().isEmpty() ? null : notesField.getText().trim());
         UIHelper.runWithProgress(owner, "A gravar documento…",
                 () -> owner.hrApiClient.saveEmployeeDocument(request),
-                ignored -> owner.showSuccess("Documento registado."),
+                ignored -> owner.showSuccess("Documento " + typeCombo.getSelectedItem() + " de "
+                        + employee.name() + " registado."),
                 owner::showActionError);
     }
 }

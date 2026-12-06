@@ -37,7 +37,7 @@ public class ClientesOperationsCoordinator {
 
         try {
             comercialApiClient.deleteClient(client.id());
-            ToastManager.success(parent, "Cliente eliminado.");
+            ToastManager.success(parent, "Cliente «" + client.name() + "» eliminado.");
             if (onSuccess != null) onSuccess.run();
         } catch (Exception ex) {
             if (feedback != null) {

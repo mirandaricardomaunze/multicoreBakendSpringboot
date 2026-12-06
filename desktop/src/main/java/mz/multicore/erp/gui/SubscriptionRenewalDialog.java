@@ -166,7 +166,8 @@ public final class SubscriptionRenewalDialog extends JDialog {
                         () -> subscriptionClient.renewSubscription(new SelfServiceSubscriptionPaymentRequest(planKey, months, prov.name(), phone, approvedRef, "Pagamento aprovado via " + prov.getDisplayName())),
                         result -> {
                             if (result.success()) {
-                                ToastManager.success(UIHelper.mainWindow, "Plano " + planKey + " activado com sucesso! Ref: " + approvedRef);
+                                ToastManager.success(UIHelper.mainWindow, "Plano activado por " + months
+                                        + (months == 1 ? " mês" : " meses") + " (referência " + approvedRef + ").");
                                 if (onSuccess != null) onSuccess.accept(result.subscription());
                                 dispose();
                             }

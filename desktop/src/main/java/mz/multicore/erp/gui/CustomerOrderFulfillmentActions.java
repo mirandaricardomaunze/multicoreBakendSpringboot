@@ -120,7 +120,8 @@ final class CustomerOrderFulfillmentActions {
                                 () -> api.confirmOrderPicking(id, request),
                                 saved -> {
                                     owner.loadOrdersTable();
-                                    owner.showCommercialSuccess("Conferência de separação concluída com sucesso.");
+                                    owner.showCommercialSuccess("Conferência de separação da encomenda "
+                                            + saved.orderNumber() + " concluída.");
                                 },
                                 err -> showError(owner, "concluir conferência de separação", err))),
                 error -> showError(owner, "carregar conferência de separação", error));

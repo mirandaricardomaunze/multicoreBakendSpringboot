@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.gui.pos.PosBlindCloseDialog;
@@ -23,7 +24,7 @@ final class PosCashSessionActions {
         Long companyId = CurrentUserContext.getCurrentCompanyId();
         UIHelper.runWithProgress(owner, "A abrir caixa",
                 () -> owner.posApiClient.openSession(operator, bal, companyId), opened -> {
-            owner.showPosSuccess("Sessão de caixa aberta com sucesso.");
+            owner.showPosSuccess("Sessão de caixa aberta com " + DisplayNumbers.money(bal) + " MT na gaveta.");
             owner.refreshSessionState();
         }, error -> showError("Não foi possível abrir a sessão de caixa", error));
     }
@@ -102,7 +103,10 @@ final class PosCashSessionActions {
                         "A registar movimento de caixa…",
                         () -> owner.posApiClient.addCashMovement(sessionId, type, amt, desc),
                         ignored -> {
-                            owner.showPosSuccess("Movimento de caixa (" + type + ") de " + amt + " MT registado com sucesso.");
+                            boolean supply = "SUPRIMENTO".equals(type);
+                            owner.showPosSuccess((supply ? "Suprimento de " : "Sangria de ")
+                                    + DisplayNumbers.money(amt) + " MT " + (supply ? "registado" : "registada")
+                                    + " na caixa («" + desc + "»).");
                             owner.refreshSessionState();
                         },
                         error -> showError("Não foi possível registar o movimento de caixa", error)

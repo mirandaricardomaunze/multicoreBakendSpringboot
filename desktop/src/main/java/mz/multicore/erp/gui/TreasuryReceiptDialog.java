@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.desktop.client.FinanceApiClient;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.comercial.dto.InvoiceDTO;
@@ -71,7 +72,10 @@ public final class TreasuryReceiptDialog {
         });
 
         if (dlg.showDialog()) {
-            ToastManager.success(parent, "Recebimento registado; saldo da conta actualizado.");
+            InvoiceDTO paid = approvedInvoices.get(Math.max(0, invoiceCombo.getSelectedIndex()));
+            TreasuryAccountDTO paidInto = accounts.get(Math.max(0, accountCombo.getSelectedIndex()));
+            ToastManager.success(parent, "Recebimento da fatura " + paid.invoiceNumber() + " ("
+                    + DisplayNumbers.money(paid.totalAmount()) + " MT) registado em " + paidInto.name() + ".");
             if (onSuccess != null) onSuccess.run();
         }
     }

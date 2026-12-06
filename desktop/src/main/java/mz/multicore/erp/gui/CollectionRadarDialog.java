@@ -270,7 +270,8 @@ public class CollectionRadarDialog {
             String text = messageArea.getText();
             if (text != null && !text.isBlank()) {
                 Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
-                ToastManager.success(parent, "Mensagem copiada para a área de transferência!");
+                ToastManager.success(parent, "Lembrete por " + channelCombo.getSelectedItem()
+                        + " copiado para a área de transferência.");
             }
         });
         actionsRow.add(copyBtn);

@@ -127,7 +127,7 @@ public final class BillOrderDialog {
                 SwingUtilities.getWindowAncestor(owner),
                 FeedbackType.INFO,
                 "Emitir Guia de Transporte",
-                "Fatura " + invoice.invoiceNumber() + " emitida com sucesso a partir da encomenda " + order.orderNumber() + "!\n"
+                "Fatura " + invoice.invoiceNumber() + " emitida a partir da encomenda " + order.orderNumber() + ".\n"
                 + "O stock foi movimentado pelo faturador.\n\n"
                 + "Deseja emitir e visualizar a Guia de Remessa / Transporte agora para acompanhar a mercadoria?",
                 "Emitir Guia");

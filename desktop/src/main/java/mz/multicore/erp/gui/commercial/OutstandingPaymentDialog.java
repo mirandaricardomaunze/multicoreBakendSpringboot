@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.desktop.client.POSApiClient;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.PaymentForm;
@@ -57,7 +58,8 @@ public final class OutstandingPaymentDialog {
                 })
                 .showDialog();
         if (received) {
-            ToastManager.success(parent, "Pagamento registado.");
+            ToastManager.success(parent, "Pagamento de " + DisplayNumbers.money(form.amount()) + " MT da fatura "
+                    + invoice.invoiceNumber() + " de " + invoice.buyerName() + " registado.");
             onSuccess.run();
         }
     }

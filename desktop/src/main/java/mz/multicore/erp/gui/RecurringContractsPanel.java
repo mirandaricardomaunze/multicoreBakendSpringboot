@@ -199,7 +199,7 @@ public final class RecurringContractsPanel extends JPanel {
 
     private void openNewContractDialog() {
         if (RecurringContractFormDialog.show(this, contractApiClient)) {
-            feedback.show(FeedbackType.SUCCESS, "Contrato registado com sucesso.");
+            feedback.show(FeedbackType.SUCCESS, "Novo contrato de faturação recorrente registado.");
             loadContracts();
         }
     }

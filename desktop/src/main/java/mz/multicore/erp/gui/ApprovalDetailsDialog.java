@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.desktop.client.ApprovalApiClient;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
@@ -116,7 +117,8 @@ public final class ApprovalDetailsDialog extends JDialog {
         UIHelper.submitAsync(trigger, () -> {
             approvalApiClient.rejectRequest(request.id(), reason); return null;
         }, ignored -> {
-            decisionTaken = true; ToastManager.success(this, "Documento rejeitado com sucesso.");
+            decisionTaken = true; ToastManager.success(this, humanType(request.documentType()) + " "
+                    + request.documentId() + " — pedido de aprovação rejeitado.");
             dispose(); if (onDecisionCompleted != null) onDecisionCompleted.run();
         }, error -> UserErrors.toast(this, "rejeitar", error));
     }
@@ -135,7 +137,8 @@ public final class ApprovalDetailsDialog extends JDialog {
         UIHelper.submitAsync(trigger, () -> {
             approvalApiClient.approveRequest(request.id(), "Aprovado via Central de Aprovações."); return null;
         }, ignored -> {
-            decisionTaken = true; ToastManager.success(this, "Documento aprovado com sucesso!");
+            decisionTaken = true; ToastManager.success(this, humanType(request.documentType()) + " " + request.documentId()
+                    + " — pedido de aprovação aceite (" + DisplayNumbers.money(request.amount()) + " MT).");
             dispose(); if (onDecisionCompleted != null) onDecisionCompleted.run();
         }, error -> UserErrors.toast(this, "aprovar", error));
     }

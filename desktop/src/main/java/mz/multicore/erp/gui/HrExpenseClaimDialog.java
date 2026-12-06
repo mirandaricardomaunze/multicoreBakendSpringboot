@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.hr.dto.CreateExpenseClaimRequest;
 import mz.multicore.erp.modules.hr.dto.EmployeeDTO;
@@ -56,7 +57,7 @@ public final class HrExpenseClaimDialog {
             String cat = categoryCombo.getSelectedItem().toString().split(" ")[0];
             CreateExpenseClaimRequest request = new CreateExpenseClaimRequest(emp.id(), amount, cat, desc);
             UIHelper.runWithProgress(owner, "A submeter despesa…", () -> owner.hrApiClient.submitExpense(request), ignored -> {
-                owner.showSuccess("Despesa submetida.");
+                owner.showSuccess("Despesa de " + DisplayNumbers.money(amount) + " MT de " + emp.name() + " submetida.");
                 onSubmitted.run();
             }, owner::showActionError);
         } catch (IllegalArgumentException ex) {

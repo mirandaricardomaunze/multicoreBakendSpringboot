@@ -28,7 +28,8 @@ public final class AiDocumentComparisonDialog {
         comparison.add(createVersionColumn("Versão " + current.versionNumber(), newText));
 
         Window owner = parent instanceof Window w ? w : SwingUtilities.getWindowAncestor(parent);
-        new ModernFormDialog(owner, "Comparar Versões", "fas-columns", comparison)
+        new ModernFormDialog(owner, "Comparar Versões", "fas-columns",
+                "Versão " + previous.versionNumber() + " ao lado da versão " + current.versionNumber() + ".", comparison)
                 .asReadOnly("Fechar")
                 .setSize(920, 560)
                 .showDialog();

@@ -62,7 +62,7 @@ public final class PhysicalInventoryOperationsCoordinator {
                 "Encerrar Inventário");
         if (confirmed) {
             UIHelper.submitAsync(menu, () -> apiClient.closeAndAdjustStock(currentSession.id()), updated -> {
-                ToastManager.success(parent, "Inventário concluído e stock ajustado com sucesso.");
+                ToastManager.success(parent, "Inventário encerrado e stock do armazém ajustado às contagens.");
                 if (onSuccess != null) onSuccess.accept(updated);
             }, null);
         }

@@ -252,7 +252,8 @@ public class StockTransferVolumeLabelsDialog extends JDialog {
         if (job.printDialog()) {
             try {
                 job.print();
-                ToastManager.show(this, FeedbackType.SUCCESS, "Etiquetas de volume enviadas para a impressora.");
+                ToastManager.show(this, FeedbackType.SUCCESS, (totalVolumes * copiesPerVol) + " etiquetas de volume da guia "
+                        + orDash(transfer.transferNumber()) + " enviadas para a impressora.");
                 dispose();
             } catch (PrinterException ex) {
                 UserErrors.toast(this, "imprimir etiquetas", ex);

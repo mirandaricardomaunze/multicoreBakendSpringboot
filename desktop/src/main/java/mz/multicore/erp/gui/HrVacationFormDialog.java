@@ -53,7 +53,7 @@ public final class HrVacationFormDialog {
             UIHelper.runWithProgress(owner, "A submeter pedido de férias…",
                     () -> owner.hrApiClient.submitVacation(req),
                     ignored -> {
-                        owner.showSuccess("Pedido de férias submetido.");
+                        owner.showSuccess("Pedido de férias de " + emp.name() + " submetido.");
                         onSubmitted.run();
                     }, owner::showActionError);
         } catch (Exception ex) {

@@ -66,7 +66,8 @@ public final class HrContractFormDialog {
                     () -> owner.hrApiClient.createContract(request),
                     ignored -> {
                         if (onSuccess != null) onSuccess.run();
-                        owner.showSuccess("Contrato criado em rascunho; use Activar para o pôr a vigorar.");
+                        owner.showSuccess("Contrato de " + ((EmployeeDTO) employeeCombo.getSelectedItem()).name()
+                                + " criado em rascunho; use Activar para o pôr a vigorar.");
                     }, owner::showActionError);
         } catch (RuntimeException ex) {
             owner.showActionError(ex);

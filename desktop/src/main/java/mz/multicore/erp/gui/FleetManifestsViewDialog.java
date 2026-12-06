@@ -94,6 +94,7 @@ public class FleetManifestsViewDialog {
                 parent,
                 "Manifestos de Carga & Rotas de Distribuição",
                 "fas-route",
+                "Manifestos emitidos, com a viatura, a rota e o estado de cada entrega.",
                 content
         );
 

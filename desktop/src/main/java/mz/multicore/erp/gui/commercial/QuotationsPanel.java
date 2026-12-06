@@ -255,7 +255,7 @@ public final class QuotationsPanel extends JPanel {
     }
 
     void showSuccess(String message) {
-        showNotice(FeedbackType.SUCCESS, "Operação Concluída", message);
+        showNotice(FeedbackType.SUCCESS, "Cotação actualizada", message);
     }
 
     void showError(String action, Throwable error) {

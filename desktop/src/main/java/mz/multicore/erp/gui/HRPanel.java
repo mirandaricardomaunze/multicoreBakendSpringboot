@@ -355,7 +355,7 @@ public class HRPanel extends JPanel {
             Long accountId = PayslipPaymentAccountDialog.choose(this, sel, accounts);
             if (accountId == null) return;
             UIHelper.runWithProgress(this, "A actualizar recibo…", () -> hrApiClient.markPayslipPaid(sel.id(), accountId), ignored -> {
-                showSuccess("Recibo marcado como pago.");
+                showSuccess("Recibo " + sel.payslipNumber() + " de " + sel.employeeName() + " marcado como pago.");
                 loadPayslips();
             }, this::showActionError);
         }, this::showActionError);

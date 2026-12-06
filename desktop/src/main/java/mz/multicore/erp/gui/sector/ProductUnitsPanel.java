@@ -244,7 +244,9 @@ public class ProductUnitsPanel extends JPanel {
         if (current == null) return;
         ProductUnitFormDialog.show(this, unitsApiClient, current, catalog, existing, updated -> {
             apply(updated);
-            ToastManager.success(this, existing == null ? "Unidade adicionada." : "Unidade actualizada.");
+            ToastManager.success(this, existing == null
+                    ? "Nova unidade adicionada a «" + current.productName() + "»."
+                    : "Unidade " + existing.unitName() + " de «" + current.productName() + "» actualizada.");
         });
     }
 
@@ -259,7 +261,7 @@ public class ProductUnitsPanel extends JPanel {
             return unitsApiClient.productUnits(companyId, productId);
         }, updated -> {
             apply(updated);
-            ToastManager.success(this, "Unidade removida.");
+            ToastManager.success(this, "Unidade " + selected.unitName() + " removida de «" + updated.productName() + "».");
         }, error -> feedback.show(FeedbackType.ERROR, "Não foi possível remover a unidade", error.getMessage(), null, null));
     }
 
@@ -286,7 +288,8 @@ public class ProductUnitsPanel extends JPanel {
         });
         if (dialog.showDialog() && result[0] != null) {
             apply(result[0]);
-            ToastManager.success(this, "Unidade base alterada.");
+            ToastManager.success(this, "Unidade base de «" + result[0].productName() + "» alterada para "
+                    + result[0].baseUnit().name() + ".");
         }
     }
 

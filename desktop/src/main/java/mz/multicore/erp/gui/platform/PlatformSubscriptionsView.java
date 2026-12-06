@@ -214,7 +214,7 @@ public class PlatformSubscriptionsView extends JPanel {
         if (sub == null) return;
 
         if (DefineSubscriptionDialog.show(UIHelper.mainWindow, platformApiClient, sub)) {
-            feedbackHandler.showSuccess("Assinatura actualizada.");
+            feedbackHandler.showSuccess("Assinatura de " + sub.companyName() + " actualizada.");
             loadSubscriptions();
         }
     }
@@ -225,7 +225,7 @@ public class PlatformSubscriptionsView extends JPanel {
 
         RecordSubscriptionPaymentDialog dlg = new RecordSubscriptionPaymentDialog(UIHelper.mainWindow, platformApiClient, sub);
         if (dlg.showDialog()) {
-            feedbackHandler.showSuccess("Pagamento registado.");
+            feedbackHandler.showSuccess("Pagamento da assinatura de " + sub.companyName() + " registado.");
             loadSubscriptions();
         }
     }

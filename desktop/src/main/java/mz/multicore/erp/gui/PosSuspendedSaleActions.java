@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ToastManager;
@@ -111,7 +112,7 @@ final class PosSuspendedSaleActions {
         store.remove(sale.id());
         refreshButton();
         if (unavailable.isEmpty()) {
-            ToastManager.success(owner, "Venda retomada.");
+            ToastManager.success(owner, "Venda em espera de " + DisplayNumbers.money(sale.total()) + " MT retomada.");
         } else {
             owner.showPosNotice(FeedbackType.WARNING, "Artigos fora da venda",
                     "Já não existem no catálogo: " + String.join(", ", unavailable) + ".");

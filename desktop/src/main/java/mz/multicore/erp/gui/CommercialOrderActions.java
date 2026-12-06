@@ -93,7 +93,7 @@ final class CommercialOrderActions {
                     SwingUtilities.getWindowAncestor(panel),
                     FeedbackType.INFO,
                     "Emitir Guia de Transporte",
-                    "Encomenda " + orderNum + " faturada com sucesso!\n"
+                    "Encomenda " + orderNum + " faturada.\n"
                             + "Fatura: " + invoice.invoiceNumber() + " (stock movimentado pelo faturador).\n\n"
                             + "Deseja emitir e visualizar a Guia de Remessa / Transporte agora para acompanhar a mercadoria?",
                     "Emitir Guia"
@@ -127,7 +127,7 @@ final class CommercialOrderActions {
             UIHelper.runWithProgress(panel, "A aprovar encomenda…",
                     () -> panel.comercialApiClient.approveOrder(orderId, notes),
                     approved -> {
-                        ToastManager.success(panel, "Encomenda " + orderNum + " aprovada com sucesso! Liberada para o armazém.");
+                        ToastManager.success(panel, "Encomenda " + orderNum + " aprovada e libertada para o armazém.");
                         panel.loadOrdersTable();
                     },
                     error -> panel.showCommercialError("aprovar encomenda", error));
@@ -148,7 +148,7 @@ final class CommercialOrderActions {
             UIHelper.runWithProgress(panel, "A rejeitar encomenda…",
                     () -> panel.comercialApiClient.rejectOrder(orderId, reason.trim()),
                     rejected -> {
-                        ToastManager.show(panel, FeedbackType.WARNING, "Encomenda " + orderNum + " rejeitada com sucesso.");
+                        ToastManager.show(panel, FeedbackType.WARNING, "Encomenda " + orderNum + " rejeitada.");
                         panel.loadOrdersTable();
                     },
                     error -> panel.showCommercialError("rejeitar encomenda", error));

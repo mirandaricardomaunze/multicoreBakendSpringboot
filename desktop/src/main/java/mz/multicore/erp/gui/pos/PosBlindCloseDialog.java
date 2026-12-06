@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.pos;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.UserErrors;
 import mz.multicore.erp.gui.components.Spacing;
@@ -160,7 +161,8 @@ public class PosBlindCloseDialog extends JDialog {
                 onCloseSuccess.run();
             }
 
-            ToastManager.show(this, FeedbackType.SUCCESS, "Caixa fechado com sucesso! Pode agora imprimir o Relatório Z.");
+            ToastManager.show(this, FeedbackType.SUCCESS, "Caixa de " + session.operator() + " fechada com "
+                    + DisplayNumbers.money(countedCash) + " MT contados. Pode agora imprimir o Relatório Z.");
         } catch (Exception ex) {
             UserErrors.toast(this, "fechar caixa", ex);
         }

@@ -81,7 +81,7 @@ public class SystemMonitoringTabsBuilder {
         testSoundBtn.setIcon(UIHelper.icon("fas-volume-up", 14, Color.WHITE));
         testSoundBtn.addActionListener(e -> {
             SoundAlertManager.getInstance().playTestAlertAsync();
-            ToastManager.success(parentDialog, "Tom de alarme de emergência disparado para o canal de áudio.");
+            ToastManager.success(parentDialog, "Alarme sonoro de teste tocado no altifalante deste posto.");
         });
         leftActions.add(testSoundBtn);
 

@@ -40,7 +40,8 @@ final class PurchaseInvoiceOperations {
 
         clearPurchaseDraft(owner);
         Window parent = SwingUtilities.getWindowAncestor(owner);
-        ModernFormDialog dlg = new ModernFormDialog(parent, "Registar Compra (Entrada de Stock)", owner.purchaseFormContent);
+        ModernFormDialog dlg = new ModernFormDialog(parent, "Registar Compra (Entrada de Stock)", "fas-file-invoice",
+                "Registe a fatura do fornecedor; os artigos entram no stock do armazém escolhido.", owner.purchaseFormContent);
         dlg.setSize(900, 680);
         PurchaseDTO[] created = new PurchaseDTO[1];
         boolean[] onCredit = new boolean[1];

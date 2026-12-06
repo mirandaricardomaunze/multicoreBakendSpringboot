@@ -207,14 +207,15 @@ public final class AssetsPanel extends JPanel {
 
     private void openNewAssetDialog() {
         if (AssetFormDialog.show(this, assetApiClient)) {
-            feedback.show(FeedbackType.SUCCESS, "Activo registado com sucesso.");
+            feedback.show(FeedbackType.SUCCESS, "Novo activo fixo registado no imobilizado.");
             loadAssets();
         }
     }
 
     private void openDepreciationDialog() {
         if (AssetDepreciationCoordinator.openDepreciationDialog(this, assetApiClient)) {
-            feedback.show(FeedbackType.SUCCESS, "Amortizações processadas com sucesso.");
+            feedback.show(FeedbackType.SUCCESS,
+                    "Amortizações do período calculadas e valor líquido dos activos actualizado.");
             loadAssets();
         }
     }

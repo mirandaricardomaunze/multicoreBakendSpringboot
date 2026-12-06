@@ -207,13 +207,15 @@ public class QualityAssignmentsTab extends JPanel {
         }
         int modelRow = assignmentsTable.convertRowIndexToModel(row);
         Long id = (Long) assignmentsTableModel.getValueAt(modelRow, 0);
+        String returnedLabel = "«" + assignmentsTableModel.getValueAt(modelRow, 4) + "» de "
+                + assignmentsTableModel.getValueAt(modelRow, 1);
         final Long cid = companyIdSupplier != null ? companyIdSupplier.get() : 1L;
 
         UIHelper.runWithProgress(this, "A registar devolução...", () -> {
             qualityApiClient.returnAssignment(id, cid, "Devolvido ao stock");
             return null;
         }, done -> {
-            ToastManager.show(this, FeedbackType.SUCCESS, "Equipamento Devolvido ao stock com sucesso.");
+            ToastManager.show(this, FeedbackType.SUCCESS, "Equipamento " + returnedLabel + " devolvido ao stock.");
             if (onDataChanged != null) onDataChanged.run();
         }, err -> UserErrors.toast(this, "devolver", err));
     }

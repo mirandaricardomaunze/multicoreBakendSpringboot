@@ -89,7 +89,7 @@ final class HRPayrollActions {
         }
         UIHelper.runWithProgress(owner, "A reabrir o mês…",
                 () -> owner.hrApiClient.reopenPayrollPeriod(period[0], period[1], reason),
-                ignored -> owner.showSuccess("Mês reaberto."),
+                ignored -> owner.showSuccess(String.format("Folha de %02d/%d reaberta.", period[1], period[0])),
                 owner::showActionError);
     }
 

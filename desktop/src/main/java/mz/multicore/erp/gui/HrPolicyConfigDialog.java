@@ -69,7 +69,8 @@ final class HrPolicyConfigDialog {
         UIHelper.runWithProgress(owner, "A gravar valores legais…",
                 () -> owner.hrApiClient.createHrPolicy(request),
                 ignored -> {
-                    owner.showSuccess("Valores legais gravados; as retenções passam a ter prazo a partir do próximo apuramento.");
+                    owner.showSuccess("Valores legais «" + request.name() + "» gravados; as retenções passam a ter "
+                            + "prazo a partir do próximo apuramento.");
                     onSaved.run();
                 }, owner::showActionError);
     }

@@ -101,7 +101,8 @@ final class CrmTicketActions {
         });
 
         if (dlg.showDialog()) {
-            owner.showSuccess("Pedido de assistência aberto.");
+            owner.showSuccess("Pedido de assistência «" + subjectField.getText().trim() + "» aberto para "
+                    + clients.get(Math.max(0, clientCombo.getSelectedIndex())).name() + ".");
             owner.refreshData();
         }
     }

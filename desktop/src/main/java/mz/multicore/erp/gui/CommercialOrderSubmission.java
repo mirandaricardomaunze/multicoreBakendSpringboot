@@ -89,7 +89,7 @@ final class CommercialOrderSubmission {
         owner.lastCreatedOrder = updated;
         owner.editingOrder = updated;
         owner.clearOrderEditorDirty();
-        owner.showCommercialSuccess("Encomenda " + updated.orderNumber() + " actualizada com sucesso.");
+        owner.showCommercialSuccess("Encomenda " + updated.orderNumber() + " actualizada.");
         owner.loadOrdersTable();
         owner.backToOrdersList();
         if (warehouseHasWork) offerAdjustmentSheet(owner, updated);

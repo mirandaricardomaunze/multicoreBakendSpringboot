@@ -155,7 +155,7 @@ final class HREmployeeOccupationalHealthDialog {
         if (!confirmed) return;
         UIHelper.runWithProgress(owner, "A pagar exame ocupacional…",
                 () -> owner.hrApiClient.payOccupationalHealthExam(exam.id()),
-                ignored -> owner.showSuccess("Pagamento registado na tesouraria."), owner::showActionError);
+                ignored -> owner.showSuccess("Pagamento de " + UIHelper.formatMzn(exam.cost()) + " do exame registado."), owner::showActionError);
     }
 
     static void openOccupationalHealthCompliance(HRPanel owner) {
@@ -288,7 +288,7 @@ final class HREmployeeOccupationalHealthDialog {
                 cost, blank(invoiceField.getText()), attachmentName[0], attachment[0]);
         UIHelper.runWithProgress(owner, "A registar exame ocupacional…",
                 () -> owner.hrApiClient.registerOccupationalHealthExam(request),
-                ignored -> owner.showSuccess("Exame ocupacional registado; o histórico anterior foi preservado."),
+                ignored -> owner.showSuccess("Exame ocupacional de " + employee.name() + " registado."),
                 owner::showActionError);
     }
 

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.performance;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.ButtonStyles;
 import mz.multicore.erp.desktop.client.PerformanceApiClient;
@@ -180,7 +181,8 @@ public class BonusTab extends JPanel {
                 this,
                 () -> apiClient.approveBonus(selected.id(), new ApproveBonusRequest(selected.calculatedAmount(), "Aprovado via desktop")),
                 res -> {
-                    ToastManager.success(win, "Prémio aprovado com sucesso!");
+                    ToastManager.success(win, "Prémio de " + DisplayNumbers.money(selected.calculatedAmount())
+                            + " MT de " + selected.employeeName() + " aprovado.");
                     reload();
                 },
                 ex -> feedbackPanel.show(FeedbackType.ERROR, "Erro ao aprovar prémio: " + ex.getMessage())
@@ -233,7 +235,8 @@ public class BonusTab extends JPanel {
                         () -> apiClient.adjustBonus(selected.id(), new AdjustBonusRequest(val, just)),
                         res -> {
                             dialog.dispose();
-                            ToastManager.success(window, "Prémio ajustado com sucesso.");
+                            ToastManager.success(window, "Prémio de " + selected.employeeName() + " ajustado para "
+                                    + DisplayNumbers.money(val) + " MT.");
                             reload();
                         },
                         ex -> ModernMessageDialog.show(dialog, FeedbackType.ERROR, "Erro ao ajustar", ex.getMessage())
@@ -269,7 +272,8 @@ public class BonusTab extends JPanel {
         UIHelper.styleTextField(inputField);
         form.add(inputField, BorderLayout.CENTER);
 
-        ModernFormDialog dlg = new ModernFormDialog(win, "Integrar na Folha Salarial", "fas-calendar-alt", form);
+        ModernFormDialog dlg = new ModernFormDialog(win, "Integrar na Folha Salarial", "fas-calendar-alt",
+                "Prémio de " + selected.employeeName() + " no recibo de vencimento do mês indicado.", form);
         dlg.setConfirmButton("Integrar", "fas-check");
         final String[] result = new String[1];
         dlg.setOnSave(() -> {
@@ -291,7 +295,8 @@ public class BonusTab extends JPanel {
                     this,
                     () -> apiClient.integrateBonusWithPayroll(selected.id(), year, month),
                     res -> {
-                        ToastManager.success(win, "Prémio integrado com sucesso no recibo de vencimento!");
+                        ToastManager.success(win, "Prémio de " + selected.employeeName()
+                                + " integrado no recibo de vencimento de " + month + "/" + year + ".");
                         reload();
                     },
                     ex -> feedbackPanel.show(FeedbackType.ERROR, "Erro na integração: " + ex.getMessage())

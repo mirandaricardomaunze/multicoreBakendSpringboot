@@ -90,7 +90,8 @@ final class BusinessUnitFormDialog {
         SwingUtilities.invokeLater(codeField::requestFocusInWindow);
 
         if (dialog.showDialog()) {
-            ToastManager.success(parent, "Linha de negócio gravada com sucesso.");
+            ToastManager.success(parent, "Linha de negócio «" + nameField.getText().trim() + "» "
+                    + (edit == null ? "criada." : "actualizada."));
             onSaved.run();
         }
     }

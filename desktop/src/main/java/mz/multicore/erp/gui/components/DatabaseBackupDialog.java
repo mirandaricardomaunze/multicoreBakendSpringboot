@@ -185,7 +185,7 @@ public class DatabaseBackupDialog extends JDialog {
                     String path = get();
                     if (path != null) {
                         resultSummaryLabel.setIcon(UIHelper.icon("fas-check-circle", 14, UIHelper.APPROVED_GREEN));
-                        resultSummaryLabel.setText("Cópia de segurança gerada com sucesso: " + path);
+                        resultSummaryLabel.setText("Cópia de segurança gerada em " + path + ".");
                         resultSummaryLabel.setForeground(UIHelper.APPROVED_GREEN);
                         loadData();
                     }

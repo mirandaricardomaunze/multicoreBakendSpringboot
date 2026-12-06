@@ -119,7 +119,9 @@ public final class FuelOperationsCoordinator {
         });
 
         if (dialog.showDialog()) {
-            feedback.show(FeedbackType.SUCCESS, "Abastecimento registado e consumo actualizado.");
+            VehicleDTO fueled = (VehicleDTO) vehicleCombo.getSelectedItem();
+            feedback.show(FeedbackType.SUCCESS, "Abastecimento de " + litersField.getText().trim() + " L da viatura "
+                    + fueled.licensePlate() + " registado e consumo actualizado.");
             if (onSuccess != null) onSuccess.run();
         }
     }

@@ -228,7 +228,7 @@ final class FiscalIvaTab {
                 return;
             }
             if (r.valid()) {
-                ToastManager.success(owner, "SAF-T válido face à XSD.");
+                ToastManager.success(owner, "SAF-T de " + month + "/" + year + " validado face ao esquema XSD.");
                 return;
             }
             StringBuilder sb = new StringBuilder(r.message()).append("\n\n");

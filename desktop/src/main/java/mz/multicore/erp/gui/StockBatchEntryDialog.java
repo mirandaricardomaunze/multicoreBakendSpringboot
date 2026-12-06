@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
 import mz.multicore.erp.modules.inventory.dto.RegisterMovementRequest;
@@ -158,7 +159,8 @@ final class StockBatchEntryDialog {
                 batch, serial, desc, expirationDate, "MOVEMENT-" + java.util.UUID.randomUUID());
         UIHelper.runWithProgress(owner, "A registar entrada de lote…",
                 () -> owner.inventoryApiClient.registerMovement(request), ignored -> {
-                    owner.showStockSuccess("Lote registado com sucesso para '" + selectedDTO.name() + "'.");
+                    owner.showStockSuccess("Entrada de " + DisplayNumbers.qty(request.quantity()) + " un de «"
+                            + selectedDTO.name() + "» registada em " + selectedWarehouse.name() + ".");
                     owner.onPanelSelected();
                 }, owner::showStockError);
     }

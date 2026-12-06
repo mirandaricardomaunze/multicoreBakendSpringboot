@@ -30,10 +30,9 @@ public class CustomerDetailDialog {
         ExecutiveDetailDialog dialog = ExecutiveDetailDialog.create(parent, "Ficha do Cliente — " + client.name());
 
         // Iniciais para o avatar
-        String initials = extractInitials(client.name());
         dialog.setTitle(client.name())
                 .setSubtitle("Código: " + (client.code() != null ? client.code() : "CLI-" + client.id()) + " | NUIT: " + (client.taxId() != null ? client.taxId() : "—"))
-                .setHeaderAvatar(initials, UIHelper.ACCENT_BLUE);
+                .setHeaderIcon("fas-user-tie", 0, UIHelper.ACCENT_BLUE);
 
         // Status badge
         dialog.setStatusBadge("Activo", ExecutiveDetailDialog.StatusSeverity.SUCCESS);
@@ -99,12 +98,4 @@ public class CustomerDetailDialog {
         return RecordDetailsDialog.buildPropertySheet(items);
     }
 
-    private String extractInitials(String name) {
-        if (name == null || name.isBlank()) return "CL";
-        String[] parts = name.trim().split("\\s+");
-        if (parts.length == 1) {
-            return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase();
-        }
-        return ("" + parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
-    }
 }

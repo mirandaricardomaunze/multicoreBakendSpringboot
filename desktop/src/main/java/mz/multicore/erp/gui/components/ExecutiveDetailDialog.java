@@ -35,10 +35,12 @@ public class ExecutiveDetailDialog {
     private final Window parent;
     private final JDialog dialog;
 
-    // Cabeçalho
-    private JLabel headerIconLabel;
-    private JLabel titleLabel;
-    private JLabel subtitleLabel;
+    // Cabeçalho (shared DialogChrome header, rebuilt when the title, subtitle or icon change)
+    private JPanel headerHolder;
+    private JPanel badgeHolder;
+    private String iconCode = "fas-file-alt";
+    private String titleText = "";
+    private String subtitleText;
     private JLabel statusBadgeLabel;
 
     // KPIs
@@ -80,9 +82,9 @@ public class ExecutiveDetailDialog {
             );
         }
 
-        JPanel root = new JPanel(new BorderLayout(0, 14));
+        JPanel root = new JPanel(new BorderLayout(0, Spacing.LG));
         root.setBackground(UIHelper.BG_DARK);
-        root.setBorder(new EmptyBorder(Spacing.LG, Spacing.XL, Spacing.LG, Spacing.XL));
+        root.setBorder(new EmptyBorder(Spacing.XL, Spacing.XL, Spacing.XL, Spacing.XL));
 
         // 1. Top Section: Header + KPIs
         JPanel topContainer = new JPanel(new BorderLayout(0, 14));
@@ -107,30 +109,13 @@ public class ExecutiveDetailDialog {
         }
     }
 
+    /**
+     * The shared dialog header (icon badge, title, subtitle, divider: {@link DialogChrome}) with the state pill on the
+     * right. Detail dialogs had their own header with a loose icon and no divider (docs/DIALOGOS_SPEC.md DG-01).
+     */
     private JPanel buildHeader() {
-        JPanel header = new JPanel(new BorderLayout(14, 0));
-        header.setOpaque(false);
-
-        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
-        left.setOpaque(false);
-
-        headerIconLabel = new JLabel();
-        left.add(headerIconLabel);
-
-        JPanel titleBlock = new JPanel(new GridLayout(2, 1, 0, 2));
-        titleBlock.setOpaque(false);
-
-        titleLabel = new JLabel("—");
-        titleLabel.setFont(Typography.TITLE);
-        titleLabel.setForeground(UIHelper.TEXT_LIGHT);
-
-        subtitleLabel = new JLabel("—");
-        subtitleLabel.setFont(Typography.BODY);
-        subtitleLabel.setForeground(UIHelper.TEXT_MUTED);
-
-        titleBlock.add(titleLabel);
-        titleBlock.add(subtitleLabel);
-        left.add(titleBlock);
+        headerHolder = new JPanel(new BorderLayout());
+        headerHolder.setOpaque(false);
 
         statusBadgeLabel = new JLabel("—", SwingConstants.CENTER);
         statusBadgeLabel.setOpaque(true);
@@ -139,13 +124,22 @@ public class ExecutiveDetailDialog {
                 BorderFactory.createLineBorder(ThemeColors.hairline(), 1, true),
                 new EmptyBorder(Spacing.XS, Spacing.MD, Spacing.XS, Spacing.MD)
         ));
-        JPanel badgeHolder = new JPanel(new GridBagLayout());
+        badgeHolder = new JPanel(new GridBagLayout());
         badgeHolder.setOpaque(false);
         badgeHolder.add(statusBadgeLabel);
+        rebuildHeader();
+        return headerHolder;
+    }
 
-        header.add(left, BorderLayout.WEST);
-        header.add(badgeHolder, BorderLayout.EAST);
-        return header;
+    private void rebuildHeader() {
+        JComponent shared = UIHelper.buildPremiumHeader(iconCode, titleText, subtitleText);
+        if (shared instanceof JPanel panel && panel.getLayout() instanceof BorderLayout) {
+            panel.add(badgeHolder, BorderLayout.EAST);
+        }
+        headerHolder.removeAll();
+        headerHolder.add(shared, BorderLayout.CENTER);
+        headerHolder.revalidate();
+        headerHolder.repaint();
     }
 
     private JPanel buildFooter() {
@@ -163,52 +157,41 @@ public class ExecutiveDetailDialog {
 
         footer.add(leftActionsPanel, BorderLayout.WEST);
         footer.add(rightActionsPanel, BorderLayout.EAST);
+        // Same footer as every dialog: divider above, buttons right, the green one last (DialogChrome).
+        footer.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, UIHelper.GRID),
+                new EmptyBorder(Spacing.LG, 0, 0, 0)));
+        footer.putClientProperty(DialogChrome.FOOTER, Boolean.TRUE);
         return footer;
     }
 
     // ─── Fluent API ─────────────────────────────────────────────────────────────
 
     public ExecutiveDetailDialog setTitle(String title) {
-        titleLabel.setText(title);
+        titleText = title == null ? "" : title;
+        rebuildHeader();
         if (dialog != null) {
-            dialog.setTitle(title);
+            dialog.setTitle(titleText);
         }
         return this;
     }
 
     public ExecutiveDetailDialog setSubtitle(String subtitle) {
-        subtitleLabel.setText(subtitle != null && !subtitle.isBlank() ? subtitle : " ");
+        subtitleText = subtitle;
+        rebuildHeader();
         return this;
     }
 
+    /** The icon of the shared header badge; size and colour follow the dialog standard. */
     public ExecutiveDetailDialog setHeaderIcon(String fontAwesome, int size, Color color) {
-        headerIconLabel.setIcon(UIHelper.icon(fontAwesome, size, color));
+        iconCode = fontAwesome;
+        rebuildHeader();
         return this;
     }
 
+    /** Kept for callers: people get the person icon in the shared header badge, like every other dialog. */
     public ExecutiveDetailDialog setHeaderAvatar(String initials, Color bgColor) {
-        int d = 42;
-        headerIconLabel.setIcon(new Icon() {
-            @Override
-            public void paintIcon(Component c, Graphics g, int x, int y) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(bgColor != null ? bgColor : UIHelper.ACCENT);
-                g2.fillOval(x, y, d, d);
-                g2.setColor(Color.WHITE);
-                g2.setFont(Typography.TITLE);
-                FontMetrics fm = g2.getFontMetrics();
-                String text = initials != null ? initials.toUpperCase() : "—";
-                int tx = x + (d - fm.stringWidth(text)) / 2;
-                int ty = y + ((d - fm.getHeight()) / 2) + fm.getAscent();
-                g2.drawString(text, tx, ty);
-                g2.dispose();
-            }
-
-            @Override public int getIconWidth() { return d; }
-            @Override public int getIconHeight() { return d; }
-        });
-        return this;
+        return setHeaderIcon("fas-user", 0, bgColor);
     }
 
     /**

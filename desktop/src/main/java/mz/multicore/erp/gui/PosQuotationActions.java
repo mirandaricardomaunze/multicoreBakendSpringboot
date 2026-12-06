@@ -96,7 +96,7 @@ public class PosQuotationActions {
         owner.updateCartTotal(-1);
         owner.updateQuotationBanner();
 
-        ToastManager.success(owner, "Cotação " + quotation.quotationNumber() + " importada com sucesso ("
+        ToastManager.success(owner, "Cotação " + quotation.quotationNumber() + " importada para o carrinho ("
                 + quotation.lines().size() + " artigos, " + DisplayNumbers.money(quotation.totalAmount()) + " MT).");
     }
 

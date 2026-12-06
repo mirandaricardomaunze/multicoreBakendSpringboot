@@ -73,7 +73,7 @@ final class BankReconciliationOperationsCoordinator {
         UIHelper.loadAsync(owner,
                 () -> owner.apiClient.closeStatement(st.id()),
                 closed -> {
-                    ToastManager.success(owner, "Extracto bancário fechado e reconciliado com sucesso.");
+                    ToastManager.success(owner, "Extracto " + st.statementReference() + " fechado e reconciliado.");
                     owner.onAccountChanged();
                 },
                 error -> owner.showNotice(FeedbackType.ERROR, "Não foi possível fechar extracto", error.getMessage()));
@@ -91,7 +91,7 @@ final class BankReconciliationOperationsCoordinator {
         UIHelper.loadAsync(owner,
                 () -> owner.apiClient.unmatch(item.id()),
                 unmatched -> {
-                    ToastManager.success(owner, "Conciliação desfeita com sucesso.");
+                    ToastManager.success(owner, "Conciliação do movimento «" + item.description() + "» desfeita.");
                     owner.onStatementChanged();
                 },
                 error -> owner.showNotice(FeedbackType.ERROR, "Erro ao desfazer conciliação", error.getMessage()));

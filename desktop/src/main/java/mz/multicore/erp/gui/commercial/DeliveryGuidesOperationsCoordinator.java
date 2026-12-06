@@ -154,7 +154,8 @@ public final class DeliveryGuidesOperationsCoordinator {
             JScrollPane scroll = new JScrollPane(details);
             UIHelper.styleScrollPane(scroll);
             scroll.setPreferredSize(new Dimension(900, 300));
-            ModernFormDialog dlg = new ModernFormDialog(UIHelper.mainWindow, "Caixas e Unidades — " + guide.guideNumber(), "fas-boxes", scroll);
+            ModernFormDialog dlg = new ModernFormDialog(UIHelper.mainWindow, "Caixas e Unidades — " + guide.guideNumber(), "fas-boxes",
+                    "Caixas e unidades que saem com a guia " + guide.guideNumber() + ".", scroll);
             dlg.asReadOnly("Fechar");
             dlg.setSize(920, 480);
             dlg.showDialog();

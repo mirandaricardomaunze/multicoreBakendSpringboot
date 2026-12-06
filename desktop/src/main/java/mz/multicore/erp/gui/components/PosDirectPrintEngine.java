@@ -45,7 +45,8 @@ public class PosDirectPrintEngine {
             );
 
             PdfPrinter.print(pdfBytes, options, jobName == null ? "Talao-POS" : jobName);
-            ToastManager.show(parent, FeedbackType.SUCCESS, "Talão de venda enviado para a impressora.");
+            ToastManager.show(parent, FeedbackType.SUCCESS, "Talão de venda enviado para a impressora "
+                    + (defaultPrinter == null ? "predefinida." : "«" + defaultPrinter + "»."));
             return true;
         } catch (Exception e) {
             ToastManager.show(parent, FeedbackType.ERROR, "Falha na impressão directa: " + e.getMessage());

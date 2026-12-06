@@ -1,6 +1,7 @@
 package mz.multicore.erp.gui;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.StockWasteApiClient;
 import mz.multicore.erp.gui.components.*;
@@ -151,7 +152,8 @@ public final class StockWasteRegistrationDialog {
 
         UIHelper.runWithProgress(parent, "A registar quebra de stock...", () -> wasteApiClient.register(req), res -> {
             if (res.status() == WasteStatus.APPROVED) {
-                ToastManager.success(parent, "Quebra registada e stock abatido com sucesso!");
+                ToastManager.success(parent, "Quebra de " + DisplayNumbers.qty(validQty[0]) + " × «" + selPrd.name()
+                        + "» registada e abatida no armazém «" + selWh.name() + "».");
             } else {
                 ToastManager.show(parent, FeedbackType.INFO, "Registo guardado com estado 'Pendente Aprovação' por exceder a alçada.");
             }

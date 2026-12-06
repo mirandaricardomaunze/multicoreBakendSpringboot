@@ -91,7 +91,7 @@ public class BarcodeScannerProductDetailsCard {
         lblProductDetails.setText("Preço Venda: " + (p.unitPrice() != null ? DisplayNumbers.money(p.unitPrice()) + " MT" : "N/D") + " | Unidade: " + p.saleType());
 
         if (mode != CollectorMode.MANUFACTURING) {
-            lblBomStatus.setText("Artigo verificado com sucesso.");
+            lblBomStatus.setText("Artigo «" + p.name() + "» reconhecido no catálogo.");
             lblBomStatus.setForeground(UIHelper.APPROVED_GREEN);
             btnAction.setEnabled(true);
         }

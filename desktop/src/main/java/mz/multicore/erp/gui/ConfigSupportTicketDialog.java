@@ -40,7 +40,7 @@ public final class ConfigSupportTicketDialog {
         });
 
         if (dlg.showDialog()) {
-            ToastManager.success(owner, "Pedido enviado ao suporte.");
+            ToastManager.success(owner, "Pedido «" + subjectField.getText().trim() + "» enviado ao suporte.");
             if (onRefresh != null) onRefresh.run();
         }
     }

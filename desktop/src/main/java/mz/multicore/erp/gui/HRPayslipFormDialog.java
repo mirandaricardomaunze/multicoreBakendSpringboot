@@ -74,7 +74,7 @@ final class HRPayslipFormDialog {
             UIHelper.runWithProgress(owner, "A gerar recibo de salário…", () -> owner.hrApiClient.createPayslip(req),
                     created -> {
                         owner.loadPayslips();
-                        owner.showSuccess("Recibo " + created.payslipNumber() + " gerado com sucesso.");
+                        owner.showSuccess("Recibo " + created.payslipNumber() + " de " + emp.name() + " gerado.");
                     }, owner::showActionError);
         } catch (IllegalArgumentException ex) {
             owner.showNotice(FeedbackType.ERROR, "Não foi possível gerar o recibo", ex.getMessage());

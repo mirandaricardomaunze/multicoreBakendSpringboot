@@ -61,7 +61,8 @@ final class HrOvertimeRatesDialog {
                     basisField.getText().trim().isEmpty() ? null : basisField.getText().trim());
             UIHelper.runWithProgress(owner, "A gravar acréscimos…",
                     () -> owner.hrApiClient.saveOvertimeRates(request),
-                    ignored -> owner.showSuccess("Acréscimos gravados; os recibos passam a valorizar horas extra por eles."),
+                    ignored -> owner.showSuccess("Acréscimos «" + nameField.getText().trim()
+                            + "» gravados; os recibos passam a valorizar horas extra por eles."),
                     owner::showActionError);
         } catch (NumberFormatException ex) {
             owner.showNotice(FeedbackType.ERROR, "Multiplicadores inválidos", "Introduza números, por exemplo 1.50.");

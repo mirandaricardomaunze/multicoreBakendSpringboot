@@ -187,7 +187,7 @@ public class ExpiryPanel extends JPanel {
         if (companyId == null) return;
         UIHelper.loadAsync(this, () -> api.applyRules(companyId), result -> {
             if (result.created() > 0) ToastManager.success(this, DisplayCounts.of(result.created(), "artigo remarcado", "artigos remarcados") + " pelas regras.");
-            else if (!silent) ToastManager.success(this, "Nada a remarcar: os lotes já têm o desconto das regras.");
+            else if (!silent) ToastManager.success(this, "Nenhum artigo remarcado: os lotes já têm o desconto das regras.");
             loadBoardOnly(companyId);
         }, error -> {
             if (!silent) feedback.show(FeedbackType.ERROR, "Não foi possível aplicar as regras", error.getMessage(), null, null);
@@ -299,7 +299,8 @@ public class ExpiryPanel extends JPanel {
             return () -> { result[0] = api.saveRule(request); return null; };
         });
         if (!dialog.showDialog() || result[0] == null) return;
-        ToastManager.success(this, "Regra de remarcação guardada.");
+        ToastManager.success(this, "Regra de remarcação de «" + (result[0].categoryName() == null
+                ? "Todos os perecíveis" : result[0].categoryName()) + "» guardada (" + pct(result[0].percent()) + ").");
         rulesAppliedOn = null;
         reload();
     }

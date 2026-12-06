@@ -341,21 +341,21 @@ public class StockWastePanel extends JPanel {
             return;
         }
         Long id = (Long) wasteTableModel.getValueAt(row, 0);
+        String wasteLabel = wasteTableModel.getValueAt(row, 6) + " de «" + wasteTableModel.getValueAt(row, 2) + "»";
         String actionTitle = approve ? "Aprovar Registo de Quebra" : "Rejeitar Registo de Quebra";
         String prompt = approve ? "Deseja aprovar esta quebra de stock? O stock será abatido no sistema." : "Indique o motivo da rejeição da quebra:";
-
         JPanel form = new JPanel(new BorderLayout(0, 10));
         form.setOpaque(false);
         JLabel lbl = new JLabel("<html><body style='width:360px'>" + prompt + "</body></html>");
         lbl.setForeground(UIHelper.TEXT_LIGHT);
         lbl.setFont(Typography.EMPHASIS);
         form.add(lbl, BorderLayout.NORTH);
-
         JTextField notesField = new JTextField();
         UIHelper.styleTextField(notesField);
         if (!approve) form.add(notesField, BorderLayout.CENTER);
 
-        ModernFormDialog dlg = new ModernFormDialog(SwingUtilities.getWindowAncestor(this), actionTitle, form);
+        ModernFormDialog dlg = new ModernFormDialog(SwingUtilities.getWindowAncestor(this), actionTitle,
+                approve ? "fas-check" : "fas-times", "Quebra de " + wasteLabel + ".", form);
         dlg.setConfirmButton(approve ? "Aprovar" : "Rejeitar", approve ? "fas-check" : "fas-times");
         final String[] resultNotes = new String[1];
         dlg.setOnSave(() -> {
@@ -369,7 +369,7 @@ public class StockWastePanel extends JPanel {
             wasteApiClient.approve(id, approve, resultNotes[0]);
             return null;
         }, res -> {
-            ToastManager.success(this, "Registo " + (approve ? "aprovado" : "rejeitado") + " com sucesso!");
+            ToastManager.success(this, "Quebra de " + wasteLabel + (approve ? " aprovada." : " rejeitada."));
             reloadData();
         }, err -> UserErrors.toast(this, "processar", err));
     }

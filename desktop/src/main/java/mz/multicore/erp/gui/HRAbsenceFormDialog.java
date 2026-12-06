@@ -65,7 +65,7 @@ final class HRAbsenceFormDialog {
                     docCheck.isSelected()
             );
             UIHelper.runWithProgress(owner, "A registar falta…", () -> owner.hrApiClient.recordAbsence(req), ignored -> {
-                owner.showSuccess("Falta registada.");
+                owner.showSuccess("Falta de " + emp.name() + " registada.");
                 owner.loadAbsences();
             }, owner::showActionError);
         } catch (Exception ex) {

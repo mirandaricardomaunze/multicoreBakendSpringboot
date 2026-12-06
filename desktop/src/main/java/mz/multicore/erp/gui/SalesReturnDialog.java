@@ -224,7 +224,8 @@ public class SalesReturnDialog {
             UIHelper.runWithProgress(dialog.getDialog(), "A processar devolução e Nota de Crédito...", () ->
                     api.processSalesReturn(invoice.id(), req),
                     result -> {
-                        ToastManager.success(parent, "Nota de Crédito " + result.creditNoteNumber() + " emitida com sucesso!");
+                        ToastManager.success(parent, "Nota de Crédito " + result.creditNoteNumber()
+                                + " emitida sobre a fatura " + invoice.invoiceNumber() + ".");
                         dialog.close();
                         if (onSuccess != null) onSuccess.run();
                     },

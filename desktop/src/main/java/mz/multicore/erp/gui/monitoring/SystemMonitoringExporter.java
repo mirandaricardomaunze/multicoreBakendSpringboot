@@ -49,7 +49,7 @@ public final class SystemMonitoringExporter {
             try {
                 File target = chooser.getSelectedFile();
                 Files.writeString(target.toPath(), lastDiagnosticsExport.reportFormattedText());
-                ToastManager.success(dialog, "Relatório exportado com sucesso para: " + target.getAbsolutePath());
+                ToastManager.success(dialog, "Relatório de diagnóstico gravado em " + target.getAbsolutePath() + ".");
             } catch (Exception ex) {
                 UserErrors.toast(dialog, "gravar ficheiro", ex);
             }

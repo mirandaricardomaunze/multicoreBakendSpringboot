@@ -80,8 +80,8 @@ final class WarehouseFormDialog {
                 return owner.inventoryApiClient.createWarehouse(new CreateWarehouseRequest(
                         name, warehouseNumber, capacity, location, companyId, type, allowsSales, manager, phone));
             }, ignored -> {
-                owner.showStockSuccess(editing ? "Armazém '" + name + "' actualizado."
-                        : "Armazém '" + name + "' criado com sucesso.");
+                owner.showStockSuccess(editing ? "Armazém «" + name + "» actualizado."
+                        : "Armazém «" + name + "» criado.");
                 owner.onPanelSelected();
             }, owner::showStockError);
         } catch (NumberFormatException ex) {

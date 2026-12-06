@@ -71,7 +71,9 @@ final class CrmWorkSheetActions {
         });
 
         if (dlg.showDialog()) {
-            owner.showSuccess("Folha de obra gravada; o pedido foi marcado como resolvido.");
+            SupportTicketDTO solved = openTickets.get(Math.max(0, ticketCombo.getSelectedIndex()));
+            owner.showSuccess("Folha de obra do pedido " + solved.id() + " («" + solved.subject()
+                    + "») gravada; o pedido ficou resolvido.");
             owner.refreshData();
         }
     }
@@ -111,7 +113,7 @@ final class CrmWorkSheetActions {
         });
 
         if (dlg.showDialog()) {
-            owner.showSuccess("Folha de obra corrigida.");
+            owner.showSuccess("Folha de obra " + ws.id() + " de " + ws.clientName() + " corrigida.");
             owner.refreshData();
         }
     }
@@ -199,7 +201,7 @@ final class CrmWorkSheetActions {
         });
 
         if (dlg.showDialog()) {
-            owner.showSuccess("Tarifa actualizada.");
+            owner.showSuccess("Tarifa horária de «" + settings.labourProductName() + "» actualizada.");
             owner.refreshData();
         }
     }

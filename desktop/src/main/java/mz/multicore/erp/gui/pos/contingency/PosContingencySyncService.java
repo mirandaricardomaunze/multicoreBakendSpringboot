@@ -81,7 +81,8 @@ public class PosContingencySyncService {
                 synced -> {
                     if (synced > 0) {
                         ToastManager.show(parent, FeedbackType.SUCCESS,
-                                "Sincronização concluída: " + DisplayCounts.of(synced, "venda enviada", "vendas enviadas") + " com sucesso.");
+                                "Sincronização concluída: "
+                                + DisplayCounts.of(synced, "venda enviada", "vendas enviadas") + " ao servidor.");
                     } else if (contingencyManager.getPendingCount() > 0) {
                         ToastManager.show(parent, FeedbackType.WARNING,
                                 "Não foi possível contactar o servidor. A fila continua protegida localmente.");
