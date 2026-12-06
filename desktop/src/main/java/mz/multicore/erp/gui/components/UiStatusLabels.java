@@ -34,6 +34,11 @@ final class UiStatusLabels {
     }
 
     static String humanStatus(String status) {
+        String taxType = taxType(status);
+        if (taxType != null) return taxType;
+        // Payment methods come from the one catalogue (PaymentMethods): the same word in every table and dialog.
+        String paymentMethod = PaymentMethods.labelOf(status);
+        if (paymentMethod != null) return paymentMethod;
         if (status == null || status.isBlank()) return "—";
         String s = status.trim().toUpperCase(Locale.ROOT);
         return switch (s) {
@@ -105,12 +110,6 @@ final class UiStatusLabels {
             case "SUPERADMIN" -> "SuperAdmin";
             case "DEBIT", "DEBITO", "DÉBITO" -> "Débito";
             case "CREDIT", "CREDITO", "CRÉDITO" -> "Crédito";
-            // Métodos de pagamento
-            case "CASH", "DINHEIRO" -> "Dinheiro";
-            case "BANK_TRANSFER" -> "Transferência";
-            case "CARD", "CARTAO", "CARTÃO" -> "Cartão";
-            case "MPESA", "M-PESA" -> "M-Pesa";
-            case "EMOLA", "E-MOLA" -> "E-Mola";
             default -> status.trim().replace('_', ' ');
         };
     }

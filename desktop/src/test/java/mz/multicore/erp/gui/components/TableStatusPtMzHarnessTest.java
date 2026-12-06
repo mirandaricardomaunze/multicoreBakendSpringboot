@@ -85,7 +85,7 @@ class TableStatusPtMzHarnessTest {
         // Financeiro e Pagamentos
         assertEquals("Débito", UIHelper.humanStatus("DEBIT"));
         assertEquals("Crédito", UIHelper.humanStatus("CREDIT"));
-        assertEquals("Dinheiro", UIHelper.humanStatus("CASH"));
+        assertEquals("Numerário", UIHelper.humanStatus("CASH"));
         assertEquals("Transferência", UIHelper.humanStatus("BANK_TRANSFER"));
         assertEquals("Cartão", UIHelper.humanStatus("CARD"));
         assertEquals("M-Pesa", UIHelper.humanStatus("MPESA"));
