@@ -180,7 +180,7 @@ class TableStatusPtMzHarnessTest {
         assertEquals("Disponível", normal.getText());
         assertEquals(UIHelper.APPROVED_GREEN, normal.getForeground());
         assertEquals(SwingConstants.LEFT, normal.getHorizontalAlignment());
-        assertEquals(table.getBackground(), normal.getBackground());
+        assertEquals(UiTableCellStyler.rowBackground(table, 0), normal.getBackground()); // zebra stripe of the active theme
         assertThat(normal.getBorder()).isInstanceOf(EmptyBorder.class);
 
         JLabel selected = (JLabel) renderer.getTableCellRendererComponent(table, "Em stock", true, false, 0, 0);
