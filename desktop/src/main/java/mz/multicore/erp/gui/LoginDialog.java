@@ -2,7 +2,9 @@ package mz.multicore.erp.gui;
 
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
+import mz.multicore.erp.desktop.client.ApiClientException;
 import mz.multicore.erp.desktop.client.AuthApiClient;
+import mz.multicore.erp.desktop.client.DesktopApiClient;
 import mz.multicore.erp.desktop.session.DesktopSession;
 import mz.multicore.erp.gui.components.AboutDialog;
 import mz.multicore.erp.gui.components.ModernButton;
@@ -160,13 +162,28 @@ public class LoginDialog extends JFrame {
                 } catch (Exception ex) {
                     Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
                     setBusy(false);
-                    credentialsCard.setError(cause.getMessage());
+                    credentialsCard.setError(loginFailureMessage(cause));
                     ClientUpdatePrompt.offerIfOutdated(LoginDialog.this, cause, authApiClient.apiConfig());
                     credentialsCard.getPasswordField().setText("");
                     credentialsCard.getPasswordField().requestFocusInWindow();
                 }
             }
         }.execute();
+    }
+
+    /**
+     * Só mostra mensagens escritas por nós (servidor ou cliente). Excepções técnicas do Java
+     * trazem o endereço do servidor no texto ("Connection refused: host/porta") e ficam de fora.
+     */
+    static String loginFailureMessage(Throwable cause) {
+        if (cause instanceof ApiClientException
+                || cause instanceof IllegalStateException) {
+            String message = cause.getMessage();
+            if (message != null && !message.isBlank()) {
+                return message;
+            }
+        }
+        return DesktopApiClient.UNREACHABLE_MESSAGE;
     }
 
     private void setBusy(boolean value) {

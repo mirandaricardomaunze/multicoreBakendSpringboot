@@ -15,6 +15,10 @@ import java.util.List;
 
 public class DesktopApiClient {
 
+    /** Sem o endereço do servidor: quem está ao balcão não precisa de o ver, e não deve ficar exposto. */
+    public static final String UNREACHABLE_MESSAGE =
+            "Não foi possível ligar ao servidor. Verifique a ligação à internet e tente novamente.";
+
     private final DesktopApiConfig config;
     private final DesktopSession session;
     private final HttpClient httpClient;
@@ -220,7 +224,7 @@ public class DesktopApiClient {
             Thread.currentThread().interrupt();
             throw new ApiClientException("A comunicação com o servidor foi interrompida.", ex);
         } catch (IOException | IllegalArgumentException ex) {
-            throw new ApiClientException("Não foi possível comunicar com o servidor em " + config.baseUrl() + ".", ex);
+            throw new ApiClientException(UNREACHABLE_MESSAGE, ex);
         }
     }
 
