@@ -155,10 +155,11 @@ jobs:
           test -n "$DEPLOY_PATH" || { echo 'VPS_DEPLOY_PATH não está definido'; exit 1; }
           test -n "$PRODUCTION_URL" || { echo 'PRODUCTION_URL não está definido'; exit 1; }
           ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
-            "$VPS_USER@$VPS_HOST" "DEPLOY_PATH='$DEPLOY_PATH' PRODUCTION_URL='$PRODUCTION_URL' COMMIT='${{ github.sha }}' bash -s" <<'REMOTE'
+            "$VPS_USER@$VPS_HOST" "DEPLOY_PATH='$DEPLOY_PATH' PRODUCTION_URL='$PRODUCTION_URL' COMMIT='${{ github.sha }}' REPOSITORY='${{ github.repository }}' bash -s" <<'REMOTE'
           set -euo pipefail
           cd "$DEPLOY_PATH"
-          git fetch --prune origin main
+          # Repositório público: HTTPS dispensa chaves do GitHub no VPS.
+          git fetch "https://github.com/$REPOSITORY.git" main
           git checkout --force main
           git reset --hard "$COMMIT"
           test "$(git rev-parse HEAD)" = "$COMMIT"
