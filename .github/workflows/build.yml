@@ -164,11 +164,19 @@ jobs:
           git reset --hard "$COMMIT"
           test "$(git rev-parse HEAD)" = "$COMMIT"
           env GIT_COMMIT="$COMMIT" docker compose up -d --build
-          for attempt in $(seq 1 30); do
-            if docker compose ps --status running backend | grep -q backend; then break; fi
+          # "running" não chega: o Spring + Flyway demoram. Espera pelo HEALTHCHECK da imagem.
+          status=starting
+          for attempt in $(seq 1 60); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q backend)" 2>/dev/null || echo starting)
+            if [ "$status" = healthy ] || [ "$status" = unhealthy ]; then break; fi
             sleep 5
           done
           docker compose ps
-          curl -fsS "$PRODUCTION_URL/actuator/health" >/dev/null
+          if [ "$status" != healthy ]; then
+            echo "Backend não ficou saudável (estado: $status)"
+            docker compose logs --tail 150 backend
+            exit 1
+          fi
+          curl -fsS --retry 10 --retry-delay 3 --retry-all-errors "$PRODUCTION_URL/actuator/health" >/dev/null
           ./scripts/deploy-smoke.sh "$PRODUCTION_URL"
           REMOTE
