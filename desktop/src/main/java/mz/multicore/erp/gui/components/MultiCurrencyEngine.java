@@ -1,9 +1,9 @@
 package mz.multicore.erp.gui.components;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.EnumMap;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -78,8 +78,8 @@ public class MultiCurrencyEngine {
 
     /** Formata o montante com o símbolo da moeda correspondente. */
     public static String formatCurrency(BigDecimal amount, Currency currency) {
-        // pt-MZ like every other amount on screen ("1.460,00 MT"); it used the US format (gallery review, 2026-12-05).
-        String formatted = mz.multicore.erp.architecture.format.DisplayNumbers.money(amount);
+        // pt-MZ, like every other amount on screen: 1.460,00 (never 1,460.00 nor "null").
+        String formatted = DisplayNumbers.money(amount);
         if (currency == Currency.MZN) {
             return formatted + " MT";
         }

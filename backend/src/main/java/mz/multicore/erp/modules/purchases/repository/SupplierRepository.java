@@ -12,4 +12,6 @@ public interface SupplierRepository extends JpaRepository<Supplier, Long> {
     Optional<Supplier> findByIdAndCompanyId(Long id, Long companyId);
     List<Supplier> findByCompanyId(Long companyId);
     List<Supplier> findByCompanyIdAndActiveTrue(Long companyId);
+    boolean existsByTaxIdAndCompanyId(String taxId, Long companyId);
+    Optional<Supplier> findFirstByTaxIdAndCompanyId(String taxId, Long companyId);
 }

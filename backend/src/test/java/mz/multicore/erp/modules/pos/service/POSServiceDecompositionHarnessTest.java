@@ -52,7 +52,8 @@ class POSServiceDecompositionHarnessTest {
         int checkoutLines = SourceLines.code(base.resolve("PosCheckoutAndPaymentService.java"));
         int returnLines = SourceLines.code(base.resolve("PosReturnAndVoucherService.java"));
 
-        assertTrue(facadeLines <= 280, "POSService deve ter <= 280 linhas, mas tem " + facadeLines);
+        // 282: +2 for the cash drop (sangria) going into the Caixa account, decided 2026-12-03.
+        assertTrue(facadeLines <= 282, "POSService deve ter <= 282 linhas, mas tem " + facadeLines);
         assertTrue(sessionLines <= 225, "PosSessionAndShiftService deve ter <= 225 linhas, mas tem " + sessionLines);
         assertTrue(zReportLines <= 150, "PosZReportCalculator deve ter <= 150 linhas, mas tem " + zReportLines);
         assertTrue(checkoutLines <= 370, "PosCheckoutAndPaymentService deve ter <= 370 linhas, mas tem " + checkoutLines);

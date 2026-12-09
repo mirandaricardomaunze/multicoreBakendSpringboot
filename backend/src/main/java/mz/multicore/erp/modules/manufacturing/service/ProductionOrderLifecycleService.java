@@ -5,6 +5,7 @@ import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.company.service.CompanyLookup;
 import mz.multicore.erp.modules.inventory.model.Warehouse;
+import mz.multicore.erp.modules.inventory.service.AverageCostUpdater;
 import mz.multicore.erp.modules.inventory.service.StockLookup;
 import mz.multicore.erp.modules.inventory.service.WarehouseLookup;
 import mz.multicore.erp.modules.manufacturing.dto.CreateProductionOrderRequest;
@@ -36,6 +37,7 @@ public class ProductionOrderLifecycleService {
     private final ApplicationEventPublisher eventPublisher;
     private final mz.multicore.erp.modules.inventory.service.StockMovementRegistrationService movementService;
     private final mz.multicore.erp.modules.numbering.service.DocumentNumberService numbers;
+    private final mz.multicore.erp.modules.inventory.service.AverageCostUpdater averageCost;
 
     @Autowired
     public ProductionOrderLifecycleService(
@@ -46,8 +48,10 @@ public class ProductionOrderLifecycleService {
             StockLookup stockLookup,
             @Autowired(required = false) ApplicationEventPublisher eventPublisher,
             mz.multicore.erp.modules.inventory.service.StockMovementRegistrationService movementService,
-            @Autowired(required = false) mz.multicore.erp.modules.numbering.service.DocumentNumberService numbers) {
+            @Autowired(required = false) mz.multicore.erp.modules.numbering.service.DocumentNumberService numbers,
+            @Autowired(required = false) mz.multicore.erp.modules.inventory.service.AverageCostUpdater averageCost) {
         this.numbers = numbers;
+        this.averageCost = averageCost;
         this.movementService = movementService;
         this.productionOrderRepository = productionOrderRepository;
         this.bomRepository = bomRepository;
@@ -66,10 +70,10 @@ public class ProductionOrderLifecycleService {
         BillOfMaterials bom = bomRepository.findByIdAndCompanyId(request.bomId(), companyId)
                 .orElseThrow(() -> new BusinessRuleException("Ficha técnica não encontrada."));
 
-        Warehouse sourceWh = warehouseLookup.find(request.sourceWarehouseId())
+        Warehouse sourceWh = warehouseLookup.findForCompany(request.sourceWarehouseId(), companyId)
                 .orElseThrow(() -> new BusinessRuleException("Armazém de matérias-primas não encontrado."));
 
-        Warehouse targetWh = warehouseLookup.find(request.targetWarehouseId())
+        Warehouse targetWh = warehouseLookup.findForCompany(request.targetWarehouseId(), companyId)
                 .orElseThrow(() -> new BusinessRuleException("Armazém de produto acabado não encontrado."));
 
         String orderNumber = numbers != null ? numbers.next(mz.multicore.erp.modules.numbering.service.DocumentSeries.PRODUCTION_ORDER)
@@ -118,7 +122,7 @@ public class ProductionOrderLifecycleService {
 
         order.setTotalProductionCost(totalEstimated);
         order.setUnitProductionCost(plannedQty.compareTo(BigDecimal.ZERO) > 0
-                ? totalEstimated.divide(plannedQty, 2, RoundingMode.HALF_UP)
+                ? totalEstimated.divide(plannedQty, AverageCostUpdater.COST_SCALE, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO);
 
         ProductionOrder saved = productionOrderRepository.save(order);
@@ -176,7 +180,9 @@ public class ProductionOrderLifecycleService {
         ProductionShortageCheck.assertAvailable(stockLookup, order);
         BigDecimal actualRawMaterialCost = BigDecimal.ZERO;
         for (ProductionOrderLine line : order.getLines()) {
-            line.setConsumedQuantity(line.getPlannedQuantity());
+            // Decision 2026-12-03: materials follow what was produced; waste is recorded apart, as a write-off.
+            line.setConsumedQuantity(qtyProduced.compareTo(order.getPlannedQuantity()) == 0 ? line.getPlannedQuantity()
+                    : line.getPlannedQuantity().multiply(qtyProduced).divide(order.getPlannedQuantity(), 4, RoundingMode.HALF_UP));
             BigDecimal lineCost = line.getUnitCost().multiply(line.getConsumedQuantity()).setScale(2, RoundingMode.HALF_UP);
             line.setTotalCost(lineCost);
             actualRawMaterialCost = actualRawMaterialCost.add(lineCost);
@@ -186,17 +192,15 @@ public class ProductionOrderLifecycleService {
             }
         }
 
+        BigDecimal totalActualCost = actualRawMaterialCost.add(ProductionCosts.laborAndOverhead(order)).setScale(2, RoundingMode.HALF_UP);
         if (order.getTargetWarehouse() != null) {
+            // The finished product enters at its real cost: its average moves, as in the production plan.
+            if (averageCost != null) averageCost.beforeEntry(order.getTargetProduct(), order.getTargetWarehouse(), qtyProduced, totalActualCost);
             movementService.registerMovement(order.getTargetProduct(), order.getTargetWarehouse(), qtyProduced, "PRODUCTION",
                     order.getOrderNumber(), null, description, null);
         }
-
-        BigDecimal laborOverhead = order.getBom() != null
-                ? order.getBom().getEstimatedLaborCost().add(order.getBom().getEstimatedOverheadCost())
-                : BigDecimal.ZERO;
-        BigDecimal totalActualCost = actualRawMaterialCost.add(laborOverhead).setScale(2, RoundingMode.HALF_UP);
         BigDecimal unitCost = qtyProduced.compareTo(BigDecimal.ZERO) > 0
-                ? totalActualCost.divide(qtyProduced, 2, RoundingMode.HALF_UP)
+                ? totalActualCost.divide(qtyProduced, AverageCostUpdater.COST_SCALE, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO;
 
         order.setProducedQuantity(qtyProduced);
@@ -210,16 +214,12 @@ public class ProductionOrderLifecycleService {
             // The finished product is posted by ProductionCompletedEvent; this posts the raw material consumed.
             eventPublisher.publishEvent(new mz.multicore.erp.architecture.events.InventoryValueChangedEvent(companyId,
                     mz.multicore.erp.modules.accounting.model.JournalSource.PRODUCTION_CONSUMPTION, saved.getId(),
-                    saved.getOrderNumber(), saved.getCompletionDate(), actualRawMaterialCost, BigDecimal.ZERO, null));
+                    saved.getOrderNumber(), saved.getCompletionDate(), actualRawMaterialCost, BigDecimal.ZERO, null, null, sourceWhId));
         }
         if (eventPublisher != null) {
-            eventPublisher.publishEvent(new ProductionCompletedEvent(
-                    companyId,
-                    saved.getId(),
-                    saved.getOrderNumber(),
-                    saved.getCompletionDate(),
-                    saved.getTotalProductionCost()
-            ));
+            eventPublisher.publishEvent(new ProductionCompletedEvent(companyId, saved.getId(), saved.getOrderNumber(),
+                    saved.getCompletionDate(), saved.getTotalProductionCost(),
+                    saved.getTargetWarehouse() == null ? null : saved.getTargetWarehouse().getId()));
         }
 
         return toOrderDTO(saved);

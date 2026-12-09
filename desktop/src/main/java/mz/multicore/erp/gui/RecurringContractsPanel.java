@@ -126,6 +126,7 @@ public final class RecurringContractsPanel extends JPanel {
         card.add(UIHelper.tableCardTop("Gestão de Avenças e Faturação Periódica", filterBar,
                 refreshBtn, batchBillingBtn, newContractBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
+        card.add(new RecurringAutoBillingToggle(contractApiClient), BorderLayout.SOUTH);
 
         add(card, BorderLayout.CENTER);
     }

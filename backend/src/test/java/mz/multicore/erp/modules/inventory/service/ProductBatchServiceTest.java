@@ -99,6 +99,34 @@ class ProductBatchServiceTest {
     }
 
     @Test
+    void consumePreferring_loteDoDocumentoSaiPrimeiro_faltaSaiPorFEFO() {
+        ProductBatch a = batch(100L, "LOTE-A", LocalDate.now().plusDays(10), new BigDecimal("5"));
+        ProductBatch b = batch(101L, "LOTE-B", LocalDate.now().plusDays(60), new BigDecimal("4"));
+        when(repo.findAvailableFEFO(1L, 10L)).thenReturn(List.of(a, b));
+        when(repo.save(any(ProductBatch.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        // Devolução da compra do LOTE-B (validade mais longa): 4 do B e só a falta (2) vem do A.
+        var debits = service.consumePreferring(product, warehouse, new BigDecimal("6"), "LOTE-B");
+
+        assertEquals("LOTE-B", debits.get(0).batch().getBatchNumber());
+        assertEquals(new BigDecimal("4"), debits.get(0).quantity());
+        assertEquals("LOTE-A", debits.get(1).batch().getBatchNumber());
+        assertEquals(new BigDecimal("2"), debits.get(1).quantity());
+        assertEquals(new BigDecimal("3"), a.getQuantity());
+    }
+
+    @Test
+    void consumePreferring_loteInexistente_segueFEFO() {
+        ProductBatch a = batch(100L, "LOTE-A", LocalDate.now().plusDays(10), new BigDecimal("5"));
+        when(repo.findAvailableFEFO(1L, 10L)).thenReturn(List.of(a));
+        when(repo.save(any(ProductBatch.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        var debits = service.consumePreferring(product, warehouse, new BigDecimal("2"), "LOTE-X");
+
+        assertEquals("LOTE-A", debits.get(0).batch().getBatchNumber());
+    }
+
+    @Test
     void consumeFEFO_stockInsuficiente_lancaBusinessRuleExceptionSemMexerEmLotes() {
         ProductBatch a = batch(100L, "LOTE-A", LocalDate.now().plusDays(10), new BigDecimal("2"));
         when(repo.findAvailableFEFO(1L, 10L)).thenReturn(List.of(a));

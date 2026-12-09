@@ -169,7 +169,8 @@ public class PosVoucherHarnessTest {
                 "Devolução", "ADMIN", LocalDateTime.now(), null, List.of()
         );
         when(creditNoteService.create(any())).thenReturn(cnDTO);
-        when(creditNoteService.approve(1L)).thenReturn(cnDTO);
+        // As in the real flow, approving the note lowers what the invoice is worth (CreditNoteLifecycleService).
+        when(creditNoteService.approve(1L)).thenAnswer(call -> { invoice.applyNoteAdjustment(cnDTO.totalAmount().negate()); return cnDTO; });
         when(storeVoucherRepository.save(any(StoreVoucher.class))).thenAnswer(inv -> {
             StoreVoucher v = inv.getArgument(0);
             v.setId(99L);
@@ -216,7 +217,8 @@ public class PosVoucherHarnessTest {
                 "Devolução", "ADMIN", LocalDateTime.now(), null, List.of()
         );
         when(creditNoteService.create(any())).thenReturn(cnDTO);
-        when(creditNoteService.approve(1L)).thenReturn(cnDTO);
+        // As in the real flow, approving the note lowers what the invoice is worth (CreditNoteLifecycleService).
+        when(creditNoteService.approve(1L)).thenAnswer(call -> { invoice.applyNoteAdjustment(cnDTO.totalAmount().negate()); return cnDTO; });
 
         POSReturnRequest request = new POSReturnRequest(
                 OPERATOR, COMPANY_ID, INVOICE_ID, WAREHOUSE_ID, "Defeito",
@@ -249,7 +251,7 @@ public class PosVoucherHarnessTest {
         CreditNote entity = new CreditNote();
         entity.setId(5L);
         when(creditNoteService.create(any())).thenReturn(dto);
-        when(creditNoteService.approve(5L)).thenReturn(dto);
+        when(creditNoteService.approve(5L)).thenAnswer(call -> { invoice.applyNoteAdjustment(dto.totalAmount().negate()); return dto; });
         when(creditNoteRepository.findById(5L)).thenReturn(Optional.of(entity));
         when(creditNoteRepository.save(any(CreditNote.class))).thenAnswer(inv -> inv.getArgument(0));
         POSReturnRequest request = new POSReturnRequest(
@@ -347,7 +349,7 @@ public class PosVoucherHarnessTest {
         voucher.setExpiresAt(LocalDate.now().plusDays(60));
         voucher.setStatus(StoreVoucherStatus.ACTIVE);
 
-        when(storeVoucherRepository.findByCodeAndCompanyId("VALE-TOTAL-1000", COMPANY_ID))
+        when(storeVoucherRepository.lockByCodeAndCompanyId("VALE-TOTAL-1000", COMPANY_ID))
                 .thenReturn(Optional.of(voucher));
 
         POSCheckoutRequest request = new POSCheckoutRequest(
@@ -379,7 +381,7 @@ public class PosVoucherHarnessTest {
         voucher.setExpiresAt(LocalDate.now().plusDays(60));
         voucher.setStatus(StoreVoucherStatus.ACTIVE);
 
-        when(storeVoucherRepository.findByCodeAndCompanyId("VALE-SOBRA-2000", COMPANY_ID))
+        when(storeVoucherRepository.lockByCodeAndCompanyId("VALE-SOBRA-2000", COMPANY_ID))
                 .thenReturn(Optional.of(voucher));
 
         POSCheckoutRequest request = new POSCheckoutRequest(
@@ -410,7 +412,7 @@ public class PosVoucherHarnessTest {
         voucher.setExpiresAt(LocalDate.now().plusDays(60));
         voucher.setStatus(StoreVoucherStatus.PARTIALLY_USED);
 
-        when(storeVoucherRepository.findByCodeAndCompanyId("VALE-CURTO-500", COMPANY_ID))
+        when(storeVoucherRepository.lockByCodeAndCompanyId("VALE-CURTO-500", COMPANY_ID))
                 .thenReturn(Optional.of(voucher));
 
         POSCheckoutRequest request = new POSCheckoutRequest(
@@ -437,7 +439,7 @@ public class PosVoucherHarnessTest {
         voucher.setExpiresAt(LocalDate.now().plusDays(60));
         voucher.setStatus(StoreVoucherStatus.FULLY_REDEEMED);
 
-        when(storeVoucherRepository.findByCodeAndCompanyId("VALE-GASTO", COMPANY_ID))
+        when(storeVoucherRepository.lockByCodeAndCompanyId("VALE-GASTO", COMPANY_ID))
                 .thenReturn(Optional.of(voucher));
 
         POSCheckoutRequest request = new POSCheckoutRequest(
@@ -464,7 +466,7 @@ public class PosVoucherHarnessTest {
         voucher.setExpiresAt(LocalDate.now().minusDays(5));
         voucher.setStatus(StoreVoucherStatus.ACTIVE);
 
-        when(storeVoucherRepository.findByCodeAndCompanyId("VALE-ANTIGO", COMPANY_ID))
+        when(storeVoucherRepository.lockByCodeAndCompanyId("VALE-ANTIGO", COMPANY_ID))
                 .thenReturn(Optional.of(voucher));
 
         POSCheckoutRequest request = new POSCheckoutRequest(
@@ -484,7 +486,7 @@ public class PosVoucherHarnessTest {
     void testCheckoutRedeemVoucherTenantIsolation() {
         mockCheckoutPrerequisites();
 
-        when(storeVoucherRepository.findByCodeAndCompanyId("VALE-OUTRO-TENANT", COMPANY_ID))
+        when(storeVoucherRepository.lockByCodeAndCompanyId("VALE-OUTRO-TENANT", COMPANY_ID))
                 .thenReturn(Optional.empty());
 
         POSCheckoutRequest request = new POSCheckoutRequest(
@@ -507,6 +509,7 @@ public class PosVoucherHarnessTest {
         invoice.setSalesChannel(SalesChannel.POS);
         invoice.setStatus(InvoiceStatus.PAID);
         invoice.setTotalAmount(new BigDecimal("1500.00"));
+        invoice.setAmountPaid(new BigDecimal("1500.00")); // a PAID POS sale was paid in full
 
         InvoiceLine line = new InvoiceLine();
         line.setId(1L);
@@ -530,5 +533,14 @@ public class PosVoucherHarnessTest {
                 .thenReturn(Optional.of(openSession));
         when(documentNumberService.next(DocumentSeries.INVOICE)).thenReturn("FT-2026-0099");
         when(invoiceRepository.save(any(Invoice.class))).thenAnswer(inv -> inv.getArgument(0));
+    }
+
+    @Test
+    @DisplayName("VALE-LOCK: o resgate usa a consulta com bloqueio pessimista do vale")
+    void redemptionLocksTheVoucherRow() throws NoSuchMethodException {
+        java.lang.reflect.Method lock = StoreVoucherRepository.class.getMethod("lockByCodeAndCompanyId", String.class, Long.class);
+        org.springframework.data.jpa.repository.Lock annotation = lock.getAnnotation(org.springframework.data.jpa.repository.Lock.class);
+        assertNotNull(annotation, "O resgate tem de bloquear a linha do vale.");
+        assertEquals(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE, annotation.value());
     }
 }

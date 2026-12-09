@@ -1,6 +1,8 @@
 package mz.multicore.erp.desktop.client;
 
 import mz.multicore.erp.modules.recurring.dto.BatchBillingResultDTO;
+import mz.multicore.erp.modules.recurring.dto.RecurringAutoBillingDTO;
+import mz.multicore.erp.modules.recurring.dto.UpdateRecurringAutoBillingRequest;
 import mz.multicore.erp.modules.recurring.dto.CreateRecurringContractRequest;
 import mz.multicore.erp.modules.recurring.dto.RecurringContractDTO;
 import mz.multicore.erp.modules.recurring.model.ContractStatus;
@@ -45,5 +47,15 @@ public class RecurringContractApiClient {
             url += "?referenceDate=" + referenceDate;
         }
         return clientFactory.authenticatedClient().post(url, null, BatchBillingResultDTO.class);
+    }
+
+    /** Facturação automática diária da empresa activa. */
+    public RecurringAutoBillingDTO getAutoBilling() {
+        return clientFactory.authenticatedClient().get("/api/recurring/contracts/auto-billing", RecurringAutoBillingDTO.class);
+    }
+
+    public RecurringAutoBillingDTO setAutoBilling(boolean enabled) {
+        return clientFactory.authenticatedClient().put("/api/recurring/contracts/auto-billing",
+                new UpdateRecurringAutoBillingRequest(enabled), RecurringAutoBillingDTO.class);
     }
 }

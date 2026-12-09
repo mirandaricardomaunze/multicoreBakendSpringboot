@@ -57,6 +57,17 @@ public class CreditNoteCreationService {
 
     @Transactional
     public CreditNoteDTO create(CreateCreditNoteRequest request) {
+        return create(request, false);
+    }
+
+    /** Devolução cujo stock já voltou (devolução na obra, ENTREGAS_AGENDA_PROVA_SPEC §3.3): aprovada, não mexe no stock.
+     *  Uma regra que a recuse não anula a transacção de quem a pede: quem chama trata o aviso. */
+    @Transactional(noRollbackFor = BusinessRuleException.class)
+    public CreditNoteDTO createWithStockAlreadyReturned(CreateCreditNoteRequest request) {
+        return create(request, true);
+    }
+
+    private CreditNoteDTO create(CreateCreditNoteRequest request, boolean stockAlreadyReturned) {
         CreditNoteReason reason;
         try {
             reason = CreditNoteReason.valueOf(request.reason());
@@ -64,18 +75,15 @@ public class CreditNoteCreationService {
             throw new BusinessRuleException("Motivo de nota de crédito inválido: " + request.reason());
         }
 
-        Invoice invoice = invoiceRepository.findById(request.invoiceId())
+        // Locked: two credit notes for the same invoice serialise, so the "remaining to return" check holds.
+        Invoice invoice = invoiceRepository.lockByIdAndCompanyId(request.invoiceId(), CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada."));
 
         CurrentUserContext.requireCompany(invoice.getCompany().getId());
         CommercialNoteRules.requireValidInvoice(invoice);
         Warehouse warehouse = null;
         if (reason == CreditNoteReason.RETURN) {
-            if (request.warehouseId() == null) {
-                warehouse = invoice.getWarehouse();
-            } else {
-                warehouse = warehouseLookup.require(request.warehouseId());
-            }
+            warehouse = request.warehouseId() == null ? invoice.getWarehouse() : warehouseLookup.require(request.warehouseId());
             if (warehouse == null) {
                 throw new BusinessRuleException("Notas de crédito de devolução requerem um armazém de destino.");
             }
@@ -85,7 +93,6 @@ public class CreditNoteCreationService {
         }
 
         CreditNote note = new CreditNote();
-        note.setNoteNumber(documentNumberService.next(DocumentSeries.CREDIT_NOTE));
         note.setIssueDate(LocalDateTime.now());
         note.setCompany(invoice.getCompany());
         note.setClient(invoice.getClient());
@@ -95,6 +102,7 @@ public class CreditNoteCreationService {
         note.setStatus(NoteStatus.PENDING_APPROVAL);
         note.setDescription(request.description());
         note.setCreatedBy(CurrentUserContext.getUsername());
+        note.setStockAlreadyReturned(stockAlreadyReturned);
 
         BigDecimal totalBefore = BigDecimal.ZERO;
         BigDecimal totalTax = BigDecimal.ZERO;
@@ -125,7 +133,6 @@ public class CreditNoteCreationService {
 
             BigDecimal price = sourceLine.getUnitPrice();
             BigDecimal taxRate = sourceLine.getTaxRate() == null ? BigDecimal.ZERO : sourceLine.getTaxRate();
-
             BigDecimal discount = sourceLine.getDiscountPercentage() == null ? BigDecimal.ZERO : sourceLine.getDiscountPercentage();
 
             LineCalculator.LineAmounts amounts = LineCalculator.compute(price, qtyToReturn, discount, taxRate);
@@ -150,6 +157,8 @@ public class CreditNoteCreationService {
         note.setTotalAmount(totalBefore.add(totalTax).setScale(2, RoundingMode.HALF_UP));
 
         validateNotExceedsInvoiceValue(invoice, note);
+        // Numerar só depois de todas as regras: uma nota recusada não deixa buraco na série.
+        note.setNoteNumber(documentNumberService.next(DocumentSeries.CREDIT_NOTE));
 
         return queryService.toDTO(creditNoteRepository.save(note));
     }

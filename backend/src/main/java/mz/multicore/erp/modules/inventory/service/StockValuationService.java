@@ -24,11 +24,20 @@ public class StockValuationService {
     public Map<Long, BigDecimal> valueByProduct(Long companyId) {
         CurrentUserContext.requireCompany(companyId);
         Map<Long, BigDecimal> values = new HashMap<>();
+        Map<Long, BigDecimal> costs = new HashMap<>();
         for (Stock stock : stockRepository.findByWarehouseCompanyId(companyId)) {
             BigDecimal qty = stock.getQuantity() == null ? BigDecimal.ZERO : stock.getQuantity();
             BigDecimal cost = stock.getProduct().getPurchasePrice() == null ? BigDecimal.ZERO : stock.getProduct().getPurchasePrice();
-            if (qty.signum() <= 0 || cost.signum() <= 0 || !stock.getProduct().isStockTracked()) continue;
+            if (cost.signum() <= 0 || !stock.getProduct().isStockTracked()) continue;
+            costs.putIfAbsent(stock.getProduct().getId(), cost); // also for goods held only in transit
+            if (qty.signum() <= 0) continue;
             values.merge(stock.getProduct().getId(), qty.multiply(cost), BigDecimal::add);
+        }
+        // Dispatched and not yet received: out of the origin warehouse, still the company's stock.
+        for (Object[] row : stockRepository.inTransitQuantitiesByProduct(companyId)) {
+            BigDecimal cost = costs.get((Long) row[0]);
+            BigDecimal qty = (BigDecimal) row[1];
+            if (cost != null && qty != null && qty.signum() > 0) values.merge((Long) row[0], qty.multiply(cost), BigDecimal::add);
         }
         return values;
     }

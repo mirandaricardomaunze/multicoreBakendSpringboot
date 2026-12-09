@@ -24,6 +24,7 @@ public final class SupplierFormDialog {
         JTextField contactField = new JTextField(editing && existing.contactPerson() != null ? existing.contactPerson() : "");
         JTextField emailField = new JTextField(editing && existing.email() != null ? existing.email() : "");
         JTextField addressField = new JTextField(editing && existing.address() != null ? existing.address() : "");
+        JTextField termField = new JTextField(String.valueOf(editing ? existing.paymentTermDays() : 30));
 
         JPanel form = UIHelper.createDialogForm(
                 "Nome / Empresa:", nameField,
@@ -31,19 +32,26 @@ public final class SupplierFormDialog {
                 "Telefone:", phoneField,
                 "Pessoa de Contacto:", contactField,
                 "Correio Electrónico:", emailField,
-                "Endereço:", addressField
+                "Endereço:", addressField,
+                "Prazo de pagamento (dias):", termField
         );
 
         Window parent = SwingUtilities.getWindowAncestor(owner);
         ModernFormDialog dlg = new ModernFormDialog(parent, editing ? "Editar Fornecedor" : "Novo Fornecedor",
                 editing ? "fas-edit" : "fas-truck", editing ? "Alterar os dados do fornecedor " + existing.name() + "."
                 : "Registe um novo fornecedor com NUIT e contactos.", form);
-        dlg.setSize(520, 480);
+        dlg.setSize(520, 530);
         dlg.setOnSaveAsync(() -> {
             String name = nameField.getText().trim();
             String taxId = taxIdField.getText().trim();
             if (name.isEmpty() || taxId.isEmpty()) {
                 throw new RuntimeException("Nome e NUIT/NIF são campos obrigatórios.");
+            }
+            int term;
+            try {
+                term = Integer.parseInt(termField.getText().trim());
+            } catch (NumberFormatException e) {
+                throw new RuntimeException("Indique o prazo de pagamento em dias (ex.: 30).");
             }
             CreateSupplierRequest req = new CreateSupplierRequest(
                     name, taxId,
@@ -51,7 +59,7 @@ public final class SupplierFormDialog {
                     addressField.getText().trim(),
                     phoneField.getText().trim(),
                     contactField.getText().trim(),
-                    CurrentUserContext.getCurrentCompanyId());
+                    CurrentUserContext.getCurrentCompanyId(), term);
             return () -> editing ? owner.purchaseApiClient.updateSupplier(existing.id(), req)
                     : owner.purchaseApiClient.createSupplier(req);
         });

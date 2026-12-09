@@ -40,7 +40,8 @@ public class Product extends BaseEntity {
     @Column(name = "unit_price", nullable = false)
     private BigDecimal unitPrice;
 
-    @Column(name = "purchase_price")
+    /** Weighted average cost, 4 decimals (V181). */
+    @Column(name = "purchase_price", precision = 38, scale = 4)
     private BigDecimal purchasePrice = BigDecimal.ZERO;
 
     @Column(name = "min_stock")
@@ -91,6 +92,10 @@ public class Product extends BaseEntity {
     @Column(name = "tracks_expiry", nullable = false, columnDefinition = "boolean default false not null")
     private boolean tracksExpiry = false;
 
+    /** Shelf life in days: a carcass breakdown dates the cut's lot this many days after the breakdown. */
+    @Column(name = "shelf_life_days")
+    private Integer shelfLifeDays;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
     private ProductCategory category;
@@ -106,6 +111,10 @@ public class Product extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tax_rate_id")
     private TaxRate taxRate;
+
+    /** "Publicar na loja online" (docs/LOJA_ONLINE_SPEC.md §3.1): off by default. */
+    @Column(name = "published_online", nullable = false, columnDefinition = "boolean default false not null")
+    private boolean publishedOnline = false;
 
     @Column(name = "description", length = 500)
     private String description;

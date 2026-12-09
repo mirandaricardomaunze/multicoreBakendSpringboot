@@ -10,9 +10,14 @@ public final class AuthDTOs {
 
     private AuthDTOs() {}
 
-    public record LoginRequest(@NotBlank String username, @NotBlank String password, String totpCode) {
+    /** {@code channel}: empty = desktop; {@code PORTAL} = manager web portal (PORTAL_GESTOR_SPEC §3.1). */
+    public record LoginRequest(@NotBlank String username, @NotBlank String password, String totpCode, String channel) {
         public LoginRequest(String username, String password) {
-            this(username, password, null);
+            this(username, password, null, null);
+        }
+
+        public LoginRequest(String username, String password, String totpCode) {
+            this(username, password, totpCode, null);
         }
     }
 

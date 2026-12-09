@@ -11,7 +11,10 @@ import mz.multicore.erp.architecture.quantity.LogisticsLoadCalculator;
 import mz.multicore.erp.modules.comercial.model.DeliveryGuide;
 import mz.multicore.erp.modules.comercial.model.DeliveryGuideLine;
 import mz.multicore.erp.modules.comercial.model.Product;
+import mz.multicore.erp.modules.comercial.service.DeliveryProofPrint;
+import mz.multicore.erp.modules.comercial.service.DeliveryProofService;
 import mz.multicore.erp.modules.documents.dto.DocumentColumnsDTO;
+import mz.multicore.erp.modules.documents.dto.DocumentTemplateDTO;
 import mz.multicore.erp.modules.documents.model.DocumentType;
 import mz.multicore.erp.modules.documents.service.DocumentConfigService;
 import org.springframework.stereotype.Component;
@@ -20,6 +23,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 
 @Component
 public class DeliveryGuideDocumentRenderer {
@@ -28,10 +32,20 @@ public class DeliveryGuideDocumentRenderer {
 
     private final LineRowMapper lineRowMapper;
     private final DocumentConfigService documentConfigService;
+    /** Nulo quando o PDF não imprime a prova de entrega (ver {@link #withoutDeliveryProof}). */
+    private final DeliveryProofService proofService;
 
-    public DeliveryGuideDocumentRenderer(LineRowMapper lineRowMapper, DocumentConfigService documentConfigService) {
+    public DeliveryGuideDocumentRenderer(LineRowMapper lineRowMapper, DocumentConfigService documentConfigService,
+                                         DeliveryProofService proofService) {
         this.lineRowMapper = lineRowMapper;
         this.documentConfigService = documentConfigService;
+        this.proofService = proofService;
+    }
+
+    /** Sem prova de entrega (testes e usos que não a imprimem). */
+    public static DeliveryGuideDocumentRenderer withoutDeliveryProof(LineRowMapper lineRowMapper,
+                                                                     DocumentConfigService documentConfigService) {
+        return new DeliveryGuideDocumentRenderer(lineRowMapper, documentConfigService, null);
     }
 
     public byte[] renderDocument(DeliveryGuide guide, List<String> copies) {
@@ -42,18 +56,24 @@ public class DeliveryGuideDocumentRenderer {
                 raw.quantity(), raw.packages(), raw.boxes(), raw.boxPercentage(),
                 true, raw.tax(), true, raw.footer()
         );
+        DocumentTemplateDTO template = documentConfigService.getTemplate(guide.getCompany().getId(), DocumentType.COMMERCIAL);
+        Optional<DeliveryProofPrint> proof = proofService == null
+                ? Optional.empty() : proofService.findForPrint(guide.getId());
 
         return PdfDocumentBuilder.build(PageSize.A4, doc -> {
             for (int i = 0; i < copies.size(); i++) {
                 if (i > 0) doc.newPage();
-                renderDeliveryGuideCopy(doc, guide, copies.get(i), rows, columns);
+                renderDeliveryGuideCopy(doc, guide, copies.get(i), rows, columns, template);
+                proof.ifPresent(p -> doc.add(DeliveryProofBlockRenderer.build(p)));
             }
         });
     }
 
     private void renderDeliveryGuideCopy(Document doc, DeliveryGuide guide, String copyLabel,
-                                         List<LineItemsTableRenderer.Row> rows, DocumentColumnsDTO columns) {
-        doc.add(CompanyHeaderRenderer.build(guide.getCompany(), "Guia de Remessa", guide.getGuideNumber(), copyLabel, null));
+                                         List<LineItemsTableRenderer.Row> rows, DocumentColumnsDTO columns,
+                                         DocumentTemplateDTO template) {
+        doc.add(CompanyHeaderRenderer.build(guide.getCompany(), "Guia de Remessa", guide.getGuideNumber(), copyLabel,
+                null, template));
         doc.add(buildDeliveryBlock(guide));
         doc.add(LineItemsTableRenderer.buildCompact(rows, columns));
 

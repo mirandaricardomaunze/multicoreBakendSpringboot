@@ -24,6 +24,11 @@ public class BackupApiClient {
         this.clientFactory = clientFactory;
     }
 
+    /** The backups cover the whole shared database, so only the platform administrator manages them. */
+    public boolean isAvailable() {
+        return clientFactory.isSuperAdmin();
+    }
+
     public BackupStatusDTO status() {
         return clientFactory.authenticatedClient().get("/api/backup/status", BackupStatusDTO.class);
     }

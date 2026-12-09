@@ -35,7 +35,7 @@ public class ProductUnitsPanel extends JPanel {
     private final JTable table = new JTable(model);
     private final JLabel baseValue = new JLabel("—");
     private final JLabel lockLabel = new JLabel();
-    private final ModernButton changeBaseBtn = UIHelper.createSecondaryButton("Alterar base");
+    private final ModernButton changeBaseBtn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Alterar base"));
     private final ModernButton addBtn = UIHelper.createSuccessButton("Adicionar unidade");
     private final ModernButton editBtn = UIHelper.createSecondaryButton("Editar");
     private final ModernButton removeBtn = UIHelper.createDangerButton("Remover");

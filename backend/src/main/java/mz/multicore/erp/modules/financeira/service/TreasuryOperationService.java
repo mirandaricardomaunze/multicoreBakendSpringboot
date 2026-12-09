@@ -39,6 +39,8 @@ public class TreasuryOperationService {
             throw new BusinessRuleException("Tipo de transacção inválido: " + type);
         }
 
+        // A negative or zero amount would turn a debit into a hidden withdrawal that skips the balance check.
+        if (amount == null || amount.signum() <= 0) throw new BusinessRuleException("O valor da transacção de tesouraria tem de ser positivo.");
         TreasuryAccount account = accountRepository.findByIdAndCompanyId(accountId, CurrentUserContext.getCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Conta de tesouraria não encontrada."));
 

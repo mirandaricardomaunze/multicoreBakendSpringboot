@@ -31,4 +31,15 @@ public class SalesGoalBonusCommandService {
             bonusRepository.save(bonus);
         }
     }
+
+    /** The payslip was cancelled: its bonuses go back to approved and unpaid, to be paid by the new payslip. */
+    @org.springframework.context.event.EventListener
+    @Transactional
+    public void onPayslipCancelled(mz.multicore.erp.architecture.events.PayslipCancelledEvent event) {
+        for (SalesGoalBonus bonus : bonusRepository.findByCompanyIdAndPayslipId(event.companyId(), event.payslipId())) {
+            bonus.setPayslip(null);
+            bonus.setStatus(BonusStatus.APPROVED);
+            bonusRepository.save(bonus);
+        }
+    }
 }

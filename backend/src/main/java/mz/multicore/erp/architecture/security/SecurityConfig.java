@@ -2,8 +2,10 @@ package mz.multicore.erp.architecture.security;
 
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
+import mz.multicore.erp.modules.publicapi.service.ApiKeyAuthenticationService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -41,12 +43,24 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
-                                                   TokenAuthenticationFilter tokenAuthenticationFilter) throws Exception {
+                                                   TokenAuthenticationFilter tokenAuthenticationFilter,
+                                                   ApiKeyAuthenticationService apiKeyAuthenticationService,
+                                                   PublicApiRateLimiter publicApiRateLimiter,
+                                                   OnlineShopRateLimiter onlineShopRateLimiter,
+                                                   ClientIpResolver clientIpResolver,
+                                                   Environment environment) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .headers(h -> h.frameOptions(f -> f.sameOrigin()))
+                // Portal web: CSP, DENY e no-referrer; resto: SAMEORIGIN para a consola H2 (dev). PG-09.
+                .headers(h -> {
+                    h.frameOptions(f -> f.disable());
+                    PortalSecurityHeaders.writers().forEach(h::addHeaderWriter);
+                })
+                // Defense-in-depth: o Spring Security recusa /api/** sem token válido (o filtro popula
+                // o SecurityContext). Login/logout e o health check ficam públicos. O SecurityInterceptor
+                // continua a resolver empresa/papel e a auditar por cima disto.
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                         .requestMatchers("/api/auth/login", "/api/auth/logout").permitAll()
@@ -58,11 +72,23 @@ public class SecurityConfig {
                         .requestMatchers("/h2-console/**", "/swagger-ui.html", "/swagger-ui/**",
                                 "/v3/api-docs", "/v3/api-docs/**").access((authentication, context) ->
                                 new AuthorizationDecision(isLoopback(context.getRequest())))
+                        // Loja online: montra e encomendas sem login; limites por IP no filtro abaixo. LO-04.
+                        .requestMatchers(OnlineShopRoutes.PATTERN).permitAll()
+                        // Static pages of the manager portal and the online shop; their API calls stay under /api/**.
+                        .requestMatchers("/portal", "/portal/**", "/loja", "/loja/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll()
                 )
                 .exceptionHandling(e -> e.authenticationEntryPoint((request, response, ex) ->
                         response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Autenticação necessária.")))
+                // Em prod, o portal só por HTTPS (directo ou X-Forwarded-Proto), antes de qualquer token. PG-10.
+                .addFilterBefore(PortalHttpsOnlyFilter.forEnvironment(environment), UsernamePasswordAuthenticationFilter.class)
+                // API pública: só X-Api-Key em /api/public/**; a chave nunca abre o /api/** interno; 60/min por chave. API-03/05.
+                .addFilterBefore(new ApiKeyAuthenticationFilter(apiKeyAuthenticationService, publicApiRateLimiter),
+                        UsernamePasswordAuthenticationFilter.class)
+                // Loja online: 60 pedidos/min e 5 encomendas/hora por IP. LO-04.
+                .addFilterBefore(new OnlineShopRateLimitFilter(onlineShopRateLimiter, clientIpResolver),
+                        UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(tokenAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable);

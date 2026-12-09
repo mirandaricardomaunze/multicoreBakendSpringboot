@@ -34,7 +34,8 @@ class CollapsibleSidebarDecompositionHarnessTest {
         assertThat(badgeLines).as("SidebarLogoBadge deve ter <= 60 linhas").isLessThanOrEqualTo(60);
         assertThat(toggleLines).as("SidebarToggleButton deve ter <= 85 linhas").isLessThanOrEqualTo(85);
         assertThat(sectionLines).as("SidebarSectionHeader deve ter <= 100 linhas").isLessThanOrEqualTo(100);
-        assertThat(userCardLines).as("SidebarUserProfileCard deve ter <= 165 linhas").isLessThanOrEqualTo(165);
+        // 167: +2 for generic extra profile-menu items (employee self-service, decided 2026-12-03).
+        assertThat(userCardLines).as("SidebarUserProfileCard deve ter <= 167 linhas").isLessThanOrEqualTo(167);
         assertThat(favsLines).as("SidebarFavoritesCoordinator deve ter <= 100 linhas").isLessThanOrEqualTo(100);
     }
 

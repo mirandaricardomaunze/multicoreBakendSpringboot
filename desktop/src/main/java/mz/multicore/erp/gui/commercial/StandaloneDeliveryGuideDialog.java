@@ -21,8 +21,19 @@ final class StandaloneDeliveryGuideDialog {
 
     private StandaloneDeliveryGuideDialog() {}
 
+    /**
+     * Opens the dialog; {@code null} when closed without creating.
+     *
+     * @throws IllegalArgumentException when there is no client or warehouse to issue the guide for
+     */
     static DeliveryGuideDTO show(Component owner, ComercialApiClient apiClient,
                                  List<ClientDTO> clients, List<WarehouseDTO> warehouses) {
+        if (clients == null || clients.isEmpty()) {
+            throw new IllegalArgumentException("Registe pelo menos um cliente antes de criar a guia.");
+        }
+        if (warehouses == null || warehouses.isEmpty()) {
+            throw new IllegalArgumentException("Registe pelo menos um armazém antes de criar a guia.");
+        }
         JComboBox<ClientDTO> clientCombo = UIHelper.createComboBox(
                 clients.toArray(ClientDTO[]::new), ClientDTO::name);
         JComboBox<WarehouseDTO> warehouseCombo = UIHelper.createComboBox(

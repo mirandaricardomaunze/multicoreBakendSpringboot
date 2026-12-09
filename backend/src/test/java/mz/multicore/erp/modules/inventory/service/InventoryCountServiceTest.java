@@ -168,6 +168,23 @@ class InventoryCountServiceTest {
         return p;
     }
 
+    @Test
+    void salesBetweenCountAndApply_areNotWipedOut() {
+        // Counted 8 when the system had 10 (2 missing). Before applying, 3 more were sold (system now 7).
+        // Applying the difference found leaves 5; setting the count (8) would undo those 3 sales.
+        InventoryCount count = draftWith(line(p1, null));
+        when(inventoryCountRepository.findByIdForUpdate(5L)).thenReturn(Optional.of(count));
+        when(inventoryService.getStocksByWarehouse(WAREHOUSE_ID)).thenReturn(List.of(stock(p1, new BigDecimal("10"))));
+        service.saveCounts(5L, java.util.Map.of(100L, new BigDecimal("8")));
+
+        when(inventoryService.getStocksByWarehouse(WAREHOUSE_ID)).thenReturn(List.of(stock(p1, new BigDecimal("7"))));
+        service.applySession(5L);
+
+        ArgumentCaptor<CreateStockAdjustmentRequest> cap = ArgumentCaptor.forClass(CreateStockAdjustmentRequest.class);
+        verify(inventoryService).adjustStock(cap.capture());
+        assertEquals(0, new BigDecimal("5").compareTo(cap.getValue().countedQuantity()));
+    }
+
     private Stock stock(Product p, BigDecimal qty) {
         Stock s = new Stock();
         s.setProduct(p);

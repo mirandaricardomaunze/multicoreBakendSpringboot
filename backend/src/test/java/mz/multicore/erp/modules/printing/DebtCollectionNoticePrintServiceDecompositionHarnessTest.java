@@ -14,7 +14,7 @@ class DebtCollectionNoticePrintServiceDecompositionHarnessTest {
         String facade = Files.readString(DIR.resolve("DebtCollectionNoticePrintService.java"));
         String renderer = Files.readString(DIR.resolve("DebtCollectionNoticeDocumentRenderer.java"));
 
-        assertTrue(facade.contains("documentRenderer.renderDocument(company, notice)"));
+        assertTrue(facade.contains("documentRenderer.renderDocument(company, notice, template)"));
         assertTrue(facade.contains("creditRiskService.getDebtCollectionNotice"));
         assertFalse(facade.contains("PdfDocumentBuilder.buildA4"));
         assertTrue(renderer.contains("Carta de Notificação de Cobrança"));

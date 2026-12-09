@@ -85,6 +85,7 @@ public class ShelfLabelsDialog extends JDialog {
         UIHelper.onTextChange(expiryField, this::updatePreview);
 
         productList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        productList.setBackground(UIHelper.BG_CARD); // the empty area follows the theme, not the default grey
         productList.setCellRenderer((list, value, index, isSelected, cellHasFocus) -> {
             JPanel item = new JPanel(new BorderLayout(4, 2)); item.setOpaque(true);
             item.setBackground(isSelected ? UIHelper.ACCENT_BLUE : UIHelper.BG_CARD);
@@ -134,8 +135,7 @@ public class ShelfLabelsDialog extends JDialog {
         JLabel expLbl = new JLabel("Validade:"); expLbl.setFont(Typography.BODY_BOLD); expLbl.setForeground(UIHelper.TEXT_MUTED);
         expiryField.setPreferredSize(new Dimension(160, UIHelper.FORM_CONTROL_HEIGHT));
         row2.add(batchLbl); row2.add(batchField);
-        JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0)); row3.setOpaque(false);
-        row3.add(copiesLbl); row3.add(copiesSpinner); row3.add(expLbl); row3.add(expiryField);
+        JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0)); row3.setOpaque(false); row3.add(copiesLbl); row3.add(copiesSpinner); row3.add(expLbl); row3.add(expiryField);
 
         previewHeader.add(row1); previewHeader.add(row2); previewHeader.add(row3);
         rightPanel.add(previewHeader, BorderLayout.NORTH);

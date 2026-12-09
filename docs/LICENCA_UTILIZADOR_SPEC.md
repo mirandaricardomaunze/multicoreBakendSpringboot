@@ -14,6 +14,11 @@ autoria, conteúdo, integridade, data e hora; não declara homologação jurídi
 4. Só `MANAGER` ou `ADMIN`, declarando poderes para representar a empresa, pode aceitar.
 5. Recusar ou fechar termina a sessão sem gravar aceitação.
 6. Uma nova versão da licença exige nova aceitação; aceitar novamente a mesma versão é idempotente.
+7. **A API também exige a licença** (decisão do responsável de 2026-12-03): enquanto a empresa não aceitar a versão
+   vigente, os pedidos à API da empresa são recusados (403) pelo `LicenseAcceptanceInterceptor`. Ficam isentos o
+   login, a própria licença (`/api/license/**`), plataforma, monitorização e as chaves de API de integração
+   (`PublicApiRoutes`). Teste: `LicenseApiGateHttpIntegrationTest`. O perfil de testes desliga a regra
+   (`license.enforce-api=false`) porque cada teste de integração cria empresas que nunca aceitaram a licença.
 
 ## Evidência canónica
 

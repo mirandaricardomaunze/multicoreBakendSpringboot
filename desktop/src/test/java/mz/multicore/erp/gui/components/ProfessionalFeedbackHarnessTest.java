@@ -114,7 +114,7 @@ class ProfessionalFeedbackHarnessTest {
         assertThat(optionPaneCalls(gui.resolve("CrmTicketActions.java"))).isLessThanOrEqualTo(2);
         assertThat(optionPaneCalls(gui.resolve("PosBarcodeActions.java"))).isZero();
         assertThat(optionPaneCalls(gui.resolve("PosCashSessionActions.java"))).isLessThanOrEqualTo(2);
-        assertThat(optionPaneCalls(gui.resolve("StockInventoryCountActions.java"))).isLessThanOrEqualTo(1);
+        assertThat(optionPaneCalls(gui.resolve("inventory/PhysicalInventoryCountSheetAction.java"))).isZero();
         assertThat(optionPaneCalls(gui.resolve("commercial/CommercialNotesPanel.java"))).isZero();
         assertThat(optionPaneCalls(gui.resolve("commercial/ReceiptsPanel.java"))).isZero();
         assertThat(optionPaneCalls(gui.resolve("commercial/QuotationsPanel.java"))).isZero();

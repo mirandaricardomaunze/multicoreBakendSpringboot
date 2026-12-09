@@ -40,7 +40,8 @@ class DeliveryGuideBillingHarnessTest {
     private final ReceivablesService receivables = mock(ReceivablesService.class);
     private final ComercialInvoiceLifecycleService lifecycle = mock(ComercialInvoiceLifecycleService.class);
     private final DeliveryGuideBillingService service = new DeliveryGuideBillingService(guides, orders, invoices, receivables,
-            mock(ComercialClientAndCreditService.class), lifecycle, mock(DocumentNumberService.class), mock(AuditLogService.class));
+            mock(ComercialClientAndCreditService.class), lifecycle, mock(DocumentNumberService.class), mock(AuditLogService.class),
+            mock(SiteReturnService.class));
 
     @BeforeEach
     void signIn() {
@@ -104,7 +105,7 @@ class DeliveryGuideBillingHarnessTest {
         when(guides.findByCompanyIdAndInvoiceId(1L, 77L)).thenReturn(Optional.of(guide));
         when(orders.findFirstByCompanyIdAndInvoiceId(1L, 77L)).thenReturn(Optional.of(order));
 
-        service.onInvoiceCancelled(new InvoiceCancelledEvent(1L, 77L, "FT-1", LocalDate.of(2026, 11, 1)));
+        service.onInvoiceCancelled(new InvoiceCancelledEvent(1L, 77L, "FT-1", LocalDate.of(2026, 11, 1), null));
 
         assertThat(guide.getInvoiceId()).isNull();
         assertThat(order.getStatus()).isEqualTo("GUIDED");
@@ -120,7 +121,7 @@ class DeliveryGuideBillingHarnessTest {
         when(guides.findByCompanyIdAndInvoiceId(1L, 77L)).thenReturn(Optional.empty());
         when(orders.findFirstByCompanyIdAndInvoiceId(1L, 77L)).thenReturn(Optional.of(order));
 
-        service.onInvoiceCancelled(new InvoiceCancelledEvent(1L, 77L, "FT-1", LocalDate.of(2026, 11, 1)));
+        service.onInvoiceCancelled(new InvoiceCancelledEvent(1L, 77L, "FT-1", LocalDate.of(2026, 11, 1), null));
 
         assertThat(order.getStatus()).isEqualTo("PENDING");
         assertThat(order.getInvoiceId()).isNull();

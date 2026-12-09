@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.modules.users.service.AppUserLookup;
 import mz.multicore.erp.modules.backup.dto.BackupStatusDTO;
 import mz.multicore.erp.modules.backup.dto.BackupVerificationDTO;
 import mz.multicore.erp.modules.backup.dto.PhysicalBackupResultDTO;
@@ -36,22 +37,26 @@ public class BackupController {
     private final DatabaseBackupService databaseBackupService;
     private final ScheduledBackupService scheduledBackupService;
     private final AuditLogService auditLogService;
+    private final AppUserLookup userLookup;
     private final String backupDir;
 
     public BackupController(BackupService backupService,
                            DatabaseBackupService databaseBackupService,
                            ScheduledBackupService scheduledBackupService,
                            AuditLogService auditLogService,
+                           AppUserLookup userLookup,
                            @Value("${backup.dir:backups}") String backupDir) {
         this.backupService = backupService;
         this.databaseBackupService = databaseBackupService;
         this.scheduledBackupService = scheduledBackupService;
         this.auditLogService = auditLogService;
+        this.userLookup = userLookup;
         this.backupDir = backupDir;
     }
 
     @GetMapping("/status")
     public BackupStatusDTO status() {
+        requireAdmin();
         ScheduledBackupService.LastRun last = scheduledBackupService.getLastRun();
         return new BackupStatusDTO(
                 scheduledBackupService.isEnabled(),
@@ -62,6 +67,7 @@ public class BackupController {
 
     @GetMapping("/files")
     public List<String> files() {
+        requireAdmin();
         File[] files = new File(backupDir).listFiles();
         if (files == null) return List.of();
         return Arrays.stream(files).filter(File::isFile).map(File::getName).sorted().toList();
@@ -119,9 +125,15 @@ public class BackupController {
         return target;
     }
 
+    /**
+     * The backup is of the whole shared database, with every company in it (decision 2026-12-01): only the
+     * platform administrator may run, list or verify it, never the ADMIN of one company.
+     */
     private void requireAdmin() {
-        if (!"ADMIN".equalsIgnoreCase(CurrentUserContext.getRole())) {
-            throw new BusinessRuleException("Apenas administradores podem gerir cópias de segurança.");
+        boolean platformAdmin = userLookup.findByUsername(CurrentUserContext.getUsername())
+                .map(mz.multicore.erp.modules.users.model.AppUser::isPlatformAdmin).orElse(false);
+        if (!platformAdmin) {
+            throw new BusinessRuleException("Só o administrador da plataforma gere as cópias de segurança da base de dados.");
         }
     }
 

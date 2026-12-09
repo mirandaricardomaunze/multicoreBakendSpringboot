@@ -118,7 +118,7 @@ public class PurchaseOrderReceiptExecutor {
 
         recomputeStatus(order);
         order = orderRepository.save(order);
-        payableRegistrar.register(order, accepted);
+        payableRegistrar.register(order, accepted, request.supplierInvoice());
         if (key != null) {
             PurchaseOrderReceipt receipt = new PurchaseOrderReceipt();
             receipt.setPurchaseOrder(order);
@@ -184,7 +184,7 @@ public class PurchaseOrderReceiptExecutor {
                 line.getProduct(),
                 order.getWarehouse(),
                 qty,
-                line.getUnitPrice(),
+                order.toBaseUnitCost(line.getUnitPrice()),
                 line.getBatchNumber(),
                 line.getSerialNumber(),
                 desc,

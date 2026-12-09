@@ -14,21 +14,35 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Hands over part of the paid material. The operator types who collects it and how much of each article
  * leaves now; the server re-checks every balance. A request key generated when the dialog opens makes a
- * retry after a network failure return the same slip instead of issuing a second one.
+ * retry after a network failure return the same slip instead of issuing a second one. Without connection the
+ * same dialog issues the provisional slip (SA-C20 §3.2): "por levantar" is then already the offline limit.
  */
 final class IssuePickupDialog {
 
     private static final int QTY_COLUMN = 4;
 
+    /** Texts that change between the online LV slip and the provisional slip issued without connection. */
+    record Mode(String title, String confirmLabel, String balanceHeader, String overLimitPrefix) {
+        static final Mode ONLINE = new Mode("Entregar Material", "Emitir Talão", "Por levantar", "Só restam ");
+        static final Mode OFFLINE = new Mode("Entregar Material sem ligação", "Emitir Talão Provisório",
+                "Pode entregar", "Sem ligação só pode entregar ");
+    }
+
     private IssuePickupDialog() {
     }
 
     static void show(JComponent parent, PickupApiClient api, PickupAccountDTO account, Consumer<MaterialPickupDTO> onIssued) {
-        Long companyId = CurrentUserContext.findCurrentCompanyId();
+        show(parent, CurrentUserContext.findCurrentCompanyId(), account, Mode.ONLINE, api::issue, onIssued);
+    }
+
+    /** {@code submit} runs off the interface thread with the request the operator filled in. */
+    static <T> void show(JComponent parent, Long companyId, PickupAccountDTO account, Mode mode,
+                         Function<IssuePickupRequest, T> submit, Consumer<T> onIssued) {
         if (companyId == null) return;
         List<PickupBalanceLineDTO> lines = account.lines().stream().filter(l -> l.balance().signum() > 0).toList();
         if (lines.isEmpty()) {
@@ -44,7 +58,7 @@ final class IssuePickupDialog {
         for (JTextField f : new JTextField[]{collector, document, plate, notes}) UIHelper.styleTextField(f);
         FormField collectorForm = new FormField("Quem levanta", collector, true, "Nome do cliente ou do motorista");
 
-        DefaultTableModel model = new DefaultTableModel(new String[]{"Código", "Artigo", "Unid.", "Por levantar", "Levantar agora"}, 0) {
+        DefaultTableModel model = new DefaultTableModel(new String[]{"Código", "Artigo", "Unid.", mode.balanceHeader(), "Levantar agora"}, 0) {
             @Override public boolean isCellEditable(int r, int c) { return c == QTY_COLUMN; }
         };
         for (PickupBalanceLineDTO line : lines) {
@@ -90,10 +104,10 @@ final class IssuePickupDialog {
         content.add(form, BorderLayout.NORTH);
         content.add(card, BorderLayout.CENTER);
 
-        ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow, "Entregar Material", "fas-truck-loading",
+        ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow, mode.title(), "fas-truck-loading",
                 account.summary().clientName() + " · fatura " + account.summary().invoiceNumber(), content);
-        dialog.setConfirmButton("Emitir Talão", "fas-receipt");
-        MaterialPickupDTO[] result = new MaterialPickupDTO[1];
+        dialog.setConfirmButton(mode.confirmLabel(), "fas-receipt");
+        List<T> result = new ArrayList<>(1);
         dialog.setOnSaveAsync(() -> {
             stopEditing(table);
             if (!collectorForm.validateRequired()) throw new IllegalArgumentException("Indique quem levanta o material.");
@@ -103,7 +117,7 @@ final class IssuePickupDialog {
                 if (qty.signum() == 0) continue;
                 PickupBalanceLineDTO line = lines.get(r);
                 if (qty.compareTo(line.balance()) > 0) {
-                    throw new IllegalArgumentException("Só restam " + ProductUnitsPanel.plain(line.balance()) + " "
+                    throw new IllegalArgumentException(mode.overLimitPrefix() + ProductUnitsPanel.plain(line.balance()) + " "
                             + PickupsPanel.unit(line.unitCode()) + " de " + line.productName() + ".");
                 }
                 requested.add(new IssuePickupLineRequest(line.invoiceLineId(), qty));
@@ -111,9 +125,9 @@ final class IssuePickupDialog {
             if (requested.isEmpty()) throw new IllegalArgumentException("Indique a quantidade a entregar em pelo menos um artigo.");
             IssuePickupRequest request = new IssuePickupRequest(companyId, account.summary().id(), collector.getText().trim(),
                     document.getText().trim(), plate.getText().trim(), notes.getText().trim(), requestKey, requested);
-            return () -> { result[0] = api.issue(request); return null; };
+            return () -> { result.add(submit.apply(request)); return null; };
         });
-        if (dialog.showDialog() && result[0] != null) onIssued.accept(result[0]);
+        if (dialog.showDialog() && !result.isEmpty()) onIssued.accept(result.get(0));
     }
 
     private static BigDecimal quantityAt(DefaultTableModel model, int row) {

@@ -62,7 +62,7 @@ class MandatorySecurityHarnessTest {
         product.setName("Arroz");
         product.setUnitPrice(new BigDecimal("100.00"));
         when(products.findByIdAndCompaniesId(7L, 1L)).thenReturn(Optional.of(product));
-        when(promotions.bestPromotion(any(), any(), any(), any())).thenReturn(Optional.empty());
+        when(promotions.bestPromotion(any(), any(), any(), any(), any())).thenReturn(Optional.empty());
     }
 
     @AfterEach
@@ -97,11 +97,11 @@ class MandatorySecurityHarnessTest {
     @Test
     @DisplayName("SC-16: Promoção activa dispensa o PIN; gerente também")
     void sc16_promotionAndManagerAllowed() {
-        when(promotions.bestPromotion(any(), any(), any(), any()))
+        when(promotions.bestPromotion(any(), any(), any(), any(), any()))
                 .thenReturn(Optional.of(new PromotionService.AppliedPromotion("Feira", new BigDecimal("30"))));
         assertThatCode(() -> guard.requireAuthorized(sale("30", null, null))).doesNotThrowAnyException();
 
-        when(promotions.bestPromotion(any(), any(), any(), any())).thenReturn(Optional.empty());
+        when(promotions.bestPromotion(any(), any(), any(), any(), any())).thenReturn(Optional.empty());
         CurrentUserContext.setCurrentUser("maria", "MANAGER");
         assertThatCode(() -> guard.requireAuthorized(sale("90", "1.00", null))).doesNotThrowAnyException();
     }
@@ -151,7 +151,7 @@ class MandatorySecurityHarnessTest {
         when(request.getHeader("X-Company-Id")).thenReturn("1");
         when(request.getRequestURI()).thenReturn("/api/comercial/products");
 
-        boolean allowed = new SecurityInterceptor(mock(TenantAccessService.class), sessions).preHandle(request, response, new Object());
+        boolean allowed = new SecurityInterceptor(mock(TenantAccessService.class), sessions, new PortalLoginPolicy()).preHandle(request, response, new Object());
 
         assertThat(allowed).isFalse();
         verify(response).sendError(eq(403), contains("segurança da conta"));

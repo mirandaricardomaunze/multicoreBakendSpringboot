@@ -84,6 +84,16 @@ public class HrAccessGuard {
     }
 
     /** O colaborador do utilizador autenticado, quando a conta está ligada a um (V48). */
+    /**
+     * Segregation of duties: a manager never decides a request of their own (vacations, for example). The ADMIN may,
+     * as in the approvals engine, where self-approval by the administrator is deliberate.
+     */
+    public void ensureNotDecidingOwn(Employee employee, String operation) {
+        if ("ADMIN".equalsIgnoreCase(CurrentUserContext.getRole())) return;
+        boolean own = findSelfEmployee().map(self -> self.getId().equals(employee.getId())).orElse(false);
+        if (own) throw new BusinessRuleException("Não pode " + operation + " em causa própria: peça a outro gestor ou ao administrador.");
+    }
+
     public Optional<Employee> findSelfEmployee() {
         String username = CurrentUserContext.getUsername();
         if (username == null || username.isBlank()) {

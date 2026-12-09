@@ -6,6 +6,8 @@ on:
   push:
     branches: ['**']
   pull_request:
+  # Botão "Run workflow" no GitHub: relança o build e, na main, o deploy no VPS.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -116,3 +118,65 @@ jobs:
           for part in $(ls failure-part-* 2>/dev/null | head -n 9); do
             echo "::error::$(sed 's/%/%25/g' "$part" | awk '{printf "%s%%0A", $0}')"
           done
+
+  deploy-production:
+    name: Deploy production VPS
+    needs: [build, dependency-vulnerabilities, postgres-parity]
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Configure SSH
+        shell: bash
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_SSH_KEY" || { echo 'VPS_SSH_KEY não está definido'; exit 1; }
+          test -n "$VPS_KNOWN_HOSTS" || { echo 'VPS_KNOWN_HOSTS não está definido'; exit 1; }
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/multicore_deploy"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/multicore_deploy" "$HOME/.ssh/known_hosts"
+
+      - name: Deploy exact commit and run smoke test
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
+          PRODUCTION_URL: ${{ secrets.PRODUCTION_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST" || { echo 'VPS_HOST não está definido'; exit 1; }
+          test -n "$VPS_USER" || { echo 'VPS_USER não está definido'; exit 1; }
+          test -n "$DEPLOY_PATH" || { echo 'VPS_DEPLOY_PATH não está definido'; exit 1; }
+          test -n "$PRODUCTION_URL" || { echo 'PRODUCTION_URL não está definido'; exit 1; }
+          ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" "DEPLOY_PATH='$DEPLOY_PATH' PRODUCTION_URL='$PRODUCTION_URL' COMMIT='${{ github.sha }}' REPOSITORY='${{ github.repository }}' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          # Repositório público: HTTPS dispensa chaves do GitHub no VPS.
+          git fetch "https://github.com/$REPOSITORY.git" main
+          git checkout --force main
+          git reset --hard "$COMMIT"
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+          env GIT_COMMIT="$COMMIT" docker compose up -d --build
+          # "running" não chega: o Spring + Flyway demoram. Espera pelo HEALTHCHECK da imagem.
+          status=starting
+          for attempt in $(seq 1 60); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q backend)" 2>/dev/null || echo starting)
+            if [ "$status" = healthy ] || [ "$status" = unhealthy ]; then break; fi
+            sleep 5
+          done
+          docker compose ps
+          if [ "$status" != healthy ]; then
+            echo "Backend não ficou saudável (estado: $status)"
+            docker compose logs --tail 150 backend
+            exit 1
+          fi
+          curl -fsS --retry 10 --retry-delay 3 --retry-all-errors "$PRODUCTION_URL/actuator/health" >/dev/null
+          ./scripts/deploy-smoke.sh "$PRODUCTION_URL"
+          REMOTE

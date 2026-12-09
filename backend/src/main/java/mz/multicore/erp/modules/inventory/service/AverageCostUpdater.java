@@ -17,6 +17,9 @@ import java.math.RoundingMode;
 @Component
 public class AverageCostUpdater {
 
+    /** Scale of every unit cost derived from the weighted average (4 decimals, V181). */
+    public static final int COST_SCALE = WeightedAverageCost.SCALE;
+
     private final StockRepository stockRepository;
     private final ProductCommandService productCommands;
 
@@ -30,5 +33,28 @@ public class AverageCostUpdater {
         WeightedAverageCost.apply(stockRepository, product, warehouse, quantity,
                 totalCost.divide(quantity, 6, RoundingMode.HALF_UP));
         productCommands.saveProduct(product);
+    }
+
+    /** Return to the supplier: call before the exit movement; the goods leave at the cost they came in with. */
+    public void beforeReturn(Product product, Warehouse warehouse, BigDecimal quantity, BigDecimal unitCost) {
+        if (quantity == null || quantity.signum() <= 0 || unitCost == null) return;
+        WeightedAverageCost.applyReturn(stockRepository, product, warehouse, quantity, unitCost);
+        productCommands.saveProduct(product);
+    }
+
+    /**
+     * Sobe o custo médio com um custo acrescentado ao stock que já existe, sem entrada de quantidade (custos de
+     * importação, MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC §4.4).
+     */
+    public void absorbCost(Product product, Warehouse warehouse, BigDecimal addedCost) {
+        if (addedCost == null || addedCost.signum() <= 0) return;
+        WeightedAverageCost.absorb(stockRepository, product, warehouse, addedCost);
+        productCommands.saveProduct(product);
+    }
+
+    /** O médio que {@link #absorbCost} daria a partir de {@code currentCost}, sem gravar nada (pré-visualização). */
+    public BigDecimal costAfterAbsorbing(Product product, Warehouse warehouse, BigDecimal currentCost,
+                                         BigDecimal addedCost) {
+        return WeightedAverageCost.absorbedCost(stockRepository, product, warehouse, currentCost, addedCost);
     }
 }

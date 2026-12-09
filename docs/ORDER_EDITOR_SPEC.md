@@ -62,7 +62,7 @@ acrescentar ou reduzir artigos **mantendo o mesmo número**; o armazém recebe s
   mudou — a falta de uma separação parcial não volta ao armazém por se corrigirem as observações.
 - Diferença positiva → "A separar"; negativa → "A devolver" (artigo removido devolve tudo).
 - Havendo diferença, a encomenda volta a `IN_SEPARATION`, a revisão é gravada em
-  `customer_order_separation_adjustments` (V138) e o evento `SEPARATION_AMENDED` fica no histórico.
+  `customer_order_separation_adjustments` (V185) e o evento `SEPARATION_AMENDED` fica no histórico.
   O que já estava conferido continua conferido nas linhas novas; a conferência seguinte fecha a separação.
 - Reserva activa é revalidada pela regra geral.
 - `GET /api/comercial/orders/{id}/separation-adjustment-sheet` imprime a última revisão (A4, só gestor).

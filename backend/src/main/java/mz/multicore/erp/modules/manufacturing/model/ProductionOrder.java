@@ -70,7 +70,7 @@ public class ProductionOrder extends BaseEntity {
     @Column(name = "completion_date")
     private LocalDate completionDate;
 
-    @Column(name = "unit_cost", nullable = false, precision = 15, scale = 2)
+    @Column(name = "unit_cost", nullable = false, precision = 17, scale = 4)
     private BigDecimal unitProductionCost = BigDecimal.ZERO;
 
     @Column(name = "total_cost", nullable = false, precision = 15, scale = 2)

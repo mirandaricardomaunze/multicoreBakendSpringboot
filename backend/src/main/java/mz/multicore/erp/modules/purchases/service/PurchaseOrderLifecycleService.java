@@ -44,6 +44,7 @@ public class PurchaseOrderLifecycleService {
     private final CompanyLookup companyLookup;
     private final DocumentNumberService documentNumberService;
     private final AuditLogService auditLogService;
+    private final PurchaseCurrencyResolver currencyResolver;
 
     public PurchaseOrderLifecycleService(
             PurchaseOrderRepository orderRepository,
@@ -52,8 +53,10 @@ public class PurchaseOrderLifecycleService {
             WarehouseLookup warehouseLookup,
             CompanyLookup companyLookup,
             DocumentNumberService documentNumberService,
-            AuditLogService auditLogService
+            AuditLogService auditLogService,
+            PurchaseCurrencyResolver currencyResolver
     ) {
+        this.currencyResolver = currencyResolver;
         this.orderRepository = orderRepository;
         this.supplierRepository = supplierRepository;
         this.productLookup = productLookup;
@@ -88,6 +91,8 @@ public class PurchaseOrderLifecycleService {
         order.setExpectedDate(request.expectedDate());
         order.setNotes(request.notes());
         order.setOrderDate(LocalDateTime.now());
+        order.applyDocumentCurrency(currencyResolver.resolve(company, request.currency(),
+                order.getOrderDate().toLocalDate(), request.exchangeRate()));
         order.setStatus(PurchaseOrder.ORDERED);
         order.setCreatedBy(CurrentUserContext.getUsername());
 
@@ -117,7 +122,7 @@ public class PurchaseOrderLifecycleService {
             totalTax = totalTax.add(amounts.tax());
         }
 
-        order.setTotalAmount(total.setScale(2, RoundingMode.HALF_UP));
+        order.applyTotal(total);
         order.setTaxAmount(totalTax.setScale(2, RoundingMode.HALF_UP));
         order.setOrderNumber(documentNumberService.next(DocumentSeries.PURCHASE_ORDER));
 
@@ -161,7 +166,6 @@ public class PurchaseOrderLifecycleService {
             throw new BusinessRuleException("A encomenda " + order.getOrderNumber() + " já tem mercadoria recebida: "
                     + "o fornecedor e o armazém não podem ser trocados. Altere só os artigos e as quantidades.");
         }
-
         List<PurchaseOrderLineAmendment.Requested> requested = new ArrayList<>();
         for (CreatePurchaseOrderLineRequest lineReq : request.lines()) {
             Product product = productLookup.findForCompany(lineReq.productId(), companyId)
@@ -185,7 +189,7 @@ public class PurchaseOrderLifecycleService {
             total = total.add(amounts.total());
             totalTax = totalTax.add(amounts.tax());
         }
-        order.setTotalAmount(total.setScale(2, RoundingMode.HALF_UP));
+        order.applyTotal(total);
         order.setTaxAmount(totalTax.setScale(2, RoundingMode.HALF_UP));
         if (anyReceived) PurchaseOrderLineAmendment.recomputeReceiptStatus(order);
 

@@ -11,6 +11,7 @@ import mz.multicore.erp.architecture.paging.PageResponseMapper;
 import mz.multicore.erp.architecture.pricing.LineCalculator;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
+import mz.multicore.erp.modules.advances.AdvancePayments;
 import mz.multicore.erp.modules.approvals.service.ApprovalService;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import mz.multicore.erp.modules.comercial.dto.*;
@@ -112,7 +113,8 @@ public class ComercialInvoiceLifecycleService {
                 invoice.getCompany().getId(), invoice.getId(), invoice.getInvoiceNumber(),
                 invoice.issueDate() == null ? LocalDate.now() : invoice.issueDate(),
                 invoice.getTotalBeforeTax(), invoice.getTaxAmount(), invoice.getTotalAmount(),
-                cost, amountPaidNow, cashPayment));
+                cost, amountPaidNow, cashPayment, cashPayment ? amountPaidNow : BigDecimal.ZERO,
+                invoice.getWarehouse() == null ? null : invoice.getWarehouse().getId()));
     }
 
     public InvoiceDTO createInvoice(CreateInvoiceRequest request) {
@@ -189,16 +191,17 @@ public class ComercialInvoiceLifecycleService {
         invoice.setTotalAmount(subtotal.add(totalTax).setScale(2, RoundingMode.HALF_UP));
 
         receivablesService.assertCreditAvailable(client, invoice.creditExposure());
-        invoice.setInvoiceNumber(documentNumberService.next(DocumentSeries.INVOICE));
         invoice.setCreatedBy(CurrentUserContext.getUsername());
 
         if (hasHighDiscount) {
             invoice.setStatus(InvoiceStatus.PENDING_DISCOUNT_APPROVAL);
             invoice = invoiceRepository.save(invoice);
-            String approvalDesc = String.format("Fatura %s para %s - Total: %s MT (Aprovação de Desconto Especial >10%%)",
-                    invoice.getInvoiceNumber(), client.getName(), invoice.getTotalAmount());
+            // Decision 2026-12-03: no FT number until approved, so a rejected invoice leaves no gap in the series.
+            String approvalDesc = String.format("Fatura (rascunho #%d) para %s - Total: %s MT (Aprovação de Desconto Especial >10%%)",
+                    invoice.getId(), client.getName(), invoice.getTotalAmount());
             approvalService.submitRequest("INVOICE", invoice.getId(), invoice.getTotalAmount(), approvalDesc, "MANAGER", false);
         } else {
+            invoice.setInvoiceNumber(documentNumberService.next(DocumentSeries.INVOICE));
             invoice.setStatus(InvoiceStatus.APPROVED);
             invoice = invoiceRepository.save(invoice);
             deductStockForInvoice(invoice);
@@ -220,9 +223,8 @@ public class ComercialInvoiceLifecycleService {
         if (reason == null || reason.isBlank()) {
             throw new BusinessRuleException("É necessário indicar o motivo da anulação.");
         }
-        Invoice invoice = invoiceRepository.findById(invoiceId)
+        Invoice invoice = invoiceRepository.lockByIdAndCompanyId(invoiceId, CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada."));
-        CurrentUserContext.requireCompany(invoice.getCompany().getId());
         if (invoice.getStatus() == InvoiceStatus.CANCELLED) {
             throw new BusinessRuleException("Esta fatura já se encontra anulada.");
         }
@@ -243,9 +245,11 @@ public class ComercialInvoiceLifecycleService {
                         "REVERSAL", line.getBatchNumber(), line.getSerialNumber(), desc);
             });
         }
-        List<Receipt> receipts = receiptRepository.findByCompanyId(CurrentUserContext.getCurrentCompanyId()).stream()
-                .filter(r -> r.getInvoice().getId().equals(invoiceId) && !"CANCELLED".equals(r.getStatus()))
-                .collect(Collectors.toList());
+        List<Receipt> receipts = receiptRepository.findByInvoiceIdAndCompanyId(invoiceId, CurrentUserContext.getCurrentCompanyId())
+                .stream().filter(r -> !"CANCELLED".equals(r.getStatus())).toList();
+        // Same rule as cancelling the offset receipt: that money never entered the till, so there is nothing to refund.
+        if (receipts.stream().anyMatch(r -> AdvancePayments.isOffsetPayment(r.getPaymentMethod()))) throw new BusinessRuleException(
+                "A fatura " + invoice.getInvoiceNumber() + " liquidou um adiantamento e não pode ser anulada: emita uma nota de crédito.");
         for (Receipt r : receipts) {
             r.setStatus("CANCELLED");
             r.setCancellationReason("Fatura anulada: " + reason);
@@ -253,14 +257,16 @@ public class ComercialInvoiceLifecycleService {
             String description = "Estorno automático por Fatura Anulada " + invoice.getInvoiceNumber();
             financeService.registerTransaction(r.getTreasuryAccount().getId(), "CREDIT", r.getAmountPaid(), description);
             eventPublisher.publishEvent(new ReceiptCancelledEvent(
-                    invoice.getCompany().getId(), r.getId(), r.getReceiptNumber(), LocalDate.now()));
+                    invoice.getCompany().getId(), r.getId(), r.getReceiptNumber(), LocalDate.now(), r.getReceiptDate().toLocalDate()));
         }
         invoice.setStatus(InvoiceStatus.CANCELLED);
         invoice.setCancellationReason(reason);
         invoiceRepository.save(invoice);
+        // Close any pending approval so it leaves the approvers' queue instead of being approved later.
+        if (approvalService != null) approvalService.cancelPendingForDocument("INVOICE", invoice.getId(), "Fatura anulada: " + reason);
         if (realisedSale) {
             eventPublisher.publishEvent(new InvoiceCancelledEvent(
-                    invoice.getCompany().getId(), invoice.getId(), invoice.getInvoiceNumber(), LocalDate.now()));
+                    invoice.getCompany().getId(), invoice.getId(), invoice.getInvoiceNumber(), LocalDate.now(), invoice.issueDate()));
         }
         auditLogService.logCurrent("INVOICE_CANCEL", "Fatura " + invoice.getInvoiceNumber() + " anulada. Motivo: " + reason);
     }

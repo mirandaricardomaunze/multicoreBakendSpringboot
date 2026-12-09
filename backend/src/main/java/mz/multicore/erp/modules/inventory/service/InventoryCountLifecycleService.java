@@ -16,7 +16,6 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -71,9 +70,11 @@ public class InventoryCountLifecycleService {
     public InventoryCountDTO saveCounts(Long sessionId, Map<Long, BigDecimal> countsByProduct) {
         InventoryCount count = queryService.loadForCompanyForUpdate(sessionId);
         queryService.requireDraft(count);
+        Map<Long, BigDecimal> systemNow = systemStock(count.getWarehouse().getId());
         for (InventoryCountLine line : count.getLines()) {
             if (countsByProduct.containsKey(line.getProduct().getId())) {
                 line.setCountedQuantity(countsByProduct.get(line.getProduct().getId()));
+                line.setSystemQuantity(systemNow.getOrDefault(line.getProduct().getId(), BigDecimal.ZERO)); // snapshot at count
             }
         }
         inventoryCountRepository.save(count);
@@ -87,22 +88,17 @@ public class InventoryCountLifecycleService {
         Long companyId = count.getCompany().getId();
         Long warehouseId = count.getWarehouse().getId();
 
-        Map<Long, BigDecimal> systemByProduct = new HashMap<>();
-        for (Stock stock : inventoryService.getStocksByWarehouse(warehouseId)) {
-            systemByProduct.put(stock.getProduct().getId(),
-                    stock.getQuantity() == null ? BigDecimal.ZERO : stock.getQuantity());
-        }
+        Map<Long, BigDecimal> systemByProduct = systemStock(warehouseId);
         for (InventoryCountLine line : count.getLines()) {
             if (line.getCountedQuantity() == null) continue;
             BigDecimal system = systemByProduct.getOrDefault(line.getProduct().getId(), BigDecimal.ZERO);
-            line.setSystemQuantity(system);
-            if (line.getCountedQuantity().compareTo(system) == 0) {
-                line.setApplied(true);
-                continue;
+            BigDecimal atCount = line.getSystemQuantity() != null ? line.getSystemQuantity() : system;
+            line.setSystemQuantity(atCount);
+            BigDecimal target = system.add(line.getCountedQuantity().subtract(atCount)); // sales since the count stay
+            if (target.compareTo(system) != 0) {
+                inventoryService.adjustStock(new CreateStockAdjustmentRequest(companyId, line.getProduct().getId(), warehouseId,
+                        target, "Inventário físico (contagem #" + sessionId + ")"));
             }
-            inventoryService.adjustStock(new CreateStockAdjustmentRequest(
-                    companyId, line.getProduct().getId(), warehouseId, line.getCountedQuantity(),
-                    "Inventário físico (contagem #" + sessionId + ")"));
             line.setApplied(true);
         }
         count.setStatus(InventoryCountStatus.APPLIED);
@@ -119,5 +115,10 @@ public class InventoryCountLifecycleService {
         count.setStatus(InventoryCountStatus.CANCELLED);
         inventoryCountRepository.save(count);
         auditLogService.logCurrent("INVENTORY_COUNT_CANCEL", "Contagem de inventário #" + sessionId + " cancelada.");
+    }
+
+    private Map<Long, BigDecimal> systemStock(Long warehouseId) {
+        return inventoryService.getStocksByWarehouse(warehouseId).stream().collect(java.util.stream.Collectors.toMap(
+                s -> s.getProduct().getId(), s -> s.getQuantity() == null ? BigDecimal.ZERO : s.getQuantity(), BigDecimal::add));
     }
 }

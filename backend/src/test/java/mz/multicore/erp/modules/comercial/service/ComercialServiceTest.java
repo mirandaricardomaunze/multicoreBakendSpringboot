@@ -791,6 +791,7 @@ class ComercialServiceTest {
     void cancelInvoice_aprovada_repoeStock_eFicaCancelada() {
         Invoice invoice = approvedInvoice(new BigDecimal("2"));
         when(invoiceRepository.findById(1L)).thenReturn(Optional.of(invoice));
+        when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(invoice));
         when(receiptRepository.findByCompanyId(COMPANY_ID)).thenReturn(List.of());
         when(invoiceRepository.save(any(Invoice.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -801,6 +802,23 @@ class ComercialServiceTest {
         verify(inventoryService).registerMovement(
                 eq(product), eq(warehouse), eq(new BigDecimal("2")), eq("REVERSAL"),
                 any(), any(), any());
+    }
+
+    @Test
+    void cancelInvoice_comReciboDeCompensacaoDeAdiantamento_eRecusadaSemEstornoFicticio() {
+        Invoice invoice = approvedInvoice(new BigDecimal("2"));
+        when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(invoice));
+        Receipt offset = new Receipt();
+        offset.setInvoice(invoice);
+        offset.setStatus("COMPLETED");
+        offset.setAmountPaid(new BigDecimal("50.00"));
+        offset.setPaymentMethod(mz.multicore.erp.modules.advances.AdvancePayments.OFFSET_PAYMENT_METHOD);
+        when(receiptRepository.findByInvoiceIdAndCompanyId(1L, COMPANY_ID)).thenReturn(List.of(offset));
+
+        assertThrows(BusinessRuleException.class, () -> service.cancelInvoice(1L, "Cliente desistiu"));
+
+        assertEquals("COMPLETED", offset.getStatus());
+        verify(financeService, never()).registerTransaction(any(), eq("CREDIT"), any(), any());
     }
 
     @Test

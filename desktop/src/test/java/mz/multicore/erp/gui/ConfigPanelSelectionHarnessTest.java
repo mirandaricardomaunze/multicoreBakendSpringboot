@@ -3,6 +3,7 @@ package mz.multicore.erp.gui;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.*;
 import mz.multicore.erp.modules.subscription.dto.MySubscriptionDTO;
+import mz.multicore.erp.architecture.paging.PageResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import java.util.Collections;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
 class ConfigPanelSelectionHarnessTest {
@@ -42,6 +44,7 @@ class ConfigPanelSelectionHarnessTest {
 
         when(userApiClient.getAllUsers()).thenReturn(Collections.emptyList());
         when(auditApiClient.getLogsByCompany(any())).thenReturn(Collections.emptyList());
+        when(auditApiClient.getLogPage(anyInt(), anyInt(), any())).thenReturn(PageResponse.single(Collections.emptyList()));
         when(backupApiClient.files()).thenReturn(Collections.emptyList());
         when(supportApiClient.listCompanyTickets()).thenReturn(Collections.emptyList());
         when(mySubscriptionApiClient.getMySubscription()).thenReturn(new MySubscriptionDTO(

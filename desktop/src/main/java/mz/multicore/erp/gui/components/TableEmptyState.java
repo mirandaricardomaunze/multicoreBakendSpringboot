@@ -33,6 +33,7 @@ public final class TableEmptyState {
     private static final String EMPTY_SUBTEXT = "emptySubtext";
     /** Client property: the screen's main action (a button), offered when the table has no data. */
     static final String EMPTY_ACTION  = "emptyState.action";
+    static final String NOT_A_NEXT_STEP = "emptyState.notANextStep";
     /** Client property: the filters container, cleared by "Limpar filtros" when they hide every row. */
     static final String EMPTY_FILTERS = "emptyState.filters";
     static final String CLEAR_FILTERS = "Limpar filtros";
@@ -207,10 +208,20 @@ public final class TableEmptyState {
             return table.getClientProperty(EMPTY_FILTERS) instanceof Container ? CLEAR_FILTERS : null;
         }
         if (table.getClientProperty(EMPTY_ACTION) instanceof javax.swing.AbstractButton main
-                && main.isVisible() && main.isEnabled() && main.getText() != null && !main.getText().isBlank()) {
+                && main.isVisible() && main.isEnabled() && main.getText() != null && !main.getText().isBlank()
+                && !Boolean.TRUE.equals(main.getClientProperty(NOT_A_NEXT_STEP))) {
             return ModernButton.stripEllipsis(main.getText());
         }
         return null;
+    }
+
+    /**
+     * Marks a green header action that works on an existing row ("Aprovar", "Confirmar CI", "Pagar Acerto"):
+     * an empty table must not offer it as the next step.
+     */
+    public static <B extends javax.swing.AbstractButton> B notANextStep(B button) {
+        button.putClientProperty(NOT_A_NEXT_STEP, Boolean.TRUE);
+        return button;
     }
 
     static void runAction(JTable table) {

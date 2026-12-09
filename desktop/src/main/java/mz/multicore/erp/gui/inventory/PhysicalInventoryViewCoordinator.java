@@ -18,32 +18,31 @@ public final class PhysicalInventoryViewCoordinator {
         tableModel.setRowCount(0);
         if (session == null || session.items() == null) return;
 
+        boolean blind = hidesSystemValues(session);
         for (InventoryItemDTO item : session.items()) {
-            boolean blind = session.blindCounting() && session.status() != InventoryStatus.CLOSED;
             tableModel.addRow(new Object[]{
                     item.productCode(), item.productName(),
-                    blind ? "***" : String.format("%.2f", item.expectedQuantity()),
-                    String.format("%.2f", item.countedQuantity()),
-                    blind ? "***" : String.format("%+.2f", item.difference()),
-                    String.format("%.2f", item.unitCost()),
-                    blind ? "***" : String.format("%+.2f", item.financialImpact()),
+                    blind || item.expectedQuantity() == null ? PhysicalInventoryFormat.HIDDEN
+                            : PhysicalInventoryFormat.quantity(item.expectedQuantity()),
+                    // Not counted yet: blank, never "0,00" with a false shortage (SPEC-ICF §5.1).
+                    item.counted() ? PhysicalInventoryFormat.quantity(item.countedQuantity()) : "",
+                    blind ? PhysicalInventoryFormat.HIDDEN : !item.counted() ? "" : PhysicalInventoryFormat.signedQuantity(item.difference()),
+                    PhysicalInventoryFormat.money(item.unitCost()),
+                    blind ? PhysicalInventoryFormat.HIDDEN : !item.counted() ? "" : PhysicalInventoryFormat.signedMoney(item.financialImpact()),
                     item.notes() != null ? item.notes() : ""
             });
         }
     }
 
+    /** No session at all: an empty table that says what to do next, for the manager or for whoever counts. */
+    static void showNoSession(JTable table, DefaultTableModel model, boolean manager) {
+        if (model != null) model.setRowCount(0);
+        if (table != null) table.putClientProperty("emptyText", manager
+                ? "Sem inventário aberto. Use Nova Sessão para começar." : "Sem contagem em curso. Peça ao gestor que inicie uma.");
+    }
+
     public static void populatePeek(QuickPeekPanel peek, DefaultTableModel tableModel, int row) {
-        if (peek == null || tableModel == null || row < 0 || row >= tableModel.getRowCount()) return;
-        peek.setHeaderIcon("fas-boxes", UIHelper.ACCENT_BLUE);
-        peek.setTitle(String.valueOf(tableModel.getValueAt(row, 1)));
-        peek.setSubtitle("SKU: " + tableModel.getValueAt(row, 0));
-        peek.setStatus(String.valueOf(tableModel.getValueAt(row, 6)), UIHelper.ACCENT_BLUE);
-        peek.setItems(List.of(
-                new QuickPeekPanel.PeekItem("Qtd Sistema", peek.cell(tableModel.getValueAt(row, 2), 2), false),
-                new QuickPeekPanel.PeekItem("Qtd Contada", peek.cell(tableModel.getValueAt(row, 3), 3), false),
-                new QuickPeekPanel.PeekItem("Divergência", peek.cell(tableModel.getValueAt(row, 4), 4), true),
-                new QuickPeekPanel.PeekItem("Impacto Financeiro", peek.cell(tableModel.getValueAt(row, 5), 5), true)
-        ));
+        PhysicalInventoryPeek.populate(peek, tableModel, row);
     }
 
     public static JPanel buildToolbar(
@@ -65,16 +64,16 @@ public final class PhysicalInventoryViewCoordinator {
     ) {
         if (session == null) {
             total.setText("0"); counted.setText("0"); surplus.setText("0,00 MT"); deficit.setText("0,00 MT");
-            status.setText(" [Sem Sessão] "); countMode.setText("");
+            status.setText(" "); countMode.setText("");
             enableControls(false, barcodeField, manualQty, recordBtn);
             return;
         }
         total.setText(String.valueOf(session.totalItems()));
         counted.setText(String.valueOf(session.itemsCounted()));
-        boolean blind = session.blindCounting() && session.status() != InventoryStatus.CLOSED;
-        surplus.setText(blind ? "***" : String.format("%,.2f MT", session.totalSurplusValue()));
-        deficit.setText(blind ? "***" : String.format("%,.2f MT", session.totalDeficitValue()));
-        status.setText(" [" + session.status().getDescription() + "] ");
+        boolean hidden = hidesSystemValues(session);
+        surplus.setText(hidden ? PhysicalInventoryFormat.HIDDEN : PhysicalInventoryFormat.kpiMoney(session.totalSurplusValue()));
+        deficit.setText(hidden ? PhysicalInventoryFormat.HIDDEN : PhysicalInventoryFormat.kpiMoney(session.totalDeficitValue()));
+        status.setText(" [" + session.status().getDescription() + "] " + (session.warehouseName() == null ? "" : "· " + session.warehouseName() + " "));
         countMode.setText(session.blindCounting() ? "(Cega)" : "(Aberta)");
         countMode.setToolTipText(session.blindCounting() ? "Contagem cega: quantidades esperadas ocultas" : "Contagem aberta");
 
@@ -83,11 +82,21 @@ public final class PhysicalInventoryViewCoordinator {
         boolean isClosed = session.status() == InventoryStatus.CLOSED;
 
         sessionMenu.setActionEnabled(0, isDraft);
-        sessionMenu.setActionEnabled(1, inProgress || isDraft);
+        sessionMenu.setActionEnabled(1, inProgress);
         sessionMenu.setActionEnabled(2, !isClosed);
         sessionMenu.setEnabled(!isClosed);
         printPdf.setEnabled(true);
-        enableControls(inProgress || isDraft, barcodeField, manualQty, recordBtn);
+        enableControls(inProgress, barcodeField, manualQty, recordBtn);
+    }
+
+    /** Quem conta nunca vê esperado, diferença nem impacto antes do fecho, mesmo que cheguem preenchidos (SPEC-ICF §4.2). */
+    static boolean hidesSystemValues(InventorySessionDTO session) {
+        return session.blindCounting() && session.status() != InventoryStatus.CLOSED;
+    }
+
+    /** Opening, closing, cancelling and printing belong to management; whoever counts only counts (SPEC-ICF §5.4). */
+    static void showManagementOnlyTo(boolean manager, JComponent... managementControls) {
+        for (JComponent control : managementControls) if (control != null) control.setVisible(manager);
     }
 
     public static void enableControls(boolean enable, JTextField barcode, JTextField qty, ModernButton recordBtn) {

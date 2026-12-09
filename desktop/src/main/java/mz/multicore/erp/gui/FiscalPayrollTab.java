@@ -41,10 +41,10 @@ final class FiscalPayrollTab {
         controls.add(periodLbl);
         payrollMonthSpinner = new JSpinner(new SpinnerNumberModel(LocalDate.now().getMonthValue(), 1, 12, 1));
         payrollYearSpinner = UIHelper.createYearSpinner(LocalDate.now().getYear());
-        ModernButton refresh = UIHelper.createSecondaryButton("Actualizar Mapa");
+        ModernButton refresh = ButtonStyles.secondary(UIHelper.createSecondaryButton("Actualizar Mapa"));
         refresh.setIcon(UIHelper.icon("fas-sync-alt", 14));
         refresh.addActionListener(e -> loadPayrollFiscal());
-        ModernButton printBtn = UIHelper.createSecondaryButton("Imprimir Mapa Fiscal");
+        ModernButton printBtn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Imprimir Mapa Fiscal"));
         printBtn.setIcon(UIHelper.icon("fas-print", 14));
         printBtn.addActionListener(e -> printPayrollFiscalMap());
         controls.add(payrollMonthSpinner);

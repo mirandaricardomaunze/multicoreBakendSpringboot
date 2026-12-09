@@ -53,7 +53,7 @@ final class FiscalIvaTab {
 
         periodPanel.add(Box.createRigidArea(new Dimension(10, 0)));
         periodPanel.add(filterLabel("Crédito Anterior (MT):"));
-        ivaPreviousCreditField = new MoneyField("0.00");
+        ivaPreviousCreditField = new MoneyField("0,00");
         ivaPreviousCreditField.setPreferredSize(new Dimension(100, UIHelper.FORM_CONTROL_HEIGHT));
         ivaPreviousCreditField.addActionListener(e -> recomputeIva());
         periodPanel.add(ivaPreviousCreditField);

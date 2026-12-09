@@ -66,6 +66,8 @@ public class ApprovalLifecycleService {
             ApprovalRequest existing = existingPending.get(0);
             existing.setAmount(amount != null ? amount : BigDecimal.ZERO);
             existing.setDescription(description);
+            String role = requiredRole == null || requiredRole.isBlank() ? "MANAGER" : requiredRole.toUpperCase(java.util.Locale.ROOT);
+            if (roleRank(role) > roleRank(existing.getRequiredRole())) existing.setRequiredRole(role); // raise, never lower
             return toDTO(requestRepository.save(existing));
         }
 
@@ -205,5 +207,9 @@ public class ApprovalLifecycleService {
                 return;
             }
         }
+    }
+
+    private static int roleRank(String role) {
+        return "ADMIN".equalsIgnoreCase(role) ? 2 : "MANAGER".equalsIgnoreCase(role) ? 1 : 0;
     }
 }

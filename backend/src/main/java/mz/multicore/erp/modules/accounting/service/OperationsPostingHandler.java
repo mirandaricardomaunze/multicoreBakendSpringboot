@@ -139,6 +139,7 @@ public class OperationsPostingHandler {
         entry.addLine(JournalLine.credit(postingHelper.account(event.companyId(), PgcNirfChart.VARIACAO_PRODUCAO),
                 cip, "Apuramento da variação de produção"));
 
+        journalService.assignWarehouseCostCenter(entry, event.companyId(), event.warehouseId());
         journalService.save(entry, event.companyId());
     }
 
@@ -147,7 +148,8 @@ public class OperationsPostingHandler {
         if (!postingHelper.hasAccounts(event.companyId(), PgcNirfChart.DEPRECIACAO_EXERCICIO, PgcNirfChart.AMORTIZACOES_ACUMULADAS)) {
             return;
         }
-        if (postingHelper.alreadyPosted(event.companyId(), JournalSource.ASSET_DEPRECIATION, event.assetId())) return;
+        // Keyed by the monthly record, not the asset: keying by the asset let only the first month reach the ledger.
+        if (postingHelper.alreadyPosted(event.companyId(), JournalSource.ASSET_DEPRECIATION, event.depreciationRecordId())) return;
 
         BigDecimal amount = safe(event.depreciationAmount());
         if (amount.signum() <= 0) return;
@@ -156,7 +158,7 @@ public class OperationsPostingHandler {
         entry.setEntryDate(event.date() != null ? event.date() : LocalDate.now());
         entry.setDescription("Amortização do Activo " + event.assetCode());
         entry.setSource(JournalSource.ASSET_DEPRECIATION);
-        entry.setSourceDocumentId(event.assetId());
+        entry.setSourceDocumentId(event.depreciationRecordId());
         entry.setSourceDocumentNumber(event.assetCode());
         entry.addLine(JournalLine.debit(postingHelper.account(event.companyId(), PgcNirfChart.DEPRECIACAO_EXERCICIO),
                 amount, "Gasto com amortizações do exercício"));

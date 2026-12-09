@@ -54,7 +54,7 @@ class SectorFoundationUiHarnessTest {
     @DisplayName("SA-UI-03: As Configurações ganham o Perfil de Actividade e a Balança deste Posto no fim, sem mudar a ordem das outras")
     void configAppendsActivityTab() {
         ConfigPanel panel = new ConfigPanel(mock(UserApiClient.class), mock(AuditApiClient.class),
-                mock(BackupApiClient.class), mock(DocumentConfigApiClient.class), mock(SupportApiClient.class),
+                platformAdminBackup(), mock(DocumentConfigApiClient.class), mock(SupportApiClient.class),
                 mock(MySubscriptionApiClient.class), mock(SystemMonitoringApiClient.class), mock(ActivityApiClient.class));
         JTabbedPane tabs = firstTabbedPane(panel);
         assertThat(tabs.getTabCount()).isEqualTo(9);
@@ -143,5 +143,12 @@ class SectorFoundationUiHarnessTest {
             if (type.isInstance(child)) out.add(child);
             if (child instanceof Container container) collect(container, type, out);
         }
+    }
+
+    /** The full Configurações layout is the platform administrator's: only they see the backups tab. */
+    private static BackupApiClient platformAdminBackup() {
+        BackupApiClient backup = mock(BackupApiClient.class);
+        org.mockito.Mockito.when(backup.isAvailable()).thenReturn(true);
+        return backup;
     }
 }

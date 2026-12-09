@@ -60,4 +60,10 @@ public class TreasuryQueryService {
                 .orElseThrow(() -> new BusinessRuleException("Conta de tesouraria não encontrada."))
                 .getAccountType();
     }
+
+    /** The company's cash (Caixa) account: where the POS drawer is deposited at close. Never a bank by default. */
+    public java.util.Optional<Long> cashAccountId() {
+        return accountRepository.findByCompanyIdOrderByName(CurrentUserContext.getCurrentCompanyId()).stream()
+                .filter(a -> a.getAccountType() == TreasuryAccountType.CASH).map(a -> a.getId()).findFirst();
+    }
 }

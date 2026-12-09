@@ -150,6 +150,7 @@ class PurchaseServiceTest {
     @Test // AP-04
     void registerSupplierPayment_parcial_abateESaiTesouraria() {
         when(purchaseRepository.findById(50L)).thenReturn(java.util.Optional.of(purchase("200", "50", "COMPLETED")));
+        when(purchaseRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(50L), org.mockito.ArgumentMatchers.any())).thenReturn(java.util.Optional.of(purchase("200", "50", "COMPLETED")));
         var dto = service.registerSupplierPayment(50L, new java.math.BigDecimal("100"), 9L, "ref-1");
         assertEquals(new java.math.BigDecimal("150"), dto.amountPaid());
         verify(financeService).registerTransaction(eq(9L), eq("CREDIT"), eq(new java.math.BigDecimal("100")), anyString());
@@ -159,6 +160,7 @@ class PurchaseServiceTest {
     @Test // AP-05
     void registerSupplierPayment_excedeSaldo_lanca() {
         when(purchaseRepository.findById(50L)).thenReturn(java.util.Optional.of(purchase("200", "50", "COMPLETED")));
+        when(purchaseRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(50L), org.mockito.ArgumentMatchers.any())).thenReturn(java.util.Optional.of(purchase("200", "50", "COMPLETED")));
         assertThrows(BusinessRuleException.class,
                 () -> service.registerSupplierPayment(50L, new java.math.BigDecimal("999"), 9L, null));
         verifyNoInteractions(financeService);
@@ -167,6 +169,7 @@ class PurchaseServiceTest {
     @Test // AP-06
     void registerSupplierPayment_jaPago_lanca() {
         when(purchaseRepository.findById(50L)).thenReturn(java.util.Optional.of(purchase("200", "200", "COMPLETED")));
+        when(purchaseRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(50L), org.mockito.ArgumentMatchers.any())).thenReturn(java.util.Optional.of(purchase("200", "200", "COMPLETED")));
         assertThrows(BusinessRuleException.class,
                 () -> service.registerSupplierPayment(50L, new java.math.BigDecimal("10"), 9L, null));
     }

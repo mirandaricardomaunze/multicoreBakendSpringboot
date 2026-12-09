@@ -1,7 +1,6 @@
 package mz.multicore.erp.desktop.client;
 
 import mz.multicore.erp.modules.inventory.dto.*;
-import mz.multicore.erp.desktop.session.DesktopSessionStore;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -12,17 +11,9 @@ import java.util.List;
 public class InventoryPhysicalCountingApiClient {
 
     private final DesktopClientFactory clientFactory;
-    private final DesktopSessionStore sessionStore;
 
-    public InventoryPhysicalCountingApiClient(DesktopClientFactory clientFactory, DesktopSessionStore sessionStore) {
+    public InventoryPhysicalCountingApiClient(DesktopClientFactory clientFactory) {
         this.clientFactory = clientFactory;
-        this.sessionStore = sessionStore;
-    }
-
-    public List<WarehouseDTO> listWarehouses() {
-        Long companyId = sessionStore.requireSession().activeCompanyId();
-        return clientFactory.authenticatedClient()
-                .getList("/api/inventory/warehouses?companyId=" + companyId, WarehouseDTO.class);
     }
 
     public List<InventorySessionDTO> listSessions() {
@@ -58,6 +49,12 @@ public class InventoryPhysicalCountingApiClient {
     public InventorySessionDTO cancelSession(Long id) {
         return clientFactory.authenticatedClient()
                 .post("/api/inventory/physical-counting/" + id + "/cancel", null, InventorySessionDTO.class);
+    }
+
+    /** What "Fecho & Acerto" will do, with the same rules as the close (SPEC-ICF §5.5). */
+    public InventoryClosePreviewDTO closePreview(Long id) {
+        return clientFactory.authenticatedClient()
+                .get("/api/inventory/physical-counting/" + id + "/close-preview", InventoryClosePreviewDTO.class);
     }
 
     public byte[] renderPdf(Long id) {

@@ -83,7 +83,14 @@ class ConfigPanelDecompositionHarnessTest {
         MySubscriptionApiClient subApi = Mockito.mock(MySubscriptionApiClient.class);
         SystemMonitoringApiClient monApi = Mockito.mock(SystemMonitoringApiClient.class);
 
+        Mockito.when(backupApi.isAvailable()).thenReturn(true); // platform administrator
         ConfigPanel panel = new ConfigPanel(userApi, auditApi, backupApi, docApi, supportApi, subApi, monApi);
+        ConfigPanel companyAdmin = new ConfigPanel(userApi, auditApi, Mockito.mock(BackupApiClient.class), docApi,
+                supportApi, subApi, monApi);
+        JTabbedPane companyTabs = (JTabbedPane) java.util.Arrays.stream(companyAdmin.getComponents())
+                .filter(JTabbedPane.class::isInstance).findFirst().orElseThrow();
+        assertEquals(5, companyTabs.getTabCount(),
+                "O ADMIN de uma empresa não vê as cópias da base partilhada (decisão 2026-12-01).");
 
         JTabbedPane tabbedPane = null;
         for (java.awt.Component c : panel.getComponents()) {

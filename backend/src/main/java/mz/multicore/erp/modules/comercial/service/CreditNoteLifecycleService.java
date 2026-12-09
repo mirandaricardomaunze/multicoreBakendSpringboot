@@ -11,6 +11,7 @@ import mz.multicore.erp.modules.comercial.model.CreditNoteLine;
 import mz.multicore.erp.modules.comercial.model.CreditNoteReason;
 import mz.multicore.erp.modules.comercial.model.NoteStatus;
 import mz.multicore.erp.modules.comercial.repository.CreditNoteRepository;
+import mz.multicore.erp.modules.comercial.repository.InvoiceRepository;
 import mz.multicore.erp.modules.inventory.model.Warehouse;
 import mz.multicore.erp.modules.inventory.service.InventoryService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +33,7 @@ public class CreditNoteLifecycleService {
     private final AuditLogService auditLogService;
     private final ApplicationEventPublisher eventPublisher;
     private final CreditNoteQueryService queryService;
+    private final InvoiceRepository invoiceRepository;
 
     @Autowired
     public CreditNoteLifecycleService(
@@ -39,18 +41,23 @@ public class CreditNoteLifecycleService {
             InventoryService inventoryService,
             AuditLogService auditLogService,
             ApplicationEventPublisher eventPublisher,
-            CreditNoteQueryService queryService
+            CreditNoteQueryService queryService,
+            InvoiceRepository invoiceRepository
     ) {
         this.creditNoteRepository = creditNoteRepository;
         this.inventoryService = inventoryService;
         this.auditLogService = auditLogService;
         this.eventPublisher = eventPublisher;
         this.queryService = queryService;
+        this.invoiceRepository = invoiceRepository;
     }
 
     @Transactional
     public CreditNoteDTO approve(Long id) {
         PermissionGuard.requireManagerOrAdmin("aprovar nota de crédito");
+        // Lock the invoice before loading the note, so its balance is read fresh and updated by one approval at a time.
+        if (invoiceRepository != null) creditNoteRepository.findInvoiceIdByIdAndCompanyId(id, CurrentUserContext.getCurrentCompanyId())
+                .ifPresent(invoiceId -> invoiceRepository.lockByIdAndCompanyId(invoiceId, CurrentUserContext.getCurrentCompanyId()));
         CreditNote note = creditNoteRepository.findByIdWithLinesAndCompanyId(id, CurrentUserContext.getCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Nota de crédito não encontrada."));
 
@@ -59,7 +66,8 @@ public class CreditNoteLifecycleService {
         }
         CommercialNoteRules.requireValidInvoice(note.getInvoice());
 
-        if (note.getReason() == CreditNoteReason.RETURN) {
+        // Nota proposta pela recepção de uma devolução na obra: o stock já voltou (ENTREGAS_AGENDA_PROVA_SPEC §3.3).
+        if (note.getReason() == CreditNoteReason.RETURN && !note.isStockAlreadyReturned()) {
             returnStockForApprovedNote(note);
         }
 
@@ -79,7 +87,8 @@ public class CreditNoteLifecycleService {
             eventPublisher.publishEvent(new CreditNoteApprovedEvent(
                     saved.getCompany().getId(), saved.getId(), saved.getNoteNumber(),
                     saved.getIssueDate().toLocalDate(), saved.getTotalBeforeTax(),
-                    saved.getTaxAmount(), saved.getTotalAmount(), returnedCost));
+                    saved.getTaxAmount(), saved.getTotalAmount(), returnedCost,
+                    CommercialNoteRules.warehouseIdOf(saved.getWarehouse(), saved.getInvoice())));
         }
         auditLogService.logCurrent("CREDIT_NOTE_APPROVE", "Nota de crédito " + saved.getNoteNumber() + " aprovada.");
         return queryService.toDTO(saved);

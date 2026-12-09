@@ -36,7 +36,8 @@ class FinanceServiceDecompositionHarnessTest {
         int opLines = SourceLines.code(base.resolve("TreasuryOperationService.java"));
         int queryLines = SourceLines.code(base.resolve("TreasuryQueryService.java"));
 
-        assertTrue(facadeLines <= 95, "FinanceService deve ter <= 95 linhas, mas tem " + facadeLines);
+        // 96: +1 delegate (cashAccountId) for the POS close deposit, decided 2026-12-01.
+        assertTrue(facadeLines <= 96, "FinanceService deve ter <= 96 linhas, mas tem " + facadeLines);
         assertTrue(opLines <= 100, "TreasuryOperationService deve ter <= 100 linhas, mas tem " + opLines);
         assertTrue(queryLines <= 70, "TreasuryQueryService deve ter <= 70 linhas, mas tem " + queryLines);
     }

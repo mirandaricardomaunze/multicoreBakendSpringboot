@@ -27,11 +27,18 @@ public class PromotionDiscountCalculator {
     public Optional<PromotionService.AppliedPromotion> bestPromotion(
             Long companyId, Long productId, Long categoryId, BigDecimal quantity
     ) {
+        return bestPromotion(companyId, productId, categoryId, quantity, LocalDate.now());
+    }
+
+    /** Best promotion valid on {@code day} (a sale made without connection uses the day it was made). */
+    public Optional<PromotionService.AppliedPromotion> bestPromotion(
+            Long companyId, Long productId, Long categoryId, BigDecimal quantity, LocalDate day
+    ) {
         if (productId == null || quantity == null || quantity.compareTo(BigDecimal.ZERO) <= 0) {
             return Optional.empty();
         }
         PromotionService.AppliedPromotion best = null;
-        for (Promotion promotion : promotionRepository.findActiveByCompany(companyId, LocalDate.now())) {
+        for (Promotion promotion : promotionRepository.findActiveByCompany(companyId, day)) {
             if (!appliesTo(promotion, productId, categoryId)) continue;
             BigDecimal percent = effectiveDiscountPercent(promotion, quantity);
             if (percent.compareTo(BigDecimal.ZERO) <= 0) continue;

@@ -39,7 +39,7 @@ public class StockWaste extends BaseEntity {
     @Column(name = "quantity", nullable = false, precision = 14, scale = 3)
     private BigDecimal quantity;
 
-    @Column(name = "unit_cost", nullable = false, precision = 14, scale = 2)
+    @Column(name = "unit_cost", nullable = false, precision = 16, scale = 4)
     private BigDecimal unitCost;
 
     @Column(name = "total_cost", nullable = false, precision = 14, scale = 2)

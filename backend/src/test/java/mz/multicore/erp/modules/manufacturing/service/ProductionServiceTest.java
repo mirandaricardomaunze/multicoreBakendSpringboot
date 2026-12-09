@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.manufacturing.service;
 
 import mz.multicore.erp.architecture.events.ProductionCompletedEvent;
+import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.modules.comercial.model.Product;
 import mz.multicore.erp.modules.comercial.repository.ProductCategoryRepository;
 import mz.multicore.erp.modules.comercial.repository.ProductRepository;
@@ -100,6 +101,8 @@ class ProductionServiceTest {
         when(companyRepository.findById(1L)).thenReturn(Optional.of(company));
         when(productRepository.findById(10L)).thenReturn(Optional.of(finishedProduct));
         when(productRepository.findById(20L)).thenReturn(Optional.of(rawMaterial));
+        when(productRepository.findByIdAndCompaniesId(10L, 1L)).thenReturn(Optional.of(finishedProduct));
+        when(productRepository.findByIdAndCompaniesId(20L, 1L)).thenReturn(Optional.of(rawMaterial));
         when(warehouseRepository.findById(100L)).thenReturn(Optional.of(rawWh));
         when(warehouseRepository.findById(200L)).thenReturn(Optional.of(finishedWh));
     }
@@ -201,6 +204,9 @@ class ProductionServiceTest {
         ProductionOrderDTO completed = service.completeProduction(1L, 500L, new BigDecimal("10.00"));
         assertEquals(ProductionOrderStatus.COMPLETED, completed.status());
         assertEquals(new BigDecimal("10.00"), completed.producedQuantity());
+        // 10 units on a BOM of base 1: material 3000 + (labour 200 + overhead 50) x 10 = 5500, i.e. 550 per unit.
+        assertEquals(0, new BigDecimal("5500.00").compareTo(completed.totalProductionCost()));
+        assertEquals(0, new BigDecimal("550.00").compareTo(completed.unitProductionCost()));
 
         // Stock moves only through the central service (lots, FEFO, audit trail), never by editing Stock directly.
         verify(movementService).registerMovement(eq(rawMaterial), eq(rawWh), eq(new BigDecimal("-20.00")), eq("PRODUCTION"),
@@ -248,5 +254,38 @@ class ProductionServiceTest {
                 () -> service.completeProduction(1L, 501L, new BigDecimal("10.00")));
         verifyNoInteractions(movementService);
         assertEquals(ProductionOrderStatus.IN_PROGRESS, order.getStatus());
+    }
+
+    @Test
+    @DisplayName("Ordem de produção recusa armazém de outra empresa")
+    void productionOrderRefusesWarehouseOfAnotherCompany() {
+        Company other = new Company();
+        other.setId(2L);
+        Warehouse foreign = new Warehouse();
+        foreign.setId(300L);
+        foreign.setCompany(other);
+        when(warehouseRepository.findById(300L)).thenReturn(Optional.of(foreign));
+        BillOfMaterials bom = new BillOfMaterials();
+        bom.setId(51L);
+        bom.setBaseQuantity(BigDecimal.ONE);
+        when(bomRepository.findByIdAndCompanyId(51L, 1L)).thenReturn(Optional.of(bom));
+
+        assertThrows(BusinessRuleException.class, () -> service.createProductionOrder(1L,
+                new CreateProductionOrderRequest(51L, BigDecimal.TEN, 300L, 200L, LocalDate.now())));
+        assertThrows(BusinessRuleException.class, () -> service.createProductionOrder(1L,
+                new CreateProductionOrderRequest(51L, BigDecimal.TEN, 100L, 300L, LocalDate.now())));
+    }
+
+    @Test
+    @DisplayName("Ficha técnica recusa produto de outra empresa")
+    void bomRefusesProductOfAnotherCompany() {
+        // Product 99 exists, but not for company 1.
+        Product foreign = new Product();
+        foreign.setId(99L);
+        when(productRepository.findById(99L)).thenReturn(Optional.of(foreign));
+
+        assertThrows(BusinessRuleException.class, () -> service.createBom(1L, new CreateBomRequest(
+                "BOM-X", "Alheia", 99L, BigDecimal.ONE, null, null, null,
+                List.of(new CreateBomRequest.CreateBomItemRequest(20L, BigDecimal.ONE, null)))));
     }
 }
