@@ -168,10 +168,11 @@ final class UiAsyncTaskSupport {
         // When called off the EDT the task can finish before the dialog opens; done() would then dispose
         // a dialog that is not shown yet and the modal one would stay open forever. The watchdog runs
         // inside the modal loop and closes it as soon as the task is over.
-        // It waits until the dialog is visible: closing it before it opens left the modal open forever.
+        // It keeps closing on every tick until setVisible returns: done() may dispose while setVisible is
+        // still opening the dialog on another thread, and a single close at the wrong moment (or a check on
+        // isVisible) left the modal loop running with nothing to end it, hanging the caller forever.
         Timer watchdog = new Timer(100, e -> {
-            if (worker.isDone() && dialog.isVisible()) {
-                ((Timer) e.getSource()).stop();
+            if (worker.isDone()) {
                 dialog.dispose();
             }
         });
