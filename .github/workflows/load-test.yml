@@ -1,0 +1,126 @@
+name: load-test
+
+# Mede a venda POS em paralelo no hardware do VPS (docs/CARGA_POSTGRES_SPEC.md, CG-01 a CG-03).
+# Nunca toca na produção: levanta no VPS uma cópia descartável (PostgreSQL novo + backend da mesma
+# imagem, rede Docker própria, sem portas abertas, dados de demonstração) e apaga-a no fim.
+# Só partilha CPU e memória com a produção durante alguns minutos: correr fora do horário das lojas.
+on:
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: 'Postos por ronda'
+        default: '5,10,20,40'
+      seconds:
+        description: 'Segundos por ronda'
+        default: '30'
+
+concurrency:
+  group: load-test
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    name: POS load test on the VPS hardware
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/multicore_deploy"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/multicore_deploy" "$HOME/.ssh/known_hosts"
+
+      - name: Run the load test in a disposable copy
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
+          ROUNDS: ${{ inputs.rounds }}
+          SECONDS_PER_ROUND: ${{ inputs.seconds }}
+        run: |
+          set -euo pipefail
+          ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o ServerAliveInterval=30 "$VPS_USER@$VPS_HOST" \
+            "DEPLOY_PATH='$DEPLOY_PATH' ROUNDS='$ROUNDS' SECONDS_PER_ROUND='$SECONDS_PER_ROUND' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          NAME=multicore-carga
+
+          echo "== Hardware =="
+          echo "CPUs: $(nproc)"
+          grep -m1 'model name' /proc/cpuinfo || true
+          free -m
+          available=$(free -m | awk '/^Mem:/{print $7}')
+          if [ "$available" -lt 1200 ]; then
+            echo "Só há ${available} MB livres: a cópia de teste podia afectar a produção. Nada foi feito."
+            exit 1
+          fi
+
+          backend_image=$(docker compose images -q backend | head -1)
+          db_image=$(docker inspect -f '{{.Config.Image}}' "$(docker compose ps -q db)")
+          test -n "$backend_image" && test -n "$db_image"
+
+          cleanup() {
+            docker rm -f "$NAME-runner" "$NAME-backend" "$NAME-db" >/dev/null 2>&1 || true
+            docker network rm "$NAME" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          cleanup
+          docker network create --internal "$NAME" >/dev/null
+
+          db_password=$(openssl rand -hex 16)
+          docker run -d --name "$NAME-db" --network "$NAME" \
+            -e POSTGRES_DB=multicore -e POSTGRES_USER=multicore -e POSTGRES_PASSWORD="$db_password" \
+            "$db_image" >/dev/null
+          for attempt in $(seq 1 30); do
+            docker exec "$NAME-db" pg_isready -U multicore -d multicore >/dev/null 2>&1 && break
+            sleep 2
+          done
+
+          # Perfil prod com dados de demonstração: as guardas exigem server.address=127.0.0.1.
+          # Os guiões não fazem 2FA e o backup agendado não interessa numa base descartável.
+          docker run -d --name "$NAME-backend" --network "$NAME" \
+            -e SPRING_PROFILES_ACTIVE=prod \
+            -e DB_URL="jdbc:postgresql://$NAME-db:5432/multicore" -e DB_USER=multicore -e DB_PASSWORD="$db_password" \
+            -e ATTACHMENT_KEY="$(openssl rand -base64 32)" -e SUPERADMIN_PASSWORD="$(openssl rand -hex 16)" \
+            -e APP_CLIENT_MIN_VERSION=0.0.0 \
+            -e JAVA_OPTS="-Dapp.seed-demo-data=true -Dserver.address=127.0.0.1 -Dsecurity.two-factor.required=false -Dbackup.schedule.enabled=false" \
+            "$backend_image" >/dev/null
+          status=starting
+          for attempt in $(seq 1 60); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' "$NAME-backend")
+            if [ "$status" = healthy ] || [ "$status" = unhealthy ]; then break; fi
+            sleep 5
+          done
+          if [ "$status" != healthy ]; then
+            echo "A cópia de teste não arrancou (estado: $status)"
+            docker logs --tail 80 "$NAME-backend"
+            exit 1
+          fi
+
+          # O perfil prod troca as senhas de demonstração no arranque; só nesta base descartável
+          # a conta ana volta a "password" para o guião entrar (CARGA_POSTGRES_SPEC, passo 2).
+          docker exec "$NAME-db" psql -q -U multicore -d multicore -c "create extension if not exists pgcrypto" \
+            -c "update app_users set password = crypt('password', gen_salt('bf', 10)), password_change_required = false where username = 'ana'"
+
+          echo "== Carga POS: postos $ROUNDS, $SECONDS_PER_ROUND s por ronda =="
+          result=0
+          docker run --rm --name "$NAME-runner" --network "container:$NAME-backend" \
+            -v "$PWD/scripts:/scripts:ro" python:3.12-slim \
+            python /scripts/carga-pos.py 8080 "$ROUNDS" "$SECONDS_PER_ROUND" || result=$?
+
+          echo "== Erros no log do backend =="
+          docker logs "$NAME-backend" 2>&1 | grep -c ' ERROR ' || true
+          # Agrupados pela mensagem (sem data, thread nem números) para se ver a causa.
+          docker logs "$NAME-backend" 2>&1 | grep -E ' (ERROR|WARN) |Exception: '             | sed -E 's/^[0-9T:. +-]+//; s/\[[^]]*\]//g; s/[0-9]+/N/g' | cut -c1-220             | sort | uniq -c | sort -rn | head -15 || true
+          exit $result
+          REMOTE

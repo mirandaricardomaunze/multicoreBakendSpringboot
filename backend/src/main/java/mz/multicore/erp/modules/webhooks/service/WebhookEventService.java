@@ -28,6 +28,13 @@ public class WebhookEventService {
     private final WebhookDomainEventTranslator translator;
     private final WebhookEventFactory factory;
 
+    /*
+     * Choosing the subscriptions only reads, so it reuses the connection the business transaction still holds right
+     * after its commit (SUPPORTS) instead of asking the pool for a second one. With REQUIRES_NEW every sale held two
+     * connections at once, and from 20 concurrent tills on a 20-connection pool they all waited on each other until
+     * the 10 s pool timeout (load test on the VPS, 2026-12-10). Writing the deliveries still opens its own
+     * transaction (WebhookDeliveryService.registerPending), and only when some subscription is interested.
+     */
     public WebhookEventService(WebhookSubscriptionRepository repository, WebhookDomainEventTranslator translator,
                                WebhookEventFactory factory) {
         this.repository = repository;
@@ -35,24 +42,24 @@ public class WebhookEventService {
         this.factory = factory;
     }
 
-    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
+    @Transactional(readOnly = true, propagation = Propagation.SUPPORTS)
     public List<PreparedWebhookEvent> prepare(SaleRegisteredEvent event) {
         return prepare(event.companyId(), WebhookEventType.INVOICE_ISSUED, () -> translator.invoiceIssued(event));
     }
 
-    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
+    @Transactional(readOnly = true, propagation = Propagation.SUPPORTS)
     public List<PreparedWebhookEvent> prepare(CreditNoteApprovedEvent event) {
         return prepare(event.companyId(), WebhookEventType.CREDIT_NOTE_ISSUED,
                 () -> translator.creditNoteIssued(event));
     }
 
-    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
+    @Transactional(readOnly = true, propagation = Propagation.SUPPORTS)
     public List<PreparedWebhookEvent> prepare(OrderStatusChangedEvent event) {
         return prepare(event.companyId(), WebhookEventType.ORDER_STATUS_CHANGED,
                 () -> translator.orderStatusChanged(event));
     }
 
-    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
+    @Transactional(readOnly = true, propagation = Propagation.SUPPORTS)
     public List<PreparedWebhookEvent> prepare(StockAvailabilityChangedEvent event) {
         return prepare(event.companyId(), WebhookEventType.STOCK_AVAILABILITY_CHANGED,
                 () -> translator.stockAvailabilityChanged(event));

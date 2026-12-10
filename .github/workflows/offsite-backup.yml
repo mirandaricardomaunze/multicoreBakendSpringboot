@@ -1,0 +1,101 @@
+name: offsite-backup
+
+# Copia os backups cifrados do VPS para um bucket S3 compatível (Cloudflare R2 ou Backblaze B2):
+# um backup no mesmo disco do VPS não protege da perda do VPS.
+# Os ficheiros vão cifrados com a ATTACHMENT_KEY do .env do VPS: guarde essa chave também fora do VPS,
+# senão as cópias deixam de se poder ler se o servidor se perder.
+# Segredos: OFFSITE_S3_ENDPOINT, OFFSITE_S3_BUCKET, OFFSITE_S3_ACCESS_KEY_ID,
+# OFFSITE_S3_SECRET_ACCESS_KEY e, só no B2, OFFSITE_S3_REGION (ex.: us-west-004).
+on:
+  # O backup do backend corre às 23:00 UTC; isto corre às 00:30 UTC (02:30 de Maputo).
+  schedule:
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: offsite-backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  offsite:
+    name: Copy encrypted backups off the VPS
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.OFFSITE_S3_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.OFFSITE_S3_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ${{ secrets.OFFSITE_S3_REGION || 'auto' }}
+      # R2 e B2 recusam os checksums que o AWS CLI recente envia por omissão.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      S3_ENDPOINT: ${{ secrets.OFFSITE_S3_ENDPOINT }}
+      S3_BUCKET: ${{ secrets.OFFSITE_S3_BUCKET }}
+    steps:
+      - name: Check configuration
+        run: |
+          set -euo pipefail
+          missing=""
+          for name in S3_ENDPOINT S3_BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Faltam os segredos do armazenamento externo:$missing (ver o topo deste workflow)"
+            exit 1
+          fi
+          # Chaves e bucket antes de tudo: um token apagado ou sem escrita falha aqui com uma mensagem clara.
+          probe="multicore/.acesso-$GITHUB_RUN_ID"
+          echo ok > probe.txt
+          aws s3 cp probe.txt "s3://$S3_BUCKET/$probe" --endpoint-url "$S3_ENDPOINT" --only-show-errors             || { echo "::error::Não foi possível escrever no bucket $S3_BUCKET: confirme o endereço e o token (Object Read & Write)"; exit 1; }
+          aws s3 rm "s3://$S3_BUCKET/$probe" --endpoint-url "$S3_ENDPOINT" --only-show-errors || true
+          echo "Acesso de escrita ao bucket confirmado"
+
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/multicore_deploy"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/multicore_deploy" "$HOME/.ssh/known_hosts"
+
+      - name: Fetch recent encrypted backups from the VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
+        run: |
+          set -euo pipefail
+          mkdir backups
+          # Só os cifrados das últimas 48 h: os anteriores já foram copiados nas noites passadas.
+          ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" \
+            "cd '$DEPLOY_PATH/data/backups' && find . -maxdepth 1 -type f -name '*.dump.enc' -mmin -2880 -print0 | tar --null -T - -cf -" \
+            | tar -xf - -C backups
+          count=$(find backups -type f -name '*.dump.enc' -size +0 | wc -l)
+          if [ "$count" -eq 0 ]; then
+            echo "::error::Não há backup cifrado das últimas 48 horas no VPS: o backup automático está a falhar"
+            exit 1
+          fi
+          ls -la backups
+
+      - name: Upload and verify
+        run: |
+          set -euo pipefail
+          for file in backups/*.dump.enc; do
+            name=$(basename "$file")
+            key="multicore/$name"
+            aws s3 cp "$file" "s3://$S3_BUCKET/$key" --endpoint-url "$S3_ENDPOINT" --only-show-errors
+            local_size=$(stat -c %s "$file")
+            remote_size=$(aws s3api head-object --bucket "$S3_BUCKET" --key "$key" \
+              --endpoint-url "$S3_ENDPOINT" --query ContentLength --output text)
+            if [ "$remote_size" != "$local_size" ]; then
+              echo "::error::$name chegou com $remote_size bytes, esperados $local_size"
+              exit 1
+            fi
+            echo "OK  $name ($local_size bytes)"
+          done

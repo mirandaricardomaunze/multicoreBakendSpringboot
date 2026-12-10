@@ -3,6 +3,8 @@ target/
 out/
 build/
 dist/
+# Cópias soltas do instalador na raiz (o publicado vive em data/downloads).
+/Multicore-instalador.*
 tools/wix/
 tools/*.zip
 output/

@@ -102,6 +102,16 @@ def main():
     token = login["token"]
     admin = Client(token)
 
+    # Desde 2026-12-03 a API da empresa exige a licença aceite (403 sem ela). Numa base nova ninguém a
+    # aceitou: o administrador aceita-a, como faria no desktop.
+    terms = admin.call("/api/license/current")[1]
+    if not terms.get("accepted"):
+        code, body = admin.call("/api/license/accept", "POST", {
+            "version": terms["version"], "sha256": terms["sha256"], "authorizedRepresentative": True,
+            "declaration": "Aceite pelo administrador da base descartável do teste de carga."})
+        if code not in (200, 201):
+            sys.exit(f"Aceitar a licença falhou: {body}")
+
     code, body = admin.call("/api/inventory/adjustments", "POST",
                             {"companyId": COMPANY, "productId": PRODUCT, "warehouseId": WAREHOUSE,
                              "countedQuantity": OPENING_STOCK, "reason": "Preparar teste de carga"})
