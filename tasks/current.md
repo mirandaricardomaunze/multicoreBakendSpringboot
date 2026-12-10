@@ -53,12 +53,12 @@ concluídos devem ser movidos para `tasks/archive/` no fecho de cada fase.
 - XSD oficial da AT-MZ para validar o SAF-T (`docs/FISCAL_SAFT_VALIDACAO_SPEC.md`).
 - Homologação por jurista da conformidade legal e do contrato de licença.
 - Execução assinada de `docs/GUIA_ACEITACAO_LOJA.md` numa loja piloto.
-- Carga medida só na venda POS e numa máquina de desenvolvimento (`docs/CARGA_POSTGRES_SPEC.md`):
-  repetir no hardware final antes de anunciar capacidade.
+- Carga no VPS de produção feita em 2026-12-10 (`docs/CARGA_POSTGRES_SPEC.md`, CG-10/11): 40 postos sem erros,
+  p95 < 1 s. Falta medir vendas de artigos diferentes, relatórios a concorrer e lojas com webhooks.
 - Produção (2026-12-10): deploy automático com smoke OK; `validate-production` corre após cada deploy e
-  às 08:00 (25/26 OK). Backup automático falhava desde 12-06 (permissões, corrigido); `offsite-backup`
-  envia os `.dump.enc` para o R2 às 00:30 UTC; `ATTACHMENT_KEY` guardada fora do VPS pelo responsável.
-  Falta confirmar o primeiro backup nocturno e o primeiro envio (validação de 2026-12-11 08:00).
+  às 08:00; `== PRODUCAO OK ==` (26/26) após o primeiro backup nocturno de 2026-12-10. Backup automático
+  falhava desde 12-06 (permissões, corrigido); `offsite-backup` envia os `.dump.enc` para o R2 às 00:30 UTC;
+  `ATTACHMENT_KEY` guardada fora do VPS pelo responsável. Falta ver o primeiro envio para o R2.
 
 ## Decisões permanentes relevantes
 
