@@ -120,5 +120,7 @@ jobs:
 
           echo "== Erros no log do backend =="
           docker logs "$NAME-backend" 2>&1 | grep -c ' ERROR ' || true
+          # Agrupados pela mensagem (sem data, thread nem números) para se ver a causa.
+          docker logs "$NAME-backend" 2>&1 | grep -E ' (ERROR|WARN) |Exception: '             | sed -E 's/^[0-9T:. +-]+//; s/\[[^]]*\]//g; s/[0-9]+/N/g' | cut -c1-220             | sort | uniq -c | sort -rn | head -15 || true
           exit $result
           REMOTE
