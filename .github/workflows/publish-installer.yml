@@ -1,0 +1,135 @@
+name: publish-installer
+
+# Publica no VPS o instalador do desktop anexado a uma Release do GitHub.
+# Antes: gerar com scripts/build-windows-installer.ps1 e criar a Release com os dois ficheiros
+#   gh release create desktop-v<versão> dist/Multicore-instalador.exe dist/Multicore-instalador.json
+# Depois: Actions → publish-installer → Run workflow (na main) com a tag da Release.
+# Com "require", os postos com versão anterior passam a ser recusados até actualizarem.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag da Release com o instalador (ex.: desktop-v1.0.2)'
+        required: true
+      require:
+        description: 'Obrigar os postos antigos a actualizar (APP_CLIENT_MIN_VERSION = esta versão)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: publish-installer
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish desktop installer
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download installer from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir installer && cd installer
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern 'Multicore-instalador.exe' --pattern 'Multicore-instalador.json'
+          # O manifesto tem de descrever exactamente este .exe; o VPS volta a confirmar.
+          sha=$(sha256sum Multicore-instalador.exe | cut -d' ' -f1)
+          grep -q "\"sha256\":\"$sha\"" Multicore-instalador.json \
+            || { echo "O SHA-256 do manifesto não corresponde ao .exe ($sha)"; exit 1; }
+          sed -n 's/.*"version":"\([0-9.]*\)".*/\1/p' Multicore-instalador.json > version.txt
+          test -s version.txt || { echo 'O manifesto não indica a versão'; exit 1; }
+          echo "Versão $(cat version.txt), sha256 ${sha:0:16}"
+
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_SSH_KEY" || { echo 'VPS_SSH_KEY não está definido'; exit 1; }
+          test -n "$VPS_KNOWN_HOSTS" || { echo 'VPS_KNOWN_HOSTS não está definido'; exit 1; }
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/multicore_deploy"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/multicore_deploy" "$HOME/.ssh/known_hosts"
+
+      - name: Copy to the VPS and publish
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST" || { echo 'VPS_HOST não está definido'; exit 1; }
+          test -n "$VPS_USER" || { echo 'VPS_USER não está definido'; exit 1; }
+          test -n "$DEPLOY_PATH" || { echo 'VPS_DEPLOY_PATH não está definido'; exit 1; }
+          SSH_OPTS=(-i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes)
+          STAGE="/tmp/multicore-installer-$GITHUB_RUN_ID"
+          ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "mkdir -p '$STAGE'"
+          scp "${SSH_OPTS[@]}" installer/Multicore-instalador.exe installer/Multicore-instalador.json \
+            "$VPS_USER@$VPS_HOST:$STAGE/"
+          ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" \
+            "DEPLOY_PATH='$DEPLOY_PATH' STAGE='$STAGE' bash -s" <<'REMOTE'
+          set -euo pipefail
+          trap 'rm -rf "$STAGE"' EXIT
+          cd "$DEPLOY_PATH"
+          ./scripts/publicar-instalador.sh "$STAGE/Multicore-instalador.exe" "$STAGE/Multicore-instalador.json"
+          REMOTE
+
+      - name: Check the published manifest
+        env:
+          PRODUCTION_URL: ${{ secrets.PRODUCTION_URL }}
+        run: |
+          set -euo pipefail
+          expected=$(cat installer/version.txt)
+          published=$(curl -fsS --retry 5 --retry-delay 3 "$PRODUCTION_URL/downloads/Multicore-instalador.json" \
+            | sed -n 's/.*"version":"\([0-9.]*\)".*/\1/p')
+          test "$published" = "$expected" \
+            || { echo "O servidor serve a versão '$published', esperada $expected"; exit 1; }
+          curl -fsSI "$PRODUCTION_URL/downloads/Multicore-instalador.exe" >/dev/null
+          echo "Publicada a versão $published"
+
+      - name: Require this version from every desktop
+        if: inputs.require
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
+          PRODUCTION_URL: ${{ secrets.PRODUCTION_URL }}
+        run: |
+          set -euo pipefail
+          version=$(cat installer/version.txt)
+          ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" "DEPLOY_PATH='$DEPLOY_PATH' VERSION='$version' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          # Só depois de o instalador estar publicado (passos anteriores): senão os postos ficavam sem saída.
+          if grep -q '^APP_CLIENT_MIN_VERSION=' .env; then
+            sed -i "s/^APP_CLIENT_MIN_VERSION=.*/APP_CLIENT_MIN_VERSION=$VERSION/" .env
+          else
+            printf '\nAPP_CLIENT_MIN_VERSION=%s\n' "$VERSION" >> .env
+          fi
+          docker compose up -d backend
+          status=starting
+          for attempt in $(seq 1 60); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q backend)" 2>/dev/null || echo starting)
+            if [ "$status" = healthy ] || [ "$status" = unhealthy ]; then break; fi
+            sleep 5
+          done
+          if [ "$status" != healthy ]; then
+            echo "Backend não ficou saudável (estado: $status)"
+            docker compose logs --tail 150 backend
+            exit 1
+          fi
+          REMOTE
+          min=$(curl -fsS --retry 10 --retry-delay 3 --retry-all-errors "$PRODUCTION_URL/api/version" \
+            | sed -n 's/.*"minClientVersion":"\([^"]*\)".*/\1/p')
+          test "$min" = "$version" || { echo "O servidor exige '$min', esperado $version"; exit 1; }
+          echo "Versão mínima dos postos: $min"
