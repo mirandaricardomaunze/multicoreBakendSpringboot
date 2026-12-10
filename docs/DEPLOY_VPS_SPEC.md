@@ -108,8 +108,8 @@ O programa desktop é instalado em cada posto e actualiza-se assim:
    e correr Actions → **publish-installer** → Run workflow na `main` com essa tag. O workflow confirma o
    SHA-256, copia para o VPS, corre `./scripts/publicar-instalador.sh` e verifica a versão servida. Fica em
    `https://<DOMAIN>/downloads/Multicore-instalador.exe` (o Caddy só serve ficheiros, sem listar a pasta).
-4. **Obrigar a actualizar (opcional):** no `.env`, `APP_CLIENT_MIN_VERSION=1.1.0` e
-   `docker compose up -d backend`. Um posto mais antigo é recusado no login com a mensagem de
+4. **Obrigar a actualizar (opcional):** marcar **require** no Run workflow do passo 3 (põe
+   `APP_CLIENT_MIN_VERSION` no `.env`, recria o backend e confirma em `/api/version`). Um posto mais antigo é recusado no login com a mensagem de
    actualização e o botão **Descarregar actualização**, que abre o endereço acima.
    Publicar sempre o instalador **antes** de subir a versão mínima.
 
