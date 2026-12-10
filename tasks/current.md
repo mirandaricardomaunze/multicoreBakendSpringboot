@@ -56,8 +56,10 @@ concluídos devem ser movidos para `tasks/archive/` no fecho de cada fase.
 - Execução assinada de `docs/GUIA_ACEITACAO_LOJA.md` numa loja piloto.
 - Carga medida só na venda POS e numa máquina de desenvolvimento (`docs/CARGA_POSTGRES_SPEC.md`):
   repetir no hardware final antes de anunciar capacidade.
-- Deploy no VPS já automático e com smoke OK (2026-12-10); falta correr `scripts/validar-producao.sh`
-  no VPS antes de receber dados reais.
+- Produção (2026-12-10): deploy automático com smoke OK; `validate-production` corre após cada deploy e
+  às 08:00 (25/26 OK). Backup automático falhava desde 12-06 (permissões, corrigido); `offsite-backup`
+  envia os `.dump.enc` para o R2 às 00:30 UTC; `ATTACHMENT_KEY` guardada fora do VPS pelo responsável.
+  Falta confirmar o primeiro backup nocturno e o primeiro envio (validação de 2026-12-11 08:00).
 
 ## Decisões permanentes relevantes
 
