@@ -58,7 +58,9 @@ case "$BASE" in https://*) ok "endereço em HTTPS";; *) falha "endereço sem HTT
 same "HTTP redirecciona" "$(http "http://${BASE#*://}/api/version")" "308"
 same "versão responde" "$(http "$BASE/api/version")" "200"
 same "API recusa sem sessão" "$(http "$BASE/api/platform/companies")" "401"
-same "actuator fechado ao exterior" "$(http "$BASE/actuator/health")" "404"
+same "health público responde" "$(http "$BASE/actuator/health")" "200"
+# Só /actuator/health é público (smoke do deploy); o resto do Actuator fica fechado.
+same "resto do actuator fechado ao exterior" "$(http "$BASE/actuator/env")" "404"
 if curl -sI -m 15 "$BASE/api/version" | grep -qi '^strict-transport-security:'; then ok "HSTS activo"; else falha "HSTS em falta"; fi
 same "instalador do desktop publicado" "$(http -I "$BASE/downloads/Multicore-instalador.exe")" "200"
 same "manifesto da actualização publicado" "$(http -I "$BASE/downloads/Multicore-instalador.json")" "200"
