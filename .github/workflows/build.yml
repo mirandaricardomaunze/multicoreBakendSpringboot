@@ -168,7 +168,8 @@ jobs:
           # validar-producao.sh (utilizador do deploy, pelo grupo). Com a pasta só do utilizador do deploy,
           # o pg_dump falhava todas as noites com "Permission denied". O Docker faz o chown sem sudo.
           mkdir -p data/backups
-          docker compose run --rm --no-deps --user root --entrypoint sh backend -c "chown 1001:$(id -g) /app/backups && chmod 750 /app/backups"
+          # docker run sem rede: um "compose run" entrava na rede como "backend" e o Caddy chegou a dar 502.
+          docker run --rm --network none --user root --entrypoint sh -v "$PWD/data/backups:/fix" "$(docker compose images -q backend | head -1)" -c "chown 1001:$(id -g) /fix && chmod 750 /fix"
           # "running" não chega: o Spring + Flyway demoram. Espera pelo HEALTHCHECK da imagem.
           status=starting
           for attempt in $(seq 1 60); do
