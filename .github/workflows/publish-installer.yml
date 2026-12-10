@@ -4,12 +4,17 @@ name: publish-installer
 # Antes: gerar com scripts/build-windows-installer.ps1 e criar a Release com os dois ficheiros
 #   gh release create desktop-v<versão> dist/Multicore-instalador.exe dist/Multicore-instalador.json
 # Depois: Actions → publish-installer → Run workflow (na main) com a tag da Release.
+# Com "require", os postos com versão anterior passam a ser recusados até actualizarem.
 on:
   workflow_dispatch:
     inputs:
       tag:
         description: 'Tag da Release com o instalador (ex.: desktop-v1.0.2)'
         required: true
+      require:
+        description: 'Obrigar os postos antigos a actualizar (APP_CLIENT_MIN_VERSION = esta versão)'
+        type: boolean
+        default: false
 
 concurrency:
   group: publish-installer
@@ -90,3 +95,41 @@ jobs:
             || { echo "O servidor serve a versão '$published', esperada $expected"; exit 1; }
           curl -fsSI "$PRODUCTION_URL/downloads/Multicore-instalador.exe" >/dev/null
           echo "Publicada a versão $published"
+
+      - name: Require this version from every desktop
+        if: inputs.require
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
+          PRODUCTION_URL: ${{ secrets.PRODUCTION_URL }}
+        run: |
+          set -euo pipefail
+          version=$(cat installer/version.txt)
+          ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" "DEPLOY_PATH='$DEPLOY_PATH' VERSION='$version' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          # Só depois de o instalador estar publicado (passos anteriores): senão os postos ficavam sem saída.
+          if grep -q '^APP_CLIENT_MIN_VERSION=' .env; then
+            sed -i "s/^APP_CLIENT_MIN_VERSION=.*/APP_CLIENT_MIN_VERSION=$VERSION/" .env
+          else
+            printf '\nAPP_CLIENT_MIN_VERSION=%s\n' "$VERSION" >> .env
+          fi
+          docker compose up -d backend
+          status=starting
+          for attempt in $(seq 1 60); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q backend)" 2>/dev/null || echo starting)
+            if [ "$status" = healthy ] || [ "$status" = unhealthy ]; then break; fi
+            sleep 5
+          done
+          if [ "$status" != healthy ]; then
+            echo "Backend não ficou saudável (estado: $status)"
+            docker compose logs --tail 150 backend
+            exit 1
+          fi
+          REMOTE
+          min=$(curl -fsS --retry 10 --retry-delay 3 --retry-all-errors "$PRODUCTION_URL/api/version" \
+            | sed -n 's/.*"minClientVersion":"\([^"]*\)".*/\1/p')
+          test "$min" = "$version" || { echo "O servidor exige '$min', esperado $version"; exit 1; }
+          echo "Versão mínima dos postos: $min"
