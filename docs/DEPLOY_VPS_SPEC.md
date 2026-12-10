@@ -103,8 +103,10 @@ O programa desktop é instalado em cada posto e actualiza-se assim:
    um posto antigo de um novo.
 2. **Gerar o instalador:** `scripts/build-windows-installer.ps1` (lê a versão do `pom.xml` e recusa
    outra). Sai `dist/Multicore-instalador.exe`.
-3. **Publicar no VPS:** copiar o `.exe` para o servidor e correr
-   `./scripts/publicar-instalador.sh Multicore-instalador.exe`. Fica em
+3. **Publicar no VPS:** criar a Release com os dois ficheiros
+   (`gh release create desktop-v<versão> dist/Multicore-instalador.exe dist/Multicore-instalador.json`)
+   e correr Actions → **publish-installer** → Run workflow na `main` com essa tag. O workflow confirma o
+   SHA-256, copia para o VPS, corre `./scripts/publicar-instalador.sh` e verifica a versão servida. Fica em
    `https://<DOMAIN>/downloads/Multicore-instalador.exe` (o Caddy só serve ficheiros, sem listar a pasta).
 4. **Obrigar a actualizar (opcional):** no `.env`, `APP_CLIENT_MIN_VERSION=1.1.0` e
    `docker compose up -d backend`. Um posto mais antigo é recusado no login com a mensagem de
