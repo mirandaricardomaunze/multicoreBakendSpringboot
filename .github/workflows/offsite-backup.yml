@@ -45,6 +45,12 @@ jobs:
             echo "::error::Faltam os segredos do armazenamento externo:$missing (ver o topo deste workflow)"
             exit 1
           fi
+          # Chaves e bucket antes de tudo: um token apagado ou sem escrita falha aqui com uma mensagem clara.
+          probe="multicore/.acesso-$GITHUB_RUN_ID"
+          echo ok > probe.txt
+          aws s3 cp probe.txt "s3://$S3_BUCKET/$probe" --endpoint-url "$S3_ENDPOINT" --only-show-errors             || { echo "::error::Não foi possível escrever no bucket $S3_BUCKET: confirme o endereço e o token (Object Read & Write)"; exit 1; }
+          aws s3 rm "s3://$S3_BUCKET/$probe" --endpoint-url "$S3_ENDPOINT" --only-show-errors || true
+          echo "Acesso de escrita ao bucket confirmado"
 
       - name: Configure SSH
         env:
