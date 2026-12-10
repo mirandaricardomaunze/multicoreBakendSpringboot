@@ -50,7 +50,6 @@ concluídos devem ser movidos para `tasks/archive/` no fecho de cada fase.
 
 ## Bloqueios antes de produção
 
-- Protecção da branch `main` a exigir os checks `build` e `postgres-parity`.
 - XSD oficial da AT-MZ para validar o SAF-T (`docs/FISCAL_SAFT_VALIDACAO_SPEC.md`).
 - Homologação por jurista da conformidade legal e do contrato de licença.
 - Execução assinada de `docs/GUIA_ACEITACAO_LOJA.md` numa loja piloto.
