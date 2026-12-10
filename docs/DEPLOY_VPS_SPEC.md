@@ -88,8 +88,11 @@ O backend corre `pg_dump` **dentro do container** (por isso a imagem inclui `pos
 Config já ligada no compose:
 - Agendado diário às **23:00**, retenção **30 dias** (perfil `prod`).
 - Ficheiros em `./data/backups` no host (volume montado).
-- **Copiar `./data/backups` para fora do VPS** (off-site) — um backup no mesmo disco não protege de
-  perda do VPS.
+- **Off-site:** o workflow `offsite-backup` copia todas as noites (00:30 UTC) os `.dump.enc` das últimas
+  48 h para um bucket R2/B2 e confirma o tamanho de cada um; falha se não houver backup recente.
+  Segredos `OFFSITE_S3_*` (ver o topo do workflow). Retenção no bucket por regra de ciclo de vida.
+- **Guardar a `ATTACHMENT_KEY` fora do VPS** (gestor de senhas): cifra os backups; sem ela, as cópias
+  externas não se lêem se o VPS se perder.
 
 ---
 
@@ -126,7 +129,7 @@ instalador está publicado.
 | 2 | **Firewall**: só 80/443 abertas; 5432 fechada. O compose já mantém o PostgreSQL interno. | ⬜ |
 | 3 | **Sessões em memória** (`AuthSessionService` usa um `Map`): uma só instância de backend. Escalar horizontalmente exige um store partilhado (Redis) — não agora. | ⬜ (aceite p/ 1 instância) |
 | 4 | **DB_PASSWORD** forte e único; rotação documentada. | ⬜ |
-| 5 | **Off-site** dos backups (`./data/backups`). | ⬜ |
+| 5 | **Off-site** dos backups (`./data/backups`): workflow `offsite-backup` + segredos `OFFSITE_S3_*`. | ⬜ |
 | 6 | **Swagger / H2 console**: já desativados em `prod`. Confirmar que continuam off. | ✅ (perfil prod) |
 | 7 | **Rate-limiting do login**: já existe (`LoginRateLimiter`, 5 tentativas / 15 min). | ✅ |
 | 8 | **Desktop → `DESKTOP_API_BASE_URL=https://DOMAIN`** em cada balcão, **e** Track B concluída (desktop sem ligação direta à BD). | ⬜ depende de Track B |
