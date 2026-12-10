@@ -56,7 +56,8 @@ concluídos devem ser movidos para `tasks/archive/` no fecho de cada fase.
 - Execução assinada de `docs/GUIA_ACEITACAO_LOJA.md` numa loja piloto.
 - Carga medida só na venda POS e numa máquina de desenvolvimento (`docs/CARGA_POSTGRES_SPEC.md`):
   repetir no hardware final antes de anunciar capacidade.
-- Deploy real no VPS por validar.
+- Deploy no VPS já automático e com smoke OK (2026-12-10); falta correr `scripts/validar-producao.sh`
+  no VPS antes de receber dados reais.
 
 ## Decisões permanentes relevantes
 
@@ -134,6 +135,10 @@ concluídos devem ser movidos para `tasks/archive/` no fecho de cada fase.
     fechar, setas de paginação e Cancelar. Desactivado = cor da acção esbatida.
 63. **Formulários que não cortam (2026-12-06):** `DialogChrome.frame` desliza o corpo quando não cabe (TC-16b); todas
     as observações usam `NotesArea` (NA-02). Validade do EPI editável (`expiryDate` opcional, QST-03b).
+64. **Deploy e actualização dos postos (2026-12-10):** cada push à `main` com CI verde actualiza o VPS
+    (`build.yml`, espera o backend `healthy` e corre `deploy-smoke.sh`). O instalador publica-se por Release +
+    workflow `publish-installer` (opção `require` fixa a versão mínima). Desktop 1.0.2 publicado e exigido.
+    Falha de login nunca mostra o endereço do servidor. SPEC `docs/DEPLOY_VPS_SPEC.md`.
 
 35. **Painel Executivo com Tema e Modais Próprios:**
     - O painel abre no tema da aplicação e acompanha a troca de tema sem fechar.
