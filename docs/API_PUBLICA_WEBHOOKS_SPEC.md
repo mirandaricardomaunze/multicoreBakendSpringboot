@@ -263,9 +263,11 @@ sistema sem usar o desktop. Hoje a única API é a interna do desktop, com login
 - **Quando**: os webhooks escutam os quatro eventos de domínio com `@TransactionalEventListener(phase =
   AFTER_COMMIT)`. Transacção que faz **rollback** → nenhuma entrega registada nem enviada. Evento publicado fora
   de transacção (`fallbackExecution = true`) conta como já confirmado.
-- **Registo primeiro, envio depois**: depois do commit, numa transacção **nova** (`REQUIRES_NEW`, porque a
-  original já fechou), `WebhookEventService.prepare(...)` escolhe as subscrições (§4.2.1) e grava **uma entrega
-  por subscrição** em `webhook_deliveries` com estado `PENDING`, `attempts = 0`, `next_attempt_at = agora` e o
+- **Registo primeiro, envio depois**: depois do commit, `WebhookEventService.prepare(...)` escolhe as subscrições
+  (§4.2.1) só a ler, na ligação que a transacção do negócio ainda segura (`SUPPORTS`); com `REQUIRES_NEW` cada venda
+  segurava duas ligações e, a partir de 20 postos num pool de 20, encravavam todas até ao limite de 10 s (carga no
+  VPS, 2026-12-10). Só havendo subscrição interessada se abre uma transacção **nova** (`REQUIRES_NEW`) que grava
+  **uma entrega por subscrição** em `webhook_deliveries` com estado `PENDING`, `attempts = 0`, `next_attempt_at = agora` e o
   corpo JSON já serializado (o corpo não volta a ser construído: reenvios e tentativas mandam exactamente o mesmo
   texto, mesmo `id` de evento). Sem subscrição interessada → nenhuma linha.
 - **Envio fora da thread do negócio**: gravadas as entregas, cada uma é entregue a uma porta
