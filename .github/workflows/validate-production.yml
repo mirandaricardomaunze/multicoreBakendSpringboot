@@ -1,0 +1,60 @@
+name: validate-production
+
+# Corre scripts/validar-producao.sh no VPS: commit instalado, migrações, segredos, portas, HTTPS,
+# senhas de demonstração e backups. Só "== PRODUCAO OK ==" autoriza dados reais.
+# Corre depois de cada build da main (que faz o deploy), todos os dias às 08:00 de Maputo e à mão.
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: validate-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate production VPS
+    # Depois de um build falhado não houve deploy: nada a validar.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_SSH_KEY" || { echo 'VPS_SSH_KEY não está definido'; exit 1; }
+          test -n "$VPS_KNOWN_HOSTS" || { echo 'VPS_KNOWN_HOSTS não está definido'; exit 1; }
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/multicore_deploy"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/multicore_deploy" "$HOME/.ssh/known_hosts"
+
+      - name: Run validar-producao.sh on the VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
+          PRODUCTION_URL: ${{ secrets.PRODUCTION_URL }}
+          # O commit que devia estar instalado: o do build que fez o deploy, ou a ponta da main.
+          EXPECTED: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST" || { echo 'VPS_HOST não está definido'; exit 1; }
+          test -n "$VPS_USER" || { echo 'VPS_USER não está definido'; exit 1; }
+          test -n "$DEPLOY_PATH" || { echo 'VPS_DEPLOY_PATH não está definido'; exit 1; }
+          test -n "$PRODUCTION_URL" || { echo 'PRODUCTION_URL não está definido'; exit 1; }
+          echo "Commit esperado: $EXPECTED"
+          ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" \
+            "cd '$DEPLOY_PATH' && ./scripts/validar-producao.sh '$PRODUCTION_URL' '$EXPECTED'"
