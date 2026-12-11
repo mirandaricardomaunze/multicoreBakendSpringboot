@@ -50,13 +50,15 @@ concluídos devem ser movidos para `tasks/archive/` no fecho de cada fase.
 
 ## Bloqueios antes de produção
 
-- Protecção da branch `main` a exigir os checks `build` e `postgres-parity`.
 - XSD oficial da AT-MZ para validar o SAF-T (`docs/FISCAL_SAFT_VALIDACAO_SPEC.md`).
 - Homologação por jurista da conformidade legal e do contrato de licença.
 - Execução assinada de `docs/GUIA_ACEITACAO_LOJA.md` numa loja piloto.
-- Carga medida só na venda POS e numa máquina de desenvolvimento (`docs/CARGA_POSTGRES_SPEC.md`):
-  repetir no hardware final antes de anunciar capacidade.
-- Deploy real no VPS por validar.
+- Carga no VPS de produção feita em 2026-12-10 (`docs/CARGA_POSTGRES_SPEC.md`, CG-10/11): 40 postos sem erros,
+  p95 < 1 s. Falta medir vendas de artigos diferentes, relatórios a concorrer e lojas com webhooks.
+- Produção (2026-12-10): deploy automático com smoke OK; `validate-production` corre após cada deploy e
+  às 08:00; `== PRODUCAO OK ==` (26/26) após o primeiro backup nocturno de 2026-12-10. Backup automático
+  falhava desde 12-06 (permissões, corrigido); `offsite-backup` envia os `.dump.enc` para o R2 às 00:30 UTC;
+  `ATTACHMENT_KEY` guardada fora do VPS pelo responsável. Primeiro envio para o R2 confirmado em 2026-12-11 (688 568 bytes, tamanho verificado).
 
 ## Decisões permanentes relevantes
 
@@ -134,6 +136,10 @@ concluídos devem ser movidos para `tasks/archive/` no fecho de cada fase.
     fechar, setas de paginação e Cancelar. Desactivado = cor da acção esbatida.
 63. **Formulários que não cortam (2026-12-06):** `DialogChrome.frame` desliza o corpo quando não cabe (TC-16b); todas
     as observações usam `NotesArea` (NA-02). Validade do EPI editável (`expiryDate` opcional, QST-03b).
+64. **Deploy e actualização dos postos (2026-12-10):** cada push à `main` com CI verde actualiza o VPS
+    (`build.yml`, espera o backend `healthy` e corre `deploy-smoke.sh`). O instalador publica-se por Release +
+    workflow `publish-installer` (opção `require` fixa a versão mínima). Desktop 1.0.2 publicado e exigido.
+    Falha de login nunca mostra o endereço do servidor. SPEC `docs/DEPLOY_VPS_SPEC.md`.
 
 35. **Painel Executivo com Tema e Modais Próprios:**
     - O painel abre no tema da aplicação e acompanha a troca de tema sem fechar.
