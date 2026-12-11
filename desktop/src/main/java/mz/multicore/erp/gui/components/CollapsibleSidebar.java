@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.components;
 
+import mz.multicore.erp.architecture.version.ClientVersion;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -247,7 +248,7 @@ public class CollapsibleSidebar extends JPanel {
     }
 
     private JLabel createFooterVersionLabel() {
-        JLabel lbl = new JLabel("MULTICORE v1.0.0");
+        JLabel lbl = new JLabel("MULTICORE v" + ClientVersion.current());
         lbl.setFont(Typography.CAPTION);
         lbl.setForeground(subText());
         lbl.setBorder(new EmptyBorder(0, Spacing.XS, 0, 0));

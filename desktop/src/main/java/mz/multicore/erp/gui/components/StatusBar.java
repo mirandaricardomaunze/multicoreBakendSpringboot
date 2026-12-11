@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.components;
 
+import mz.multicore.erp.architecture.version.ClientVersion;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -53,7 +54,7 @@ public class StatusBar extends JPanel {
         JLabel aboutIcon = iconLabel("fas-info-circle", UIHelper.ACCENT_CYAN);
         aboutIcon.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         aboutIcon.setToolTipText("Sobre o Multicore ERP (F12) • Clique para ver detalhes e licença do sistema");
-        JLabel brandLabel = slimLabel("Multicore ERP • v1.0.0");
+        JLabel brandLabel = slimLabel("Multicore ERP • v" + ClientVersion.current());
         brandLabel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         brandLabel.setToolTipText("Sobre o Multicore ERP (F12) • Clique para ver detalhes e licença do sistema");
         java.awt.event.MouseAdapter aboutClickAdapter = new java.awt.event.MouseAdapter() {
