@@ -113,7 +113,7 @@ class DashboardPresentationHarnessTest {
         SwingUtilities.invokeAndWait(() -> assertThat(texts(new StatusBar()))
                 .filteredOn(text -> text != null && !text.isBlank())
                 .hasSize(2)
-                .contains("Multicore ERP • v1.0.0"));
+                .contains("Multicore ERP • v" + mz.multicore.erp.architecture.version.ClientVersion.current()));
     }
 
     private static <T> List<T> find(Container container, Class<T> type) {
