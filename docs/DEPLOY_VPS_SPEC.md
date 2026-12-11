@@ -126,10 +126,10 @@ instalador está publicado.
 | # | Item | Estado |
 |---|------|--------|
 | 1 | **Fechar o filtro Spring Security** — feito: `TokenAuthenticationFilter` valida o token opaco e o `SecurityConfig` recusa `/api/**` sem token (login/logout/health públicos). Defense-in-depth por cima do `SecurityInterceptor`. Ver [SEGURANCA_HARDENING_SPEC.md](SEGURANCA_HARDENING_SPEC.md). | ✅ **feito + validado ao vivo** |
-| 2 | **Firewall**: só 80/443 abertas; 5432 fechada. O compose já mantém o PostgreSQL interno. | ⬜ |
+| 2 | **Firewall**: só 80/443 abertas; 5432 fechada. O compose já mantém o PostgreSQL interno. `validar-producao.sh` falha se houver outra porta além de 22/80/443 aberta ao exterior. | ✅ validado todos os dias |
 | 3 | **Sessões em memória** (`AuthSessionService` usa um `Map`): uma só instância de backend. Escalar horizontalmente exige um store partilhado (Redis) — não agora. | ⬜ (aceite p/ 1 instância) |
-| 4 | **DB_PASSWORD** forte e único; rotação documentada. | ⬜ |
-| 5 | **Off-site** dos backups (`./data/backups`): workflow `offsite-backup` + segredos `OFFSITE_S3_*`. | ⬜ |
+| 4 | **DB_PASSWORD** forte e único (`validar-producao.sh` exige pelo menos 20 caracteres); rotação documentada. | ✅ comprimento validado · rotação ⬜ |
+| 5 | **Off-site** dos backups (`./data/backups`): workflow `offsite-backup` + segredos `OFFSITE_S3_*`. Primeiro envio para o Cloudflare R2 confirmado em 2026-12-11. | ✅ |
 | 6 | **Swagger / H2 console**: já desativados em `prod`. Confirmar que continuam off. | ✅ (perfil prod) |
 | 7 | **Rate-limiting do login**: já existe (`LoginRateLimiter`, 5 tentativas / 15 min). | ✅ |
 | 8 | **Desktop → `DESKTOP_API_BASE_URL=https://DOMAIN`** em cada balcão, **e** Track B concluída (desktop sem ligação direta à BD). | ⬜ depende de Track B |

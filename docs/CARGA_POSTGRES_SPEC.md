@@ -1,6 +1,6 @@
 # Carga e integridade em PostgreSQL — Especificação e harness
 
-**Última actualização:** 2026-11-07
+**Última actualização:** 2026-12-10
 
 ## Objectivo
 
@@ -40,6 +40,32 @@ ele. Foi o que aconteceu nesta validação.
 | CG-05 | Paragem brusca do PostgreSQL | Recuperação automática, sem perder vendas aceites |
 
 CG-01 a CG-03 são verificados por `carga-pos.py`. CG-04 e CG-05 foram conferidos em SQL.
+
+## Evidência de 2026-12-10 — hardware de produção (VPS)
+
+Workflow `load-test` (Actions → Run workflow na `main`): cópia descartável no próprio VPS, com as imagens da
+produção, rede Docker própria sem portas e dados de demonstração; apagada no fim. A base de produção não é tocada.
+VPS: **1 vCPU** (AMD EPYC 9354P), **3,9 GB** de RAM, PostgreSQL 16, pool de 20 ligações, 30 s por ronda.
+
+| Postos | Vendas | Erros | Vendas/s | p50 ms | p95 ms | p99 ms | Máx. ms |
+|-------:|-------:|------:|---------:|-------:|-------:|-------:|--------:|
+| 5 | 600 | 0 | 20,0 | 221 | 461 | 715 | 975 |
+| 10 | 1.102 | 0 | 36,7 | 256 | 436 | 555 | 1.162 |
+| 20 | 1.607 | 0 | 53,6 | 356 | 567 | 770 | 1.264 |
+| 40 | 1.904 | 0 | 63,5 | 619 | 965 | 1.151 | 1.604 |
+
+- 5.213 vendas aceites e stock reduzido em 5.213; 0 linhas `ERROR` no log (CG-01 a CG-03).
+- Um posto real faz poucas vendas por minuto; o guião vende sem pausas no mesmo artigo (pior caso).
+
+**Defeitos encontrados e corrigidos:**
+
+| Id | Defeito | Correcção |
+|----|---------|-----------|
+| CG-10 | A partir de 20 postos todas as vendas levavam ~10 s e com 40 houve 401/403: depois do commit o webhook abria `REQUIRES_NEW` enquanto a venda ainda segurava a sua ligação. 20 vendas × 2 ligações esgotavam o pool de 20 até ao `connection-timeout` (`HikariPool … Connection is not available`). Em portátil não aparecia. | `WebhookEventService.prepare` só lê e passa a `SUPPORTS` (reusa a ligação da venda); gravar entregas só com subscrição interessada (WH-03). |
+| CG-11 | O guião parava com 403 no ajuste de stock: desde 2026-12-03 a API exige a licença aceite e uma base nova não a tem. | `carga-pos.py` aceita a versão vigente como administrador; a regra continua ligada. |
+
+Limite conhecido: uma empresa **com subscrições de webhook activas** ainda pede duas ligações por venda; sob carga
+muito alta pode voltar a esgotar o pool. Medir antes de ligar webhooks em lojas com muitos postos.
 
 ## Evidência de 2026-11-07
 

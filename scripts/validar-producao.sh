@@ -42,6 +42,9 @@ else
   same "permissões do .env" "$(stat -c '%a' .env)" "600"
   if grep -qiE 'trocar|changeme' .env; then falha ".env ainda tem valores de exemplo"; else ok ".env sem valores de exemplo"; fi
   [ -n "$(envval ATTACHMENT_KEY)" ] && ok "ATTACHMENT_KEY definida" || falha "ATTACHMENT_KEY vazia"
+  dbpass=$(envval DB_PASSWORD | tr -d '\r')
+  if [ "${#dbpass}" -ge 20 ]; then ok "palavra-passe da base com pelo menos 20 caracteres"; else falha "palavra-passe da base curta (mínimo 20 caracteres)"; fi
+  unset dbpass
   case "$(envval APP_SEED_DEMO_DATA)" in true|TRUE) falha "dados de demonstração ligados";; *) ok "dados de demonstração desligados";; esac
 fi
 
@@ -49,6 +52,8 @@ echo "== Portas =="
 if listening=$(ss -ltnH 2>/dev/null); then
   exposed=$(echo "$listening" | awk '{print $4}' | grep -vE '^(127\.|\[::1\])' | grep -E ':(5432|8080)$')
   if [ -z "$exposed" ]; then ok "PostgreSQL e backend não estão abertos ao exterior"; else falha "portas abertas: $exposed"; fi
+  others=$(echo "$listening" | awk '{print $4}' | grep -vE '^(127\.|\[::1\])' | grep -vE ':(22|80|443)$' | sort -u | tr '\n' ' ')
+  if [ -z "$others" ]; then ok "só SSH, HTTP e HTTPS abertos ao exterior"; else falha "outras portas abertas ao exterior: $others"; fi
 else
   falha "não foi possível ler as portas abertas"
 fi
