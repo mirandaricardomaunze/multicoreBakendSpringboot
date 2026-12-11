@@ -236,7 +236,6 @@ public class ExecutiveDetailDialog {
         ModernPanel card = new ModernPanel(12);
         card.setLayout(new BorderLayout(8, 4));
         card.setBorder(new EmptyBorder(Spacing.SM, Spacing.LG, Spacing.SM, Spacing.LG));
-        card.setPreferredSize(new Dimension(190, 68));
 
         JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         header.setOpaque(false);
@@ -263,6 +262,8 @@ public class ExecutiveDetailDialog {
 
         card.add(header, BorderLayout.NORTH);
         card.add(body, BorderLayout.CENTER);
+        // Valor longo (ex.: nome completo) alarga o cartão em vez de aparecer cortado com "...".
+        card.setPreferredSize(kpiCardSize(card, header, body));
 
         kpiCards.add(card);
         kpiRowPanel.removeAll();
@@ -271,6 +272,12 @@ public class ExecutiveDetailDialog {
         }
         kpiRowPanel.revalidate();
         return this;
+    }
+
+    static Dimension kpiCardSize(JComponent card, JComponent header, JComponent body) {
+        Insets insets = card.getInsets();
+        int content = Math.max(header.getPreferredSize().width, body.getPreferredSize().width);
+        return new Dimension(Math.max(190, content + insets.left + insets.right), 68);
     }
 
     public ExecutiveDetailDialog addTab(String title, String iconName, Color tabAccent, JComponent content) {
