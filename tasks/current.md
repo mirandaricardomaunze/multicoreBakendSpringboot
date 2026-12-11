@@ -58,7 +58,7 @@ concluídos devem ser movidos para `tasks/archive/` no fecho de cada fase.
 - Produção (2026-12-10): deploy automático com smoke OK; `validate-production` corre após cada deploy e
   às 08:00; `== PRODUCAO OK ==` (26/26) após o primeiro backup nocturno de 2026-12-10. Backup automático
   falhava desde 12-06 (permissões, corrigido); `offsite-backup` envia os `.dump.enc` para o R2 às 00:30 UTC;
-  `ATTACHMENT_KEY` guardada fora do VPS pelo responsável. Falta ver o primeiro envio para o R2.
+  `ATTACHMENT_KEY` guardada fora do VPS pelo responsável. Primeiro envio para o R2 confirmado em 2026-12-11 (688 568 bytes, tamanho verificado).
 
 ## Decisões permanentes relevantes
 
