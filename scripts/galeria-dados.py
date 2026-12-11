@@ -15,6 +15,17 @@ import unicodedata
 import urllib.error
 import urllib.request
 from decimal import ROUND_HALF_UP, Decimal
+import re
+
+
+def _pom_version():
+    """Versão do pom.xml: a mesma que o programa envia (X-Client-Version), para o servidor não a recusar."""
+    import pathlib
+    pom = (pathlib.Path(__file__).resolve().parent.parent / "pom.xml").read_text(encoding="utf-8")
+    return re.search(r"<artifactId>multicore-parent</artifactId><version>([^<]+)</version>", pom).group(1)
+
+
+CLIENT_VERSION = _pom_version()
 
 CENT = Decimal("0.01")
 BASE = f"http://127.0.0.1:{sys.argv[1] if len(sys.argv) > 1 else '8091'}"
@@ -106,7 +117,7 @@ def call(path, token=None, method="GET", body=None):
     if token:
         request.add_header("Authorization", "Bearer " + token)
         request.add_header("X-Company-Id", str(COMPANY))
-        request.add_header("X-Client-Version", "1.0.0")
+        request.add_header("X-Client-Version", CLIENT_VERSION)
     data = json.dumps(body).encode() if body is not None else None
     try:
         with urllib.request.urlopen(request, data, timeout=60) as response:

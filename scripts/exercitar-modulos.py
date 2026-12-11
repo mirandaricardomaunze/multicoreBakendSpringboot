@@ -21,6 +21,17 @@ import sys
 import urllib.error
 import urllib.request
 from decimal import Decimal
+import re
+
+
+def _pom_version():
+    """Versão do pom.xml: a mesma que o programa envia (X-Client-Version), para o servidor não a recusar."""
+    import pathlib
+    pom = (pathlib.Path(__file__).resolve().parent.parent / "pom.xml").read_text(encoding="utf-8")
+    return re.search(r"<artifactId>multicore-parent</artifactId><version>([^<]+)</version>", pom).group(1)
+
+
+CLIENT_VERSION = _pom_version()
 
 BASE = f"http://localhost:{sys.argv[1] if len(sys.argv) > 1 else '18099'}"
 TALLY = {"ok": 0, "bad": 0}
@@ -32,7 +43,7 @@ def call(path, token=None, method="GET", body=None):
     if token:
         req.add_header("Authorization", "Bearer " + token)
         req.add_header("X-Company-Id", "1")
-        req.add_header("X-Client-Version", "1.0.0")
+        req.add_header("X-Client-Version", CLIENT_VERSION)
     data = json.dumps(body).encode() if body else None
     try:
         with urllib.request.urlopen(req, data, timeout=30) as response:
