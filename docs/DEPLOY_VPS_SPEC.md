@@ -94,6 +94,21 @@ Config já ligada no compose:
 - **Guardar a `ATTACHMENT_KEY` fora do VPS** (gestor de senhas): cifra os backups; sem ela, as cópias
   externas não se lêem se o VPS se perder.
 
+### Trocar a palavra-passe da base
+
+Uma vez por ano, quando alguém com acesso ao `.env` deixa a equipa, ou se houver suspeita de fuga.
+No VPS, na pasta do projecto, fora do horário das lojas (o sistema pára cerca de um minuto):
+
+```bash
+./scripts/trocar-senha-bd.sh
+./scripts/validar-producao.sh https://DOMAIN "$(git rev-parse HEAD)"
+```
+
+O script gera uma palavra-passe de 40 caracteres e aplica-a no PostgreSQL (`ALTER ROLE`) e no `.env`.
+Depois reinicia o sistema. A palavra-passe nunca aparece no ecrã nem na lista de processos. Se o backend
+não voltar saudável, o script repõe a anterior na base e no `.env` e sai com erro.
+Os backups não mudam: são cifrados com a `ATTACHMENT_KEY`, não com esta palavra-passe.
+
 ---
 
 ## Actualizar os postos (programa desktop)
@@ -128,7 +143,7 @@ instalador está publicado.
 | 1 | **Fechar o filtro Spring Security** — feito: `TokenAuthenticationFilter` valida o token opaco e o `SecurityConfig` recusa `/api/**` sem token (login/logout/health públicos). Defense-in-depth por cima do `SecurityInterceptor`. Ver [SEGURANCA_HARDENING_SPEC.md](SEGURANCA_HARDENING_SPEC.md). | ✅ **feito + validado ao vivo** |
 | 2 | **Firewall**: só 80/443 abertas; 5432 fechada. O compose já mantém o PostgreSQL interno. `validar-producao.sh` falha se houver outra porta além de 22/80/443 aberta ao exterior. | ✅ validado todos os dias |
 | 3 | **Sessões em memória** (`AuthSessionService` usa um `Map`): uma só instância de backend. Escalar horizontalmente exige um store partilhado (Redis) — não agora. | ⬜ (aceite p/ 1 instância) |
-| 4 | **DB_PASSWORD** forte e único (`validar-producao.sh` exige pelo menos 20 caracteres); rotação documentada. | ✅ comprimento validado · rotação ⬜ |
+| 4 | **DB_PASSWORD** forte e único (`validar-producao.sh` exige pelo menos 20 caracteres); rotação com `scripts/trocar-senha-bd.sh` (ver «Trocar a palavra-passe da base»). | ✅ |
 | 5 | **Off-site** dos backups (`./data/backups`): workflow `offsite-backup` + segredos `OFFSITE_S3_*`. Primeiro envio para o Cloudflare R2 confirmado em 2026-12-11. | ✅ |
 | 6 | **Swagger / H2 console**: já desativados em `prod`. Confirmar que continuam off. | ✅ (perfil prod) |
 | 7 | **Rate-limiting do login**: já existe (`LoginRateLimiter`, 5 tentativas / 15 min). | ✅ |
