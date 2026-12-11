@@ -176,6 +176,7 @@ final class AboutDialogTabBuilder {
         JLabel title = new JLabel("Direitos de Autor & Termos de Uso");
         title.setFont(Typography.TITLE);
         title.setForeground(UIHelper.TEXT_LIGHT);
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
         card.add(title);
         card.add(Box.createRigidArea(new Dimension(0, 12)));
 
@@ -198,6 +199,7 @@ final class AboutDialogTabBuilder {
         licenseText.setWrapStyleWord(true);
         licenseText.setEditable(false);
         licenseText.setOpaque(false);
+        licenseText.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         card.add(licenseText);
         return card;
