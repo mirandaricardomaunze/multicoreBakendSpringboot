@@ -20,6 +20,11 @@ permissions:
 env:
   # A suite de integração Spring é pesada; o runner tem folga (~7 GB).
   MAVEN_OPTS: -Xmx3g
+  # O Maven Central limita pedidos (429): mais tentativas e mais espaçadas antes de desistir.
+  MAVEN_ARGS: >-
+    -Daether.connector.http.retryHandler.count=6
+    -Daether.connector.http.retryHandler.interval=10000
+    -Daether.connector.http.retryHandler.serviceUnavailable=429,503
 
 jobs:
   build:
@@ -34,7 +39,15 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: maven
+
+      # Cache com restore-keys: mudar um pom.xml (ex. versão) reaproveita a cache anterior em vez
+      # de descarregar tudo outra vez do Maven Central (que responde 429 quando há muitos pedidos).
+      - name: Cache Maven repository
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-${{ runner.os }}-
 
       - name: Compile
         run: mvn -B -ntp clean compile
@@ -81,7 +94,15 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: maven
+
+      # Cache com restore-keys: mudar um pom.xml (ex. versão) reaproveita a cache anterior em vez
+      # de descarregar tudo outra vez do Maven Central (que responde 429 quando há muitos pedidos).
+      - name: Cache Maven repository
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-${{ runner.os }}-
 
       - name: Check dependencies against OSV
         run: python3 scripts/check-vulnerabilities.py
@@ -100,10 +121,25 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: maven
+
+      # Cache com restore-keys: mudar um pom.xml (ex. versão) reaproveita a cache anterior em vez
+      # de descarregar tudo outra vez do Maven Central (que responde 429 quando há muitos pedidos).
+      - name: Cache Maven repository
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-${{ runner.os }}-
 
       - name: Install PostgreSQL binaries
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql
+        # O índice do apt às vezes chega incompleto ("Unable to locate package"): tentar até 3 vezes.
+        run: |
+          for attempt in 1 2 3; do
+            if sudo apt-get update -qq && sudo apt-get install -y -qq postgresql; then exit 0; fi
+            echo "apt falhou (tentativa $attempt); nova tentativa em 20 s"
+            sleep 20
+          done
+          exit 1
 
       - name: Verify migrations, schema parity and backup/restore
         shell: pwsh
