@@ -41,8 +41,10 @@ if %ERRORLEVEL% EQU 0 (
 
 echo.
 echo [2/2] A iniciar a aplicacao Desktop (Interface Grafica Swing)...
-set "JAR_PATH=%~dp0desktop\target\multicore-desktop-1.0.0.jar"
-if exist "%JAR_PATH%" (
+rem Versao mais recente compilada: o nome do JAR muda a cada actualizacao.
+set "JAR_PATH="
+for /f "delims=" %%F in ('dir /b /o:d "%~dp0desktop\target\multicore-desktop-*.jar" 2^>nul ^| findstr /v /i "original sources"') do set "JAR_PATH=%~dp0desktop\target\%%F"
+if defined JAR_PATH if exist "%JAR_PATH%" (
     start "" "C:\Users\miran\.jdks\ms-21.0.10\bin\javaw.exe" -jar "%JAR_PATH%"
     echo       Aplicacao iniciada com sucesso!
     exit /b 0
