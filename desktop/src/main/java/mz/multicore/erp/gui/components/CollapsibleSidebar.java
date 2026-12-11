@@ -247,7 +247,7 @@ public class CollapsibleSidebar extends JPanel {
     }
 
     private JLabel createFooterVersionLabel() {
-        JLabel lbl = new JLabel("MULTICORE v1.0.0");
+        JLabel lbl = new JLabel("MULTICORE v" + mz.multicore.erp.architecture.version.ClientVersion.current());
         lbl.setFont(Typography.CAPTION);
         lbl.setForeground(subText());
         lbl.setBorder(new EmptyBorder(0, Spacing.XS, 0, 0));

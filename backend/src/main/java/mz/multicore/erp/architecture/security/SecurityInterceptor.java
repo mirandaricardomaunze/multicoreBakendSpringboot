@@ -12,6 +12,10 @@ import java.util.Map;
 @Component
 public class SecurityInterceptor implements HandlerInterceptor {
 
+    static final String COMPANY_REQUIRED_CODE = "COMPANY_REQUIRED";
+    static final String COMPANY_REQUIRED_MESSAGE =
+            "Falta indicar a empresa: envie o cabeçalho X-Company-Id com o número da empresa.";
+
     private final TenantAccessService tenantAccessService;
     private final AuthSessionService authSessionService;
     private final PortalLoginPolicy portalLoginPolicy;
@@ -49,15 +53,20 @@ public class SecurityInterceptor implements HandlerInterceptor {
             return handleMonitoring(request, response, authorization);
         }
 
-        String companyId = request.getHeader("X-Company-Id");
-        if (authorization == null || !authorization.startsWith("Bearer ")
-                || companyId == null || companyId.isBlank()) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token e empresa são obrigatórios.");
+        if (authorization == null || !authorization.startsWith("Bearer ")) {
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token é obrigatório.");
             return false;
         }
 
         try {
             var session = usableSession(authorization);
+            String companyId = request.getHeader("X-Company-Id");
+            if (companyId == null || companyId.isBlank()) {
+                // Sessão válida: o problema é só a empresa em falta, não a identidade (não é 401).
+                JsonErrorResponses.write(response, HttpServletResponse.SC_BAD_REQUEST, COMPANY_REQUIRED_CODE,
+                        COMPANY_REQUIRED_MESSAGE);
+                return false;
+            }
             Long requestedCompanyId = Long.parseLong(companyId);
             var user = tenantAccessService.requireAccess(session.username(), requestedCompanyId);
             String role = user.getRoleForCompany(requestedCompanyId);

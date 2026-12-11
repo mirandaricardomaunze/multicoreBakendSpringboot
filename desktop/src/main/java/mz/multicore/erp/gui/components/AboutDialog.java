@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.components;
 
+import mz.multicore.erp.architecture.version.ClientVersion;
 import java.awt.Component;
 
 /**
@@ -22,14 +23,14 @@ public final class AboutDialog {
         dialog.setStatusBadge("AUTOR & ARQUITETO: MIRANDA RICARDO MAUNZE", ExecutiveDetailDialog.StatusSeverity.SUCCESS);
 
         dialog.addKpi("Autor & Concepção", "Miranda Ricardo Maunze", "Liderança Técnica & Arquitetura", UIHelper.ACCENT_BLUE, "fas-user-tie");
-        dialog.addKpi("Versão do Sistema", "v1.0.0 Enterprise", "Build de Produção Estável", UIHelper.APPROVED_GREEN, "fas-code-branch");
+        dialog.addKpi("Versão do Sistema", "v" + ClientVersion.current() + " Enterprise", "Build de Produção Estável", UIHelper.APPROVED_GREEN, "fas-code-branch");
         dialog.addKpi("Mercado & Jurisdição", "Moçambique", "Conformidade Fiscal AT / IVA", UIHelper.PENDING_YELLOW, "fas-globe-africa");
         dialog.addKpi("Engenharia", "Hexagonal / Reactor", "Java 21 • Spring Boot 3 • Swing", UIHelper.MODULE_ACCOUNTING, "fas-cubes");
 
-        dialog.addTab("Autoria & Concepção", "fas-user-shield", UIHelper.ACCENT_BLUE, AboutDialogTabBuilder.buildAuthorTab());
-        dialog.addTab("Módulos Integrados", "fas-th-large", UIHelper.APPROVED_GREEN, AboutDialogTabBuilder.buildModulesTab());
-        dialog.addTab("Arquitetura & Engenharia", "fas-microchip", UIHelper.MODULE_ACCOUNTING, AboutDialogTabBuilder.buildArchitectureTab());
-        dialog.addTab("Licenciamento & Direitos", "fas-certificate", UIHelper.PENDING_YELLOW, AboutDialogTabBuilder.buildLicenseTab());
+        dialog.addTab("Autoria & Concepção", "fas-user-shield", UIHelper.ACCENT_BLUE, new ArrowScrollPanel(AboutDialogTabBuilder.buildAuthorTab()));
+        dialog.addTab("Módulos Integrados", "fas-th-large", UIHelper.APPROVED_GREEN, new ArrowScrollPanel(AboutDialogTabBuilder.buildModulesTab()));
+        dialog.addTab("Arquitetura & Engenharia", "fas-microchip", UIHelper.MODULE_ACCOUNTING, new ArrowScrollPanel(AboutDialogTabBuilder.buildArchitectureTab()));
+        dialog.addTab("Licenciamento & Direitos", "fas-certificate", UIHelper.PENDING_YELLOW, new ArrowScrollPanel(AboutDialogTabBuilder.buildLicenseTab()));
 
         dialog.showDialog();
     }

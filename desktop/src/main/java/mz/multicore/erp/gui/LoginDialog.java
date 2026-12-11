@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.version.ClientVersion;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.desktop.client.ApiClientException;
@@ -103,7 +104,7 @@ public class LoginDialog extends JFrame {
         footer.setOpaque(false);
         footer.setBorder(new EmptyBorder(Spacing.SM, Spacing.XL, Spacing.LG, Spacing.XL));
 
-        JLabel info = new JLabel("Multicore ERP v1.0.0 • Sistema Integrado de Gestão Empresarial • Moçambique");
+        JLabel info = new JLabel("Multicore ERP v" + ClientVersion.current() + " • Sistema Integrado de Gestão Empresarial • Moçambique");
         info.setFont(Typography.CAPTION);
         info.setForeground(UIHelper.withAlpha(Color.WHITE, 190));
         info.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));

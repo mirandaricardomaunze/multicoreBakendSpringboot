@@ -14,6 +14,17 @@ import sys
 import threading
 import time
 from decimal import Decimal
+import re
+
+
+def _pom_version():
+    """Versão do pom.xml: a mesma que o programa envia (X-Client-Version), para o servidor não a recusar."""
+    import pathlib
+    pom = (pathlib.Path(__file__).resolve().parent.parent / "pom.xml").read_text(encoding="utf-8")
+    return re.search(r"<artifactId>multicore-parent</artifactId><version>([^<]+)</version>", pom).group(1)
+
+
+CLIENT_VERSION = _pom_version()
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 18099
 ROUNDS = [int(n) for n in (sys.argv[2] if len(sys.argv) > 2 else "5,10,20,40").split(",")]
@@ -32,7 +43,7 @@ class Client:
         self.last_used = time.time()
 
     def call(self, path, method="GET", body=None):
-        headers = {"Content-Type": "application/json", "X-Client-Version": "1.0.0"}
+        headers = {"Content-Type": "application/json", "X-Client-Version": CLIENT_VERSION}
         if self.token:
             headers |= {"Authorization": "Bearer " + self.token, "X-Company-Id": str(COMPANY)}
         payload = json.dumps(body) if body is not None else None

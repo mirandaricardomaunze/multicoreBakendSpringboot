@@ -70,7 +70,29 @@ class TenantAccessServiceTest {
         HttpServletResponse response = mock(HttpServletResponse.class);
 
         assertFalse(interceptor.preHandle(request, response, new Object()));
-        verify(response).sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token e empresa são obrigatórios.");
+        verify(response).sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token é obrigatório.");
+        verify(access, never()).requireAccess(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void interceptorAnswersBadRequestWhenValidSessionOmitsCompany() throws Exception {
+        TenantAccessService access = mock(TenantAccessService.class);
+        AuthSessionService sessions = mock(AuthSessionService.class);
+        SecurityInterceptor interceptor = new SecurityInterceptor(access, sessions, new PortalLoginPolicy());
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        java.io.StringWriter body = new java.io.StringWriter();
+        when(response.getWriter()).thenReturn(new java.io.PrintWriter(body));
+        when(request.getHeader("Authorization")).thenReturn("Bearer token-ana");
+        when(request.getRequestURI()).thenReturn("/api/changes");
+        when(sessions.requireValid("token-ana")).thenReturn(
+                new AuthSessionService.AuthSession("token-ana", "ana", java.time.Instant.now(),
+                        java.time.Instant.now().plusSeconds(3600)));
+
+        assertFalse(interceptor.preHandle(request, response, new Object()));
+        verify(response).setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        assertTrue(body.toString().contains(SecurityInterceptor.COMPANY_REQUIRED_CODE));
+        assertTrue(body.toString().contains("Falta indicar a empresa"));
         verify(access, never()).requireAccess(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
     }
 
