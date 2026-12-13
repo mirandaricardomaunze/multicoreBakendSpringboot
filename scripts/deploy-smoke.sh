@@ -25,5 +25,11 @@ code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Content-Type: applicat
         -d '{"username":"_","password":"_"}' "$BASE/api/auth/login")
 check "/api/auth/login público responde" "$code" "400"
 
+# 4) Páginas web passam pelo proxy: o portal do gestor abre (200)
+code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/portal/")
+check "/portal/ (portal do gestor)" "$code" "200"
+code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/loja/loja.js")
+check "/loja/loja.js (loja online)" "$code" "200"
+
 if [ "$fail" = "0" ]; then echo "== SMOKE OK =="; else echo "== SMOKE FALHOU =="; fi
 exit $fail

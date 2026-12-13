@@ -11,8 +11,16 @@
 		reverse_proxy backend:8080
 	}
 
-	# Route the API; all paths outside the API, health check, and downloads return 404.
+	# Route the API; all paths outside the API, the web pages, health check, and downloads return 404.
 	handle /api/* {
+		reverse_proxy backend:8080 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+	# Páginas web servidas pelo backend: portal do gestor (PORTAL_GESTOR_SPEC §3.5) e loja online
+	# (LOJA_ONLINE_SPEC §3.2). Segmento inteiro: /portalx e /lojax continuam a dar 404.
+	@webPages path /portal /portal/* /loja /loja/*
+	handle @webPages {
 		reverse_proxy backend:8080 {
 			header_up X-Forwarded-For {remote_host}
 		}

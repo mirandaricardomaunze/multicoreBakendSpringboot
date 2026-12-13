@@ -240,6 +240,14 @@ jobs:
           git reset --hard "$COMMIT"
           test "$(git rev-parse HEAD)" = "$COMMIT"
           env GIT_COMMIT="$COMMIT" docker compose up -d --build
+          # O Caddyfile entra como ficheiro montado: o git reset troca o ficheiro e o "up -d" não recria o
+          # Caddy, que ficava com o Caddyfile antigo. Se o que o Caddy lê difere do repositório, recria-o.
+          # Antes de recriar, valida o Caddyfile num contentor sem rede: com erro, o Caddy antigo continua no ar.
+          if ! docker compose exec -T caddy cat /etc/caddy/Caddyfile | cmp -s - deployment/Caddyfile; then
+            docker run --rm --network none -e DOMAIN=localhost -v "$PWD/deployment/Caddyfile:/etc/caddy/Caddyfile:ro" \
+              caddy:2 caddy validate --config /etc/caddy/Caddyfile
+            docker compose up -d --no-deps --force-recreate caddy
+          fi
           # Backups: escritos pelo backend (appuser, uid 1001 no deployment/Dockerfile) e lidos pelo
           # validar-producao.sh (utilizador do deploy, pelo grupo). Com a pasta só do utilizador do deploy,
           # o pg_dump falhava todas as noites com "Permission denied". O Docker faz o chown sem sudo.

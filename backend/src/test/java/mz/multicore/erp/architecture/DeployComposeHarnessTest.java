@@ -41,6 +41,23 @@ class DeployComposeHarnessTest {
     }
 
     @Test
+    @DisplayName("DC-04: o portal do gestor e a loja online passam pelo Caddy e o deploy aplica o Caddyfile novo")
+    void webPagesAreRoutedAndCaddyfileIsApplied() throws Exception {
+        String caddy = Files.readString(Path.of("../deployment/Caddyfile"));
+        assertThat(caddy).contains("@webPages path /portal /portal/* /loja /loja/*", "handle @webPages");
+        // Sem prefixo solto: /portalx e /lojax ficam no 404.
+        assertThat(caddy).doesNotContain("/portal*", "/loja*");
+
+        String build = Files.readString(Path.of("../.github/workflows/build.yml"));
+        assertThat(build).contains("cmp -s - deployment/Caddyfile", "caddy validate --config /etc/caddy/Caddyfile",
+                "--force-recreate caddy");
+        assertThat(build.indexOf("caddy validate")).isLessThan(build.indexOf("--force-recreate caddy"));
+
+        String smoke = Files.readString(Path.of("../scripts/deploy-smoke.sh"));
+        assertThat(smoke).contains("$BASE/portal/", "$BASE/loja/loja.js");
+    }
+
+    @Test
     @DisplayName("DC-03: SMTP chega ao backend, o deploy escreve-o no .env e o Gmail não mexe no health")
     @SuppressWarnings("unchecked")
     void smtpIsWired() throws Exception {

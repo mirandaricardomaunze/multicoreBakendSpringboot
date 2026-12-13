@@ -23,8 +23,11 @@ Internet ── 443 ──▶ [ Caddy (TLS) ] ──▶ [ backend:8080 ] ──�
 
 Só o Caddy publica portas. `backend` e `db` vivem na rede interna do compose — o PostgreSQL **não**
 tem `ports:`, logo é inacessível de fora do host. É o objetivo "BD 100% privada".
-O Caddy encaminha publicamente apenas `/api/*` e o caminho exacto `/actuator/health`, necessário
-ao smoke test pós-deploy. Outros endpoints do Actuator permanecem inacessíveis pela rota pública.
+O Caddy encaminha publicamente apenas `/api/*`, as páginas web `/portal` e `/loja` (com o que está por
+baixo; PORTAL_GESTOR_SPEC §3.5 e LOJA_ONLINE_SPEC §3.2, desde 2026-12-13) e o caminho exacto
+`/actuator/health`, necessário ao smoke test pós-deploy. Outros endpoints do Actuator permanecem
+inacessíveis pela rota pública. Quando o Caddyfile muda, o deploy recria o contentor do Caddy (o ficheiro
+montado não é relido sozinho) e o smoke test confirma que `/portal/` e `/loja/loja.js` respondem 200.
 
 Ficheiros: [Dockerfile](../deployment/Dockerfile) · [docker-compose.yml](../docker-compose.yml) ·
 [Caddyfile](../deployment/Caddyfile) · [.env.example](../.env.example)
