@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1f3a5f">
+  <meta name="theme-color" content="#14284a">
   <title>Portal do Gestor · Multicore</title>
   <link rel="manifest" href="/portal/manifest.webmanifest">
   <link rel="icon" href="/portal/icon.svg" type="image/svg+xml">
@@ -11,72 +11,100 @@
   <link rel="stylesheet" href="/portal/portal.css">
 </head>
 <body>
-  <header class="topbar">
-    <span class="brand">Portal do Gestor</span>
-    <span class="who" id="who"></span>
-    <button type="button" class="link" id="logout" hidden>Sair</button>
+  <header class="topbar" id="topbar" hidden>
+    <span class="brand"><img class="brand-mark" src="/portal/icon.svg" alt="" width="32" height="32"><span>Portal do Gestor</span></span>
+    <span class="who" id="who-box"><span class="avatar" id="avatar" aria-hidden="true"></span><span class="who-name" id="who"></span></span>
+    <button type="button" class="icon-button" id="logout" hidden aria-label="Sair"><span data-icon="logout"></span><span class="label">Sair</span></button>
   </header>
 
-  <main>
-    <p class="alert" id="message" role="alert" hidden></p>
+  <p class="alert" id="message" role="alert" hidden></p>
 
-    <section class="card" id="login-view">
-      <h1>Entrar</h1>
-      <form id="login-form" autocomplete="on">
-        <label>Utilizador
-          <input name="username" id="username" autocomplete="username" required>
-        </label>
-        <label>Senha
-          <input name="password" id="password" type="password" autocomplete="current-password" required>
-        </label>
-        <label id="code-field" hidden>Código de verificação (2 passos)
-          <input name="code" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
-        </label>
-        <button type="submit" id="login-submit">Entrar</button>
-      </form>
-    </section>
+  <section class="login" id="login-view">
+    <aside class="login-brand">
+      <img class="login-logo" src="/portal/icon.svg" alt="" width="56" height="56">
+      <h1>Portal do Gestor</h1>
+      <p>A sua empresa no telemóvel: vendas, caixas, stock e aprovações num só ecrã.</p>
+      <ul class="features">
+        <li><span class="feature-icon tone-green" data-icon="trending"></span>Vendas do dia e do mês por loja</li>
+        <li><span class="feature-icon tone-amber" data-icon="approve"></span>Aprove ou rejeite pedidos onde estiver</li>
+        <li><span class="feature-icon tone-red" data-icon="alert"></span>Stock baixo e facturas vencidas</li>
+        <li><span class="feature-icon tone-blue" data-icon="shield"></span>Entrada protegida com verificação em 2 passos</li>
+      </ul>
+    </aside>
 
-    <section id="app-view" hidden>
+    <div class="login-panel">
+      <div class="login-card">
+        <h2>Entrar</h2>
+        <p class="muted">Use o mesmo utilizador e senha do programa da loja.</p>
+        <form id="login-form" autocomplete="on">
+          <label class="field">Utilizador
+            <span class="control"><span class="control-icon" data-icon="user"></span>
+              <input name="username" id="username" autocomplete="username" required></span>
+          </label>
+          <label class="field">Senha
+            <span class="control"><span class="control-icon" data-icon="lock"></span>
+              <input name="password" id="password" type="password" autocomplete="current-password" required>
+              <button type="button" class="reveal" id="reveal" aria-label="Mostrar senha" aria-pressed="false"><span data-icon="eye"></span></button></span>
+          </label>
+          <label class="field" id="code-field" hidden>Código de verificação (2 passos)
+            <span class="control"><span class="control-icon" data-icon="shield"></span>
+              <input name="code" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></span>
+          </label>
+          <button type="submit" class="primary block" id="login-submit">Entrar</button>
+        </form>
+      </div>
+      <p class="login-foot">Multicore ERP · ligação segura</p>
+    </div>
+  </section>
+
+  <main id="app-view" hidden>
+    <div class="page-head">
+      <div class="page-title">
+        <h1>Resumo do negócio</h1>
+        <p class="muted" id="updated-at"></p>
+      </div>
       <div class="toolbar">
-        <label class="company">Empresa
-          <select id="company"></select>
+        <label class="company"><span class="sr-only">Empresa</span>
+          <span class="control"><span class="control-icon" data-icon="building"></span>
+            <select id="company"></select></span>
         </label>
-        <button type="button" id="refresh">Actualizar</button>
+        <button type="button" class="secondary with-icon" id="refresh">Actualizar</button>
       </div>
-      <p class="muted" id="updated-at"></p>
+    </div>
 
-      <div class="kpis">
-        <div class="kpi"><span class="kpi-label">Vendas hoje</span><span class="kpi-value" id="sales-today">-</span></div>
-        <div class="kpi"><span class="kpi-label">Vendas do mês</span><span class="kpi-value" id="sales-month">-</span></div>
-        <div class="kpi"><span class="kpi-label">Vencido</span><span class="kpi-value" id="overdue-total">-</span></div>
-        <div class="kpi"><span class="kpi-label">Aprovações pendentes</span><span class="kpi-value" id="pending-count">-</span></div>
-      </div>
+    <div class="kpis">
+      <div class="kpi tone-green"><span class="kpi-icon" data-icon="trending"></span><span class="kpi-label">Vendas hoje</span><span class="kpi-value" id="sales-today">-</span></div>
+      <div class="kpi tone-blue"><span class="kpi-icon" data-icon="calendar"></span><span class="kpi-label">Vendas do mês</span><span class="kpi-value" id="sales-month">-</span></div>
+      <div class="kpi tone-red"><span class="kpi-icon" data-icon="receipt"></span><span class="kpi-label">Vencido</span><span class="kpi-value" id="overdue-total">-</span></div>
+      <div class="kpi tone-amber"><span class="kpi-icon" data-icon="approve"></span><span class="kpi-label">Aprovações pendentes</span><span class="kpi-value" id="pending-count">-</span></div>
+    </div>
 
-      <section class="card">
-        <h2>Aprovações pendentes</h2>
+    <div class="grid">
+      <section class="card wide" id="approvals-card">
+        <header class="card-head"><span class="card-icon tone-amber" data-icon="approve"></span><h2>Aprovações pendentes</h2><span class="count" id="approvals-count"></span></header>
         <ul class="list" id="approvals"></ul>
       </section>
 
       <section class="card">
-        <h2>Vendas por loja</h2>
+        <header class="card-head"><span class="card-icon tone-green" data-icon="store"></span><h2>Vendas por loja</h2><span class="count" id="sales-by-store-count"></span></header>
         <ul class="list" id="sales-by-store"></ul>
       </section>
 
       <section class="card">
-        <h2>Caixas abertas</h2>
+        <header class="card-head"><span class="card-icon tone-violet" data-icon="wallet"></span><h2>Caixas abertas</h2><span class="count" id="open-tills-count"></span></header>
         <ul class="list" id="open-tills"></ul>
       </section>
 
       <section class="card">
-        <h2>Stock abaixo do mínimo</h2>
+        <header class="card-head"><span class="card-icon tone-orange" data-icon="box"></span><h2>Stock abaixo do mínimo</h2><span class="count" id="low-stock-count"></span></header>
         <ul class="list" id="low-stock"></ul>
       </section>
 
       <section class="card">
-        <h2>Clientes com facturas vencidas</h2>
+        <header class="card-head"><span class="card-icon tone-red" data-icon="users"></span><h2>Clientes com facturas vencidas</h2><span class="count" id="overdue-clients-count"></span></header>
         <ul class="list" id="overdue-clients"></ul>
       </section>
-    </section>
+    </div>
   </main>
 
   <script src="/portal/portal.js" defer></script>

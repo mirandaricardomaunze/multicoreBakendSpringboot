@@ -17,6 +17,71 @@
 
   var el = function (id) { return document.getElementById(id); };
 
+  // ---------- ícones (SVG próprios, traço 24x24; a CSP não deixa carregar bibliotecas) ----------
+
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var ICONS = {
+    trending: ["M3 17l6-6 4 4 8-8", "M14 7h7v7"],
+    calendar: ["M8 2v4", "M16 2v4", "M3 10h18", "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"],
+    receipt: ["M6 2h12v20l-3-2-3 2-3-2-3 2z", "M9 7h6", "M9 11h6", "M9 15h4"],
+    approve: ["M22 11.1V12a10 10 0 1 1-5.9-9.1", "M22 4L12 14l-3-3"],
+    alert: ["M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z", "M12 9v4", "M12 17h.01"],
+    shield: ["M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z", "M9 12l2 2 4-4"],
+    store: ["M4 10v10h16V10", "M2 7l2-4h16l2 4v1a3 3 0 0 1-5 2.2A3 3 0 0 1 12 10a3 3 0 0 1-5 .2A3 3 0 0 1 2 8z", "M9 20v-5h6v5"],
+    wallet: ["M3 7a2 2 0 0 1 2-2h13v4", "M3 7v12a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2z", "M17 15h.01"],
+    box: ["M21 8l-9-5-9 5 9 5 9-5z", "M3 8v8l9 5 9-5V8", "M12 13v8"],
+    users: ["M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2", "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M22 21v-2a4 4 0 0 0-3-3.9", "M16 3.1a4 4 0 0 1 0 7.8"],
+    user: ["M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2", "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"],
+    lock: ["M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z", "M7 11V7a5 5 0 0 1 10 0v4"],
+    eye: ["M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"],
+    eyeOff: ["M17.9 17.9A10 10 0 0 1 12 20c-7 0-11-8-11-8a18 18 0 0 1 5.1-5.9", "M9.9 4.2A9 9 0 0 1 12 4c7 0 11 8 11 8a18 18 0 0 1-2.2 3.2", "M1 1l22 22", "M14.1 14.1a3 3 0 1 1-4.2-4.2"],
+    building: ["M4 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18", "M16 10h2a2 2 0 0 1 2 2v10", "M2 22h20", "M8 6h4", "M8 10h4", "M8 14h4"],
+    refresh: ["M21 12a9 9 0 0 1-15.5 6.3L3 16", "M3 21v-5h5", "M3 12a9 9 0 0 1 15.5-6.3L21 8", "M21 3v5h-5"],
+    logout: ["M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", "M16 17l5-5-5-5", "M21 12H9"],
+    check: ["M20 6L9 17l-5-5"],
+    x: ["M18 6L6 18", "M6 6l12 12"],
+    clock: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 6v6l4 2"]
+  };
+
+  function icon(name) {
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", "icon");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    (ICONS[name] || []).forEach(function (d) {
+      var path = document.createElementNS(SVG_NS, "path");
+      path.setAttribute("d", d);
+      svg.appendChild(path);
+    });
+    return svg;
+  }
+
+  function setIcon(holder, name) {
+    holder.textContent = "";
+    holder.appendChild(icon(name));
+  }
+
+  function hydrateIcons() {
+    document.querySelectorAll("[data-icon]").forEach(function (holder) {
+      setIcon(holder, holder.getAttribute("data-icon"));
+    });
+    el("refresh").insertBefore(icon("refresh"), el("refresh").firstChild);
+  }
+
+  function initials(name) {
+    var words = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return "";
+    var first = words[0].charAt(0);
+    var last = words.length > 1 ? words[words.length - 1].charAt(0) : "";
+    return (first + last).toUpperCase();
+  }
+
   // ---------- sessão ----------
 
   function loadSession() {
@@ -124,19 +189,25 @@
   function showLogin() {
     stopRefresh();
     el("app-view").hidden = true;
+    el("topbar").hidden = true;
     el("login-view").hidden = false;
     el("logout").hidden = true;
     el("who").textContent = "";
+    el("avatar").textContent = "";
     el("code-field").hidden = !pendingLogin;
     el("password").value = "";
+    el("password").type = "password";
     el("code").value = "";
   }
 
   function showApp() {
     el("login-view").hidden = true;
     el("app-view").hidden = false;
+    el("topbar").hidden = false;
     el("logout").hidden = false;
     el("who").textContent = session.displayName || session.username || "";
+    el("avatar").textContent = initials(session.displayName || session.username);
+    el("who-box").title = el("who").textContent;
 
     var select = el("company");
     select.textContent = "";
@@ -254,6 +325,7 @@
     if (!session || !session.companyId) return;
     var button = el("refresh");
     button.disabled = true;
+    el("app-view").classList.add("is-loading");
     showMessage("");
     Promise.all([
       api("GET", "/api/portal/summary?companyId=" + encodeURIComponent(session.companyId)),
@@ -266,6 +338,7 @@
           + " · actualiza sozinho a cada 5 minutos";
     }).catch(handleError).then(function () {
       button.disabled = false;
+      el("app-view").classList.remove("is-loading");
     });
   }
 
@@ -292,10 +365,15 @@
   function fillList(id, rows, emptyText, build) {
     var list = el(id);
     list.textContent = "";
+    var counter = el(id + "-count");
+    if (counter) counter.textContent = rows && rows.length ? String(rows.length) : "";
     if (!rows || rows.length === 0) {
       var li = document.createElement("li");
       li.className = "empty";
-      li.textContent = emptyText;
+      li.appendChild(icon("check"));
+      var text = document.createElement("span");
+      text.textContent = emptyText;
+      li.appendChild(text);
       list.appendChild(li);
       return;
     }
@@ -335,8 +413,8 @@
 
       var actions = document.createElement("div");
       actions.className = "actions";
-      var approve = button("Aprovar", "", function () { decide(approval.id, "approve", null, li); });
-      var reject = button("Rejeitar", "secondary", function () { toggleRejectForm(approval.id, li); });
+      var approve = button("Aprovar", "approve", function () { decide(approval.id, "approve", null, li); });
+      var reject = button("Rejeitar", "ghost", function () { toggleRejectForm(approval.id, li); });
       actions.appendChild(approve);
       actions.appendChild(reject);
       li.appendChild(actions);
@@ -344,10 +422,13 @@
     });
   }
 
+  var BUTTON_ICONS = { approve: "check", ghost: "x" };
+
   function button(label, className, onClick) {
     var b = document.createElement("button");
     b.type = "button";
-    b.textContent = label;
+    if (BUTTON_ICONS[className]) b.appendChild(icon(BUTTON_ICONS[className]));
+    b.appendChild(document.createTextNode(label));
     if (className) b.className = className;
     b.addEventListener("click", onClick);
     return b;
@@ -371,7 +452,8 @@
     var confirm = document.createElement("button");
     confirm.type = "submit";
     confirm.className = "danger";
-    confirm.textContent = "Confirmar rejeição";
+    confirm.appendChild(icon("x"));
+    confirm.appendChild(document.createTextNode("Confirmar rejeição"));
     form.appendChild(confirm);
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -401,7 +483,19 @@
 
   // ---------- arranque ----------
 
+  function onReveal() {
+    var input = el("password");
+    var show = input.type === "password";
+    input.type = show ? "text" : "password";
+    el("reveal").setAttribute("aria-pressed", show ? "true" : "false");
+    el("reveal").setAttribute("aria-label", show ? "Esconder senha" : "Mostrar senha");
+    setIcon(el("reveal").firstElementChild, show ? "eyeOff" : "eye");
+    input.focus();
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    hydrateIcons();
+    el("reveal").addEventListener("click", onReveal);
     el("login-form").addEventListener("submit", onLogin);
     el("logout").addEventListener("click", onLogout);
     el("refresh").addEventListener("click", refresh);
