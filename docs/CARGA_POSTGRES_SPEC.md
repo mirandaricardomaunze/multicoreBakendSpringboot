@@ -49,6 +49,33 @@ O receptor do CG-14 corre numa rede Docker sem saída para a internet, com a sub
 `203.0.113.0/24`: o webhook só aceita endereços públicos e HTTPS, e assim o teste usa a mesma validação da
 produção. O certificado do receptor é de um dia e só a cópia de teste do backend confia nele.
 
+## Evidência de 2026-12-13 — CG-12 a CG-14 no VPS
+
+Workflow `load-test`, run 49127866944, já com as correcções CG-15 e CG-16. Mesmo VPS (1 vCPU, 3,9 GB),
+PostgreSQL 16, pool de 20, 30 s por ronda, os quatro cenários seguidos na mesma base descartável.
+
+| Cenário | Postos | Vendas | Erros | Vendas/s | p50 ms | p95 ms | p99 ms |
+|---------|-------:|-------:|------:|---------:|-------:|-------:|-------:|
+| mesmo | 5 / 10 / 20 / 40 | 605 / 1.083 / 1.627 / 1.816 | 0 | 20 / 36 / 54 / 61 | 224 / 261 / 349 / 642 | 436 / 436 / 558 / 1.009 | 674 / 666 / 727 / 1.219 |
+| varios (3 artigos) | 5 / 10 / 20 / 40 | 1.412 / 1.348 / 1.479 / 1.413 | 0 | 47 / 45 / 49 / 47 | 100 / 214 / 460 / 845 | 177 / 470 / 728 / 1.339 | 257 / 616 / 870 / 1.764 |
+| relatorios | 5 / 10 / 20 / 40 | 1.470 / 1.673 / 1.369 / 1.034 | 0 | 49 / 56 / 46 / 35 | 85 / 148 / 338 / 933 | 205 / 385 / 1.003 / **2.513** | 399 / 587 / 1.707 / 4.579 |
+| webhooks | 5 / 10 / 20 / 40 | 842 / 1.300 / 1.355 / 1.899 | 0 | 28 / 43 / 45 / 63 | 169 / 217 / 414 / 623 | 286 / 363 / 730 / 958 | 442 / 449 / 1.281 / 1.111 |
+
+- CG-12: 5.652 vendas com 16.956 unidades, stock reduzido em 16.956; nenhum deadlock.
+- CG-13: relatórios sem erros. Com 40 postos e 8 gestores, p95 dos relatórios entre 0,6 s (resumo POS) e
+  4,7 s (SAF-T do mês e painel da loja), abaixo dos 15 s. **As vendas falham o critério só nesse ponto:
+  p95 de 2.513 ms com 40 postos a vender sem pausas e 8 gestores; com 20 postos, 1.003 ms.** Com 1 vCPU,
+  os relatórios pesados (SAF-T, loja do dia, painel) disputam o mesmo processador que as vendas.
+- CG-14: 5.396 vendas → 5.396 entregas `DELIVERED`, 0 por entregar, 5.396 recebidas pelo receptor
+  (média 61 ms, no máximo 2 tentativas). Com webhook, as vendas ficaram ao nível do cenário `mesmo`.
+- 0 linhas `ERROR` no log do backend.
+
+Antes das correcções (run 49123109243): CG-15 (webhooks a 10 s e 13 eventos perdidos) e CG-16 (resumo POS a 500).
+
+**Leitura para o piloto:** uma loja tem poucos postos e cada um vende muito menos do que este guião. A capacidade
+medida chega com folga para o piloto. Se o servidor vier a servir mais de ~20 postos activos ao mesmo tempo com
+gestores a tirar relatórios, subir o VPS para 2 vCPU antes de mexer no código.
+
 ## Evidência de 2026-12-10 — hardware de produção (VPS)
 
 Workflow `load-test` (Actions → Run workflow na `main`): cópia descartável no próprio VPS, com as imagens da

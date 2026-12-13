@@ -53,8 +53,10 @@ concluídos devem ser movidos para `tasks/archive/` no fecho de cada fase.
 - XSD oficial da AT-MZ para validar o SAF-T (`docs/FISCAL_SAFT_VALIDACAO_SPEC.md`).
 - Homologação por jurista da conformidade legal e do contrato de licença.
 - Execução assinada de `docs/GUIA_ACEITACAO_LOJA.md` numa loja piloto.
-- Carga no VPS de produção feita em 2026-12-10 (`docs/CARGA_POSTGRES_SPEC.md`, CG-10/11): 40 postos sem erros,
-  p95 < 1 s. Falta medir vendas de artigos diferentes, relatórios a concorrer e lojas com webhooks.
+- Carga no VPS de produção (`docs/CARGA_POSTGRES_SPEC.md`): 2026-12-10 40 postos sem erros (CG-10/11);
+  2026-12-13 artigos diferentes, relatórios e webhooks (CG-12..14) sem erros, depois de corrigir CG-15
+  (webhooks esgotavam o pool) e CG-16 (resumo POS a 500 em PostgreSQL). Único limite: 40 postos + 8 gestores
+  dá p95 de 2,5 s nas vendas com 1 vCPU; acima de ~20 postos activos subir para 2 vCPU.
 - Produção (2026-12-10): deploy automático com smoke OK; `validate-production` corre após cada deploy e
   às 08:00; `== PRODUCAO OK ==` (26/26) após o primeiro backup nocturno de 2026-12-10. Backup automático
   falhava desde 12-06 (permissões, corrigido); `offsite-backup` envia os `.dump.enc` para o R2 às 00:30 UTC;
