@@ -138,7 +138,7 @@ jobs:
           echo "== Carga POS: postos $ROUNDS, $SECONDS_PER_ROUND s por ronda, cenários $SCENARIOS =="
           set +e
           docker run --rm --name "$NAME-runner" --network "container:$NAME-backend" \
-            -v "$PWD/scripts:/scripts:ro" python:3.12-slim \
+            -v "$PWD/scripts:/scripts:ro" -v "$PWD/pom.xml:/pom.xml:ro" python:3.12-slim \
             python -u /scripts/carga-pos.py 8080 "$ROUNDS" "$SECONDS_PER_ROUND" "$SCENARIOS" 2>&1 | tee "$WORK/carga.txt"
           result=${PIPESTATUS[0]}
           set -e
