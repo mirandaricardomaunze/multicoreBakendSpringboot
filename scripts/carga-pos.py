@@ -40,6 +40,7 @@ WEBHOOK_URL = os.environ.get("CARGA_WEBHOOK_URL", "https://recetor.carga.test/we
 BASKET_SIZE = 3
 POOL_SIZE = 12
 MAX_REPORT_P95_MS = 15000
+REPORT_THINK_SECONDS = 3  # um gestor lê o relatório antes de abrir o seguinte
 COMPANY, WAREHOUSE, PRODUCT = 1, 1, 1
 OPENING_STOCK = 10_000_000
 METHODS = ["CASH", "CARD", "BANK_TRANSFER", "MPESA", "EMOLA"]
@@ -167,8 +168,10 @@ def report_reader(token, deadline, results, lock):
         name = path.split("?")[0]
         timings.setdefault(name, []).append((time.perf_counter() - started) * 1000)
         if status != 200:
-            key = f"{name} {status}: {str(body)[:120]}"
+            message = body.get("message") if isinstance(body, dict) else body
+            key = f"{name} {status}: {str(message)[:120]}"
             errors[key] = errors.get(key, 0) + 1
+        time.sleep(REPORT_THINK_SECONDS)
     with lock:
         for name, values in timings.items():
             results["reports"].setdefault(name, []).extend(values)

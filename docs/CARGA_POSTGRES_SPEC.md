@@ -39,7 +39,7 @@ ele. Foi o que aconteceu nesta validação.
 | CG-04 | Numeração FT no fim | Sem duplicados nem buracos |
 | CG-05 | Paragem brusca do PostgreSQL | Recuperação automática, sem perder vendas aceites |
 | CG-12 | Cenário `varios`: cada venda leva 3 artigos diferentes de 12, por ordem aleatória (os bloqueios de stock cruzam-se) | 0 erros (nenhum deadlock), p95 até 2.000 ms, stock baixa exactamente as unidades vendidas |
-| CG-13 | Cenário `relatorios`: vendas do CG-01 com um gestor por cada 5 postos (mínimo 2) a abrir painéis, listagem de facturas, resumo POS, IVA, antiguidade de saldos, previsão de tesouraria e SAF-T do mês | Vendas como no CG-01; relatórios sem erros e p95 de cada um até 15.000 ms |
+| CG-13 | Cenário `relatorios`: vendas do CG-01 com um gestor por cada 5 postos (mínimo 2) a abrir, com 3 s de leitura entre cada um, painéis, listagem de facturas, resumo POS, IVA, antiguidade de saldos, previsão de tesouraria e SAF-T do mês | Vendas como no CG-01; relatórios sem erros e p95 de cada um até 15.000 ms |
 | CG-14 | Cenário `webhooks`: vendas do CG-01 numa loja com webhook `invoice.issued` para um receptor HTTPS que demora 50 ms | Vendas como no CG-01; no fim, uma entrega `DELIVERED` por venda, nenhuma por entregar, e o receptor recebeu-as todas |
 
 CG-01 a CG-03, CG-12 e CG-13 são verificados por `carga-pos.py`; CG-14 pelo `load-test.yml`, que conta as
@@ -71,9 +71,8 @@ VPS: **1 vCPU** (AMD EPYC 9354P), **3,9 GB** de RAM, PostgreSQL 16, pool de 20 l
 |----|---------|-----------|
 | CG-10 | A partir de 20 postos todas as vendas levavam ~10 s e com 40 houve 401/403: depois do commit o webhook abria `REQUIRES_NEW` enquanto a venda ainda segurava a sua ligação. 20 vendas × 2 ligações esgotavam o pool de 20 até ao `connection-timeout` (`HikariPool … Connection is not available`). Em portátil não aparecia. | `WebhookEventService.prepare` só lê e passa a `SUPPORTS` (reusa a ligação da venda); gravar entregas só com subscrição interessada (WH-03). |
 | CG-11 | O guião parava com 403 no ajuste de stock: desde 2026-12-03 a API exige a licença aceite e uma base nova não a tem. | `carga-pos.py` aceita a versão vigente como administrador; a regra continua ligada. |
-
-Limite conhecido: uma empresa **com subscrições de webhook activas** ainda pede duas ligações por venda; sob carga
-muito alta pode voltar a esgotar o pool. Medir antes de ligar webhooks em lojas com muitos postos.
+| CG-15 | Medido em 2026-12-13 (CG-14): numa loja **com webhook activo**, a partir de 20 postos as vendas levavam 10 s, caíam para 2 por segundo e com 40 houve 401/403, também noutras empresas; 13 eventos perderam-se. Era o limite que o CG-10 deixara: gravar a entrega pedia uma segunda ligação (`REQUIRES_NEW`) enquanto a venda segurava a sua. | `WebhookRegistrationQueue`: o pedido só prepara o evento (com a ligação da venda) e enfileira; um único fio grava a entrega e despacha. Nenhum pedido segura duas ligações por causa de webhooks. |
+| CG-16 | Medido em 2026-12-13 (CG-13): o resumo de vendas POS (`/api/comercial/pos-sales/summary`) e a página de vendas davam 500 em PostgreSQL: `could not determine data type of parameter` nos filtros de data opcionais (`:from is null`). Em H2 não aparecia. | `cast(:from as LocalDateTime) is null` nas três consultas do `InvoiceRepository`. |
 
 ## Evidência de 2026-11-07
 

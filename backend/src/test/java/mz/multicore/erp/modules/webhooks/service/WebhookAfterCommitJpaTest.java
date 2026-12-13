@@ -279,6 +279,13 @@ class WebhookAfterCommitJpaTest {
             return new RecordingDispatcher(entityManager, transactionManager);
         }
 
+        /** Records synchronously, so each test reads the deliveries right after the commit. */
+        @Bean
+        WebhookRegistrationQueue webhookRegistrationQueue(WebhookDeliveryService deliveries,
+                                                          WebhookDispatcher dispatcher) {
+            return new WebhookRegistrationQueue(deliveries, dispatcher, Runnable::run);
+        }
+
         @Bean
         AuditLogService auditLogService() {
             return mock(AuditLogService.class);
