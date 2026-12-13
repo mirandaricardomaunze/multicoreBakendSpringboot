@@ -38,8 +38,16 @@ ele. Foi o que aconteceu nesta validação.
 | CG-03 | Stock no fim | Baixa exactamente o número de vendas aceites |
 | CG-04 | Numeração FT no fim | Sem duplicados nem buracos |
 | CG-05 | Paragem brusca do PostgreSQL | Recuperação automática, sem perder vendas aceites |
+| CG-12 | Cenário `varios`: cada venda leva 3 artigos diferentes de 12, por ordem aleatória (os bloqueios de stock cruzam-se) | 0 erros (nenhum deadlock), p95 até 2.000 ms, stock baixa exactamente as unidades vendidas |
+| CG-13 | Cenário `relatorios`: vendas do CG-01 com um gestor por cada 5 postos (mínimo 2) a abrir painéis, listagem de facturas, resumo POS, IVA, antiguidade de saldos, previsão de tesouraria e SAF-T do mês | Vendas como no CG-01; relatórios sem erros e p95 de cada um até 15.000 ms |
+| CG-14 | Cenário `webhooks`: vendas do CG-01 numa loja com webhook `invoice.issued` para um receptor HTTPS que demora 50 ms | Vendas como no CG-01; no fim, uma entrega `DELIVERED` por venda, nenhuma por entregar, e o receptor recebeu-as todas |
 
-CG-01 a CG-03 são verificados por `carga-pos.py`. CG-04 e CG-05 foram conferidos em SQL.
+CG-01 a CG-03, CG-12 e CG-13 são verificados por `carga-pos.py`; CG-14 pelo `load-test.yml`, que conta as
+entregas na base e no receptor (`scripts/carga-recetor-webhook.py`). CG-04 e CG-05 foram conferidos em SQL.
+
+O receptor do CG-14 corre numa rede Docker sem saída para a internet, com a sub-rede de documentação
+`203.0.113.0/24`: o webhook só aceita endereços públicos e HTTPS, e assim o teste usa a mesma validação da
+produção. O certificado do receptor é de um dia e só a cópia de teste do backend confia nele.
 
 ## Evidência de 2026-12-10 — hardware de produção (VPS)
 
@@ -124,9 +132,9 @@ Cada ronda durou 30 segundos, com um artigo por venda.
 
 ## Limites
 
-- Mede só a venda POS, sem relatórios, listagens nem impressão a concorrer.
+- Mede a venda POS, com relatórios a concorrer (CG-13), mas sem impressão de PDF.
 - O débito cresce pouco acima de 20 postos: a venda é serializada pela série de facturas e pelo
-  stock do mesmo artigo. Vendas de artigos diferentes não foram medidas.
+  stock do mesmo artigo. Vendas de artigos diferentes: ver CG-12.
 - O número medido não é uma capacidade certificada para produção: o hardware final pode ser outro.
 - `exercitar-modulos.py` fica lento com milhares de facturas. A causa não foi investigada; as
   listagens sem paginação são a primeira suspeita.

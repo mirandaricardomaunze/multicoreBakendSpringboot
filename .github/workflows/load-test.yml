@@ -1,6 +1,7 @@
 name: load-test
 
-# Mede a venda POS em paralelo no hardware do VPS (docs/CARGA_POSTGRES_SPEC.md, CG-01 a CG-03).
+# Mede a venda POS em paralelo no hardware do VPS (docs/CARGA_POSTGRES_SPEC.md, CG-01 a CG-03 e
+# CG-12 a CG-14: artigos diferentes, relatórios a concorrer e loja com webhook).
 # Nunca toca na produção: levanta no VPS uma cópia descartável (PostgreSQL novo + backend da mesma
 # imagem, rede Docker própria, sem portas abertas, dados de demonstração) e apaga-a no fim.
 # Só partilha CPU e memória com a produção durante alguns minutos: correr fora do horário das lojas.
@@ -13,6 +14,9 @@ on:
       seconds:
         description: 'Segundos por ronda'
         default: '30'
+      scenarios:
+        description: 'Cenários: mesmo, varios, relatorios, webhooks'
+        default: 'mesmo,varios,relatorios,webhooks'
 
 concurrency:
   group: load-test
@@ -46,11 +50,12 @@ jobs:
           DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
           ROUNDS: ${{ inputs.rounds }}
           SECONDS_PER_ROUND: ${{ inputs.seconds }}
+          SCENARIOS: ${{ inputs.scenarios }}
         run: |
           set -euo pipefail
           ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
             -o ServerAliveInterval=30 "$VPS_USER@$VPS_HOST" \
-            "DEPLOY_PATH='$DEPLOY_PATH' ROUNDS='$ROUNDS' SECONDS_PER_ROUND='$SECONDS_PER_ROUND' bash -s" <<'REMOTE'
+            "DEPLOY_PATH='$DEPLOY_PATH' ROUNDS='$ROUNDS' SECONDS_PER_ROUND='$SECONDS_PER_ROUND' SCENARIOS='$SCENARIOS' bash -s" <<'REMOTE'
           set -euo pipefail
           cd "$DEPLOY_PATH"
           NAME=multicore-carga
@@ -69,13 +74,31 @@ jobs:
           db_image=$(docker inspect -f '{{.Config.Image}}' "$(docker compose ps -q db)")
           test -n "$backend_image" && test -n "$db_image"
 
+          WORK=$(mktemp -d)
           cleanup() {
-            docker rm -f "$NAME-runner" "$NAME-backend" "$NAME-db" >/dev/null 2>&1 || true
+            docker rm -f "$NAME-runner" "$NAME-backend" "$NAME-db" "$NAME-recetor" >/dev/null 2>&1 || true
             docker network rm "$NAME" >/dev/null 2>&1 || true
+            rm -rf "$WORK"
           }
           trap cleanup EXIT
-          cleanup
-          docker network create --internal "$NAME" >/dev/null
+          docker rm -f "$NAME-runner" "$NAME-backend" "$NAME-db" "$NAME-recetor" >/dev/null 2>&1 || true
+          docker network rm "$NAME" >/dev/null 2>&1 || true
+          # Rede sem saída para a internet. A sub-rede é de documentação (203.0.113.0/24, nunca roteada):
+          # o webhook só aceita endereços públicos, e assim o receptor de teste passa nessa regra.
+          docker network create --internal --subnet 203.0.113.0/24 "$NAME" >/dev/null
+
+          # Receptor HTTPS que faz de servidor do cliente da loja (CG-14). Certificado de um dia, confiado
+          # só pela cópia de teste do backend: o truststore dela tem apenas este certificado.
+          chmod 777 "$WORK"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=recetor.carga.test" \
+            -addext "subjectAltName=DNS:recetor.carga.test" \
+            -keyout "$WORK/key.pem" -out "$WORK/cert.pem" 2>/dev/null
+          chmod 644 "$WORK/key.pem" "$WORK/cert.pem"
+          docker run --rm -v "$WORK:/w" --entrypoint keytool "$backend_image" -importcert -noprompt \
+            -alias recetor -file /w/cert.pem -keystore /w/trust.p12 -storetype PKCS12 -storepass carga-teste >/dev/null
+          docker run -d --name "$NAME-recetor" --network "$NAME" --network-alias recetor.carga.test \
+            -v "$PWD/scripts:/scripts:ro" -v "$WORK:/w:ro" python:3.12-slim \
+            python /scripts/carga-recetor-webhook.py /w/cert.pem /w/key.pem 443 50 >/dev/null
 
           db_password=$(openssl rand -hex 16)
           docker run -d --name "$NAME-db" --network "$NAME" \
@@ -92,8 +115,8 @@ jobs:
             -e SPRING_PROFILES_ACTIVE=prod \
             -e DB_URL="jdbc:postgresql://$NAME-db:5432/multicore" -e DB_USER=multicore -e DB_PASSWORD="$db_password" \
             -e ATTACHMENT_KEY="$(openssl rand -base64 32)" -e SUPERADMIN_PASSWORD="$(openssl rand -hex 16)" \
-            -e APP_CLIENT_MIN_VERSION=0.0.0 \
-            -e JAVA_OPTS="-Dapp.seed-demo-data=true -Dserver.address=127.0.0.1 -Dsecurity.two-factor.required=false -Dbackup.schedule.enabled=false" \
+            -e APP_CLIENT_MIN_VERSION=0.0.0 -v "$WORK/trust.p12:/w/trust.p12:ro" \
+            -e JAVA_OPTS="-XX:MaxRAMPercentage=75 -Dapp.seed-demo-data=true -Dserver.address=127.0.0.1 -Dsecurity.two-factor.required=false -Dbackup.schedule.enabled=false -Djavax.net.ssl.trustStore=/w/trust.p12 -Djavax.net.ssl.trustStorePassword=carga-teste -Djavax.net.ssl.trustStoreType=PKCS12" \
             "$backend_image" >/dev/null
           status=starting
           for attempt in $(seq 1 60); do
@@ -112,11 +135,36 @@ jobs:
           docker exec "$NAME-db" psql -q -U multicore -d multicore -c "create extension if not exists pgcrypto" \
             -c "update app_users set password = crypt('password', gen_salt('bf', 10)), password_change_required = false where username = 'ana'"
 
-          echo "== Carga POS: postos $ROUNDS, $SECONDS_PER_ROUND s por ronda =="
-          result=0
+          echo "== Carga POS: postos $ROUNDS, $SECONDS_PER_ROUND s por ronda, cenários $SCENARIOS =="
+          set +e
           docker run --rm --name "$NAME-runner" --network "container:$NAME-backend" \
             -v "$PWD/scripts:/scripts:ro" python:3.12-slim \
-            python /scripts/carga-pos.py 8080 "$ROUNDS" "$SECONDS_PER_ROUND" || result=$?
+            python -u /scripts/carga-pos.py 8080 "$ROUNDS" "$SECONDS_PER_ROUND" "$SCENARIOS" 2>&1 | tee "$WORK/carga.txt"
+          result=${PIPESTATUS[0]}
+          set -e
+
+          # CG-14: cada venda do cenário webhooks gera um invoice.issued que tem de chegar ao receptor.
+          sales=$(sed -n 's/^VENDAS_WEBHOOKS=//p' "$WORK/carga.txt")
+          if [ -n "$sales" ]; then
+            echo "== Entregas do webhook =="
+            pending=1
+            for attempt in $(seq 1 60); do
+              pending=$(docker exec "$NAME-db" psql -tA -U multicore -d multicore \
+                -c "select count(*) from webhook_deliveries where status = 'PENDING'")
+              [ "$pending" = 0 ] && break
+              sleep 5
+            done
+            docker exec "$NAME-db" psql -tA -U multicore -d multicore \
+              -c "select status, count(*), round(avg(last_duration_ms)), max(attempts) from webhook_deliveries group by status"
+            delivered=$(docker exec "$NAME-db" psql -tA -U multicore -d multicore \
+              -c "select count(*) from webhook_deliveries where status = 'DELIVERED'")
+            received=$(docker exec "$NAME-recetor" cat /tmp/recebidos)
+            echo "Vendas no cenário: $sales; entregues: $delivered; por entregar: $pending; recebidos pelo receptor: $received"
+            if [ "$delivered" != "$sales" ] || [ "$pending" != 0 ] || [ "$received" -lt "$delivered" ]; then
+              echo "FALHA: as entregas do webhook não batem com as vendas"
+              result=1
+            fi
+          fi
 
           echo "== Erros no log do backend =="
           docker logs "$NAME-backend" 2>&1 | grep -c ' ERROR ' || true
