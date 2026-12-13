@@ -178,6 +178,44 @@ jobs:
           printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/multicore_deploy" "$HOME/.ssh/known_hosts"
 
+      - name: Write SMTP settings to the VPS .env
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SMTP_HOST" ]; then
+            echo 'Secrets SMTP_* não definidos: o .env do VPS fica como está.'
+            exit 0
+          fi
+          # A palavra-passe de app do Gmail aparece com espaços ("abcd efgh ..."): o SMTP quer sem.
+          SMTP_PASSWORD="$(printf '%s' "$SMTP_PASSWORD" | tr -d '[:space:]')"
+          SMTP_HOST="$(printf '%s' "$SMTP_HOST" | tr -d '[:space:]')"
+          SMTP_PORT="$(printf '%s' "${SMTP_PORT:-587}" | tr -d '[:space:]')"
+          SMTP_USER="$(printf '%s' "$SMTP_USER" | tr -d '[:space:]')"
+          SSH="ssh -i $HOME/.ssh/multicore_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes $VPS_USER@$VPS_HOST"
+          # Os valores seguem pelo stdin, nunca na linha de comandos (ficariam visíveis no "ps" do VPS).
+          printf 'SMTP_HOST=%s\nSMTP_PORT=%s\nSMTP_USER=%s\nSMTP_PASSWORD=%s\n' \
+            "$SMTP_HOST" "$SMTP_PORT" "$SMTP_USER" "$SMTP_PASSWORD" |
+            $SSH "umask 077 && cat > '$DEPLOY_PATH/.env.smtp'"
+          $SSH "DEPLOY_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          tmp=$(mktemp)
+          grep -v -E '^SMTP_(HOST|PORT|USER|PASSWORD)=' .env > "$tmp" || true
+          cat .env.smtp >> "$tmp"
+          # "cat >" mantém o dono e as permissões do .env.
+          cat "$tmp" > .env
+          rm -f "$tmp" .env.smtp
+          echo "SMTP no .env: $(grep -c '^SMTP_' .env) linhas"
+          REMOTE
+
       - name: Deploy exact commit and run smoke test
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}

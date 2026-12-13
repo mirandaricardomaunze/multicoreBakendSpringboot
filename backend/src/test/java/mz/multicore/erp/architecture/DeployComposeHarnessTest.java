@@ -39,4 +39,19 @@ class DeployComposeHarnessTest {
         assertThat(Files.readString(Path.of("../deployment/Caddyfile"))).contains("handle /downloads/*", "file_server");
         assertThat(Files.readString(Path.of("../scripts/publicar-instalador.sh"))).contains("Multicore-instalador.exe");
     }
+
+    @Test
+    @DisplayName("DC-03: SMTP chega ao backend, o deploy escreve-o no .env e o Gmail não mexe no health")
+    @SuppressWarnings("unchecked")
+    void smtpIsWired() throws Exception {
+        Map<String, Object> compose = new Yaml().load(Files.readString(Path.of("../docker-compose.yml")));
+        Map<String, Map<String, Object>> services = (Map<String, Map<String, Object>>) compose.get("services");
+
+        assertThat((Map<String, Object>) services.get("backend").get("environment"))
+                .containsKeys("SPRING_MAIL_HOST", "SPRING_MAIL_PORT", "SPRING_MAIL_USERNAME", "SPRING_MAIL_PASSWORD");
+        assertThat(Files.readString(Path.of("../.github/workflows/build.yml")))
+                .contains("secrets.SMTP_HOST", "secrets.SMTP_PASSWORD", ".env.smtp");
+        assertThat(Files.readString(Path.of("src/main/resources/application-prod.properties")))
+                .contains("management.health.mail.enabled=false", "mail.smtp.starttls.enable=true");
+    }
 }
