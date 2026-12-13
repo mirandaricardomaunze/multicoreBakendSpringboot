@@ -39,10 +39,9 @@ public class SystemAlertMailDispatcher {
     ) {
         this.mailSenderProvider = mailSenderProvider;
         this.senderFrom = senderFrom;
-        // Sem destinatário próprio, os alertas vão para a conta que os envia (a caixa do Gmail).
+        // Without a dedicated recipient, alerts go to the sending account itself (the Gmail inbox).
         this.defaultAdminEmail = defaultAdminEmail == null || defaultAdminEmail.isBlank()
-                ? senderFrom
-                : defaultAdminEmail.trim();
+                ? senderFrom : defaultAdminEmail.trim();
     }
 
     public boolean sendCriticalAlert(String subsystem, String tenantName, String message, String recipientEmail) {
