@@ -38,8 +38,11 @@ public class SystemAlertMailDispatcher {
             @Value("${spring.mail.username:suporte@multicore.co.mz}") String senderFrom
     ) {
         this.mailSenderProvider = mailSenderProvider;
-        this.defaultAdminEmail = defaultAdminEmail;
         this.senderFrom = senderFrom;
+        // Sem destinatário próprio, os alertas vão para a conta que os envia (a caixa do Gmail).
+        this.defaultAdminEmail = defaultAdminEmail == null || defaultAdminEmail.isBlank()
+                ? senderFrom
+                : defaultAdminEmail.trim();
     }
 
     public boolean sendCriticalAlert(String subsystem, String tenantName, String message, String recipientEmail) {

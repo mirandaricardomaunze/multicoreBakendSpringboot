@@ -60,6 +60,8 @@ services:
       SPRING_MAIL_PORT: ${SMTP_PORT:-587}
       SPRING_MAIL_USERNAME: ${SMTP_USER:-}
       SPRING_MAIL_PASSWORD: ${SMTP_PASSWORD:-}
+      # Destino dos alertas críticos. Vazio = a própria conta SMTP_USER.
+      APP_MONITORING_ADMIN_EMAIL: ${ALERT_EMAIL:-}
     volumes:
       - ./data/backups:/app/backups
     networks: [internal]

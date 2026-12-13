@@ -188,6 +188,7 @@ jobs:
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
         run: |
           set -euo pipefail
           if [ -z "$SMTP_HOST" ]; then
@@ -199,16 +200,17 @@ jobs:
           SMTP_HOST="$(printf '%s' "$SMTP_HOST" | tr -d '[:space:]')"
           SMTP_PORT="$(printf '%s' "${SMTP_PORT:-587}" | tr -d '[:space:]')"
           SMTP_USER="$(printf '%s' "$SMTP_USER" | tr -d '[:space:]')"
+          ALERT_EMAIL="$(printf '%s' "${ALERT_EMAIL:-}" | tr -d '[:space:]')"
           SSH="ssh -i $HOME/.ssh/multicore_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes $VPS_USER@$VPS_HOST"
           # Os valores seguem pelo stdin, nunca na linha de comandos (ficariam visíveis no "ps" do VPS).
-          printf 'SMTP_HOST=%s\nSMTP_PORT=%s\nSMTP_USER=%s\nSMTP_PASSWORD=%s\n' \
-            "$SMTP_HOST" "$SMTP_PORT" "$SMTP_USER" "$SMTP_PASSWORD" |
+          printf 'SMTP_HOST=%s\nSMTP_PORT=%s\nSMTP_USER=%s\nSMTP_PASSWORD=%s\nALERT_EMAIL=%s\n' \
+            "$SMTP_HOST" "$SMTP_PORT" "$SMTP_USER" "$SMTP_PASSWORD" "$ALERT_EMAIL" |
             $SSH "umask 077 && cat > '$DEPLOY_PATH/.env.smtp'"
           $SSH "DEPLOY_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE'
           set -euo pipefail
           cd "$DEPLOY_PATH"
           tmp=$(mktemp)
-          grep -v -E '^SMTP_(HOST|PORT|USER|PASSWORD)=' .env > "$tmp" || true
+          grep -v -E '^(SMTP_(HOST|PORT|USER|PASSWORD)|ALERT_EMAIL)=' .env > "$tmp" || true
           cat .env.smtp >> "$tmp"
           # "cat >" mantém o dono e as permissões do .env.
           cat "$tmp" > .env
