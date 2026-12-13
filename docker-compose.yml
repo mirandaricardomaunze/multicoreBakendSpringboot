@@ -55,6 +55,11 @@ services:
       HTTP_MAX_CONNECTIONS: ${HTTP_MAX_CONNECTIONS:-8192}
       HTTP_ACCEPT_COUNT: ${HTTP_ACCEPT_COUNT:-100}
       SHUTDOWN_TIMEOUT: ${SHUTDOWN_TIMEOUT:-30s}
+      # Email (SMTP): extratos de clientes e alertas. Vazio = sem envio de emails.
+      SPRING_MAIL_HOST: ${SMTP_HOST:-}
+      SPRING_MAIL_PORT: ${SMTP_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SMTP_USER:-}
+      SPRING_MAIL_PASSWORD: ${SMTP_PASSWORD:-}
     volumes:
       - ./data/backups:/app/backups
     networks: [internal]
