@@ -48,9 +48,10 @@ class DeployComposeHarnessTest {
         Map<String, Map<String, Object>> services = (Map<String, Map<String, Object>>) compose.get("services");
 
         assertThat((Map<String, Object>) services.get("backend").get("environment"))
-                .containsKeys("SPRING_MAIL_HOST", "SPRING_MAIL_PORT", "SPRING_MAIL_USERNAME", "SPRING_MAIL_PASSWORD");
+                .containsKeys("SPRING_MAIL_HOST", "SPRING_MAIL_PORT", "SPRING_MAIL_USERNAME", "SPRING_MAIL_PASSWORD",
+                        "APP_MONITORING_ADMIN_EMAIL");
         assertThat(Files.readString(Path.of("../.github/workflows/build.yml")))
-                .contains("secrets.SMTP_HOST", "secrets.SMTP_PASSWORD", ".env.smtp");
+                .contains("secrets.SMTP_HOST", "secrets.SMTP_PASSWORD", "secrets.ALERT_EMAIL", ".env.smtp");
         assertThat(Files.readString(Path.of("src/main/resources/application-prod.properties")))
                 .contains("management.health.mail.enabled=false", "mail.smtp.starttls.enable=true");
     }
