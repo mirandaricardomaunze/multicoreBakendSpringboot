@@ -3,105 +3,143 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1f3a5f">
+  <meta name="theme-color" content="#14284a">
   <title>Loja online</title>
   <link rel="icon" href="/loja/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/loja/loja.css">
 </head>
 <body>
   <header class="topbar">
-    <span class="brand" id="shop-name">Loja online</span>
-    <span class="contact" id="shop-contact"></span>
-    <a class="cart-link" href="#cart-view" id="cart-count">Carrinho (0)</a>
+    <span class="brand"><img class="brand-mark" src="/loja/icon.svg" alt="" width="34" height="34"><span id="shop-name">Loja online</span></span>
+    <span class="contact" id="shop-contact-box" hidden><span data-icon="phone"></span><span id="shop-contact"></span></span>
+    <a class="cart-link" href="#cart-view"><span data-icon="cart"></span><span class="cart-label">Carrinho</span><span class="cart-count" id="cart-count">0</span></a>
   </header>
 
-  <main>
-    <p class="alert" id="message" role="alert" hidden></p>
+  <p class="alert" id="message" role="alert" hidden></p>
 
-    <section id="shop-view" hidden>
-      <section class="card">
-        <div class="filters">
-          <label class="grow">Pesquisar
-            <input id="search" type="search" autocomplete="off" placeholder="Nome do artigo">
-          </label>
-          <label class="grow">Categoria
-            <select id="category"></select>
-          </label>
-        </div>
-      </section>
-
-      <ul class="products" id="products"></ul>
-      <p class="muted" id="products-empty" hidden>Nenhum artigo encontrado.</p>
-
-      <section class="card" id="cart-view">
-        <h2>Carrinho</h2>
-        <ul class="list" id="cart-lines"></ul>
-        <p class="total" id="cart-total"></p>
-        <p class="muted">O preço final é o do sistema no momento da encomenda. Paga ao levantar ou receber.</p>
-      </section>
-
-      <section class="card">
-        <h2>Encomendar</h2>
-        <form id="checkout-form" autocomplete="on" novalidate>
-          <label>Nome *
-            <input id="customer-name" name="name" autocomplete="name" maxlength="120" required>
-          </label>
-          <label>Telemóvel *
-            <input id="phone" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required>
-          </label>
-          <label>NUIT (opcional)
-            <input id="nuit" name="nuit" inputmode="numeric" maxlength="9">
-          </label>
-          <label>Como quer receber
-            <select id="fulfilment">
-              <option value="LEVANTAMENTO">Levantar na loja (grátis)</option>
-              <option value="ENTREGA">Entrega ao domicílio</option>
-            </select>
-          </label>
-          <div id="pickup-fields">
-            <label>Loja de levantamento
-              <select id="pickup"></select>
-            </label>
-          </div>
-          <div id="delivery-fields" hidden>
-            <label>Zona de entrega
-              <select id="zone"></select>
-            </label>
-            <label>Morada *
-              <input id="address" name="address" autocomplete="street-address" maxlength="255">
-            </label>
-          </div>
-          <label>Notas
-            <textarea id="notes" maxlength="500"></textarea>
-          </label>
-          <div class="hp" aria-hidden="true">
-            <label>Website <input name="website" id="website" type="text" tabindex="-1" autocomplete="off"></label>
-          </div>
-          <button type="submit" id="checkout-submit">Enviar encomenda</button>
-        </form>
-      </section>
-
-      <section class="card" id="order-view" hidden>
-        <h2>Encomenda <span id="order-number"></span></h2>
-        <p id="order-status"></p>
-        <ul class="list" id="order-lines"></ul>
-        <p class="total" id="order-total"></p>
-      </section>
-
-      <section class="card">
-        <h2>Consultar encomenda</h2>
-        <form id="lookup-form" novalidate>
-          <label>Número da encomenda
-            <input id="lookup-number" maxlength="60" autocomplete="off">
-          </label>
-          <label>Telemóvel
-            <input id="lookup-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">
-          </label>
-          <button type="submit" class="secondary" id="lookup-submit">Consultar</button>
-        </form>
-      </section>
+  <main id="shop-view" hidden>
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Encomende online, levante na loja ou receba em casa</h1>
+        <p>Escolha os artigos, envie a encomenda e pague só ao levantar ou receber.</p>
+      </div>
+      <ul class="perks">
+        <li><span class="perk-icon tone-green" data-icon="store"></span><span><b>Levantamento grátis</b>Na loja que escolher</span></li>
+        <li><span class="perk-icon tone-blue" data-icon="truck"></span><span><b>Entrega ao domicílio</b>Taxa conforme a zona</span></li>
+        <li><span class="perk-icon tone-amber" data-icon="wallet"></span><span><b>Paga no fim</b>Ao levantar ou receber</span></li>
+      </ul>
     </section>
+
+    <div class="layout">
+      <div class="catalog">
+        <section class="filters">
+          <label class="grow"><span class="sr-only">Pesquisar</span>
+            <span class="control"><span class="control-icon" data-icon="search"></span>
+              <input id="search" type="search" autocomplete="off" placeholder="Pesquisar artigo pelo nome"></span>
+          </label>
+          <label class="category-select"><span class="sr-only">Categoria</span>
+            <span class="control"><span class="control-icon" data-icon="tag"></span>
+              <select id="category"></select></span>
+          </label>
+        </section>
+        <div class="chips" id="category-chips" role="group" aria-label="Categorias"></div>
+        <p class="result-count muted" id="result-count"></p>
+
+        <ul class="products" id="products"></ul>
+        <div class="empty-state" id="products-empty" hidden>
+          <span class="empty-icon" data-icon="search"></span>
+          <p>Nenhum artigo encontrado.</p>
+        </div>
+      </div>
+
+      <aside class="side">
+        <section class="card" id="cart-view">
+          <header class="card-head"><span class="card-icon tone-blue" data-icon="cart"></span><h2>Carrinho</h2></header>
+          <ul class="list" id="cart-lines"></ul>
+          <p class="total" id="cart-total"></p>
+          <p class="muted note"><span data-icon="info"></span><span>O preço final é o do sistema no momento da encomenda. Paga ao levantar ou receber.</span></p>
+        </section>
+
+        <section class="card">
+          <header class="card-head"><span class="card-icon tone-green" data-icon="send"></span><h2>Encomendar</h2></header>
+          <form id="checkout-form" autocomplete="on" novalidate>
+            <label>Nome *
+              <span class="control"><span class="control-icon" data-icon="user"></span>
+                <input id="customer-name" name="name" autocomplete="name" maxlength="120" required></span>
+            </label>
+            <label>Telemóvel *
+              <span class="control"><span class="control-icon" data-icon="phone"></span>
+                <input id="phone" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required></span>
+            </label>
+            <label>NUIT (opcional)
+              <span class="control"><span class="control-icon" data-icon="id"></span>
+                <input id="nuit" name="nuit" inputmode="numeric" maxlength="9"></span>
+            </label>
+            <label>Como quer receber
+              <span class="control"><span class="control-icon" data-icon="truck"></span>
+                <select id="fulfilment">
+                  <option value="LEVANTAMENTO">Levantar na loja (grátis)</option>
+                  <option value="ENTREGA">Entrega ao domicílio</option>
+                </select></span>
+            </label>
+            <div id="pickup-fields">
+              <label>Loja de levantamento
+                <span class="control"><span class="control-icon" data-icon="store"></span>
+                  <select id="pickup"></select></span>
+              </label>
+            </div>
+            <div id="delivery-fields" hidden>
+              <label>Zona de entrega
+                <span class="control"><span class="control-icon" data-icon="map"></span>
+                  <select id="zone"></select></span>
+              </label>
+              <label>Morada *
+                <span class="control"><span class="control-icon" data-icon="pin"></span>
+                  <input id="address" name="address" autocomplete="street-address" maxlength="255"></span>
+              </label>
+            </div>
+            <label>Notas
+              <textarea id="notes" maxlength="500" placeholder="Ex.: ponto de referência, hora preferida"></textarea>
+            </label>
+            <div class="hp" aria-hidden="true">
+              <label>Website <input name="website" id="website" type="text" tabindex="-1" autocomplete="off"></label>
+            </div>
+            <button type="submit" class="primary block" id="checkout-submit">Enviar encomenda</button>
+          </form>
+        </section>
+
+        <section class="card order" id="order-view" hidden>
+          <header class="card-head"><span class="card-icon tone-green" data-icon="check"></span><h2>Encomenda <span id="order-number"></span></h2></header>
+          <p class="status" id="order-status"></p>
+          <ul class="list" id="order-lines"></ul>
+          <p class="total" id="order-total"></p>
+        </section>
+
+        <section class="card">
+          <header class="card-head"><span class="card-icon tone-violet" data-icon="receipt"></span><h2>Consultar encomenda</h2></header>
+          <form id="lookup-form" novalidate>
+            <label>Número da encomenda
+              <span class="control"><span class="control-icon" data-icon="receipt"></span>
+                <input id="lookup-number" maxlength="60" autocomplete="off"></span>
+            </label>
+            <label>Telemóvel
+              <span class="control"><span class="control-icon" data-icon="phone"></span>
+                <input id="lookup-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"></span>
+            </label>
+            <button type="submit" class="secondary block" id="lookup-submit">Consultar</button>
+          </form>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="foot">Loja online · Multicore ERP</footer>
   </main>
+
+  <a class="cart-bar" id="cart-bar" href="#cart-view" hidden>
+    <span class="cart-bar-icon" data-icon="cart"></span>
+    <span class="cart-bar-text"><b id="cart-bar-count"></b><span id="cart-bar-total"></span></span>
+    <span class="cart-bar-go">Ver carrinho</span>
+  </a>
 
   <script src="/loja/loja.js" defer></script>
 </body>
