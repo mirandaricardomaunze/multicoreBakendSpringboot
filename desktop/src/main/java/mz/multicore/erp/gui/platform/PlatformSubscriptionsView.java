@@ -216,7 +216,20 @@ public class PlatformSubscriptionsView extends JPanel {
         if (DefineSubscriptionDialog.show(UIHelper.mainWindow, platformApiClient, sub)) {
             feedbackHandler.showSuccess("Assinatura de " + sub.companyName() + " actualizada.");
             loadSubscriptions();
+            sendPlanNotice(sub);
         }
+    }
+
+    /** O plano já está gravado: o email é um passo à parte e uma falha aqui só se mostra, não desfaz nada. */
+    private void sendPlanNotice(SubscriptionDTO sub) {
+        UIHelper.loadAsync(this, () -> platformApiClient.sendPlanNotice(sub.companyId()), notice -> {
+            if (notice.sent()) {
+                feedbackHandler.showSuccess(notice.message());
+            } else {
+                feedbackHandler.showNotice(FeedbackType.WARNING, "Aviso do plano não enviado", notice.message());
+            }
+        }, error -> feedbackHandler.showError("aviso do plano de " + sub.companyName(), error,
+                () -> sendPlanNotice(sub)));
     }
 
     private void recordPayment() {

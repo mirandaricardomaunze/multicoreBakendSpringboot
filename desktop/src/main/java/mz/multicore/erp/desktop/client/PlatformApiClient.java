@@ -10,6 +10,7 @@ import mz.multicore.erp.modules.platform.dto.UpdateCompanyRequest;
 import mz.multicore.erp.modules.subscription.dto.RecordPaymentRequest;
 import mz.multicore.erp.modules.subscription.dto.SaveSubscriptionRequest;
 import mz.multicore.erp.modules.subscription.dto.SubscriptionDTO;
+import mz.multicore.erp.modules.subscription.dto.SubscriptionNoticeDTO;
 import mz.multicore.erp.modules.subscription.dto.SubscriptionPaymentDTO;
 import mz.multicore.erp.modules.support.dto.SupportMessageDTO;
 import mz.multicore.erp.modules.support.dto.SupportTicketDTO;
@@ -113,6 +114,11 @@ public class PlatformApiClient {
     public SubscriptionDTO saveSubscription(Long companyId, SaveSubscriptionRequest request) {
         return clientFactory.authenticatedClient()
                 .put("/api/platform/subscriptions/" + companyId, request, SubscriptionDTO.class);
+    }
+
+    public SubscriptionNoticeDTO sendPlanNotice(Long companyId) {
+        return clientFactory.authenticatedClient().post(
+                "/api/platform/subscriptions/" + companyId + "/plan-notice", Map.of(), SubscriptionNoticeDTO.class);
     }
 
     public SubscriptionDTO changeSubscriptionStatus(Long companyId, String status) {
