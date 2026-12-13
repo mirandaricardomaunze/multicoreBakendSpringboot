@@ -26,13 +26,13 @@ public class WebhookEventListener {
     private static final Logger log = LoggerFactory.getLogger(WebhookEventListener.class);
 
     private final WebhookEventService events;
-    private final WebhookDeliveryService deliveries;
+    private final WebhookRegistrationQueue registrations;
     private final WebhookDispatcher dispatcher;
 
-    public WebhookEventListener(WebhookEventService events, WebhookDeliveryService deliveries,
+    public WebhookEventListener(WebhookEventService events, WebhookRegistrationQueue registrations,
                                 WebhookDispatcher dispatcher) {
         this.events = events;
-        this.deliveries = deliveries;
+        this.registrations = registrations;
         this.dispatcher = dispatcher;
     }
 
@@ -75,13 +75,8 @@ public class WebhookEventListener {
             warn(type, companyId, null, e);
             return;
         }
-        for (PreparedWebhookEvent event : prepared) {
-            try {
-                dispatcher.dispatch(deliveries.registerPending(event));
-            } catch (RuntimeException e) {
-                warn(type, companyId, event.subscriptionId(), e);
-            }
-        }
+        // Preparing reuses the business connection; recording needs another one, so it leaves this thread.
+        registrations.submit(type, companyId, prepared);
     }
 
     private static void warn(WebhookEventType type, Long companyId, Long subscriptionId, RuntimeException e) {

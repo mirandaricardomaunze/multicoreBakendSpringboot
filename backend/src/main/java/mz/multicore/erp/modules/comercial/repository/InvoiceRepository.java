@@ -64,13 +64,18 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
     Page<Invoice> findByCompanyIdAndSalesChannelOrderByCreatedAtDesc(
             Long companyId, SalesChannel salesChannel, Pageable pageable);
 
+    /*
+     * The casts in the nullable date filters below are required by PostgreSQL: without them, "? is null" cannot
+     * infer the parameter type and the query fails with "could not determine data type of parameter" (CG-13).
+     */
+
     /** Página de vendas por canal filtrada por intervalo de criação. */
     @Query("""
             select i from Invoice i
             where i.company.id = :companyId
               and i.salesChannel = :salesChannel
-              and (:from is null or i.createdAt >= :from)
-              and (:to is null or i.createdAt <= :to)
+              and (cast(:from as LocalDateTime) is null or i.createdAt >= :from)
+              and (cast(:to as LocalDateTime) is null or i.createdAt <= :to)
             order by i.createdAt desc
             """)
     Page<Invoice> findSalesPage(
@@ -84,8 +89,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
             select count(i) from Invoice i
             where i.company.id = :companyId
               and i.salesChannel = :salesChannel
-              and (:from is null or i.createdAt >= :from)
-              and (:to is null or i.createdAt <= :to)
+              and (cast(:from as LocalDateTime) is null or i.createdAt >= :from)
+              and (cast(:to as LocalDateTime) is null or i.createdAt <= :to)
             """)
     long countSales(
             @Param("companyId") Long companyId,
@@ -97,8 +102,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
             select coalesce(sum(i.totalAmount), 0) from Invoice i
             where i.company.id = :companyId
               and i.salesChannel = :salesChannel
-              and (:from is null or i.createdAt >= :from)
-              and (:to is null or i.createdAt <= :to)
+              and (cast(:from as LocalDateTime) is null or i.createdAt >= :from)
+              and (cast(:to as LocalDateTime) is null or i.createdAt <= :to)
             """)
     BigDecimal sumSalesTotal(
             @Param("companyId") Long companyId,

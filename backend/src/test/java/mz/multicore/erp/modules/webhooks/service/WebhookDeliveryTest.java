@@ -663,7 +663,8 @@ class WebhookDeliveryTest {
     @Test
     void wh06_reenvioDespachaSoDepoisDoCommitPeloListener() {
         List<Long> dispatched = new ArrayList<>();
-        WebhookEventListener listener = new WebhookEventListener(mock(WebhookEventService.class), deliveries,
+        WebhookEventListener listener = new WebhookEventListener(mock(WebhookEventService.class),
+                mock(WebhookRegistrationQueue.class),
                 dispatched::add);
 
         listener.onResend(new WebhookResendRequested(95L));
