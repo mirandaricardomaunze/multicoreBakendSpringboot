@@ -3,7 +3,9 @@ package mz.multicore.erp.modules.subscription.controller;
 import mz.multicore.erp.modules.subscription.dto.RecordPaymentRequest;
 import mz.multicore.erp.modules.subscription.dto.SaveSubscriptionRequest;
 import mz.multicore.erp.modules.subscription.dto.SubscriptionDTO;
+import mz.multicore.erp.modules.subscription.dto.SubscriptionNoticeDTO;
 import mz.multicore.erp.modules.subscription.dto.SubscriptionPaymentDTO;
+import mz.multicore.erp.modules.subscription.service.SubscriptionNoticeService;
 import mz.multicore.erp.modules.subscription.service.SubscriptionService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,9 +25,17 @@ import java.util.List;
 public class SubscriptionController {
 
     private final SubscriptionService subscriptionService;
+    private final SubscriptionNoticeService noticeService;
 
-    public SubscriptionController(SubscriptionService subscriptionService) {
+    public SubscriptionController(SubscriptionService subscriptionService, SubscriptionNoticeService noticeService) {
         this.subscriptionService = subscriptionService;
+        this.noticeService = noticeService;
+    }
+
+    /** Envia à empresa, por email, o plano em vigor. Chamado pelo desktop logo depois de gravar o plano. */
+    @PostMapping("/{companyId}/plan-notice")
+    public SubscriptionNoticeDTO sendPlanNotice(@PathVariable Long companyId) {
+        return noticeService.sendPlanNotice(companyId);
     }
 
     @GetMapping
