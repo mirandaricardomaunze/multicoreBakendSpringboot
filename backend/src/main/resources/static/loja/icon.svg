@@ -1,12 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Loja online">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2a63b8"/>
-      <stop offset="1" stop-color="#14284a"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <path d="M184 184v-24a72 72 0 0 1 144 0v24" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round"/>
-  <path d="M124 184h264l-22 184a32 32 0 0 1-32 28H178a32 32 0 0 1-32-28z" fill="#ffffff"/>
-  <circle cx="256" cy="282" r="34" fill="#fbbf24"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Multicore">
+  <rect x="14" y="14" width="228" height="228" rx="48" fill="#101a2e"/>
+  <path d="M45 136 L93 64 H126 L142 106 L170 64 H206 L146 138 H128 L112 98 L80 136 Z" fill="#ffffff"/>
+  <path d="M44 150 Q152 146 216 106 Q176 168 44 150 Z" fill="#f47216"/>
 </svg>
