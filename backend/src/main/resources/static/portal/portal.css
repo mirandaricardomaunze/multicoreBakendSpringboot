@@ -6,11 +6,14 @@
   --surface-2: #f7f9fc;
   --text: #142033;
   --muted: #5b6878;
-  --primary: #1f4b8f;
-  --primary-strong: #14284a;
+  --primary: #101a2e;
+  --primary-strong: #101a2e;
   --primary-text: #ffffff;
+  --accent: #f47216;
+  --accent-text: #101a2e;
+  --bar-text: #ffffff;
   --border: #dfe5ec;
-  --ring: rgba(31, 75, 143, .28);
+  --ring: rgba(244, 114, 22, .4);
   --danger: #c0262d;
   --danger-bg: #fdecec;
   --ok: #16794a;
@@ -32,10 +35,11 @@
     --surface-2: #1b2532;
     --text: #e8edf3;
     --muted: #98a5b5;
-    --primary: #5b8fd9;
-    --primary-strong: #0a1626;
+    --primary: #f47216;
+    --primary-strong: #101a2e;
+    --primary-text: #101a2e;
     --border: #283444;
-    --ring: rgba(91, 143, 217, .35);
+    --ring: rgba(244, 114, 22, .45);
     --danger: #ff8a8a;
     --danger-bg: #3a1d20;
     --ok: #6fd39b;
@@ -138,7 +142,7 @@ input, select, textarea {
 }
 label > input, label > textarea { margin-top: 6px; }
 .control input, .control select { padding-left: 40px; }
-.control input:focus, .control select:focus, textarea:focus { border-color: var(--primary); }
+.control input:focus, .control select:focus, textarea:focus { border-color: var(--accent); }
 select { appearance: none; padding-right: 36px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: right 18px center, right 13px center; background-size: 5px 5px; background-repeat: no-repeat; }
 select:disabled { opacity: 1; background-image: none; padding-right: 12px; }
 
@@ -193,7 +197,7 @@ select:disabled { opacity: 1; background-image: none; padding-right: 12px; }
 .login { min-height: 100vh; display: flex; flex-direction: column; }
 
 .login-brand {
-  background: linear-gradient(160deg, #1f4b8f 0%, #14284a 70%);
+  background: radial-gradient(circle at 105% 115%, rgba(244, 114, 22, .38) 0, transparent 55%), linear-gradient(160deg, #1b2a48 0%, #101a2e 70%);
   color: #fff;
   padding: 28px 20px 24px;
 }
@@ -251,7 +255,8 @@ select:disabled { opacity: 1; background-image: none; padding-right: 12px; }
   gap: 12px;
   padding: 10px 16px;
   background: var(--primary-strong);
-  color: var(--primary-text);
+  color: var(--bar-text);
+  border-bottom: 3px solid var(--accent);
   box-shadow: 0 2px 10px rgba(0, 0, 0, .15);
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; min-width: 0; }
