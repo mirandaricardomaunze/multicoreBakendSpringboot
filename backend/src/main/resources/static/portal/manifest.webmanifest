@@ -7,7 +7,7 @@
   "scope": "/portal/",
   "display": "standalone",
   "background_color": "#f2f5f9",
-  "theme_color": "#14284a",
+  "theme_color": "#101a2e",
   "icons": [
     {
       "src": "/portal/icon.svg",
