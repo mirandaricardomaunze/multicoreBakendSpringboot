@@ -10,14 +10,16 @@ O grafo de entrega é `tasks/graph.yaml` (`docs/DELIVERY_GRAPH_SPEC.md`, `Delive
 
 ## Trabalho activo
 
-- **Sectores de actividade** (`docs/SECTORES_ACTIVIDADE_SPEC.md`): F1 feita, falta revisão visual no desktop.
-  F2: feitos levantamento (V120) e granel (V121); faltam unidade nas linhas, obras, frete,
-  adiantamentos e contingência das guias.
+- **Sectores de actividade** (`docs/SECTORES_ACTIVIDADE_SPEC.md`): SA-C01..C18 e C21 feitos (F1-F6),
+  incluindo entregas com agenda e prova (GOAL-017) e levantamento sem internet (GOAL-018); a tabela
+  da SPEC ainda mostra SA-C08 e SA-C20 como parciais. Por fazer: verticais restauração, oficina/salão e
+  farmácia (SA-C22..24, esta só após parecer jurídico). Falta revisão visual no desktop.
 - **Registo de empresas** (`docs/EMPRESA_CADASTRO_PROFISSIONAL_SPEC.md`): falta a verificação ao vivo (CP-50..54).
 - **Documentos comerciais** (`docs/COMERCIAL_DOCUMENTOS_AUDITORIA_SPEC.md`): decisões em aberto.
   Alteração de encomendas já no armazém feita em 2026-12-05 (V185, `docs/ORDER_EDITOR_SPEC.md`).
 - **Comentários em inglês** (`docs/CODE_COMMENT_LANGUAGE_SPEC.md`): migração do legado por domínio.
-- **POS antes do piloto** (`docs/POS_PRE_PILOTO_SPEC.md`): faltam M-Pesa/e-Mola, balança e gaveta.
+- **POS antes do piloto** (`docs/POS_PRE_PILOTO_SPEC.md`): faltam M-Pesa/e-Mola e gaveta; driver da
+  balança feito (`docs/BALANCA_SERIE_SPEC.md`), por validar com a balança da loja.
 - **Segurança** (`docs/SEGURANCA_CONTAS_E_SEGREDOS_SPEC.md`): no VPS, correr `scripts/validar-producao.sh`
   antes de receber dados reais.
 
@@ -25,7 +27,7 @@ O grafo de entrega é `tasks/graph.yaml` (`docs/DELIVERY_GRAPH_SPEC.md`, `Delive
 
 - XSD oficial da AT-MZ para o SAF-T (`docs/FISCAL_SAFT_VALIDACAO_SPEC.md`).
 - Homologação jurídica da conformidade legal e do contrato de licença.
-- Hardware da loja: modelo da balança e protocolo série, gaveta, credenciais do operador móvel.
+- Hardware da loja: validar a balança real, gaveta, credenciais do operador móvel.
 - Carga repetida no hardware final (`docs/CARGA_POSTGRES_SPEC.md`). Medido: 40 postos + 8 gestores
   dão p95 de 2,5 s com 1 vCPU; acima de ~20 postos activos subir para 2 vCPU.
 - Aceitação assinada de `docs/GUIA_ACEITACAO_LOJA.md` numa loja piloto.
