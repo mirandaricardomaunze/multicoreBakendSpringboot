@@ -2,8 +2,8 @@
 
 > Como a **Guia de Transferência** tira stock de um armazém e o põe noutro, camada a camada,
 > e como **confirmar que funciona** de ponta a ponta. Segue a arquitectura do sistema
-> ([ARCHITECTURE.md](ARCHITECTURE.md)). Visão geral dos movimentos em
-> [MOVIMENTOS_COMERCIAIS.md](MOVIMENTOS_COMERCIAIS.md).
+> ([ARCHITECTURE.md](../ARCHITECTURE.md)). Visão geral dos movimentos em
+> [MOVIMENTOS_COMERCIAIS.md](../MOVIMENTOS_COMERCIAIS.md).
 
 **Última actualização:** 2026-06-16
 
@@ -20,7 +20,7 @@ criar guia  →  PENDING_APPROVAL  ──aprovar──▶ APPROVED  (stock movid
                       └──cancelar──▶ CANCELLED  (stock NÃO movido)
 ```
 
-1. **Criar** ([StockTransferService.create()](src/main/java/mz/multicore/erp/modules/inventory/service/StockTransferService.java)):
+1. **Criar** ([StockTransferService.create()](../backend/src/main/java/mz/multicore/erp/modules/inventory/service/StockTransferService.java)):
    persiste a guia como `PENDING_APPROVAL`, regista as linhas (produto + quantidade), **não move
    stock**. Faz uma verificação rápida de disponibilidade para não criar guias impossíveis de aprovar.
 2. **Aprovar** (`approve()`, só perfil **MANAGER/ADMIN**): aí sim, **numa transacção atómica**:
@@ -33,7 +33,7 @@ criar guia  →  PENDING_APPROVAL  ──aprovar──▶ APPROVED  (stock movid
 3. **Rejeitar / Cancelar**: encerram a guia sem qualquer efeito no stock.
 
 A lógica do movimento está em
-[StockTransferService.moveProduct()](src/main/java/mz/multicore/erp/modules/inventory/service/StockTransferService.java),
+[StockTransferService.moveProduct()](../backend/src/main/java/mz/multicore/erp/modules/inventory/service/StockTransferService.java),
 chamada **apenas** a partir de `approve()`.
 
 ---
@@ -45,16 +45,16 @@ Respeita a regra do projecto: Controller → Service → Repository, DTO na fron
 
 | Camada       | Ficheiro                                                                                                       | Papel |
 |--------------|----------------------------------------------------------------------------------------------------------------|-------|
-| Model        | [StockTransfer](src/main/java/mz/multicore/erp/modules/inventory/model/StockTransfer.java) + [StockTransferLine](src/main/java/mz/multicore/erp/modules/inventory/model/StockTransferLine.java) | Cabeçalho (origem, destino, responsável, viatura) + linhas |
-| DTO entrada  | [CreateStockTransferRequest](src/main/java/mz/multicore/erp/modules/inventory/dto/CreateStockTransferRequest.java) + [CreateStockTransferLineRequest](src/main/java/mz/multicore/erp/modules/inventory/dto/CreateStockTransferLineRequest.java) | `@NotNull`, `@NotEmpty`, `@Positive` |
-| DTO saída    | [StockTransferDTO](src/main/java/mz/multicore/erp/modules/inventory/dto/StockTransferDTO.java) | O que o UI/REST recebe |
-| Service      | [StockTransferService](src/main/java/mz/multicore/erp/modules/inventory/service/StockTransferService.java) | `@Transactional create(...)` — orquestra o movimento |
-| FEFO/lotes   | [ProductBatchService.consumeFEFO()](src/main/java/mz/multicore/erp/modules/inventory/service/ProductBatchService.java#L64) + `addToBatch(...)` | Baixa lotes na origem, cria no destino |
+| Model        | [StockTransfer](../backend/src/main/java/mz/multicore/erp/modules/inventory/model/StockTransfer.java) + [StockTransferLine](../backend/src/main/java/mz/multicore/erp/modules/inventory/model/StockTransferLine.java) | Cabeçalho (origem, destino, responsável, viatura) + linhas |
+| DTO entrada  | [CreateStockTransferRequest](../contracts/src/main/java/mz/multicore/erp/modules/inventory/dto/CreateStockTransferRequest.java) + [CreateStockTransferLineRequest](../contracts/src/main/java/mz/multicore/erp/modules/inventory/dto/CreateStockTransferLineRequest.java) | `@NotNull`, `@NotEmpty`, `@Positive` |
+| DTO saída    | [StockTransferDTO](../contracts/src/main/java/mz/multicore/erp/modules/inventory/dto/StockTransferDTO.java) | O que o UI/REST recebe |
+| Service      | [StockTransferService](../backend/src/main/java/mz/multicore/erp/modules/inventory/service/StockTransferService.java) | `@Transactional create(...)` — orquestra o movimento |
+| FEFO/lotes   | [ProductBatchService.consumeFEFO()](../backend/src/main/java/mz/multicore/erp/modules/inventory/service/ProductBatchService.java) + `addToBatch(...)` | Baixa lotes na origem, cria no destino |
 | Repository   | StockTransferRepository · StockRepository · StockMovementRepository · ProductBatchRepository | Persistência |
-| Numeração    | [DocumentSeries.STOCK_TRANSFER](src/main/java/mz/multicore/erp/modules/numbering/service/DocumentSeries.java) = `TRF` | Nº de guia sequencial sem saltos |
-| Controller   | [StockTransferController](src/main/java/mz/multicore/erp/modules/inventory/controller/StockTransferController.java) | `POST/GET /api/inventory/transfers` |
-| GUI (Swing)  | [StockPanel](src/main/java/mz/multicore/erp/gui/StockPanel.java) — aba "Transferências entre Armazéns" | Botão "Nova Transferência" + "Imprimir Guia" |
-| PDF          | [StockTransferPrintService](src/main/java/mz/multicore/erp/modules/printing/StockTransferPrintService.java) | Imprime a "Guia de Transferência" |
+| Numeração    | [DocumentSeries.STOCK_TRANSFER](../backend/src/main/java/mz/multicore/erp/modules/numbering/service/DocumentSeries.java) = `TRF` | Nº de guia sequencial sem saltos |
+| Controller   | [StockTransferController](../backend/src/main/java/mz/multicore/erp/modules/inventory/controller/StockTransferController.java) | `POST/GET /api/inventory/transfers` |
+| GUI (Swing)  | [StockPanel](../desktop/src/main/java/mz/multicore/erp/gui/StockPanel.java) — aba "Transferências entre Armazéns" | Botão "Nova Transferência" + "Imprimir Guia" |
+| PDF          | [StockTransferPrintService](../backend/src/main/java/mz/multicore/erp/modules/printing/StockTransferPrintService.java) | Imprime a "Guia de Transferência" |
 
 ### Fluxo do movimento
 
@@ -86,7 +86,7 @@ MANAGER/ADMIN → "Aprovar" (StockPanel)
 
 ## 2. Pré-condições para funcionar
 
-- [ ] Existem **≥ 2 armazéns** na mesma empresa ([Warehouse](src/main/java/mz/multicore/erp/modules/inventory/model/Warehouse.java)).
+- [ ] Existem **≥ 2 armazéns** na mesma empresa ([Warehouse](../backend/src/main/java/mz/multicore/erp/modules/inventory/model/Warehouse.java)).
 - [ ] O produto tem **stock em lotes na origem** (`ProductBatch` com `quantity > 0`). ⚠️ Ver §4 — stock só agregado sem lote **não** transfere.
 - [ ] Empresa activa no `CurrentUserContext` (sessão multi-empresa).
 
@@ -167,12 +167,12 @@ Executa por ordem. Em cada passo está o critério de sucesso.
 
 | Sintoma | Causa provável | Onde olhar |
 |---------|----------------|------------|
-| Erro "Stock insuficiente" mesmo havendo stock | Produto tem stock **agregado** (`Stock`) mas **sem lote** (`ProductBatch`) — FEFO não vê o que não está em lote | `consumeFEFO` em [ProductBatchService](src/main/java/mz/multicore/erp/modules/inventory/service/ProductBatchService.java#L64); migrar via `ensureLegacyBatch(...)` |
+| Erro "Stock insuficiente" mesmo havendo stock | Produto tem stock **agregado** (`Stock`) mas **sem lote** (`ProductBatch`) — FEFO não vê o que não está em lote | `consumeFEFO` em [ProductBatchService](../backend/src/main/java/mz/multicore/erp/modules/inventory/service/ProductBatchService.java); migrar via `ensureLegacyBatch(...)` |
 | Stock não sai depois de criar a guia | É **esperado** — só sai na aprovação. Aprovar a guia | botão "Aprovar" / `POST …/{id}/approve` |
 | "Apenas perfis MANAGER ou ADMIN podem aprovar…" | Sessão com perfil insuficiente | `CurrentUserContext.getRole()` / login do operador |
 | Stock baixa na origem mas não sobe no destino (ou vice-versa) | Transacção não está a fazer commit / exceção engolida | `@Transactional` em `approve()`; ver logs do `GlobalExceptionHandler` |
 | Níveis no UI não mudam mas a BD sim | UI não refrescou | recarregar aba "Níveis" / `loadStockLevels()` em StockPanel |
-| Nº de guia repetido/erro de unicidade | `DocumentNumberService` / série `TRF` | [DocumentSeries](src/main/java/mz/multicore/erp/modules/numbering/service/DocumentSeries.java) |
+| Nº de guia repetido/erro de unicidade | `DocumentNumberService` / série `TRF` | [DocumentSeries](../backend/src/main/java/mz/multicore/erp/modules/numbering/service/DocumentSeries.java) |
 | 400 no POST | Validação do DTO (origem=destino, qty ≤ 0, linhas vazias) | mensagem do `BusinessRuleException` |
 
 ---
@@ -183,19 +183,19 @@ Prioriza só se o negócio pedir; nenhuma é bloqueante para funcionar.
 
 1. **Stock legado sem lote** — antes do `consumeFEFO`, chamar `ensureLegacyBatch` para produtos
    migrados sem rastreio de lote, evitando o falso "stock insuficiente". *(maior risco real)*
-2. ✅ **Teste unitário** [StockTransferServiceTest](src/test/java/mz/multicore/erp/modules/inventory/service/StockTransferServiceTest.java)
+2. ✅ **Teste unitário** [StockTransferServiceTest](../backend/src/test/java/mz/multicore/erp/modules/inventory/service/StockTransferServiceTest.java)
    (Mockito, **9/9 verde**): `create()` fica pendente sem mover stock; `approve()` move stock e
    grava 2 movimentos; `approve()` com perfil sem permissão rejeita e não move stock; guia já
    aprovada não re-aprova; `reject()`/`cancel()` não movem stock.
 3. ✅ **`TransferStatus` enum** — o estado é o enum
-   [TransferStatus](src/main/java/mz/multicore/erp/modules/inventory/model/TransferStatus.java)
+   [TransferStatus](../backend/src/main/java/mz/multicore/erp/modules/inventory/model/TransferStatus.java)
    (`PENDING_APPROVAL/APPROVED/REJECTED/CANCELLED`), com rótulo PT para UI/PDF — consistente com
    `InvoiceStatus`/`NoteStatus`.
 4. **Reversão de guia aprovada** — `cancel()` só cobre guias pendentes; uma guia **aprovada** por
    engano não se estorna. Adicionar reversão simétrica (movimentos `REVERSAL`) se necessário.
 5. **Estado "em trânsito"** — se a mercadoria viaja fisicamente, separar a saída da origem
    (na aprovação) da entrada no destino (numa recepção): `APPROVED → IN_TRANSIT → RECEIVED`.
-   *Decisão de negócio — perguntar antes (regra 7 do [CLAUDE.md](CLAUDE.md)).*
+   *Decisão de negócio — perguntar antes (regra 7 do [CLAUDE.md](../CLAUDE.md)).*
 
 ---
 
