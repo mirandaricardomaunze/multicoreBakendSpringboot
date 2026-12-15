@@ -425,12 +425,27 @@ final class SectorModules {
         sidebarItems.computeIfAbsent(card, k -> new ArrayList<>()).add(item);
     }
 
-    /** Reads the company profile once the sidebar exists and hides the modules it does not use. */
+    /**
+     * Reads the active company's profile and hides the modules it does not use. Called once the sidebar exists
+     * and again after every company switch; if the profile cannot be read, every module is shown, so a previous
+     * company's profile never lingers.
+     */
     void applyProfileAsync(JComponent scope) {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
-        if (activityApi == null || companyId == null) return;
-        UIHelper.loadAsync(scope, () -> activityApi.company(companyId),
-                (CompanyActivityDTO activity) -> applyCapabilities(activity.capabilities()), error -> { });
+        if (activityApi == null || companyId == null) {
+            applyCapabilities(List.of());
+            return;
+        }
+        UIHelper.loadAsync(scope, () -> activityApi.company(companyId), this::applyProfile,
+                error -> applyCapabilities(List.of()));
+    }
+
+    /**
+     * A company that never saved a profile has no restrictions (SPEC SA-C01), even though the server reports the
+     * capabilities of the default "Comércio geral" profile for it; so only a saved profile hides anything.
+     */
+    void applyProfile(CompanyActivityDTO activity) {
+        applyCapabilities(activity == null || !activity.configured() ? List.of() : activity.capabilities());
     }
 
     void applyCapabilities(List<String> capabilities) {

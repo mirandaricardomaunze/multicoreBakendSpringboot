@@ -389,6 +389,8 @@ public class MainFrame extends JFrame {
                 if (topBar != null) topBar.setSubBrand(selected.name());
                 if (sidebar != null) sidebar.setSubBrand(selected.name());
                 updateSessionRole();
+                // Each company has its own activity profile: re-read it so the menu and screens follow the switch.
+                if (sectorModules != null) sectorModules.applyProfileAsync(sidebar);
                 refreshActivePanel();
                 refreshNotificationBadgeAsync();
             }

@@ -3,7 +3,9 @@ package mz.multicore.erp.gui;
 import mz.multicore.erp.desktop.client.*;
 import mz.multicore.erp.gui.components.CollapsibleSidebar;
 import mz.multicore.erp.gui.components.SidebarNavItem;
+import mz.multicore.erp.gui.sector.ActivityCapabilities;
 import mz.multicore.erp.gui.sector.ModulePage;
+import mz.multicore.erp.modules.activity.dto.CompanyActivityDTO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -82,6 +84,47 @@ class SectorModulesHarnessTest {
         assertThat(items.stream().filter(SidebarNavItem::isVisible).count()).as("bakery: prices and advances").isEqualTo(2);
         modules.applyCapabilities(List.of());
         assertThat(items.stream().filter(SidebarNavItem::isVisible).count()).as("unknown profile: show all").isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName("SM-06: A company that never saved a profile sees every module, although the server reports Comércio geral")
+    void unconfiguredCompanyIsNotRestricted() {
+        SectorModules modules = modules();
+        CollapsibleSidebar sidebar = new CollapsibleSidebar("MULTICORE", "Teste");
+        for (String card : List.of(SectorModules.PRICES, SectorModules.PICKUPS, SectorModules.PROJECTS, SectorModules.ADVANCES)) {
+            modules.addSidebarItem(sidebar, card, false, c -> { });
+        }
+        List<SidebarNavItem> items = sidebar.getNavItems();
+        modules.applyProfile(new CompanyActivityDTO(1L, false, List.of("GENERAL_RETAIL"), List.of("PRICE_LISTS")));
+        assertThat(items).allMatch(SidebarNavItem::isVisible);
+        assertThat(ActivityCapabilities.enabled(ActivityCapabilities.MULTI_UNIT_SALES)).isTrue();
+
+        modules.applyProfile(new CompanyActivityDTO(1L, true, List.of("GENERAL_RETAIL"), List.of("PRICE_LISTS")));
+        assertThat(items.stream().filter(SidebarNavItem::isVisible).count()).as("saved Comércio geral: only Preços").isEqualTo(1);
+        assertThat(ActivityCapabilities.enabled(ActivityCapabilities.MULTI_UNIT_SALES)).isFalse();
+    }
+
+    @Test
+    @DisplayName("SM-07: Switching company replaces the previous company's profile; an unreadable profile shows everything")
+    void companySwitchReplacesProfile() {
+        SectorModules modules = modules();
+        CollapsibleSidebar sidebar = new CollapsibleSidebar("MULTICORE", "Teste");
+        modules.addSidebarItem(sidebar, SectorModules.BUTCHERY, false, c -> { });
+        modules.addSidebarItem(sidebar, SectorModules.PICKUPS, false, c -> { });
+        SidebarNavItem talho = sidebar.getNavItems().get(0);
+        SidebarNavItem pickups = sidebar.getNavItems().get(1);
+
+        modules.applyProfile(new CompanyActivityDTO(1L, true, List.of("BUTCHER"), List.of("CARCASS_BREAKDOWN")));
+        assertThat(talho.isVisible()).isTrue();
+        assertThat(pickups.isVisible()).isFalse();
+
+        modules.applyProfile(new CompanyActivityDTO(2L, true, List.of("BUILDING_MATERIALS"), List.of("PENDING_PICKUP")));
+        assertThat(talho.isVisible()).as("company B is not a butcher").isFalse();
+        assertThat(pickups.isVisible()).isTrue();
+
+        modules.applyProfileAsync(sidebar);  // no activity client here: the profile cannot be read
+        assertThat(talho.isVisible()).as("no stale profile from the previous company").isTrue();
+        assertThat(pickups.isVisible()).isTrue();
     }
 
     @Test
