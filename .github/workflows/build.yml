@@ -243,7 +243,9 @@ jobs:
           # O Caddyfile entra como ficheiro montado: o git reset troca o ficheiro e o "up -d" não recria o
           # Caddy, que ficava com o Caddyfile antigo. Se o que o Caddy lê difere do repositório, recria-o.
           # Antes de recriar, valida o Caddyfile num contentor sem rede: com erro, o Caddy antigo continua no ar.
-          if ! docker compose exec -T caddy cat /etc/caddy/Caddyfile | cmp -s - deployment/Caddyfile; then
+          # Este script chega por stdin ("bash -s"): o "exec -T" lia o resto do script e o deploy acabava
+          # verde sem esperar pelo backend nem correr o smoke. Todo o "exec -T" aqui lê de /dev/null.
+          if ! docker compose exec -T caddy cat /etc/caddy/Caddyfile </dev/null | cmp -s - deployment/Caddyfile; then
             docker run --rm --network none -e DOMAIN=localhost -v "$PWD/deployment/Caddyfile:/etc/caddy/Caddyfile:ro" \
               caddy:2 caddy validate --config /etc/caddy/Caddyfile
             docker compose up -d --no-deps --force-recreate caddy

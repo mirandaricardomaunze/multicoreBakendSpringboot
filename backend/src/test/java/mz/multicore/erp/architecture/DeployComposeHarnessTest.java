@@ -6,6 +6,7 @@ import org.yaml.snakeyaml.Yaml;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -71,5 +72,17 @@ class DeployComposeHarnessTest {
                 .contains("secrets.SMTP_HOST", "secrets.SMTP_PASSWORD", "secrets.ALERT_EMAIL", ".env.smtp");
         assertThat(Files.readString(Path.of("src/main/resources/application-prod.properties")))
                 .contains("management.health.mail.enabled=false", "mail.smtp.starttls.enable=true");
+    }
+
+    @Test
+    @DisplayName("DC-05: comandos dentro de scripts enviados por stdin ao VPS não lêem o resto do script")
+    void remoteHeredocCommandsDoNotConsumeStdin() throws Exception {
+        // "ssh ... bash -s <<'REMOTE'": a "docker compose exec -T" without </dev/null swallowed the rest of
+        // the script, so the deploy ended green without waiting for the backend or running the smoke test.
+        for (String workflow : List.of("build.yml", "validate-production.yml")) {
+            Files.readAllLines(Path.of("../.github/workflows/" + workflow)).stream()
+                    .filter(line -> line.contains("compose exec -T"))
+                    .forEach(line -> assertThat(line).as(workflow).contains("</dev/null"));
+        }
     }
 }
