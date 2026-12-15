@@ -118,6 +118,11 @@ function Initialize-Worktree {
 }
 
 $work = if ($NoWorktree) { $repo } else { Initialize-Worktree }
+# Guard: stray pipeline output once turned $work into an array and created folders named after
+# git messages ("On branch ralph", "nothing to commit, ...") in the main checkout.
+if (@($work).Count -ne 1 -or -not (Test-Path -LiteralPath $work -PathType Container)) {
+    throw "[ralph] invalid worktree path: $(@($work) -join ' | ')"
+}
 $state = Join-Path $work '.ralph'
 New-Item -ItemType Directory -Force -Path (Join-Path $state 'logs') | Out-Null
 $stopFiles = @((Join-Path $repo '.ralph\STOP'), (Join-Path $state 'STOP'))
