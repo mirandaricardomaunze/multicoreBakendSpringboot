@@ -1,124 +1,191 @@
-# Guião de Aceitação — Loja / Mercearia
+# Guia de aceitação — loja piloto
 
-> Checklist de **validação de terreno** para declarar o Multicore pronto para uso profissional numa
-> loja real. O software está implementado e testado (`mvn test` verde); o que falta são as provas que
-> só se fazem no local, com hardware e dados reais. Imprimir, executar por ordem, assinalar e assinar.
+> Folha de **validação no terreno** para declarar o Multicore aceite para uso profissional numa loja real.
+> O sistema corre no servidor do fornecedor (VPS com PostgreSQL); na loja só se instala o programa dos
+> postos. Executar no fim do piloto, por ordem, com dados reais de pelo menos **5 dias de vendas**.
+> Assinalar, anotar e assinar.
+>
+> Para o primeiro dia de uso há uma lista mais curta, separada, só de arranque. Este guia é o fecho do piloto.
+> Balança e báscula têm guia próprio: [ACEITACAO_LOJA_PILOTO_SECTORES.md](ACEITACAO_LOJA_PILOTO_SECTORES.md).
 
-**Loja:** _______________________  **Data:** ____/____/______  **Responsável:** _______________________
+**Loja:** _______________________ **NUIT:** ______________ **Postos:** ____
 
-Legenda: **☐ Por fazer · ✅ Passou · ❌ Falhou (anotar)**. Fonte técnica:
-[RETAIL_STORE_HARNESS.md](RETAIL_STORE_HARNESS.md), [RESILIENCIA_LIGACOES_HARNESS.md](RESILIENCIA_LIGACOES_HARNESS.md),
-[CADASTRO_POR_CAIXAS_HARNESS.md](CADASTRO_POR_CAIXAS_HARNESS.md).
+**Piloto de:** ____/____/______ **a:** ____/____/______ **Versão do programa (Ajuda › Sobre):** ________
 
----
+**Pelo fornecedor:** _______________________ **Pela loja:** _______________________
 
-## 0. Pré-requisitos (uma vez)
-
-| ☐ | Item | Como confirmar |
-|---|------|----------------|
-| ☐ | PostgreSQL instalado e a arrancar com o Windows | Serviço `postgresql-x64-*` em *Running* |
-| ☐ | Variável `DB_PASSWORD` definida na máquina | App liga sem erro de autenticação |
-| ☐ | App arranca e faz login | Janela "MULTICORE" abre; login OK |
-| ☐ | Empresa e armazém criados | Aparecem nos combos |
+Legenda: **☐ Por fazer · ✅ Passou · ❌ Falhou (anotar no registo de defeitos) · N/A Não se aplica**.
+Os itens marcados com **(C)** são críticos: um ❌ num deles impede a aceitação.
 
 ---
 
-## 1. Hardware de balcão
+## 1. Instalação e acesso
 
-| ☐ | Teste | Passos | Esperado |
-|---|-------|--------|----------|
-| ☐ | **Leitor de código de barras** | No POS, disparar o leitor sobre um produto | Produto entra no carrinho automaticamente |
-| ☐ | **Impressora térmica — recibo** | Finalizar uma venda de teste | Recibo imprime alinhado, com totais, IVA, troco |
-| ☐ | **Impressora A4 — fatura/guia/inventário** | Emitir fatura e imprimir; imprimir Inventário | PDFs saem legíveis e completos |
-| ☐ | **Gaveta de dinheiro** | Fechar venda a numerário | Gaveta abre (se ligada à impressora) |
+| ☐ | Teste | Como fazer | Esperado |
+|---|-------|-----------|----------|
+| ☐ | Instalar um posto novo (C) | Descarregar o instalador do endereço do servidor (`/downloads`) e instalar | Instala sem pedir outros programas; abre no ecrã de entrada |
+| ☐ | Licença aceite | Primeira entrada do gestor da loja | Licença apresentada; depois de aceite, a janela principal abre |
+| ☐ | Actualização automática | Quando sair uma versão nova durante o piloto | Aparece o aviso na barra de estado; um clique actualiza; a versão em *Sobre* muda |
+| ☐ | Um utilizador por pessoa (C) | Lista de utilizadores da empresa | Cada pessoa tem o seu; nenhuma senha partilhada nem de demonstração |
+| ☐ | Sessão expirada | Deixar um posto sem uso até a sessão expirar e tentar trabalhar | Um só aviso e volta ao ecrã de entrada, sem erros em todos os ecrãs |
 
-**Evidência / anotações:** ______________________________________________
-
----
-
-## 2. Backup e restauro (recuperação de desastre)
-
-| ☐ | Teste | Passos | Esperado |
-|---|-------|--------|----------|
-| ☐ | **Backup físico** | Config → Cópias de Segurança → "Backup Físico (BD)" | Ficheiro `.dump` criado em `backups/` |
-| ☐ | **Restauro em ambiente separado** | Levar o `.dump` a um PostgreSQL **limpo** e restaurar | BD restaura sem erro |
-| ☐ | **Conferência pós-restauro** | Comparar contagens (produtos, faturas, stock) origem vs restauro | Números **idênticos** |
-
-> ⚠️ Enquanto o restauro não for provado numa máquina separada, **não confiar só no backup**.
-
-**Evidência / anotações:** ______________________________________________
+**Anotações:** ______________________________________________
 
 ---
 
-## 3. Conferência de totais (um dia real)
+## 2. Equipamento do balcão
 
-Fazer ao fim de um dia normal de vendas:
+| ☐ | Teste | Como fazer | Esperado |
+|---|-------|-----------|----------|
+| ☐ | Leitor de código de barras (C) | No POS (<kbd>F3</kbd>), passar o leitor sobre um produto | O artigo entra no carrinho sozinho, uma só vez |
+| ☐ | Impressora de talões (C) | Finalizar uma venda | Talão alinhado e legível: loja, NUIT, artigos, IVA, total, entregue e troco |
+| ☐ | Impressora A4 | Imprimir uma fatura e uma guia | PDF completo, nada cortado |
+| ☐ | Gaveta de dinheiro | — | **N/A no piloto:** a gaveta ainda não liga ao sistema |
 
-| ☐ | Confere | Onde |
-|---|---------|------|
-| ☐ | Total de vendas do dia = soma das faturas emitidas | Relatório diário vs lista de Faturas |
-| ☐ | Numerário na gaveta (fecho de caixa) = vendas a dinheiro − sangrias + suprimentos | Fecho de Caixa no POS |
-| ☐ | Pagamentos por método (dinheiro/cartão/transferência) batem com a tesouraria | Relatório vs Tesouraria |
-| ☐ | Fiado em aberto = faturas por liquidar | Contas a Receber |
-| ☐ | Stock desceu de acordo com o vendido | Movimentos de stock |
-
-**Diferença encontrada (se houver):** ______________________________________________
+**Anotações:** ______________________________________________
 
 ---
 
-## 4. Fiscal (SAF-T / AT-MZ)
+## 3. Vendas no POS
 
-| ☐ | Teste | Passos | Esperado |
-|---|-------|--------|----------|
-| ☐ | **Exportar SAF-T** | Fiscal → aba IVA → "Exportar SAF-T (Vendas)" | Gera `.xml` do período |
-| ☐ | **Validar contra XSD oficial** | Submeter/validar o XML contra a XSD da AT-MZ | Sem erros de estrutura |
-| ☐ | **Apuramento de IVA** | Conferir IVA do período no mapa fiscal | Bate com as faturas |
+| ☐ | Teste | Como fazer | Esperado |
+|---|-------|-----------|----------|
+| ☐ | Abertura de caixa (C) | Lançar o fundo de maneio contado | "Caixa aberta por …" com o valor certo |
+| ☐ | Numerário com troco (C) | <kbd>F10</kbd>, entregue maior que o total | Troco certo, no ecrã e no talão |
+| ☐ | Cartão (C) | Pagar a cartão | Método "Cartão" no histórico (<kbd>F11</kbd>) |
+| ☐ | M-Pesa / e-Mola | Registar à mão com a referência da mensagem | Venda com o método e a referência; **sem ligação directa ao operador no piloto** |
+| ☐ | Desconto até 10% | <kbd>F5</kbd> pelo vendedor | Aplicado sem pedir gerente |
+| ☐ | Desconto acima de 10% (C) | <kbd>F5</kbd> pelo vendedor | Pede o PIN de um gerente; sem ele não aplica |
+| ☐ | Fatura com NUIT do cliente (C) | <kbd>F4</kbd> seleccionar ou criar o cliente | Documento com o nome e o NUIT do cliente |
+| ☐ | Venda em espera | Suspender, atender outro cliente, retomar | Nenhum artigo perdido nem duplicado |
+| ☐ | Devolução (C) | <kbd>F8</kbd> sobre um talão real | Nota de crédito ou vale emitido; o stock do artigo volta |
+| ☐ | Sangria e suprimento | <kbd>F9</kbd> Caixa | O valor esperado na gaveta acompanha o movimento |
+| ☐ | Fecho cego (C) | <kbd>F12</kbd>; o vendedor conta sem ver o esperado | Diferença zero ou explicada |
 
-> ⚠️ A exportação segue a **estrutura** SAF-T mas **não é certificada** — validar com a AT-MZ / contabilista antes de submeter.
-
-**Evidência / anotações:** ______________________________________________
-
----
-
-## 5. Stock, caixas e FEFO (dados reais)
-
-| ☐ | Teste | Passos | Esperado |
-|---|-------|--------|----------|
-| ☐ | **Entrada por caixas** | Dar entrada de N caixas de um produto (und/caixa definidas) | Qtd em unidades = N × und/caixa; Inventário mostra "Qtd Caixas" |
-| ☐ | **Venda ao grosso** | Fatura/Encomenda: campo "Caixas" preenche a Qtd em unidades | Total = preço unitário × unidades |
-| ☐ | **FEFO** | 2 lotes do mesmo produto, validades diferentes; vender | Sai primeiro o de validade mais próxima |
-| ☐ | **Alerta de validade** | Produto a vencer ≤30 dias | Aparece no Dashboard/Stock |
-
-**Evidência / anotações:** ______________________________________________
+**Anotações:** ______________________________________________
 
 ---
 
-## 6. Estabilidade (PC que fica ligado)
+## 4. Documentos comerciais
 
-| ☐ | Teste | Passos | Esperado |
-|---|-------|--------|----------|
-| ☐ | **Ociosidade longa** | App aberta > 15 min sem uso; depois gravar um produto | Grava à primeira, sem erro |
-| ☐ | **Após suspensão** | Suspender a máquina horas; retomar **sem reiniciar**; faturar | Opera normal (pool recupera) |
+| ☐ | Teste | Como fazer | Esperado |
+|---|-------|-----------|----------|
+| ☐ | Fatura A4 a crédito | Emitir a um cliente com prazo | Aparece em Contas a Receber com a data de vencimento |
+| ☐ | Recebimento | Receber parte e depois o resto | Saldo do cliente baixa; a fatura fica liquidada no fim |
+| ☐ | Nota de crédito e de débito | Emitir sobre uma fatura | Referenciam a fatura de origem; totais do cliente corrigidos |
+| ☐ | Encomenda e guia | Encomenda → separação → guia → fatura | Cada passo com o seu número; o stock só sai uma vez |
+| ☐ | Fatura emitida não se altera (C) | Tentar alterar uma fatura emitida | Recusado; o caminho é nota de crédito ou débito |
 
-**Evidência / anotações:** ______________________________________________
+**Anotações:** ______________________________________________
 
 ---
 
-## 7. Permissões (perfis)
+## 5. Conferência de totais (dias reais)
+
+Fazer em **3 dias diferentes** do piloto, depois do fecho de caixa:
+
+| Dia | Vendas do dia = soma dos documentos (C) | Por método = talões do cartão + referências M-Pesa (C) | Numerário contado = esperado | Contas a Receber = faturas por liquidar |
+|-----|-----------|-----------|-----------|-----------|
+| ____/____ | ☐ | ☐ | ☐ | ☐ |
+| ____/____ | ☐ | ☐ | ☐ | ☐ |
+| ____/____ | ☐ | ☐ | ☐ | ☐ |
+
+**Diferenças encontradas e explicação:** ______________________________________________
+
+---
+
+## 6. Stock
+
+| ☐ | Teste | Como fazer | Esperado |
+|---|-------|-----------|----------|
+| ☐ | Contagem por amostra (C) | Contar 10 artigos na prateleira | Sistema = prateleira (ou diferença explicada por quebra registada) |
+| ☐ | Entrada de mercadoria | Receber uma compra do fornecedor | Stock sobe o recebido; custo actualizado |
+| ☐ | Entrada por caixas | Dar entrada de N caixas (unidades por caixa definidas) | Quantidade = N × unidades por caixa |
+| ☐ | Validades (FEFO) | Dois lotes com validades diferentes; vender | Sai primeiro o de validade mais próxima |
+| ☐ | Alerta de validade | Artigo a vencer em 30 dias ou menos | Aparece no Painel e em Stock |
+| ☐ | Inventário | Fazer uma contagem e fechar | Diferenças ajustadas; relatório de inventário imprime |
+
+**Anotações:** ______________________________________________
+
+---
+
+## 7. Ligação e estabilidade
+
+| ☐ | Teste | Como fazer | Esperado |
+|---|-------|-----------|----------|
+| ☐ | Internet cai a meio de uma venda (C) | Desligar a rede ao carregar em Pagar; voltar a ligar | Aviso claro; a venda existe **uma só vez** no histórico |
+| ☐ | Posto parado | 15 minutos sem uso e depois vender | Funciona à primeira |
+| ☐ | Depois de suspender o PC | Suspender horas; retomar sem reiniciar; vender | Funciona normalmente |
+| ☐ | Velocidade | Durante a hora de mais movimento | Pagar e imprimir em menos de 2 segundos |
+
+**Anotações:** ______________________________________________
+
+---
+
+## 8. Perfis e permissões
 
 | ☐ | Teste | Esperado |
 |---|-------|----------|
-| ☐ | EMPLOYEE vende e consulta, mas **não** anula fatura nem faz sangria | Bloqueado com aviso |
-| ☐ | MANAGER aprova operações sensíveis (desconto >10%, anulações) | Permitido |
-| ☐ | ADMIN gere backup e utilizadores | Permitido |
+| ☐ | **Vendedor** vende e consulta, mas não anula documentos nem vê relatórios de gestão (C) | Bloqueado com aviso |
+| ☐ | **Gestor** autoriza descontos acima de 10% e devoluções | Permitido |
+| ☐ | **Administrador** gere utilizadores e perfis | Permitido; um vendedor não consegue |
 
 ---
 
-## Veredito final
+## 9. Dados e cópias de segurança
 
-- ☐ **Todos os pontos ✅** → sistema **aceite para uso profissional** nesta loja.
-- ☐ **Há ❌** → listar bloqueios e reavaliar após correção.
+Feito pelo fornecedor, na presença ou com evidência entregue à loja:
 
-**Bloqueios em aberto:** ______________________________________________
+| ☐ | Teste | Como confirmar | Esperado |
+|---|-------|---------------|----------|
+| ☐ | Cópia de segurança nocturna (C) | Verificação diária `validate-production` | Verde, com a cópia da noite anterior |
+| ☐ | Cópia fora do servidor (C) | Workflow `offsite-backup` | Cópia cifrada enviada no dia |
+| ☐ | Restauro provado (C) | Restaurar a cópia de um dia do piloto numa base **separada** e comparar contagens (produtos, documentos, stock) | Números idênticos aos da produção nesse dia |
+| ☐ | Exportação para a loja | Exportar clientes, produtos e vendas | A loja recebe os seus dados em Excel ou PDF |
 
-**Assinatura (Responsável):** _______________________   **Assinatura (Conferido por):** _______________________
+**Data do restauro e contagens comparadas:** ______________________________________________
+
+---
+
+## 10. Fiscal
+
+| ☐ | Teste | Como fazer | Esperado |
+|---|-------|-----------|----------|
+| ☐ | Exportar SAF-T | Fiscal › IVA › Exportar SAF-T do mês do piloto | Gera o ficheiro `.xml` do período |
+| ☐ | Apuramento do IVA | Comparar o mapa de IVA com as faturas do período | Bate certo |
+| ☐ | Validar SAF-T contra o XSD oficial da AT-MZ | Validar com o esquema oficial | **Pendente da AT-MZ:** enquanto não passar, a loja mantém o seu meio de faturação legal |
+
+---
+
+## 11. Portal do Gestor
+
+| ☐ | Teste | Esperado |
+|---|-------|----------|
+| ☐ | Abrir o Portal no telefone do dono | Entra com o seu utilizador; vendas de hoje com o total do fecho de caixa |
+
+---
+
+## Registo de defeitos
+
+Gravidade: **A** impede vender ou dá valor errado · **B** atrapalha mas há alternativa · **C** aspecto ou texto.
+
+| Data | Secção / teste | O que aconteceu | Grav. | Corrigido em (versão) |
+|------|---------------|-----------------|-------|-----------------------|
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
+
+---
+
+## Veredito
+
+- ☐ **Aceite para uso profissional:** todos os críticos ✅, nenhum defeito A em aberto e o SAF-T validado contra o XSD oficial.
+- ☐ **Aceite com reservas:** todos os críticos ✅ e nenhum defeito A em aberto; o SAF-T ainda não foi validado pela AT-MZ.
+  A loja usa o Multicore na operação e mantém o seu meio de faturação legal até a validação fiscal estar feita.
+- ☐ **Não aceite:** há crítico ❌ ou defeito A em aberto. Bloqueios: ______________________________________________
+
+**Assinatura (pelo fornecedor):** _______________________ **Data:** ____/____/______
+
+**Assinatura (pela loja):** _______________________ **Carimbo:**
