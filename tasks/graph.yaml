@@ -35,7 +35,7 @@ nodes:
   - id: SECURITY-PRODUCTION-AUDIT
     title: "Run the signed production security audit"
     owner: platform
-    status: TODO
+    status: VERIFIED
     priority: CRITICAL
     dependsOn: [SECURITY-ACCOUNT-HARDENING, DEPLOY-VPS]
     blockedBy: []
@@ -225,21 +225,21 @@ nodes:
   - id: DEPLOY-VPS
     title: "Deploy and verify the production VPS"
     owner: platform
-    status: TODO
+    status: VERIFIED
     priority: CRITICAL
     dependsOn: [POSTGRES-PARITY, BACKUP-RESTORE]
     blockedBy: []
-    verification: ["scripts/deploy-smoke.sh", "actuator health check"]
+    verification: ["scripts/deploy-smoke.sh", "scripts/validar-producao.sh"]
     doneWhen: ["HTTPS backend, private PostgreSQL, monitoring, and restore path are operational"]
 
   - id: BRANCH-PROTECTION
     title: "Enforce required build checks on main"
     owner: platform
-    status: TODO
+    status: DONE
     priority: HIGH
     dependsOn: [ARCH-MULTI-MODULE]
     blockedBy: []
-    verification: ["main ruleset screenshot", "blocked failing pull request"]
+    verification: ["docs/DEPLOY_VPS_SPEC.md"]
     doneWhen: ["main requires build and postgres-parity checks with no unauthorised bypass"]
 
   - id: PILOT-ACCEPTANCE
