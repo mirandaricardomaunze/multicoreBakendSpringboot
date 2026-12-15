@@ -151,6 +151,7 @@ instalador está publicado.
 | 6 | **Swagger / H2 console**: já desativados em `prod`. Confirmar que continuam off. | ✅ (perfil prod) |
 | 7 | **Rate-limiting do login**: já existe (`LoginRateLimiter`, 5 tentativas / 15 min). | ✅ |
 | 8 | **Desktop → `DESKTOP_API_BASE_URL=https://DOMAIN`** em cada balcão, **e** Track B concluída (desktop sem ligação direta à BD). | ⬜ depende de Track B |
+| 9 | **`main` protegida**: ruleset "main protegida" (id 29604316, criado em 2026-12-15) exige os checks `build` e `postgres-parity` verdes antes de qualquer commit entrar na `main`; proíbe apagar a branch e force-push; sem excepções. Como cada push à `main` faz deploy, um PR vermelho nunca chega ao VPS. | ✅ |
 
 ---
 
