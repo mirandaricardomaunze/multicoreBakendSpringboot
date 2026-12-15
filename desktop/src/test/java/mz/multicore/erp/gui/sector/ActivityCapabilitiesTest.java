@@ -69,6 +69,25 @@ class ActivityCapabilitiesTest {
     }
 
     @Test
+    @DisplayName("Separador do meio volta à posição original, não ao fim")
+    void bindTabRestoresOriginalPosition() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            JTabbedPane tabs = new JTabbedPane();
+            tabs.addTab("Stock", new JPanel());
+            JPanel bulk = new JPanel();
+            ActivityCapabilities.bindTab(tabs, bulk, "Granel", null, null, ActivityCapabilities.BULK_STOCK);
+            tabs.addTab("Movimentos", new JPanel());
+            tabs.addTab("Inventário", new JPanel());
+
+            ActivityCapabilities.apply(List.of("PRICE_LISTS"));
+            assertThat(tabs.indexOfComponent(bulk)).isEqualTo(-1);
+            ActivityCapabilities.apply(List.of(ActivityCapabilities.BULK_STOCK));
+            assertThat(tabs.indexOfComponent(bulk)).isEqualTo(1);
+            assertThat(tabs.getTitleAt(2)).isEqualTo("Movimentos");
+        });
+    }
+
+    @Test
     @DisplayName("onChange corre já e a cada mudança de perfil")
     void onChangeRunsNowAndOnEveryApply() throws Exception {
         SwingUtilities.invokeAndWait(() -> {

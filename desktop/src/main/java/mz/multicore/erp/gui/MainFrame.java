@@ -255,6 +255,11 @@ public class MainFrame extends JFrame {
             addCard(aiAssistantPanel, "assistente_ia");
             addCard(notificationsPanel, "notifications");
             sectorModules.registerCards(this::addCard);
+            sectorModules.onActiveModuleHidden(card -> {
+                navigate("dashboard");
+                ToastManager.show(this, FeedbackType.INFO, "«" + SectorModules.title(card)
+                        + "» não faz parte do perfil de actividade desta empresa. Voltou ao Painel Inicial.");
+            });
         }
 
         setLayout(new BorderLayout());

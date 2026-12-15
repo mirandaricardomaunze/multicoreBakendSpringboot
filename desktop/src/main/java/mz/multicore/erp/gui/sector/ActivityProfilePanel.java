@@ -270,10 +270,6 @@ public class ActivityProfilePanel extends JPanel {
                 error.getMessage(), null, null));
     }
 
-    private static String escape(String text) {
-        return text == null ? "" : text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-    }
-
     private record Loaded(ActivityCatalogDTO catalog, CompanyActivityDTO company) {}
 
     /** Sector card that toggles on click or with the keyboard (Space or Enter). */

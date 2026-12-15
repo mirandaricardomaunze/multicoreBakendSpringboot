@@ -128,6 +128,29 @@ class SectorModulesHarnessTest {
     }
 
     @Test
+    @DisplayName("SM-08: When the profile turns off the module on screen, the frame is told to leave it; other pages stay")
+    void hidingTheOpenModuleLeavesIt() {
+        SectorModules modules = modules();
+        java.awt.CardLayout layout = new java.awt.CardLayout();
+        javax.swing.JPanel content = new javax.swing.JPanel(layout);
+        modules.registerCards((page, card) -> content.add(page, card));
+        List<String> left = new java.util.ArrayList<>();
+        modules.onActiveModuleHidden(left::add);
+
+        layout.show(content, SectorModules.BUTCHERY);
+        modules.applyCapabilities(List.of("CARCASS_BREAKDOWN"));
+        assertThat(left).as("Talho still in the profile").isEmpty();
+
+        modules.applyCapabilities(List.of("PENDING_PICKUP"));
+        assertThat(left).containsExactly(SectorModules.BUTCHERY);
+
+        left.clear();
+        layout.show(content, SectorModules.EXCEPTIONS);
+        modules.applyCapabilities(List.of("PRICE_LISTS"));
+        assertThat(left).as("Excepções has no capability").isEmpty();
+    }
+
+    @Test
     @DisplayName("SM-04: Talho shows only for the butcher capability; a bakery with production does not see it")
     void butcheryFollowsItsOwnCapability() {
         SectorModules modules = modules();

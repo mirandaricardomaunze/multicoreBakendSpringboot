@@ -55,6 +55,7 @@ final class SectorModules {
     private final Map<String, Module> modules = new LinkedHashMap<>();
     private final Map<String, List<SidebarNavItem>> sidebarItems = new HashMap<>();
     private final ActivityApiClient activityApi;
+    private Consumer<String> onActiveModuleHidden = card -> { };
 
     private SectorModules(ActivityApiClient activityApi) {
         this.activityApi = activityApi;
@@ -452,12 +453,33 @@ final class SectorModules {
         Set<String> active = capabilities == null ? Set.of() : new HashSet<>(capabilities);
         mz.multicore.erp.gui.sector.ActivityCapabilities.apply(active);
         sidebarItems.forEach((card, items) -> {
-            String capability = CAPABILITIES.get(card);
-            boolean visible = capability == null || active.isEmpty() || active.contains(capability);
+            boolean visible = enabled(card, active);
             items.forEach(item -> item.setVisible(visible));
         });
         sidebarItems.values().stream().flatMap(List::stream).findFirst()
                 .map(SwingUtilities::getWindowAncestor).ifPresent(w -> { w.revalidate(); w.repaint(); });
+        modules.values().stream()
+                .filter(m -> !enabled(m.card(), active) && isOnScreen(m.page()))
+                .findFirst()
+                .ifPresent(m -> onActiveModuleHidden.accept(m.card()));
+    }
+
+    /**
+     * Called with the card of the module on screen when the profile turns it off (for example after switching to
+     * a company that does not use it), so the frame can leave a page that is no longer in the menu.
+     */
+    void onActiveModuleHidden(Consumer<String> listener) {
+        this.onActiveModuleHidden = listener == null ? card -> { } : listener;
+    }
+
+    private static boolean enabled(String card, Set<String> active) {
+        String capability = CAPABILITIES.get(card);
+        return capability == null || active.isEmpty() || active.contains(capability);
+    }
+
+    /** The card layout keeps only the page on screen visible; a page not yet in the frame is never on screen. */
+    private static boolean isOnScreen(JComponent page) {
+        return page.getParent() != null && page.isVisible();
     }
 
     Set<String> cards() {
