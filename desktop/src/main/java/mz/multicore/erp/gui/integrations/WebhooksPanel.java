@@ -26,6 +26,8 @@ public class WebhooksPanel extends JPanel {
 
     static final String ADMIN_ONLY = "Só o administrador gere os webhooks.";
     static final String ALL_STATES = "Todos";
+    /** Rows each table shows at least; below that the tab scrolls instead of squashing the tables. */
+    static final int MIN_VISIBLE_ROWS = 6;
 
     private final WebhookApiClient webhookApiClient;
     private final DefaultTableModel subscriptionsModel = readOnlyModel(
@@ -46,10 +48,21 @@ public class WebhooksPanel extends JPanel {
 
     public WebhooksPanel(WebhookApiClient webhookApiClient) {
         this.webhookApiClient = webhookApiClient;
-        setLayout(new GridLayout(2, 1, 0, Spacing.LG));
+        setLayout(new BorderLayout());
         setOpaque(false);
-        add(buildSubscriptionsCard());
-        add(buildDeliveriesCard());
+        // Two stacked cards on a 720 px screen left each table one row high: each table keeps
+        // MIN_VISIBLE_ROWS and the tab scrolls; on a taller screen the cards share the height.
+        JPanel cards = new FillOrScrollPanel(new GridLayout(2, 1, 0, Spacing.LG));
+        cards.setOpaque(false);
+        cards.add(buildSubscriptionsCard());
+        cards.add(buildDeliveriesCard());
+        JScrollPane scroll = new JScrollPane(cards, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        add(scroll, BorderLayout.CENTER);
         subscriptionsTable.getSelectionModel().addListSelectionListener(e -> {
             if (e.getValueIsAdjusting()) return;
             updateActions();
@@ -93,6 +106,8 @@ public class WebhooksPanel extends JPanel {
         UIHelper.styleTable(table);
         UIHelper.ensureHeadersFit(table);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setFillsViewportHeight(true);
+        table.setPreferredScrollableViewportSize(new Dimension(420, table.getRowHeight() * MIN_VISIBLE_ROWS));
         JScrollPane scroll = new JScrollPane(table);
         UIHelper.styleScrollPane(scroll);
         card.add(top, BorderLayout.NORTH);
@@ -226,6 +241,20 @@ public class WebhooksPanel extends JPanel {
         return new DefaultTableModel(columns, 0) {
             @Override public boolean isCellEditable(int row, int column) { return false; }
         };
+    }
+
+    /** Follows the viewport width always, and its height only while that is not below the preferred height. */
+    private static final class FillOrScrollPanel extends JPanel implements Scrollable {
+        FillOrScrollPanel(LayoutManager layout) { super(layout); }
+        @Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
+        @Override public int getScrollableUnitIncrement(Rectangle r, int o, int d) { return 16; }
+        @Override public int getScrollableBlockIncrement(Rectangle r, int o, int d) {
+            return o == SwingConstants.VERTICAL ? r.height : r.width;
+        }
+        @Override public boolean getScrollableTracksViewportWidth() { return true; }
+        @Override public boolean getScrollableTracksViewportHeight() {
+            return getParent() instanceof JViewport viewport && viewport.getHeight() >= getPreferredSize().height;
+        }
     }
 
     JTable subscriptionsTable() { return subscriptionsTable; }
