@@ -465,6 +465,19 @@ final class SectorModules {
     }
 
     /**
+     * Hooks the registry to the frame: applies the company profile now and, whenever the profile turns off the
+     * module on screen (for example after switching company), goes back to the dashboard and says why.
+     */
+    void attachToFrame(JComponent sidebar, Consumer<String> navigate) {
+        onActiveModuleHidden(card -> {
+            navigate.accept("dashboard");
+            mz.multicore.erp.gui.components.ToastManager.show(sidebar, mz.multicore.erp.gui.components.FeedbackType.INFO,
+                    "«" + title(card) + "» não faz parte do perfil de actividade desta empresa. Voltou ao Painel Inicial.");
+        });
+        applyProfileAsync(sidebar);
+    }
+
+    /**
      * Called with the card of the module on screen when the profile turns it off (for example after switching to
      * a company that does not use it), so the frame can leave a page that is no longer in the menu.
      */

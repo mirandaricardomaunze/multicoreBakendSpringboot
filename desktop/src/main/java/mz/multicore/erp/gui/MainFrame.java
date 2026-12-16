@@ -255,18 +255,13 @@ public class MainFrame extends JFrame {
             addCard(aiAssistantPanel, "assistente_ia");
             addCard(notificationsPanel, "notifications");
             sectorModules.registerCards(this::addCard);
-            sectorModules.onActiveModuleHidden(card -> {
-                navigate("dashboard");
-                ToastManager.show(this, FeedbackType.INFO, "«" + SectorModules.title(card)
-                        + "» não faz parte do perfil de actividade desta empresa. Voltou ao Painel Inicial.");
-            });
         }
 
         setLayout(new BorderLayout());
         // A empresa guardada é escolhida primeiro: o nome e o menu da sidebar dependem dela.
         JComboBox<DesktopSession.CompanyAccess> companyCombo = buildCompanyCombo();
         sidebar = buildSidebar(hrApiClient);
-        if (sectorModules != null) sectorModules.applyProfileAsync(sidebar);
+        if (sectorModules != null) sectorModules.attachToFrame(sidebar, this::navigate);
         if (comercialPanel != null) comercialPanel.onTabChanged(() -> syncSidebar("comercial", ""));
         topBar = topBarBuilder.build(superAdmin, this, this::openGlobalSearch, this::openRecentItemsHistory,
                 notificationCoordinator != null ? notificationCoordinator.buildNotificationBell() : null,
@@ -394,7 +389,6 @@ public class MainFrame extends JFrame {
                 if (topBar != null) topBar.setSubBrand(selected.name());
                 if (sidebar != null) sidebar.setSubBrand(selected.name());
                 updateSessionRole();
-                // Each company has its own activity profile: re-read it so the menu and screens follow the switch.
                 if (sectorModules != null) sectorModules.applyProfileAsync(sidebar);
                 refreshActivePanel();
                 refreshNotificationBadgeAsync();
