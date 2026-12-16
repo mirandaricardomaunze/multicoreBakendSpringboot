@@ -63,13 +63,18 @@ public final class ActivityCapabilities {
         keep(component, update);
     }
 
-    /** Keeps a tab in the pane only while the capability is active; it returns at the same title and icon. */
+    /**
+     * Keeps a tab in the pane only while the capability is active; it returns with the same title and icon, at the
+     * position it had when bound (or the last one, if fewer tabs are left).
+     */
     public static void bindTab(JTabbedPane tabs, Component content, String title, Icon icon, String tooltip, String capability) {
+        int existing = tabs.indexOfComponent(content);
+        int position = existing >= 0 ? existing : tabs.getTabCount();
         Runnable update = () -> {
             int index = tabs.indexOfComponent(content);
             boolean on = enabled(capability);
             if (on && index < 0) {
-                tabs.addTab(title, icon, content, tooltip);
+                tabs.insertTab(title, icon, content, tooltip, Math.min(position, tabs.getTabCount()));
             } else if (!on && index >= 0) {
                 if (tabs.getSelectedIndex() == index && tabs.getTabCount() > 1) tabs.setSelectedIndex(0);
                 tabs.removeTabAt(index);

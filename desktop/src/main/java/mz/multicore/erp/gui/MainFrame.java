@@ -261,7 +261,7 @@ public class MainFrame extends JFrame {
         // A empresa guardada é escolhida primeiro: o nome e o menu da sidebar dependem dela.
         JComboBox<DesktopSession.CompanyAccess> companyCombo = buildCompanyCombo();
         sidebar = buildSidebar(hrApiClient);
-        if (sectorModules != null) sectorModules.applyProfileAsync(sidebar);
+        if (sectorModules != null) sectorModules.attachToFrame(sidebar, this::navigate);
         if (comercialPanel != null) comercialPanel.onTabChanged(() -> syncSidebar("comercial", ""));
         topBar = topBarBuilder.build(superAdmin, this, this::openGlobalSearch, this::openRecentItemsHistory,
                 notificationCoordinator != null ? notificationCoordinator.buildNotificationBell() : null,
@@ -389,6 +389,7 @@ public class MainFrame extends JFrame {
                 if (topBar != null) topBar.setSubBrand(selected.name());
                 if (sidebar != null) sidebar.setSubBrand(selected.name());
                 updateSessionRole();
+                if (sectorModules != null) sectorModules.applyProfileAsync(sidebar);
                 refreshActivePanel();
                 refreshNotificationBadgeAsync();
             }

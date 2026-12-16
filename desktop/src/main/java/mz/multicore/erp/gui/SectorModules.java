@@ -55,6 +55,7 @@ final class SectorModules {
     private final Map<String, Module> modules = new LinkedHashMap<>();
     private final Map<String, List<SidebarNavItem>> sidebarItems = new HashMap<>();
     private final ActivityApiClient activityApi;
+    private Consumer<String> onActiveModuleHidden = card -> { };
 
     private SectorModules(ActivityApiClient activityApi) {
         this.activityApi = activityApi;
@@ -425,24 +426,73 @@ final class SectorModules {
         sidebarItems.computeIfAbsent(card, k -> new ArrayList<>()).add(item);
     }
 
-    /** Reads the company profile once the sidebar exists and hides the modules it does not use. */
+    /**
+     * Reads the active company's profile and hides the modules it does not use. Called once the sidebar exists
+     * and again after every company switch; if the profile cannot be read, every module is shown, so a previous
+     * company's profile never lingers.
+     */
     void applyProfileAsync(JComponent scope) {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
-        if (activityApi == null || companyId == null) return;
-        UIHelper.loadAsync(scope, () -> activityApi.company(companyId),
-                (CompanyActivityDTO activity) -> applyCapabilities(activity.capabilities()), error -> { });
+        if (activityApi == null || companyId == null) {
+            applyCapabilities(List.of());
+            return;
+        }
+        UIHelper.loadAsync(scope, () -> activityApi.company(companyId), this::applyProfile,
+                error -> applyCapabilities(List.of()));
+    }
+
+    /**
+     * A company that never saved a profile has no restrictions (SPEC SA-C01), even though the server reports the
+     * capabilities of the default "Comércio geral" profile for it; so only a saved profile hides anything.
+     */
+    void applyProfile(CompanyActivityDTO activity) {
+        applyCapabilities(activity == null || !activity.configured() ? List.of() : activity.capabilities());
     }
 
     void applyCapabilities(List<String> capabilities) {
         Set<String> active = capabilities == null ? Set.of() : new HashSet<>(capabilities);
         mz.multicore.erp.gui.sector.ActivityCapabilities.apply(active);
         sidebarItems.forEach((card, items) -> {
-            String capability = CAPABILITIES.get(card);
-            boolean visible = capability == null || active.isEmpty() || active.contains(capability);
+            boolean visible = enabled(card, active);
             items.forEach(item -> item.setVisible(visible));
         });
         sidebarItems.values().stream().flatMap(List::stream).findFirst()
                 .map(SwingUtilities::getWindowAncestor).ifPresent(w -> { w.revalidate(); w.repaint(); });
+        modules.values().stream()
+                .filter(m -> !enabled(m.card(), active) && isOnScreen(m.page()))
+                .findFirst()
+                .ifPresent(m -> onActiveModuleHidden.accept(m.card()));
+    }
+
+    /**
+     * Hooks the registry to the frame: applies the company profile now and, whenever the profile turns off the
+     * module on screen (for example after switching company), goes back to the dashboard and says why.
+     */
+    void attachToFrame(JComponent sidebar, Consumer<String> navigate) {
+        onActiveModuleHidden(card -> {
+            navigate.accept("dashboard");
+            mz.multicore.erp.gui.components.ToastManager.show(sidebar, mz.multicore.erp.gui.components.FeedbackType.INFO,
+                    "«" + title(card) + "» não faz parte do perfil de actividade desta empresa. Voltou ao Painel Inicial.");
+        });
+        applyProfileAsync(sidebar);
+    }
+
+    /**
+     * Called with the card of the module on screen when the profile turns it off (for example after switching to
+     * a company that does not use it), so the frame can leave a page that is no longer in the menu.
+     */
+    void onActiveModuleHidden(Consumer<String> listener) {
+        this.onActiveModuleHidden = listener == null ? card -> { } : listener;
+    }
+
+    private static boolean enabled(String card, Set<String> active) {
+        String capability = CAPABILITIES.get(card);
+        return capability == null || active.isEmpty() || active.contains(capability);
+    }
+
+    /** The card layout keeps only the page on screen visible; a page not yet in the frame is never on screen. */
+    private static boolean isOnScreen(JComponent page) {
+        return page.getParent() != null && page.isVisible();
     }
 
     Set<String> cards() {
