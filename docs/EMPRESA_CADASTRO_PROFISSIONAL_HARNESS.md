@@ -17,7 +17,11 @@ Spec: [EMPRESA_CADASTRO_PROFISSIONAL_SPEC.md](EMPRESA_CADASTRO_PROFISSIONAL_SPEC
 | CP-20..23 | `CompanyContractsValidationTest` | CAE, website, telefone e capital validados; edição valida email e telefone |
 | CP-30 | `WalkInClientProviderTest` WI-04 | O "Consumidor Final" de uma empresa nova é criado depois do commit |
 
-## Manuais (ao vivo, desktop + backend)
+## Ao vivo (desktop + backend de revisão)
+
+Corridos pelo `CompanyWizardLiveTest`, que preenche o assistente verdadeiro no ecrã contra um backend
+com base H2 nova (só com `-Dcp.live=<url>` e `-Dcp.superadmin.password=...`; ver o Javadoc da classe).
+Capturas, a fatura em PDF e o seu texto ficam em `desktop/target/cp-live/`.
 
 | ID | Passos | Esperado |
 |----|--------|----------|
@@ -33,3 +37,10 @@ Spec: [EMPRESA_CADASTRO_PROFISSIONAL_SPEC.md](EMPRESA_CADASTRO_PROFISSIONAL_SPEC
   com `NoClassDefFoundError`, porque outra sessão recompilou o mesmo `target/` a meio da corrida.
   As 28 classes afectadas, mais `TableExportPrintServiceTest` e `ApiRolePolicyEndpointCoverageHarnessTest`,
   voltaram a correr sozinhas: 261 testes, 0 falhas. Os testes manuais CP-50 a CP-54 ainda não foram feitos.
+- 2026-12-16: CP-50 a CP-54 corridos ao vivo pelo `CompanyWizardLiveTest` (backend 1.0.4 da `main`, base
+  nova): todos verdes. A captura do CP-50 mostrou que o NUIT perdia a borda vermelha, porque o cursor
+  saltava para a razão social e a saída do foco repunha a borda normal; corrigido (a borda de erro
+  resiste à mudança de foco e o cursor fica no campo a corrigir). Achados em aberto, para decisão do
+  responsável: (1) a empresa nova não tem nenhuma taxa de IVA nem armazém, e não consegue faturar
+  sem os criar em Fiscal e Inventário; (2) a assinatura em avaliação aparece com estado "Activa" e
+  plano "Avaliação"; (3) com razão social terminada em "Lda", a linha legal da fatura repete "Lda".

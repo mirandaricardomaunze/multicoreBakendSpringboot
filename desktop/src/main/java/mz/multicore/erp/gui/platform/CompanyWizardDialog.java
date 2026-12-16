@@ -186,6 +186,7 @@ final class CompanyWizardDialog {
                 if (problem != null) {
                     show(i);
                     stepFeedback.show(FeedbackType.WARNING, "Falta completar este passo", problem, null, null);
+                    focusInvalidField(steps.get(i).panel());
                     return;
                 }
             }
@@ -210,6 +211,28 @@ final class CompanyWizardDialog {
             summary.setText(summaryText());
         }
         SwingUtilities.invokeLater(() -> ModernFormDialog.focusFirstComponent(steps.get(index).panel()));
+    }
+
+    /**
+     * Puts the cursor on the field the validator marked. {@link #show} queues a focus on the
+     * step's first field; this runs after it, so the cursor ends on the field to correct.
+     */
+    private static void focusInvalidField(JComponent panel) {
+        SwingUtilities.invokeLater(() -> {
+            JComponent invalid = firstInvalid(panel);
+            if (invalid != null) invalid.requestFocusInWindow();
+        });
+    }
+
+    private static JComponent firstInvalid(Container container) {
+        for (Component child : container.getComponents()) {
+            if (child instanceof JComponent c && c.getClientProperty("validationError") != null) return c;
+            if (child instanceof Container k) {
+                JComponent found = firstInvalid(k);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     private String summaryText() {

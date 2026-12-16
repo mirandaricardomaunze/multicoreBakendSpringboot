@@ -14,7 +14,8 @@ O grafo de entrega é `tasks/graph.yaml` (`docs/DELIVERY_GRAPH_SPEC.md`, `Delive
   incluindo entregas com agenda e prova (GOAL-017) e levantamento sem internet (GOAL-018); a tabela
   da SPEC ainda mostra SA-C08 e SA-C20 como parciais. Por fazer: verticais restauração, oficina/salão e
   farmácia (SA-C22..24, esta só após parecer jurídico). Falta revisão visual no desktop.
-- **Registo de empresas** (`docs/EMPRESA_CADASTRO_PROFISSIONAL_SPEC.md`): falta a verificação ao vivo (CP-50..54).
+- **Registo de empresas** (`docs/EMPRESA_CADASTRO_PROFISSIONAL_SPEC.md`): CP-50..54 verdes ao vivo em 2026-12-16.
+  Decisões em aberto: empresa nova sem taxas de IVA nem armazém; avaliação com estado "Activa"; "Lda" repetido.
 - **Documentos comerciais** (`docs/COMERCIAL_DOCUMENTOS_AUDITORIA_SPEC.md`): decisões em aberto.
   Alteração de encomendas já no armazém feita em 2026-12-05 (V185, `docs/ORDER_EDITOR_SPEC.md`).
 - **Comentários em inglês** (`docs/CODE_COMMENT_LANGUAGE_SPEC.md`): migração do legado por domínio.

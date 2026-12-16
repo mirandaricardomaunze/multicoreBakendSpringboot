@@ -205,15 +205,21 @@ final class UiFormComponentStyler {
         if (Boolean.TRUE.equals(component.getClientProperty("focusBorderWired"))) return;
         component.putClientProperty("focusBorderWired", Boolean.TRUE);
         component.addFocusListener(new FocusAdapter() {
+            // A field marked invalid keeps its red border through focus changes; otherwise moving the
+            // cursor elsewhere would silently erase the mark (VALIDACAO_CAMPOS_SPEC).
             @Override public void focusGained(FocusEvent e) {
                 if (Boolean.TRUE.equals(component.getClientProperty("noFocusBorder"))) return;
-                component.setBorder(fieldBorder(UIHelper.ACCENT, 2));
+                component.setBorder(invalid(component) ? fieldBorder(UIHelper.REJECTED_RED, 2) : fieldBorder(UIHelper.ACCENT, 2));
             }
             @Override public void focusLost(FocusEvent e) {
                 if (Boolean.TRUE.equals(component.getClientProperty("noFocusBorder"))) return;
-                component.setBorder(fieldBorder(UIHelper.BORDER, 1));
+                component.setBorder(invalid(component) ? fieldBorder(UIHelper.REJECTED_RED, 2) : fieldBorder(UIHelper.BORDER, 1));
             }
         });
+    }
+
+    private static boolean invalid(JComponent component) {
+        return component.getClientProperty("validationError") != null;
     }
 
     static void onTextChange(JTextField field, Runnable onChange) {
