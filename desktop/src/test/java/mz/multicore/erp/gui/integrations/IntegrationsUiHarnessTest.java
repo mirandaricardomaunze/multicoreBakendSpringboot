@@ -235,6 +235,28 @@ class IntegrationsUiHarnessTest {
     }
 
     @Test
+    @DisplayName("WH-UI-01: Num ecrã de 720 px as duas tabelas mantêm altura e o separador faz scroll")
+    void whUi01_tabelasNaoFicamEsmagadas() throws Exception {
+        WebhooksPanel panel = loadedWebhooks(mock(WebhookApiClient.class), "ADMIN");
+        onEdt(() -> {
+            panel.setSize(1280, 520);
+            layoutTree(panel);
+            for (JTable table : List.of(panel.subscriptionsTable(), panel.deliveriesTable())) {
+                JViewport viewport = (JViewport) SwingUtilities.getAncestorOfClass(JViewport.class, table);
+                assertThat(viewport.getHeight()).as("altura visível de %s", table.getColumnName(0))
+                        .isGreaterThanOrEqualTo(table.getRowHeight() * WebhooksPanel.MIN_VISIBLE_ROWS);
+            }
+        });
+    }
+
+    private static void layoutTree(Container container) {
+        container.doLayout();
+        for (Component child : container.getComponents()) {
+            if (child instanceof Container nested) layoutTree(nested);
+        }
+    }
+
+    @Test
     @DisplayName("WH-UI-01: A tabela mostra URL, eventos PT-MZ, falhas, criação e estado com desactivação automática")
     void whUi01_tabelaDeWebhooks() throws Exception {
         WebhooksPanel panel = loadedWebhooks(mock(WebhookApiClient.class), "ADMIN");
