@@ -49,6 +49,7 @@ class CompanyIdentityTextTest {
     @Test
     void cp12_linhaLegal_juntaFormaMatriculaCapitalAlvaraCaeERegimeEspecial() {
         Company c = company();
+        c.setName("Sol Comércio");
         c.setLegalForm(CompanyLegalForm.PRIVATE_LIMITED);
         c.setRegistryNumber("100987654");
         c.setShareCapital(new BigDecimal("50000.00"));
@@ -64,6 +65,24 @@ class CompanyIdentityTextTest {
 
         c.setVatRegime(VatRegime.NORMAL);
         assertFalse(CompanyIdentityText.legalLine(c).contains("IVA"), "o regime normal não se imprime");
+    }
+
+    @Test
+    void cp12b_formaJaNaRazaoSocial_naoSeRepeteNaLinhaLegal() {
+        Company c = company(); // "Sol Comércio, Lda"
+        c.setLegalForm(CompanyLegalForm.PRIVATE_LIMITED);
+        c.setRegistryNumber("100987654");
+        assertEquals("Matrícula n.º 100987654", CompanyIdentityText.legalLine(c));
+
+        c.setName("Sol Comércio, LDA.");
+        assertEquals("Matrícula n.º 100987654", CompanyIdentityText.legalLine(c));
+
+        c.setName("Grupo Ilda");
+        assertEquals("Lda · Matrícula n.º 100987654", CompanyIdentityText.legalLine(c), "só a palavra inteira conta");
+
+        c.setName("Banco Sol, SA");
+        c.setLegalForm(CompanyLegalForm.PUBLIC_LIMITED);
+        assertEquals("Matrícula n.º 100987654", CompanyIdentityText.legalLine(c));
     }
 
     @Test

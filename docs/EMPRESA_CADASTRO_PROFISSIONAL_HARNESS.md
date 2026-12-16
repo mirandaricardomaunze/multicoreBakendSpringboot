@@ -14,7 +14,9 @@ Spec: [EMPRESA_CADASTRO_PROFISSIONAL_SPEC.md](EMPRESA_CADASTRO_PROFISSIONAL_SPEC
 | CP-06/07 | `…ServiceTest.cp06/cp07` | Papel ADMIN, plano por omissão, plano escolhido e conta bancária aplicados |
 | CP-08/09 | `PlatformCompanyServiceTest` | O perfil grava-se limpo na criação; editar sem perfil mantém-no |
 | CP-10..14 | `CompanyIdentityTextTest` | Empresa antiga igual a antes; nome comercial e razão social; linha legal; morada; contactos |
+| CP-12b | `CompanyIdentityTextTest.cp12b` | "Lda"/"SA" não se repete na linha legal quando a razão social já termina nela |
 | CP-20..23 | `CompanyContractsValidationTest` | CAE, website, telefone e capital validados; edição valida email e telefone |
+| CP-15 | `PlatformCompanyOnboardingIntegrationTest.cp15` | A empresa nova recebe as taxas de referência e o armazém "Loja" e pode faturar logo |
 | CP-30 | `WalkInClientProviderTest` WI-04 | O "Consumidor Final" de uma empresa nova é criado depois do commit |
 
 ## Ao vivo (desktop + backend de revisão)
@@ -44,3 +46,6 @@ Capturas, a fatura em PDF e o seu texto ficam em `desktop/target/cp-live/`.
   responsável: (1) a empresa nova não tem nenhuma taxa de IVA nem armazém, e não consegue faturar
   sem os criar em Fiscal e Inventário; (2) a assinatura em avaliação aparece com estado "Activa" e
   plano "Avaliação"; (3) com razão social terminada em "Lda", a linha legal da fatura repete "Lda".
+- 2026-12-16 (tarde): resolvidos os achados (1) e (3) por decisão do responsável (SPEC, regra 6b e 7);
+  o (2) fica como está. CP-50 a CP-54 de novo verdes ao vivo: a empresa nova já tem 10 taxas e o armazém
+  "Loja", e a fatura não repete "Lda". Backend 3205 testes, 0 falhas.

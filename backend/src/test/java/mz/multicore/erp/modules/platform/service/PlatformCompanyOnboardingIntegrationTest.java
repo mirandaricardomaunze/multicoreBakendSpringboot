@@ -10,6 +10,11 @@ import mz.multicore.erp.modules.company.repository.CompanyRepository;
 import mz.multicore.erp.modules.financeira.model.TreasuryAccount;
 import mz.multicore.erp.modules.financeira.model.TreasuryAccountType;
 import mz.multicore.erp.modules.financeira.repository.TreasuryAccountRepository;
+import mz.multicore.erp.modules.fiscal.repository.TaxRateRepository;
+import mz.multicore.erp.modules.fiscal.service.MozambicanTaxRates;
+import mz.multicore.erp.modules.inventory.model.Warehouse;
+import mz.multicore.erp.modules.inventory.model.WarehouseType;
+import mz.multicore.erp.modules.inventory.repository.WarehouseRepository;
 import mz.multicore.erp.modules.platform.dto.CompanyProfile;
 import mz.multicore.erp.modules.platform.dto.CreateCompanyRequest;
 import mz.multicore.erp.modules.platform.dto.OnboardCompanyRequest;
@@ -48,6 +53,8 @@ class PlatformCompanyOnboardingIntegrationTest {
     @Autowired private AppUserRepository appUserRepository;
     @Autowired private SubscriptionRepository subscriptionRepository;
     @Autowired private TreasuryAccountRepository treasuryAccountRepository;
+    @Autowired private TaxRateRepository taxRateRepository;
+    @Autowired private WarehouseRepository warehouseRepository;
 
     @BeforeEach
     void setUp() {
@@ -93,6 +100,27 @@ class PlatformCompanyOnboardingIntegrationTest {
         List<TreasuryAccount> accounts = treasuryAccountRepository.findByCompanyIdOrderByName(dto.id());
         assertTrue(accounts.stream().anyMatch(a -> a.getAccountType() == TreasuryAccountType.BANK
                 && "BCI".equals(a.getName()) && a.getAccountNumber().startsWith("0008")));
+    }
+
+    @Test
+    @Transactional
+    void cp15_empresaNovaJaTemTaxasDeIvaEArmazemParaFaturar() {
+        PlatformCompanyDTO dto = onboardingService.onboard(new OnboardCompanyRequest(
+                new CreateCompanyRequest("Pronta a Faturar, Lda", "400777015", null, "Rua da Sé 12", null, profile()),
+                new OnboardCompanyRequest.Administrator("pronta.admin", "Rita Mabunda", "Pronta2026seguro"),
+                null, null));
+
+        for (MozambicanTaxRates.Definition rate : MozambicanTaxRates.ALL) {
+            assertTrue(taxRateRepository.findByCodeAndCompaniesId(rate.code(), dto.id()).isPresent(),
+                    "taxa " + rate.code() + " ligada à empresa nova");
+        }
+        List<Warehouse> warehouses = warehouseRepository.findByCompanyId(dto.id());
+        assertEquals(1, warehouses.size());
+        Warehouse shop = warehouses.get(0);
+        assertEquals("Loja", shop.getName());
+        assertEquals("ARM-01", shop.getWarehouseNumber());
+        assertEquals(WarehouseType.STORE, shop.getType());
+        assertTrue(shop.isSalesWarehouse(), "a loja vende ao balcão");
     }
 
     @Test

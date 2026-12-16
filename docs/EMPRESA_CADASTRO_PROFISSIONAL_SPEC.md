@@ -39,9 +39,16 @@ Harness: [EMPRESA_CADASTRO_PROFISSIONAL_HARNESS.md](EMPRESA_CADASTRO_PROFISSIONA
 6. **O "Consumidor Final" de uma empresa nova é criado depois do commit**
    (`@TransactionalEventListener(AFTER_COMMIT, fallbackExecution = true)`). Se falhar,
    `WalkInClientProvider.getOrCreate()` cria-o na primeira venda.
+6b. **Empresa pronta a faturar (2026-12-16, decisão do responsável):** quando nasce uma empresa
+   (`CompanyCreatedEvent`, na mesma transacção do registo), `CompanyTaxRateBootstrap` liga-lhe as taxas de
+   referência moçambicanas (`MozambicanTaxRates`: IVA 16%, 5%, 0%, isento, retenções, IRPC e ICE) e
+   `CompanyWarehouseBootstrap` cria o armazém "Loja" (ARM-01, loja, vende ao balcão) se ela não tiver
+   nenhum. Antes, a empresa nova não conseguia criar artigos ("Taxa de IVA não encontrada.") nem faturas
+   (sem armazém). As empresas já existentes não são alteradas.
 7. **Documentos**: o título passa a ser o nome comercial, com a razão social por baixo quando os dois
    diferem. Acrescenta-se uma linha legal (forma, matrícula, capital social, alvará, CAE e regime de
-   IVA quando não é o normal), a morada composta (`Company.formattedAddress()`), o telefone alternativo
+   IVA quando não é o normal; a forma abreviada, "Lda" ou "SA", omite-se quando a razão social já
+   termina nela), a morada composta (`Company.formattedAddress()`), o telefone alternativo
    e o website. O texto vem de `CompanyIdentityText`. Os três documentos A4 comerciais (factura,
    encomenda, cotação) passam a partilhar `CompanyDetailsBlock`, em vez de três cópias.
    `CompanyHeaderRenderer`, o talão térmico, o rodapé da factura e o aviso de cobrança usam a mesma
