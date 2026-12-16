@@ -236,15 +236,7 @@ class CompanyWizardLiveTest {
         long vat = -1;
         for (JsonNode r : rates) if ("IVA16".equals(r.path("code").asText())) vat = r.path("id").asLong();
         Files.writeString(OUT.resolve("CP-52_taxas.json"), rates.toString());
-        if (vat < 0) {
-            // Finding: a company registered by the wizard starts with no tax rates. The manager adds
-            // IVA 16% in Fiscal, which links the shared rate, before the first invoice.
-            evidence.add("CP-52 ACHADO: a empresa nova não tem nenhuma taxa de IVA (" + rates.size()
-                    + " taxas); IVA16 adicionado em Fiscal antes da primeira fatura");
-            JsonNode added = http.post("/api/fiscal/tax-rates", JSON.createObjectNode()
-                    .put("code", "IVA16").put("name", "IVA Normal (16%)").put("type", "IVA_STANDARD").put("rate", 0.16));
-            vat = added.path("id").asLong();
-        }
+        assertThat(vat).as("CP-52 a empresa nova já tem IVA 16% (" + rates.size() + " taxas)").isPositive();
         JsonNode categories = http.get("/api/product-categories?companyId=" + company.id());
 
         var product = JSON.createObjectNode()
@@ -258,15 +250,9 @@ class CompanyWizardLiveTest {
                 .put("address", "Rua da Resistência, 10, Maputo").put("paymentTermsDays", 30));
         var invoiceBody = JSON.createObjectNode()
                 .put("clientId", client.path("id").asLong()).put("companyId", company.id());
-        long warehouseId;
-        if (warehouses.size() > 0) {
-            warehouseId = warehouses.get(0).path("id").asLong();
-        } else {
-            evidence.add("CP-52 ACHADO: a empresa nova não tem nenhum armazém; criado «Loja» antes da primeira fatura");
-            warehouseId = http.post("/api/inventory/warehouses", JSON.createObjectNode()
-                    .put("name", "Loja").put("warehouseNumber", "ARM-01").put("companyId", company.id())
-                    .put("type", "STORE").put("allowsSales", true)).path("id").asLong();
-        }
+        assertThat(warehouses).as("CP-52 a empresa nova já tem armazém").hasSize(1);
+        assertThat(warehouses.get(0).path("name").asText()).isEqualTo("Loja");
+        long warehouseId = warehouses.get(0).path("id").asLong();
         invoiceBody.put("warehouseId", warehouseId);
         invoiceBody.putArray("lines").addObject()
                 .put("productId", savedProduct.path("id").asLong()).put("quantity", 2)
@@ -283,10 +269,10 @@ class CompanyWizardLiveTest {
         String flat = text.replaceAll("\\s+", " ");
         assertThat(flat).as("CP-52 nome comercial").containsIgnoringCase("Ferragens do Bairro");
         assertThat(flat).as("CP-52 razão social").contains("Ferragens Cadastro Teste, Lda");
-        assertThat(flat).as("CP-52 linha legal").contains("Lda · Matrícula n.º 100234567").contains("CAE 47520");
+        assertThat(flat).as("CP-52 linha legal").contains("Ferragens Cadastro Teste, Lda Matrícula n.º 100234567").doesNotContain("Lda Lda").contains("CAE 47520");
         assertThat(flat).as("CP-52 morada composta").contains("Avenida Eduardo Mondlane, 1450").contains("Bairro Central").contains("Matola");
         assertThat(flat).as("CP-52 conta bancária").contains("Banco Comercial de Teste").contains("000800001234567890123");
-        evidence.add("CP-52 OK: fatura " + invoice.path("number").asText(invoice.path("id").asText())
+        evidence.add("CP-52 OK: empresa nova já com " + rates.size() + " taxas e o armazém «Loja»; fatura " + invoice.path("number").asText(invoice.path("id").asText())
                 + " A4 com nome comercial, razão social, matrícula, morada composta e conta bancária (PDF em target/cp-live)");
     }
 

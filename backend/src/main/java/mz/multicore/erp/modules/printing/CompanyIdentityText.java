@@ -32,7 +32,13 @@ public final class CompanyIdentityText {
         List<String> parts = new ArrayList<>();
         CompanyLegalForm form = company.getLegalForm();
         if (form != null && form != CompanyLegalForm.OTHER) {
-            parts.add(form.abbreviation() != null ? form.abbreviation() : form.label());
+            String abbreviation = form.abbreviation();
+            if (abbreviation == null) {
+                parts.add(form.label());
+            } else if (!endsWithWord(company.getName(), abbreviation)) {
+                // "Sol Comércio, Lda" already says Lda: repeating it on the next line reads as a mistake.
+                parts.add(abbreviation);
+            }
         }
         if (has(company.getRegistryNumber())) parts.add("Matrícula n.º " + company.getRegistryNumber().trim());
         if (company.getShareCapital() != null && company.getShareCapital().signum() > 0) {
@@ -75,6 +81,18 @@ public final class CompanyIdentityText {
         if (company == null) return fallback;
         String name = company.displayName();
         return has(name) ? name.trim() : fallback;
+    }
+
+    /** True when {@code name} ends with {@code word} as a whole word, ignoring case and a final full stop. */
+    static boolean endsWithWord(String name, String word) {
+        if (!has(name)) return false;
+        String trimmed = name.trim();
+        if (trimmed.endsWith(".")) trimmed = trimmed.substring(0, trimmed.length() - 1);
+        String lower = trimmed.toLowerCase(java.util.Locale.ROOT);
+        String suffix = word.toLowerCase(java.util.Locale.ROOT);
+        if (!lower.endsWith(suffix)) return false;
+        int before = lower.length() - suffix.length() - 1;
+        return before < 0 || !Character.isLetterOrDigit(lower.charAt(before));
     }
 
     private static boolean has(String value) {
