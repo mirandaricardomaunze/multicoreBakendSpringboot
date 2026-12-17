@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8">
+<title>Guia — Registar uma empresa no Multicore ERP</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 4pt; color: #111827; }
+  h2 { font-size: 14pt; margin: 18pt 0 6pt; color: #111827; border-bottom: 2px solid #8b5cf6; padding-bottom: 3pt; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt; color: #111827; }
+  p { margin: 4pt 0; }
+  ul, ol { margin: 4pt 0 4pt 18pt; padding: 0; }
+  li { margin: 2pt 0; }
+  .subtitle { color: #6b7280; font-size: 11pt; margin-bottom: 10pt; }
+  .meta { color: #6b7280; font-size: 9pt; }
+  .cover { border-left: 5px solid #8b5cf6; padding: 6pt 0 6pt 12pt; margin-bottom: 14pt; }
+  .box { border: 1px solid #e5e7eb; border-radius: 6px; padding: 8pt 10pt; margin: 8pt 0; background: #f9fafb; }
+  .warn { border-color: #f59e0b; background: #fffbeb; }
+  .ok { border-color: #10b981; background: #ecfdf5; }
+  .box strong:first-child { display: block; margin-bottom: 2pt; }
+  figure { margin: 8pt 0 10pt; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid #d1d5db; border-radius: 6px; }
+  figure.dialog img { width: 78%; }
+  figcaption { font-size: 8.5pt; color: #6b7280; margin-top: 3pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #e5e7eb; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #f3f4f6; }
+  .req { color: #dc2626; font-weight: 600; }
+  .step { break-before: page; }
+  .k { font-weight: 600; }
+  .toc li { margin: 1pt 0; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Registar uma empresa</h1>
+  <div class="subtitle">Guia passo a passo do assistente "Registar Empresa" — Multicore ERP</div>
+  <div class="meta">Para: super-administrador da plataforma · Versão do programa: 1.0.5 · Dezembro de 2026</div>
+</div>
+
+<h2>Antes de começar</h2>
+<p>Só o <span class="k">super-administrador da plataforma</span> regista empresas. Os utilizadores de uma empresa, incluindo o administrador dela, não vêem este ecrã.</p>
+<p>O assistente tem <span class="k">4 passos</span>. Nada é gravado até carregar em <span class="k">Registar empresa</span>, no último passo. Nesse momento a empresa, o administrador, a assinatura e a conta bancária são criados juntos: se alguma coisa falhar, nada fica gravado.</p>
+<div class="box">
+  <strong>Tenha à mão</strong>
+  <ul>
+    <li>Razão social e <span class="k">NUIT</span> da empresa (9 dígitos). O NUIT não se pode alterar depois.</li>
+    <li>Nome e contactos da pessoa responsável.</li>
+    <li>Nome completo de quem vai administrar a empresa e uma senha inicial para essa pessoa.</li>
+    <li>Opcional: logótipo (imagem), morada, matrícula, alvará, CAE, regime de IVA, banco e NIB.</li>
+  </ul>
+</div>
+
+<h3>Resumo</h3>
+<table>
+  <tr><th style="width:8%">Passo</th><th style="width:28%">Nome</th><th>O que é obrigatório</th></tr>
+  <tr><td>1</td><td>Identificação</td><td>Razão social e NUIT</td></tr>
+  <tr><td>2</td><td>Morada e contactos</td><td>Nada — tudo opcional</td></tr>
+  <tr><td>3</td><td>Dados legais e banco</td><td>Nada — mas banco e n.º de conta vão juntos</td></tr>
+  <tr><td>4</td><td>Administrador e plano</td><td>Nome, utilizador, senha e confirmação</td></tr>
+</table>
+
+<h2>Abrir o assistente</h2>
+<ol>
+  <li>Entre no Multicore com o utilizador <span class="k">super-administrador</span>. O programa abre no módulo <span class="k">Plataforma</span>.</li>
+  <li>No separador <span class="k">Empresas</span>, carregue em <span class="k">Registar Empresa</span> (botão verde, à direita).</li>
+</ol>
+<figure>
+  <img src="registo-empresa-img/00-plataforma-empresas.png" alt="Plataforma, separador Empresas">
+  <figcaption>Plataforma › Empresas. O botão "Registar Empresa" está no canto superior direito (e ao centro quando ainda não há empresas).</figcaption>
+</figure>
+
+<h3>Como se anda no assistente</h3>
+<ul>
+  <li><span class="k">Seguinte</span> avança; <span class="k">Anterior</span> volta atrás sem perder o que escreveu.</li>
+  <li>Os campos com <span class="req">*</span> são obrigatórios.</li>
+  <li>Se faltar alguma coisa, o assistente não avança: aparece um aviso amarelo a dizer o que falta, o campo fica com a borda vermelha e o cursor vai para lá.</li>
+  <li><span class="k">Cancelar</span> fecha sem gravar nada.</li>
+</ul>
+<figure class="dialog">
+  <img src="registo-empresa-img/05-erro-validacao.png" alt="Aviso de passo incompleto">
+  <figcaption>Exemplo: carregou em "Seguinte" sem indicar a razão social.</figcaption>
+</figure>
+
+<div class="step"></div>
+<h2>Passo 1 — Identificação</h2>
+<figure class="dialog">
+  <img src="registo-empresa-img/01-passo.png" alt="Passo 1, Identificação">
+  <figcaption>Passo 1 preenchido com dados de exemplo.</figcaption>
+</figure>
+<table>
+  <tr><th style="width:28%">Campo</th><th>O que pôr</th></tr>
+  <tr><td>Razão social <span class="req">*</span></td><td>O nome legal da empresa, como está na Conservatória. Sai em todas as facturas.</td></tr>
+  <tr><td>Nome comercial</td><td>O nome pelo qual os clientes conhecem a loja. Se o indicar, é o título dos documentos, com a razão social por baixo.</td></tr>
+  <tr><td>NUIT <span class="req">*</span></td><td>Exactamente 9 dígitos. <span class="k">Não pode ser alterado depois do registo</span> — confirme-o bem.</td></tr>
+  <tr><td>Forma jurídica</td><td>Por exemplo, sociedade por quotas ou empresário em nome individual.</td></tr>
+  <tr><td>Logótipo</td><td>"Escolher imagem" — aparece no cabeçalho dos documentos.</td></tr>
+</table>
+
+<div class="step"></div>
+<h2>Passo 2 — Morada e contactos</h2>
+<p>Tudo neste passo é opcional, mas a morada e o telefone saem nas facturas, por isso convém preencher.</p>
+<figure class="dialog">
+  <img src="registo-empresa-img/02-passo.png" alt="Passo 2, Morada e contactos">
+  <figcaption>Passo 2. Os contactos ficam mais abaixo: use a roda do rato para descer.</figcaption>
+</figure>
+<table>
+  <tr><th style="width:28%">Secção</th><th>Campos</th></tr>
+  <tr><td>Morada</td><td>Endereço (rua, n.º), bairro, cidade / localidade, província, código postal.</td></tr>
+  <tr><td>Contactos</td><td>Telefone principal, telefone alternativo, email, website, pessoa de contacto e telefone do contacto.</td></tr>
+</table>
+<p>A <span class="k">pessoa de contacto</span> é quem a plataforma contacta sobre a assinatura e o suporte.</p>
+
+<div class="step"></div>
+<h2>Passo 3 — Dados legais e banco</h2>
+<p>Também opcional. Estes dados saem no cabeçalho das facturas.</p>
+<figure class="dialog">
+  <img src="registo-empresa-img/03-passo.png" alt="Passo 3, Dados legais e banco">
+  <figcaption>Passo 3. A conta bancária fica mais abaixo.</figcaption>
+</figure>
+<table>
+  <tr><th style="width:28%">Campo</th><th>O que pôr</th></tr>
+  <tr><td>Matrícula na Conservatória</td><td>Número de registo comercial.</td></tr>
+  <tr><td>Capital social (MT)</td><td>Um valor, por exemplo <code>50 000,00</code>.</td></tr>
+  <tr><td>Alvará</td><td>Número do alvará da actividade.</td></tr>
+  <tr><td>CAE</td><td>Código da actividade, até 5 dígitos.</td></tr>
+  <tr><td>Regime de IVA</td><td>Um regime diferente do normal é indicado nos documentos.</td></tr>
+  <tr><td>Repartição de finanças</td><td>A repartição onde a empresa está inscrita.</td></tr>
+  <tr><td>Banco e N.º de conta ou NIB</td><td>Saem nas facturas como dados para pagamento por transferência. <span class="k">Preencha os dois ou nenhum.</span> Outras contas abrem-se mais tarde, na tesouraria da empresa.</td></tr>
+</table>
+
+<div class="step"></div>
+<h2>Passo 4 — Administrador e plano</h2>
+<p>No topo aparece um resumo do que vai ser registado. Confira-o antes de terminar.</p>
+<figure class="dialog">
+  <img src="registo-empresa-img/04-passo.png" alt="Passo 4, Administrador e plano">
+  <figcaption>Passo 4, com o resumo no topo e o botão final "Registar empresa".</figcaption>
+</figure>
+<h3>Administrador da empresa</h3>
+<p>É o primeiro utilizador da empresa, com perfil de <span class="k">Administrador</span>. Depois, é ele quem cria os restantes utilizadores.</p>
+<table>
+  <tr><th style="width:28%">Campo</th><th>Regra</th></tr>
+  <tr><td>Nome completo <span class="req">*</span></td><td>Nome da pessoa.</td></tr>
+  <tr><td>Nome de utilizador <span class="req">*</span></td><td>O assistente sugere <code>admin.&lt;primeira palavra da empresa&gt;</code>. De 3 a 50 caracteres, sem espaços, e ainda não usado por outra conta.</td></tr>
+  <tr><td>Senha <span class="req">*</span></td><td>Pelo menos 8 caracteres, com letras e números, e sem conter o nome de utilizador.</td></tr>
+  <tr><td>Confirmar senha <span class="req">*</span></td><td>Igual à senha.</td></tr>
+</table>
+<h3>Assinatura</h3>
+<table>
+  <tr><th style="width:28%">Campo</th><th>O que pôr</th></tr>
+  <tr><td>Plano</td><td>Avaliação (30 dias grátis), Básico, Profissional ou Empresarial.</td></tr>
+  <tr><td>Preço mensal (MT)</td><td>Opcional, por exemplo <code>2 500,00</code>.</td></tr>
+  <tr><td>Válida até</td><td>Data no formato <code>AAAA-MM-DD</code>.</td></tr>
+</table>
+<p>O plano pode ser alterado mais tarde, no separador <span class="k">Assinaturas</span> da Plataforma.</p>
+<p>Para terminar, carregue em <span class="k">Registar empresa</span>.</p>
+
+<h2>Depois do registo</h2>
+<div class="box ok">
+  <strong>O que o sistema faz sozinho</strong>
+  <ul>
+    <li>Cria a empresa, o administrador, a assinatura e a conta bancária (se a indicou).</li>
+    <li>Cria o cliente <span class="k">Consumidor Final</span> para as vendas sem cliente identificado.</li>
+  </ul>
+</div>
+<h3>O que fazer a seguir</h3>
+<ol>
+  <li>Entregue ao administrador da empresa o <span class="k">nome de utilizador</span> e a <span class="k">senha inicial</span>.</li>
+  <li>O administrador entra e, em <span class="k">Configurações › Actividade</span>, escolhe os sectores da empresa.</li>
+  <li>Depois configura o resto em Configurações: utilizadores, documentos e, em cada posto de venda, a balança e a gaveta.</li>
+</ol>
+
+<h2>Problemas frequentes</h2>
+<table>
+  <tr><th style="width:38%">Situação</th><th>O que fazer</th></tr>
+  <tr><td>"O NUIT deve ter 9 dígitos."</td><td>Confirme o NUIT; só aceita números, 9 ao todo.</td></tr>
+  <tr><td>O nome de utilizador já existe.</td><td>Escolha outro, por exemplo junte a cidade: <code>admin.exemplo.maputo</code>. Nada foi gravado.</td></tr>
+  <tr><td>A senha é recusada.</td><td>Use pelo menos 8 caracteres, com letras e números, sem o nome de utilizador.</td></tr>
+  <tr><td>"Indique o número da conta ou o NIB." / "Indique o banco da conta."</td><td>Banco e n.º de conta vão juntos: preencha o que falta ou apague os dois.</td></tr>
+  <tr><td>A empresa ficou registada mas aparece um aviso sobre o logótipo.</td><td><span class="k">Não registe a empresa de novo</span> (o NUIT ficaria duplicado). Em Plataforma › Empresas, seleccione a empresa, edite-a e carregue o logótipo outra vez.</td></tr>
+  <tr><td>É preciso corrigir dados de uma empresa já registada.</td><td>Plataforma › Empresas, seleccione a empresa e edite. A edição tem 3 passos, que se abrem directamente, e o botão <span class="k">Guardar</span> está sempre visível. O NUIT não se altera.</td></tr>
+</table>
+
+</body>
+</html>
