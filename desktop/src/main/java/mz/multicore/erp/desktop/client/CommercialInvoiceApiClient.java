@@ -26,7 +26,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Cliente HTTP especializado para faturas, prestações, recibos, devoluções e radar de cobranças.
+ * Specialised HTTP client for invoices, instalments, receipts, returns and the collections radar.
  */
 @Component
 @Profile("desktop")
@@ -139,7 +139,7 @@ public class CommercialInvoiceApiClient {
                 .getList("/api/comercial/invoices/" + invoiceId + "/installments", InvoiceInstallmentDTO.class);
     }
 
-    /** Recebe o valor por recibo (RC) na conta indicada; o plano de prestações acompanha. */
+    /** Receives the amount by receipt (RC) into the given account; the instalment plan follows along. */
     public List<InvoiceInstallmentDTO> payInvoiceInstallment(Long invoiceId, BigDecimal amount, Long financeAccountId) {
         return clientFactory.authenticatedClient().postForList("/api/comercial/invoices/" + invoiceId
                 + "/installments/pay?amount=" + amount + "&financeAccountId=" + financeAccountId, null, InvoiceInstallmentDTO.class);

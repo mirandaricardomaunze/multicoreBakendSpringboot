@@ -13,7 +13,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.Consumer;
 
-/** Coordenador de apresentação, renderização de linhas de extrato e carregamento assíncrono. */
+/** Coordinator of presentation, statement line rendering and asynchronous loading. */
 public final class SupplierStatementViewCoordinator {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");

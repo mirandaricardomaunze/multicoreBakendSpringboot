@@ -14,7 +14,7 @@ import static mz.multicore.erp.modules.inventory.service.StockMovementRegistrati
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Produto perecível exige validade na compra e na entrada manual; os restantes não. */
+/** A perishable product requires an expiry date on purchase and manual entry; the others do not. */
 class PerishableIntakeRuleTest {
 
     @ParameterizedTest

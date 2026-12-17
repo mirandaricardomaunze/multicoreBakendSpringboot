@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-/** Renderizador A4 do Extrato Canónico de Conta Corrente e Reconciliação de Clientes. */
+/** A4 renderer for the Canonical Customer Current Account Statement and Reconciliation. */
 @Component
 public class CustomerStatementDocumentRenderer {
 

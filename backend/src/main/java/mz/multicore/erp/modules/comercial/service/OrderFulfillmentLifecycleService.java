@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Gestão do ciclo de vida e transições de estado do circuito de separação de encomendas.
+ * Lifecycle management and state transitions of the order picking circuit.
  */
 @Service
 public class OrderFulfillmentLifecycleService {

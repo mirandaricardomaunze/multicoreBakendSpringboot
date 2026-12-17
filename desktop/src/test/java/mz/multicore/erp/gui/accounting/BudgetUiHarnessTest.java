@@ -48,10 +48,10 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * Harness de UI do orçamento (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4.3, §4.4).
- * OR-UI-01: Contabilidade › Orçamento — grelha anual conta × centro × 12 meses, copiar do ano anterior, gravar.
- * OR-UI-02: Contabilidade › Real vs Orçado com desvios em {@code StatusTone}, alertas no sino e aviso em toast
- * (o relay do cabeçalho X-Operation-Warning está em {@code OperationWarningRelayTest}).
+ * Budget UI harness (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4.3, §4.4).
+ * OR-UI-01: Accounting › Budget: annual grid of account × center × 12 months, copy from the previous year, save.
+ * OR-UI-02: Accounting › Real vs Orçado with variances in {@code StatusTone}, alerts in the bell and a warning toast
+ * (the X-Operation-Warning header relay is in {@code OperationWarningRelayTest}).
  */
 class BudgetUiHarnessTest {
 

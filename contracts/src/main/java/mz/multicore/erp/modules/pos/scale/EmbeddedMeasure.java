@@ -1,9 +1,9 @@
 package mz.multicore.erp.modules.pos.scale;
 
 /**
- * O que a etiqueta da balança traz embutido no código de barras de medida variável:
- * o <b>peso</b> (o POS calcula o preço = peso × preço/kg) ou o <b>preço total</b> já
- * calculado pela balança (o POS deriva o peso = preço ÷ preço/kg).
+ * What the scale label embeds in the variable-measure barcode:
+ * the <b>weight</b> (the POS computes price = weight × price/kg) or the <b>total price</b> already
+ * calculated by the scale (the POS derives weight = price ÷ price/kg).
  */
 public enum EmbeddedMeasure {
     WEIGHT,

@@ -14,7 +14,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Harness de validação dos atalhos rápidos de teclado no POS (KEY-01 a KEY-10).
+ * Validation harness for POS quick keyboard shortcuts (KEY-01 to KEY-10).
  */
 public class PosKeyboardShortcutsHarnessTest {
 

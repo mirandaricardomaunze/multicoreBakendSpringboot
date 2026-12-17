@@ -7,7 +7,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 
 /**
- * Renderizador visual especializado para a matriz de aging, crachás de risco e situação.
+ * Specialised visual renderer for the aging matrix, risk badges and status.
  */
 public class CreditRiskCellRenderer extends DefaultTableCellRenderer {
 
@@ -17,7 +17,7 @@ public class CreditRiskCellRenderer extends DefaultTableCellRenderer {
 
         setHorizontalAlignment(SwingConstants.LEFT);
 
-        // Alinhamento à direita para valores monetários e atrasos
+        // Right alignment for monetary values and overdue amounts
         if (col >= 3 && col <= 12) {
             setHorizontalAlignment(SwingConstants.RIGHT);
         }
@@ -42,7 +42,7 @@ public class CreditRiskCellRenderer extends DefaultTableCellRenderer {
                 }
             }
 
-            // Destaque na coluna 14 (Situação)
+            // Highlight in column 14 (Situação)
             if (col == 14 && value != null) {
                 String str = value.toString();
                 if ("BLOQUEADO".equalsIgnoreCase(str)) {

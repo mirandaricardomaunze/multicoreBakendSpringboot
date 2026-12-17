@@ -3,11 +3,11 @@ package mz.multicore.erp.modules.comercial.dto;
 import java.math.BigDecimal;
 
 /**
- * Análise de elegibilidade de crédito de um cliente para encomenda e faturação a prazo.
+ * Credit eligibility analysis of a client for ordering and for invoicing on credit terms.
  *
- * <p>Usado no desktop e no backend para determinar se o cliente pode comprar a prazo ou se
- * deve ser estritamente limitado a pronto pagamento devido a restrições de crédito (mora de
- * faturas vencidas, limite esgotado ou ausência de cadastro de cliente).
+ * <p>Used on the desktop and in the backend to determine whether the client can buy on credit or
+ * must be strictly limited to cash payment due to credit restrictions (arrears on
+ * overdue invoices, exhausted limit or no client record).
  */
 public record ClientCreditEligibilityDTO(
         Long clientId,

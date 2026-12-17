@@ -16,8 +16,8 @@ public record DocumentCurrency(String currency, BigDecimal exchangeRate) {
     public static final BigDecimal BASE_RATE = BigDecimal.ONE.setScale(RATE_SCALE);
 
     /**
-     * Valor nesta moeda convertido para a moeda base a este câmbio (2 casas, HALF_UP). Na moeda base (câmbio 1) o
-     * valor passa tal como veio.
+     * Amount in this currency converted to the base currency at this rate (2 decimals, HALF_UP). In the base currency
+     * (rate 1) the amount passes through unchanged.
      */
     public BigDecimal toBaseAmount(BigDecimal amount) {
         if (exchangeRate.compareTo(BigDecimal.ONE) == 0) return amount;

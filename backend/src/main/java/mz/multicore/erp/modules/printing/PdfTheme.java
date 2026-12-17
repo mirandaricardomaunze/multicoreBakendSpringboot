@@ -19,7 +19,7 @@ public final class PdfTheme {
     public static final Color TEXT = new Color(17, 24, 39);
     public static final Color TOTAL_ROW_BG = new Color(245, 247, 250);
     public static final Color ROW_ALT = new Color(249, 250, 251);
-    /** Vermelho de anulação — carimbos de documento sem valor (folha de obra anulada). */
+    /** Cancellation red, for stamps on documents with no value (cancelled job sheet). */
     public static final Color DANGER = new Color(185, 28, 28);
 
     public static final float MARGIN_LEFT = 24f;
@@ -32,8 +32,8 @@ public final class PdfTheme {
     private PdfTheme() {}
 
     /**
-     * Cor de destaque do modelo de documento da empresa ({@code #RRGGBB}, já validada pelo
-     * {@code DocumentAccentColorPolicy}); sem cor própria usa {@link #BRAND} (MODELOS_DOCUMENTO_SPEC §3.1).
+     * Accent colour of the company document template ({@code #RRGGBB}, already validated by
+     * {@code DocumentAccentColorPolicy}); with no colour of its own it uses {@link #BRAND} (MODELOS_DOCUMENTO_SPEC §3.1).
      */
     public static Color accentOrDefault(String hex) {
         if (hex == null || hex.isBlank()) {

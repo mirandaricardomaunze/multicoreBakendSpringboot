@@ -13,8 +13,8 @@ import java.awt.*;
 import java.util.function.Function;
 
 /**
- * Diálogo compacto de autorização por PIN de gestor de 4 dígitos.
- * Permite que um gerente aprove operações sensíveis (ex: desconto, cancelamento) em tempo real.
+ * Compact dialog for authorization by a 4-digit manager PIN.
+ * Lets a manager approve sensitive operations (e.g. discount, cancellation) in real time.
  */
 public class ManagerPinDialog {
 

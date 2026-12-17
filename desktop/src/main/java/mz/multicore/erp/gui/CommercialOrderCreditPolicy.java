@@ -6,7 +6,7 @@ import mz.multicore.erp.modules.comercial.dto.ClientDTO;
 import javax.swing.JComboBox;
 
 /**
- * Gestão de elegibilidade, restrições e políticas de crédito do cliente no editor de encomendas.
+ * Management of client credit eligibility, restrictions and policies in the order editor.
  */
 final class CommercialOrderCreditPolicy {
 

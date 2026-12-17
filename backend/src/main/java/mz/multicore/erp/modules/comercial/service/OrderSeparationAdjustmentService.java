@@ -20,8 +20,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Regista as alterações feitas a encomendas que já estavam com o armazém e imprime a folha de ajuste
- * com a última revisão. Ver docs/ORDER_EDITOR_SPEC.md §Alteração em separação.
+ * Records the changes made to orders that were already with the warehouse and prints the adjustment sheet
+ * with the latest revision. See docs/ORDER_EDITOR_SPEC.md §Alteração em separação.
  */
 @Service
 public class OrderSeparationAdjustmentService {
@@ -43,7 +43,7 @@ public class OrderSeparationAdjustmentService {
         this.renderer = renderer;
     }
 
-    /** Grava a revisão seguinte e o evento da encomenda. Chamado dentro da transacção da alteração. */
+    /** Saves the next revision and the order event. Called within the change's transaction. */
     void record(Order order, String previousStatus, List<OrderSeparationAmendment.Change> changes) {
         int revision = adjustmentRepository.findLatestRevision(order.getId()) + 1;
         String user = CurrentUserContext.getUsername();

@@ -10,16 +10,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * "Exportar PDF" de uma listagem — um só sítio, para todos os ecrãs.
+ * "Exportar PDF" of a list, in one single place for all screens.
  *
- * <p>O desktop chegou a desenhar estas exportações sozinho e saíam folhas <b>sem os dados da
- * empresa</b>: sem nome, sem NUIT, sem morada. Papel que não diz quem o emitiu, contra o que a
- * {@code DADOS_EMPRESA_DOCUMENTOS_SPEC} exige de todos os documentos imprimíveis. A empresa vive
- * no servidor — o desktop é um cliente fino — por isso a listagem sobe e desce PDF, com o mesmo
- * cabeçalho da factura e da guia.</p>
+ * <p>The desktop used to draw these exports on its own and the sheets came out <b>without the company
+ * data</b>: no name, no NUIT, no address. Paper that does not say who issued it, contrary to what
+ * {@code DADOS_EMPRESA_DOCUMENTOS_SPEC} requires of every printable document. The company lives
+ * on the server (the desktop is a thin client), so the list is sent up and a PDF comes back, with the same
+ * header as the invoice and the delivery note.</p>
  *
- * <p>Leva <b>o que o operador filtrou</b>, todas as páginas: a paginação é para ler, não define o
- * que se exporta. Ver {@link ClientTablePagination#filteredModelRows(JTable)}.</p>
+ * <p>It carries <b>what the operator filtered</b>, all pages: pagination is for reading, it does not define
+ * what gets exported. See {@link ClientTablePagination#filteredModelRows(JTable)}.</p>
  */
 public final class TableExportAction {
 
@@ -27,12 +27,12 @@ public final class TableExportAction {
     }
 
     /**
-     * Exporta a listagem visível e abre o modal de impressão.
+     * Exports the visible list and opens the print modal.
      *
-     * @param owner    componente sobre o qual o progresso e o modal aparecem
-     * @param table    tabela a exportar (filtros respeitados, paginação ignorada)
-     * @param title    título do relatório, como sai no PDF (ex.: {@code "Clientes"})
-     * @param baseName nome-base do ficheiro (ex.: {@code "clientes"}); leva o sufixo {@code -export}
+     * @param owner    component over which the progress and the modal appear
+     * @param table    table to export (filters respected, pagination ignored)
+     * @param title    report title, as it appears in the PDF (e.g. {@code "Clientes"})
+     * @param baseName base file name (e.g. {@code "clientes"}); gets the {@code -export} suffix
      */
     public static void export(Component owner, PrintApiClient printApiClient, JTable table,
                               String title, String baseName) {
@@ -56,8 +56,8 @@ public final class TableExportAction {
     }
 
     /**
-     * O que está no ecrã, em texto. As células vão já formatadas — é o que o operador leu, e é o
-     * que ele espera reencontrar no papel.
+     * What is on screen, as text. Cells go already formatted: it is what the operator read, and what
+     * they expect to find again on paper.
      */
     static TableExportRequest snapshot(String title, JTable table, List<Integer> modelRows) {
         int columns = table.getColumnCount();
@@ -76,7 +76,7 @@ public final class TableExportAction {
         return new TableExportRequest(title, headers, rows);
     }
 
-    /** O texto que a coluna mostra: "1.460,00 MT" e não "1460.00". Ver {@link CellText}. */
+    /** The text the column shows: "1.460,00 MT" and not "1460.00". See {@link CellText}. */
     static String displayedText(JTable table, int modelRow, int viewColumn) {
         return CellText.displayed(table, modelRow, viewColumn);
     }

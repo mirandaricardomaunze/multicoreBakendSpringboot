@@ -19,8 +19,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Regras puras da recepção conferida: impressão digital SHA-256 para idempotência, indexação das
- * linhas declaradas e validação de quantidades/motivo de divergência.
+ * Pure rules of verified receipt: SHA-256 fingerprint for idempotency, indexing of the declared
+ * lines and validation of quantities/discrepancy reason.
  */
 public final class StockTransferReceiptValidator {
 

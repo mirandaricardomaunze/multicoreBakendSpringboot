@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.StringJoiner;
 
-/** Traduz o código de uma acção de auditoria para texto que o utilizador entende. */
+/** Translates an audit action code into text the user understands. */
 public final class AuditActionLabels {
 
     private static final Map<String, String> SUBJECTS = new LinkedHashMap<>();

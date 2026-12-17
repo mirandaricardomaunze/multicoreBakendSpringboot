@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Serviço de orquestração do assistente de devoluções no backoffice com reintegração FEFO.
+ * Orchestration service for the back-office returns wizard with FEFO restocking.
  */
 @Service
 public class SalesReturnService {

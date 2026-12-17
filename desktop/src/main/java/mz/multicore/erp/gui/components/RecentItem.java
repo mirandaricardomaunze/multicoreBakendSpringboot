@@ -1,8 +1,8 @@
 package mz.multicore.erp.gui.components;
 
 /**
- * Representa um registo de atividade ou entidade visitada recentemente no ERP.
- * Imutável e com suporte a cálculo ergonómico de tempo decorrido.
+ * Represents a record of an activity or entity recently visited in the ERP.
+ * Immutable and supports ergonomic elapsed-time calculation.
  */
 public record RecentItem(
         String id,

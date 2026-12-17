@@ -6,9 +6,9 @@ import mz.multicore.erp.modules.dataimport.dto.ImportPreviewDTO;
 import org.springframework.stereotype.Component;
 
 /**
- * Grava as dívidas de clientes classificadas pelo {@link OpeningReceivableImportService} (IMPORTACAO_DADOS_SPEC §5.2).
- * Tudo ou nada: com algum {@code ERRO} não grava nenhuma linha. Cada linha {@code NOVO} vira um documento "Saldo
- * Inicial" (série SI) pelo serviço do comercial, dono das facturas. A transacção é a da confirmação que o chama.
+ * Saves the client debts classified by {@link OpeningReceivableImportService} (IMPORTACAO_DADOS_SPEC §5.2).
+ * All or nothing: with any {@code ERRO} it saves no rows. Each {@code NOVO} row becomes a "Saldo
+ * Inicial" document (series SI) through the commercial service, owner of invoices. The transaction is that of the confirmation that calls it.
  */
 @Component
 public class OpeningReceivableWriter {
@@ -19,7 +19,7 @@ public class OpeningReceivableWriter {
         this.commandService = commandService;
     }
 
-    /** Recusa o ficheiro com erros e grava as linhas pela ordem do ficheiro; devolve a classificação gravada. */
+    /** Rejects the file if it has errors and saves the rows in file order; returns the classification that was saved. */
     ImportPreviewDTO write(ImportPlan<CreateOpeningReceivableRequest> plan) {
         plan.requireNoErrors().toWrite().forEach(commandService::create);
         return plan.preview();

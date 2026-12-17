@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Coordenador de visualização, Quick Peek e anulação de recibos comerciais.
+ * Coordinator of viewing, Quick Peek and voiding of commercial receipts.
  */
 public final class ReceiptsViewCoordinator {
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");

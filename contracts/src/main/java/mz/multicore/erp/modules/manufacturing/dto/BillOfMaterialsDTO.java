@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Representação imutável de uma ficha técnica (BOM).
+ * Immutable representation of a bill of materials (BOM).
  */
 public record BillOfMaterialsDTO(
         Long id,

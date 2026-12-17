@@ -71,14 +71,14 @@ class OrderPrintServiceTest {
         client.setId(3L);
         client.setName("Miranda");
         client.setTaxId("000000000");
-        client.setAddress("—"); // Traço sentinela não deve sair impresso
+        client.setAddress("—"); // The sentinel dash must not be printed
 
         Product product = new Product();
         product.setId(10L);
         product.setName("Arroz Agulha 5kg");
         product.setBarcode("5601000000017");
         product.setReference("MRC-0001");
-        product.setGrossUnitWeightKg(BigDecimal.ZERO); // Peso zero não deve aparecer como linha isolada
+        product.setGrossUnitWeightKg(BigDecimal.ZERO); // Zero weight must not appear as a standalone line
 
         Order order = new Order();
         order.setId(100L);
@@ -114,13 +114,13 @@ class OrderPrintServiceTest {
         assertTrue(text.contains("Estado:"), text);
         assertTrue(text.contains("Por faturar") || text.contains("Por facturar") || text.contains("Pendente de aprovação"), text);
 
-        // O traço sentinela de endereço não deve ser impresso
+        // The address sentinel dash must not be printed
         assertFalse(text.contains("NUIT: 000000000\n—") || text.contains("000000000\n—"), "Não deve conter traço solto: " + text);
 
-        // Peso zero não deve ser impresso
+        // Zero weight must not be printed
         assertFalse(text.contains("Peso bruto total: 0.000 kg"), "Não deve imprimir peso zero: " + text);
 
-        // Validade fictícia e lote legado não devem poluir a descrição
+        // A fictitious expiry date and legacy batch must not pollute the description
         assertFalse(text.contains("Val: 31/12/9999"), "Não deve conter data fictícia 9999: " + text);
         assertFalse(text.contains("LEGACY-1"), "Não deve conter lote LEGACY-1 na descrição: " + text);
 

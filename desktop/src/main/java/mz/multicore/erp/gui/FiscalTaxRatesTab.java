@@ -63,7 +63,7 @@ final class FiscalTaxRatesTab {
         UIHelper.styleScrollPane(scroll);
 
         TableQuickPeekController.install(taxRatesTable, card, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             peek.setHeaderIcon("fas-balance-scale", UIHelper.ACCENT_BLUE);
             peek.setTitle(String.valueOf(taxRatesModel.getValueAt(row, 1)));
             peek.setSubtitle("Código: " + taxRatesModel.getValueAt(row, 0) + " • " + taxRatesModel.getValueAt(row, 2));

@@ -8,12 +8,12 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 /**
- * Registo de que uma empresa foi vista a usar uma dada versão do programa.
+ * Record that a company was seen using a given version of the program.
  *
- * <p><b>Para que serve:</b> antes de subir a versão mínima é preciso saber quem fica de fora.
- * Sem isto, decidir era às cegas — podia-se bloquear cinco lojas sem sequer saber que existiam
- * nessa versão. Uma linha por (empresa, versão): não é um histórico de acessos, é uma fotografia
- * de quem está em quê.
+ * <p><b>What it is for:</b> before raising the minimum version one must know who gets left out.
+ * Without this, deciding was blind — five stores could be blocked without even knowing they existed
+ * on that version. One row per (company, version): it is not an access history, it is a snapshot
+ * of who is on what.
  */
 @Entity
 @Table(name = "client_version_sightings", uniqueConstraints = @UniqueConstraint(
@@ -26,14 +26,14 @@ public class ClientVersionSighting extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Empresa que estava activa no pedido. */
+    /** Company that was active on the request. */
     @Column(name = "company_id", nullable = false)
     private Long companyId;
 
     @Column(name = "client_version", nullable = false, length = 40)
     private String clientVersion;
 
-    /** Último utilizador visto nesta versão — ajuda a saber a quem telefonar. */
+    /** Last user seen on this version — helps know whom to phone. */
     @Column(name = "last_username", length = 80)
     private String lastUsername;
 

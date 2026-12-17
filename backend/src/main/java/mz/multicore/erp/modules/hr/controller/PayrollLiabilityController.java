@@ -21,9 +21,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Retenções da folha e valores legais de RH. Controller próprio, e não mais um bloco no
- * {@code HRController}, pelo mesmo motivo dos contratos e do ponto: é um assunto inteiro.
- * Ver docs/RH_COMPLETO_SPEC.md §B5 e §6.
+ * Payroll withholdings and statutory HR values. Dedicated controller rather than another block in
+ * {@code HRController}, for the same reason as contracts and time tracking: it is a full subject.
+ * See docs/RH_COMPLETO_SPEC.md §B5 and §6.
  */
 @RestController
 @RequestMapping("/api/hr/payroll")
@@ -43,7 +43,7 @@ public class PayrollLiabilityController {
         return ResponseEntity.ok(liabilityService.list());
     }
 
-    /** As que já estão atrasadas, as que estão a ≤7 dias do prazo e as que não têm prazo definido. */
+    /** Those already overdue, those due within 7 days or less, and those with no due date defined. */
     @GetMapping("/liabilities/alerts")
     public ResponseEntity<List<PayrollLiabilityDTO>> liabilityAlerts() {
         return ResponseEntity.ok(liabilityService.dueAlerts());
@@ -56,8 +56,8 @@ public class PayrollLiabilityController {
     }
 
     /**
-     * Reapura as obrigações de um período a partir dos recibos já pagos. Existe para quem tinha
-     * folhas pagas antes deste bloco: sem isto, o passado ficava sem obrigação nenhuma registada.
+     * Recomputes a period's obligations from the payslips already paid. It exists for those who had
+     * payrolls paid before this block: without it, the past would have no obligation registered at all.
      */
     @PostMapping("/liabilities/accrue/{year}/{month}")
     public ResponseEntity<List<PayrollLiabilityDTO>> accrue(@PathVariable int year,

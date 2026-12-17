@@ -40,7 +40,7 @@ public class ApprovalService {
         this(requestRepository, historyRepository, callbacks, companyLookup, null, null);
     }
 
-    /** Construtor retrocompatível com providers dos Lookups do inventário. */
+    /** Backward-compatible constructor with providers of the inventory Lookups. */
     public ApprovalService(ApprovalRequestRepository requestRepository, ApprovalHistoryRepository historyRepository,
                            List<ApprovalCallback> callbacks, CompanyLookup companyLookup,
                            ObjectProvider<StockTransferLookup> stockTransferLookup,
@@ -88,13 +88,13 @@ public class ApprovalService {
         lifecycleService.cancelPendingForDocument(documentType, documentId, reason);
     }
 
-    /** Pedido pendente de um documento, procurado na base (sem carregar a fila inteira). */
+    /** Pending request of a document, looked up in the database (without loading the whole queue). */
     @Transactional(readOnly = true)
     public java.util.Optional<Long> findPendingRequestId(String documentType, Long documentId) {
         return lifecycleService.findPendingRequestId(documentType, documentId);
     }
 
-    /** O documento foi aprovado por um gerente ou administrador (não automaticamente). */
+    /** The document was approved by a manager or administrator (not automatically). */
     @Transactional(readOnly = true)
     public boolean wasApprovedByPerson(String documentType, Long documentId) {
         return lifecycleService.wasApprovedByPerson(documentType, documentId);

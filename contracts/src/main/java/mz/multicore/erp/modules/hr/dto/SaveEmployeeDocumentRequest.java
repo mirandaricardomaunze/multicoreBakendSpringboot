@@ -6,8 +6,8 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 /**
- * @param expiryDate nulo é uma resposta legítima — significa <b>não caduca</b> (NUIT, BI vitalício),
- *                   e não "ainda não preenchi". É por isso que não é obrigatório.
+ * @param expiryDate null is a legitimate answer — it means <b>does not expire</b> (NUIT, lifetime BI),
+ *                   and not "not filled in yet". That is why it is not required.
  */
 public record SaveEmployeeDocumentRequest(
         @NotNull(message = "Indique o colaborador.") Long employeeId,

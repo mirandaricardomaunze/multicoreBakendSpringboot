@@ -4,12 +4,12 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Uma retenção da folha foi entregue ao Estado.
+ * A payroll withholding was remitted to the State.
  *
- * <p>Fecha o par do {@link PayslipPaidEvent}: aquele <b>cria</b> a dívida ao Estado no razão, este
- * <b>liquida-a</b>. Sem o segundo, a conta de retenções a entregar crescia para sempre e o
- * balancete deixava de bater com a realidade — o dinheiro tinha saído da caixa e a dívida continuava
- * lá.
+ * <p>Closes the pair with {@link PayslipPaidEvent}: that one <b>creates</b> the debt to the State in the ledger, this one
+ * <b>settles it</b>. Without the second, the withholdings-payable account would grow forever and the
+ * trial balance would stop matching reality: the money had left the till and the debt was still
+ * there.
  *
  * @param liabilityType IRPS · INSS_TRABALHADOR · INSS_PATRONAL
  */

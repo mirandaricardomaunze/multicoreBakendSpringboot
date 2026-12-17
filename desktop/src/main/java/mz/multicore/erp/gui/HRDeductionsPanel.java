@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Separador dos descontos, adiantamentos e empréstimos da folha de pagamentos de RH.
+ * Tab for deductions, advances and loans of the HR payroll.
  */
 final class HRDeductionsPanel {
 
@@ -77,7 +77,7 @@ final class HRDeductionsPanel {
         UIHelper.styleScrollPane(scroll);
 
         TableQuickPeekController.install(table, card, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the template row
             peek.setHeaderIcon("fas-hand-holding-usd", UIHelper.ACCENT_BLUE);
             peek.setTitle(String.valueOf(model.getValueAt(row, 1)));
             peek.setSubtitle(String.valueOf(model.getValueAt(row, 2)) + " • " + model.getValueAt(row, 3));

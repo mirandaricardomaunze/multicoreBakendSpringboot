@@ -40,10 +40,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * B6 do harness do RH (RHC-60..63).
+ * B6 of the HR harness (RHC-60..63).
  *
- * <p>O caso que carrega a classe é o adiantamento: até aqui <b>saía da caixa e nunca voltava</b>,
- * porque nada o ligava ao recibo do período.
+ * <p>The case that carries the class is the advance: until now it <b>left the cash register and never came back</b>,
+ * because nothing linked it to the period's payslip.
  */
 class PayrollDeductionServiceTest {
 
@@ -100,7 +100,7 @@ class PayrollDeductionServiceTest {
 
     @Test
     void advance_isDiscountedOnThePeriodPayslip() { // RHC-60 — a outra metade
-        // Sair da caixa já saía. O que faltava era voltar.
+        // Leaving the cash register already happened. What was missing was coming back.
         when(deductionRepository.findApplicable(5L, COMPANY, AGOSTO_FIM))
                 .thenReturn(List.of(advance("5000")));
 
@@ -124,8 +124,8 @@ class PayrollDeductionServiceTest {
 
     @Test
     void loan_lastInstallmentNeverGoesBelowZero() { // RHC-61
-        // Prestação de 2.000 com 1.500 por liquidar: leva 1.500, não 2.000. Sem isto, o colaborador
-        // acabaria a pagar mais do que pediu emprestado.
+        // Instalment of 2,000 with 1,500 outstanding: takes 1,500, not 2,000. Without this, the employee
+        // would end up paying back more than was borrowed.
         PayrollDeduction loan = loan("12000", "2000", 6);
         when(deductionRepository.findApplicable(5L, COMPANY, AGOSTO_FIM)).thenReturn(List.of(loan));
         when(lineRepository.sumApplied(9L)).thenReturn(new BigDecimal("10500"));
@@ -147,7 +147,7 @@ class PayrollDeductionServiceTest {
 
     @Test
     void recurringDeduction_stopsAfterItsEndDate() { // RHC-62
-        // A vigência é a consulta, não uma volta ao if: um desconto fora de prazo nem chega aqui.
+        // Validity is the query, not a fallback to the if: a deduction outside its period does not even get here.
         when(deductionRepository.findApplicable(5L, COMPANY, AGOSTO_FIM)).thenReturn(List.of());
 
         assertEquals(0, BigDecimal.ZERO.compareTo(service.applyTo(payslip(), new BigDecimal("25000"))));
@@ -155,8 +155,8 @@ class PayrollDeductionServiceTest {
 
     @Test
     void deduction_neverTakesMoreThanTheSalaryLeaves() {
-        // Não se pode tirar a um colaborador dinheiro que ele não recebeu. O que não couber
-        // continua em dívida — não é erro nenhum, é o único desfecho honesto.
+        // Money the employee did not receive cannot be taken from them. Whatever does not fit
+        // stays outstanding; that is no error, it is the only honest outcome.
         when(deductionRepository.findApplicable(5L, COMPANY, AGOSTO_FIM))
                 .thenReturn(List.of(advance("5000")));
 
@@ -167,8 +167,8 @@ class PayrollDeductionServiceTest {
 
     @Test
     void twoDeductions_theOlderOneIsServedFirst() {
-        // Com salário a menos, a ordem tem de ser previsível — senão o líquido do colaborador
-        // dependia do que a base de dados devolvesse primeiro.
+        // With too little salary, the order must be predictable, otherwise the employee's net pay
+        // depended on whatever the database returned first.
         PayrollDeduction older = advance("3000");
         older.setId(9L);
         older.setDescription("Adiantamento de Julho");
@@ -190,7 +190,7 @@ class PayrollDeductionServiceTest {
 
     @Test
     void cancellingAPayslip_putsTheInstallmentsBackInDebt() {
-        // Sem isto, o empréstimo ficava pago com dinheiro que ninguém chegou a descontar.
+        // Without this, the loan would end up repaid with money nobody actually deducted.
         service.releaseFromPayslip(4L);
 
         verify(lineRepository).deleteByPayslipId(4L);

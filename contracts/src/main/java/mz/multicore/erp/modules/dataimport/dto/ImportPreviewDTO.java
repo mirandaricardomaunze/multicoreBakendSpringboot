@@ -3,9 +3,9 @@ package mz.multicore.erp.modules.dataimport.dto;
 import java.util.List;
 
 /**
- * Pré-visualização de um ficheiro de importação (IMPORTACAO_DADOS_SPEC §3.1): o estado de cada linha,
- * as colunas do ficheiro que o modelo não conhece (ignoradas e anunciadas) e, nos artigos, as categorias
- * que serão criadas na confirmação (§4.3).
+ * Preview of an import file (IMPORTACAO_DADOS_SPEC §3.1): the status of each row,
+ * the file columns the template does not know (ignored and reported) and, for products, the categories
+ * that will be created on confirmation (§4.3).
  */
 public record ImportPreviewDTO(List<ImportRowDTO> rows, List<String> extraColumns, List<String> categoriesToCreate) {
 
@@ -15,7 +15,7 @@ public record ImportPreviewDTO(List<ImportRowDTO> rows, List<String> extraColumn
         categoriesToCreate = categoriesToCreate == null ? List.of() : List.copyOf(categoriesToCreate);
     }
 
-    /** Pré-visualização sem categorias a criar (clientes, fornecedores). */
+    /** Preview without categories to create (clients, suppliers). */
     public ImportPreviewDTO(List<ImportRowDTO> rows, List<String> extraColumns) {
         this(rows, extraColumns, List.of());
     }
@@ -24,7 +24,7 @@ public record ImportPreviewDTO(List<ImportRowDTO> rows, List<String> extraColumn
         return rows.stream().filter(row -> row.status() == status).count();
     }
 
-    /** Com qualquer erro nada pode ser gravado (tudo ou nada). */
+    /** With any error nothing can be saved (all or nothing). */
     public boolean hasErrors() {
         return count(ImportRowStatus.ERRO) > 0;
     }

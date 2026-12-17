@@ -2,6 +2,6 @@ package mz.multicore.erp.modules.intelligence.dto;
 
 import java.math.BigDecimal;
 
-/** Métrica agregada que sustenta a resposta do assistente. */
+/** Aggregated metric that supports the assistant's answer. */
 public record AiEvidenceDTO(String metric, String label, BigDecimal value, String period) {
 }

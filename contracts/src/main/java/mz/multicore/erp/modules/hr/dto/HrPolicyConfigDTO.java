@@ -3,8 +3,8 @@ package mz.multicore.erp.modules.hr.dto;
 import java.time.LocalDate;
 
 /**
- * Os valores legais em vigor numa empresa (§6 da RH_COMPLETO_SPEC). Campos nulos significam
- * <b>por confirmar com o contabilista</b>, e é isso que o painel mostra — não um zero.
+ * The legal values in force in a company (§6 of RH_COMPLETO_SPEC). Null fields mean
+ * <b>to be confirmed with the accountant</b>, and that is what the panel shows — not a zero.
  */
 public record HrPolicyConfigDTO(
         Long id,

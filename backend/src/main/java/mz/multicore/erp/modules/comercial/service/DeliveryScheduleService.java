@@ -20,8 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 
 /**
- * Agenda a entrega das guias de remessa aprovadas: dia, período e camião (docs/ENTREGAS_AGENDA_PROVA_SPEC.md
- * §3.1). Agendar não mexe no stock — ele já saiu na aprovação da guia.
+ * Schedules the delivery of approved delivery guides: day, period and truck (docs/ENTREGAS_AGENDA_PROVA_SPEC.md
+ * §3.1). Scheduling does not touch stock - it already left on approval of the guide.
  */
 @Service
 public class DeliveryScheduleService {
@@ -41,7 +41,7 @@ public class DeliveryScheduleService {
         this.auditLogService = auditLogService;
     }
 
-    /** Agenda ou reagenda; uma entrega "Não entregue" volta a "Agendada". */
+    /** Schedules or reschedules; a "Não entregue" delivery goes back to "Agendada". */
     @Transactional
     public DeliveryScheduleDTO schedule(Long guideId, ScheduleDeliveryRequest request) {
         if (request == null || request.scheduledDate() == null) {
@@ -86,7 +86,7 @@ public class DeliveryScheduleService {
         return toDTO(saved);
     }
 
-    /** Uma entrega agendada que não chegou ao cliente: fica "Não entregue" com o motivo, até ser reagendada. */
+    /** A scheduled delivery that did not reach the customer: it becomes "Não entregue" with the reason, until rescheduled. */
     @Transactional
     public DeliveryScheduleDTO markNotDelivered(Long guideId, MarkNotDeliveredRequest request) {
         String reason = request == null || request.reason() == null ? "" : request.reason().strip();
@@ -113,7 +113,7 @@ public class DeliveryScheduleService {
         return toDTO(saved);
     }
 
-    /** Bloqueia a linha da guia na empresa activa e carrega-a (guia de outra empresa → recusada). */
+    /** Locks the guide row in the active company and loads it (guide from another company -> refused). */
     private DeliveryGuide lockGuide(Long guideId, Long companyId) {
         guideRepository.findForUpdate(guideId, companyId);
         return queryService.load(guideId);

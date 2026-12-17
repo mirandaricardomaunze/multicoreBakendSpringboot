@@ -7,8 +7,8 @@ import javax.swing.JScrollBar;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Testes das acções de scroll da {@link TableNavigator} sobre uma {@link JScrollBar} com modelo
- * conhecido (sem display). Molde: {@code TableFilterTest}. Cenários TN-01..TN-07.
+ * Tests of {@link TableNavigator}'s scroll actions on a {@link JScrollBar} with a known
+ * model (no display). Template: {@code TableFilterTest}. Scenarios TN-01..TN-07.
  */
 class TableNavigatorTest {
 

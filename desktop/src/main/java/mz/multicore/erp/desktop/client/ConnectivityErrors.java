@@ -6,8 +6,8 @@ import java.net.UnknownHostException;
 import java.util.Locale;
 
 /**
- * Distingue "o servidor não respondeu" (rede em baixo, timeout, gateway indisponível) de "o servidor respondeu
- * e recusou". Só o primeiro caso autoriza os circuitos de contingência sem ligação (POS e talão de levantamento).
+ * Distinguishes "the server did not respond" (network down, timeout, gateway unavailable) from "the server responded
+ * and refused". Only the first case authorises the offline contingency circuits (POS and withdrawal slip).
  */
 public final class ConnectivityErrors {
 

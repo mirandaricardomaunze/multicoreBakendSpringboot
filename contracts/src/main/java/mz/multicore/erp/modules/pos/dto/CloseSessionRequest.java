@@ -9,15 +9,15 @@ public record CloseSessionRequest(
         @NotNull(message = "Saldo real de fecho é obrigatório.")
         @PositiveOrZero(message = "Saldo real não pode ser negativo.") BigDecimal closingBalanceReal,
 
-        // Opcional: conta de tesouraria que recebe o depósito do numerário da sessão.
-        // Se null, a sessão fecha sem gerar o depósito automático.
+        // Optional: treasury account that receives the deposit of the session's cash.
+        // If null, the session closes without generating the automatic deposit.
         Long depositAccountId,
 
-        // Opcional: notas / justificação de quebra ou sobra do fecho cego
+        // Optional: notes / justification for a shortage or surplus on the blind closing
         @jakarta.validation.constraints.Size(max = 500, message = "As notas de fecho não podem exceder 500 caracteres.")
         String notes,
 
-        // Opcional: JSON com a contagem das notas e moedas
+        // Optional: JSON with the count of notes and coins
         @jakarta.validation.constraints.Size(max = 5000, message = "O detalhe de contagem excede o limite permitido.")
         String cashBreakdownJson
 ) {

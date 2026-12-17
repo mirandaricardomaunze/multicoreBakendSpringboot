@@ -6,8 +6,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Política canónica de senhas do Multicore ERP.
- * Define requisitos mínimos de segurança para prevenir senhas triviais e ataques de dicionário.
+ * Canonical password policy of Multicore ERP.
+ * Defines minimum security requirements to prevent trivial passwords and dictionary attacks.
  */
 public final class PasswordPolicy {
 
@@ -30,11 +30,11 @@ public final class PasswordPolicy {
     }
 
     /**
-     * Valida a senha contra os requisitos de segurança.
+     * Validates the password against the security requirements.
      *
-     * @param password Senha em texto simples a validar
-     * @param username Nome de utilizador associado (opcional, para prevenir senhas com o próprio utilizador)
-     * @throws BusinessRuleException se a senha violar qualquer requisito de segurança
+     * @param password Plain-text password to validate
+     * @param username Associated username (optional, to prevent passwords that contain the username)
+     * @throws BusinessRuleException if the password violates any security requirement
      */
     public static void validate(String password, String username) {
         if (password == null || password.isBlank()) {

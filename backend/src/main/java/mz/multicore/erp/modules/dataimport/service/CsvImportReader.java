@@ -14,11 +14,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Lê ficheiros CSV de importação de outro ERP (IMPORTACAO_DADOS_SPEC §3.2).
+ * Reads import CSV files coming from another ERP (IMPORTACAO_DADOS_SPEC §3.2).
  *
- * <p>Classe pura, sem Spring: recebe os bytes do ficheiro e devolve o texto.
- * UTF-8 (com ou sem BOM) é a codificação preferida; se os bytes não forem UTF-8
- * válido, o ficheiro é lido como Windows-1252 (exportações do Excel e do Primavera).</p>
+ * <p>Pure class, no Spring: receives the file bytes and returns the text.
+ * UTF-8 (with or without BOM) is the preferred encoding; if the bytes are not valid
+ * UTF-8, the file is read as Windows-1252 (Excel and Primavera exports).</p>
  */
 public class CsvImportReader {
 
@@ -34,8 +34,8 @@ public class CsvImportReader {
     public static final int MAX_DATA_LINES = 5_000;
 
     /**
-     * Converte os bytes do ficheiro em texto, sem BOM, com os acentos intactos.
-     * Ficheiro acima de {@link #MAX_FILE_BYTES} é recusado.
+     * Converts the file bytes to text, without BOM, with accents intact.
+     * A file larger than {@link #MAX_FILE_BYTES} is rejected.
      */
     public String decode(byte[] content) {
         if (content == null || content.length == 0) {
@@ -67,9 +67,9 @@ public class CsvImportReader {
     }
 
     /**
-     * Parte o texto nas linhas não vazias (a primeira é o cabeçalho), cada uma com o seu número no
-     * ficheiro, contando o cabeçalho como linha 1. Linhas vazias ou só com espaços são ignoradas.
-     * Mais de {@link #MAX_DATA_LINES} linhas de dados recusa o ficheiro.
+     * Splits the text into non-empty lines (the first is the header), each with its number in the
+     * file, counting the header as line 1. Empty or whitespace-only lines are ignored.
+     * More than {@link #MAX_DATA_LINES} data lines causes the file to be rejected.
      */
     public List<CsvLine> lines(String text) {
         String[] physical = text.split("\\r?\\n|\\r", -1);
@@ -86,8 +86,8 @@ public class CsvImportReader {
     }
 
     /**
-     * Detecta o separador na linha de cabeçalho: {@code ;} ou {@code ,}, o que aparecer mais vezes
-     * fora de aspas. Em empate (ou nenhum) vale {@code ;}, o separador do modelo.
+     * Detects the separator in the header line: {@code ;} or {@code ,}, whichever appears more often
+     * outside quotes. On a tie (or none) {@code ;} applies, the template's separator.
      */
     public char detectSeparator(String headerLine) {
         int semicolons = 0;
@@ -107,8 +107,8 @@ public class CsvImportReader {
     }
 
     /**
-     * Parte uma linha nos seus campos. Campos entre aspas podem conter o separador;
-     * {@code ""} dentro de aspas vale uma aspa.
+     * Splits a line into its fields. Quoted fields may contain the separator;
+     * {@code ""} inside quotes stands for one quote.
      */
     public List<String> parseLine(String line, char separator) {
         List<String> fields = new ArrayList<>();
@@ -139,9 +139,9 @@ public class CsvImportReader {
     }
 
     /**
-     * Reconhece as colunas do cabeçalho pelo nome do modelo, sem distinguir maiúsculas, acentos nem
-     * espaços nas pontas. Coluna obrigatória em falta recusa o ficheiro inteiro; colunas a mais são
-     * ignoradas e devolvidas em {@link CsvHeader#extraColumns()} para serem anunciadas.
+     * Recognises the header columns by the template name, ignoring case, accents and surrounding
+     * whitespace. A missing required column rejects the whole file; extra columns are
+     * ignored and returned in {@link CsvHeader#extraColumns()} so they can be reported.
      */
     public CsvHeader readHeader(List<String> headerFields, List<String> requiredColumns, List<String> optionalColumns) {
         Map<String, String> known = new LinkedHashMap<>();
@@ -172,8 +172,8 @@ public class CsvImportReader {
     }
 
     /**
-     * Lê o ficheiro inteiro: descodifica, detecta o separador, reconhece o cabeçalho e separa os campos
-     * de cada linha de dados. Ficheiro vazio (sem cabeçalho) é recusado.
+     * Reads the whole file: decodes it, detects the separator, recognises the header and splits the fields
+     * of each data line. An empty file (no header) is rejected.
      */
     public CsvTable read(byte[] content, List<String> requiredColumns, List<String> optionalColumns) {
         List<CsvLine> lines = lines(decode(content));

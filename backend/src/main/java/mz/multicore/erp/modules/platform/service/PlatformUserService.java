@@ -17,9 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Gestão global de utilizadores pelo superadmin — visão de todas as empresas (o
- * {@code AppUserService} é limitado à empresa activa). Activar/desactivar, repor senha, conceder/
- * revogar acesso a empresas e mudar papel. Guardado por SUPERADMIN e auditado.
+ * Global user management by the superadmin — view across all companies (the
+ * {@code AppUserService} is limited to the active company). Activate/deactivate, reset password, grant/
+ * revoke access to companies and change role. Guarded by SUPERADMIN and audited.
  */
 @Service
 public class PlatformUserService {

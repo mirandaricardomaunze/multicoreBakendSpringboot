@@ -33,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-/** Aviso do plano por email: quem recebe, e o plano nunca depende do envio. */
+/** Plan notice by email: who receives it, and the plan never depends on the sending. */
 class SubscriptionNoticeServiceTest {
 
     private SubscriptionRepository subscriptionRepository;

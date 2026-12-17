@@ -19,8 +19,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Cotação ao cliente — a proposta de preço que antecede a encomenda.
- * Orquestrador modular delegando para serviços especializados. Ver docs/COTACAO_SPEC.md.
+ * Customer quotation - the price proposal that precedes the order.
+ * Modular orchestrator delegating to specialised services. See docs/COTACAO_SPEC.md.
  */
 @Service
 public class QuotationService {
@@ -38,7 +38,7 @@ public class QuotationService {
         this.queryService = queryService;
     }
 
-    /** Construtor para retrocompatibilidade com suites de teste legadas. */
+    /** Constructor for backward compatibility with legacy test suites. */
     public QuotationService(QuotationRepository quotationRepository,
                             ClientRepository clientRepository,
                             ProductRepository productRepository,

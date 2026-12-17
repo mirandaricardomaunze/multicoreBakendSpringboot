@@ -19,11 +19,11 @@ public record CreateTicketRequest(
     /** Nome do enum {@code TicketPriority}. Nulo/vazio = NORMAL. */
     String priority,
 
-    /** Técnico responsável. Opcional — um pedido pode entrar sem dono e ser atribuído depois. */
+    /** Responsible technician. Optional: a request can come in with no owner and be assigned later. */
     @Size(max = 255, message = "O nome do técnico não pode exceder 255 caracteres.")
     String assignedTechnician
 ) {
-    /** Compatibilidade com quem abre um pedido simples (povoamento, testes, integrações antigas). */
+    /** Compatibility for those opening a simple request (seeding, tests, legacy integrations). */
     public CreateTicketRequest(Long clientId, String subject, String description) {
         this(clientId, subject, description, null, null);
     }

@@ -11,8 +11,8 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Gestão e apresentação do estado da assinatura corporativa da empresa,
- * alertas de validade e acionamento de renovação/ativação de planos.
+ * Management and display of the company's corporate subscription status,
+ * validity alerts and triggering of plan renewal/activation.
  */
 final class ConfigSubscriptionPanel {
 

@@ -127,7 +127,7 @@ public class AiManagementAssistantService {
         return "vendas";
     }
 
-    /** O fornecedor externo recebe a intenção permitida, nunca o texto livre que pode conter PII. */
+    /** The external provider receives the permitted intent, never free text that may contain PII. */
     private String safeIntent(String question) {
         return switch (topic(question)) {
             case "stock" -> "Analise o risco agregado de ruptura e sugira prioridades de reposição.";

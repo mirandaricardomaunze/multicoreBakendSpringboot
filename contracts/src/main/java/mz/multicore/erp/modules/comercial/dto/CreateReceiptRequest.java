@@ -5,7 +5,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 
 import java.math.BigDecimal;
 
-/** Liquidação de uma fatura: conta de tesouraria, método e valor pago. */
+/** Settlement of an invoice: treasury account, method and amount paid. */
 public record CreateReceiptRequest(
         @NotNull(message = "Fatura é obrigatória.") Long invoiceId,
         @NotNull(message = "Conta de tesouraria é obrigatória.") Long treasuryAccountId,

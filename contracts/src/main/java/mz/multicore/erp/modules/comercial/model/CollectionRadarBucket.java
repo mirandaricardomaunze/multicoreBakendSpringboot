@@ -31,8 +31,8 @@ public enum CollectionRadarBucket {
     }
 
     /**
-     * Classifica a fatura com base na diferença em dias entre a data de referência e a data de vencimento.
-     * @param daysUntilDue dias até o vencimento (negativo = já vencido, zero = vence hoje, positivo = vence no futuro)
+     * Classifies the invoice based on the difference in days between the reference date and the due date.
+     * @param daysUntilDue days until due (negative = already overdue, zero = due today, positive = due in the future)
      */
     public static CollectionRadarBucket of(int daysUntilDue) {
         if (daysUntilDue < -15) return CRITICAL_OVERDUE;

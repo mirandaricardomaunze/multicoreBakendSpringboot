@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Testes do {@link ScaleBarcodeParser} (SB-01..SB-10) — lógica pura, sem Spring.
- * Formato de referência (defaults): prefixo {@code 2} + PLU 5 + peso 6 (gramas) + dígito de controlo.
+ * Tests of {@link ScaleBarcodeParser} (SB-01..SB-10): pure logic, no Spring.
+ * Reference format (defaults): prefix {@code 2} + 5-digit PLU + 6-digit weight (grams) + check digit.
  */
 class ScaleBarcodeParserTest {
 
@@ -39,7 +39,7 @@ class ScaleBarcodeParserTest {
         assertEquals(0, new BigDecimal("123.50").compareTo(priceParser.priceMt(parsed.get())));
     }
 
-    // SB-03 — EAN de fabricante (prefixo diferente) não é etiqueta de balança
+    // SB-03: a manufacturer EAN (different prefix) is not a scale label
     @Test
     void ignoresNonScaleEan() {
         assertTrue(weightParser.parse("5601234567890").isEmpty());
@@ -51,13 +51,13 @@ class ScaleBarcodeParserTest {
         assertTrue(weightParser.parse("20004200150").isEmpty());
     }
 
-    // SB-05 — código não-numérico é ignorado
+    // SB-05: a non-numeric code is ignored
     @Test
     void ignoresNonNumeric() {
         assertTrue(weightParser.parse("2000420ABC000").isEmpty());
     }
 
-    // SB-06 — desactivado por configuração: tudo é tratado como código normal
+    // SB-06: disabled by configuration: everything is treated as a normal code
     @Test
     void disabledFormatParsesNothing() {
         ScaleBarcodeParser off = new ScaleBarcodeParser(new ScaleBarcodeFormat(
@@ -65,7 +65,7 @@ class ScaleBarcodeParserTest {
         assertTrue(off.parse("2000420015000").isEmpty());
     }
 
-    // SB-07 — configuração inválida (campos não somam 13) falha em segurança
+    // SB-07: invalid configuration (fields do not add up to 13) fails safe
     @Test
     void invalidFormatFailsSafe() {
         ScaleBarcodeParser bad = new ScaleBarcodeParser(new ScaleBarcodeFormat(
@@ -85,7 +85,7 @@ class ScaleBarcodeParserTest {
         assertEquals(1500L, parsed.get().measure());
     }
 
-    // SB-09 — espaços nas pontas são tolerados
+    // SB-09: leading and trailing spaces are tolerated
     @Test
     void trimsWhitespace() {
         assertTrue(weightParser.parse("  2000420015000  ").isPresent());

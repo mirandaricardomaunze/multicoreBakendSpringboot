@@ -5,8 +5,8 @@ import javax.swing.JPanel;
 import java.awt.Color;
 
 /**
- * Tokens visuais do painel de TV Executiva: a única fonte de cores do pacote.
- * Tema escuro "Slate" (fundo azul-noite, cartões um tom acima) e claro "Executive Light".
+ * Visual tokens of the Executive TV dashboard: the package's only source of colours.
+ * Dark theme "Slate" (night-blue background, cards one shade above) and light "Executive Light".
  */
 public final class ExecutiveTvTheme {
 
@@ -49,7 +49,7 @@ public final class ExecutiveTvTheme {
         return lightMode ? new Color(148, 163, 184) : new Color(94, 110, 135);
     }
 
-    /** Paleta categórica das unidades de negócio (gráfico de participação). */
+    /** Categorical palette for the business units (share chart). */
     public static Color seriesColor(int index) {
         Color[] palette = {
                 new Color(59, 130, 246), new Color(16, 185, 129), new Color(245, 158, 11),
@@ -67,7 +67,7 @@ public final class ExecutiveTvTheme {
                 (int) Math.round(base.getBlue() + (accent.getBlue() - base.getBlue()) * a));
     }
 
-    /** Cor em notação CSS, para as propriedades de estilo do FlatLaf. */
+    /** Colour in CSS notation, for FlatLaf style properties. */
     public static String hex(Color c) {
         return String.format("#%02x%02x%02x", c.getRed(), c.getGreen(), c.getBlue());
     }

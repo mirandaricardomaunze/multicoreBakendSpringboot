@@ -107,7 +107,7 @@ public class CommercialPostingHandler {
                 event.receiptId(), event.receiptNumber(), event.date(), "Anulação do recebimento ");
     }
 
-    /** Estorna trocando débitos e créditos, no centro de cada partida original se activo (CC-05); o original fica. */
+    /** Reverses by swapping debits and credits, on the center of each original line if active (CC-05); the original stays. */
     private void postReversal(Long companyId, JournalSource original, JournalSource reversal,
                               Long documentId, String documentNumber, LocalDate date, String description) {
         if (!postingHelper.canPost(companyId)) return;

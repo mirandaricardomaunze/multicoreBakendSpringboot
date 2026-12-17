@@ -13,8 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Porta de leitura da frota para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2): viaturas e, por
- * serem do agregado mais próximo, abastecimentos e manifestos de carga.
+ * Fleet read port for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2): vehicles and, since
+ * they belong to the closest aggregate, refuelling records and cargo manifests.
  */
 @Service
 @Transactional(readOnly = true)
@@ -35,7 +35,7 @@ public class VehicleLookup {
         this.manifestRepository = manifestRepository;
     }
 
-    /** Viaturas da empresa, ordenadas pela matrícula. */
+    /** The company's vehicles, ordered by licence plate. */
     public List<Vehicle> listForCompany(Long companyId) {
         if (companyId == null) {
             return List.of();
@@ -43,7 +43,7 @@ public class VehicleLookup {
         return vehicleRepository.findByCompanyIdOrderByLicensePlateAsc(companyId);
     }
 
-    /** Viatura da empresa; de outra empresa ou inexistente é recusada da mesma forma. */
+    /** Company vehicle; one from another company or non-existent is refused in the same way. */
     public Vehicle requireForCompany(Long vehicleId, Long companyId) {
         if (vehicleId == null || companyId == null) {
             throw new BusinessRuleException(VEHICLE_NOT_FOUND);
@@ -57,7 +57,7 @@ public class VehicleLookup {
         return companyId == null ? List.of() : fuelLogRepository.findByVehicleCompanyIdAndLogTimestampAfter(companyId, since);
     }
 
-    /** Abastecimentos da viatura, do mais recente para o mais antigo. */
+    /** The vehicle's refuelling records, from most recent to oldest. */
     public List<FuelLog> listFuelLogsForVehicle(Long vehicleId) {
         if (vehicleId == null) {
             return List.of();
@@ -65,7 +65,7 @@ public class VehicleLookup {
         return fuelLogRepository.findByVehicleIdOrderByLogTimestampDesc(vehicleId);
     }
 
-    /** Manifesto de carga da empresa com as paragens carregadas. */
+    /** The company's cargo manifest with the stops loaded. */
     public FleetManifest requireManifestForCompany(Long manifestId, Long companyId) {
         if (manifestId == null || companyId == null) {
             throw new BusinessRuleException(MANIFEST_NOT_FOUND);

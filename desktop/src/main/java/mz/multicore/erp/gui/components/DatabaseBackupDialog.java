@@ -12,7 +12,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Diálogo executivo para cópias de segurança (Backup) e verificação de integridade da base de dados.
+ * Executive dialog for backups and database integrity verification.
  */
 public class DatabaseBackupDialog extends JDialog {
 
@@ -50,7 +50,7 @@ public class DatabaseBackupDialog extends JDialog {
         JPanel root = DialogChrome.frame("fas-database", "Cópias de Segurança & Integridade",
                 "Geração de cópias completas dos dados e validação de arquivos.", null, null);
 
-        // Painel Central com Cartões
+        // Central panel with cards
         JPanel center = new JPanel(new BorderLayout(0, 12));
         center.setOpaque(false);
 

@@ -3,7 +3,7 @@ package mz.multicore.erp.architecture.events;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** Facto contabilistico emitido quando uma fatura de compra entra no sistema. */
+/** Accounting fact emitted when a purchase invoice enters the system. */
 public record PurchaseRegisteredEvent(
         Long companyId,
         Long purchaseId,

@@ -42,13 +42,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * B2 do harness do RH (RHC-20..29). O que está sob teste é o <b>apuramento</b>: é dele que sai o
- * número que vai parar ao recibo, e é ele que hoje não existe (o campo é digitado à mão).
+ * B2 of the HR harness (RHC-20..29). What is under test is the <b>computation</b>: it produces the
+ * number that ends up on the payslip, and it is what does not exist today (the field is typed by hand).
  */
 class TimeSheetServiceTest {
 
     private static final Long COMPANY = 7L;
-    /** Junho de 2026: começa a uma segunda-feira, o que torna as contas verificáveis à mão. */
+    /** June 2026: starts on a Monday, which makes the numbers checkable by hand. */
     private static final int YEAR = 2026;
     private static final int MONTH = 6;
 
@@ -117,7 +117,7 @@ class TimeSheetServiceTest {
 
     @Test
     void recordEntry_nightShiftCrossingMidnight_countsEightHoursNotSixteen() { // RHC-22
-        // Quem entra às 22:00 e sai às 06:00 trabalhou oito horas. Tratar a saída "anterior" como
+        // Someone who clocks in at 22:00 and out at 06:00 worked eight hours. Treating the "earlier" clock-out as
         // erro perderia o turno da noite inteiro.
         var dto = service.recordEntry(request(LocalDate.of(YEAR, MONTH, 1),
                 LocalTime.of(22, 0), LocalTime.of(6, 0), 0));
@@ -145,8 +145,8 @@ class TimeSheetServiceTest {
 
     @Test
     void monthlySheet_splitsOvertimeByTier() { // RHC-23/29
-        // Três dias úteis: um normal (8h), um com 2h extra a acabar de dia, um com 2h extra a
-        // acabar dentro da janela nocturna. Somá-las perderia a distinção que decide o pagamento.
+        // Three working days: one normal (8h), one with 2h overtime ending in the daytime, one with 2h overtime
+        // ending within the night window. Summing them would lose the distinction that decides the payment.
         withContract();
         when(timeEntryRepository.findByPeriod(eq(COMPANY), any(), any())).thenReturn(List.of(
                 entry(LocalDate.of(YEAR, MONTH, 1), LocalTime.of(8, 0), LocalTime.of(16, 0), 0),
@@ -163,7 +163,7 @@ class TimeSheetServiceTest {
 
     @Test
     void monthlySheet_restDayHoursAreAllExtraordinary() { // RHC-29
-        // 2026-06-06 é sábado, dia de descanso neste horário: as 6 horas contam todas como
+        // 2026-06-06 is a Saturday, a rest day on this schedule: all 6 hours count as
         // extraordinárias, nenhuma como normal.
         withContract();
         when(timeEntryRepository.findByPeriod(eq(COMPANY), any(), any())).thenReturn(List.of(
@@ -192,7 +192,7 @@ class TimeSheetServiceTest {
 
     @Test
     void monthlySheet_lateArrivalRespectsTolerance() {
-        // Entrada prevista 08:00 com 10 minutos de tolerância: 08:09 não é atraso, 08:20 é.
+        // Expected start 08:00 with 10 minutes tolerance: 08:09 is not late, 08:20 is.
         withContract();
         when(timeEntryRepository.findByPeriod(eq(COMPANY), any(), any())).thenReturn(List.of(
                 entry(LocalDate.of(YEAR, MONTH, 1), LocalTime.of(8, 9), LocalTime.of(17, 0), 0),
@@ -203,7 +203,7 @@ class TimeSheetServiceTest {
 
     @Test
     void monthlySheet_ignoresEmployeeWithoutContractInPeriod() {
-        // Mesma regra da folha salarial: sem contrato vigente não há expectativa nenhuma.
+        // Same rule as payroll: with no contract in force there is no expectation at all.
         when(employeeRepository.findByCompanyIdOrderByName(COMPANY)).thenReturn(List.of(employee()));
         when(contractService.findContractInPeriod(eq(5L), any(), any())).thenReturn(Optional.empty());
         when(timeEntryRepository.findByPeriod(eq(COMPANY), any(), any())).thenReturn(List.of());
@@ -254,14 +254,14 @@ class TimeSheetServiceTest {
         verify(auditLogService).logCurrent(eq("TIMESHEET_REOPEN"), any());
     }
 
-    // ─── RHC-24: a falta nasce do ponto, não é digitada ───────────────────────
+    // ─── RHC-24: the absence arises from time tracking, it is not typed ───────────────────────
 
     @Test
     void closing_generatesPendingAbsencesForDaysWithoutEntries() { // RHC-24
         withContract();
         when(timeSheetRepository.findByCompanyIdAndYearAndMonth(COMPANY, YEAR, MONTH))
                 .thenReturn(Optional.empty());
-        // Só o dia 1 tem marcação; os outros 21 dias úteis de Junho ficam sem.
+        // Only day 1 has an entry; the other 21 working days of June have none.
         when(timeEntryRepository.findByPeriod(eq(COMPANY), any(), any())).thenReturn(List.of(
                 entry(LocalDate.of(YEAR, MONTH, 1), LocalTime.of(8, 0), LocalTime.of(16, 0), 0)));
         when(timeEntryRepository.existsByCompanyIdAndEmployeeIdAndEntryDate(
@@ -273,8 +273,8 @@ class TimeSheetServiceTest {
         ArgumentCaptor<Absence> saved = ArgumentCaptor.forClass(Absence.class);
         verify(absenceRepository, times(21)).save(saved.capture());
         Absence first = saved.getAllValues().get(0);
-        // Nasce POR JUSTIFICAR e não INJUSTIFICADA: o desconto só olha para as injustificadas,
-        // pelo que uma ausência ainda por explicar não tira dinheiro a ninguém antes de alguém decidir.
+        // Created as POR JUSTIFICAR and not INJUSTIFICADA: the deduction only looks at unjustified ones,
+        // so an absence not yet explained takes money from nobody before someone decides.
         assertEquals("PENDING_JUSTIFICATION", first.getAbsenceType());
         assertEquals(1, first.getTotalDays());
     }
@@ -304,7 +304,7 @@ class TimeSheetServiceTest {
 
         ArgumentCaptor<Absence> saved = ArgumentCaptor.forClass(Absence.class);
         verify(absenceRepository, times(22)).save(saved.capture());
-        // Junho de 2026 tem 30 dias e 22 úteis: nenhum sábado ou domingo pode ter gerado falta.
+        // June 2026 has 30 days and 22 working days: no Saturday or Sunday may have generated an absence.
         assertEquals(0, saved.getAllValues().stream()
                 .filter(a -> a.getStartDate().getDayOfWeek().getValue() >= 6).count());
     }

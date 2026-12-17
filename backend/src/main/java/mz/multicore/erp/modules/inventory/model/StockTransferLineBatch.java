@@ -8,8 +8,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Parcela de lote de uma linha de transferência que saiu da origem e está em trânsito.
- * Registada no despacho e creditada no destino na recepção.
+ * Batch portion of a transfer line that left the source and is in transit.
+ * Recorded at dispatch and credited at the destination on receipt.
  */
 @Entity
 @Table(name = "stock_transfer_line_batches")
@@ -34,7 +34,7 @@ public class StockTransferLineBatch {
     @Column(name = "quantity", nullable = false, precision = 14, scale = 3)
     private BigDecimal quantity;
 
-    /** Parte desta parcela que entrou no destino; o restante voltou à origem. */
+    /** Part of this portion that entered the destination; the remainder went back to the source. */
     @Column(name = "received_quantity", precision = 14, scale = 3)
     private BigDecimal receivedQuantity;
 }

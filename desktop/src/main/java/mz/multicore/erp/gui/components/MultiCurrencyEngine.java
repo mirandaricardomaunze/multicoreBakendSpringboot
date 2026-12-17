@@ -7,8 +7,8 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Motor canónico de conversão multimoeda e câmbios para o POS e Faturação.
- * Moeda Base: MZN (Metical Moçambicano).
+ * Canonical multi-currency conversion and exchange-rate engine for the POS and Invoicing.
+ * Base currency: MZN (Mozambican Metical).
  */
 public class MultiCurrencyEngine {
 
@@ -76,7 +76,7 @@ public class MultiCurrencyEngine {
         return change.max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
     }
 
-    /** Formata o montante com o símbolo da moeda correspondente. */
+    /** Formats the amount with the corresponding currency symbol. */
     public static String formatCurrency(BigDecimal amount, Currency currency) {
         // pt-MZ, like every other amount on screen: 1.460,00 (never 1,460.00 nor "null").
         String formatted = DisplayNumbers.money(amount);

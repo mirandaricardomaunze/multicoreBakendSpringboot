@@ -12,7 +12,7 @@ import javax.swing.table.DefaultTableModel;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Operações assíncronas de execução, auditoria e verificação de cópias de segurança.
+ * Asynchronous operations for running, auditing and verifying backups.
  */
 public final class ConfigBackupOperations {
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");

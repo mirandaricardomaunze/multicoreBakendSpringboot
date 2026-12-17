@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Harness de auditoria e testes unitários para a decomposição do ExecutiveTvDashboardDialog.
+ * Audit harness and unit tests for the decomposition of ExecutiveTvDashboardDialog.
  */
 class ExecutiveTvDashboardDecompositionHarnessTest {
 
@@ -177,7 +177,7 @@ class ExecutiveTvDashboardDecompositionHarnessTest {
 
     private void assertNoForbiddenUnicode(String text) {
         for (char c : text.toCharArray()) {
-            // Rejeita emojis ou caracteres especiais da faixa suplementar ou símbolos gráficos
+            // Rejects emojis or special characters from the supplementary plane or graphic symbols
             assertTrue(c < 0x2000 || c > 0x2bff, "Caractere potencialmente não suportado em Java 2D Windows: " + c);
         }
     }

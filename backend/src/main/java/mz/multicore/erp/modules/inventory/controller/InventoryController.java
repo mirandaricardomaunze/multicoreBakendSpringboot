@@ -26,7 +26,7 @@ public class InventoryController {
         return ResponseEntity.ok(inventoryService.findWarehousesByCompany(companyId));
     }
 
-    /** Armazéns que permitem vendas ao balcão (POS) — só estes aparecem no seletor de caixa. */
+    /** Warehouses that allow counter sales (POS); only these appear in the cash register selector. */
     @GetMapping("/warehouses/sales")
     public ResponseEntity<List<WarehouseDTO>> getSalesWarehouses(@RequestParam Long companyId) {
         return ResponseEntity.ok(inventoryService.getSalesWarehousesByCompany(companyId)

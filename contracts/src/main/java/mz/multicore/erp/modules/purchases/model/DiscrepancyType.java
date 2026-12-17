@@ -1,18 +1,18 @@
 package mz.multicore.erp.modules.purchases.model;
 
 /**
- * Tipo de divergência na conferência à chegada.
+ * Type of discrepancy in the goods-receipt check.
  *
- * <p>São coisas diferentes e tratam-se de forma diferente: a mercadoria danificada <b>chegou</b>
- * (o fornecedor entregou e vai querer receber), a que falta <b>não chegou</b>. Metê-las no mesmo
- * saco era perder a única informação que serve para reclamar.
+ * <p>They are different things and are handled differently: damaged goods <b>arrived</b>
+ * (the supplier delivered and will want to be paid), missing goods <b>did not arrive</b>. Lumping them
+ * together would lose the only information that is useful for making a claim.
  */
 public enum DiscrepancyType {
 
-    /** Chegou, mas estragada ou fora de condições — não entra em stock. */
+    /** Arrived, but damaged or out of condition: does not enter stock. */
     DAMAGED("Danificada"),
 
-    /** Não chegou e o operador declara que não virá (fecho curto da linha). */
+    /** Did not arrive and the operator declares it will not (short close of the line). */
     MISSING("Em falta");
 
     private final String label;

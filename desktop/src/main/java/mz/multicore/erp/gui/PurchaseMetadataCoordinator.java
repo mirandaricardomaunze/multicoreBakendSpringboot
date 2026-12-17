@@ -12,8 +12,8 @@ import java.math.RoundingMode;
 import java.util.List;
 
 /**
- * Coordenador assíncrono para carregamento e sincronização de metadados
- * do domínio de compras: fornecedores, armazéns, contas e catálogo de produtos.
+ * Asynchronous coordinator for loading and synchronising metadata
+ * of the purchasing domain: suppliers, warehouses, accounts and product catalogue.
  */
 final class PurchaseMetadataCoordinator {
 

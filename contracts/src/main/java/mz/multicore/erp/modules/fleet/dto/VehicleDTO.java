@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Representação imutável de uma viatura da frota.
+ * Immutable representation of a fleet vehicle.
  */
 public record VehicleDTO(
         Long id,

@@ -39,7 +39,7 @@ public class AutomaticPostingService {
         this.operationsPostingHandler = operationsPostingHandler;
     }
 
-    /** Construtor para retrocompatibilidade com testes legados. */
+    /** Constructor kept for backward compatibility with legacy tests. */
     public AutomaticPostingService(ChartOfAccountsService chartOfAccountsService,
                                    JournalService journalService,
                                    AuditLogService auditLogService) {

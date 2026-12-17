@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Cliente HTTP especializado para gestão de funcionários, medicina no trabalho e documentos pessoais.
+ * Specialised HTTP client for employee management, occupational health and personal documents.
  */
 @Component
 @Profile("desktop")

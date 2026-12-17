@@ -41,10 +41,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * IMPORTACAO_DADOS_HARNESS — IMP-SI-04: o "Saldo Inicial" importado conta como qualquer factura na conta do cliente.
- * Entra no extracto de conta corrente como débito na data da factura antiga (não na data da importação), com o número
- * original visível; na antiguidade de saldos pelo vencimento; na exposição ao limite de crédito; e na mora
- * (SPEC §5.2).
+ * IMPORTACAO_DADOS_HARNESS — IMP-SI-04: the imported "Saldo Inicial" counts like any invoice on the client's account.
+ * It enters the current-account statement as a debit on the date of the old invoice (not the import date), with the original
+ * number visible; in the aged balances by due date; in the credit-limit exposure; and in overdue
+ * tracking (SPEC §5.2).
  */
 class OpeningReceivableStatementTest {
 

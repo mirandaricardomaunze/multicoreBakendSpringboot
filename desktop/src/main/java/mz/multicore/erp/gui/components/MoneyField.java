@@ -5,7 +5,7 @@ import javax.swing.JTextField;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/** Input monetário canónico; aceita vírgula ou ponto decimal. */
+/** Canonical monetary input; accepts a decimal comma or dot. */
 public class MoneyField extends JTextField {
 
     public MoneyField() { this(""); }
@@ -30,9 +30,9 @@ public class MoneyField extends JTextField {
     }
 
     /**
-     * Valor de um campo monetário <b>opcional</b>: vazio devolve {@code null} em vez de erro.
-     * Para casos em que "em branco" tem significado próprio — ex.: limite de crédito por
-     * definir, que não é o mesmo que limite zero.
+     * Value of an <b>optional</b> monetary field: empty returns {@code null} instead of an error.
+     * For cases where "blank" has its own meaning, e.g. a credit limit that is
+     * not yet set, which is not the same as a zero limit.
      */
     public BigDecimal optionalValue() {
         String text = getText() == null ? "" : getText().trim();
@@ -50,7 +50,7 @@ public class MoneyField extends JTextField {
         return DisplayNumbers.money(new BigDecimal(value.trim()));
     }
 
-    /** Converte texto digitado ou mostrado para o formato de {@code BigDecimal}. */
+    /** Converts typed or displayed text to the {@code BigDecimal} format. */
     public static String normalize(String text) {
         String value = text == null ? "" : text.trim().replace("\u00A0", "").replace(" ", "");
         if (value.isEmpty()) throw new NumberFormatException("empty");

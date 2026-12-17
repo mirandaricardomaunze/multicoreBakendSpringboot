@@ -18,7 +18,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Construtor das tabelas de artigos transferidos e de separação física (picking) em PDF.
+ * Builder of the transferred-items and physical picking tables in PDF.
  */
 @Component
 public class StockTransferPrintLinesTableBuilder {

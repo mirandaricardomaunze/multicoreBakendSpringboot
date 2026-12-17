@@ -2,5 +2,5 @@ package mz.multicore.erp.modules.promotions.dto;
 
 import java.math.BigDecimal;
 
-/** Promoção aplicável a uma linha (o melhor desconto encontrado): nome + percentagem. */
+/** Promotion applicable to a line (the best discount found): name + percentage. */
 public record AppliedPromotionDTO(String name, BigDecimal discountPercent) {}

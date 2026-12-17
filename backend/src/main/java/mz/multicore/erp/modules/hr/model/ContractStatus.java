@@ -1,13 +1,13 @@
 package mz.multicore.erp.modules.hr.model;
 
 /**
- * Estados do contrato de trabalho. Repare-se no que <b>não</b> está aqui: {@code EXPIRADO}.
+ * Employment contract statuses. Note what is <b>not</b> here: {@code EXPIRADO}.
  *
- * <p>A caducidade não é um estado gravado — é derivada da data de fim contra hoje
- * ({@link EmploymentContract#isExpired}). Mesma lição da cotação
- * ({@code QuotationStatus}): gravá-la obrigaria a um agendador nocturno a passear pela tabela,
- * deixaria linhas desactualizadas entre passagens, e prolongar um contrato exigiria uma dança de
- * estados para voltar atrás. Ver docs/RH_COMPLETO_SPEC.md §B1.
+ * <p>Expiry is not a stored status; it is derived from the end date against today
+ * ({@link EmploymentContract#isExpired}). Same lesson as the quotation
+ * ({@code QuotationStatus}): storing it would require a nightly scheduler walking the table,
+ * would leave stale rows between runs, and extending a contract would require a dance of
+ * states to go back. See docs/RH_COMPLETO_SPEC.md §B1.
  */
 public enum ContractStatus {
 

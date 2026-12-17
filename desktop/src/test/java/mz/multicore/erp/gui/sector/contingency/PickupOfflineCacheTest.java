@@ -24,7 +24,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
-/** LC2-01 — saldos do Material por Levantar guardados no computador ({@code docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md} §3.1). */
+/** LC2-01: Material to Pick Up balances stored on the computer ({@code docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md} §3.1). */
 class PickupOfflineCacheTest {
 
     @TempDir

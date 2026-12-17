@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
-/** Coordenador de apresentação, cartões KPI e mapeamento de dados do histórico POS. */
+/** Presentation coordinator, KPI cards and data mapping for the POS history. */
 final class PosSalesHistoryViewCoordinator {
     private static final DateTimeFormatter DTF = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private final JLabel salesCountValue = new JLabel("0");
@@ -29,7 +29,7 @@ final class PosSalesHistoryViewCoordinator {
 
     record DateRange(LocalDate from, LocalDate to) {}
 
-    /** Cartões de resumo no padrão dos outros ecrãs (KpiCard), em vez de texto solto. */
+    /** Summary cards in the same pattern as the other screens (KpiCard), instead of loose text. */
     JPanel buildKpiBar() {
         JPanel grid = KpiCard.createGrid(4);
         grid.add(KpiCard.createMetricCard("Vendas no Período", salesCountValue, "Vendas POS registadas", "fas-receipt", UIHelper.ACCENT_BLUE));
@@ -40,7 +40,7 @@ final class PosSalesHistoryViewCoordinator {
         return grid;
     }
 
-    /** Linha do histórico: comprador real (cliente não cadastrado incluído), valor entregue e troco gravados. */
+    /** History row: actual buyer (unregistered customer included), amount tendered and change saved. */
     static Object[] historyRow(InvoiceDTO inv, PosSalePaymentSummaryDTO payment) {
         String buyer = inv.buyerName();
         String buName = inv.businessUnitName() != null && !inv.businessUnitName().isBlank() ? inv.businessUnitName() : "—";

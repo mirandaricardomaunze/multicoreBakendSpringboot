@@ -18,13 +18,13 @@ import java.time.LocalDate;
 import java.util.function.Supplier;
 
 /**
- * Acções da folha salarial que não cabem mais no {@link HRPanel}: aprovar o recibo (§B8.4), fechar
- * e reabrir o mês (§B8.6) e gerar o ficheiro de pagamento bancário (§B8.7).
+ * Payroll actions that no longer fit in {@link HRPanel}: approving the payslip (§B8.4), closing
+ * and reopening the month (§B8.6) and generating the bank payment file (§B8.7).
  *
- * <p>Classe própria pela mesma razão do {@code CommercialOrderSubmission} e do
- * {@code OrderToTransferAction}: o painel tem uma guarda de 1000 linhas
- * ({@code UiPanelDecompositionTest}) e estava a 949 quando este bloco chegou. A alternativa era
- * empurrar o painel para lá do limite, que é exactamente o que a guarda existe para impedir.
+ * <p>A class of its own for the same reason as {@code CommercialOrderSubmission} and
+ * {@code OrderToTransferAction}: the panel has a 1000-line guard
+ * ({@code UiPanelDecompositionTest}) and was at 949 when this block arrived. The alternative was to
+ * push the panel past the limit, which is exactly what the guard exists to prevent.
  */
 final class HRPayrollActions {
 
@@ -39,9 +39,9 @@ final class HRPayrollActions {
     }
 
     /**
-     * Segunda vista antes de o dinheiro sair (§B8.4). Até aqui, quem processava a folha pagava-a
-     * sozinho: o recibo ia de {@code DRAFT} direito a {@code PAID}, sem ninguém ter de olhar para
-     * os números primeiro.
+     * Second pair of eyes before the money leaves (§B8.4). Until now, whoever processed payroll paid it
+     * alone: the payslip went from {@code DRAFT} straight to {@code PAID}, with nobody having to look at
+     * the numbers first.
      */
     void approveSelected() {
         PayslipDTO sel = selection.get();
@@ -60,8 +60,8 @@ final class HRPayrollActions {
     }
 
     /**
-     * Fecha o mês da folha. Um mês já pago, entregue ao Estado e contabilizado deixa de aceitar
-     * recibos novos — cada recibo novo desalinhava a retenção já declarada.
+     * Closes the payroll month. A month already paid, remitted to the State and booked stops accepting
+     * new payslips, since each new payslip threw off the already-declared withholding.
      */
     void closeMonth() {
         int[] period = askPeriod("Fechar Mês da Folha");
@@ -76,7 +76,7 @@ final class HRPayrollActions {
                 owner::showActionError);
     }
 
-    /** Reabrir exige motivo e fica auditado — um fecho que se desfaz em silêncio não protege nada. */
+    /** Reopening requires a reason and is audited; a close that is silently undone protects nothing. */
     void reopenMonth() {
         int[] period = askPeriod("Reabrir Mês da Folha");
         if (period == null) {
@@ -94,9 +94,9 @@ final class HRPayrollActions {
     }
 
     /**
-     * Ficheiro de pagamento bancário do mês (§B8.7). Numa folha de 30 pessoas pagava-se uma a uma.
-     * O CSV é mostrado para conferência antes de ser gravado — um ficheiro de pagamento que se
-     * submete sem ninguém o ver é a forma cara de descobrir um engano.
+     * Bank payment file for the month (§B8.7). On a payroll of 30 people, each was paid one by one.
+     * The CSV is shown for checking before it is saved; a payment file that is
+     * submitted without anyone seeing it is the expensive way to find out about a mistake.
      */
     void bankPaymentFile() {
         int[] period = askPeriod("Ficheiro de Pagamento");
@@ -111,8 +111,8 @@ final class HRPayrollActions {
     private void showBankFile(BankPaymentFileDTO file) {
         StringBuilder text = new StringBuilder(file.csv());
         if (!file.missingAccount().isEmpty()) {
-            // Fora do ficheiro, mas nunca em silêncio: um pagamento que falta é a coisa que menos
-            // pode desaparecer sem aviso.
+            // Left out of the file, but never silently: a missing payment is the thing that must least
+            // disappear without warning.
             text.append("\n--- SEM CONTA BANCÁRIA (ficam de fora do ficheiro) ---\n");
             file.missingAccount().forEach(name -> text.append(name).append('\n'));
         }
@@ -127,7 +127,7 @@ final class HRPayrollActions {
                 file.month(), file.year(), DisplayCounts.of(file.paymentCount(), "pagamento", "pagamentos"), file.totalAmount()), "fas-university", scroll);
     }
 
-    /** Ano e mês, na mesma pergunta. Devolve nulo se o utilizador cancelar. */
+    /** Year and month, in the same prompt. Returns null if the user cancels. */
     private int[] askPeriod(String title) {
         LocalDate today = LocalDate.now();
         JSpinner yearSpinner = UIHelper.createYearSpinner(today.getYear());

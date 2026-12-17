@@ -12,9 +12,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * Barra de progresso de meta para ecrãs grandes: trilho discreto, preenchimento na cor do
- * {@link GoalStatus}, divisões em 25/50/75% e, opcionalmente, o marcador do ritmo esperado
- * (onde a barra devia estar hoje). Os números ficam fora da barra, em rótulos próprios.
+ * Goal progress bar for large screens: discreet track, fill in the {@link GoalStatus}
+ * colour, divisions at 25/50/75% and, optionally, the expected-pace marker
+ * (where the bar should be today). The numbers stay outside the bar, in their own labels.
  */
 public class GoalProgressBar extends JPanel {
 

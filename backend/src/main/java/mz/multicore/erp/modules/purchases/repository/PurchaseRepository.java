@@ -12,7 +12,7 @@ public interface PurchaseRepository extends JpaRepository<Purchase, Long> {
 
     boolean existsByCompanyId(Long companyId);
 
-    /** Chave do Saldo Inicial Fornecedor: fornecedor + número original na empresa (IMPORTACAO_DADOS_SPEC §5.3). */
+    /** Supplier Opening Balance key: supplier + original number in the company (IMPORTACAO_DADOS_SPEC §5.3). */
     boolean existsByCompanyIdAndSupplierIdAndOriginalNumber(Long companyId, Long supplierId, String originalNumber);
 
     /** A live (not cancelled) purchase already records this supplier invoice number. */

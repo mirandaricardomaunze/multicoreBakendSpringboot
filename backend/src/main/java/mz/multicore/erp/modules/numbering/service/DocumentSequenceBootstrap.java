@@ -13,10 +13,10 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 
 /**
- * Cria as séries de numeração do ano corrente <b>e do seguinte</b> para cada empresa, no arranque e
- * quando nasce uma empresa. Assim a primeira rajada de documentos do ano (incluindo a de 1 de
- * Janeiro, com o servidor ligado desde Dezembro) não disputa a criação da mesma série.
- * Ver {@link DocumentNumberService}.
+ * Creates the numbering series for the current year <b>and the next</b> for each company, at startup and
+ * when a company is created. This way the first burst of documents of the year (including on 1
+ * January, with the server running since December) does not compete to create the same series.
+ * See {@link DocumentNumberService}.
  */
 @Component
 @Order(Ordered.LOWEST_PRECEDENCE)

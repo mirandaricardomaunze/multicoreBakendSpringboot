@@ -5,21 +5,21 @@ import mz.multicore.erp.architecture.security.CurrentUserContext;
 import java.util.Locale;
 
 /**
- * O perfil de quem está com sessão iniciada <b>neste cliente</b>, para decidir o que se desenha.
+ * The role of whoever is logged in <b>on this client</b>, to decide what to draw.
  *
- * <p><b>Isto não é uma verificação de segurança, e a distinção é a razão de esta classe existir.</b>
- * Quem decide o que é permitido é o backend, que verifica o perfil no pedido HTTP; o que aqui se
- * decide é apenas se vale a pena mostrar um botão ou pedir dados que o servidor vai recusar. Um
- * cliente a perguntar a si próprio se é gestor responde sempre o que lhe convier — por isso a
- * resposta só pode governar pixels.
+ * <p><b>This is not a security check, and that distinction is the reason this class exists.</b>
+ * What is allowed is decided by the backend, which verifies the role on the HTTP request; what is decided
+ * here is only whether it is worth showing a button or asking for data the server will refuse. A
+ * client asking itself whether it is a manager always answers whatever suits it - so the
+ * answer can only govern pixels.
  *
- * <p>Antes disto o desktop chamava o {@code PermissionGuard} do backend, que vivia no artefacto
- * partilhado. Funcionava, mas punha o vocabulário da autorização dentro do jar instalado em cada
- * máquina de cliente, e tornava fácil alguém "verificar a permissão" no cliente e acreditar que
- * tinha feito alguma coisa. Ver docs/MULTI_MODULE_ARCHITECTURE_SPEC.md §3.
+ * <p>Before this, the desktop called the backend's {@code PermissionGuard}, which lived in the
+ * shared artefact. It worked, but it put the authorisation vocabulary inside the jar installed on every
+ * customer machine, and made it easy for someone to "check the permission" on the client and believe they
+ * had done something. See docs/MULTI_MODULE_ARCHITECTURE_SPEC.md §3.
  *
- * <p>O papel vem do {@link CurrentUserContext}, que o próprio desktop popula no login. Contexto de
- * sessão é vocabulário partilhado; a decisão de autorização não é.
+ * <p>The role comes from {@link CurrentUserContext}, which the desktop itself populates at login. Session context
+ * is shared vocabulary; the authorisation decision is not.
  */
 public final class SignedInUser {
 

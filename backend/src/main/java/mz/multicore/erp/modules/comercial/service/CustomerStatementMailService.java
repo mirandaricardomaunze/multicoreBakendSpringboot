@@ -25,8 +25,8 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * Serviço de envio direto de extratos de conta corrente por correio eletrónico (email).
- * Incorpora renderização oficial em PDF, composição de mensagem e suporte resiliente a SMTP.
+ * Service for sending current-account statements directly by email.
+ * Includes official PDF rendering, message composition and resilient SMTP support.
  */
 @Service
 public class CustomerStatementMailService {

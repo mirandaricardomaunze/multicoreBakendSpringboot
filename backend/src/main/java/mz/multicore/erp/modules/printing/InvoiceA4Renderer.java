@@ -18,7 +18,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** Compõe as vias A4 da factura sem conhecer persistência ou tenant. */
+/** Composes the A4 invoice copies without knowing about persistence or tenant. */
 @Component
 public class InvoiceA4Renderer {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -39,7 +39,7 @@ public class InvoiceA4Renderer {
         return render(invoice, copies, DocumentTemplateDTO.defaults());
     }
 
-    /** Vias A4 com o modelo actual da empresa (DT-04): cor, logótipo, notas e contas do modelo. */
+    /** A4 copies using the company's current template (DT-04): colour, logo, notes and template accounts. */
     byte[] render(Invoice invoice, List<String> copies, DocumentTemplateDTO template) {
         List<String> bankDetails = bankDetails(invoice, template);
         List<LineItemsTableRenderer.Row> rows = toRows(invoice.getLines());
@@ -53,7 +53,7 @@ public class InvoiceA4Renderer {
         });
     }
 
-    /** Contas do modelo quando existem; senão as contas bancárias de tesouraria da empresa (SPEC §3.1). */
+    /** Template accounts when they exist; otherwise the company's treasury bank accounts (SPEC §3.1). */
     private List<String> bankDetails(Invoice invoice, DocumentTemplateDTO template) {
         List<String> fromTemplate = DocumentTemplateBlocks.bankAccountLines(template);
         if (!fromTemplate.isEmpty()) return fromTemplate;

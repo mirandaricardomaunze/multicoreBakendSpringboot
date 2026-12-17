@@ -18,10 +18,10 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     boolean existsByCompanyIdAndEmailIgnoreCase(Long companyId, String email);
     boolean existsByCompanyIdAndEmailIgnoreCaseAndIdNot(Long companyId, String email, Long id);
 
-    /** O colaborador por trás de uma conta de utilizador, na empresa activa — resolve "o próprio". */
+    /** The employee behind a user account, in the active company; resolves "oneself". */
     Optional<Employee> findByCompanyIdAndAppUserUsername(Long companyId, String username);
 
-    /** Uma conta não pode servir dois colaboradores da mesma empresa (espelha o índice da V48). */
+    /** An account cannot serve two employees of the same company (mirrors the V48 index). */
     boolean existsByCompanyIdAndAppUserUsername(Long companyId, String username);
     boolean existsByCompanyIdAndAppUserUsernameAndIdNot(Long companyId, String username, Long id);
 }

@@ -6,7 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-/** Configuração persistente fora da pasta instalada, preservada entre actualizações. */
+/** Persistent configuration outside the installed folder, preserved across updates. */
 public final class DesktopLocalSettings {
 
     static final String API_BASE_URL = "desktop.api.base-url";
@@ -97,7 +97,7 @@ public final class DesktopLocalSettings {
         return read(file, API_BASE_URL);
     }
 
-    /** A balança é opcional e fica oculta nos postos sem esta opção. */
+    /** The scale is optional and stays hidden on workstations without this option. */
     public static boolean posScaleEnabled() {
         return readPosScaleEnabled(settingsFile());
     }

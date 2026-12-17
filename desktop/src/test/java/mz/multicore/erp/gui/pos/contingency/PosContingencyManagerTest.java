@@ -26,7 +26,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes unitários para o Gestor de Contingência do POS (PosContingencyManager).
+ * Unit tests for the POS Contingency Manager (PosContingencyManager).
  */
 class PosContingencyManagerTest {
 

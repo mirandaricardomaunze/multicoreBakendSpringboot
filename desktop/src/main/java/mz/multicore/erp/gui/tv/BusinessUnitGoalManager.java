@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.prefs.Preferences;
 
 /**
- * Gestor de metas financeiras e comerciais por Unidade de Negócio e Global da empresa.
- * Permite selecionar quais negócios participam das metas (seleção múltipla modular),
- * definir os valores e persistir no armazenamento do sistema operacional para uso em salas de reunião.
+ * Manager of financial and commercial goals per Business Unit and company-wide.
+ * Allows selecting which businesses take part in the goals (modular multiple selection),
+ * setting the values and persisting them in operating system storage for use in meeting rooms.
  */
 public final class BusinessUnitGoalManager {
 
@@ -19,7 +19,7 @@ public final class BusinessUnitGoalManager {
     private static final String KEY_UNIT_PREFIX = "goal_unit_monthly_";
     private static final String KEY_INCLUDED_PREFIX = "goal_unit_included_";
 
-    // Meta global padrão caso ainda não definida: 5.000.000,00 MT
+    // Default global goal when not yet defined: 5,000,000.00 MT
     private static final BigDecimal DEFAULT_GLOBAL_GOAL = new BigDecimal("5000000.00");
     // Meta por unidade padrão: 1.000.000,00 MT
     private static final BigDecimal DEFAULT_UNIT_GOAL = new BigDecimal("1000000.00");
@@ -75,7 +75,7 @@ public final class BusinessUnitGoalManager {
     }
 
     /**
-     * Abre o modal das metas <b>no tema actual do Painel Executivo</b> (ver {@link ExecutiveTvGoalsDialog}).
+     * Opens the goals modal <b>in the Executive Dashboard's current theme</b> (see {@link ExecutiveTvGoalsDialog}).
      */
     public static void showGoalsDialog(Component parent, List<BusinessUnitDTO> units, Runnable onSaved, boolean lightMode) {
         ExecutiveTvGoalsDialog.show(parent, units, onSaved, lightMode);

@@ -5,10 +5,10 @@ import jakarta.validation.constraints.Size;
 import mz.multicore.erp.architecture.validation.ValidPhoneMZ;
 
 /**
- * Pedido de renovação ou ativação de subscrição emitido pelo próprio cliente (self-service).
+ * Subscription renewal or activation request issued by the customer themselves (self-service).
  *
- * <p>O {@code SubscriptionService} já assume 1 mês quando {@code months < 1}; o tecto evita que
- * um valor absurdo estoire em {@code LocalDate.plusMonths} e saia como erro interno.
+ * <p>{@code SubscriptionService} already assumes 1 month when {@code months < 1}; the ceiling prevents
+ * an absurd value from blowing up in {@code LocalDate.plusMonths} and coming out as an internal error.
  */
 public record SelfServiceSubscriptionPaymentRequest(
         @Size(max = 30, message = "O plano não pode exceder 30 caracteres.")

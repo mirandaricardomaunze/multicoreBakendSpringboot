@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * Cliente HTTP para a gestão e renovação da própria assinatura da empresa ({@code /api/subscription/*}).
+ * HTTP client for managing and renewing the company's own subscription ({@code /api/subscription/*}).
  */
 @Component
 @Profile("desktop")

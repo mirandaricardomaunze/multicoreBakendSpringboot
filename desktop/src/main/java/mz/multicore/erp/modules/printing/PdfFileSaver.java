@@ -18,7 +18,7 @@ public final class PdfFileSaver {
 
     private PdfFileSaver() {}
 
-    /** Grava sem abrir o leitor do sistema — usado pelo botão "Guardar PDF" do modal. */
+    /** Saves without opening the system viewer — used by the modal's "Guardar PDF" button. */
     public static Path save(byte[] bytes, String baseName) {
         try {
             Files.createDirectories(OUTPUT_DIR);

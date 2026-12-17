@@ -22,10 +22,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Calcula o apuramento mensal do IVA — vendas (IVA liquidado) menos compras
- * (IVA deduzido) — para a declaração mensal à Autoridade Tributária.
- * Apenas faturas com estado APPROVED ou PAID são consideradas e apenas
- * compras não-CANCELADAS.
+ * Calculates the monthly IVA assessment — sales (IVA charged) minus purchases
+ * (IVA deducted) — for the monthly return to the Tax Authority.
+ * Only invoices with status APPROVED or PAID are considered and only
+ * non-CANCELLED purchases.
  */
 @Service
 public class FiscalSummaryService {

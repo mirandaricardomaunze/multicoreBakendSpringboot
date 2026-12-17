@@ -7,7 +7,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 /**
- * Card de perfil do operador ativo com avatar circular, indicador online e botão de logout.
+ * Profile card of the active operator with a circular avatar, online indicator and logout button.
  */
 public class SidebarUserProfileCard extends JPanel {
 

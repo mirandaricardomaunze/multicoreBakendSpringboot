@@ -11,7 +11,7 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 
-/** Driver interactivo dos casos M-01..M-08 do harness de feedback profissional. */
+/** Interactive driver for cases M-01..M-08 of the professional feedback harness. */
 public final class ProfessionalFeedbackVisualDriver {
 
     private ProfessionalFeedbackVisualDriver() {}

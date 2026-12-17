@@ -53,7 +53,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // Portal web: CSP, DENY e no-referrer; resto: SAMEORIGIN para a consola H2 (dev). PG-09.
+                // Web portal: CSP, DENY and no-referrer; everything else: SAMEORIGIN for the H2 console (dev). PG-09.
                 .headers(h -> {
                     h.frameOptions(f -> f.disable());
                     PortalSecurityHeaders.writers().forEach(h::addHeaderWriter);
@@ -72,7 +72,7 @@ public class SecurityConfig {
                         .requestMatchers("/h2-console/**", "/swagger-ui.html", "/swagger-ui/**",
                                 "/v3/api-docs", "/v3/api-docs/**").access((authentication, context) ->
                                 new AuthorizationDecision(isLoopback(context.getRequest())))
-                        // Loja online: montra e encomendas sem login; limites por IP no filtro abaixo. LO-04.
+                        // Online store: storefront and orders without login; per-IP limits in the filter below. LO-04.
                         .requestMatchers(OnlineShopRoutes.PATTERN).permitAll()
                         // Static pages of the manager portal and the online shop; their API calls stay under /api/**.
                         .requestMatchers("/portal", "/portal/**", "/loja", "/loja/**").permitAll()
@@ -81,7 +81,7 @@ public class SecurityConfig {
                 )
                 .exceptionHandling(e -> e.authenticationEntryPoint((request, response, ex) ->
                         response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Autenticação necessária.")))
-                // Em prod, o portal só por HTTPS (directo ou X-Forwarded-Proto), antes de qualquer token. PG-10.
+                // In prod, the portal is HTTPS-only (direct or X-Forwarded-Proto), before any token. PG-10.
                 .addFilterBefore(PortalHttpsOnlyFilter.forEnvironment(environment), UsernamePasswordAuthenticationFilter.class)
                 // API pública: só X-Api-Key em /api/public/**; a chave nunca abre o /api/** interno; 60/min por chave. API-03/05.
                 .addFilterBefore(new ApiKeyAuthenticationFilter(apiKeyAuthenticationService, publicApiRateLimiter),

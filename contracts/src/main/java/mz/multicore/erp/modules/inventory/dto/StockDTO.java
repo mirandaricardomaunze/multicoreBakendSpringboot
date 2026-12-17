@@ -21,7 +21,7 @@ public record StockDTO(
         /** Produto perecível: entradas exigem validade. Ver docs/PRODUTO_PERECIVEL_VALIDADE_SPEC.md. */
         boolean tracksExpiry
 ) {
-    /** Compatível com chamadas anteriores à opção "perecível". */
+    /** Compatible with calls from before the "perishable" option. */
     public StockDTO(Long id, Long productId, String sku, String reference, String barcode,
                     String productName, Long warehouseId, String warehouseName,
                     BigDecimal quantity, BigDecimal minStock, String categoryName,

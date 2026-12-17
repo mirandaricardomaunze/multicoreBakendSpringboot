@@ -33,8 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * IMP-CL-03 — o email do cliente passa a opcional (docs/IMPORTACAO_DADOS_SPEC.md §4.1):
- * pedido sem {@code @NotBlank}, entidade e migração sem {@code NOT NULL}, registo manual aceita vazio.
+ * IMP-CL-03 - the customer email becomes optional (docs/IMPORTACAO_DADOS_SPEC.md §4.1):
+ * request without {@code @NotBlank}, entity and migration without {@code NOT NULL}, manual registration accepts empty.
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:client-optional-email;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @ActiveProfiles("test")

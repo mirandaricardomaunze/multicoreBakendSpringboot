@@ -172,7 +172,7 @@ class CashFlowForecastHarnessTest {
 
         Supplier s = new Supplier();
         s.setName("Fornecedor C");
-        // Compra com vencimento imediato ou em 5 dias de 50.000 MT
+        // Purchase due immediately or in 5 days for 50,000 MT
         Purchase pur = createPurchase(1L, "V/FT-99", s, today.minusDays(25), new BigDecimal("50000.00"));
         when(purchaseRepository.findByCompanyId(companyId)).thenReturn(List.of(pur));
 

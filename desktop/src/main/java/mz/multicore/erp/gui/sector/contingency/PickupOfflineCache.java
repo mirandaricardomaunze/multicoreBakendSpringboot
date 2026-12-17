@@ -20,9 +20,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Último saldo conhecido do Material por Levantar, por empresa, guardado no computador para o balcão continuar
- * a emitir talões provisórios sem ligação ({@code docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md} §3.1). A gravação é
- * atómica: escreve num temporário e troca, para uma falha a meio nunca deixar o ficheiro estragado.
+ * Last known balance of Material to Pick Up, per company, stored on the computer so the counter can keep
+ * issuing provisional slips without a connection ({@code docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md} §3.1). The write is
+ * atomic: it writes to a temporary file and swaps, so a failure midway never leaves the file corrupted.
  */
 public class PickupOfflineCache {
 
@@ -42,7 +42,7 @@ public class PickupOfflineCache {
         this.file = file;
     }
 
-    /** Substitui as contas guardadas da empresa pelas que acabaram de chegar do servidor. */
+    /** Replaces the company's stored accounts with those that just arrived from the server. */
     public synchronized PickupOfflineSnapshot save(Long companyId, List<PickupOfflineAccount> accounts, LocalDateTime savedAt) {
         if (companyId == null) throw new IllegalArgumentException("Empresa obrigatória para guardar os saldos.");
         PickupOfflineSnapshot snapshot = new PickupOfflineSnapshot(companyId, savedAt, accounts);
@@ -52,7 +52,7 @@ public class PickupOfflineCache {
         return snapshot;
     }
 
-    /** Saldos guardados da empresa, lidos do ficheiro, sem precisar do servidor. */
+    /** Company's stored balances, read from the file, without needing the server. */
     public synchronized Optional<PickupOfflineSnapshot> find(Long companyId) {
         if (companyId == null) return Optional.empty();
         return Optional.ofNullable(readAll().get(companyId));
@@ -64,7 +64,7 @@ public class PickupOfflineCache {
             Map<Long, PickupOfflineSnapshot> stored = mapper.readValue(file.toFile(), new TypeReference<>() {});
             return stored == null ? new LinkedHashMap<>() : new LinkedHashMap<>(stored);
         } catch (IOException e) {
-            // São só cópias do servidor: um ficheiro ilegível é ignorado e substituído no próximo carregamento.
+            // They are only copies of the server: an unreadable file is ignored and replaced on the next load.
             log.warn("Saldos de levantamento guardados ilegíveis: {}", e.getMessage());
             return new LinkedHashMap<>();
         }

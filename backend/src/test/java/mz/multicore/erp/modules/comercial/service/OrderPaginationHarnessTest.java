@@ -7,7 +7,7 @@ import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Harness permanente da paginação server-side de encomendas de clientes e índices de escalabilidade. */
+/** Permanent harness for server-side pagination of customer orders and scalability indexes. */
 class OrderPaginationHarnessTest {
 
     private static final Path ROOT = Files.isDirectory(Path.of("backend"))

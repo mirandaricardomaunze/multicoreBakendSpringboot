@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Coordenador de impressão de guias de separação (POS térmico e folha A4) e autorização de reimpressão.
+ * Coordinator for printing picking guides (thermal POS and A4 sheet) and reprint authorisation.
  */
 @Service
 public class OrderPickingCoordinator {

@@ -31,9 +31,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * FX-02 — moedas aceites, câmbio > 0 com 4 casas, um por empresa, moeda e data (SPEC §3.2).
- * FX-03 — câmbio proposto = o da data ou o anterior mais recente; sem nenhum, exige câmbio escrito.
- * FX-04 — corrigir um câmbio da tabela não altera documentos já gravados.
+ * FX-02 — accepted currencies, rate > 0 with 4 decimal places, one per company, currency and date (SPEC §3.2).
+ * FX-03 — proposed rate = the one for the date or the most recent earlier one; with none, a written rate is required.
+ * FX-04 — correcting a table rate does not change documents already stored.
  */
 class ExchangeRateRulesTest {
 
@@ -103,7 +103,7 @@ class ExchangeRateRulesTest {
                 new CreateExchangeRateRequest("ZAR", DAY, new BigDecimal("3.45678"))));
 
         assertThat(error.getMessage()).contains("4 casas decimais");
-        // zeros à direita não contam como casas a mais
+        // trailing zeros do not count as extra decimal places
         assertEquals(new BigDecimal("3.4500"), service.create(COMPANY_ID,
                 new CreateExchangeRateRequest("ZAR", DAY, new BigDecimal("3.450000"))).rate());
     }
@@ -142,7 +142,7 @@ class ExchangeRateRulesTest {
                 .containsIgnoringCase("CHECK (rate > 0)");
     }
 
-    // ---- FX-03 — câmbio proposto pela data ou anterior; sem câmbio exige escrita ----
+    // ---- FX-03 — rate proposed by date or earlier; with no rate, writing is required ----
 
     private static ExchangeRate rate(String currency, LocalDate date, String value) {
         ExchangeRate entity = new ExchangeRate();
@@ -282,7 +282,7 @@ class ExchangeRateRulesTest {
         BigDecimal documentRate = service.resolveDocumentRate(COMPANY_ID, "USD", DAY, null);
         service.correct(COMPANY_ID, 11L, new CorrectExchangeRateRequest(new BigDecimal("65")));
 
-        // o documento já gravado guardou o valor (fotografia), não uma referência à linha da tabela
+        // the stored document kept the value (a snapshot), not a reference to the table row
         assertEquals(new BigDecimal("63.9000"), documentRate);
         // documentos novos passam a receber o câmbio corrigido
         assertEquals(new BigDecimal("65.0000"), service.resolveDocumentRate(COMPANY_ID, "USD", DAY, null));

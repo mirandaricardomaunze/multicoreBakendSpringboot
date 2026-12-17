@@ -24,10 +24,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * A folha de obra era o único documento do sistema sem PDF — o técnico fechava a intervenção em
- * casa do cliente e não tinha nada para lhe deixar assinado.
+ * The job sheet was the only document in the system without a PDF: the technician closed the intervention at
+ * the customer's home and had nothing to leave them signed.
  *
- * <p>Estes casos lêem o <b>texto do PDF</b>, não o código que o gera.
+ * <p>These cases read the <b>PDF text</b>, not the code that generates it.
  */
 class WorkSheetPrintServiceTest {
 
@@ -69,7 +69,7 @@ class WorkSheetPrintServiceTest {
         assertTrue(text.contains("2,5"), "as horas têm de sair como foram registadas: " + text);
         assertTrue(text.contains("TOTAL (sem IVA)"), text);
         assertTrue(text.contains("212,50") || text.contains("212.50"), "falta o total 212,50: " + text);
-        // O papel que o cliente assina não pode dizer-lhe que o serviço não leva imposto.
+        // The paper the customer signs must not tell them the service carries no tax.
         assertFalse(text.contains("IVA 0,00"), "não pode anunciar IVA zero: " + text);
         assertTrue(text.contains("não incluem IVA") || text.contains("nao incluem IVA"),
                 "falta a nota de que não é factura: " + text);
@@ -100,7 +100,7 @@ class WorkSheetPrintServiceTest {
 
     // ─── Fixtures ──────────────────────────────────────────────────────────────────────────────
 
-    /** Texto de todas as páginas: o documento cresce com a descrição da intervenção. */
+    /** Text of all pages: the document grows with the description of the intervention. */
     private String renderText(WorkSheet ws) throws Exception {
         when(repository.findByIdAndSupportTicketCompanyId(ws.getId(), COMPANY)).thenReturn(Optional.of(ws));
         byte[] pdf = service.render(ws.getId());

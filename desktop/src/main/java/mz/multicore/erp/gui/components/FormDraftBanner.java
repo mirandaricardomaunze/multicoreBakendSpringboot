@@ -14,8 +14,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Banner ergonómico de notificação e restauração de rascunhos de formulários.
- * Apresentado automaticamente no topo de diálogos quando existem dados salvos de uma sessão anterior.
+ * Ergonomic banner for notifying about and restoring form drafts.
+ * Shown automatically at the top of dialogs when data saved from a previous session exists.
  */
 public class FormDraftBanner extends JPanel {
 
@@ -61,7 +61,7 @@ public class FormDraftBanner extends JPanel {
         left.add(msg);
         add(left, BorderLayout.WEST);
 
-        // Lado Direito: Ações de Restauração e Descarte
+        // Right side: restore and discard actions
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         right.setOpaque(false);
 

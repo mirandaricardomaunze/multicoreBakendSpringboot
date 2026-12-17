@@ -13,7 +13,7 @@ import java.awt.Component;
 import java.math.BigDecimal;
 import java.util.function.Consumer;
 
-/** Coordenador de operações assíncronas e impressão em PDF para o Fluxo de Caixa Previsional. */
+/** Coordinator of asynchronous operations and PDF printing for the Cash Flow Forecast. */
 public final class CashFlowForecastOperationsCoordinator {
 
     private CashFlowForecastOperationsCoordinator() {}

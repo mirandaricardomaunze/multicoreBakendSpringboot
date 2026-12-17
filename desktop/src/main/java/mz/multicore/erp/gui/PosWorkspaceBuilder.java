@@ -18,7 +18,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 /**
- * Construtor modular dos componentes e hierarquia visual do POS (layout e workspace).
+ * Modular builder of the POS components and visual hierarchy (layout and workspace).
  */
 final class PosWorkspaceBuilder {
 
@@ -430,7 +430,7 @@ final class PosWorkspaceBuilder {
         l.setForeground(UIHelper.TEXT_MUTED);
         p.add(l, BorderLayout.NORTH);
         p.add(field, BorderLayout.CENTER);
-        // Largura mínima: quem reparte o espaço são os pesos, não o texto mais longo de cada selector.
+        // Minimum width: the weights share the space, not the longest text of each selector.
         p.setPreferredSize(new Dimension(1, p.getPreferredSize().height));
         return p;
     }

@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Matriz de testes executivos para o Seletor Universal de Calendário (HARNESS-UDP-001).
- * Validação de UDP-01 a UDP-06 conforme docs/UNIVERSAL_DATE_PICKER_SPEC.md.
+ * Executive test matrix for the Universal Calendar Picker (HARNESS-UDP-001).
+ * Validation of UDP-01 to UDP-06 per docs/UNIVERSAL_DATE_PICKER_SPEC.md.
  */
 class UniversalDatePickerHarnessTest {
 
@@ -64,7 +64,7 @@ class UniversalDatePickerHarnessTest {
             DateField field = new DateField();
             ModernCalendarPopup popup = new ModernCalendarPopup(field);
 
-            // Selecionar o botão que corresponde ao dia 15 do mês visualizado
+            // Select the button that corresponds to the 15th of the displayed month
             JButton targetDayBtn = null;
             LocalDate expectedDate = null;
             for (Component comp : popup.getDayButtons()) {

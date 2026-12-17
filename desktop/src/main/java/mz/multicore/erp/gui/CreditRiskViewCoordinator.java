@@ -11,7 +11,7 @@ import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Coordenador de visualização, formatação de linhas, filtros e QuickPeek da matriz de risco de crédito. */
+/** Coordinator for display, row formatting, filters and QuickPeek of the credit risk matrix. */
 final class CreditRiskViewCoordinator {
     private CreditRiskViewCoordinator() {}
 
@@ -89,7 +89,7 @@ final class CreditRiskViewCoordinator {
     }
 
     static void populateQuickPeek(QuickPeekPanel peek, int mr, CreditRiskPanel panel, Runnable onOpenFull) {
-        int row = mr; // o controlador já entrega a linha do modelo
+        int row = mr; // the controller already delivers the model row
         var m = panel.tableModel;
         peek.setHeaderIcon("fas-wallet", UIHelper.ACCENT_BLUE);
         peek.setTitle(String.valueOf(m.getValueAt(row, 1)));

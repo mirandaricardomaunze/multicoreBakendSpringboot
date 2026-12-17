@@ -9,9 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Porta de leitura das contas de tesouraria para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
- * A abertura de contas passa pelo {@link TreasuryAccountProvisioningService} e os movimentos pelo
- * {@link FinanceService}. As entidades devolvidas servem só para uso dentro do backend.
+ * Read port for treasury accounts, for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Opening accounts goes through {@link TreasuryAccountProvisioningService} and movements through
+ * {@link FinanceService}. The entities returned are only for use inside the backend.
  */
 @Service
 @Transactional(readOnly = true)
@@ -25,7 +25,7 @@ public class TreasuryAccountLookup {
         this.accountRepository = accountRepository;
     }
 
-    /** Conta da empresa indicada; falha se não existir ou for de outra empresa. */
+    /** Account of the given company; fails if it does not exist or belongs to another company. */
     public TreasuryAccount requireForCompany(Long id, Long companyId) {
         if (id == null || companyId == null) {
             throw new BusinessRuleException(NOT_FOUND);
@@ -34,7 +34,7 @@ public class TreasuryAccountLookup {
                 .orElseThrow(() -> new BusinessRuleException(NOT_FOUND));
     }
 
-    /** Contas de tesouraria da empresa, ordenadas por nome. */
+    /** The company's treasury accounts, ordered by name. */
     public List<TreasuryAccount> listForCompany(Long companyId) {
         if (companyId == null) {
             return List.of();

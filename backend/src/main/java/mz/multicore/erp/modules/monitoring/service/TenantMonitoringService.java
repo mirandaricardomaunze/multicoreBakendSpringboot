@@ -20,8 +20,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Serviço de observabilidade e monitoramento multi-tenant do Multicore ERP.
- * Consolida o estado de cada empresa/inquilino (backups, anomalias forenses e utilizadores ativos).
+ * Multi-tenant observability and monitoring service of Multicore ERP.
+ * Consolidates the state of each company/tenant (backups, forensic anomalies and active users).
  */
 @Service
 public class TenantMonitoringService {

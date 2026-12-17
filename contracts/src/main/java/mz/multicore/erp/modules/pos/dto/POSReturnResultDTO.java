@@ -3,8 +3,8 @@ package mz.multicore.erp.modules.pos.dto;
 import mz.multicore.erp.modules.comercial.dto.CreditNoteDTO;
 
 /**
- * Resultado do processamento de uma devolução no POS.
- * Retorna a nota de crédito emitida e, caso o método tenha sido STORE_CREDIT, o vale de compras gerado.
+ * Result of processing a POS return.
+ * Returns the credit note issued and, when the method was STORE_CREDIT, the shopping voucher generated.
  */
 public record POSReturnResultDTO(
         CreditNoteDTO creditNote,

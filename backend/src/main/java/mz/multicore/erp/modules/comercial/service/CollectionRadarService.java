@@ -36,7 +36,7 @@ public class CollectionRadarService {
         this.templateBuilder = templateBuilder;
     }
 
-    /** Construtor retrocompatível preservado para testes e integrações existentes. */
+    /** Backward-compatible constructor kept for existing tests and integrations. */
     public CollectionRadarService(InvoiceRepository invoiceRepository) {
         this(Objects.requireNonNull(invoiceRepository, "invoiceRepository obrigatório"),
                 new CollectionRadarAnalyzer(invoiceRepository),

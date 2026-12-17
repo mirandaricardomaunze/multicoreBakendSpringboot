@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Harness de validação da decomposição modular do HRPanel
+ * Validation harness for the modular decomposition of HRPanel
  * (HARNESS-HR-PANEL-DECOMPOSITION-001 / SPEC-HR-PANEL-DECOMPOSITION-001).
  */
 public class HrPanelDecompositionHarnessTest {

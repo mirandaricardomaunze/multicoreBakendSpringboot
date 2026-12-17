@@ -25,7 +25,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * Fecho, trancamento e reabertura auditada de períodos de folha de ponto, com geração de faltas automáticas.
+ * Closing, locking and audited reopening of time sheet periods, with generation of automatic absences.
  */
 @Service
 public class TimeSheetPeriodCoordinator {

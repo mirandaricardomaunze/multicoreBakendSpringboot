@@ -95,7 +95,7 @@ class TableStatusPtMzHarnessTest {
     @Test
     @DisplayName("TableFilter.cellMatches suporta correspondência bidirecional entre opções em PT-MZ e enums no modelo")
     void cellMatches_bidirectionalMatchingBetweenPtMzAndEnums() {
-        // Opção do combo em PT-MZ vs enum em inglês no modelo
+        // Combo option in PT-MZ vs English enum in the model
         assertTrue(TableFilter.cellMatches("PENDING", "Pendente"));
         assertTrue(TableFilter.cellMatches("PENDING", "Por facturar"));
         assertTrue(TableFilter.cellMatches("PENDING_APPROVAL", "Pendente de aprovação"));
@@ -120,7 +120,7 @@ class TableStatusPtMzHarnessTest {
         assertTrue(TableFilter.cellMatches("Facturado", "Faturado"));
         assertTrue(TableFilter.cellMatches("Aguarda separação", "Aguarda separação"));
 
-        // Opção universal "Todos" deve aceitar qualquer valor
+        // The universal "Todos" option must accept any value
         assertTrue(TableFilter.cellMatches("PENDING", "Todos os estados"));
         assertTrue(TableFilter.cellMatches("BILLED", "Todos"));
         assertTrue(TableFilter.cellMatches(null, "Todos os estados"));
@@ -232,11 +232,11 @@ class TableStatusPtMzHarnessTest {
         c5.setPreferredSize(new Dimension(100, 36));
 
         JPanel bar = TableFilter.bar(c1, c2, c3, c4, c5);
-        // Mesmo com largura reduzida (ex: 400px, onde FlowLayout normal empilharia em 2 ou 3 linhas):
+        // Even with reduced width (e.g. 400px, where a normal FlowLayout would stack into 2 or 3 rows):
         bar.setSize(400, 36);
         bar.doLayout();
 
-        // Todos os componentes devem estar na mesma linha vertical (y <= 4px):
+        // All components must be on the same vertical line (y <= 4px):
         for (int i = 0; i < bar.getComponentCount(); i++) {
             Component child = bar.getComponent(i);
             assertTrue(child.getY() <= 4,

@@ -23,11 +23,11 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 /**
- * Marcação de ponto de um colaborador num dia. Ver docs/RH_COMPLETO_SPEC.md §B2.
+ * An employee's time entry for a day. See docs/RH_COMPLETO_SPEC.md §B2.
  *
- * <p>É a origem que faltava: hoje as horas extra do recibo são um número que alguém escreve à mão,
- * que ninguém sabe de onde veio e que ninguém pode contestar. Uma marcação é um facto datado, com
- * autor e proveniência.
+ * <p>This is the missing source: today the payslip's overtime hours are a number someone types by hand,
+ * which nobody knows the origin of and nobody can contest. An entry is a dated fact, with
+ * an author and provenance.
  */
 @Entity
 @Table(name = "time_entries")
@@ -43,7 +43,7 @@ public class TimeEntry extends BaseEntity {
     @JoinColumn(name = "employee_id", nullable = false)
     private Employee employee;
 
-    /** Redundante com {@code employee.company}, mas é por aqui que se filtra a empresa activa. */
+    /** Redundant with {@code employee.company}, but this is what the active company is filtered by. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "company_id", nullable = false)
     private Company company;
@@ -57,7 +57,7 @@ public class TimeEntry extends BaseEntity {
     @Column(name = "check_out", nullable = false)
     private LocalTime checkOut;
 
-    /** Pausa não remunerada, em minutos. Sai das horas trabalhadas. */
+    /** Unpaid break, in minutes. Deducted from the hours worked. */
     @Column(name = "break_minutes", nullable = false)
     private int breakMinutes = 0;
 
@@ -65,7 +65,7 @@ public class TimeEntry extends BaseEntity {
     @Column(name = "source", nullable = false, length = 20)
     private TimeEntrySource source = TimeEntrySource.MANUAL;
 
-    /** Quem registou. Numa marcação manual é a única coisa que responde por ela. */
+    /** Who recorded it. On a manual entry it is the only thing accountable for it. */
     @Column(name = "recorded_by", nullable = false, length = 120)
     private String recordedBy;
 
@@ -73,11 +73,11 @@ public class TimeEntry extends BaseEntity {
     private String notes;
 
     /**
-     * Horas efectivamente trabalhadas, já sem a pausa. <b>Fonte única</b> do cálculo — nem o
-     * serviço nem o painel voltam a subtrair pausas à mão.
+     * Hours actually worked, net of the break. <b>Single source</b> of the calculation: neither the
+     * service nor the dashboard subtracts breaks by hand again.
      *
-     * <p>Uma saída anterior à entrada é tratada como turno que atravessa a meia-noite: quem entra
-     * às 22:00 e sai às 06:00 trabalhou oito horas, não menos dezasseis.
+     * <p>A clock-out before the clock-in is treated as a shift crossing midnight: someone who clocks in
+     * at 22:00 and out at 06:00 worked eight hours, not minus sixteen.
      */
     public BigDecimal workedHours() {
         Duration span = Duration.between(checkIn, checkOut);
@@ -91,7 +91,7 @@ public class TimeEntry extends BaseEntity {
         return BigDecimal.valueOf(minutes).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
     }
 
-    /** O turno atravessa a meia-noite — a saída é no dia seguinte ao da entrada. */
+    /** The shift crosses midnight: the clock-out is on the day after the clock-in. */
     public boolean crossesMidnight() {
         return !checkOut.isAfter(checkIn);
     }

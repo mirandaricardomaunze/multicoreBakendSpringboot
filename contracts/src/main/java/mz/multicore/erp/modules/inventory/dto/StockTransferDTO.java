@@ -20,7 +20,7 @@ public record StockTransferDTO(
         LocalDateTime approvedAt,
         String rejectionReason,
         List<StockTransferLineDTO> lines,
-        /** Encomenda de reposição ligada a esta transferência; nulo quando foi feita directamente. */
+        /** Replenishment order linked to this transfer; null when it was made directly. */
         Long orderId,
         String orderNumber,
         String driverName,
@@ -28,9 +28,9 @@ public record StockTransferDTO(
         Long version,
         Long businessUnitId,
         String businessUnitName,
-        /** Exige confirmação de recepção no destino (stock em trânsito). */
+        /** Requires receipt confirmation at the destination (stock in transit). */
         boolean requiresReceipt,
-        /** Momento em que a mercadoria saiu da origem (início do trânsito). */
+        /** Moment the goods left the origin (start of transit). */
         LocalDateTime dispatchedAt,
         String receivedBy,
         LocalDateTime receivedAt,
@@ -63,7 +63,7 @@ public record StockTransferDTO(
                 vehiclePlate, version, null, null);
     }
 
-    /** Construtor retrocompatível de quem construía o DTO antes da reposição interna existir. */
+    /** Backward-compatible constructor for callers that built the DTO before internal replenishment existed. */
     public StockTransferDTO(Long id, String transferNumber, LocalDateTime transferDate, Long companyId,
                             Long originWarehouseId, String originWarehouseName, Long destinationWarehouseId,
                             String destinationWarehouseName, String status, String responsible, String vehicle,
@@ -74,7 +74,7 @@ public record StockTransferDTO(
                 approvedBy, approvedAt, rejectionReason, lines, null, null, null, null, null);
     }
 
-    /** Construtor retrocompatível com suporte a reposição interna, sem campos de transporte explícitos. */
+    /** Backward-compatible constructor supporting internal replenishment, without explicit transport fields. */
     public StockTransferDTO(Long id, String transferNumber, LocalDateTime transferDate, Long companyId,
                             Long originWarehouseId, String originWarehouseName, Long destinationWarehouseId,
                             String destinationWarehouseName, String status, String responsible, String vehicle,
@@ -85,7 +85,7 @@ public record StockTransferDTO(
                 approvedBy, approvedAt, rejectionReason, lines, orderId, orderNumber, null, null, null);
     }
 
-    /** Construtor retrocompatível com transporte explícito, anterior ao controlo optimista. */
+    /** Backward-compatible constructor with explicit transport, from before optimistic locking. */
     public StockTransferDTO(Long id, String transferNumber, LocalDateTime transferDate, Long companyId,
                             Long originWarehouseId, String originWarehouseName, Long destinationWarehouseId,
                             String destinationWarehouseName, String status, String responsible, String vehicle,

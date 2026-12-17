@@ -15,15 +15,15 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Regras puras para substituir as linhas de uma encomenda a fornecedor, mesmo com recepção parcial. Sem IO.
+ * Pure rules for replacing the lines of a supplier purchase order, even with partial receipt. No IO.
  *
- * <p>As linhas são alteradas no lugar e não recriadas: as discrepâncias de recepção apontam para elas.
- * Uma linha com mercadoria recebida mantém preço, IVA e lote (o stock e a dívida ao fornecedor já
- * foram lançados com esses valores), não desce abaixo do recebido e não pode ser removida.
+ * <p>Lines are changed in place and not recreated: receipt discrepancies point to them.
+ * A line with received goods keeps its price, VAT and batch (stock and the debt to the supplier were already
+ * posted with those values), does not go below the received quantity and cannot be removed.
  */
 final class PurchaseOrderLineAmendment {
 
-    /** Uma linha pedida já com o artigo resolvido e o IVA final. */
+    /** A requested line with the item already resolved and the final VAT. */
     record Requested(CreatePurchaseOrderLineRequest request, Product product, BigDecimal taxRate) {}
 
     private PurchaseOrderLineAmendment() {
@@ -56,7 +56,7 @@ final class PurchaseOrderLineAmendment {
         }
     }
 
-    /** Prefere a linha do mesmo artigo que já tem recepção, para nunca a deixar órfã. */
+    /** Prefers the line of the same item that already has a receipt, so it is never left orphaned. */
     private static PurchaseOrderLine takeMatch(List<PurchaseOrderLine> unmatched, Long productId) {
         PurchaseOrderLine fallback = null;
         for (Iterator<PurchaseOrderLine> it = unmatched.iterator(); it.hasNext(); ) {
@@ -79,7 +79,7 @@ final class PurchaseOrderLineAmendment {
             throw new BusinessRuleException("A quantidade de " + name + " não pode ficar abaixo do que já foi recebido ("
                     + DisplayNumbers.qty(received(line)) + ").");
         }
-        // IVA vazio no pedido = "não mexer": o editor não reenvia a taxa acordada com o fornecedor.
+        // Empty VAT in the request = "leave unchanged": the editor does not resend the rate agreed with the supplier.
         boolean taxChanged = request.taxRate() != null && request.taxRate().compareTo(line.getTaxRate()) != 0;
         if (request.unitPrice().compareTo(line.getUnitPrice()) != 0 || taxChanged) {
             throw new BusinessRuleException("O preço e o IVA de " + name + " não podem mudar: parte já foi recebida e "
@@ -99,7 +99,7 @@ final class PurchaseOrderLineAmendment {
         line.setSerialNumber(request.serialNumber());
     }
 
-    /** Depois de alterar uma encomenda já com recepção: fecha-a se o que ficou encomendado já entrou todo. */
+    /** After amending an order that already has receipts: closes it if everything that remained ordered has already arrived. */
     static void recomputeReceiptStatus(PurchaseOrder order) {
         boolean allReceived = order.getLines().stream().allMatch(line -> received(line).compareTo(line.getQuantity()) >= 0);
         order.setStatus(allReceived ? PurchaseOrder.RECEIVED : PurchaseOrder.PARTIALLY_RECEIVED);

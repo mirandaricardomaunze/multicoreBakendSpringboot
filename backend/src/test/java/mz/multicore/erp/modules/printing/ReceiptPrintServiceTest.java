@@ -58,8 +58,8 @@ class ReceiptPrintServiceTest {
 
     @Test
     void rendersReadableEightyMillimetrePreview() throws Exception {
-        // O serviço resolve a empresa pelo contexto. Fora de um pedido HTTP não há contexto, por isso
-        // declara-se — antes o teste passava porque o contexto assumia a empresa 1 sozinho.
+        // The service resolves the company from the context. Outside an HTTP request there is no context, so it
+        // is declared explicitly; before, the test passed because the context assumed company 1 on its own.
         CurrentUserContext.setCurrentCompanyId(1L);
         InvoiceRepository invoices = mock(InvoiceRepository.class);
         PaymentEntryRepository payments = mock(PaymentEntryRepository.class);

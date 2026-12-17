@@ -8,8 +8,8 @@ import java.awt.image.BufferedImage;
 import java.io.InputStream;
 
 /**
- * Painel de fundo do LoginDialog que renderiza a imagem com preservação de proporção ('cover')
- * e sobreposição escura (azul-marinho) para contraste com o cartão de login.
+ * Background panel of the LoginDialog that renders the image preserving aspect ratio ('cover')
+ * with a dark (navy blue) overlay for contrast with the login card.
  */
 class LoginBackgroundPanel extends JPanel {
 
@@ -46,7 +46,7 @@ class LoginBackgroundPanel extends JPanel {
 
             g2.drawImage(BG_IMAGE, x, y, drawW, drawH, null);
 
-            // Camada escura na cor da marca: dá contraste ao cartão branco e ao rodapé
+            // Dark layer in the brand colour: gives contrast to the white card and the footer
             GradientPaint gp = new GradientPaint(
                     0, 0, UIHelper.withAlpha(UIHelper.KPI_NEUTRAL_DARK, 175),
                     w, h, UIHelper.withAlpha(UIHelper.KPI_INFO_DARK, 200)

@@ -9,10 +9,10 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Categorias de uma importação de artigos (IMPORTACAO_DADOS_SPEC §4.3): a coluna {@code categoria} reconhece-se
- * pelo nome, sem distinguir maiúsculas nem acentos, entre as categorias da empresa activa. A inexistente não é
- * erro: fica registada como "a criar" — uma vez, com a grafia da primeira linha — e só é criada na confirmação.
- * Classe pura: recebe as categorias da empresa já lidas pela porta do módulo comercial; não grava nada.
+ * Categories of a product import (IMPORTACAO_DADOS_SPEC §4.3): the {@code categoria} column is matched
+ * by name, ignoring case and accents, among the active company's categories. A non-existent one is not an
+ * error: it is recorded as "to be created" — once, with the spelling of the first row — and is only created on confirmation.
+ * Pure class: receives the categories of the company already read through the commercial module's port; saves nothing.
  */
 final class ImportCategoryPlan {
 
@@ -27,12 +27,12 @@ final class ImportCategoryPlan {
                 .forEach(category -> existingByName.putIfAbsent(ImportText.comparisonKey(category.getName()), category));
     }
 
-    /** Categoria da empresa com este nome, se existir. */
+    /** Company category with this name, if it exists. */
     Optional<ProductCategory> existing(String name) {
         return Optional.ofNullable(existingByName.get(ImportText.comparisonKey(name)));
     }
 
-    /** Anota a categoria de uma linha válida que não existe na empresa; repetidas contam uma vez. */
+    /** Records the category of a valid row that does not exist in the company; repeats count once. */
     void requireCreation(String name) {
         String key = ImportText.comparisonKey(name);
         if (!existingByName.containsKey(key)) {
@@ -41,8 +41,8 @@ final class ImportCategoryPlan {
     }
 
     /**
-     * Código da categoria criada na confirmação: o nome sem acentos, em maiúsculas, com {@code _} no lugar de
-     * espaços e símbolos, até 30 caracteres ({@code "Lacticínios Frescos"} → {@code LACTICINIOS_FRESCOS}).
+     * Code of the category created on confirmation: the name without accents, in upper case, with {@code _} in place of
+     * spaces and symbols, up to 30 characters ({@code "Lacticínios Frescos"} → {@code LACTICINIOS_FRESCOS}).
      */
     static String codeFor(String name) {
         String code = ImportText.comparisonKey(name).toUpperCase(Locale.ROOT)
@@ -54,7 +54,7 @@ final class ImportCategoryPlan {
         return code.length() > MAX_CODE_LENGTH ? code.substring(0, MAX_CODE_LENGTH) : code;
     }
 
-    /** Nomes a criar na confirmação, pela ordem em que aparecem no ficheiro. */
+    /** Names to create on confirmation, in the order they appear in the file. */
     List<String> toCreate() {
         return List.copyOf(toCreateByName.values());
     }

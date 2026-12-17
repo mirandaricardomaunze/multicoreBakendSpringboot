@@ -10,10 +10,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Harness AF-01..02:
- * Valida a conformidade canónica dos módulos de Fiscal, Auditoria Forense e Contabilidade:
- * - Ausência de ModernPanel com raio inferior a 16
- * - Calibração de larguras de coluna com UIHelper.ensureHeadersFit
- * - Instalação de Quick Peek silencioso com tecla Espaço
+ * Validates the canonical conformance of the Fiscal, Forensic Audit and Accounting modules:
+ * - No ModernPanel with a radius below 16
+ * - Column width calibration with UIHelper.ensureHeadersFit
+ * - Installation of a silent Quick Peek with the Space key
  */
 class AccountingFiscalUnifiedHarnessTest {
 

@@ -15,13 +15,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Motor universal de exportação tabular para o Multicore ERP.
- * Suporta:
- * 1. CSV padrão Moçambique/Excel (UTF-8 com BOM, delimitado por ponto e vírgula).
- * 2. Excel XML Spreadsheet 2003 nativo (.xls com tipos Number/String e cabeçalhos em negrito, sem POI).
- * 3. PDF corporativo oficial com dados da empresa via {@link TableExportAction}.
+ * Universal tabular export engine for the Multicore ERP.
+ * Supports:
+ * 1. Standard Mozambique/Excel CSV (UTF-8 with BOM, semicolon-delimited).
+ * 2. Native Excel XML Spreadsheet 2003 (.xls with Number/String types and bold headers, without POI).
+ * 3. Official corporate PDF with company data via {@link TableExportAction}.
  *
- * Respeita integralmente os filtros ativos da listagem e ignora paginação visual (DRY).
+ * Fully respects the list's active filters and ignores visual pagination (DRY).
  */
 public final class TableDataExporter {
 
@@ -62,8 +62,8 @@ public final class TableDataExporter {
     }
 
     /**
-     * Gera Excel XML Spreadsheet 2003 nativo (.xls).
-     * Abre perfeitamente no Microsoft Excel, LibreOffice e Calc com cabeçalhos em negrito e colunas ajustadas.
+     * Generates a native Excel XML Spreadsheet 2003 (.xls).
+     * Opens fine in Microsoft Excel, LibreOffice and Calc, with bold headers and adjusted columns.
      */
     public static String toExcelXml(JTable table, String sheetTitle) {
         if (table == null) return "";
@@ -159,7 +159,7 @@ public final class TableDataExporter {
         if (str.endsWith(" MT") || str.endsWith(" MZN")) {
             try {
                 String clean = MoneyField.normalize(str.replaceAll("(?i)\\s*(MT|MZN)\\s*$", ""));
-                new BigDecimal(clean); // valida se é número
+                new BigDecimal(clean); // checks whether it is a number
                 sb.append("    <Cell ss:StyleID=\"Number\"><Data ss:Type=\"Number\">")
                         .append(clean)
                         .append("</Data></Cell>\r\n");

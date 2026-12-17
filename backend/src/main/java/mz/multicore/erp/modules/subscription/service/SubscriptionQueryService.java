@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Consultas analíticas e visões globais de assinaturas da plataforma.
+ * Analytical queries and global views of platform subscriptions.
  */
 @Service
 public class SubscriptionQueryService {

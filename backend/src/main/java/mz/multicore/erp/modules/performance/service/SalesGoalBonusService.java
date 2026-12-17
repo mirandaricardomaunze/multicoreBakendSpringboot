@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Gestão, apuração e integração na folha salarial de prémios de desempenho comercial.
+ * Management, calculation and payroll integration of commercial performance bonuses.
  */
 @Service
 public class SalesGoalBonusService {

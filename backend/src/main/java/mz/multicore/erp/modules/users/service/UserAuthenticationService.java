@@ -8,8 +8,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Autenticação por utilizador/senha com mensagem genérica (sem enumeração de contas) e migração
- * suave de senhas legadas em texto-plano para BCrypt no primeiro login válido.
+ * Username/password authentication with a generic message (no account enumeration) and gentle
+ * migration of legacy plain-text passwords to BCrypt on the first valid login.
  */
 @Service
 public class UserAuthenticationService {
@@ -36,7 +36,7 @@ public class UserAuthenticationService {
         if (isBcryptHash(stored)) {
             ok = passwordEncoder.matches(password, stored);
         } else {
-            // Migração suave: password legada em texto-plano. Aceita uma vez e re-encripta.
+            // Gentle migration: legacy plain-text password. Accepts it once and re-encrypts.
             ok = stored != null && stored.equals(password);
             if (ok) {
                 user.setPassword(passwordEncoder.encode(password));

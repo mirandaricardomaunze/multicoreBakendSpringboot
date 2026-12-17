@@ -18,15 +18,15 @@ import mz.multicore.erp.modules.company.model.Company;
 import java.time.LocalDateTime;
 
 /**
- * O mês da folha salarial, aberto ou fechado. Ver docs/RH_COMPLETO_SPEC.md §B8.6.
+ * The payroll month, open or closed. See docs/RH_COMPLETO_SPEC.md §B8.6.
  *
- * <p><b>O que fecha:</b> {@code processMonthlyPayroll} corria para qualquer mês, sempre. Um mês já
- * pago, já entregue ao Estado e já contabilizado continuava a aceitar recibos novos — e cada recibo
- * novo nesse mês desalinhava a retenção já declarada (§B5) sem nada avisar.
+ * <p><b>What it closes:</b> {@code processMonthlyPayroll} ran for any month, always. A month already
+ * paid, already remitted to the State and already booked kept accepting new payslips, and each new
+ * payslip in that month threw off the already-declared withholding (§B5) without any warning.
  *
- * <p>Note-se que é <b>coisa diferente</b> do fecho da folha de <i>ponto</i> ({@code TimeSheet}):
- * o ponto fecha-se para as horas deixarem de mudar antes de a folha correr; a folha fecha-se depois
- * de estar paga, para o mês deixar de aceitar recibos. Um não substitui o outro.
+ * <p>Note that this is <b>different</b> from closing the <i>time sheet</i> ({@code TimeSheet}):
+ * time is closed so hours stop changing before payroll runs; payroll is closed after it is
+ * paid, so the month stops accepting payslips. One does not replace the other.
  */
 @Entity
 @Table(name = "payroll_periods", uniqueConstraints = @UniqueConstraint(

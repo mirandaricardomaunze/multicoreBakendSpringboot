@@ -9,8 +9,8 @@ import java.awt.BorderLayout;
 import java.awt.Font;
 
 /**
- * Rodapé curto do Painel Executivo: atalhos à esquerda, alerta de excepções ao centro (só quando há alguma de
- * gravidade alta ou média, {@link ExecutiveAlerts}) e estado da sincronização à direita.
+ * Short footer of the Executive Dashboard: shortcuts on the left, exceptions alert in the centre (only when there is one of
+ * high or medium severity, {@link ExecutiveAlerts}) and sync status on the right.
  */
 final class ExecutiveTvFooterBuilder {
 

@@ -10,19 +10,19 @@ import java.util.Set;
 import java.util.prefs.Preferences;
 
 /**
- * Estado <b>lida / não-lida</b> das notificações — do lado do cliente, porque as notificações são
- * <b>derivadas</b> (agregam alertas em tempo real: aprovações, stock, validades, assinatura), e não
- * entidades persistidas com id. Cada item tem uma chave estável (combinação dos campos visíveis) e
- * as chaves das lidas são guardadas nas Preferences do utilizador, para sobreviverem ao reinício.
+ * <b>Read / unread</b> state of notifications, on the client side, because notifications are
+ * <b>derived</b> (they aggregate real-time alerts: approvals, stock, expiries, subscription), and are not
+ * persisted entities with an id. Each item has a stable key (a combination of the visible fields) and
+ * the keys of the read ones are stored in the user's Preferences, so they survive a restart.
  *
- * <p>À prova de falha: se as Preferences não estiverem disponíveis, funciona só em memória. Ver
+ * <p>Failure-proof: if Preferences are not available, it works in memory only. See
  * docs/NOTIFICACOES_LIDAS_SPEC.md.</p>
  */
 public final class NotificationReadStore {
 
     private static final String NODE = "mz/multicore/erp/gui/notifications";
     private static final String KEY = "readKeys";
-    private static final int MAX_KEYS = 200; // as notificações antigas deixam de existir na origem
+    private static final int MAX_KEYS = 200; // old notifications cease to exist at the source
 
     private final Preferences prefs; // nulo = modo memória (testes / Preferences indisponíveis)
     private final Set<String> read = new LinkedHashSet<>();
@@ -43,7 +43,7 @@ public final class NotificationReadStore {
         }
     }
 
-    /** Identidade estável de uma notificação derivada (não há id — combina os campos visíveis). */
+    /** Stable identity of a derived notification (there is no id; it combines the visible fields). */
     public static String keyOf(NotificationItem item) {
         return item.type() + "|" + item.title() + "|" + item.detail() + "|" + item.when();
     }
@@ -75,7 +75,7 @@ public final class NotificationReadStore {
 
     private void save() {
         if (prefs == null) return;
-        // Mantém só as últimas MAX_KEYS (evita crescer sem limite nas Preferences).
+        // Keeps only the last MAX_KEYS (avoids unbounded growth in Preferences).
         if (read.size() > MAX_KEYS) {
             List<String> keys = new ArrayList<>(read);
             keys = keys.subList(keys.size() - MAX_KEYS, keys.size());
@@ -85,7 +85,7 @@ public final class NotificationReadStore {
         try {
             prefs.put(KEY, String.join("\n", read));
         } catch (Exception ignored) {
-            // Preferences indisponíveis / valor demasiado longo não devem rebentar a UI.
+            // Preferences unavailable / value too long must not blow up the UI.
         }
     }
 
@@ -93,7 +93,7 @@ public final class NotificationReadStore {
         try {
             return Preferences.userRoot().node(NODE);
         } catch (Exception ex) {
-            return null; // sem persistência, mas continua a funcionar em memória
+            return null; // no persistence, but keeps working in memory
         }
     }
 }

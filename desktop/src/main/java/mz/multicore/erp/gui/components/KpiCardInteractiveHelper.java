@@ -8,7 +8,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
-/** Assistente de acessibilidade e interatividade para cartões de KPI (hover e drilldown). */
+/** Accessibility and interactivity helper for KPI cards (hover and drilldown). */
 final class KpiCardInteractiveHelper {
 
     private KpiCardInteractiveHelper() {}

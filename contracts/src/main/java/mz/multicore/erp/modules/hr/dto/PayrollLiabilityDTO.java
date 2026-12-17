@@ -4,10 +4,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Uma retenção da folha e o seu estado de entrega. Ver docs/RH_COMPLETO_SPEC.md §B5.
+ * A payroll withholding and its remittance status. See docs/RH_COMPLETO_SPEC.md §B5.
  *
- * @param dueDate  nulo quando o prazo legal ainda não foi configurado (§6)
- * @param overdue  derivado da data contra hoje, nunca gravado — lição da caducidade da cotação
+ * @param dueDate  null when the legal deadline has not been configured yet (§6)
+ * @param overdue  derived from the date against today, never stored — a lesson from the quotation expiry
  */
 public record PayrollLiabilityDTO(
         Long id,

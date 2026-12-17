@@ -14,12 +14,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Gestão de Negócios / Linhas de Distribuição (ex.: Unilever, BAT, Food).
- * Segue estritamente os padrões canónicos de tabelas corporativas do Multicore ERP:
- * - KPIs padronizados de 96px de altura em linha única horizontal via KpiCard.
- * - Card ModernPanel(16) contendo cabeçalho com filtros, pesquisa, paginação e quick-peek com barra de espaço.
- * - Duplo clique na linha para abrir a edição rápida da linha de negócio.
- * - Modal contido na área útil via UIHelper.applyStandardModalBounds com validação assíncrona segura.
+ * Management of Businesses / Distribution Lines (e.g. Unilever, BAT, Food).
+ * Strictly follows the canonical corporate table standards of Multicore ERP:
+ * - Standardised 96px-high KPIs on a single horizontal row via KpiCard.
+ * - ModernPanel(16) card containing the header with filters, search, pagination and quick-peek with the space bar.
+ * - Double-click on the row to open quick editing of the business line.
+ * - Modal contained in the usable area via UIHelper.applyStandardModalBounds with safe asynchronous validation.
  */
 final class PurchaseBusinessUnitsPanel {
 

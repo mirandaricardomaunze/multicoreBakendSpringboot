@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Cliente HTTP Desktop para o Centro de Reconciliação Bancária (/api/finance/reconciliation).
+ * Desktop HTTP client for the Bank Reconciliation Centre (/api/finance/reconciliation).
  */
 @Component
 @Profile("desktop")

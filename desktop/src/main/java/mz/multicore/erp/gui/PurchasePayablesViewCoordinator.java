@@ -17,8 +17,8 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Coordenador de apresentação, filtros de negócio e Quick Peek para contas a pagar. Total, pago e dívida na moeda
- * do documento; a dívida em moeda base e o total a pagar somam em moeda base (SPEC moeda estrangeira §3.3).
+ * Presentation coordinator, business filters and Quick Peek for accounts payable. Total, paid and debt in the document's
+ * currency; the debt in base currency and the total payable add up in base currency (foreign currency SPEC §3.3).
  */
 public final class PurchasePayablesViewCoordinator {
 
@@ -87,7 +87,7 @@ public final class PurchasePayablesViewCoordinator {
                 + " em dívida · Total a pagar (moeda base): " + DisplayNumbers.money(totalDivida));
     }
 
-    /** Compra sem moeda (servidor anterior à moeda estrangeira) está na moeda base. */
+    /** A purchase with no currency (server predating foreign currency) is in the base currency. */
     private static String currency(PayableDTO pa) {
         return pa.currency() == null || pa.currency().isBlank() ? CurrencyCode.DEFAULT_CODE : pa.currency();
     }

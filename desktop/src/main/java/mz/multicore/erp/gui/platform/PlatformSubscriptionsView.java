@@ -220,7 +220,7 @@ public class PlatformSubscriptionsView extends JPanel {
         }
     }
 
-    /** O plano já está gravado: o email é um passo à parte e uma falha aqui só se mostra, não desfaz nada. */
+    /** The plan is already saved: the email is a separate step and a failure here is only shown, it does not undo anything. */
     private void sendPlanNotice(SubscriptionDTO sub) {
         UIHelper.loadAsync(this, () -> platformApiClient.sendPlanNotice(sub.companyId()), notice -> {
             if (notice.sent()) {

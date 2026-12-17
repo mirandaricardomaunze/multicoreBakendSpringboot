@@ -24,9 +24,9 @@ public record UpsertEmployeeRequest(
         @NotNull @PositiveOrZero BigDecimal baseSalary,
         @NotNull LocalDate hireDate,
         LocalDate contractEndDate,
-        /** Conta de utilizador do colaborador. Opcional: em branco desliga o self-service dele. */
+        /** The employee's user account. Optional: blank turns off their self-service. */
         String username,
-        /** Banco e conta para o ficheiro de pagamento (§B8.7). Em branco = recebe em numerário. */
+        /** Bank and account for the payment file (§B8.7). Blank = paid in cash. */
         String bankName,
         String bankAccount
 ) {}

@@ -17,7 +17,7 @@ final class CommercialNoteRules {
         }
     }
 
-    /** Armazém da nota (o seu, senão o da fatura) — dá o centro de custo do lançamento (CC-05); {@code null} se nenhum. */
+    /** Warehouse of the note (its own, otherwise the invoice's) - gives the cost centre of the posting (CC-05); {@code null} if none. */
     static Long warehouseIdOf(Warehouse noteWarehouse, Invoice invoice) {
         Warehouse warehouse = noteWarehouse != null ? noteWarehouse : invoice == null ? null : invoice.getWarehouse();
         return warehouse == null ? null : warehouse.getId();

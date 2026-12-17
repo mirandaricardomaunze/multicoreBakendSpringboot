@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Representação imutável de uma Ordem de Produção (OP).
+ * Immutable representation of a Production Order (OP).
  */
 public record ProductionOrderDTO(
         Long id,

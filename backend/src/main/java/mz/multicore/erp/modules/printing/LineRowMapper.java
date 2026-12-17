@@ -9,9 +9,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Traduz uma linha de documento de domínio (fatura, encomenda, nota de crédito) numa
- * {@link LineItemsTableRenderer.Row} — resolvendo código de barras, referência, descrição do artigo e a
- * validade do lote. Centralizado num só sítio para todos os documentos partilharem a mesma lógica (DRY).
+ * Translates a domain document line (invoice, order, credit note) into a
+ * {@link LineItemsTableRenderer.Row}, resolving barcode, reference, item description and the
+ * batch expiry date. Centralised in one place so all documents share the same logic (DRY).
  */
 @Component
 public class LineRowMapper {

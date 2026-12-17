@@ -11,10 +11,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Porta de leitura de utilizadores e dos seus acessos a empresas para os outros módulos
- * (docs/MODULE_DECOUPLING_SPEC.md §2). É o único ponto pelo qual um módulo alheio lê {@link AppUser};
- * escritas passam por {@link AppUserCommandService}. As entidades devolvidas servem só para relações JPA
- * dentro do backend e nunca saem para um Controller.
+ * Read port for users and their company accesses, for the other modules
+ * (docs/MODULE_DECOUPLING_SPEC.md §2). It is the only point through which a foreign module reads {@link AppUser};
+ * writes go through {@link AppUserCommandService}. The entities returned are only for JPA relations
+ * inside the backend and never leave for a Controller.
  */
 @Service
 @Transactional(readOnly = true)
@@ -30,7 +30,7 @@ public class AppUserLookup {
         this.accessRepository = accessRepository;
     }
 
-    /** Utilizador pelo id; {@code BusinessRuleException("Utilizador não encontrado.")} se não existir. */
+    /** User by id; {@code BusinessRuleException("Utilizador não encontrado.")} if it does not exist. */
     public AppUser require(Long id) {
         return find(id).orElseThrow(() -> new BusinessRuleException(NOT_FOUND));
     }
@@ -39,7 +39,7 @@ public class AppUserLookup {
         return id == null ? Optional.empty() : userRepository.findById(id);
     }
 
-    /** Utilizador pelo username; {@code BusinessRuleException("Utilizador não encontrado.")} se não existir. */
+    /** User by username; {@code BusinessRuleException("Utilizador não encontrado.")} if it does not exist. */
     public AppUser requireByUsername(String username) {
         return findByUsername(username).orElseThrow(() -> new BusinessRuleException(NOT_FOUND));
     }
@@ -48,22 +48,22 @@ public class AppUserLookup {
         return username == null ? Optional.empty() : userRepository.findByUsername(username);
     }
 
-    /** Todos os utilizadores da plataforma (visão do superadmin). */
+    /** All platform users (superadmin view). */
     public List<AppUser> listAll() {
         return userRepository.findAll();
     }
 
-    /** Utilizadores com acesso à empresa, ordenados pelo nome. */
+    /** Users with access to the company, ordered by name. */
     public List<AppUser> listForCompany(Long companyId) {
         return userRepository.findDistinctByCompanyAccessesCompanyIdOrderByName(companyId);
     }
 
-    /** Acessos à empresa com o papel indicado cujo utilizador está activo. */
+    /** Accesses to the company with the given role whose user is active. */
     public long countActiveByCompanyAndRole(Long companyId, String role) {
         return accessRepository.countActiveByCompanyIdAndRole(companyId, role);
     }
 
-    /** Número de acessos (utilizadores) concedidos à empresa. */
+    /** Number of accesses (users) granted to the company. */
     public long countAccessesForCompany(Long companyId) {
         return accessRepository.countByCompanyId(companyId);
     }

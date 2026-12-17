@@ -1,12 +1,12 @@
 package mz.multicore.erp.modules.dataimport.dto;
 
 /**
- * Totais de uma importação confirmada (IMPORTACAO_DADOS_SPEC §3.1 passo 3): registos criados, clientes
- * partilhados associados à empresa activa e registos que já existiam (ignorados, nunca alterados).
+ * Totals of a confirmed import (IMPORTACAO_DADOS_SPEC §3.1 step 3): records created, shared clients
+ * linked to the active company and records that already existed (ignored, never changed).
  */
 public record ImportCommitResultDTO(long created, long associated, long alreadyExisting) {
 
-    /** Totais a partir da classificação revalidada que foi gravada. */
+    /** Totals from the revalidated classification that was saved. */
     public static ImportCommitResultDTO of(ImportPreviewDTO preview) {
         return new ImportCommitResultDTO(
                 preview.count(ImportRowStatus.NOVO),

@@ -17,7 +17,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Diálogos modais corporativos de histórico e registo de alteração salarial do colaborador (§B4).
+ * Corporate modal dialogs for the history and registration of an employee's salary change (§B4).
  */
 final class HREmployeeSalaryDialog {
 

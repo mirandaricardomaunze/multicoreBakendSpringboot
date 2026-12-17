@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Harness de validação da barra de pesquisa rápida Omnibar (Ctrl+K).
+ * Validation harness for the Omnibar quick search bar (Ctrl+K).
  */
 class GlobalOmnibarHarnessTest {
 

@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Mapa fiscal salarial mensal (INSS + IRPS por colaborador) para entrega às autoridades. */
+/** Monthly payroll tax schedule (INSS + IRPS per employee) for submission to the authorities. */
 @Service
 public class PayrollFiscalMapPrintService {
 

@@ -14,20 +14,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Avaliador de Risco e Alçadas de Encomendas de Venda (Padrão Corporativo / Management by Exception).
+ * Risk and Authority Evaluator for Sales Orders (Corporate Pattern / Management by Exception).
  *
- * <p>Em grandes sistemas ERP (SAP S/4HANA, Microsoft Dynamics 365, Oracle NetSuite), as encomendas
- * <b>não bloqueiam todas cegamente</b>. A operação de armazém só é travada se a encomenda violar
- * um ou mais dos 4 guardiões de controle interno:
+ * <p>In large ERP systems (SAP S/4HANA, Microsoft Dynamics 365, Oracle NetSuite), orders
+ * <b>do not all block blindly</b>. The warehouse operation is only held if the order violates
+ * one or more of the 4 internal-control guardians:
  * <ol>
- *   <li><b>Inadimplência / Mora:</b> Cliente com faturas vencidas há mais de 30 dias.</li>
- *   <li><b>Limite Financeiro de Crédito:</b> Dívida actual + encomenda excede o limite contratado.</li>
- *   <li><b>Política Comercial de Descontos:</b> Desconto concedido superior a 10% (alçada do vendedor).</li>
- *   <li><b>Matriz de Alçadas por Montante:</b>
+ *   <li><b>Default / Arrears:</b> Customer with invoices overdue by more than 30 days.</li>
+ *   <li><b>Financial Credit Limit:</b> Current debt + order exceeds the contracted limit.</li>
+ *   <li><b>Commercial Discount Policy:</b> Discount granted above 10% (salesperson's authority).</li>
+ *   <li><b>Authority Matrix by Amount:</b>
  *     <ul>
- *       <li>Até 50.000,00 MT: Alçada Operacional (Auto-Aprovado / Green Lane se sem exceções).</li>
- *       <li>50.000,01 MT a 250.000,00 MT: Alçada Gerencial (Requer MANAGER).</li>
- *       <li>Superior a 250.000,00 MT: Alçada da Direção (Requer ADMIN).</li>
+ *       <li>Up to 50,000.00 MT: Operational authority (Auto-Approved / Green Lane if no exceptions).</li>
+ *       <li>50,000.01 MT to 250,000.00 MT: Managerial authority (Requires MANAGER).</li>
+ *       <li>Above 250,000.00 MT: Executive authority (Requires ADMIN).</li>
  *     </ul>
  *   </li>
  * </ol>

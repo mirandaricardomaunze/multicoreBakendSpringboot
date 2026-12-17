@@ -31,8 +31,8 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * GOAL-020 · SPEC-ICF §4.2: quem não é ADMIN/MANAGER recebe esperado, diferença e impacto vazios
- * enquanto a sessão não está fechada; a regra vive no servidor e o dossiê PDF segue-a.
+ * GOAL-020 · SPEC-ICF §4.2: whoever is not ADMIN/MANAGER receives expected, difference and impact empty
+ * while the session is not closed; the rule lives on the server and the PDF dossier follows it.
  */
 @SpringBootTest
 @ActiveProfiles("test")

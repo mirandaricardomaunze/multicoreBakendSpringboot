@@ -12,19 +12,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Um caminho que não existe é <b>404</b>, não 500.
+ * A path that does not exist is <b>404</b>, not 500.
  *
- * <p>Encontrado a exercitar o RH ponta a ponta: um endereço enganado
- * ({@code /api/hr/payslips/1/pay}, quando o endpoint é {@code mark-paid}) devolvia
- * <i>Internal Server Error</i> e escrevia "Erro não tratado a processar pedido" no log, com stack
- * trace. Duas consequências, nenhuma visível a correr o programa:
+ * <p>Found while exercising HR end to end: a wrong address
+ * ({@code /api/hr/payslips/1/pay}, when the endpoint is {@code mark-paid}) returned
+ * <i>Internal Server Error</i> and wrote "Erro não tratado a processar pedido" to the log, with a stack
+ * trace. Two consequences, neither visible when running the program:
  *
  * <ul>
- *   <li>Quem vigia o servidor deixa de conseguir separar uma <b>avaria real</b> de um cliente a
- *       bater na porta errada — e é a contagem de 500 que costuma disparar o alarme.
- *   <li>Um desktop de versão antiga a chamar um endpoint que já não existe recebe "o servidor está
- *       avariado" em vez de "isso aqui não existe" — que é precisamente a distinção de que a
- *       compatibilidade entre versões depende (§6 da spec dos módulos).
+ *   <li>Whoever monitors the server can no longer tell a <b>real failure</b> apart from a client
+ *       knocking on the wrong door, and it is the count of 500s that usually triggers the alarm.
+ *   <li>An old-version desktop calling an endpoint that no longer exists gets "the server is
+ *       broken" instead of "that does not exist here", which is precisely the distinction that
+ *       version compatibility depends on (§6 of the modules spec).
  * </ul>
  */
 class GlobalExceptionHandlerTest {
@@ -43,7 +43,7 @@ class GlobalExceptionHandlerTest {
         assertEquals("Not Found", response.getBody().error());
     }
 
-    /** A resposta não pode devolver o caminho pedido — não se confirma a sondagens o que existe. */
+    /** The response must not echo the requested path: the existence of paths is not confirmed to probes. */
     @Test
     void theAnswerDoesNotEchoTheProbedPath() {
         ResponseEntity<GlobalExceptionHandler.ErrorResponse> response = handler.handleNotFound(
@@ -54,11 +54,11 @@ class GlobalExceptionHandlerTest {
     }
 
     /**
-     * Faltar um parâmetro obrigatório é erro de quem chama, não avaria do servidor.
+     * A missing required parameter is a caller error, not a server failure.
      *
-     * <p>Encontrado ao chamar {@code /api/inventory/warehouses} sem {@code ?companyId=}: saía
-     * <i>Internal Server Error</i>. É o caso mais frequente da família — mais do que um caminho
-     * errado — porque acontece a toda a gente que integra contra a API pela primeira vez.
+     * <p>Found when calling {@code /api/inventory/warehouses} without {@code ?companyId=}: it came out as
+     * <i>Internal Server Error</i>. It is the most frequent case of the family, more than a wrong
+     * path, because it happens to everyone integrating against the API for the first time.
      */
     @Test
     void missingRequiredParameterIsBadRequestAndSaysWhichOne() {
@@ -70,7 +70,7 @@ class GlobalExceptionHandlerTest {
                 "quem integra tem de descobrir o que falta sem acesso ao log do servidor");
     }
 
-    /** Uma regra de negócio continua a ser 400, com a razão em PT-MZ para o operador. */
+    /** A business rule is still a 400, with the reason in PT-MZ for the operator. */
     @Test
     void businessRuleStaysABadRequestWithItsOwnMessage() {
         ResponseEntity<GlobalExceptionHandler.ErrorResponse> response =
@@ -80,7 +80,7 @@ class GlobalExceptionHandlerTest {
         assertEquals("Este exame já foi pago.", response.getBody().message());
     }
 
-    /** E uma falha a sério continua 500, sem expor internos ao cliente. */
+    /** And a real failure is still a 500, without exposing internals to the client. */
     @Test
     void genuineFailureStaysAServerErrorWithoutLeakingInternals() {
         ResponseEntity<GlobalExceptionHandler.ErrorResponse> response =
@@ -91,7 +91,7 @@ class GlobalExceptionHandlerTest {
                 "o detalhe da avaria fica no log do servidor, não na resposta");
     }
 
-    /** Método errado é 405 e diz ao operador que actualize o programa (desktop antigo, servidor novo). */
+    /** A wrong method is 405 and tells the operator to update the program (old desktop, new server). */
     @Test
     void wrongHttpMethodIsMethodNotAllowedAndAsksToUpdate() {
         var ex = new org.springframework.web.HttpRequestMethodNotSupportedException("GET", java.util.List.of("POST"));

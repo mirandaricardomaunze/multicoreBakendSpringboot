@@ -19,8 +19,8 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 /**
- * Banner contextual reutilizável para erro, aviso ou informação dentro do próprio fluxo.
- * Suporta fecho manual pelo utilizador e fecho automático temporizado (com pausa ao passar o rato).
+ * Reusable contextual banner for an error, warning or information within the flow itself.
+ * Supports manual dismissal by the user and timed auto-dismissal (paused while the mouse hovers).
  */
 public final class InlineFeedbackPanel extends JPanel {
 

@@ -15,7 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Validador de regras de negócio, permissões e disponibilidade de stock para transferências.
+ * Validator of business rules, permissions and stock availability for transfers.
  */
 @Component
 public class StockTransferValidator {

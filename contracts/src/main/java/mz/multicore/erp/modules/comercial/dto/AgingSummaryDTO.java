@@ -5,13 +5,13 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Mapa de antiguidade de saldos (<i>aging</i>) à data de referência.
+ * Aging map of balances (<i>aging</i>) at the reference date.
  *
- * @param referenceDate data a que os atrasos foram calculados (o "hoje" do servidor)
- * @param buckets       totais por escalão, sempre com os cinco escalões pela ordem da escala
- * @param clients       repartição por cliente, do maior devedor para o menor
- * @param total         tudo o que está por receber (corrente + em atraso)
- * @param overdueTotal  só o que já passou do vencimento
+ * @param referenceDate date at which the overdue periods were computed (the server's "today")
+ * @param buckets       totals per bucket, always with the five buckets in scale order
+ * @param clients       breakdown per client, from the largest debtor to the smallest
+ * @param total         everything still to be collected (current + overdue)
+ * @param overdueTotal  only what is already past due
  */
 public record AgingSummaryDTO(
         LocalDate referenceDate,

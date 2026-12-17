@@ -85,7 +85,7 @@ public class UniversalTablePaginationHarnessTest {
             JScrollPane sp = new JScrollPane(table);
             card.add(sp, BorderLayout.CENTER);
 
-            // Simula adição tardia de rodapé como ocorre em vários painéis
+            // Simulates late addition of a footer, as happens in several panels
             JPanel actionFooter = new JPanel();
             card.add(actionFooter, BorderLayout.SOUTH);
 

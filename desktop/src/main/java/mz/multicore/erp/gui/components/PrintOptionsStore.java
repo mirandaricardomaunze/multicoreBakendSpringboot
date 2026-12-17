@@ -3,12 +3,12 @@ package mz.multicore.erp.gui.components;
 import java.util.prefs.Preferences;
 
 /**
- * Lembra as escolhas de impressão por <b>família de documento</b>: as etiquetas saem sempre na
- * impressora térmica e as facturas na laser, e o operador não devia ter de o repetir a cada venda.
+ * Remembers print choices per <b>document family</b>: labels always go to the
+ * thermal printer and invoices to the laser one, and the operator should not have to repeat this on every sale.
  *
- * <p>À prova de falha, como o {@code NotificationReadStore}: se as {@code Preferences} não
- * estiverem disponíveis (perfil sem escrita, ambiente de teste), funciona só em memória — nunca
- * impede a impressão.</p>
+ * <p>Failure-proof, like {@code NotificationReadStore}: if {@code Preferences} is not
+ * available (profile without write access, test environment), it works in memory only and never
+ * prevents printing.</p>
  */
 public final class PrintOptionsStore {
 
@@ -24,14 +24,14 @@ public final class PrintOptionsStore {
         return new PrintOptionsStore(safeNode());
     }
 
-    /** Store desligado das Preferences — usado nos testes e quando o perfil não permite escrita. */
+    /** Store detached from Preferences, used in tests and when the profile does not allow writing. */
     public static PrintOptionsStore inMemory() {
         return new PrintOptionsStore(null);
     }
 
     /**
-     * Família a que um nome de ficheiro pertence: descarta os segmentos finais que identificam o
-     * documento concreto (número, ano, id). {@code "guia-remessa-2026/14"} → {@code "guia-remessa"}.
+     * Family a file name belongs to: drops the trailing segments that identify the
+     * specific document (number, year, id). {@code "guia-remessa-2026/14"} → {@code "guia-remessa"}.
      */
     public static String familyOf(String baseName) {
         if (baseName == null || baseName.isBlank()) return "documento";
@@ -47,7 +47,7 @@ public final class PrintOptionsStore {
         return result.isBlank() ? "documento" : result;
     }
 
-    /** Últimas opções usadas nesta família, ou os defeitos se ainda não houver escolha guardada. */
+    /** Last options used for this family, or the defaults if no choice has been saved yet. */
     public PrintOptions load(String baseName, String defaultPrinter) {
         PrintOptions fallback = PrintOptions.defaults(defaultPrinter);
         if (prefs == null) return fallback;
@@ -59,7 +59,7 @@ public final class PrintOptionsStore {
                     prefs.getInt(key + ".copies", 1),
                     PrintOptions.Orientation.byName(prefs.get(key + ".orientation", ""), fallback.orientation()),
                     PrintOptions.Fit.byName(prefs.get(key + ".fit", ""), fallback.fit()),
-                    "", // o intervalo de páginas é do documento concreto, não da família
+                    "", // the page range belongs to the specific document, not to the family
                     prefs.getBoolean(key + ".grayscale", false));
         } catch (RuntimeException ex) {
             return fallback;
@@ -77,7 +77,7 @@ public final class PrintOptionsStore {
             prefs.put(key + ".fit", options.fit().name());
             prefs.putBoolean(key + ".grayscale", options.grayscale());
         } catch (RuntimeException ex) {
-            // Preferences indisponíveis não podem rebentar a impressão.
+            // Unavailable Preferences must not blow up printing.
         }
     }
 

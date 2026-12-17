@@ -76,8 +76,8 @@ class WalkInClientProviderTest {
 
     @Test // WI-04
     void empresaNova_recebeOClienteSoDepoisDoCommit() throws Exception {
-        // ensureFor abre uma transacção própria: dentro da transacção que cria a empresa não a vê
-        // e o registo da empresa falhava (docs/EMPRESA_CADASTRO_PROFISSIONAL_HARNESS.md CP-30).
+        // ensureFor opens its own transaction: inside the transaction that creates the company it does not see it
+        // and the company registration failed (docs/EMPRESA_CADASTRO_PROFISSIONAL_HARNESS.md CP-30).
         var listener = WalkInClientBootstrap.class.getMethod("onCompanyCreated",
                 mz.multicore.erp.architecture.events.CompanyCreatedEvent.class)
                 .getAnnotation(org.springframework.transaction.event.TransactionalEventListener.class);

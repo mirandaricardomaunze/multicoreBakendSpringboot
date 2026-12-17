@@ -55,7 +55,7 @@ public class LandedCostChargeResolver {
         return LandedCostDocumentCharge.of(charge, supplier);
     }
 
-    /** Taxa de IVA da empresa em percentagem; o IVA aduaneiro é o próprio imposto e não leva taxa (§4.2). */
+    /** Company VAT rate as a percentage; customs VAT is the tax itself and carries no rate (§4.2). */
     private BigDecimal vatRatePercent(LandedCostChargeRequest request, Long companyId) {
         if (request.taxRateId() == null) return null;
         if (request.type() == LandedCostType.IVA_ADUANEIRO) {

@@ -15,8 +15,8 @@ public final class TablePdfExporter {
     private TablePdfExporter() {}
 
     /**
-     * Listagens são largas — muitas colunas, valores curtos — e em retrato saem espremidas.
-     * Por isso este é o único documento do sistema que nasce deitado.
+     * Listings are wide (many columns, short values) and come out squeezed in portrait.
+     * That is why this is the only document in the system that is born landscape.
      */
     public static byte[] render(Company company, String title, String[] headers, String[][] rows) {
         return PdfDocumentBuilder.build(com.lowagie.text.PageSize.A4.rotate(), doc -> {

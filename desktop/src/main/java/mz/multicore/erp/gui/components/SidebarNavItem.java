@@ -21,10 +21,10 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 /**
- * Item de navegação individual da barra lateral.
- * Suporta renderização de ícone + rótulo, foco por teclado, acessibilidade,
- * badge numérico de notificações, estados hover/ativo e adaptação fluida
- * a temas claro e escuro.
+ * Individual navigation item of the sidebar.
+ * Supports icon + label rendering, keyboard focus, accessibility,
+ * a numeric notification badge, hover/active states and smooth adaptation
+ * to light and dark themes.
  */
 public class SidebarNavItem extends JComponent {
 
@@ -204,7 +204,7 @@ public class SidebarNavItem extends JComponent {
         int rectY = 3;
 
         if (active) {
-            // Preenchimento pill translúcido e suave com a cor semântica do módulo
+            // Soft translucent pill fill using the module's semantic colour
             g2.setColor(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), UIHelper.isLight() ? 28 : 42));
             g2.fillRoundRect(padX, rectY, rectW, rectH, CORNER, CORNER);
 
@@ -213,7 +213,7 @@ public class SidebarNavItem extends JComponent {
                 g2.setColor(accent);
                 g2.fillRoundRect(padX + 2, rectY + 6, 3, rectH - 12, 3, 3);
             } else {
-                // No modo colapsado, elegante anel suave ao redor do pill
+                // In collapsed mode, a soft elegant ring around the pill
                 g2.setColor(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 140));
                 g2.drawRoundRect(padX, rectY, rectW - 1, rectH - 1, CORNER, CORNER);
             }

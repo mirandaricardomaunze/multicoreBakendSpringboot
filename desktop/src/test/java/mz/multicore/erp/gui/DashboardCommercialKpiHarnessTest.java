@@ -84,7 +84,7 @@ class DashboardCommercialKpiHarnessTest {
     @Test
     @DisplayName("DKPI-03: Casos de borda na variação percentual (divisão por zero, nulos e valores zerados)")
     void dkpi03_edgeCasesPercentageVariation() {
-        // 1. Anterior zero e atual positivo -> sem base de comparação (nada de "+100%")
+        // 1. Previous zero and current positive -> no comparison base (no "+100%")
         BigDecimal fromZero = DashboardTrendCalculator.calculatePercentageChange(
                 new BigDecimal("450.00"), BigDecimal.ZERO);
         assertThat(fromZero).isNull();
@@ -94,7 +94,7 @@ class DashboardCommercialKpiHarnessTest {
                 BigDecimal.ZERO, BigDecimal.ZERO);
         assertThat(bothZero).isEqualByComparingTo("0.0");
 
-        // 3. Anterior positivo e atual zero -> sem selo (o cartão já mostra o valor anterior, DA-01)
+        // 3. Previous positive and current zero -> no badge (the card already shows the previous value, DA-01)
         BigDecimal toZero = DashboardTrendCalculator.calculatePercentageChange(
                 BigDecimal.ZERO, new BigDecimal("800.00"));
         assertThat(toZero).isNull();
@@ -107,12 +107,12 @@ class DashboardCommercialKpiHarnessTest {
     @Test
     @DisplayName("DKPI-04: Cálculo rigoroso do Ticket Médio Comercial")
     void dkpi04_averageTicketCalculation() {
-        // Receita 15.000 MT em 10 transações -> 1.500,00 MT/venda
+        // Revenue 15,000 MT over 10 transactions -> 1,500.00 MT/sale
         BigDecimal avg = DashboardTrendCalculator.calculateAverageTicket(new BigDecimal("15000.00"), 10);
         assertThat(avg).isEqualByComparingTo("1500.00");
         assertThat(DashboardTrendCalculator.formatAverageTicket(avg)).contains("1.500,00 MT/venda");
 
-        // 0 transações -> 0.00 MT/venda (sem divisão por zero)
+        // 0 transactions -> 0.00 MT/sale (no division by zero)
         BigDecimal zeroCount = DashboardTrendCalculator.calculateAverageTicket(new BigDecimal("5000.00"), 0);
         assertThat(zeroCount).isEqualByComparingTo("0.00");
 
@@ -163,7 +163,7 @@ class DashboardCommercialKpiHarnessTest {
             assertTrue(badge.isZero());
             assertThat(badge.getText()).contains("0,0%");
             assertThat(badge.getLabel().getForeground()).isEqualTo(UIHelper.TEXT_MUTED);
-            // Sem base de comparação o selo não aparece (RF-02): nada de "+100%" num mês novo.
+            // With no comparison base the badge does not appear (RF-02): no "+100%" in a new month.
             assertFalse(badge.isVisible());
             badge.updateTrend(new BigDecimal("4.0"), "vs mês anterior");
             assertTrue(badge.isVisible());

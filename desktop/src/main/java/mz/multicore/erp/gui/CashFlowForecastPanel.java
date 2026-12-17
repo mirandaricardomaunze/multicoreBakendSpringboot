@@ -11,8 +11,8 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
 /**
- * Painel Executivo de Projeção de Fluxo de Caixa Previsional (Cash Flow Forecast).
- * Monitorização de horizontes de liquidez, baldes temporais, alertas e maiores recebimentos/pagamentos.
+ * Executive Cash Flow Forecast panel.
+ * Monitoring of liquidity horizons, time buckets, alerts and the largest receipts/payments.
  */
 public class CashFlowForecastPanel extends JPanel {
 

@@ -14,7 +14,7 @@ public interface GoodsReceiptDiscrepancyRepository extends JpaRepository<GoodsRe
     List<GoodsReceiptDiscrepancy> findByCompanyIdAndOccurredOnBetweenOrderByOccurredOnDesc(
             Long companyId, LocalDate from, LocalDate to);
 
-    /** Por resolver — o que ainda há a reclamar ao fornecedor. */
+    /** Unresolved — what is still left to claim from the supplier. */
     List<GoodsReceiptDiscrepancy> findByCompanyIdAndResolvedFalseOrderByOccurredOnDesc(Long companyId);
 
     List<GoodsReceiptDiscrepancy> findByPurchaseOrderIdOrderByIdAsc(Long purchaseOrderId);

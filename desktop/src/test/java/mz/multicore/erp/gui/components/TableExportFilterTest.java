@@ -13,14 +13,14 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Uma exportação leva <b>o que o operador filtrou</b>.
+ * An export carries <b>what the operator filtered</b>.
  *
- * <p>Exportar só a página que está à vista mentiria sobre o tamanho da lista; exportar o modelo
- * inteiro ignoraria o filtro que ele acabou de escrever. Ambos os erros são silenciosos — o PDF
- * sai, com o conteúdo errado — e por isso ficam presos aqui.</p>
+ * <p>Exporting only the page in view would misrepresent the size of the list; exporting the whole model
+ * would ignore the filter they just typed. Both errors are silent (the PDF
+ * comes out, with the wrong content) and so they are pinned down here.</p>
  *
- * <p>Quem <b>desenha</b> o PDF é o servidor ({@code TableExportPrintService}), porque é lá que
- * vivem o nome, o NUIT e a morada da empresa. Aqui prende-se o que o desktop lhe manda.</p>
+ * <p>Whoever <b>draws</b> the PDF is the server ({@code TableExportPrintService}), because that is where
+ * the company name, NUIT and address live. What the desktop sends to it is what is pinned down here.</p>
  */
 class TableExportFilterTest {
 
@@ -50,7 +50,7 @@ class TableExportFilterTest {
         TableFilter.install(table, search);
         ClientTablePagination.install(table);
 
-        // A tabela mostra uma página de cada vez; a exportação continua a levar a lista toda.
+        // The table shows one page at a time; the export still carries the whole list.
         assertThat(ClientTablePagination.filteredModelRows(table))
                 .as("a exportação não é a página")
                 .containsExactly(0, 1, 2);

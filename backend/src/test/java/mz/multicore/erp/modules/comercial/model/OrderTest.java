@@ -26,7 +26,7 @@ class OrderTest {
     void assignExpectedDelivery_semDias_deixaSemDataPrometida() { // EP-02
         Order order = new Order();
         order.assignExpectedDelivery(CONFIRMED, null);
-        // Encomenda sem promessa de entrega — o comportamento de toda a base anterior à V45.
+        // Order with no delivery promise - the behaviour of the whole base prior to V45.
         assertNull(order.getExpectedDeliveryDate());
     }
 
@@ -67,7 +67,7 @@ class OrderTest {
             Order order = new Order();
             order.setStatus(fechada);
             order.assignExpectedDelivery(CONFIRMED, 7);
-            // O que já foi facturado, expedido ou cancelado não está em atraso — está feito.
+            // What is already invoiced, shipped or cancelled is not late - it is done.
             assertFalse(order.isDeliveryOverdue(muitoDepois), "estado " + fechada);
         }
     }

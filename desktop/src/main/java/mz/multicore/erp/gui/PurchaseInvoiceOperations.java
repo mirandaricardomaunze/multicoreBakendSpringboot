@@ -22,9 +22,9 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Operações do ciclo de vida das faturas de compra:
- * abertura do formulário de entrada de stock, montagem de requisição de compra,
- * histórico consolidado e mapeamento de linhas de negócio.
+ * Lifecycle operations of purchase invoices:
+ * opening the stock-entry form, assembling the purchase requisition,
+ * consolidated history and mapping of business lines.
  */
 final class PurchaseInvoiceOperations {
 
@@ -99,7 +99,7 @@ final class PurchaseInvoiceOperations {
         refreshPurchaseTotal(owner);
     }
 
-    /** Total do rascunho na moeda do documento escolhida. */
+    /** Draft total in the chosen document currency. */
     static void refreshPurchaseTotal(ComprasPanel owner) {
         if (owner.totalLabel == null) return;
         owner.totalLabel.setText(String.format("Total Compra: %,.2f %s (excl. IVA)",

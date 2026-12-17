@@ -19,13 +19,13 @@ import java.awt.event.KeyEvent;
 import java.util.function.BooleanSupplier;
 
 /**
- * Aloja o <b>conteúdo de um documento</b> (ex.: nova encomenda/fatura) a ecrã inteiro, com uma barra
- * de acções fixa no topo: <b>← Voltar à lista</b> (com guarda de alterações), título e <b>Guardar</b>.
- * O conteúdo do formulário está num <b>scroll vertical</b> — quando é mais alto que o painel, rola
- * (a barra de acções fica sempre visível).
+ * Hosts the <b>content of a document</b> (e.g. new order/invoice) full screen, with a fixed action bar
+ * at the top: <b>← Voltar à lista</b> (with an unsaved-changes guard), title and <b>Guardar</b>.
+ * The form content sits in a <b>vertical scroll</b>: when it is taller than the panel, it scrolls
+ * (the action bar always stays visible).
  *
- * <p>Padrão do UX híbrido (2026-07-27): documentos com linhas editam-se em painel completo, não em
- * modal. Reutilizável por qualquer documento. Ver docs/DOCUMENTO_PAINEL_EDITOR_SPEC.md.</p>
+ * <p>Hybrid UX pattern (2026-07-27): documents with lines are edited in a full panel, not in a
+ * modal. Reusable by any document. See docs/DOCUMENTO_PAINEL_EDITOR_SPEC.md.</p>
  */
 public class DocumentEditorHost extends JPanel {
 
@@ -35,11 +35,11 @@ public class DocumentEditorHost extends JPanel {
     private ModernButton saveButton;
 
     /**
-     * @param title   título do documento (ex.: "Nova Encomenda")
-     * @param content conteúdo do formulário do documento (já construído)
-     * @param onSave  acção de guardar (valida e persiste; em erro deve manter o editor aberto)
-     * @param onBack  acção de voltar à lista (só é chamada depois da guarda de alterações)
-     * @param dirty   diz se há alterações por gravar; {@code null} = nunca pergunta
+     * @param title   document title (e.g. "Nova Encomenda")
+     * @param content document form content (already built)
+     * @param onSave  save action (validates and persists; on error it must keep the editor open)
+     * @param onBack  action to go back to the list (only called after the unsaved-changes guard)
+     * @param dirty   tells whether there are unsaved changes; {@code null} = never asks
      */
     public DocumentEditorHost(String title, JComponent content, Runnable onSave, Runnable onBack,
                               BooleanSupplier dirty) {
@@ -109,7 +109,7 @@ public class DocumentEditorHost extends JPanel {
         saveButton.setEnabled(enabled);
     }
 
-    /** Envolve o conteúdo num scroll que ocupa toda a largura e rola na vertical quando é alto. */
+    /** Wraps the content in a scroll that takes the full width and scrolls vertically when tall. */
     private static JScrollPane verticalScroll(JComponent content) {
         JScrollPane scroll = new JScrollPane(new WidthTrackingPanel(content),
                 JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
@@ -121,7 +121,7 @@ public class DocumentEditorHost extends JPanel {
         return scroll;
     }
 
-    /** Voltar à lista, confirmando o descarte se houver alterações por gravar. */
+    /** Goes back to the list, confirming the discard if there are unsaved changes. */
     public void requestBack() {
         if (shouldConfirmDiscard(dirty != null && dirty.getAsBoolean())) {
             if (!ModernMessageDialog.confirm(this, FeedbackType.WARNING, "Descartar alterações",
@@ -130,12 +130,12 @@ public class DocumentEditorHost extends JPanel {
         if (onBack != null) onBack.run();
     }
 
-    /** Regra pura: só se confirma o descarte quando há alterações por gravar. */
+    /** Pure rule: discard is only confirmed when there are unsaved changes. */
     public static boolean shouldConfirmDiscard(boolean dirty) {
         return dirty;
     }
 
-    /** Painel que ocupa a largura do viewport (sem scroll horizontal) mas cresce em altura (scroll vertical). */
+    /** Panel that takes the viewport width (no horizontal scroll) but grows in height (vertical scroll). */
     private static final class WidthTrackingPanel extends JPanel implements Scrollable {
         WidthTrackingPanel(JComponent content) {
             super(new BorderLayout());

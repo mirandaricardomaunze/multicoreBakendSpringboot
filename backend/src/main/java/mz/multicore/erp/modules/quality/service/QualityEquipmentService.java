@@ -16,8 +16,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Orquestrador executivo para gestão de equipamentos, calibrações, EPIs e conformidade de qualidade.
- * Delega para colaboradores especializados respeitando os limites físicos de linhas.
+ * Executive orchestrator for managing equipment, calibrations, PPE and quality compliance.
+ * Delegates to specialised collaborators while respecting the physical line limits.
  */
 @Service
 public class QualityEquipmentService {

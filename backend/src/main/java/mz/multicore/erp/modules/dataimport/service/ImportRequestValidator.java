@@ -11,9 +11,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Passa o pedido de cada linha pelas mesmas anotações de validação do registo manual
- * (IMPORTACAO_DADOS_SPEC §3.3: a importação não tem regras mais fracas do que o ecrã) e traduz a
- * primeira violação, pela ordem das colunas do modelo, num {@code ERRO} da linha.
+ * Runs each row's request through the same validation annotations as manual registration
+ * (IMPORTACAO_DADOS_SPEC §3.3: the import has no weaker rules than the screen) and translates the
+ * first violation, in template column order, into a row {@code ERRO}.
  */
 public class ImportRequestValidator {
 
@@ -24,7 +24,7 @@ public class ImportRequestValidator {
     }
 
     /**
-     * @param columnByProperty propriedade do pedido → coluna do modelo, na ordem das colunas do modelo
+     * @param columnByProperty request property → template column, in template column order
      */
     public Optional<ImportRowDTO> firstViolation(int lineNumber, Object request, Map<String, String> columnByProperty) {
         List<String> properties = new ArrayList<>(columnByProperty.keySet());

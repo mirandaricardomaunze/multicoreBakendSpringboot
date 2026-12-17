@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Diálogos modais ergonómicos para criação, renovação e cessação de contratos de trabalho.
+ * Ergonomic modal dialogs for creating, renewing and terminating employment contracts.
  */
 public final class HrContractFormDialog {
 

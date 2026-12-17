@@ -23,8 +23,8 @@ import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Diálogo corporativo de emissão de etiquetas de volume e expedição de carga
- * para transferências de stock entre armazéns (compatível com Bobina Térmica 80mm e Folha A4).
+ * Corporate dialog for issuing volume and cargo dispatch labels
+ * for stock transfers between warehouses (compatible with 80mm Thermal Roll and A4 Sheet).
  */
 public class StockTransferVolumeLabelsDialog extends JDialog {
 

@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Teste de homologação estrutural da decomposição de StockProductFormDialog (Fase 82).
- * Valida limites estritos de linhas, ausência de JOptionPane, integridade do contrato estático e delegações canónicas.
+ * Structural acceptance test for the decomposition of StockProductFormDialog (Phase 82).
+ * Validates strict line limits, absence of JOptionPane, integrity of the static contract and canonical delegations.
  */
 class StockProductFormDialogDecompositionHarnessTest {
 

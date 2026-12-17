@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * Construtor do bloco Hero e grelha de KPIs para a ficha detalhada de artigo.
+ * Builder of the Hero block and KPI grid for the detailed product record.
  */
 public final class StockProductDetailHeroBuilder {
 

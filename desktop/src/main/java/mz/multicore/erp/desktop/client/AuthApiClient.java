@@ -16,7 +16,7 @@ public class AuthApiClient {
         this.config = config;
     }
 
-    /** O que só a pessoa pode responder durante o login. Devolver null cancela. */
+    /** What only the person can answer during login. Returning null cancels. */
     public DesktopApiConfig apiConfig() {
         return config;
     }
@@ -35,7 +35,7 @@ public class AuthApiClient {
         return login(username, password, null);
     }
 
-    /** Pede o código, a nova senha e a configuração da dupla autenticação, quando o servidor os exigir. */
+    /** Asks for the code, the new password and the two-factor authentication setup, when the server requires them. */
     public DesktopSession login(String username, String password, SecurityPrompts prompts) {
         String code = null;
         LoginResponse response = send(username, password, null);

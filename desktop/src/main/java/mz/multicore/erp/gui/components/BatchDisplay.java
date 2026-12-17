@@ -3,7 +3,7 @@ package mz.multicore.erp.gui.components;
 import java.time.LocalDate;
 import java.util.Locale;
 
-/** Esconde os valores internos de lote: número gerado pelo sistema e validade de "sem validade". */
+/** Hides the internal batch values: the system-generated number and the "no expiry" expiry date. */
 public final class BatchDisplay {
 
     private static final String NONE = "—";
@@ -16,7 +16,7 @@ public final class BatchDisplay {
         return upper.startsWith("AUTO-") || upper.startsWith("LEGACY") ? NONE : raw;
     }
 
-    /** Validade real do lote, ou {@code null} quando o artigo não tem validade. */
+    /** Actual expiry date of the batch, or {@code null} when the item has no expiry. */
     public static LocalDate expiry(LocalDate raw) {
         return raw == null || raw.getYear() >= 9999 ? null : raw;
     }

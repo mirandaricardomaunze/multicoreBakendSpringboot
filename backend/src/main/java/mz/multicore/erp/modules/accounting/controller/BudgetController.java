@@ -22,8 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Orçamento anual, real vs orçado e alertas da empresa activa (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4, OR-07).
- * Só HTTP: as guardas de perfil (ADMIN/MANAGER), de empresa e a auditoria vivem nos Services.
+ * Annual budget, actual vs budgeted and alerts for the active company (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4, OR-07).
+ * HTTP only: the profile (ADMIN/MANAGER), company and auditing guards live in the Services.
  */
 @RestController
 @RequestMapping("/api/accounting/budgets")

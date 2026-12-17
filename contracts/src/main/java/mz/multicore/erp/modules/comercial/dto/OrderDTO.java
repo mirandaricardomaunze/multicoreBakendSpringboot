@@ -25,44 +25,44 @@ public record OrderDTO(
     LocalDateTime printedAt,
     int printCount,
     String lastPrintedBy,
-    /** Via da encomenda — decide formato do documento, aprovação e circuito. */
+    /** Order flow — decides document format, approval and circuit. */
     OrderKind kind,
-    /** Rótulo PT-MZ da via, para o desktop não traduzir por conta própria. */
+    /** PT-MZ label of the flow, so the desktop does not translate on its own. */
     String kindLabel,
     /** Rótulo PT-MZ do estado — o desktop e o PDF nunca mostram a constante. */
     String statusLabel,
-    /** Cotação de origem; nulo quando a encomenda não veio de proposta nenhuma. */
+    /** Source quotation; null when the order did not come from any proposal. */
     Long quotationId,
     String quotationNumber,
     String paymentTerms,
     String deliveryTerms,
     LocalDate expectedDeliveryDate,
-    /** Derivado no servidor — o desktop apresenta, não recalcula. */
+    /** Derived on the server — the desktop displays it, does not recompute it. */
     boolean deliveryOverdue,
     Long warehouseId,
     String warehouseName,
-    /** Reposição interna: para que armazém vai a mercadoria, e a transferência que a cumpre. */
+    /** Internal replenishment: which warehouse the goods go to, and the transfer that fulfils it. */
     Long destinationWarehouseId,
     String destinationWarehouseName,
     Long stockTransferId,
     String transferNumber,
-    /** Versão optimista usada para impedir que uma edição sobreponha alterações de outro posto. */
+    /** Optimistic version used to prevent an edit from overwriting changes made at another workstation. */
     long version,
     Long businessUnitId,
     String businessUnitName,
     String notes,
-    /** Por onde entrou: {@code DESKTOP}, {@code API} ou {@code LOJA_ONLINE} (docs/LOJA_ONLINE_SPEC.md §3.5). */
+    /** Where it came in from: {@code DESKTOP}, {@code API} or {@code LOJA_ONLINE} (docs/LOJA_ONLINE_SPEC.md §3.5). */
     String origin,
-    /** Rótulo PT-MZ da origem: "Desktop", "API · {chave}" ou "Loja online". */
+    /** PT-MZ label of the source: "Desktop", "API · {key}" or "Loja online". */
     String originLabel,
-    /** Telefone de contacto deixado por um sistema externo; nulo nas do desktop. */
+    /** Contact phone left by an external system; null for desktop orders. */
     String contactPhone,
-    /** Loja online: "Levantamento — {loja}" ou "Entrega — {zona}"; nulo nas outras. */
+    /** Online store: "Levantamento — {store}" or "Entrega — {zone}"; null for the others. */
     String fulfilmentLabel,
-    /** Loja online: morada de entrega, só na entrega ao domicílio. */
+    /** Online store: delivery address, only for home delivery. */
     String deliveryAddress
 ) {
-    /** Construtor retrocompatível de 35 parâmetros, sem origem nem entrega (encomenda do desktop). */
+    /** Backward-compatible 35-parameter constructor, with no source and no delivery (desktop order). */
     public OrderDTO(Long id, String orderNumber, Long clientId, String clientName, String clientTaxId,
                     String walkInName, BigDecimal totalBeforeTax, BigDecimal taxAmount, BigDecimal totalAmount,
                     String status, Long invoiceId, List<OrderLineDTO> lines, LocalDateTime createdAt,
@@ -117,7 +117,7 @@ public record OrderDTO(
                 destinationWarehouseName, stockTransferId, transferNumber, version, null, null, null);
     }
 
-    /** Construtor retrocompatível para quem construía o DTO antes da via existir. */
+    /** Backward-compatible constructor for callers that built the DTO before the flow existed. */
     public OrderDTO(Long id, String orderNumber, Long clientId, String clientName, String clientTaxId,
                     String walkInName, BigDecimal totalBeforeTax, BigDecimal taxAmount, BigDecimal totalAmount,
                     String status, Long invoiceId, List<OrderLineDTO> lines, LocalDateTime createdAt,
@@ -127,7 +127,7 @@ public record OrderDTO(
                 OrderKind.FORMAL_ORDER, OrderKind.FORMAL_ORDER.label());
     }
 
-    /** Construtor retrocompatível de quem declara a via mas não a origem/condições. */
+    /** Backward-compatible constructor for callers that declare the flow but not the source/terms. */
     public OrderDTO(Long id, String orderNumber, Long clientId, String clientName, String clientTaxId,
                     String walkInName, BigDecimal totalBeforeTax, BigDecimal taxAmount, BigDecimal totalAmount,
                     String status, Long invoiceId, List<OrderLineDTO> lines, LocalDateTime createdAt,

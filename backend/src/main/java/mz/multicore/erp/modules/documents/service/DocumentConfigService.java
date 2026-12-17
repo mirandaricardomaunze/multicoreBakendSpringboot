@@ -17,8 +17,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Configuração (por empresa) das colunas visíveis na tabela de linhas dos documentos comerciais.
- * Ausência de configuração = todas as colunas visíveis (default {@link DocumentColumnsDTO#all()}).
+ * Configuration (per company) of the visible columns in the line table of commercial documents.
+ * No configuration = all columns visible (default {@link DocumentColumnsDTO#all()}).
  */
 @Service
 public class DocumentConfigService {
@@ -42,8 +42,8 @@ public class DocumentConfigService {
     }
 
     /**
-     * Modelo visual (cor, logótipo, notas, bancos, QR) que os documentos impressos a partir de agora usam
-     * (MODELOS_DOCUMENTO_SPEC §3.3). Sem configuração = {@link DocumentTemplateDTO#defaults()}.
+     * Visual template (colour, logo, notes, banks, QR) that documents printed from now on use
+     * (MODELOS_DOCUMENTO_SPEC §3.3). No configuration = {@link DocumentTemplateDTO#defaults()}.
      */
     @Transactional(readOnly = true)
     public DocumentTemplateDTO getTemplate(Long companyId, DocumentType documentType) {
@@ -84,8 +84,8 @@ public class DocumentConfigService {
     }
 
     /**
-     * Grava o modelo visual (MODELOS_DOCUMENTO_SPEC §3.3): só ADMIN, regras de {@link DocumentTemplatePolicy}
-     * e auditoria {@code DOCUMENT_TEMPLATE_CHANGE}. Os documentos impressos a partir de agora usam-no.
+     * Saves the visual template (MODELOS_DOCUMENTO_SPEC §3.3): ADMIN only, rules of {@link DocumentTemplatePolicy}
+     * and {@code DOCUMENT_TEMPLATE_CHANGE} audit. Documents printed from now on use it.
      */
     @Transactional
     public DocumentTemplateDTO saveTemplate(Long companyId, DocumentType documentType, DocumentTemplateDTO dto) {
@@ -105,8 +105,8 @@ public class DocumentConfigService {
     }
 
     /**
-     * Valida um modelo pedido sem o gravar (pré-visualização, SPEC §3.4): mesma empresa, só ADMIN e mesmas
-     * regras da gravação. Devolve o modelo normalizado.
+     * Validates a requested template without saving it (preview, SPEC §3.4): same company, ADMIN only and the same
+     * rules as saving. Returns the normalised template.
      */
     public DocumentTemplateDTO validateTemplate(Long companyId, DocumentTemplateDTO dto) {
         CurrentUserContext.requireCompany(companyId);

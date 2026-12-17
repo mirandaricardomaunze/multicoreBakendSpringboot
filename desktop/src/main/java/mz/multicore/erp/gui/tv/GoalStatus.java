@@ -5,8 +5,8 @@ import mz.multicore.erp.gui.components.UIHelper;
 import java.awt.Color;
 
 /**
- * Estado de uma meta de vendas. Partilhado pelo crachá, pela barra e pelos números do painel de TV,
- * para que a mesma percentagem tenha sempre a mesma cor e o mesmo texto.
+ * Status of a sales goal. Shared by the badge, the bar and the numbers of the TV dashboard,
+ * so that the same percentage always has the same colour and the same text.
  */
 public enum GoalStatus {
     NO_GOAL("SEM META"),
@@ -25,7 +25,7 @@ public enum GoalStatus {
         return label;
     }
 
-    /** Regra de negócio: &lt;50% alerta, 50–79,9% atenção, 80–99,9% no ritmo, ≥100% superada. */
+    /** Business rule: &lt;50% alert, 50–79.9% attention, 80–99.9% on pace, ≥100% exceeded. */
     public static GoalStatus of(boolean hasGoal, double pct) {
         if (!hasGoal) return NO_GOAL;
         if (pct >= 100.0) return ACHIEVED;

@@ -9,8 +9,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * Cliente HTTP desacoplado para monitoramento de saúde do sistema e diagnóstico de runtime.
- * Consome apenas os DTOs canónicos definidos no módulo contracts.
+ * Decoupled HTTP client for system health monitoring and runtime diagnostics.
+ * Consumes only the canonical DTOs defined in the contracts module.
  */
 @Component
 @Profile("desktop")

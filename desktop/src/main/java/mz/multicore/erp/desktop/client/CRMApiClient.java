@@ -16,8 +16,8 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * Cliente HTTP para o CRM / assistência ({@code /api/crm}). Espelha o padrão do
- * {@link ComercialApiClient}: métodos tipados sobre o {@link DesktopClientFactory}.
+ * HTTP client for CRM / service support ({@code /api/crm}). Mirrors the pattern of
+ * {@link ComercialApiClient}: typed methods over the {@link DesktopClientFactory}.
  */
 @Component
 @Profile("desktop")
@@ -29,7 +29,7 @@ public class CRMApiClient {
         this.clientFactory = clientFactory;
     }
 
-    /** Tarifa horária em vigor (é o preço do produto de mão de obra no catálogo). */
+    /** Hourly rate in force (it is the price of the labour product in the catalogue). */
     public CrmSettingsDTO getSettings() {
         return clientFactory.authenticatedClient().get("/api/crm/settings", CrmSettingsDTO.class);
     }

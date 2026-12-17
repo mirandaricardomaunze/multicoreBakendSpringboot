@@ -18,7 +18,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Diálogos modais ergonómicos para reconciliação manual e lançamento de encargos bancários.
+ * Ergonomic modal dialogs for manual reconciliation and posting of bank charges.
  */
 final class BankReconciliationMatchDialogs {
 

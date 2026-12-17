@@ -1,10 +1,10 @@
 package mz.multicore.erp.modules.hr.model;
 
 /**
- * Escalões de hora extra. Ver docs/RH_COMPLETO_SPEC.md §B2.
+ * Overtime tiers. See docs/RH_COMPLETO_SPEC.md §B2.
  *
- * <p>Existem separados porque a lei os paga de maneira diferente — somá-los num total só perderia
- * a informação que decide quanto se paga.
+ * <p>They exist separately because the law pays them differently; summing them into a single total would lose
+ * the information that decides how much is paid.
  */
 public enum OvertimeTier {
 

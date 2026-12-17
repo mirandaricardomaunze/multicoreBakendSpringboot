@@ -8,7 +8,7 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
-/** Construtor do layout e campos do cabeçalho da transferência de stock. */
+/** Builder of the layout and fields of the stock transfer header. */
 final class StockTransferEditorHeaderSection {
 
     private StockTransferEditorHeaderSection() {}

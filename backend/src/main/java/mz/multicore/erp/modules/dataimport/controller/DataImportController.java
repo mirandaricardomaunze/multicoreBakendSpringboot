@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Importação por CSV de cadastros e saldos iniciais (IMPORTACAO_DADOS_SPEC §3.1, §5); só ADMIN (ver
+ * CSV import of master data and opening balances (IMPORTACAO_DADOS_SPEC §3.1, §5); ADMIN only (see
  * {@code ApiRolePolicy}).
- * O ficheiro chega como corpo binário ({@code application/octet-stream} ou {@code text/csv}).
+ * The file arrives as a binary body ({@code application/octet-stream} or {@code text/csv}).
  */
 @RestController
 @RequestMapping("/api/data-import")
@@ -49,15 +49,15 @@ public class DataImportController {
                 .body(template.content());
     }
 
-    /** Classifica cada linha do ficheiro sem gravar nada. */
+    /** Classifies each row of the file without saving anything. */
     @PostMapping(value = "/{entity}/preview", consumes = {MediaType.APPLICATION_OCTET_STREAM_VALUE, CSV_UPLOAD})
     public ResponseEntity<ImportPreviewDTO> preview(@PathVariable String entity, @RequestBody byte[] content) {
         return ResponseEntity.ok(importService.preview(entity, content));
     }
 
     /**
-     * Revalida e grava tudo numa transacção; com qualquer erro recusa e não grava nada. {@code fileName} é o
-     * nome do ficheiro escolhido pelo utilizador, só para a auditoria.
+     * Revalidates and saves everything in a single transaction; on any error it rejects the file and saves nothing.
+     * {@code fileName} is the name of the file chosen by the user, used only for the audit trail.
      */
     @PostMapping(value = "/{entity}/commit", consumes = {MediaType.APPLICATION_OCTET_STREAM_VALUE, CSV_UPLOAD})
     public ResponseEntity<ImportCommitResultDTO> commit(@PathVariable String entity,

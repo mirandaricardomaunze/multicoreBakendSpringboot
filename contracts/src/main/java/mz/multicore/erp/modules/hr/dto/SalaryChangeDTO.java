@@ -9,7 +9,7 @@ public record SalaryChangeDTO(
         String employeeName,
         BigDecimal previousSalary,
         BigDecimal newSalary,
-        /** Diferença face ao anterior. Derivada — é a leitura que interessa a quem olha para a série. */
+        /** Difference from the previous one. Derived — it is the reading that matters to whoever looks at the series. */
         BigDecimal difference,
         LocalDate effectiveDate,
         String reason,

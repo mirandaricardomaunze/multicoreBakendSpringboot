@@ -36,10 +36,10 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes do ciclo da nota de crédito. Foco: o stock só volta ao armazém quando uma
- * NC com motivo RETURN é APROVADA; só MANAGER/ADMIN aprovam; a quantidade devolvida
- * não pode exceder o vendido menos o já devolvido; e o valor da NC não pode exceder
- * o da fatura. Repositórios e inventário mockados — não levanta o Spring.
+ * Credit note lifecycle tests. Focus: stock only returns to the warehouse when a
+ * credit note with reason RETURN is APPROVED; only MANAGER/ADMIN approve; the returned quantity
+ * cannot exceed what was sold minus what was already returned; and the credit note amount cannot exceed
+ * the invoice's. Repositories and inventory mocked - does not start Spring.
  */
 class CreditNoteServiceTest {
 
@@ -103,7 +103,7 @@ class CreditNoteServiceTest {
         assertEquals(NoteStatus.PENDING_APPROVAL.name(), dto.status());
         assertEquals("NC-2026/1", dto.noteNumber());
         assertEquals(0, new BigDecimal("232.00").compareTo(dto.totalAmount())); // 2 × 100 × 1.16
-        // Criar uma NC NÃO mexe em stock — só a aprovação o faz.
+        // Creating a credit note does NOT touch stock - only approval does.
         verify(inventoryService, never()).registerMovement(any(), any(), any(), any(), any(), any(), any());
     }
 
@@ -114,7 +114,7 @@ class CreditNoteServiceTest {
         when(invoiceRepository.findById(1L)).thenReturn(Optional.of(invoice));
         when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(invoice));
         when(warehouseRepository.findById(20L)).thenReturn(Optional.of(warehouse));
-        // Já foram devolvidas 4 das 5 — só resta 1, mas pedem 2.
+        // 4 of 5 have already been returned - only 1 remains, but 2 are requested.
         when(creditNoteRepository.sumNonVoidedReturnedByInvoiceLineId(10L)).thenReturn(new BigDecimal("4"));
 
         assertThrows(BusinessRuleException.class,
@@ -125,7 +125,7 @@ class CreditNoteServiceTest {
     @Test
     void create_valorExcedeFatura_lancaExcecao() {
         Invoice invoice = invoiceWithLine(10L, new BigDecimal("5"), new BigDecimal("100"), BigDecimal.ZERO);
-        invoice.setTotalAmount(new BigDecimal("1.00")); // fatura "barata" face às linhas
+        invoice.setTotalAmount(new BigDecimal("1.00")); // invoice "cheap" relative to the lines
         when(invoiceRepository.findById(1L)).thenReturn(Optional.of(invoice));
         when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(invoice));
         when(warehouseRepository.findById(20L)).thenReturn(Optional.of(warehouse));
@@ -154,7 +154,7 @@ class CreditNoteServiceTest {
         CreditNoteDTO dto = service.approve(1L);
 
         assertEquals(NoteStatus.APPROVED.name(), dto.status());
-        // Entrada positiva no armazém, tipo RETURN, com o lote da linha de origem.
+        // Positive entry into the warehouse, type RETURN, with the source line's batch.
         verify(inventoryService).registerMovement(
                 eq(product), eq(warehouse), eq(new BigDecimal("2")), eq("RETURN"),
                 eq("LOTE-A"), eq(null), any());

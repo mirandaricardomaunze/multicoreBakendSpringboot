@@ -4,8 +4,8 @@ import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.modules.users.model.AppUser;
 
 /**
- * A senha, o PIN, o nome e o estado valem em todas as empresas da conta. Quem os altera tem de
- * administrar todas elas: de outro modo, um administrador assumia acessos a empresas que não são suas.
+ * The password, PIN, name and status apply across all of the account's companies. Whoever changes them must
+ * administer all of them: otherwise an administrator would take over access to companies that are not theirs.
  */
 final class SharedAccountGuard {
 

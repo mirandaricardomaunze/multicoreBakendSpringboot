@@ -5,7 +5,7 @@ import java.awt.event.*;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
 
-/** Interacção por rato e teclado em grelhas: duplo clique, menu de contexto e navegação estilo folha de cálculo. */
+/** Mouse and keyboard interaction on grids: double-click, context menu and spreadsheet-style navigation. */
 final class UiTableInteractionSupport {
 
     private UiTableInteractionSupport() {}

@@ -16,9 +16,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * Diálogo executivo para pagamento móvel Push USSD (M-Pesa e e-Mola).
- * Envia pedido de débito ao telemóvel do cliente, exibe contagem regressiva
- * e aguarda autorização via PIN com feedback sonoro e visual em tempo real.
+ * Executive dialog for Push USSD mobile payment (M-Pesa and e-Mola).
+ * Sends a debit request to the customer's phone, displays a countdown
+ * and waits for PIN authorisation with real-time audible and visual feedback.
  */
 public final class MobilePaymentModal extends JDialog implements MobilePaymentWorkflowCoordinator.Listener {
 

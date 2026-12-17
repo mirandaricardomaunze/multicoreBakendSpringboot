@@ -16,8 +16,8 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Orquestrador transacional de produção industrial e fichas técnicas (BOM).
- * Delega o ciclo de vida das fichas técnicas a {@link BillOfMaterialsService} e das ordens a {@link ProductionOrderLifecycleService}.
+ * Transactional orchestrator for industrial production and bills of materials (BOM).
+ * Delegates the BOM lifecycle to {@link BillOfMaterialsService} and the orders' to {@link ProductionOrderLifecycleService}.
  */
 @Service
 public class ProductionService {

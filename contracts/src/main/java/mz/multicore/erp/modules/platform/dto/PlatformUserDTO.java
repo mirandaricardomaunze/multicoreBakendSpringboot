@@ -2,7 +2,7 @@ package mz.multicore.erp.modules.platform.dto;
 
 import java.util.List;
 
-/** Visão global de um utilizador para o superadmin, com os seus acessos por empresa. */
+/** Global view of a user for the superadmin, with their accesses per company. */
 public record PlatformUserDTO(
         Long id,
         String username,

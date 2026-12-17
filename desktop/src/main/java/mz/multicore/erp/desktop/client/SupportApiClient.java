@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 
-/** Cliente HTTP para a assistência do lado da empresa ({@code /api/support/tickets}). */
+/** HTTP client for company-side support ({@code /api/support/tickets}). */
 @Component
 @Profile("desktop")
 public class SupportApiClient {

@@ -23,8 +23,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 /**
- * Test Harness da SPEC-COMERCIAL-PANEL-DECOMPOSITION-001.
- * Valida a integridade arquitetural e limites de linhas da decomposição do ComercialPanel.
+ * Test harness for SPEC-COMERCIAL-PANEL-DECOMPOSITION-001.
+ * Validates the architectural integrity and line limits of the ComercialPanel decomposition.
  */
 class ComercialPanelDecompositionHarnessTest {
 

@@ -8,11 +8,11 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 /**
- * Pergunta ao servidor qual é a versão dele.
+ * Asks the server which version it is.
  *
- * <p>{@code /api/version} é público, pelo que isto funciona antes do login e mesmo quando o
- * servidor já recusa este cliente por ser antigo — é a única porta que fica aberta a quem
- * precisa exactamente de saber que tem de actualizar.
+ * <p>{@code /api/version} is public, so this works before login and even when the
+ * server already refuses this client for being outdated — it is the only door left open to whoever
+ * needs to know exactly that they must update.
  */
 @Component
 @Profile("desktop")
@@ -34,10 +34,10 @@ public class VersionApiClient {
     }
 
     /**
-     * Versão nova disponível no servidor, ou {@code null} se esta já está actualizada.
+     * New version available on the server, or {@code null} if this one is already up to date.
      *
-     * <p><b>Nunca lança:</b> se o servidor não responder, ou responder algo estranho, não há
-     * aviso nenhum — um problema a verificar a versão não pode impedir a loja de trabalhar.
+     * <p><b>Never throws:</b> if the server does not respond, or responds with something odd, there is no
+     * notice at all — a problem checking the version must not stop the store from working.
      */
     public String newerVersionAvailable() {
         try {

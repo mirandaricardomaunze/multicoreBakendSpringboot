@@ -3,10 +3,10 @@ package mz.multicore.erp.modules.inventory.dto;
 import java.math.BigDecimal;
 
 /**
- * Representa a contagem individual de um produto numa sessão de inventário.
- * {@code expectedQuantity}, {@code difference} e {@code financialImpact} chegam vazios (null) a quem
- * conta enquanto a sessão não está fechada (SPEC-ICF §4.2). {@code counted} é a marca "contado"
- * (SPEC-ICF §5.1): só as linhas marcadas são acertadas no fecho; 0 contado com a marca é válido.
+ * Represents the individual count of a product in an inventory session.
+ * {@code expectedQuantity}, {@code difference} and {@code financialImpact} arrive empty (null) to whoever
+ * is counting while the session is not closed (SPEC-ICF §4.2). {@code counted} is the "counted" mark
+ * (SPEC-ICF §5.1): only marked lines are adjusted at close; a count of 0 with the mark is valid.
  */
 public record InventoryItemDTO(
         Long id,

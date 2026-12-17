@@ -1,11 +1,11 @@
 package mz.multicore.erp.modules.purchases.model;
 
 /**
- * Natureza do documento guardado em {@code purchases}. As compras a fornecedor são {@link #PURCHASE};
- * {@link #OPENING_BALANCE} é o "Saldo Inicial Fornecedor" (série SIF) de uma factura por pagar trazida de outro ERP
- * (IMPORTACAO_DADOS_SPEC §5.3): sem linhas, sem stock e sem IVA, mas paga-se como uma compra.
- * {@link #LANDED_COST} é a dívida de uma linha de um documento "Custos de Importação" (CI) ao seu fornecedor
- * (MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC §4.1): sem linhas nem stock, com o IVA do serviço, e paga-se como uma compra.
+ * Kind of document stored in {@code purchases}. Supplier purchases are {@link #PURCHASE};
+ * {@link #OPENING_BALANCE} is the "Saldo Inicial Fornecedor" (series SIF) of an unpaid invoice brought from another
+ * ERP (IMPORTACAO_DADOS_SPEC §5.3): no lines, no stock and no VAT, but paid like a purchase.
+ * {@link #LANDED_COST} is the debt to its supplier for one line of a "Custos de Importação" (CI) document
+ * (MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC §4.1): no lines or stock, with the service VAT, and paid like a purchase.
  */
 public enum PurchaseDocumentKind {
     PURCHASE,

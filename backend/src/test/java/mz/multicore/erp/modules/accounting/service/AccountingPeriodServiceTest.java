@@ -23,7 +23,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
-/** docs/FECHO_PERIODO_SPEC.md — FP-01 (close/reopen), FP-02 (no posting), FP-03/04 (no cancellation). */
+/** docs/FECHO_PERIODO_SPEC.md: FP-01 (close/reopen), FP-02 (no posting), FP-03/04 (no cancellation). */
 class AccountingPeriodServiceTest {
 
     private final AccountingPeriodRepository periods = mock(AccountingPeriodRepository.class);

@@ -14,7 +14,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 
 /**
- * Cabeçalho de seção semântica para a barra lateral retrátil com divisória suave.
+ * Semantic section header for the collapsible sidebar, with a soft divider.
  */
 public class SidebarSectionHeader extends JPanel {
 
@@ -60,7 +60,7 @@ public class SidebarSectionHeader extends JPanel {
         repaint();
     }
 
-    /** Linha divisória fina que se adapta ao modo recolhido e expandido. */
+    /** Thin divider line that adapts to collapsed and expanded modes. */
     private static final class HairlineDivider extends JComponent {
         private boolean collapsed = false;
 

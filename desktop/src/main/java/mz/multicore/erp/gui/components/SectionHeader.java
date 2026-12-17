@@ -5,11 +5,11 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Cabeçalho de secção reutilizável — estilo Multicore.
- * Título bold a 13 px + ícone opcional à esquerda + linha separadora subtil na parte inferior.
- * Substitui os {@code JLabel} soltos no topo de cada secção dos painéis.
+ * Reusable section header, Multicore style.
+ * Bold 13 px title + optional icon on the left + subtle separator line at the bottom.
+ * Replaces the loose {@code JLabel}s at the top of each panel section.
  *
- * <p>Uso:</p>
+ * <p>Usage:</p>
  * <pre>
  *   panel.add(new SectionHeader("Faturas Emitidas", "fas-file-invoice"));
  * </pre>
@@ -17,8 +17,8 @@ import java.awt.*;
 public class SectionHeader extends JPanel {
 
     /**
-     * @param title    texto do cabeçalho
-     * @param iconCode código Ikonli (ex.: {@code "fas-file-invoice"}); {@code null} para sem ícone
+     * @param title    header text
+     * @param iconCode Ikonli code (e.g. {@code "fas-file-invoice"}); {@code null} for no icon
      */
     public SectionHeader(String title, String iconCode) {
         setLayout(new FlowLayout(FlowLayout.LEFT, 6, 0));
@@ -44,7 +44,7 @@ public class SectionHeader extends JPanel {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        // Linha separadora subtil na base do componente
+        // Subtle separator line at the bottom of the component
         Graphics2D g2 = (Graphics2D) g.create();
         try {
             g2.setColor(UIHelper.GRID);

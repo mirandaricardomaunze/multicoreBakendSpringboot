@@ -11,7 +11,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
-/** Coordenador de grelha e edição directa de linhas da encomenda. */
+/** Coordinator of the grid and direct editing of order lines. */
 final class PurchaseOrderEditorCoordinator {
 
     private final ComprasPanel owner;

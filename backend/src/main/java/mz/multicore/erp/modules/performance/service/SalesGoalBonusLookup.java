@@ -9,8 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Porta de leitura dos prémios de objectivos de venda para os outros módulos
- * (docs/MODULE_DECOUPLING_SPEC.md §2). A liquidação no recibo passa pelo
+ * Read port for sales-goal bonuses, for the other modules
+ * (docs/MODULE_DECOUPLING_SPEC.md §2). Settlement on the payslip goes through
  * {@link SalesGoalBonusCommandService}.
  */
 @Service
@@ -23,7 +23,7 @@ public class SalesGoalBonusLookup {
         this.bonusRepository = bonusRepository;
     }
 
-    /** Prémios aprovados do colaborador que ainda não entraram em nenhum recibo de vencimento. */
+    /** Approved bonuses of the employee that have not yet entered any payslip. */
     public List<SalesGoalBonus> listApprovedUnsettledForEmployee(Long companyId, Long employeeId) {
         if (companyId == null || employeeId == null) {
             return List.of();

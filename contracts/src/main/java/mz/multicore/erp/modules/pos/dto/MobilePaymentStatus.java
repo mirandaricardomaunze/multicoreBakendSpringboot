@@ -1,7 +1,7 @@
 package mz.multicore.erp.modules.pos.dto;
 
 /**
- * Estados do ciclo de vida de uma transação de pagamento móvel Push USSD.
+ * Lifecycle states of a USSD Push mobile payment transaction.
  */
 public enum MobilePaymentStatus {
     PENDING,

@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Serviço de geração de Folha Oficial de Reconciliação Bancária em PDF A4.
+ * Service that generates the official Bank Reconciliation Sheet as an A4 PDF.
  */
 @Service
 public class BankReconciliationPrintService {

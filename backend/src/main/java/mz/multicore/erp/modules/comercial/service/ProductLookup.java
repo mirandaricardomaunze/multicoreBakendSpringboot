@@ -17,13 +17,13 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 /**
- * Porta de leitura de produtos e categorias para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
- * É o único ponto pelo qual um módulo alheio lê {@link Product} ou {@link ProductCategory}; escritas
- * passam por {@link ProductCommandService}. As entidades devolvidas servem só para relações JPA dentro
- * do backend e nunca saem para um Controller.
+ * Read port for products and categories for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * It is the only point through which a foreign module reads {@link Product} or {@link ProductCategory}; writes
+ * go through {@link ProductCommandService}. The returned entities serve only for JPA relations inside
+ * the backend and never leave to a Controller.
  * <p>
- * Os métodos {@code find*} devolvem {@link Optional} para o consumidor que precisa de manter uma
- * mensagem específica já verificada por testes; os {@code require*} usam a mensagem normalizada.
+ * The {@code find*} methods return {@link Optional} for the consumer that needs to keep a specific
+ * message already verified by tests; the {@code require*} methods use the normalised message.
  */
 @Service
 @Transactional(readOnly = true)
@@ -42,7 +42,7 @@ public class ProductLookup {
 
     // ---- Produtos -------------------------------------------------------------------------------
 
-    /** Produto da empresa; {@code BusinessRuleException("Produto não encontrado.")} se não existir nela. */
+    /** Company product; {@code BusinessRuleException("Produto não encontrado.")} if it does not exist in it. */
     public Product requireForCompany(Long id, Long companyId) {
         return findForCompany(id, companyId).orElseThrow(() -> new BusinessRuleException(NOT_FOUND));
     }
@@ -51,7 +51,7 @@ public class ProductLookup {
         return id == null ? Optional.empty() : productRepository.findByIdAndCompaniesId(id, companyId);
     }
 
-    /** Produto pelo id, sem filtro de empresa (seeders, BOM, quebras herdadas). */
+    /** Product by id, without company filter (seeders, BOM, inherited breakages). */
     public Product require(Long id) {
         return find(id).orElseThrow(() -> new BusinessRuleException(NOT_FOUND));
     }
@@ -60,7 +60,7 @@ public class ProductLookup {
         return id == null ? Optional.empty() : productRepository.findById(id);
     }
 
-    /** Produtos da empresa ordenados por nome. */
+    /** Company products ordered by name. */
     public List<Product> listForCompany(Long companyId) {
         return productRepository.findDistinctByCompaniesIdOrderByName(companyId);
     }
@@ -69,7 +69,7 @@ public class ProductLookup {
         return sku == null ? Optional.empty() : productRepository.findBySkuAndCompaniesId(sku, companyId);
     }
 
-    /** SKU é único na base (produto partilhado entre empresas). */
+    /** SKU is unique across the database (product shared between companies). */
     public Optional<Product> findBySku(String sku) {
         return sku == null ? Optional.empty() : productRepository.findBySku(sku);
     }
@@ -89,8 +89,8 @@ public class ProductLookup {
     }
 
     /**
-     * Artigos de qualquer empresa com algum destes SKU, códigos de barras ou referências (os três são únicos
-     * na base), sem repetidos e por ordem de chegada. Conjunto vazio ou {@code null} não consulta a base.
+     * Items from any company with any of these SKUs, barcodes or references (all three are unique
+     * across the database), without duplicates and in order of arrival. An empty or {@code null} set does not query the database.
      */
     public List<Product> findByAnyKey(Collection<String> skus, Collection<String> barcodes,
                                       Collection<String> references) {
@@ -119,7 +119,7 @@ public class ProductLookup {
 
     // ---- Categorias -----------------------------------------------------------------------------
 
-    /** Categoria da empresa; {@code BusinessRuleException("Categoria não encontrada.")} se não existir nela. */
+    /** Company category; {@code BusinessRuleException("Categoria não encontrada.")} if it does not exist in it. */
     public ProductCategory requireCategoryForCompany(Long id, Long companyId) {
         return findCategoryForCompany(id, companyId)
                 .orElseThrow(() -> new BusinessRuleException(CATEGORY_NOT_FOUND));
@@ -129,7 +129,7 @@ public class ProductLookup {
         return id == null ? Optional.empty() : categoryRepository.findByIdAndCompaniesId(id, companyId);
     }
 
-    /** Categorias da empresa (activas e inactivas), por nome. */
+    /** Company categories (active and inactive), by name. */
     public List<ProductCategory> listCategoriesForCompany(Long companyId) {
         return companyId == null ? List.of() : categoryRepository.findDistinctByCompaniesIdOrderByNameAsc(companyId);
     }

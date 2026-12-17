@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Harness de validação estrutural do diálogo de movimentos de caixa no POS (Sangria e Suprimento).
+ * Structural validation harness of the POS cash movements dialog (Cash Drop and Cash Addition).
  */
 class PosCashMovementsHarnessTest {
 

@@ -22,12 +22,12 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Harness automatizado para verificação de layout anti-sobreposição no cabeçalho do POS:
- * 1. O container superior (topBar) utiliza GridBagLayout para impedir intersecção de bounds.
- * 2. As ações secundárias de Cotação, Fidelidade e Fechos Z estão agregadas em ActionMenuButton (Operações).
- * 3. Quando a sessão de caixa é aberta, os botões não colidem em resoluções padrão (>= 1024px).
- * 4. Ausência de emojis Unicode em qualquer botão ou texto do cabeçalho.
- * 5. Decomposição estrita de POSPanel.java <= 1000 linhas.
+ * Automated harness for verifying the anti-overlap layout of the POS header:
+ * 1. The top container (topBar) uses GridBagLayout to prevent bounds intersection.
+ * 2. The secondary actions of Quotation, Loyalty and Z Closings are grouped in an ActionMenuButton (Operações).
+ * 3. When the cash session is open, the buttons do not collide at standard resolutions (>= 1024px).
+ * 4. No Unicode emojis in any header button or text.
+ * 5. Strict decomposition of POSPanel.java <= 1000 lines.
  */
 public class PosHeaderLayoutHarnessTest {
 

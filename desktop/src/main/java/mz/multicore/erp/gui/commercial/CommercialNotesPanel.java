@@ -147,7 +147,7 @@ public final class CommercialNotesPanel {
         JScrollPane scroll = new JScrollPane(table);
         UIHelper.styleScrollPane(scroll);
         TableQuickPeekController.install(table, card, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             peek.setHeaderIcon("fas-file-invoice", UIHelper.ACCENT_BLUE);
             peek.setTitle(String.valueOf(table.getModel().getValueAt(row, 0)));
             peek.setSubtitle("Cliente: " + table.getModel().getValueAt(row, 2) + " • Data: " + table.getModel().getValueAt(row, 1));

@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 
 /**
- * Coordenador de workflow de aprovações, eventos assíncronos e avanço para separação física (picking).
+ * Coordinator of approval workflow, asynchronous events and advancement to physical picking.
  */
 @Component
 public class StockTransferWorkflowCoordinator {

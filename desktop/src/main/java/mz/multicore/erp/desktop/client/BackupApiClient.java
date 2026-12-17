@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Cliente HTTP para as cópias de segurança ({@code /api/backup}). As operações correm no servidor
- * (onde está a BD); a auditoria é registada server-side.
+ * HTTP client for backups ({@code /api/backup}). Operations run on the server
+ * (where the DB is); auditing is recorded server-side.
  */
 @Component
 @Profile("desktop")

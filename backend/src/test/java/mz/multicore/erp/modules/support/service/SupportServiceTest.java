@@ -20,8 +20,8 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes do {@link SupportService}: abertura tenant-scoped, resposta do superadmin move OPEN→
- * IN_PROGRESS e assume, isolamento por empresa, e guards de papel.
+ * Tests of {@link SupportService}: tenant-scoped opening, the superadmin's reply moves OPEN→
+ * IN_PROGRESS and takes ownership, isolation per company, and role guards.
  */
 class SupportServiceTest {
 

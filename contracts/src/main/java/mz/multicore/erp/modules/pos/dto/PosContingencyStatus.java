@@ -1,13 +1,13 @@
 package mz.multicore.erp.modules.pos.dto;
 
 /**
- * Estado do ciclo de vida de uma venda efectuada em regime de contingência local no POS.
+ * Lifecycle state of a sale made under local contingency at the POS.
  */
 public enum PosContingencyStatus {
-    /** Venda gravada na fila local e com talão provisório emitido, aguardando envio para a API. */
+    /** Sale saved in the local queue with a provisional receipt issued, awaiting submission to the API. */
     PENDING_SYNC,
-    /** Venda sincronizada com sucesso no backend e convertida em fatura oficial FT. */
+    /** Sale successfully synchronised with the backend and converted into an official FT invoice. */
     SYNCED,
-    /** Venda com erro de negócio ou semântico que requer intervenção manual do operador/gerência. */
+    /** Sale with a business or semantic error that requires manual intervention by the operator/management. */
     REVISION_NEEDED
 }

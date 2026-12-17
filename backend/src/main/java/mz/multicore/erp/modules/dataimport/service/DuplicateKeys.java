@@ -11,8 +11,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Chaves repetidas dentro do mesmo ficheiro (IMPORTACAO_DADOS_SPEC §3.3): duas linhas com a mesma chave
- * são {@code ERRO} em ambas. Classe pura, reutilizável por clientes, fornecedores e artigos.
+ * Repeated keys within the same file (IMPORTACAO_DADOS_SPEC §3.3): two rows with the same key
+ * are both {@code ERRO}. Pure class, reusable for clients, suppliers and products.
  */
 final class DuplicateKeys {
 
@@ -22,7 +22,7 @@ final class DuplicateKeys {
         this.linesByKey = linesByKey;
     }
 
-    /** @param keyOf chave da linha já sem espaços nas pontas; vazia ou {@code null} não conta */
+    /** @param keyOf row key already trimmed; empty or {@code null} does not count */
     static DuplicateKeys of(List<CsvTable.Row> rows, Function<CsvTable.Row, String> keyOf) {
         Map<String, List<Integer>> linesByKey = new HashMap<>();
         for (CsvTable.Row row : rows) {
@@ -35,9 +35,9 @@ final class DuplicateKeys {
     }
 
     /**
-     * Chaves das linhas já convertidas (saldos iniciais, §5): só as linhas sem erro têm item e, por isso, chave.
+     * Keys of the rows already converted (opening balances, §5): only rows without errors have an item and therefore a key.
      *
-     * @param keyOf chave do item da linha
+     * @param keyOf key of the row's item
      */
     static <T> DuplicateKeys ofLines(List<ImportPlan.Line<T>> lines, Function<T, String> keyOf) {
         Map<String, List<Integer>> linesByKey = new HashMap<>();
@@ -51,9 +51,9 @@ final class DuplicateKeys {
     }
 
     /**
-     * {@code ERRO} na coluna da chave se a chave aparece em mais de uma linha do ficheiro.
+     * {@code ERRO} on the key column if the key appears in more than one row of the file.
      *
-     * @param repeatedLabel início da mensagem já com o género certo ("NUIT repetido", "Referência repetida")
+     * @param repeatedLabel start of the message already with the right grammatical gender ("NUIT repetido", "Referência repetida")
      */
     Optional<ImportRowDTO> violation(int lineNumber, String key, String column, String repeatedLabel) {
         List<Integer> lines = key == null ? List.of() : linesByKey.getOrDefault(key, List.of());

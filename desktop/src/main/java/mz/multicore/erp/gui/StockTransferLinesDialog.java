@@ -13,7 +13,7 @@ import java.math.RoundingMode;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** Diálogo modal para consulta detalhada das linhas e transporte de uma Guia de Transferência. */
+/** Modal dialog for detailed viewing of the lines and transport of a Transfer Guide. */
 final class StockTransferLinesDialog {
 
     private StockTransferLinesDialog() {}

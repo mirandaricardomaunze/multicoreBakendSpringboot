@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Lista as vendas em espera do posto para retomar ou eliminar. */
+/** Lists the post's held sales to resume or delete. */
 final class PosSuspendedSalesDialog {
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("dd/MM HH:mm");

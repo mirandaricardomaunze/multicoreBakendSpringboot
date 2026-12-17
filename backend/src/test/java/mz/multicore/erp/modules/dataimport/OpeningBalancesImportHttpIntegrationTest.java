@@ -34,8 +34,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * IMP-12 — endpoints de stock inicial, dívidas de clientes (SI) e dívidas a fornecedores (SIF): modelo, pré-visualizar e
- * confirmar com tudo ou nada, na empresa activa e só para ADMIN ({@code docs/IMPORTACAO_DADOS_SPEC.md} §3 e §5).
+ * IMP-12 — endpoints for opening stock, client debts (SI) and supplier debts (SIF): template, preview and
+ * all-or-nothing confirm, in the active company and ADMIN only ({@code docs/IMPORTACAO_DADOS_SPEC.md} §3 and §5).
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:opening-import;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc
@@ -320,7 +320,7 @@ class OpeningBalancesImportHttpIntegrationTest {
         assertThat(new String(bytes, 3, bytes.length - 3, StandardCharsets.UTF_8)).isEqualTo(header + "\r\n");
     }
 
-    /** Utilizador com o perfil dado na empresa activa do {@code admin}, criado para o teste. */
+    /** User with the given role in the active company of {@code admin}, created for the test. */
     private Ctx userWithRole(Ctx admin, String role) throws Exception {
         String username = "saldos-" + role.toLowerCase(Locale.ROOT);
         new TransactionTemplate(transactionManager).executeWithoutResult(tx -> {
@@ -344,7 +344,7 @@ class OpeningBalancesImportHttpIntegrationTest {
         return adminIn(0);
     }
 
-    /** A Ana é ADMIN nas duas empresas do arranque; {@code index} escolhe a empresa activa pela ordem do id. */
+    /** Ana is ADMIN in both startup companies; {@code index} picks the active company by id order. */
     private Ctx adminIn(int index) throws Exception {
         JsonNode login = om.readTree(mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"ana\",\"password\":\"password\"}"))

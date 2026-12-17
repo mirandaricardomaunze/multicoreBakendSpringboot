@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Assinaturas e licenciamento ao nível da plataforma (superadmin e self-service).
- * Orquestrador desacoplado delegando para serviços especializados.
+ * Platform-level subscriptions and licensing (superadmin and self-service).
+ * Decoupled orchestrator delegating to specialised services.
  */
 @Service
 public class SubscriptionService {

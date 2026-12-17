@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Fachada tenant-scoped para emissão da Guia de Remessa derivada de uma factura.
+ * Tenant-scoped facade for issuing the Delivery Note derived from an invoice.
  */
 @Service
 public class GuideRemittancePrintService {

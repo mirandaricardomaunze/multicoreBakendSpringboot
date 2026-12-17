@@ -29,8 +29,8 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes do {@link SubscriptionService}: exige SUPERADMIN, pagamento estende a validade e reactiva,
- * e a política de login bloqueia assinaturas expiradas/suspensas mas permite sem assinatura.
+ * Tests of {@link SubscriptionService}: requires SUPERADMIN, payment extends validity and reactivates,
+ * and the login policy blocks expired/suspended subscriptions but allows those with no subscription.
  */
 class SubscriptionServiceTest {
 

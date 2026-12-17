@@ -9,9 +9,9 @@ import mz.multicore.erp.modules.accounting.dto.BudgetAlertDTO;
 import java.util.List;
 
 /**
- * Alertas do orçamento no sino (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4.3, OR-UI-02): cada alerta 90%/100% do ano
- * gravado pelo backend vira uma notificação com o texto PT-MZ do backend que abre a Contabilidade. Só ADMIN e MANAGER
- * os vêem; sem perfil não há pedido.
+ * Budget alerts in the bell (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4.3, OR-UI-02): each 90%/100% alert of the year
+ * stored by the backend becomes a notification with the backend's PT-MZ text that opens Accounting. Only ADMIN and MANAGER
+ * see them; without the profile there is no request.
  */
 final class NotificationBudgetAlertProvider {
 
@@ -33,7 +33,7 @@ final class NotificationBudgetAlertProvider {
                         alert.thresholdPercent() >= 100 ? 3 : 2));
             }
         } catch (Exception ignored) {
-            // O sino nunca falha por um fornecedor: sem alertas do orçamento, mostra os restantes.
+            // The bell never fails because of one provider: without budget alerts, it shows the rest.
         }
     }
 }

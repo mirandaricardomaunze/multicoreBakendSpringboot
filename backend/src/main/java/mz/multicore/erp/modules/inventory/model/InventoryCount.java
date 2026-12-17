@@ -11,10 +11,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sessão de <b>contagem de inventário</b> persistente (contagem cega + reconciliação). Nasce
- * {@code DRAFT} com uma linha por artigo do armazém; as contagens podem ser guardadas e retomadas
- * mais tarde. Ao aplicar, cada linha contada gera um ajuste de stock (via {@code InventoryService}) e
- * a sessão passa a {@code APPLIED} — ficando o histórico auditável (sistema → contado por artigo).
+ * Persistent <b>inventory count</b> session (blind count + reconciliation). Starts as
+ * {@code DRAFT} with one line per warehouse item; counts can be saved and resumed
+ * later. On apply, each counted line generates a stock adjustment (via {@code InventoryService}) and
+ * the session becomes {@code APPLIED}, leaving an auditable history (system vs counted per item).
  */
 @Entity
 @Table(name = "inventory_counts")

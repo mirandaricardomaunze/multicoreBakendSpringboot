@@ -21,7 +21,7 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.time.LocalDate;
 
-/** Acções Swing dos subsídios legais; todo o apuramento permanece no backend. */
+/** Swing actions for statutory bonuses; all the calculation stays in the backend. */
 final class HRBonusActions {
 
     private final HRPanel owner;

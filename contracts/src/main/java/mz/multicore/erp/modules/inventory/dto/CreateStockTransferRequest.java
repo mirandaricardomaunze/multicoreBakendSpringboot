@@ -22,7 +22,7 @@ public record CreateStockTransferRequest(
         String driverName,
         @Size(max = 30, message = "A matrícula do veículo deve ter no máximo 30 caracteres.")
         String vehiclePlate,
-        /** Exige confirmação de recepção no destino (stock em trânsito). Nulo = falso (fluxo de 1 passo). */
+        /** Requires receipt confirmation at the destination (stock in transit). Null = false (1-step flow). */
         Boolean requiresReceipt
 ) {
     public CreateStockTransferRequest {

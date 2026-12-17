@@ -17,9 +17,9 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Uma acção age sobre a linha que o operador seleccionou, nunca sobre a que está na mesma posição
- * do modelo. Filtro, ordenação e paginação ({@link ClientTablePagination}) separam os dois índices.
- * Ver {@code docs/SELECCAO_LINHA_MODELO_SPEC.md}.
+ * An action acts on the row the operator selected, never on the one at the same position
+ * of the model. Filtering, sorting and pagination ({@link ClientTablePagination}) separate the two indices.
+ * See {@code docs/SELECCAO_LINHA_MODELO_SPEC.md}.
  */
 class SelectedRowModelIndexHarnessTest {
 

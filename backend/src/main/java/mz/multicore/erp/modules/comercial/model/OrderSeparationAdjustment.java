@@ -8,9 +8,9 @@ import mz.multicore.erp.architecture.BaseEntity;
 import java.math.BigDecimal;
 
 /**
- * Uma linha da folha de ajuste de separação: depois de um gestor alterar uma encomenda que já estava em
- * separação ou separada, diz ao armazém quanto ainda falta ir buscar e quanto tem de voltar à prateleira.
- * Cada alteração grava uma {@code revision} nova; a folha imprime sempre a última.
+ * One line of the picking adjustment sheet: after a manager changes an order that was already in
+ * picking or picked, it tells the warehouse how much is still to be fetched and how much must go back on the shelf.
+ * Each change stores a new {@code revision}; the sheet always prints the latest.
  */
 @Entity
 @Table(name = "customer_order_separation_adjustments",

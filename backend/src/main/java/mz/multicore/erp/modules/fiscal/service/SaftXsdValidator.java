@@ -15,15 +15,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Valida um XML (SAF-T) contra uma XSD do W3C XML Schema. Lógica pura (IO só na XSD) — testável com
- * uma XSD de exemplo. Recolhe todos os erros num só passo (não pára no primeiro). Endurecido contra
- * XXE (sem acesso a DTD/schema externos referenciados pelo XML).
+ * Validates an XML (SAF-T) against a W3C XML Schema XSD. Pure logic (IO only on the XSD) — testable with
+ * a sample XSD. Collects all errors in a single pass (does not stop at the first). Hardened against
+ * XXE (no access to external DTDs/schemas referenced by the XML).
  */
 public final class SaftXsdValidator {
 
     private SaftXsdValidator() {}
 
-    /** Devolve a lista de erros (vazia = válido). Lança em falha de configuração/leitura da XSD. */
+    /** Returns the list of errors (empty = valid). Throws on XSD configuration/read failure. */
     public static List<String> validate(String xml, File xsdFile) throws Exception {
         SchemaFactory factory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
         Schema schema = factory.newSchema(xsdFile);
@@ -32,7 +32,7 @@ public final class SaftXsdValidator {
             validator.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
             validator.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
         } catch (Exception ignored) {
-            // propriedades não suportadas nalgumas implementações — não é fatal.
+            // properties not supported in some implementations — not fatal.
         }
 
         List<String> errors = new ArrayList<>();

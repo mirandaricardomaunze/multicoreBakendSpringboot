@@ -1,7 +1,7 @@
 package mz.multicore.erp.modules.recurring.model;
 
 /**
- * Estados do contrato de facturação recorrente / avença.
+ * Statuses of the recurring billing / retainer contract.
  */
 public enum ContractStatus {
     ACTIVE("Activo"),

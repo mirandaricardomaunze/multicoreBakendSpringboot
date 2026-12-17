@@ -10,9 +10,9 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * Regra da cor de destaque do modelo de documento (MODELOS_DOCUMENTO_SPEC §3.1, DT-01):
- * hexadecimal {@code #RRGGBB} com contraste mínimo de 4,5:1 com branco (WCAG), para que o texto
- * branco impresso em cima da cor se leia. Vazio = sem cor própria (o PDF usa a cor do {@code PdfTheme}).
+ * Accent colour rule for the document template (MODELOS_DOCUMENTO_SPEC §3.1, DT-01):
+ * hexadecimal {@code #RRGGBB} with a minimum contrast of 4.5:1 against white (WCAG), so that the white
+ * text printed on top of the colour is legible. Empty = no own colour (the PDF uses the {@code PdfTheme} colour).
  */
 public final class DocumentAccentColorPolicy {
 
@@ -33,10 +33,10 @@ public final class DocumentAccentColorPolicy {
     private DocumentAccentColorPolicy() {}
 
     /**
-     * Valida e normaliza a cor escolhida.
+     * Validates and normalises the chosen colour.
      *
-     * @return {@code #RRGGBB} em maiúsculas, ou {@code null} quando vazia (usa a cor por omissão)
-     * @throws BusinessRuleException formato inválido ou contraste com branco abaixo de 4,5:1
+     * @return {@code #RRGGBB} in upper case, or {@code null} when empty (uses the default colour)
+     * @throws BusinessRuleException invalid format or contrast against white below 4.5:1
      */
     public static String normalize(String raw) {
         if (raw == null || raw.isBlank()) {

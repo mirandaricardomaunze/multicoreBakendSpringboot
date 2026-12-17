@@ -4,8 +4,8 @@ import mz.multicore.erp.architecture.version.ClientVersion;
 import java.awt.Component;
 
 /**
- * Diálogo executivo canónico "Sobre o Multicore ERP" com identificação detalhada
- * do autor e arquiteto do sistema: Miranda Ricardo Maunze.
+ * Canonical executive dialog "Sobre o Multicore ERP" with detailed credits
+ * for the system's author and architect: Miranda Ricardo Maunze.
  */
 public final class AboutDialog {
 

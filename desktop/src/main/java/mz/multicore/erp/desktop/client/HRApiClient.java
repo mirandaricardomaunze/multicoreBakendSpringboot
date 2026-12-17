@@ -9,9 +9,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Fachada canónica de cliente HTTP para o módulo de Recursos Humanos no Desktop.
- * Delega para sub-clientes especializados por subdomínio de RH, preservando 100%
- * de compatibilidade retrocompatível com todos os ecrãs e testes.
+ * Canonical HTTP client facade for the Human Resources module on the Desktop.
+ * Delegates to sub-clients specialised by HR subdomain, preserving 100%
+ * backward compatibility with all screens and tests.
  */
 @Component
 @Profile("desktop")

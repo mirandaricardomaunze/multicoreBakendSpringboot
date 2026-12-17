@@ -1,4 +1,4 @@
 package mz.multicore.erp.modules.pos.dto;
 
-/** Indica ao POS se pode oferecer o pagamento móvel simulado. */
+/** Tells the POS whether it can offer the simulated mobile payment. */
 public record MobilePaymentAvailabilityDTO(boolean simulationEnabled) {}

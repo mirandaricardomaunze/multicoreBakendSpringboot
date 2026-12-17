@@ -13,9 +13,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Porta de leitura de facturas para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
- * É o único ponto pelo qual um módulo alheio lê {@link Invoice}. As entidades devolvidas servem só para
- * relações JPA e renderização dentro do backend e nunca saem para um Controller.
+ * Invoice read port for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * It is the only point through which a foreign module reads {@link Invoice}. The returned entities serve only for
+ * JPA relations and rendering inside the backend and never leave to a Controller.
  */
 @Service
 @Transactional(readOnly = true)
@@ -29,7 +29,7 @@ public class InvoiceLookup {
         this.invoiceRepository = invoiceRepository;
     }
 
-    /** Factura pelo id; {@code BusinessRuleException("Fatura não encontrada.")} se não existir. */
+    /** Invoice by id; {@code BusinessRuleException("Fatura não encontrada.")} if it does not exist. */
     public Invoice require(Long id) {
         return find(id).orElseThrow(() -> new BusinessRuleException(NOT_FOUND));
     }
@@ -38,32 +38,32 @@ public class InvoiceLookup {
         return id == null ? Optional.empty() : invoiceRepository.findById(id);
     }
 
-    /** Facturas da empresa criadas no intervalo [from, to] (todas as situações, incluindo anuladas). */
+    /** Company invoices created in the range [from, to] (all statuses, including cancelled). */
     public List<Invoice> listCreatedBetween(Long companyId, LocalDateTime from, LocalDateTime to) {
         return invoiceRepository.findByCompanyIdAndCreatedAtBetween(companyId, from, to);
     }
 
-    /** Todas as facturas da empresa (todas as situações). */
+    /** All company invoices (all statuses). */
     public List<Invoice> listForCompany(Long companyId) {
         return invoiceRepository.findByCompanyId(companyId);
     }
 
-    /** Todas as facturas de todas as empresas — só para leituras de plataforma sem empresa activa. */
+    /** All invoices of all companies - only for platform reads without an active company. */
     public List<Invoice> listAll() {
         return invoiceRepository.findAll();
     }
 
-    /** Facturas da empresa nos estados indicados (ex.: {@code InvoiceStatus.collectableStatuses()}). */
+    /** Company invoices in the given statuses (e.g. {@code InvoiceStatus.collectableStatuses()}). */
     public List<Invoice> listByStatus(Long companyId, Collection<InvoiceStatus> statuses) {
         return invoiceRepository.findByCompanyIdAndStatusIn(companyId, statuses);
     }
 
-    /** Factura já gravada para a mesma referência de contingência (idempotência do POS offline). */
+    /** Invoice already stored for the same contingency reference (idempotency of the offline POS). */
     public Optional<Invoice> findByContingencyReference(Long companyId, String contingencyReference) {
         return invoiceRepository.findByCompanyIdAndContingencyReference(companyId, contingencyReference);
     }
 
-    /** Já há um Saldo Inicial deste cliente com este número original na empresa (chave da importação, §5.2). */
+    /** There is already a Saldo Inicial for this customer with this original number in the company (import key, §5.2). */
     public boolean existsOpeningReceivable(Long companyId, Long clientId, String originalNumber) {
         return originalNumber != null
                 && invoiceRepository.existsByCompanyIdAndClientIdAndOriginalNumber(companyId, clientId, originalNumber);

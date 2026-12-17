@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Painel lateral ("drawer") de inspeção rápida e silenciosa (Quick Peek) para tabelas.
- * Permite visualizar os detalhes essenciais da linha selecionada sem abrir diálogos modais.
+ * Side panel ("drawer") for quick, silent inspection (Quick Peek) of tables.
+ * Lets the user view the essential details of the selected row without opening modal dialogs.
  */
 public class QuickPeekPanel extends JPanel {
 
@@ -112,7 +112,7 @@ public class QuickPeekPanel extends JPanel {
         scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         add(scrollPane, BorderLayout.CENTER);
 
-        // 3. Rodapé com Ação Completa e Dica de Teclado
+        // 3. Footer with the full action and a keyboard hint
         JPanel footer = new JPanel(new BorderLayout(0, 6));
         footer.setOpaque(false);
         footer.setBorder(new EmptyBorder(Spacing.SM, Spacing.LG, Spacing.LG, Spacing.LG));
@@ -165,14 +165,14 @@ public class QuickPeekPanel extends JPanel {
         badgeContainer.repaint();
     }
 
-    /** A tabela que este painel espreita: dá-lhe o formato de cada coluna. */
+    /** The table this panel peeks at: gives it the format of each column. */
     void bindTable(JTable table) {
         this.boundTable = table;
     }
 
     /**
-     * Um valor do modelo como a coluna o mostra no ecrã ("1.460,00 MT"), nunca cru ("1460.00").
-     * Ver {@link CellText}.
+     * A model value as the column shows it on screen ("1.460,00 MT"), never raw ("1460.00").
+     * See {@link CellText}.
      */
     public String cell(Object value, int modelColumn) {
         return CellText.of(boundTable, value, modelColumn);

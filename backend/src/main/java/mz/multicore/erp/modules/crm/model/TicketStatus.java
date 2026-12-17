@@ -1,11 +1,11 @@
 package mz.multicore.erp.modules.crm.model;
 
 /**
- * Estado de um pedido de assistência ao cliente da loja.
+ * Status of a customer support request for the store.
  *
- * <p>Antes era uma {@code String} livre com dois valores escritos à mão ("OPEN"/"RESOLVED") em
- * pontos diferentes do {@code CRMService}. Os nomes das constantes mantêm-se iguais a essas strings
- * de propósito — os pedidos já gravados continuam a ler-se sem migração de dados.
+ * <p>It used to be a free-form {@code String} with two hand-written values ("OPEN"/"RESOLVED") at
+ * different points in {@code CRMService}. The constant names deliberately stay equal to those strings,
+ * so already stored requests keep reading without a data migration.
  */
 public enum TicketStatus {
     OPEN("Aberto"),
@@ -23,7 +23,7 @@ public enum TicketStatus {
         return label;
     }
 
-    /** Um pedido fechado (resolvido ou anulado) não recebe trabalho novo sem ser reaberto. */
+    /** A closed request (resolved or cancelled) does not receive new work without being reopened. */
     public boolean isTerminal() {
         return this == RESOLVED || this == CANCELLED;
     }

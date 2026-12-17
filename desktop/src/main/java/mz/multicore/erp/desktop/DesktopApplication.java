@@ -12,24 +12,24 @@ import org.springframework.context.annotation.Profile;
 import java.util.Locale;
 
 /**
- * Arranque do desktop como <b>cliente-fino</b>.
+ * Desktop startup as a <b>thin client</b>.
  *
- * <p>Ao contrário do backend ({@code MulticoreApplication}), este contexto <b>não</b> carrega
- * base de dados, JPA nem os serviços/repositórios/controladores de {@code mz.multicore.erp.modules.*}.
- * Faz scan apenas da camada de UI ({@code mz.multicore.erp.gui}), dos clientes HTTP e sessão
- * ({@code mz.multicore.erp.desktop}) e do parser de balança ({@code mz.multicore.erp.modules.pos.scale}).
- * Toda a lógica de negócio vive no backend e é acedida por HTTP — ver {@code DesktopApiClient}
- * e o {@code baseUrl} configurado em {@code DESKTOP_API_BASE_URL}.
+ * <p>Unlike the backend ({@code MulticoreApplication}), this context does <b>not</b> load the
+ * database, JPA or the services/repositories/controllers of {@code mz.multicore.erp.modules.*}.
+ * It scans only the UI layer ({@code mz.multicore.erp.gui}), the HTTP and session clients
+ * ({@code mz.multicore.erp.desktop}) and the scale parser ({@code mz.multicore.erp.modules.pos.scale}).
+ * All business logic lives in the backend and is accessed over HTTP; see {@code DesktopApiClient}
+ * and the {@code baseUrl} configured in {@code DESKTOP_API_BASE_URL}.
  *
- * <p>Consequência operacional: o desktop já <b>não precisa de acesso directo à base de dados</b>,
- * pelo que o PostgreSQL pode ficar acessível apenas ao backend.
+ * <p>Operational consequence: the desktop no longer <b>needs direct access to the database</b>,
+ * so PostgreSQL can be reachable only by the backend.
  *
- * <p><b>Notas de desenho.</b> Usa {@code @Configuration} + {@code @EnableAutoConfiguration}
- * (e não {@code @SpringBootApplication}) para <b>não</b> ser um {@code @SpringBootConfiguration}
- * — assim não interfere na descoberta de contexto dos testes de integração do backend. E é
- * {@code @Profile("desktop")} para que, quando o {@code MulticoreApplication} faz scan de
- * {@code mz.multicore.erp} (que inclui este pacote), estas exclusões <b>não</b> vazem para o contexto
- * do backend; só ficam activas quando o perfil {@code desktop} está ligado (arranque do desktop).
+ * <p><b>Design notes.</b> It uses {@code @Configuration} + {@code @EnableAutoConfiguration}
+ * (and not {@code @SpringBootApplication}) so that it is <b>not</b> a {@code @SpringBootConfiguration},
+ * so it does not interfere with context discovery in the backend's integration tests. And it is
+ * {@code @Profile("desktop")} so that, when {@code MulticoreApplication} scans
+ * {@code mz.multicore.erp} (which includes this package), these exclusions do <b>not</b> leak into the backend
+ * context; they are only active when the {@code desktop} profile is on (desktop startup).
  */
 @Configuration
 @Profile("desktop")
@@ -43,8 +43,8 @@ public class DesktopApplication {
 
     public static void main(String[] args) {
         Locale.setDefault(Locale.Category.FORMAT, DisplayLocale.NUMBERS);
-        // Handler global para excepções silenciosas no EDT (Event Dispatch Thread).
-        // Sem isto, erros no invokeLater são engolidos sem aparecer nos logs.
+        // Global handler for silent exceptions on the EDT (Event Dispatch Thread).
+        // Without this, errors in invokeLater are swallowed and never show up in the logs.
         System.setProperty("sun.awt.exception.handler", java.awt.EventQueue.class.getName());
         System.setProperty("flatlaf.useWindowDecorations", "true");
         javax.swing.JFrame.setDefaultLookAndFeelDecorated(true);
@@ -70,7 +70,7 @@ public class DesktopApplication {
         });
 
         ConfigurableApplicationContext context = new SpringApplicationBuilder(DesktopApplication.class)
-                .web(WebApplicationType.NONE)   // sem servidor embutido: a UI é cliente HTTP, não servidor
+                .web(WebApplicationType.NONE)   // no embedded server: the UI is an HTTP client, not a server
                 .headless(false)
                 .profiles("desktop")
                 .run(args);

@@ -43,9 +43,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * DT-03 (SPEC §3.2): com todas as colunas das linhas escondidas, facturas, notas de crédito e de débito,
- * recibos e vendas POS continuam a mostrar emitente, adquirente (ou "Consumidor Final"), tipo/número/data,
- * total sem IVA, IVA por taxa, total com IVA, motivo de isenção e a indicação da via.
+ * DT-03 (SPEC §3.2): with all line columns hidden, invoices, credit and debit notes,
+ * receipts and POS sales still show issuer, buyer (or "Consumidor Final"), type/number/date,
+ * total excluding VAT, VAT by rate, total including VAT, exemption reason and the copy indication.
  */
 class DocumentTemplateFiscalElementsTest {
 

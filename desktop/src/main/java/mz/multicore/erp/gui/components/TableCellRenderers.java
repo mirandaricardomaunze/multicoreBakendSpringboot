@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 
-/** Renderers canónicos para valores repetidos nas tabelas do ERP. */
+/** Canonical renderers for repeated values in the ERP's tables. */
 public final class TableCellRenderers {
 
     private TableCellRenderers() {}
@@ -24,16 +24,16 @@ public final class TableCellRenderers {
         return new NumericRenderer(2, "");
     }
 
-    /** Estado como texto semântico, sem aparência de botão dentro da tabela. */
+    /** Status as semantic text, without a button-like appearance inside the table. */
     public static TableCellRenderer status() {
         return new StatusRenderer();
     }
 
     /**
-     * Via da encomenda. A célula guarda o {@code OrderKind}; aqui mostra-se o rótulo PT-MZ.
+     * Order channel. The cell stores the {@code OrderKind}; here the PT-MZ label is displayed.
      *
-     * <p>Guardar o enum e traduzir só na apresentação é o que permite às acções perguntarem à
-     * linha <em>que via é</em> em vez de compararem texto traduzido.
+     * <p>Storing the enum and translating only at presentation is what lets actions ask the
+     * row <em>which channel it is</em> instead of comparing translated text.
      */
     public static TableCellRenderer orderKind() {
         return new RowRenderer() {

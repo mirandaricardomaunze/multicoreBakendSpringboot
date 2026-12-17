@@ -3,8 +3,8 @@ package mz.multicore.erp.modules.comercial.dto;
 import java.math.BigDecimal;
 
 /**
- * Produto do catálogo POS acompanhado do estado vendável e saldo em stock calculado pelo servidor
- * para o armazém selecionado ou para a empresa inteira.
+ * POS catalogue product with its sellable status and stock balance computed by the server
+ * for the selected warehouse or for the whole company.
  */
 public record POSCatalogItemDTO(ProductDTO product, boolean sellable, BigDecimal stockQuantity) {
 

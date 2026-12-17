@@ -11,7 +11,7 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Diálogo de ajuda interativo que exibe a matriz completa de atalhos de teclado do POS.
+ * Interactive help dialog that shows the full matrix of POS keyboard shortcuts.
  */
 public final class PosShortcutHelpDialog {
 

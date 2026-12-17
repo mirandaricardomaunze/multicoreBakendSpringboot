@@ -11,12 +11,12 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * Em produção, o portal web do gestor só responde por HTTPS (PORTAL_GESTOR_SPEC §3.5, PG-10).
+ * In production, the manager web portal only responds over HTTPS (PORTAL_GESTOR_SPEC §3.5, PG-10).
  *
- * <p>Abrange as páginas ({@code /portal}, {@code /portal/**}) e o endpoint próprio ({@code /api/portal/**}).
- * Conta como HTTPS a ligação directa segura ou o proxy à frente com {@code X-Forwarded-Proto: https};
- * o resto → 403 com mensagem PT-MZ. Fora do perfil {@code prod} não restringe nada (desenvolvimento por http).
- * Não é {@code @Component} para não ser registado duas vezes: o {@link SecurityConfig} cria-o e liga-o.
+ * <p>Covers the pages ({@code /portal}, {@code /portal/**}) and its own endpoint ({@code /api/portal/**}).
+ * A direct secure connection or a proxy in front with {@code X-Forwarded-Proto: https} counts as HTTPS;
+ * anything else → 403 with a PT-MZ message. Outside the {@code prod} profile it restricts nothing (development over http).
+ * It is not a {@code @Component} so it is not registered twice: {@link SecurityConfig} creates and wires it.
  */
 public class PortalHttpsOnlyFilter extends OncePerRequestFilter {
 
@@ -28,7 +28,7 @@ public class PortalHttpsOnlyFilter extends OncePerRequestFilter {
         this.enforce = enforce;
     }
 
-    /** Só obriga a HTTPS com o perfil {@code prod} activo. */
+    /** Only enforces HTTPS when the {@code prod} profile is active. */
     public static PortalHttpsOnlyFilter forEnvironment(Environment environment) {
         return new PortalHttpsOnlyFilter(environment.acceptsProfiles(Profiles.of("prod")));
     }

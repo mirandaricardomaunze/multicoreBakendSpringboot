@@ -59,12 +59,12 @@ public class StockTransferApiClient {
                 .post("/api/inventory/transfers/" + id + "/cancel", null, StockTransferDTO.class);
     }
 
-    /** O armazém de destino confirma a recepção de uma guia em trânsito. */
+    /** The destination warehouse confirms receipt of an in-transit guide. */
     public StockTransferDTO receive(Long id, String notes) {
         return receive(id, notes, List.of());
     }
 
-    /** Recepção conferida: linhas com quantidade recebida e motivo; a diferença volta à origem. */
+    /** Checked receipt: lines with received quantity and reason; the difference returns to the origin. */
     public StockTransferDTO receive(Long id, String notes,
                                     List<mz.multicore.erp.modules.inventory.dto.ReceiveStockTransferRequest.ReceiveLine> lines) {
         return clientFactory.authenticatedClient().post("/api/inventory/transfers/" + id + "/receive",
@@ -82,9 +82,9 @@ public class StockTransferApiClient {
 
     /** PDF da guia de transferência ({@code /api/print/stock-transfer/{id}}). */
     /**
-     * Regista a encomenda de reposição em falta a partir de uma transferência já aprovada.
-     * É registo, não compromisso: a mercadoria já mudou de armazém e nada se move aqui.
-     * Ver docs/REPOSICAO_INTERNA_SPEC.md §5.
+     * Records the replenishment order for the shortfall from an already approved transfer.
+     * It is a record, not a commitment: the goods have already changed warehouse and nothing moves here.
+     * See docs/REPOSICAO_INTERNA_SPEC.md §5.
      */
     public mz.multicore.erp.modules.comercial.dto.OrderDTO recordOrder(Long transferId) {
         return clientFactory.authenticatedClient().post(
@@ -101,7 +101,7 @@ public class StockTransferApiClient {
         return clientFactory.authenticatedClient().getBytes("/api/print/stock-transfer/" + transferId);
     }
 
-    /** PDF da guia de separação de transferência ({@code /api/print/stock-transfer/{id}/picking}). */
+    /** PDF of the transfer picking guide ({@code /api/print/stock-transfer/{id}/picking}). */
     public byte[] renderPickingSheet(Long transferId) {
         return clientFactory.authenticatedClient().getBytes("/api/print/stock-transfer/" + transferId + "/picking");
     }

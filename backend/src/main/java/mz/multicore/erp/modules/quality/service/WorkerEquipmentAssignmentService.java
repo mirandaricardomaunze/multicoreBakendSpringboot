@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Gestão de atribuições de equipamentos e EPIs a colaboradores, renovações e devoluções.
+ * Management of equipment and PPE assignments to workers, renewals and returns.
  */
 @Service
 public class WorkerEquipmentAssignmentService {

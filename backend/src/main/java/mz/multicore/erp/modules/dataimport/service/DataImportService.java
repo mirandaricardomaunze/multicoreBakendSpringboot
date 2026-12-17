@@ -15,11 +15,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Pré-visualizar e confirmar a importação de cadastros e saldos iniciais (IMPORTACAO_DADOS_SPEC §3.1; os saldos, §5,
- * pelo {@link OpeningBalanceImportService}). Pré-visualizar só
- * classifica. Confirmar volta a classificar o ficheiro do zero (não confia na pré-visualização), recusa com
- * qualquer {@code ERRO} e grava as linhas {@code NOVO}/{@code ASSOCIADO} numa só transacção, sempre pelos
- * serviços donos de cada agregado (§3.3): clientes e artigos pelo comercial, fornecedores pelas compras.
+ * Preview and confirm the import of master data and opening balances (IMPORTACAO_DADOS_SPEC §3.1; balances, §5,
+ * via {@link OpeningBalanceImportService}). Preview only
+ * classifies. Confirm classifies the file again from scratch (it does not trust the preview), refuses on
+ * any {@code ERRO} and saves the {@code NOVO}/{@code ASSOCIADO} rows in a single transaction, always through the
+ * services that own each aggregate (§3.3): clients and products via commercial, suppliers via purchasing.
  */
 @Service
 public class DataImportService {
@@ -47,7 +47,7 @@ public class DataImportService {
         this.auditLogService = auditLogService;
     }
 
-    /** §3.1 passo 2: classifica cada linha, sem gravar nada. */
+    /** §3.1 step 2: classifies each row without saving anything. */
     @Transactional(readOnly = true)
     public ImportPreviewDTO preview(String entityPath, byte[] content) {
         ImportEntity entity = ImportEntity.fromPath(entityPath);
@@ -60,8 +60,8 @@ public class DataImportService {
     }
 
     /**
-     * §3.1 passos 3–4: tudo ou nada; uma falha a meio da escrita desfaz o que já tinha sido gravado. Cada
-     * confirmação gravada deixa um único {@code DATA_IMPORT} na auditoria, na mesma transacção.
+     * §3.1 steps 3–4: all or nothing; a failure midway through writing undoes whatever was already saved. Each
+     * saved confirmation leaves a single {@code DATA_IMPORT} entry in the audit trail, in the same transaction.
      */
     @Transactional
     public ImportCommitResultDTO commit(String entityPath, String fileName, byte[] content) {
@@ -77,7 +77,7 @@ public class DataImportService {
         return result;
     }
 
-    /** {@code ASSOCIADO}: o registo manual liga o cliente partilhado à empresa activa sem alterar os dados. */
+    /** {@code ASSOCIADO}: the manual registration links the shared client to the active company without changing its data. */
     private ImportPreviewDTO commitClients(byte[] content) {
         var plan = clientImport.plan(content).requireNoErrors();
         plan.toWrite().forEach(comercialService::createClient);
@@ -90,7 +90,7 @@ public class DataImportService {
         return plan.preview();
     }
 
-    /** As categorias novas são criadas primeiro (§4.3) e os artigos que as usam recebem o seu id. */
+    /** New categories are created first (§4.3) and the products that use them receive their id. */
     private ImportPreviewDTO commitProducts(byte[] content) {
         var plan = productImport.plan(content).requireNoErrors();
         Map<String, Long> createdCategories = new HashMap<>();

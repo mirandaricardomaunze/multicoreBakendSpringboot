@@ -14,7 +14,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
 /**
- * Diálogo especializado para registo de pagamentos e liquidação de assinaturas.
+ * Specialised dialog for recording payments and settling subscriptions.
  */
 public class RecordSubscriptionPaymentDialog {
 

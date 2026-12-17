@@ -7,9 +7,9 @@ import mz.multicore.erp.modules.purchases.model.LandedCostType;
 import java.math.BigDecimal;
 
 /**
- * Linha de custo de um documento "Custos de Importação" (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.1): tipo,
- * fornecedor, moeda (vazia = moeda base) e câmbio (vazio = o proposto pela tabela), valor sem IVA na moeda da linha
- * e, quando o serviço tem IVA, a taxa de IVA da empresa.
+ * Cost line of an "Custos de Importação" document (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.1): type,
+ * supplier, currency (empty = base currency) and exchange rate (empty = the one proposed by the table), amount excl. VAT in the line's currency
+ * and, when the service carries VAT, the company's VAT rate.
  */
 public record LandedCostChargeRequest(
         @NotNull(message = "Indique o tipo da linha de custo de importação.") LandedCostType type,

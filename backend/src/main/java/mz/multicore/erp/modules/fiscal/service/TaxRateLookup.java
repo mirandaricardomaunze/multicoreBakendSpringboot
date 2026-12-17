@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Porta de leitura das taxas de imposto para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
- * As gravações alheias passam pelo {@link TaxRateCommandService}. As entidades devolvidas servem só
- * para uso dentro do backend.
+ * Read port for tax rates for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Writes by others go through {@link TaxRateCommandService}. The returned entities are for use
+ * inside the backend only.
  */
 @Service
 @Transactional(readOnly = true)
@@ -44,7 +44,7 @@ public class TaxRateLookup {
         return taxRateRepository.findByCode(code);
     }
 
-    /** Taxa associada à empresa; falha se não existir ou não estiver associada. */
+    /** Rate linked to the company; fails if it does not exist or is not linked. */
     public TaxRate requireForCompany(Long id, Long companyId) {
         if (id == null || companyId == null) {
             throw new BusinessRuleException(NOT_FOUND);
@@ -53,7 +53,7 @@ public class TaxRateLookup {
                 .orElseThrow(() -> new BusinessRuleException(NOT_FOUND));
     }
 
-    /** Taxas activas da empresa, por tipo e taxa decrescente. */
+    /** Active rates of the company, by type and descending rate. */
     public List<TaxRate> listActiveForCompany(Long companyId) {
         if (companyId == null) {
             return List.of();

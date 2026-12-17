@@ -5,8 +5,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Extrato consolidado de conta corrente de fornecedor com saldo progressivo a pagar, em moeda base, e a dívida no
- * fim do período em cada moeda dos documentos (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.3).
+ * Consolidated supplier current account statement with a running balance payable, in base currency, and the debt at the
+ * end of the period in each document currency (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.3).
  */
 public record SupplierStatementDTO(
         Long supplierId,

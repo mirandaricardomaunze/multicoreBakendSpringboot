@@ -1,5 +1,5 @@
 // Gera o ícone Multicore (traço branco + arco laranja sobre azul-marinho) em todos os tamanhos + app-icon.ico.
-// Desenho plano e geométrico: sem gradientes, brilhos ou sombras; cortes horizontais e cores sólidas.
+// Flat, geometric drawing: no gradients, shine or shadows; horizontal cuts and solid colours.
 // Uso: javac -d /tmp/ig installer/IconGen.java && java -cp /tmp/ig IconGen <pasta-saida>
 // Depois copiar icon-*.png, app-icon.png e app-icon.ico para desktop/src/main/resources/icons/
 // e app-icon.ico para installer/. folha.png mostra os tamanhos em fundo claro e escuro.
@@ -26,7 +26,7 @@ public class IconGen {
         g.fill(new RoundRectangle2D.Double(pad, pad, box, box, r * 2, r * 2));
         g.translate(pad, pad); g.scale(box, box);
 
-        // Arco laranja: crescente que nasce fino à esquerda e engrossa até à ponta superior direita.
+        // Orange arc: a crescent that starts thin on the left and thickens toward the upper right tip.
         Path2D arc = new Path2D.Double();
         arc.moveTo(0.12, 0.84);
         arc.quadTo(0.68, 0.92, 0.90, 0.40);
@@ -40,7 +40,7 @@ public class IconGen {
         zig.moveTo(0.14, 0.80); zig.lineTo(0.36, 0.31); zig.lineTo(0.55, 0.555); zig.lineTo(0.84, 0.08);
         Area white = new Area(new BasicStroke((float) sw, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f).createStrokedShape(zig));
         white.intersect(new Area(new Rectangle2D.Double(0, top, 1, bottom - top)));
-        // Intervalo uniforme entre o traço e o arco: contorno do próprio traço, na cor do fundo.
+        // Uniform gap between the stroke and the arc: an outline of the stroke itself, in the background colour.
         Area gap = new Area(new BasicStroke((float) (small ? 0.07 : 0.075), BasicStroke.CAP_ROUND, BasicStroke.JOIN_MITER, 10f).createStrokedShape(white));
         gap.add(white);
         g.setColor(NAVY); g.fill(gap);

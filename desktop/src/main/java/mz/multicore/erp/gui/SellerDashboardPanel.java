@@ -15,7 +15,7 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.util.function.Consumer;
 
-/** Painel operacional do vendedor, sem indicadores financeiros globais ou funções de gestão. */
+/** Salesperson's operational panel, without global financial indicators or management functions. */
 public final class SellerDashboardPanel extends JPanel {
 
     private final ComercialApiClient comercialApiClient;

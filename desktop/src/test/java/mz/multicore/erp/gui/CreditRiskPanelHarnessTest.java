@@ -23,8 +23,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Suite de testes automatizados para conformidade com RISCO_CREDITO_COBRANCA_SPEC e HARNESS.
- * Valida o Centro de Risco de Crédito, matriz de aging, filtragem por risco e busca textual.
+ * Automated test suite for compliance with RISCO_CREDITO_COBRANCA_SPEC and HARNESS.
+ * Validates the Credit Risk Centre, aging matrix, risk filtering and text search.
  */
 public class CreditRiskPanelHarnessTest {
 
@@ -210,12 +210,12 @@ public class CreditRiskPanelHarnessTest {
                         panel.table, CreditRiskLevel.CRITICAL.label(), false, false, 0, 13);
                 assertEquals(UIHelper.REJECTED_RED, compCritical.getForeground());
 
-                // Coluna 14: Situação para linha 0 (BLOQUEADO)
+                // Column 14: Status for row 0 (BLOQUEADO)
                 Component compBlocked = renderer.getTableCellRendererComponent(
                         panel.table, "BLOQUEADO", false, false, 0, 14);
                 assertEquals(UIHelper.REJECTED_RED, compBlocked.getForeground());
 
-                // Coluna 14: Situação para linha 3 (NORMAL)
+                // Column 14: Status for row 3 (NORMAL)
                 Component compRegular = renderer.getTableCellRendererComponent(
                         panel.table, "NORMAL", false, false, 3, 14);
                 assertEquals(UIHelper.APPROVED_GREEN, compRegular.getForeground());

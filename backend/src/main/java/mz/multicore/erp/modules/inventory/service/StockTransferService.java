@@ -29,9 +29,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Orquestrador transacional de transferências de stock entre armazéns da mesma empresa.
- * Delega a movimentação atómica de stock, validações semânticas e coordenação de workflow
- * para colaboradores especializados.
+ * Transactional orchestrator of stock transfers between warehouses of the same company.
+ * Delegates atomic stock movement, semantic validations and workflow coordination
+ * to specialised collaborators.
  */
 @Service
 public class StockTransferService {

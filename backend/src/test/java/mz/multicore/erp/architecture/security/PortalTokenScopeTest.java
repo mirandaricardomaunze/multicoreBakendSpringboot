@@ -19,9 +19,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * PG-05 — um token de portal só é aceite em {@code /api/auth/**}, {@code /api/reports/store-dashboard},
- * {@code /api/approvals/**} e {@code /api/portal/**}; qualquer outra rota responde 403. Os tokens do desktop
- * continuam como hoje (PORTAL_GESTOR_SPEC §3.2).
+ * PG-05 — a portal token is only accepted on {@code /api/auth/**}, {@code /api/reports/store-dashboard},
+ * {@code /api/approvals/**} and {@code /api/portal/**}; any other route responds 403. Desktop tokens
+ * stay as they are today (PORTAL_GESTOR_SPEC §3.2).
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:portal-scope;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc

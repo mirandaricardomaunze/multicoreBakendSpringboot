@@ -21,8 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Painel de Produção & Transformação Industrial.
- * Fichas Técnicas (BOM), Ordens de Fabrico e Apuramento do Custo Industrial (CIP).
+ * Production & Industrial Transformation panel.
+ * Bills of Materials (BOM), Production Orders and Industrial Cost Calculation (CIP).
  */
 public final class ManufacturingPanel extends JPanel {
 

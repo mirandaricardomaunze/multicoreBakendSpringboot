@@ -22,7 +22,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
- * Construtor das abas de detalhe da ficha de artigo (especificações, saldos e lotes).
+ * Builder of the detail tabs of the item record (specifications, balances and batches).
  */
 public final class StockProductDetailTabsBuilder {
 

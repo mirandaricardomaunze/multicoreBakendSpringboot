@@ -22,7 +22,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
- * Funções puras de sumarização de artigos, quantidades e nomes de clientes para movimentos comerciais.
+ * Pure functions to summarise items, quantities and customer names for commercial movements.
  */
 public final class MovimentoSummarizer {
 

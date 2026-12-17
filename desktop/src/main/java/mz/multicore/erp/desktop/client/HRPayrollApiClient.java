@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * Cliente HTTP especializado para processamento salarial, recibos, 13º mês e obrigações legais.
+ * Specialised HTTP client for payroll processing, payslips, 13th month and legal obligations.
  */
 @Component
 @Profile("desktop")
@@ -38,7 +38,7 @@ public class HRPayrollApiClient {
         return clientFactory.authenticatedClient().post("/api/hr/payslips/" + id + "/mark-paid", null, PayslipDTO.class);
     }
 
-    /** Paga o líquido pela conta escolhida (transferência bancária ou caixa). */
+    /** Pays the net amount from the chosen account (bank transfer or cash). */
     public PayslipDTO markPayslipPaid(Long id, Long financeAccountId) {
         return clientFactory.authenticatedClient().post("/api/hr/payslips/" + id + "/mark-paid?financeAccountId="
                 + financeAccountId, null, PayslipDTO.class);

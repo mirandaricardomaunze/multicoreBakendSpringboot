@@ -11,12 +11,12 @@ import mz.multicore.erp.modules.comercial.model.OrderTerms;
 import java.util.List;
 
 /**
- * Pedido para criar uma encomenda. O cliente é opcional — se {@code clientId} for nulo,
- * a encomenda fica para "Consumidor Final" e {@code walkInName} (se preenchido) é usado
- * como rótulo livre no descritor, sem criar registo de cliente.
+ * Request to create an order. The client is optional — if {@code clientId} is null,
+ * the order is for "Consumidor Final" and {@code walkInName} (if filled in) is used
+ * as a free-form label in the descriptor, without creating a client record.
  *
- * <p>Distinto de {@code CreateInvoiceRequest} para manter o cliente <strong>obrigatório</strong>
- * em facturas (requisito fiscal) sem afectar este fluxo.
+ * <p>Distinct from {@code CreateInvoiceRequest} in order to keep the client <strong>mandatory</strong>
+ * on invoices (fiscal requirement) without affecting this flow.
  */
 public record CreateOrderRequest(
         Long clientId,
@@ -41,22 +41,22 @@ public record CreateOrderRequest(
         Integer deliveryDays,
 
         /**
-         * Armazém que recebe, na reposição interna — a loja que pediu. Obrigatório nessa via e
-         * ignorado nas outras. Ver {@code docs/REPOSICAO_INTERNA_SPEC.md}.
+         * Receiving warehouse, in internal replenishment — the store that made the request. Mandatory in that flow and
+         * ignored in the others. See {@code docs/REPOSICAO_INTERNA_SPEC.md}.
          */
         Long destinationWarehouseId,
 
-        /** Nota no pé da página / Observações comerciais impressas no documento. */
+        /** Footer note / commercial remarks printed on the document. */
         @Size(max = 1000, message = "Observações devem ter no máximo 1000 caracteres.")
         String notes
 ) {
-    /** Construtor retrocompatível: quem não declara a via fica na encomenda A4 formal. */
+    /** Backward-compatible constructor: whoever does not declare the flow gets the formal A4 order. */
     public CreateOrderRequest(Long clientId, String walkInName, Long companyId, Long warehouseId,
                               List<CreateInvoiceLineRequest> lines) {
         this(clientId, walkInName, companyId, warehouseId, lines, OrderKind.FORMAL_ORDER);
     }
 
-    /** Construtor retrocompatível de quem declara a via mas não as condições. */
+    /** Backward-compatible constructor for callers that declare the flow but not the terms. */
     public CreateOrderRequest(Long clientId, String walkInName, Long companyId, Long warehouseId,
                               List<CreateInvoiceLineRequest> lines, OrderKind kind) {
         this(clientId, walkInName, companyId, warehouseId, lines, kind, null, null, null, null, null);
@@ -71,7 +71,7 @@ public record CreateOrderRequest(
                 deliveryDays, destinationWarehouseId, null);
     }
 
-    /** Reposição interna: origem, destino e artigos; sem condições comerciais nem cliente. */
+    /** Internal replenishment: origin, destination and items; no commercial terms and no client. */
     public static CreateOrderRequest replenishment(Long companyId, Long originWarehouseId,
                                                    Long destinationWarehouseId,
                                                    List<CreateInvoiceLineRequest> lines) {
@@ -84,8 +84,8 @@ public record CreateOrderRequest(
     }
 
     /**
-     * Condições declaradas neste pedido. Sem origem — uma encomenda criada à mão não vem de cotação
-     * nenhuma; quem tem origem é a conversão, que usa {@code Quotation.agreedTerms()}.
+     * Terms declared in this request. Without an origin — an order created by hand does not come from any
+     * quotation; the one with an origin is the conversion, which uses {@code Quotation.agreedTerms()}.
      */
     public OrderTerms agreedTerms() {
         return new OrderTerms(null, null, paymentTerms, deliveryTerms, deliveryDays, notes);

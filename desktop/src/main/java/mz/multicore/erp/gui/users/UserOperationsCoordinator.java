@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Coordenador de operações, credenciais, PINs de autorização e visualização de utilizadores.
+ * Coordinator of operations, credentials, authorization PINs and user display.
  */
 public final class UserOperationsCoordinator {
 

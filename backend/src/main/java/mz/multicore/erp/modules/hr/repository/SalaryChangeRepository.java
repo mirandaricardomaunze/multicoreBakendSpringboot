@@ -19,8 +19,8 @@ public interface SalaryChangeRepository extends JpaRepository<SalaryChange, Long
                                       @Param("companyId") Long companyId);
 
     /**
-     * As alterações já em vigor numa data, da mais recente para a mais antiga. A primeira é a que
-     * manda — é o que responde a "quanto ganhava esta pessoa em Março?".
+     * The changes already in force on a date, from most recent to oldest. The first is the one that
+     * counts; it answers "how much did this person earn in March?".
      */
     @Query("SELECT s FROM SalaryChange s WHERE s.employee.id = :employeeId "
             + "AND s.company.id = :companyId AND s.effectiveDate <= :date "

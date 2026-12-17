@@ -34,17 +34,17 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * HARNESS-SEC-VAL-001: Validação de Segurança de Inputs e Validação no Backend.
+ * HARNESS-SEC-VAL-001: Input Security and Backend Validation.
  *
- * <p>Testa a integridade de todas as camadas de segurança de inputs e validações:
+ * <p>Tests the integrity of all input security layers and validations:
  * <ul>
- *   <li>SEC-01: Validação Canónica de NUIT (@ValidNuit com 9 dígitos e Módulo 11)</li>
- *   <li>SEC-02: Validação de Telefones Moçambicanos (@ValidPhoneMZ móveis e fixos)</li>
- *   <li>SEC-03: Validação de B.I. Moçambicano (@ValidBiMZ)</li>
- *   <li>SEC-04: Sanitização de Caracteres de Controlo e Prevenção de Injeção de Scripts (XSS)</li>
- *   <li>SEC-05: Prevenção de Path Traversal em Nomes de Ficheiro</li>
- *   <li>SEC-06: Endurecimento do GlobalExceptionHandler (400 Bad Request sem fuga de detalhes internos/SQL)</li>
- *   <li>SEC-07: Validação Declarativa dos DTOs de Contrato (Clientes, Fornecedores, Quebras, Armazéns, Utilizadores)</li>
+ *   <li>SEC-01: Canonical NUIT validation (@ValidNuit with 9 digits and Modulo 11)</li>
+ *   <li>SEC-02: Mozambican phone validation (@ValidPhoneMZ mobile and landline)</li>
+ *   <li>SEC-03: Mozambican B.I. validation (@ValidBiMZ)</li>
+ *   <li>SEC-04: Control-character sanitisation and script-injection (XSS) prevention</li>
+ *   <li>SEC-05: Path traversal prevention in file names</li>
+ *   <li>SEC-06: GlobalExceptionHandler hardening (400 Bad Request without leaking internal/SQL details)</li>
+ *   <li>SEC-07: Declarative validation of contract DTOs (Clients, Suppliers, Breakages, Warehouses, Users)</li>
  * </ul>
  */
 public class InputSecurityAndBackendValidationHarnessTest {
@@ -58,7 +58,7 @@ public class InputSecurityAndBackendValidationHarnessTest {
         validator = factory.getValidator();
     }
 
-    // Record de teste para exercitar anotações canónicas directamente
+    // Test record to exercise the canonical annotations directly
     private record SampleRecord(
             @ValidNuit String standardNuit,
             @ValidNuit(checkModulo11 = true) String strictNuit,
@@ -69,7 +69,7 @@ public class InputSecurityAndBackendValidationHarnessTest {
     @Test
     @DisplayName("SEC-01: @ValidNuit aceita NUITs válidos e rejeita não-numéricos ou tamanhos errados")
     void testValidNuitAnnotation() {
-        // Válido: 9 dígitos padrão e nulo/em branco (não bloqueia ausência sem @NotBlank)
+        // Valid: standard 9 digits, and null/blank (absence is not blocked without @NotBlank)
         SampleRecord validSample = new SampleRecord("400123456", "999999999", "841234567", "110100234567B");
         Set<ConstraintViolation<SampleRecord>> violations = validator.validate(validSample);
         assertTrue(violations.isEmpty(), "NUITs válidos não devem ter violações: " + violations);
@@ -88,7 +88,7 @@ public class InputSecurityAndBackendValidationHarnessTest {
         SampleRecord invalidLong = new SampleRecord("1234567890", null, null, null);
         assertEquals(1, validator.validate(invalidLong).size());
 
-        // Strict: Módulo 11 da AT (100123457 é válido pela fórmula; 999888777 tem dígito de controlo 3 != 7)
+        // Strict: AT Modulo 11 (100123457 is valid by the formula; 999888777 has check digit 3 != 7)
         SampleRecord strictValid = new SampleRecord(null, "100123457", null, null);
         assertTrue(validator.validate(strictValid).isEmpty());
 
@@ -122,7 +122,7 @@ public class InputSecurityAndBackendValidationHarnessTest {
 
         // Inválido: apenas números (sem letra de controlo)
         assertEquals(1, validator.validate(new SampleRecord(null, null, null, "1101002345678")).size());
-        // Inválido: carácter especial no lugar da letra
+        // Invalid: special character in place of the letter
         assertEquals(1, validator.validate(new SampleRecord(null, null, null, "110100234567@")).size());
         // Inválido: tamanho insuficiente
         assertEquals(1, validator.validate(new SampleRecord(null, null, null, "123B")).size());
@@ -140,20 +140,20 @@ public class InputSecurityAndBackendValidationHarnessTest {
         String mozambicanText = "Cotação & Facturação: Meticais (MZN) em Maputo — Café & Chá.";
         assertEquals(mozambicanText, InputSanitizer.stripControlCharacters(mozambicanText));
 
-        // Sanitização de notas com injeção de script
+        // Sanitisation of notes containing script injection
         String maliciousNotes = "<script>alert('pwned')</script>Entrega efectuada no armazém central.";
         String safeNotes = InputSanitizer.sanitizeNotes(maliciousNotes, 500);
         assertFalse(safeNotes.contains("<script>"));
         assertFalse(safeNotes.contains("</script>"));
         assertTrue(safeNotes.contains("Entrega efectuada no armazém central."));
 
-        // Sanitização e limitação de queries de pesquisa
+        // Sanitisation and limiting of search queries
         String longSearch = "  pesquisa de produto super longa que excede o limite estabelecido para teste  ";
         String safeSearch = InputSanitizer.sanitizeSearchQuery(longSearch, 20);
         assertTrue(safeSearch.length() <= 20);
         assertEquals("pesquisa de produto", safeSearch);
 
-        // Sanitização automática no DTO CancelReasonRequest
+        // Automatic sanitisation in the CancelReasonRequest DTO
         CancelReasonRequest cancelReq = new CancelReasonRequest("<script>alert('hack')</script>Cancelamento solicitado pelo cliente\u0000");
         assertFalse(cancelReq.reason().contains("<script>"));
         assertFalse(cancelReq.reason().contains("\u0000"));
@@ -198,7 +198,7 @@ public class InputSecurityAndBackendValidationHarnessTest {
         assertEquals("Validation Error", valResponse.getBody().error());
         assertTrue(valResponse.getBody().message().contains("standardNuit"));
 
-        // 2. DataIntegrityViolationException (Violação de FK ou Unique no DB)
+        // 2. DataIntegrityViolationException (FK or Unique violation in the DB)
         DataIntegrityViolationException dbEx = new DataIntegrityViolationException(
                 "ERROR: duplicate key value violates unique constraint \"idx_clients_company_nuit\"\n" +
                 "Detail: Key (company_id, tax_id)=(1, 400123456) already exists.");
@@ -207,7 +207,7 @@ public class InputSecurityAndBackendValidationHarnessTest {
         assertEquals(HttpStatus.BAD_REQUEST, dbResponse.getStatusCode());
         assertEquals(400, dbResponse.getBody().status());
         assertEquals("Data Integrity Violation", dbResponse.getBody().error());
-        // Garante que internals de SQL e nomes de constraints NÃO vazam para a resposta HTTP
+        // Ensures that SQL internals and constraint names do NOT leak into the HTTP response
         assertFalse(dbResponse.getBody().message().contains("idx_clients_company_nuit"));
         assertFalse(dbResponse.getBody().message().contains("ERROR: duplicate key"));
         assertTrue(dbResponse.getBody().message().contains("integridade de dados"));
@@ -230,7 +230,7 @@ public class InputSecurityAndBackendValidationHarnessTest {
 
         // 2. CreateSupplierRequest: NUIT e telefone validados
         CreateSupplierRequest badSupplier = new CreateSupplierRequest("Fornecedor", "400123456", "fornecedor@email.co.mz",
-                "Av. 24 Julho", "810000000", "Contacto", 1L); // 81 não é prefixo MZ válido
+                "Av. 24 Julho", "810000000", "Contacto", 1L); // 81 is not a valid MZ prefix
         Set<ConstraintViolation<CreateSupplierRequest>> supplierViolations = validator.validate(badSupplier);
         assertFalse(supplierViolations.isEmpty());
         assertTrue(supplierViolations.stream().anyMatch(v -> v.getPropertyPath().toString().equals("phone")));
@@ -260,6 +260,6 @@ public class InputSecurityAndBackendValidationHarnessTest {
         assertTrue(pinViolations.stream().anyMatch(v -> v.getPropertyPath().toString().equals("pin")));
     }
 
-    // Método auxiliar apenas para obter MethodParameter nos testes
+    // Helper method only to obtain a MethodParameter in the tests
     private void dummyMethod(SampleRecord record) {}
 }

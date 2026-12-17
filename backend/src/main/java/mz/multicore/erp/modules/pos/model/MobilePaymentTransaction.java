@@ -10,7 +10,7 @@ import mz.multicore.erp.modules.pos.dto.MobilePaymentStatus;
 import java.math.BigDecimal;
 
 /**
- * Registo transacional de uma solicitação de pagamento móvel Push USSD.
+ * Transactional record of a Push USSD mobile payment request.
  */
 @Entity
 @Table(name = "mobile_payment_transactions")

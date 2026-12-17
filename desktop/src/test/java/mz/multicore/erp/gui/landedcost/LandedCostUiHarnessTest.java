@@ -31,9 +31,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 /**
- * Harness de UI dos custos de importação (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.5, LC-UI-01):
- * Compras › Custos de Importação com compras recebidas, linhas de custo, método, pré-visualização por artigo
- * e confirmação.
+ * UI harness for import costs (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.5, LC-UI-01):
+ * Compras › Custos de Importação with received purchases, cost lines, method, per-product preview
+ * and confirmation.
  */
 class LandedCostUiHarnessTest {
 

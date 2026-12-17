@@ -13,7 +13,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Coordenador do ciclo de vida de encomendas (abertura, carregamento assíncrono e validação de estados).
+ * Order lifecycle coordinator (opening, asynchronous loading and status validation).
  */
 final class CommercialOrderLifecycleCoordinator {
 
@@ -59,7 +59,7 @@ final class CommercialOrderLifecycleCoordinator {
         }
     }
 
-    /** Em separação ou separada: só gestor/administrador altera (ver OrderStatus.isAmendableInSeparation). */
+    /** In picking or picked: only a manager or an administrator may change it (see OrderStatus.isAmendableInSeparation). */
     static boolean isAmendableInSeparation(String status) {
         return status != null && Set.of("IN_SEPARATION", "SEPARATED").contains(status.toUpperCase(Locale.ROOT));
     }

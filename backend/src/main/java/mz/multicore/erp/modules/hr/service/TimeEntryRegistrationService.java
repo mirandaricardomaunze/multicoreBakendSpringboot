@@ -20,7 +20,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Registo, remoção e validação de marcações individuais de ponto (check-in/check-out).
+ * Registration, removal and validation of individual time entries (check-in/check-out).
  */
 @Service
 public class TimeEntryRegistrationService {

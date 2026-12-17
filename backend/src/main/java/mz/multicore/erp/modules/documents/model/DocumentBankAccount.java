@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Conta bancária do modelo de documento (até 3 por configuração, MODELOS_DOCUMENTO_SPEC §3.1). */
+/** Bank account of the document template (up to 3 per configuration, MODELOS_DOCUMENTO_SPEC §3.1). */
 @Embeddable
 @Getter
 @Setter
@@ -19,7 +19,7 @@ public class DocumentBankAccount {
     @Column(name = "holder", nullable = false, length = 150)
     private String holder;
 
-    /** NIB ou IBAN tal como deve ser impresso. */
+    /** NIB or IBAN exactly as it should be printed. */
     @Column(name = "account_number", nullable = false, length = 50)
     private String accountNumber;
 

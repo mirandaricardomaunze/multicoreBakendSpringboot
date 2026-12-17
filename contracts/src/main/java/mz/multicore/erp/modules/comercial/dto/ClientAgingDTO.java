@@ -4,10 +4,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Dívida de um cliente repartida por escalão de antiguidade.
+ * A client's debt broken down by aging bucket.
  *
- * @param oldestDueDate  vencimento mais antigo ainda por liquidar (a fatura que mais arrasta)
- * @param maxDaysOverdue maior atraso do cliente, em dias
+ * @param oldestDueDate  oldest due date still unsettled (the invoice dragging the most)
+ * @param maxDaysOverdue client's longest overdue period, in days
  */
 public record ClientAgingDTO(
         Long clientId,

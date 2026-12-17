@@ -18,8 +18,8 @@ import java.awt.Window;
 import java.time.LocalDate;
 
 /**
- * Diálogo modal para envio direto de extrato de conta corrente por correio eletrónico.
- * Permite ao operador validar o destinatário, assunto, nota de acompanhamento e disparar o envio.
+ * Modal dialog for sending an account statement directly by email.
+ * Lets the operator check the recipient, subject and covering note, and trigger the send.
  */
 public class SendStatementEmailDialog {
 

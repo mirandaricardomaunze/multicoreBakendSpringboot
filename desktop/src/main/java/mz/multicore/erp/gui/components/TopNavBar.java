@@ -33,8 +33,8 @@ public class TopNavBar extends JPanel {
 
     private static final int SECTION_MAX_WIDTH = 380;
 
-    // ── Cores sensíveis ao tema. Lidas a partir dos slots de UIHelper (claro/escuro) e não fixas,
-    //    para a barra de topo acompanhar a troca de tema como o resto da janela. ─────────────────
+    // -- Theme-sensitive colours. Read from the UIHelper slots (light/dark) and not fixed,
+    //    so the top bar follows the theme switch like the rest of the window. ---------------
     private static Color barBg()       { return ThemeColors.chromeBg(); }
     private static Color barBorder()   { return ThemeColors.chromeBorder(); }
     private static Color headerText()  { return UIHelper.TEXT_LIGHT; }
@@ -48,7 +48,7 @@ public class TopNavBar extends JPanel {
     private final List<TopNavItem> navItems = new ArrayList<>();
     private final Map<String, TopNavItem> groupedItems = new HashMap<>();
 
-    /** Entrada de um menu que agrupa módulos secundários da navegação. */
+    /** Entry of a menu that groups secondary navigation modules. */
     public record MenuEntry(Icon icon, String label, Runnable onClick) {}
 
     public TopNavBar(String brand, String subBrand) {
@@ -176,7 +176,7 @@ public class TopNavBar extends JPanel {
 
     private JPanel searchPill;
 
-    /** Define a ação executada ao clicar na pílula de pesquisa global da barra superior. */
+    /** Sets the action run when the top bar's global search pill is clicked. */
     public void setSearchAction(Runnable onSearchClick) {
         if (searchPill != null) {
             navPanel.remove(searchPill);

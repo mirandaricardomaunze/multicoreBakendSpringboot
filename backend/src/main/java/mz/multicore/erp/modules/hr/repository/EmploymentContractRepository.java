@@ -30,8 +30,8 @@ public interface EmploymentContractRepository extends JpaRepository<EmploymentCo
                                               @Param("companyId") Long companyId);
 
     /**
-     * Contratos vigentes que se sobrepõem a um intervalo — usada para impedir dois vigentes ao mesmo
-     * tempo. Um intervalo aberto (sem fim) sobrepõe-se a tudo o que venha depois do início.
+     * Contracts in force that overlap an interval, used to prevent two being in force at the same
+     * time. An open interval (no end) overlaps everything that comes after its start.
      */
     @Query("SELECT c FROM EmploymentContract c WHERE c.employee.id = :employeeId "
             + "AND c.company.id = :companyId AND c.status = 'VIGENTE' AND c.id <> :excludeId "
@@ -42,7 +42,7 @@ public interface EmploymentContractRepository extends JpaRepository<EmploymentCo
                                              @Param("rangeEnd") LocalDate rangeEnd,
                                              @Param("excludeId") Long excludeId);
 
-    /** Contratos vigentes com fim à vista — alimenta os alertas de fim de contrato. */
+    /** Contracts in force with an upcoming end; feeds the contract-end alerts. */
     @Query("SELECT c FROM EmploymentContract c JOIN FETCH c.employee "
             + "WHERE c.company.id = :companyId AND c.status = :status "
             + "AND c.endDate IS NOT NULL AND c.endDate BETWEEN :from AND :to "

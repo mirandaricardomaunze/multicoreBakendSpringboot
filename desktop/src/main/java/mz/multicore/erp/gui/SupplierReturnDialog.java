@@ -19,8 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Devolução de mercadoria ao fornecedor (nota DF) a partir de uma fatura de compra registada: o operador indica o
- * que sai em cada linha e o motivo; o servidor tira o stock, abate a dívida e estorna o IVA dedutível.
+ * Return of goods to the supplier (DF note) from a registered purchase invoice: the operator indicates
+ * what leaves on each line and the reason; the server removes the stock, reduces the debt and reverses the deductible VAT.
  */
 final class SupplierReturnDialog {
 

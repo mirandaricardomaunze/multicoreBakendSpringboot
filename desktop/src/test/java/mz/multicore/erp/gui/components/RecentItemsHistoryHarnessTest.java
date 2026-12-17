@@ -14,8 +14,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Harness automatizado de validação do subsistema de Histórico de Itens Recentes (HARNESS-RHIS-001).
- * Valida a lógica de inserção LRU/MRU, persistência atómica, deduplicação e restrições de arquitetura.
+ * Automated harness validating the Recent Items History subsystem (HARNESS-RHIS-001).
+ * Validates the LRU/MRU insertion logic, atomic persistence, deduplication and architecture constraints.
  */
 class RecentItemsHistoryHarnessTest {
 
@@ -57,7 +57,7 @@ class RecentItemsHistoryHarnessTest {
         assertEquals("Cimento 50kg", items.get(0).title(), "O item mais recente deve estar no topo (índice 0)");
         assertEquals("Supermercado Recheio", items.get(1).title());
 
-        // Re-inserir o primeiro item deve promovê-lo de volta ao topo
+        // Re-inserting the first item must promote it back to the top
         manager.record("Cliente", 101L, "Supermercado Recheio", "NUIT: 400123456", "clientes", "fas-user-tie");
         items = manager.getRecentItems();
         assertEquals(2, items.size(), "Não deve haver duplicação");
@@ -79,7 +79,7 @@ class RecentItemsHistoryHarnessTest {
         assertEquals("Produto 5", items.get(2).title());
         assertEquals("Produto 4", items.get(3).title());
         assertEquals("Produto 3", items.get(4).title(), "Item 3 é o mais antigo remanescente");
-        // Itens 1 e 2 devem ter sido descartados pela regra LRU
+        // Items 1 and 2 must have been discarded by the LRU rule
         assertFalse(items.stream().anyMatch(it -> "Produto 1".equals(it.title())));
         assertFalse(items.stream().anyMatch(it -> "Produto 2".equals(it.title())));
     }
@@ -115,7 +115,7 @@ class RecentItemsHistoryHarnessTest {
 
         assertTrue(tempStorageFile.exists(), "Ficheiro JSON de histórico deve ter sido criado");
 
-        // Cria uma nova instância apontando para o mesmo ficheiro
+        // Creates a new instance pointing at the same file
         RecentItemsHistoryManager secondManager = new RecentItemsHistoryManager(tempStorageFile, 5);
         List<RecentItem> reloaded = secondManager.getRecentItems();
 
@@ -135,7 +135,7 @@ class RecentItemsHistoryHarnessTest {
         manager.clear();
         assertTrue(manager.getRecentItems().isEmpty());
 
-        // Nova instância também deve estar vazia após carregar o ficheiro limpo
+        // The new instance must also be empty after loading the cleared file
         RecentItemsHistoryManager freshManager = new RecentItemsHistoryManager(tempStorageFile, 5);
         assertTrue(freshManager.getRecentItems().isEmpty());
     }

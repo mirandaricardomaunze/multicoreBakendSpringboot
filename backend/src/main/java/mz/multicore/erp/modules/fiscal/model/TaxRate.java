@@ -11,8 +11,8 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * Taxa fiscal configurável (IVA, Retenção, IRPC, ICE).
- * O valor é guardado como fração — por exemplo 0.16 para 16%, 0.05 para 5%.
+ * Configurable tax rate (IVA, Withholding, IRPC, ICE).
+ * The value is stored as a fraction — for example 0.16 for 16%, 0.05 for 5%.
  */
 @Entity
 @Table(name = "tax_rates", uniqueConstraints = {

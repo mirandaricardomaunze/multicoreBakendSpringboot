@@ -9,25 +9,25 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Converte o texto das células de um CSV de importação em valores (IMPORTACAO_DADOS_SPEC §3.2).
+ * Converts the text of import CSV cells into values (IMPORTACAO_DADOS_SPEC §3.2).
  *
- * <p>Classe pura, sem Spring. Célula vazia devolve {@code null} (a obrigatoriedade é verificada por
- * quem valida a entidade); formato não aceite lança {@link ImportValueException} com linha e coluna.</p>
+ * <p>Pure class, no Spring. An empty cell returns {@code null} (whether it is required is checked by
+ * whoever validates the entity); an unaccepted format throws {@link ImportValueException} with line and column.</p>
  */
 public class ImportValueParser {
 
     static final String REQUIRED_VALUE = "valor obrigatório em falta.";
 
-    /** Com vírgula decimal: pontos só como separadores de milhar em grupos de 3 ({@code 1.234,56}). */
+    /** With a decimal comma: dots only as thousands separators in groups of 3 ({@code 1.234,56}). */
     private static final Pattern DECIMAL_COMMA = Pattern.compile("-?(\\d{1,3}(\\.\\d{3})+|\\d+),\\d+");
-    /** Sem vírgula: o ponto é decimal ({@code 1234.56}). */
+    /** Without a comma: the dot is decimal ({@code 1234.56}). */
     private static final Pattern DECIMAL_POINT = Pattern.compile("-?\\d+(\\.\\d+)?");
 
     private static final List<DateTimeFormatter> DATE_FORMATS = List.of(
             DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT),
             DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT));
 
-    /** Texto da célula sem espaços nas pontas; vazio devolve {@code null}. */
+    /** Cell text, trimmed; empty returns {@code null}. */
     public String parseText(String raw) {
         if (raw == null) {
             return null;
@@ -36,7 +36,7 @@ public class ImportValueParser {
         return value.isEmpty() ? null : value;
     }
 
-    /** Como {@link #parseText}, mas célula vazia é erro da linha ("valor obrigatório em falta."). */
+    /** Like {@link #parseText}, but an empty cell is a row error ("valor obrigatório em falta."). */
     public String requireText(String raw, int lineNumber, String column) {
         String value = parseText(raw);
         if (value == null) {
@@ -45,7 +45,7 @@ public class ImportValueParser {
         return value;
     }
 
-    /** Como {@link #parseDecimal}, mas célula vazia é erro da linha ("valor obrigatório em falta."). */
+    /** Like {@link #parseDecimal}, but an empty cell is a row error ("valor obrigatório em falta."). */
     public BigDecimal requireDecimal(String raw, int lineNumber, String column) {
         BigDecimal value = parseDecimal(raw, lineNumber, column);
         if (value == null) {
@@ -72,7 +72,7 @@ public class ImportValueParser {
                 "valor não numérico «" + value + "» (use 1.234,56 ou 1234.56).");
     }
 
-    /** Data em {@code dd/mm/aaaa} ou {@code aaaa-mm-dd}; datas inexistentes (31/02) são erro. */
+    /** Date in {@code dd/mm/aaaa} or {@code aaaa-mm-dd}; non-existent dates (31/02) are an error. */
     public LocalDate parseDate(String raw, int lineNumber, String column) {
         String value = parseText(raw);
         if (value == null) {

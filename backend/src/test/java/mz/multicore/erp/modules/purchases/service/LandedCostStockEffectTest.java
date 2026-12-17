@@ -188,7 +188,7 @@ class LandedCostStockEffectTest {
         LandedCostAllocationDTO line = single(register(freight("1000.00")));
 
         assertMoney("1000.00", line.stockAmount());
-        // custo médio é por artigo na empresa: (20 × 100 + 1000) / 20
+        // average cost is per item in the company: (20 × 100 + 1000) / 20
         assertMoney("150.00", rice.getPurchasePrice());
     }
 

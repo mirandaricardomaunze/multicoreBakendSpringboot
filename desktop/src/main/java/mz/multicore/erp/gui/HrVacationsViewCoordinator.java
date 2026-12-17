@@ -10,7 +10,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Coordenador de apresentação, decisões hierárquicas e Quick Peek para pedidos de férias.
+ * Coordinator for presentation, hierarchical decisions and Quick Peek for leave requests.
  */
 public final class HrVacationsViewCoordinator {
 

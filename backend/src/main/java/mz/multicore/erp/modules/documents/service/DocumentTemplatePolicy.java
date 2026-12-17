@@ -9,9 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Regras das opções do modelo de documento (MODELOS_DOCUMENTO_SPEC §3.1, DT-02): posição do logótipo
- * ({@code LEFT} por omissão), notas até 500 caracteres, até 3 contas bancárias completas e o QR code.
- * A cor de destaque segue {@link DocumentAccentColorPolicy} (DT-01).
+ * Rules for the document template options (MODELOS_DOCUMENTO_SPEC §3.1, DT-02): logo position
+ * ({@code LEFT} by default), notes up to 500 characters, up to 3 complete bank accounts and the QR code.
+ * The accent colour follows {@link DocumentAccentColorPolicy} (DT-01).
  */
 public final class DocumentTemplatePolicy {
 
@@ -24,9 +24,9 @@ public final class DocumentTemplatePolicy {
     private DocumentTemplatePolicy() {}
 
     /**
-     * Valida e normaliza o modelo pedido (espaços cortados, vazios a {@code null}).
+     * Validates and normalises the requested template (trimmed, empty values to {@code null}).
      *
-     * @throws BusinessRuleException quando alguma opção viola as regras da SPEC §3.1
+     * @throws BusinessRuleException when any option violates the rules of SPEC §3.1
      */
     public static DocumentTemplateDTO normalize(DocumentTemplateDTO template) {
         DocumentTemplateDTO source = template == null ? DocumentTemplateDTO.defaults() : template;

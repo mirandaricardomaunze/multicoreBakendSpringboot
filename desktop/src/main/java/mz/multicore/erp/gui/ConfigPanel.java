@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Painel central de configurações corporativas, auditoria e preferências do sistema.
+ * Central panel for corporate settings, auditing and system preferences.
  */
 public class ConfigPanel extends JPanel {
 

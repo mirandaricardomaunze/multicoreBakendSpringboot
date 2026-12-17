@@ -21,8 +21,8 @@ import java.awt.event.KeyEvent;
 import java.util.List;
 
 /**
- * Diálogo visual que exibe o guia de atalhos rápidos do sistema e do POS.
- * Acessível via tecla F1 ou menu de ajuda.
+ * Visual dialog that shows the system and POS quick-shortcut guide.
+ * Accessible via the F1 key or the help menu.
  */
 public class ShortcutHelpDialog extends JDialog {
 

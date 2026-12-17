@@ -11,16 +11,16 @@ import java.time.LocalDateTime;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * O nome escrito à mão tem de chegar ao papel.
+ * The handwritten name must reach the paper.
  *
- * <p>Relatado pelo utilizador: "o nome opcional não aceita no documento de cotação". Aceitava — era
- * validado, gravado e devolvido pela API. O que não fazia era <b>aparecer</b>: os três documentos
- * A4 (fatura, encomenda, cotação) mandavam ao {@link ClientBlockRenderer} apenas o cliente
- * registado, pelo que uma venda a "Consumidor Final" saía com o nome do cliente genérico em vez do
- * comprador que o operador escreveu.
+ * <p>Reported by the user: "the optional name is not accepted on the quotation document". It was accepted: it was
+ * validated, saved and returned by the API. What it did not do was <b>appear</b>: the three A4
+ * documents (invoice, order, quotation) passed {@link ClientBlockRenderer} only the registered
+ * customer, so a sale to "Consumidor Final" came out with the generic customer's name instead of the
+ * buyer the operator wrote.
  *
- * <p>Um defeito, três documentos — porque a peça é partilhada. Estes casos lêem o texto do PDF, e
- * não o código que o gera.
+ * <p>One defect, three documents, because the component is shared. These cases read the PDF text, not
+ * the code that generates it.
  */
 class BuyerNameOnDocumentsTest {
 
@@ -44,7 +44,7 @@ class BuyerNameOnDocumentsTest {
 
     @Test
     void nomeEmBrancoNaoApagaOClienteRegistado() throws Exception {
-        // Espaços não são um nome. Um campo deixado com um espaço não pode apagar quem compra.
+        // Spaces are not a name. A field left with a space must not erase who is buying.
         String text = render(registeredClient(), "   ");
 
         assertTrue(text.contains("Mercearia Bom Preco"), text);
@@ -52,7 +52,7 @@ class BuyerNameOnDocumentsTest {
 
     @Test
     void oNomeEscritoNaoApagaOsDadosFiscaisDoCliente() throws Exception {
-        // O nome muda; NUIT e morada continuam a vir do registo, que é o que a AT lê.
+        // The name changes; NUIT and address still come from the record, which is what the tax authority reads.
         String text = render(registeredClient(), "Recebido por: D. Amélia");
 
         assertTrue(text.contains("D. Amélia"), text);
@@ -77,7 +77,7 @@ class BuyerNameOnDocumentsTest {
         }
     }
 
-    /** O cliente genérico que o sistema usa quando a venda não é a um cliente registado. */
+    /** The generic customer the system uses when the sale is not to a registered customer. */
     private static Client walkInClient() {
         Client client = new Client();
         client.setName("Consumidor Final");

@@ -3,8 +3,8 @@ package mz.multicore.erp.modules.purchases.dto;
 import jakarta.validation.constraints.NotBlank;
 
 /**
- * @param resolutionNotes como ficou resolvido (nota de crédito, substituição, perdoado).
- *                        Obrigatório: sem explicação, "resolvido" não vale nada daqui a seis meses.
+ * @param resolutionNotes how it was resolved (credit note, replacement, waived).
+ *                        Mandatory: without an explanation, "resolved" means nothing six months from now.
  */
 public record ResolveDiscrepancyRequest(
         @NotBlank(message = "Indique como a divergência foi resolvida.")

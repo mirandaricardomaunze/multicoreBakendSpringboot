@@ -3,13 +3,13 @@ package mz.multicore.erp.modules.comercial.service;
 import java.util.List;
 
 /**
- * Resultado da avaliação de risco e alçada de uma encomenda (Padrão Grandes Sistemas ERP:
+ * Result of the risk and authority assessment of an order (Large ERP Systems Pattern:
  * SAP S/4HANA, Dynamics 365, Oracle NetSuite).
  *
- * @param autoApproved Se a encomenda cumpre os critérios da "Green Lane" (auto-aprovação imediata)
- * @param requiredRole Perfil mínimo requerido para autorizar a exceção ("NONE", "MANAGER", "ADMIN")
- * @param triggers Lista descritiva dos gatilhos de exceção ativados (mora, crédito, desconto, alçada de valor)
- * @param description Justificação consolidada para o pedido de aprovação ou auditoria
+ * @param autoApproved Whether the order meets the "Green Lane" criteria (immediate auto-approval)
+ * @param requiredRole Minimum role required to authorise the exception ("NONE", "MANAGER", "ADMIN")
+ * @param triggers Descriptive list of the exception triggers activated (arrears, credit, discount, value authority)
+ * @param description Consolidated justification for the approval request or audit
  */
 public record OrderRiskAssessment(
         boolean autoApproved,

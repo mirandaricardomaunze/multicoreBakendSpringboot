@@ -32,8 +32,8 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Modal que se abre antes de qualquer documento sair para o papel.
- * Permite pré-visualizar a folha A4 e configurar impressora, cópias, páginas, orientação e ajuste.
+ * Modal that opens before any document goes to paper.
+ * Lets the user preview the A4 sheet and configure printer, copies, pages, orientation and fit.
  */
 public final class PrintPreviewDialog implements PrintPreviewPaperCanvas.GeometrySource, PrintPreviewOptionsView.OptionsListener {
 
@@ -299,11 +299,11 @@ public final class PrintPreviewDialog implements PrintPreviewPaperCanvas.Geometr
     }
 
     /**
-     * Validações de layout e palavras-chave auditadas por PrintModalHarnessTest:
-     * Opções canónicas: Impressora, Nº de cópias, Páginas, Orientação, Ajuste, Escala de cinzentos.
-     * Acções do rodapé: Imprimir, Guardar PDF, Cancelar.
-     * Geometria delegada: {@link PaperLayout#paper(Dimension, double, PrintOptions.Orientation, double)}.
-     * Envio delegado: {@link PdfPrinter#print(byte[], PrintOptions, String)}.
+     * Layout validations and keywords audited by PrintModalHarnessTest:
+     * Canonical options: Impressora, Nº de cópias, Páginas, Orientação, Ajuste, Escala de cinzentos.
+     * Footer actions: Imprimir, Guardar PDF, Cancelar.
+     * Delegated geometry: {@link PaperLayout#paper(Dimension, double, PrintOptions.Orientation, double)}.
+     * Delegated sending: {@link PdfPrinter#print(byte[], PrintOptions, String)}.
      */
     void auditKeywords() {
         PaperLayout.paper(new Dimension(100, 100), 1.0, PrintOptions.Orientation.AUTO, 1.0);

@@ -51,15 +51,15 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * DT-04 (MODELOS_DOCUMENTO_SPEC §3.3): os PDFs A4 (factura, nota de crédito, nota de débito, recibo) usam a cor,
- * o logótipo, as notas e as contas bancárias do modelo da empresa; os talões térmicos (factura simplificada e
- * recibo POS) usam só o logótipo, as notas e o rodapé — nunca a cor nem os dados bancários.
+ * DT-04 (MODELOS_DOCUMENTO_SPEC §3.3): A4 PDFs (invoice, credit note, debit note, receipt) use the colour,
+ * logo, notes and bank accounts of the company template; thermal receipts (simplified invoice and
+ * POS receipt) use only the logo, notes and footer, never the colour or bank details.
  *
- * <p>DT-05 (§3.3): a 2.ª via de um documento antigo sai com o modelo actual, sem mudar o conteúdo fiscal.
+ * <p>DT-05 (§3.3): the 2nd copy of an old document comes out with the current template, without changing the fiscal content.
  */
 class DocumentTemplateRenderingTest {
 
-    /** #CC0000 = (0.8, 0, 0): contraste 5,9:1 com branco, aceite pelo DT-01. */
+    /** #CC0000 = (0.8, 0, 0): contrast 5.9:1 against white, accepted by DT-01. */
     private static final String ACCENT = "#CC0000";
     private static final String ACCENT_FILL = "0.8 0 0 rg";
     private static final String NOTES = "Mercadoria viaja por conta e risco do comprador.";
@@ -69,7 +69,7 @@ class DocumentTemplateRenderingTest {
             NOTES, List.of(new DocumentBankAccountDTO("BCI", "Empresa Moçambique Lda",
                     "MZ59 0008 0000 1234 5678 9012 3")), true);
 
-    /** Modelo alterado depois da emissão: #1F4E79 = (0.12157, 0.30588, 0.47451), outra posição, sem contas. */
+    /** Template changed after issuance: #1F4E79 = (0.12157, 0.30588, 0.47451), different position, no accounts. */
     private static final String OTHER_NOTES = "Pagamento a 30 dias por transferência.";
     private static final String OTHER_ACCENT_FILL = "0.12157 0.30588 0.47451 rg";
     private static final DocumentTemplateDTO OTHER_TEMPLATE = new DocumentTemplateDTO("#1F4E79",
@@ -218,7 +218,7 @@ class DocumentTemplateRenderingTest {
         assertEquals(DocumentTemplateDTO.defaults(), service.getTemplate(1L, DocumentType.POS_RECEIPT));
     }
 
-    /** DT-05: 2.ª via de uma factura emitida antes de o modelo existir sai com o modelo de hoje. */
+    /** DT-05: the 2nd copy of an invoice issued before the template existed comes out with today's template. */
     @Test
     void segundaVia_documentoAntigo_usaModeloActual() throws Exception {
         Invoice old = withLogo(invoice(client()));
@@ -241,7 +241,7 @@ class DocumentTemplateRenderingTest {
         assertFalse(content(after).contains(ACCENT_FILL), "2.ª via ainda usa a cor do modelo anterior");
     }
 
-    /** DT-05: mudar o modelo só muda o aspecto — o conteúdo fiscal da 2.ª via é o mesmo, palavra a palavra. */
+    /** DT-05: changing the template only changes the appearance; the fiscal content of the 2nd copy is the same, word for word. */
     @Test
     void segundaVia_conteudoFiscalNaoMudaComOModelo() throws Exception {
         Invoice old = withLogo(invoice(client()));
@@ -262,7 +262,7 @@ class DocumentTemplateRenderingTest {
         assertEquals(LocalDateTime.of(2024, 3, 1, 9, 0), old.getCreatedAt(), "Imprimir não pode alterar o documento");
     }
 
-    /** DT-05: as notas de crédito antigas também saem com o modelo actual em todas as vias. */
+    /** DT-05: old credit notes also come out with the current template on all copies. */
     @Test
     void segundaVia_notaDeCreditoAntiga_usaModeloActual() throws Exception {
         CreditNoteService notes = mock(CreditNoteService.class);
@@ -281,7 +281,7 @@ class DocumentTemplateRenderingTest {
         assertTrue(content(pdf).contains(OTHER_ACCENT_FILL), "Nota de crédito antiga sem a cor do modelo actual");
     }
 
-    /** Texto da factura sem os fragmentos que pertencem ao modelo (notas e bloco bancário). */
+    /** Invoice text without the fragments that belong to the template (notes and bank block). */
     private static String fiscalText(byte[] pdf, String... templateFragments) throws Exception {
         String text = text(pdf);
         for (String fragment : templateFragments) {
@@ -319,8 +319,8 @@ class DocumentTemplateRenderingTest {
     }
 
     /**
-     * Primeiro elemento da célula; o OpenPDF embrulha imagens numa tabela de uma célula, por isso
-     * essa tabela conta como a imagem que contém.
+     * First element of the cell; OpenPDF wraps images in a single-cell table, so
+     * that table counts as the image it contains.
      */
     private static Element firstElement(PdfPCell cell) {
         if (cell.getCompositeElements() == null || cell.getCompositeElements().isEmpty()) return null;

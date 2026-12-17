@@ -14,8 +14,8 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Validação de conformidade canónica para precisão decimal de tabelas:
- * Regra: todas as tabelas devem apresentar números decimais com exactamente 2 casas decimais.
+ * Canonical compliance validation for decimal precision of tables:
+ * Rule: all tables must show decimal numbers with exactly 2 decimal places.
  */
 class TableDecimalPrecisionHarnessTest {
 

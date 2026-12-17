@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Ver FORMATO_NUMERICO_SPEC: o servidor pode correr com qualquer locale. */
+/** See FORMATO_NUMERICO_SPEC: the server may run with any locale. */
 class DisplayNumberFormatHarnessTest {
     private static final Pattern UNLOCALISED_GROUPING = Pattern.compile("String\\.format\\(\"[^\"]*%,");
 
@@ -62,7 +62,7 @@ class DisplayNumberFormatHarnessTest {
         assertThat(violations).as("usar MoneyFormat.formatPlain / formatQty").isEmpty();
     }
 
-    /** Mensagens de regra de negócio falam com pessoas: "1.460,00 MT", não "1460.00". */
+    /** Business-rule messages speak to people: "1.460,00 MT", not "1460.00". */
     @Test
     void fn11_mensagensDeNegocioNaoEscrevemDecimaisComPonto() throws IOException {
         Pattern exception = Pattern.compile("new BusinessRuleException\\((.*?)\\);", Pattern.DOTALL);

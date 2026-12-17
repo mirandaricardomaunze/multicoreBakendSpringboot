@@ -13,7 +13,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * Entidade de Vale de Compras (Store Credit / Voucher) gerado em devoluções ou trocas no POS.
+ * Store Credit / Voucher entity generated on returns or exchanges at the POS.
  */
 @Entity
 @Table(name = "store_vouchers")

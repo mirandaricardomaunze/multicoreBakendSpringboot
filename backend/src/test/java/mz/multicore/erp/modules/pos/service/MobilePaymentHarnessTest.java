@@ -109,7 +109,7 @@ class MobilePaymentHarnessTest {
         tx.setTransactionId("TX-MPESA-20260925-1234");
         tx.setProvider(MobilePaymentProvider.MPESA);
         tx.setStatus(MobilePaymentStatus.PENDING);
-        // Criado há 3 segundos para acionar simulação de sucesso
+        // Created 3 seconds ago to trigger the success simulation
         tx.setCreatedAt(LocalDateTime.now().minusSeconds(3));
 
         when(repository.findByTransactionIdAndCompanyId("TX-MPESA-20260925-1234", 1L)).thenReturn(Optional.of(tx));

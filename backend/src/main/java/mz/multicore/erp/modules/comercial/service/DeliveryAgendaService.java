@@ -22,8 +22,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Lado de leitura da agenda de entregas: as entregas de um dia por camião e período, na empresa activa
- * (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.1). Por omissão mostra o dia de amanhã.
+ * Read side of the delivery schedule: the deliveries of a day by truck and period, in the active company
+ * (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.1). By default it shows tomorrow.
  */
 @Service
 public class DeliveryAgendaService {
@@ -41,7 +41,7 @@ public class DeliveryAgendaService {
         this.orderRepository = orderRepository;
     }
 
-    /** Agenda do dia ({@code null} = amanhã), opcionalmente só de um camião ({@code null} = todos). */
+    /** Schedule for the day ({@code null} = tomorrow), optionally for a single truck only ({@code null} = all). */
     @Transactional(readOnly = true)
     public DeliveryAgendaDTO agenda(LocalDate day, Long vehicleId) {
         LocalDate effectiveDay = day != null ? day : LocalDate.now().plusDays(1);
@@ -84,7 +84,7 @@ public class DeliveryAgendaService {
                 .toList();
     }
 
-    /** Morada e contacto: os da encomenda (entrega ao domicílio, Consumidor Final) ou, sem eles, os do cliente. */
+    /** Address and contact: those of the order (home delivery, Consumidor Final) or, without them, those of the customer. */
     private static DeliveryAgendaEntryDTO toEntry(DeliveryGuide guide, Order order) {
         var client = guide.getClient();
         String address = firstFilled(order != null ? order.getDeliveryAddress() : null,

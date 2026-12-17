@@ -3,10 +3,10 @@ package mz.multicore.erp.modules.comercial.dto;
 import java.math.BigDecimal;
 
 /**
- * @param paymentTermsDays prazo de pagamento acordado, em dias (0 = pronto pagamento)
- * @param creditLimit      tecto de dívida em aberto; {@code null} = sem limite (crédito livre)
- * @param loyaltyPoints    pontos acumulados no programa de fidelização
- * @param code             código do cartão de fidelidade / referência interna
+ * @param paymentTermsDays agreed payment term, in days (0 = cash payment)
+ * @param creditLimit      ceiling on outstanding debt; {@code null} = no limit (free credit)
+ * @param loyaltyPoints    points accumulated in the loyalty programme
+ * @param code             loyalty card code / internal reference
  */
 public record ClientDTO(
     Long id,

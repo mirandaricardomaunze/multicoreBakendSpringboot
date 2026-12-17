@@ -28,17 +28,17 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 /**
- * HARNESS-SEC-RL-001: Validação de Rate Limiting e Proteção Ativa contra Força Bruta.
+ * HARNESS-SEC-RL-001: Rate Limiting and Active Brute-Force Protection.
  *
- * <p>Testa o bloqueio de tentativas de autenticação e adivinhação de PIN de supervisor/gestor:
+ * <p>Tests the lockout of authentication attempts and of supervisor/manager PIN guessing:
  * <ul>
- *   <li>RL-01: Bloqueio de login por utilizador após 5 falhas</li>
- *   <li>RL-02: Reset do contador de login após sucesso</li>
- *   <li>RL-03: Bloqueio de login por IP após exceder limite de IP (Credential Stuffing)</li>
- *   <li>RL-04: Bloqueio de verificação de PIN de gerente após 3 falhas consecutivas</li>
- *   <li>RL-05: Reset do contador de PIN após sucesso</li>
- *   <li>RL-06: Isolamento de PIN entre diferentes empresas e endereços IP</li>
- *   <li>RL-07: Expiração automática do bloqueio após a janela de lockout</li>
+ *   <li>RL-01: Login lockout per user after 5 failures</li>
+ *   <li>RL-02: Login counter reset after success</li>
+ *   <li>RL-03: Login lockout per IP after exceeding the IP limit (Credential Stuffing)</li>
+ *   <li>RL-04: Manager PIN verification lockout after 3 consecutive failures</li>
+ *   <li>RL-05: PIN counter reset after success</li>
+ *   <li>RL-06: PIN isolation between different companies and IP addresses</li>
+ *   <li>RL-07: Automatic lockout expiry after the lockout window</li>
  * </ul>
  */
 class RateLimitingAndBruteForceHarnessTest {
@@ -55,7 +55,7 @@ class RateLimitingAndBruteForceHarnessTest {
     @BeforeEach
     void setUp() {
         clock = new MutableClock(Instant.parse("2026-10-03T10:00:00Z"));
-        // 5 tentativas utilizador, 15 min lockout, 10 tentativas IP (para teste ágil)
+        // 5 user attempts, 15 min lockout, 10 IP attempts (for a quick test)
         loginRateLimiter = new LoginRateLimiter(5, 15, 10, clock);
         // 3 tentativas PIN, 5 min lockout
         managerPinRateLimiter = new ManagerPinRateLimiter(3, 5, clock);
@@ -86,7 +86,7 @@ class RateLimitingAndBruteForceHarnessTest {
         String username = "operador.caixa";
         String ip = "192.168.1.10";
 
-        // 4 tentativas falhadas consecutivas não devem bloquear
+        // 4 consecutive failed attempts must not lock out
         for (int i = 1; i <= 4; i++) {
             assertDoesNotThrow(() -> loginRateLimiter.checkAllowed(username, ip));
             loginRateLimiter.recordFailure(username, ip);
@@ -96,7 +96,7 @@ class RateLimitingAndBruteForceHarnessTest {
         assertDoesNotThrow(() -> loginRateLimiter.checkAllowed(username, ip));
         loginRateLimiter.recordFailure(username, ip);
 
-        // A 6ª tentativa deve ser sumariamente bloqueada com mensagem clara
+        // The 6th attempt must be summarily blocked with a clear message
         BusinessRuleException ex = assertThrows(BusinessRuleException.class,
                 () -> loginRateLimiter.checkAllowed(username, ip));
         assertTrue(ex.getMessage().contains("Demasiadas tentativas falhadas"));
@@ -117,7 +117,7 @@ class RateLimitingAndBruteForceHarnessTest {
         // Sucesso na 5ª tentativa
         loginRateLimiter.recordSuccess(username, ip);
 
-        // Próximas tentativas devem começar de zero (4 falhas adicionais sem bloqueio)
+        // The next attempts must start from zero (4 additional failures without lockout)
         for (int i = 1; i <= 4; i++) {
             assertDoesNotThrow(() -> loginRateLimiter.checkAllowed(username, ip));
             loginRateLimiter.recordFailure(username, ip);
@@ -137,7 +137,7 @@ class RateLimitingAndBruteForceHarnessTest {
             loginRateLimiter.recordFailure(user, attackerIp);
         }
 
-        // Agora qualquer utilizador vindo deste IP deve ser bloqueado
+        // Now any user coming from this IP must be blocked
         BusinessRuleException ex = assertThrows(BusinessRuleException.class,
                 () -> loginRateLimiter.checkAllowed("novo.usuario", attackerIp));
         assertTrue(ex.getMessage().contains("endereço IP"));
@@ -170,7 +170,7 @@ class RateLimitingAndBruteForceHarnessTest {
         assertTrue(res3.message().contains("Demasiadas tentativas de PIN incorrecto"));
         assertTrue(managerPinRateLimiter.isLocked(companyId, clientIp));
 
-        // 4ª tentativa: mesmo se o utilizador digitasse um PIN correto ou qualquer valor, é bloqueado de imediato
+        // 4th attempt: even if the user typed a correct PIN or any value, it is blocked immediately
         UserSecurityRequestsDTOs.VerifyManagerPinResponse res4 = appUserService.verifyManagerPin("4444", clientIp);
         assertFalse(res4.approved());
         assertTrue(res4.message().contains("Bloqueado por"));
@@ -204,7 +204,7 @@ class RateLimitingAndBruteForceHarnessTest {
         assertTrue(okRes.approved());
         assertTrue(okRes.message().contains("verificado com sucesso"));
 
-        // Contador foi limpo: pode errar novamente sem bloqueio imediato
+        // Counter was cleared: can fail again without immediate lockout
         appUserService.verifyManagerPin("0000", clientIp);
         assertFalse(managerPinRateLimiter.isLocked(companyId, clientIp));
     }
@@ -221,7 +221,7 @@ class RateLimitingAndBruteForceHarnessTest {
         managerPinRateLimiter.recordFailure(1L, ip1);
         assertTrue(managerPinRateLimiter.isLocked(1L, ip1));
 
-        // IP 2 no mesmo ou outro tenant NÃO deve estar bloqueado
+        // IP 2 in the same or another tenant must NOT be blocked
         assertFalse(managerPinRateLimiter.isLocked(1L, ip2));
         assertFalse(managerPinRateLimiter.isLocked(2L, ip1));
     }
@@ -244,7 +244,7 @@ class RateLimitingAndBruteForceHarnessTest {
         }
         assertTrue(managerPinRateLimiter.isLocked(1L, ip));
 
-        // Avança o relógio em 16 minutos (lockout de login é 15 min, de PIN é 5 min)
+        // Advances the clock by 16 minutes (login lockout is 15 min, PIN lockout is 5 min)
         clock.advance(Duration.ofMinutes(16));
 
         // Ambos devem estar desbloqueados agora

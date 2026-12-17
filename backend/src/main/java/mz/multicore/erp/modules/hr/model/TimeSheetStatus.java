@@ -1,11 +1,11 @@
 package mz.multicore.erp.modules.hr.model;
 
 /**
- * Estado da folha de ponto de um mês. Ver docs/RH_COMPLETO_SPEC.md §B2.
+ * Status of a month's time sheet. See docs/RH_COMPLETO_SPEC.md §B2.
  *
- * <p>O fecho é o que dá valor ao ponto: enquanto o mês está aberto, as horas apuradas são uma
- * fotografia que muda a cada marcação; fechado, passam a ser um facto em que a folha salarial pode
- * assentar. Reabrir é possível, mas fica auditado — senão o fecho não significa nada.
+ * <p>Closing is what gives time tracking its value: while the month is open, the computed hours are a
+ * snapshot that changes with every entry; once closed, they become a fact on which payroll can
+ * rely. Reopening is possible, but it is audited; otherwise the close means nothing.
  */
 public enum TimeSheetStatus {
 

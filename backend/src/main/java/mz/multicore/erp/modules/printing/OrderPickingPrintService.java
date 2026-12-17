@@ -35,8 +35,8 @@ public class OrderPickingPrintService {
     }
 
     private void render(Document document, Order order, boolean reprint) {
-        // Mesmo cabeçalho do recibo do POS: logótipo, nome, NUIT, morada, telefone, email. Este
-        // talão sai da mesma impressora e vai para a mesma loja — não faz sentido ser outra coisa.
+        // Same header as the POS receipt: logo, name, NUIT, address, phone, email. This
+        // receipt comes out of the same printer and goes to the same store, so it makes no sense for it to be different.
         ThermalReceiptRenderer.companyHeader(document, order.getCompany());
 
         ThermalReceiptRenderer.centered(document,

@@ -7,9 +7,9 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Gera o modelo CSV de cada entidade (IMPORTACAO_DADOS_SPEC §3.1 passo 1): UTF-8 com BOM e separador
- * {@code ;}, para abrir bem no Excel em português, e apenas a linha de cabeçalho com as colunas que a
- * importação reconhece.
+ * Generates the CSV template for each entity (IMPORTACAO_DADOS_SPEC §3.1 step 1): UTF-8 with BOM and
+ * {@code ;} separator, so it opens correctly in Excel in Portuguese, containing only the header row with the columns the
+ * import recognises.
  */
 @Service
 public class DataImportTemplateService {

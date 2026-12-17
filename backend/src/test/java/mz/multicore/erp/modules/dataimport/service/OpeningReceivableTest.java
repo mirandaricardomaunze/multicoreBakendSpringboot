@@ -43,10 +43,10 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * IMPORTACAO_DADOS_HARNESS — IMP-SI-01: cada dívida de cliente importada é um documento "Saldo Inicial" numerado na
- * série própria {@code SI-aaaa/n} da empresa activa, que guarda o {@code numero_original} do sistema antigo; a chave é
- * cliente + nº original: já importada → {@code JÁ EXISTE} (nunca alterada), repetida no ficheiro → {@code ERRO} em
- * ambas (SPEC §5.2, §3.3).
+ * IMPORTACAO_DADOS_HARNESS — IMP-SI-01: each imported client debt is a "Saldo Inicial" document numbered in the
+ * active company's own series {@code SI-aaaa/n}, which keeps the {@code numero_original} from the old system; the key is
+ * client + original no.: already imported → {@code JÁ EXISTE} (never changed), repeated in the file → {@code ERRO} on
+ * both (SPEC §5.2, §3.3).
  */
 class OpeningReceivableTest {
 

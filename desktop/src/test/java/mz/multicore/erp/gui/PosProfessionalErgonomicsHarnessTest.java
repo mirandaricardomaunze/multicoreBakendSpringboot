@@ -14,13 +14,13 @@ import java.awt.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Testes automatizados para verificação do padrão de ergonomia profissional do POS:
- * 1. Banner de sessão de caixa (sessionBanner) em vez de etiqueta solta.
- * 2. Ícones e cores contextuais por categoria no catálogo.
- * 3. Botões de quantidade no carrinho limpos (sem duplicação de símbolo/ícone).
- * 4. Terminologia institucional para venda a crédito.
- * 5. Tipografia destacada para o TOTAL A PAGAR (24px bold, azul de destaque).
- * 6. Pesos calibrados da barra de cabeçalho.
+ * Automated tests verifying the POS professional ergonomics standard:
+ * 1. Cash session banner (sessionBanner) instead of a loose label.
+ * 2. Contextual icons and colours per category in the catalogue.
+ * 3. Clean quantity buttons in the cart (no symbol/icon duplication).
+ * 4. Institutional terminology for credit sales.
+ * 5. Highlighted typography for the TOTAL A PAGAR (24px bold, highlight blue).
+ * 6. Calibrated weights of the header bar.
  */
 public class PosProfessionalErgonomicsHarnessTest {
 
@@ -70,7 +70,7 @@ public class PosProfessionalErgonomicsHarnessTest {
                 POSPanel pos = createTestPosPanel();
                 assertNotNull(pos.cartCenter);
 
-                // Localiza os botões de ajuste de quantidade na árvore do carrinho
+                // Locates the quantity adjustment buttons in the cart tree
                 Container cartCard = pos.cartCenter.getParent();
                 assertNotNull(cartCard);
 

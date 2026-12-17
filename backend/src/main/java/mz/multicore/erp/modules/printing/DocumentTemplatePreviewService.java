@@ -15,10 +15,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Pré-visualização do modelo de documento (MODELOS_DOCUMENTO_SPEC §3.4, DT-06): uma factura de exemplo da
- * empresa, montada em memória e nunca gravada, impressa pelo mesmo renderer A4 das facturas reais com o
- * modelo pedido. Validação e permissão (só ADMIN) vêm do {@link DocumentConfigService}; nada é gravado nem
- * auditado.
+ * Document template preview (MODELOS_DOCUMENTO_SPEC §3.4, DT-06): a sample company invoice,
+ * built in memory and never saved, printed by the same A4 renderer as real invoices using the
+ * requested template. Validation and permission (ADMIN only) come from {@link DocumentConfigService}; nothing is saved
+ * or audited.
  */
 @Service
 public class DocumentTemplatePreviewService {

@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Porta de leitura das atribuições de equipamento a colaboradores para os outros módulos
+ * Read port for equipment assignments to workers for the other modules
  * (docs/MODULE_DECOUPLING_SPEC.md §2).
  */
 @Service
@@ -22,7 +22,7 @@ public class WorkerEquipmentAssignmentLookup {
         this.assignmentRepository = assignmentRepository;
     }
 
-    /** Atribuição da empresa com colaborador e equipamento carregados. */
+    /** Company assignment with worker and equipment loaded. */
     public WorkerEquipmentAssignment requireForCompany(Long assignmentId, Long companyId) {
         if (assignmentId == null || companyId == null) {
             throw new BusinessRuleException(NOT_FOUND);

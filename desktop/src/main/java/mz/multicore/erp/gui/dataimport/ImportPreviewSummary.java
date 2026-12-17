@@ -5,8 +5,8 @@ import mz.multicore.erp.modules.dataimport.dto.ImportPreviewDTO;
 import mz.multicore.erp.modules.dataimport.dto.ImportRowStatus;
 
 /**
- * Frases PT-MZ do ecrã "Importar dados" (IMPORTACAO_DADOS_SPEC §3.1): totais por estado, colunas
- * ignoradas e categorias a criar na pré-visualização, e o resultado de uma confirmação. Sem Swing.
+ * PT-MZ phrases of the "Importar dados" screen (IMPORTACAO_DADOS_SPEC §3.1): totals by status, ignored
+ * columns and categories to be created in the preview, and the result of a confirmation. No Swing.
  */
 final class ImportPreviewSummary {
 

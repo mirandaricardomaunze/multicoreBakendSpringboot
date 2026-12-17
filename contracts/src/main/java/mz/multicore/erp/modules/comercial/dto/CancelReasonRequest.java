@@ -3,10 +3,10 @@ package mz.multicore.erp.modules.comercial.dto;
 import jakarta.validation.constraints.Size;
 
 /**
- * Motivo de anulação/cancelamento (fatura, encomenda, recibo).
+ * Reason for voiding/cancelling (invoice, order, receipt).
  *
- * <p>A obrigatoriedade do motivo é regra de negócio e vive nos serviços (a anulação de cotação,
- * por exemplo, aceita corpo opcional); aqui só se limita o tamanho.
+ * <p>Whether the reason is mandatory is a business rule and lives in the services (voiding a quotation,
+ * for example, accepts an optional body); only the size is limited here.
  */
 public record CancelReasonRequest(
         @Size(max = 500, message = "O motivo não pode exceder 500 caracteres.")

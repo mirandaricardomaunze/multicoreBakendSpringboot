@@ -20,8 +20,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Gestão de empresas ao nível da plataforma (superadmin): listar todas, activar/desactivar e
- * onboarding/edição. Todas as operações exigem o papel SUPERADMIN e são auditadas.
+ * Platform-level company management (superadmin): list all, activate/deactivate and
+ * onboarding/editing. All operations require the SUPERADMIN role and are audited.
  */
 @Service
 public class PlatformCompanyService {
@@ -104,7 +104,7 @@ public class PlatformCompanyService {
         return toDto(company);
     }
 
-    /** Carrega/actualiza o logótipo da empresa (imagem já reduzida no cliente). */
+    /** Uploads/updates the company logo (image already reduced on the client). */
     @Transactional
     public void updateCompanyLogo(Long companyId, byte[] logo) {
         PermissionGuard.requireSuperAdmin("actualizar o logótipo da empresa");

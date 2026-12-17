@@ -7,8 +7,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Unidade de negócio de uma compra, tirada dos artigos das linhas: a única, "Misto" quando há várias (sem id), ou
- * nenhuma. Partilhada pelas contas a pagar e pelo extracto do fornecedor.
+ * Business unit of a purchase, taken from the line items: the single one, "Misto" when there are several (no id), or
+ * none. Shared by accounts payable and the supplier statement.
  */
 record PurchaseBusinessUnit(Long id, String name) {
 

@@ -17,9 +17,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Assistência empresa↔plataforma. Dois lados no mesmo serviço, com guards distintos: a empresa
- * (MANAGER/ADMIN, limitada à empresa activa) abre tickets e responde; o superadmin vê todos,
- * responde e muda o estado.
+ * Company↔platform support. Two sides in the same service, with distinct guards: the company
+ * (MANAGER/ADMIN, limited to the active company) opens tickets and replies; the superadmin sees all,
+ * replies and changes the status.
  */
 @Service
 public class SupportService {

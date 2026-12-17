@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-/** Contas de levantamento de uma empresa e a data/hora em que foram guardadas (SA-C20 §3.1). */
+/** Pickup accounts of a company and the date/time they were stored (SA-C20 §3.1). */
 public record PickupOfflineSnapshot(Long companyId, LocalDateTime savedAt, List<PickupOfflineAccount> accounts) {
 
     public PickupOfflineSnapshot {

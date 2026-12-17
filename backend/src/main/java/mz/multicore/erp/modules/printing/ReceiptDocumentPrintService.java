@@ -30,7 +30,7 @@ public class ReceiptDocumentPrintService {
     private final ReceiptLookup receiptLookup;
     private final DocumentConfigService documentConfigService;
 
-    /** {@code documentConfigService} nulo (testes sem Spring) imprime com o modelo por omissão. */
+    /** A null {@code documentConfigService} (tests without Spring) prints with the default template. */
     public ReceiptDocumentPrintService(ReceiptLookup receiptLookup, DocumentConfigService documentConfigService) {
         this.receiptLookup = receiptLookup;
         this.documentConfigService = documentConfigService;

@@ -22,22 +22,22 @@ import java.io.File;
 import java.nio.file.Path;
 
 /**
- * <b>Driver</b> que corre a UI real do RH contra um backend a sério e fotografa cada separador.
+ * <b>Driver</b> that runs the real HR UI against a real backend and photographs each tab.
  *
- * <p>Não é um teste: é a forma de <i>ver</i> os ecrãs sem ter de clicar. Constrói o contexto do
- * desktop tal como o {@code DesktopApplication} o constrói, faz login por HTTP, monta o
- * {@link HRPanel} numa janela de 1382×736 — a resolução validada em 2026-08-15 — e escreve um PNG
- * por separador.
+ * <p>It is not a test: it is a way to <i>see</i> the screens without clicking. It builds the
+ * desktop context just as {@code DesktopApplication} builds it, logs in over HTTP, mounts
+ * {@link HRPanel} in a 1382×736 window (the resolution validated on 2026-08-15) and writes one PNG
+ * per tab.
  *
- * <p><b>Porquê isto e não clicar:</b> um painel Swing que compila pode falhar de maneiras banais
- * (índice de coluna errado num renderer, modelo nulo, carregamento que rebenta) e nenhuma delas
- * aparece no compilador nem na suite. Aparecem à primeira pintura — que é exactamente o que este
- * driver força.
+ * <p><b>Why this and not clicking:</b> a Swing panel that compiles can fail in mundane ways
+ * (wrong column index in a renderer, null model, a load that blows up) and none of them
+ * shows up in the compiler or the suite. They show up on first paint, which is exactly what this
+ * driver forces.
  *
- * <p>Correr com o backend de pé:
+ * <p>Run with the backend up:
  * <pre>
  * java -cp "target/classes;target/test-classes;$(cat target/cp.txt)" \
- *      mz.multicore.erp.gui.HRPanelScreenshotDriver &lt;pasta-destino&gt;
+ *      mz.multicore.erp.gui.HRPanelScreenshotDriver &lt;target-folder&gt;
  * </pre>
  */
 public final class HRPanelScreenshotDriver {
@@ -60,8 +60,8 @@ public final class HRPanelScreenshotDriver {
 
         DesktopApiConfig config = DesktopApiConfig.from(context.getEnvironment());
         DesktopSession session = new AuthApiClient(config).login("ana", "password");
-        // A ordem das empresas não é estável entre arranques: sem escolher pelo nome, o driver
-        // fotografa tabelas vazias de outra empresa e parece que os ecrãs não carregam nada.
+        // The order of companies is not stable between startups: without choosing by name, the driver
+        // photographs empty tables of another company and it looks like the screens load nothing.
         String wanted = args.length > 1 ? args[1] : null;
         DesktopSession.CompanyAccess company = session.companies().stream()
                 .filter(c -> wanted == null || c.name().toLowerCase().contains(wanted.toLowerCase()))
@@ -74,12 +74,12 @@ public final class HRPanelScreenshotDriver {
         HRApiClient hrApiClient = context.getBean(HRApiClient.class);
 
         SwingUtilities.invokeAndWait(() -> {
-            // Sem isto o driver fotografa com o Look&Feel de fábrica e faz parecer defeito dos
-            // ecrãs o que é falta de arranque do driver — ver OccupationalHealthScreensDriver.
+            // Without this the driver photographs with the default Look&Feel and makes a driver startup gap
+            // look like a defect of the screens; see OccupationalHealthScreensDriver.
             UIHelper.loadAndApplySavedTheme();
             JFrame frame = new JFrame("Driver RH");
             UIHelper.registerMainWindow(frame);
-            // O driver fotografa ecrãs; não imprime. Sem cliente de impressão, o botão
+            // The driver photographs screens; it does not print. Without a print client, the button
             // "Exportar PDF" diz-lhe isso em vez de estoirar.
             HRPanel panel = new HRPanel(hrApiClient, null);
             frame.setContentPane(panel);
@@ -88,8 +88,8 @@ public final class HRPanelScreenshotDriver {
             panel.onPanelSelected();
         });
 
-        // O carregamento é assíncrono (loadAsync/SwingWorker): sem esta pausa, fotografava-se a
-        // tabela vazia e o driver dizia que estava tudo bem sem nada ter sido carregado.
+        // Loading is asynchronous (loadAsync/SwingWorker): without this pause, the empty table
+        // would be photographed and the driver would say everything was fine with nothing loaded.
         Thread.sleep(6000);
 
         SwingUtilities.invokeAndWait(() -> {
@@ -119,7 +119,7 @@ public final class HRPanelScreenshotDriver {
             ImageIO.write(image, "png", file);
             System.out.println("[driver] " + title + " → " + file.getName());
         } catch (Exception ex) {
-            // Falhar aqui é o resultado que interessa: significa que o separador não pinta.
+            // Failing here is the result that matters: it means the tab does not paint.
             System.out.println("[driver] FALHOU a fotografar \"" + title + "\": " + ex);
             ex.printStackTrace(System.out);
         }

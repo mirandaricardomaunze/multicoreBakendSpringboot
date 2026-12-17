@@ -18,10 +18,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Efeito no stock de um documento CI (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.3, §4.4): reparte o custo pelas
- * linhas das compras ligadas e, em cada linha, a parte do stock que ainda existe no armazém sobe o custo médio do
- * artigo; o resto é a parte já vendida, que vai a CMV. Não mexe em quantidades nem em vendas passadas (o custo da
- * linha de venda está fotografado).
+ * Stock effect of a CI document (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.3, §4.4): allocates the cost across
+ * the lines of the linked purchases and, on each line, the part for stock that still exists in the warehouse raises
+ * the item's average cost; the rest is the already-sold part, which goes to COGS. It does not touch quantities or
+ * past sales (the sale line's cost is snapshotted).
  */
 @Component
 public class LandedCostStockEffect {
@@ -35,7 +35,7 @@ public class LandedCostStockEffect {
         this.averageCost = averageCost;
     }
 
-    /** Reparte {@code totalCost} (moeda base) pelas linhas das compras e aplica cada quota ao stock ou a CMV. */
+    /** Allocates {@code totalCost} (base currency) across the purchase lines and applies each share to stock or to COGS. */
     public List<LandedCostAllocation> apply(LandedCostAllocationMethod method, BigDecimal totalCost,
                                             List<Purchase> purchases) {
         return allocate(method, totalCost, purchases, (product, warehouse, before, stockAmount) -> {
@@ -45,8 +45,8 @@ public class LandedCostStockEffect {
     }
 
     /**
-     * O mesmo cálculo que {@link #apply}, sem mexer em nenhum artigo (pré-visualização, §4.3): o médio de cada artigo
-     * é simulado e acumula quando o mesmo artigo aparece em várias linhas, como faria a confirmação.
+     * The same calculation as {@link #apply}, without touching any item (preview, §4.3): each item's average is
+     * simulated and accumulates when the same item appears on several lines, as the confirmation would.
      */
     public List<LandedCostAllocation> preview(LandedCostAllocationMethod method, BigDecimal totalCost,
                                               List<Purchase> purchases) {
@@ -67,7 +67,7 @@ public class LandedCostStockEffect {
         });
     }
 
-    /** Como o custo médio de um artigo reage à parte do stock: aplicado de verdade ou só simulado. */
+    /** How an item's average cost reacts to the stock part: actually applied or only simulated. */
     private interface AverageCost {
         default BigDecimal before(Product product) {
             return unitCost(product);
@@ -108,7 +108,7 @@ public class LandedCostStockEffect {
         return allocation;
     }
 
-    /** Base da repartição: valor sem IVA da linha em moeda base, quantidade recebida e peso líquido do artigo. */
+    /** Allocation basis: line amount excluding VAT in base currency, received quantity and the item's net weight. */
     private static LandedCostCalculator.AllocationLine allocationLine(PurchaseLine line) {
         BigDecimal netValue = line.getUnitPrice().multiply(line.getQuantity());
         return new LandedCostCalculator.AllocationLine(line.getId(), line.getPurchase().toBaseAmount(netValue),

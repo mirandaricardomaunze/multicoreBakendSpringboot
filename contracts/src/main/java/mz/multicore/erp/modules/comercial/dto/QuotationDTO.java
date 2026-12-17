@@ -6,11 +6,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Cotação na fronteira HTTP.
+ * Quotation at the HTTP boundary.
  *
- * <p>{@code expired} e {@code daysUntilExpiry} são <b>derivados</b> da validade contra a data do
- * servidor, não colunas. O cliente desktop apresenta-os tal como vêm — não recalcula caducidade,
- * senão a regra passava a existir em dois sítios (docs/COTACAO_SPEC.md §4).
+ * <p>{@code expired} and {@code daysUntilExpiry} are <b>derived</b> from the validity against the server
+ * date, not columns. The desktop client displays them as they come — it does not recompute expiry,
+ * otherwise the rule would exist in two places (docs/COTACAO_SPEC.md §4).
  */
 public record QuotationDTO(
         Long id,
@@ -49,7 +49,7 @@ public record QuotationDTO(
         Long businessUnitId,
         String businessUnitName
 ) {
-    /** Construtor retrocompatível com 33 argumentos (sem unidade de negócio). */
+    /** Backward-compatible constructor with 33 arguments (no business unit). */
     public QuotationDTO(
             Long id, String quotationNumber, LocalDateTime quotationDate, LocalDate validUntil,
             boolean expired, long daysUntilExpiry, Long companyId, Long clientId,
@@ -89,7 +89,7 @@ public record QuotationDTO(
                 null, null);
     }
 
-    /** Construtor retrocompatível sem campos de fatura gerada. */
+    /** Backward-compatible constructor without generated-invoice fields. */
     public QuotationDTO(
             Long id,
             String quotationNumber,

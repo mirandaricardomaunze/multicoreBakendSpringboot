@@ -63,6 +63,6 @@ class TableFilterTest {
         assertTrue(TableFilter.matchesPeriod(hoje.minusDays(3), "Este mês", hoje)); // 03/07 — mesmo mês
         assertFalse(TableFilter.matchesPeriod(hoje.minusDays(20), "Este mês", hoje)); // 16/06 — mês anterior
         assertFalse(TableFilter.matchesPeriod(hoje.minusMonths(2), "Este mês", hoje));
-        assertFalse(TableFilter.matchesPeriod(null, "Hoje", hoje)); // sem data e com filtro ⇒ fora
+        assertFalse(TableFilter.matchesPeriod(null, "Hoje", hoje)); // no date and with a filter => excluded
     }
 }

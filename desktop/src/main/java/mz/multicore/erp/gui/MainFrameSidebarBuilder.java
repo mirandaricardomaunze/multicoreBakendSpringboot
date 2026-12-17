@@ -8,8 +8,8 @@ import mz.multicore.erp.gui.components.UIHelper;
 import java.util.function.Consumer;
 
 /**
- * Construtor modular da barra lateral de navegação do {@link MainFrame}.
- * Isola a hierarquia de módulos por perfil e mantém o MainFrame focado no ciclo de vida da janela.
+ * Modular builder of the {@link MainFrame} navigation sidebar.
+ * Isolates the module hierarchy by profile and keeps MainFrame focused on the window lifecycle.
  */
 final class MainFrameSidebarBuilder {
 

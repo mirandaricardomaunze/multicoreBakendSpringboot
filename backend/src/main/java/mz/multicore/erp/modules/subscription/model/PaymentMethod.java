@@ -1,6 +1,6 @@
 package mz.multicore.erp.modules.subscription.model;
 
-/** Método usado para pagar a assinatura (registo manual pelo superadmin). */
+/** Method used to pay the subscription (manual entry by the superadmin). */
 public enum PaymentMethod {
     DINHEIRO("Dinheiro"),
     MPESA("M-Pesa"),

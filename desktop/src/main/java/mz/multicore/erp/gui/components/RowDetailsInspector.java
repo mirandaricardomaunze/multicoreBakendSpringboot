@@ -5,7 +5,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
-/** Instala uma única porta DRY para abrir detalhes: duplo clique ou Enter. */
+/** Installs a single DRY entry point for opening details: double-click or Enter. */
 public final class RowDetailsInspector {
     static final String INSTALLED = "rowDetailsInspector.installed";
     static final String OPEN_ACTION = "rowDetailsInspector.open";

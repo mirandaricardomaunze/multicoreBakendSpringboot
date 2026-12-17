@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Harness de validação estrutural da decomposição de StockTransferService (Fase 95).
- * Valida limites estritos de linhas, ausência de JOptionPane e delegação canónica para os colaboradores.
+ * Structural validation harness for the decomposition of StockTransferService (Phase 95).
+ * Validates strict line limits, absence of JOptionPane and canonical delegation to the collaborators.
  */
 class StockTransferServiceDecompositionHarnessTest {
 

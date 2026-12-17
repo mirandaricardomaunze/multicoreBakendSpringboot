@@ -12,9 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 /**
- * Consulta de uma encomenda de cliente pelo número, para sistemas externos (docs/API_PUBLICA_WEBHOOKS_SPEC.md
- * §3.4.3): qualquer Encomenda A4 ou Pedido de separação da empresa, venha da API ou do desktop, com o número da
- * factura associada. As reposições internas não são encomendas de cliente e ficam de fora.
+ * Lookup of a customer order by number, for external systems (docs/API_PUBLICA_WEBHOOKS_SPEC.md
+ * §3.4.3): any A4 Order or picking Request of the company, whether from the API or the desktop, with the number of the
+ * associated invoice. Internal replenishments are not customer orders and are left out.
  */
 @Service
 @Transactional(readOnly = true)

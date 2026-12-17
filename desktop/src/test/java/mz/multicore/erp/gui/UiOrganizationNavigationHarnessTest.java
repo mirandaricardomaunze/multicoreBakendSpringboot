@@ -21,8 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Harness automatizado para modernização da UI e organização de navegação.
- * Valida o SPEC docs/UI_ORGANIZACAO_NAVEGACAO_SPEC.md e o HARNESS docs/UI_ORGANIZACAO_NAVEGACAO_HARNESS.md.
+ * Automated harness for UI modernisation and navigation organisation.
+ * Validates SPEC docs/UI_ORGANIZACAO_NAVEGACAO_SPEC.md and HARNESS docs/UI_ORGANIZACAO_NAVEGACAO_HARNESS.md.
  */
 class UiOrganizationNavigationHarnessTest {
 

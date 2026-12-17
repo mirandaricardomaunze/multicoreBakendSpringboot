@@ -20,8 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Participação de cada unidade de negócio nas vendas: anel à esquerda, legenda com nome,
- * percentagem e valor à direita (até {@value #MAX_SLICES} unidades; o resto agrupa em «Outras»).
+ * Share of each business unit in sales: ring on the left, legend with name,
+ * percentage and value on the right (up to {@value #MAX_SLICES} units; the rest is grouped into «Outras»).
  */
 public final class ExecutiveTvShareChart extends JComponent {
 
@@ -85,7 +85,7 @@ public final class ExecutiveTvShareChart extends JComponent {
         g2.dispose();
     }
 
-    /** Número de unidades no centro; a legenda «unidades» só cabe em anéis grandes. */
+    /** Number of units in the centre; the «unidades» caption only fits in large rings. */
     private void drawCenter(Graphics2D g2, int x, int y, int size) {
         String count = String.valueOf(slices.size());
         boolean roomy = size >= 120;
@@ -101,7 +101,7 @@ public final class ExecutiveTvShareChart extends JComponent {
         g2.drawString(caption, x + (size - fm.stringWidth(caption)) / 2, y + size / 2 + 18);
     }
 
-    /** Legenda com as linhas que cabem; as restantes resumem-se em «+N outras». */
+    /** Legend with the lines that fit; the rest are summarised as «+N outras». */
     private void drawLegend(Graphics2D g2, int left, int top) {
         int width = getWidth() - left - 4;
         int rowH = 22;

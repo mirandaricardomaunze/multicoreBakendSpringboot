@@ -14,9 +14,9 @@ import java.util.Optional;
 public interface CreditNoteRepository extends JpaRepository<CreditNote, Long> {
 
     /**
-     * Soma as quantidades já devolvidas para uma {@code InvoiceLine}, ignorando notas
-     * rejeitadas ou canceladas. Usado para validar que uma nova NC não excede o que
-     * foi vendido nessa linha.
+     * Sums the quantities already returned for an {@code InvoiceLine}, ignoring rejected
+     * or cancelled notes. Used to validate that a new credit note does not exceed what
+     * was sold on that line.
      */
     @Query("SELECT COALESCE(SUM(l.quantity), 0) FROM CreditNoteLine l " +
             "WHERE l.invoiceLine.id = :invoiceLineId " +

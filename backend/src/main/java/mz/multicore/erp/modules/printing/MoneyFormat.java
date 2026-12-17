@@ -16,7 +16,7 @@ public final class MoneyFormat {
         return formatPlain(value) + " " + PdfTheme.CURRENCY_CODE;
     }
 
-    /** Valor com o código da moeda do documento (ex.: "100,00 USD"), para documentos que não estão em meticais. */
+    /** Amount with the document's currency code (e.g. "100,00 USD"), for documents not in meticais. */
     public static String format(BigDecimal value, String currencyCode) {
         return formatPlain(value) + " " + (currencyCode == null || currencyCode.isBlank()
                 ? PdfTheme.CURRENCY_CODE : currencyCode);

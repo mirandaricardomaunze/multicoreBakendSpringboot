@@ -11,7 +11,7 @@ import mz.multicore.erp.modules.users.model.UserRole;
 import mz.multicore.erp.modules.users.repository.AppUserCompanyAccessRepository;
 import mz.multicore.erp.modules.users.repository.AppUserRepository;
 
-/** Acessos de uma conta a cada empresa: conceder, mudar o perfil e retirar. */
+/** An account's accesses to each company: grant, change profile and revoke. */
 final class UserCompanyAccessOperations {
 
     private final AppUserRepository appUserRepository;
@@ -61,7 +61,7 @@ final class UserCompanyAccessOperations {
         return saved;
     }
 
-    /** Numa conta partilhada, desactivar afecta só esta empresa: a pessoa perde o acesso a ela. */
+    /** On a shared account, deactivating affects only this company: the person loses access to it. */
     AppUser removeFromCompany(AppUser user, Long companyId, boolean active) {
         if (active) {
             throw new BusinessRuleException("Esta conta também pertence a outra empresa. "

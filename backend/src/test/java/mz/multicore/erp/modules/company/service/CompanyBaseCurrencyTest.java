@@ -25,7 +25,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** FX-01 — moeda base por empresa, MZN por omissão, imutável depois do primeiro movimento (SPEC §3.1). */
+/** FX-01 — base currency per company, MZN by default, immutable after the first movement (SPEC §3.1). */
 class CompanyBaseCurrencyTest {
 
     private static final long COMPANY_ID = 7L;

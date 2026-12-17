@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Coordenador de apresentação, sumários textuais e ações de leitura do painel de notificações.
+ * Coordinator for presentation, text summaries and read actions of the notifications panel.
  */
 public final class NotificationsViewCoordinator {
 

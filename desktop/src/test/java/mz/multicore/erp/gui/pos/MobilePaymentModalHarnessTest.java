@@ -32,7 +32,7 @@ class MobilePaymentModalHarnessTest {
                 java.time.Instant.now()
         ));
 
-        // Assegura que o componente não lança exceção ao instanciar em headless
+        // Ensures the component does not throw when instantiated in headless mode
         assertNotNull(client);
         assertEquals(MobilePaymentProvider.MPESA.getOperator(), "Vodacom");
         assertEquals(MobilePaymentProvider.EMOLA.getOperator(), "Movitel");

@@ -17,16 +17,16 @@ import mz.multicore.erp.modules.company.model.Company;
 import java.time.LocalDate;
 
 /**
- * Os <b>valores legais</b> do RH que a lei fixa e que mudam com ela: direito a férias por
- * antiguidade, prazos de entrega das retenções e aviso prévio.
- * Ver docs/RH_COMPLETO_SPEC.md §6.
+ * The HR <b>statutory values</b> that the law fixes and that change with it: vacation entitlement by
+ * seniority, deadlines for remitting withholdings, and notice periods.
+ * See docs/RH_COMPLETO_SPEC.md §6.
  *
- * <p>Molde do {@code PayrollTaxConfig} e do {@code OvertimeRateConfig}: por empresa, com vigência e
- * <b>base legal registada</b>. <b>Não é a IA que decide o número</b> — cada campo é anulável, e o
- * que não estiver configurado é dito como não configurado em vez de ser adivinhado.
+ * <p>Modelled on {@code PayrollTaxConfig} and {@code OvertimeRateConfig}: per company, with validity dates and
+ * a <b>recorded legal basis</b>. <b>The AI does not decide the number</b>: every field is nullable, and
+ * whatever is not configured is reported as not configured instead of being guessed.
  *
- * <p>Uma tabela só para os três assuntos, e não três tabelas, porque a pergunta é sempre a mesma:
- * <i>que valores legais é que esta empresa usa, desde quando, com que fundamento?</i>
+ * <p>One table for the three subjects, rather than three tables, because the question is always the same:
+ * <i>which statutory values does this company use, since when, and on what grounds?</i>
  */
 @Entity
 @Table(name = "hr_policy_configs")
@@ -51,7 +51,7 @@ public class HrPolicyConfig extends BaseEntity {
     @Column(name = "effective_to")
     private LocalDate effectiveTo;
 
-    /** Dias de férias no 1.º ano de trabalho. Nulo = por confirmar com o contabilista. */
+    /** Vacation days in the 1st year of work. Null = to be confirmed with the accountant. */
     @Column(name = "vacation_days_year_1")
     private Integer vacationDaysYear1;
 
@@ -61,7 +61,7 @@ public class HrPolicyConfig extends BaseEntity {
     @Column(name = "vacation_days_year_3_plus")
     private Integer vacationDaysYear3Plus;
 
-    /** Dia do mês <b>seguinte</b> ao período em que o IRPS retido tem de estar entregue. */
+    /** Day of the month <b>following</b> the period by which the withheld IRPS must be remitted. */
     @Column(name = "irps_delivery_day")
     private Integer irpsDeliveryDay;
 
@@ -74,14 +74,14 @@ public class HrPolicyConfig extends BaseEntity {
     @Column(name = "notice_days_employer")
     private Integer noticeDaysEmployer;
 
-    /** De onde vieram estes valores — contra o quê é que quem audita confere. */
+    /** Where these values came from: what an auditor checks them against. */
     @Column(name = "legal_basis", length = 500)
     private String legalBasis;
 
     @Column(name = "active", nullable = false)
     private boolean active = true;
 
-    /** Esta configuração vigora na data dada. */
+    /** This configuration is in force on the given date. */
     public boolean coversDate(LocalDate date) {
         return active
                 && date != null
@@ -90,9 +90,9 @@ public class HrPolicyConfig extends BaseEntity {
     }
 
     /**
-     * Direito anual de férias para uma antiguidade em anos completos. Nulo quando o escalão que se
-     * aplica não está configurado — quem chama decide o que fazer com a ausência, em vez de receber
-     * um número inventado.
+     * Annual vacation entitlement for a seniority in completed years. Null when the bracket that
+     * applies is not configured; the caller decides what to do about the absence, instead of receiving
+     * an invented number.
      */
     public Integer vacationDaysForSeniority(int completedYears) {
         if (completedYears <= 0) {

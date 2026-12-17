@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Widget de Ranking dos Produtos Mais Vendidos para o Dashboard.
+ * Best-Selling Products Ranking widget for the Dashboard.
  */
 public class TopProductsWidget extends ModernPanel {
 

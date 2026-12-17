@@ -1,17 +1,17 @@
 package mz.multicore.erp.modules.comercial.model;
 
 /**
- * Rótulos PT-MZ dos estados da encomenda. <b>Fonte única</b> — o operador (e o cliente, no
- * documento impresso) nunca vê o nome da constante.
+ * PT-MZ labels for order statuses. <b>Single source</b> — the operator (and the client, on the
+ * printed document) never sees the constant's name.
  *
- * <p>É a regra que a ENCOMENDA_DUAS_VIAS_SPEC (ED-04) impôs aos ecrãs e que o A4 escapava: o PDF
- * enviado ao cliente terminava com {@code Estado: PENDING_APPROVAL}. A tradução chegou a existir
- * <b>privada e incompleta</b> dentro do {@code CustomerOrderFulfillmentService} — só os estados de
- * separação, ignorando {@code PENDING_APPROVAL}, {@code PENDING}, {@code BILLED},
- * {@code GUIDE_PENDING} e {@code GUIDED}. Agora é uma só, e completa.
+ * <p>It is the rule that ENCOMENDA_DUAS_VIAS_SPEC (ED-04) imposed on the screens and that the A4 escaped: the PDF
+ * sent to the client ended with {@code Estado: PENDING_APPROVAL}. The translation once existed
+ * <b>private and incomplete</b> inside {@code CustomerOrderFulfillmentService} — only the picking
+ * statuses, ignoring {@code PENDING_APPROVAL}, {@code PENDING}, {@code BILLED},
+ * {@code GUIDE_PENDING} and {@code GUIDED}. Now there is one, and it is complete.
  *
- * <p>{@code Order.status} é uma {@code String} (não uma enumeração), por isso a tradução vive aqui
- * e não no tipo. Ver docs/ENCOMENDA_PROFISSIONAL_SPEC.md §P4.
+ * <p>{@code Order.status} is a {@code String} (not an enum), so the translation lives here
+ * and not on the type. See docs/ENCOMENDA_PROFISSIONAL_SPEC.md §P4.
  */
 public final class OrderStatusLabel {
 

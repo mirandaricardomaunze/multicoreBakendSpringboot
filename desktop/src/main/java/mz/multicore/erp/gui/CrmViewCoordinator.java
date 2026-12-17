@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Coordenador de mapeamento de dados, formatação e Quick Peek do CRM.
+ * Coordinator for data mapping, formatting and Quick Peek of the CRM.
  */
 public final class CrmViewCoordinator {
 

@@ -24,10 +24,10 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Devolução na obra de uma guia já faturada (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3): ao receber no armazém,
- * propõe uma nota de crédito pendente sobre a fatura da guia, com as quantidades devolvidas ao preço da fatura e
- * marcada como "stock já devolvido". Se as regras das notas a recusarem, a recepção continua válida: a devolução
- * guarda o aviso para a gestão tratar a nota à mão (sino) e a operação devolve-o como aviso.
+ * On-site return of an already invoiced guide (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3): on receipt at the warehouse,
+ * it proposes a pending credit note on the guide's invoice, with the returned quantities at the invoice price and
+ * marked as "stock already returned". If the note rules refuse it, the reception remains valid: the return
+ * keeps the warning so management handles the note by hand (bell) and the operation returns it as a warning.
  */
 @Service
 public class SiteReturnCreditNoteProposer {
@@ -46,7 +46,7 @@ public class SiteReturnCreditNoteProposer {
         this.auditLogService = auditLogService;
     }
 
-    /** Só actua em guias faturadas; guarda na devolução a nota criada ou o motivo por que não foi criada. */
+    /** Only acts on invoiced guides; stores on the return the note created or the reason why it was not created. */
     public void proposeIfBilled(SiteReturn siteReturn) {
         DeliveryGuide guide = siteReturn.getGuide();
         if (guide.getInvoiceId() == null) return;
@@ -75,7 +75,7 @@ public class SiteReturnCreditNoteProposer {
         }
     }
 
-    /** Cada linha devolvida aponta para a linha da fatura do mesmo produto, lote e série (cada uma usada uma vez). */
+    /** Each returned line points to the invoice line with the same product, batch and serial (each used once). */
     private static List<CreateCreditNoteLineRequest> noteLines(Invoice invoice, SiteReturn siteReturn) {
         Set<Long> used = new HashSet<>();
         List<CreateCreditNoteLineRequest> lines = new ArrayList<>();

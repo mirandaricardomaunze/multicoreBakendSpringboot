@@ -28,9 +28,9 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Orquestrador principal do domínio de inventário.
- * Coordena a gestão de armazéns ({@link WarehouseService}), consultas e alertas de saldos
- * ({@link StockQueryService}) e execução transacional de movimentos ({@link StockMovementService}).
+ * Main orchestrator of the inventory domain.
+ * Coordinates warehouse management ({@link WarehouseService}), balance queries and alerts
+ * ({@link StockQueryService}) and transactional execution of movements ({@link StockMovementService}).
  */
 @Service
 public class InventoryService {

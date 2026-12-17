@@ -56,7 +56,7 @@ public class ComercialOrderLifecycleService {
     private final ComercialClientAndCreditService clientAndCreditService;
     private final ComercialInvoiceLifecycleService invoiceLifecycleService;
     private final PriceResolutionService priceResolver;
-    /** Nulo na montagem manual de testes: aí não há folha de ajuste a gravar. */
+    /** Null in manual test assembly: there is no adjustment sheet to save then. */
     private final OrderSeparationAdjustmentService separationAdjustments;
 
     public ComercialOrderLifecycleService(
@@ -276,7 +276,7 @@ public class ComercialOrderLifecycleService {
         return toDTO(order);
     }
 
-    /** Desconto acima de 10% exige sempre gerente, como na fatura directa, seja qual for o valor. */
+    /** A discount above 10% always requires a manager, as on the direct invoice, regardless of the amount. */
     private void submitForApproval(Order order) {
         OrderRiskAssessment assessment = orderRiskEvaluator.evaluate(
                 order, order.getCompany() != null ? order.getCompany().getId() : CurrentUserContext.getCurrentCompanyId());
@@ -291,8 +291,8 @@ public class ComercialOrderLifecycleService {
     }
 
     /**
-     * Faturação directa ({@code POST /orders/{id}/bill}). Um pedido de separação não passa por aqui:
-     * fatura-se no fim do circuito, com perfil de gerente, estado {@code INVOICED} e evento gravado.
+     * Direct invoicing ({@code POST /orders/{id}/bill}). A picking request does not go through here:
+     * it is invoiced at the end of the circuit, with a manager profile, status {@code INVOICED} and the event stored.
      */
     public InvoiceDTO billOrder(Long orderId) {
         PermissionGuard.requireSeller("faturar encomenda");
@@ -305,7 +305,7 @@ public class ComercialOrderLifecycleService {
         return bill(order);
     }
 
-    /** Faturação no fim do circuito de separação. Quem chama já validou perfil e estado. */
+    /** Invoicing at the end of the picking circuit. The caller has already validated profile and status. */
     public InvoiceDTO billSeparatedOrder(Long orderId) {
         PermissionGuard.requireManagerOrAdmin("faturar pedido separado");
         return bill(lockOrder(orderId));
@@ -362,15 +362,15 @@ public class ComercialOrderLifecycleService {
     }
 
     /**
-     * Encomenda A4 cuja última aprovação foi de um gerente ou ADMIN: o excesso de crédito já foi
-     * decidido aí, dentro das alçadas do {@link OrderRiskEvaluator}, e a fatura não o desfaz. A Green
-     * Lane (aprovação automática) e os pedidos de separação continuam presos ao limite.
+     * A4 order whose last approval was by a manager or ADMIN: the credit excess was already
+     * decided there, within the authority limits of {@link OrderRiskEvaluator}, and the invoice does not undo it. The Green
+     * Lane (automatic approval) and picking requests remain bound to the limit.
      */
     private boolean creditDecidedOnApproval(Order order) {
         return OrderKind.orDefault(order.getKind()).requiresApproval() && approvalService.wasApprovedByPerson("ORDER", order.getId());
     }
 
-    /** Depois da conferência, só se fatura o que o armazém separou mesmo. */
+    /** After checking, only what the warehouse actually picked is invoiced. */
     private static BigDecimal billedQuantity(Order order, OrderLine line) {
         return OrderStatus.is(order.getStatus(), OrderStatus.SEPARATED) ? line.getSeparatedQuantity() : line.getQuantity();
     }
@@ -466,7 +466,7 @@ public class ComercialOrderLifecycleService {
         return search(List.of(OrderStatus.PENDING.name()), query);
     }
 
-    /** Pesquisa na base, não em memória: uma empresa com anos de encomendas não carrega tudo. */
+    /** Searches in the database, not in memory: a company with years of orders does not load everything. */
     private List<OrderDTO> search(List<String> statuses, String query) {
         String term = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
         return orderRepository.searchOpen(CurrentUserContext.requireCurrentCompanyId(), statuses, term)

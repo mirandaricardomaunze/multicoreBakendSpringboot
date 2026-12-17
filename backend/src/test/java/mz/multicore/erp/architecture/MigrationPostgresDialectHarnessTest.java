@@ -13,8 +13,8 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Corre em todo o `mvn test`, sem PostgreSQL: a suite usa H2 sem Flyway, por isso a sintaxe de
- * outro dialecto nas migrações passaria despercebida. Ver POSTGRES_SCHEMA_PARITY_SPEC.
+ * Runs in every `mvn test`, without PostgreSQL: the suite uses H2 without Flyway, so another dialect's
+ * syntax in the migrations would go unnoticed. See POSTGRES_SCHEMA_PARITY_SPEC.
  */
 class MigrationPostgresDialectHarnessTest {
     private static final Pattern FORBIDDEN = Pattern.compile(

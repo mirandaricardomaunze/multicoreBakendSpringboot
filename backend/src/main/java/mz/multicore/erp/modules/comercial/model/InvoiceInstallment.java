@@ -53,8 +53,8 @@ public class InvoiceInstallment extends BaseEntity {
     private String notes;
 
     /**
-     * Aplica uma amortização na prestação e recalcula o estado sem exceder o saldo.
-     * Devolve o montante que sobrou da amortização (se o pagamento excedeu a prestação).
+     * Applies a repayment to the instalment and recalculates the status without exceeding the balance.
+     * Returns the amount left over from the repayment (if the payment exceeded the instalment).
      */
     public BigDecimal applyPayment(BigDecimal payment) {
         if (payment == null || payment.compareTo(BigDecimal.ZERO) <= 0) {

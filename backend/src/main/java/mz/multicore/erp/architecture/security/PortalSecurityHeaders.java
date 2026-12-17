@@ -13,13 +13,13 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 import java.util.List;
 
 /**
- * Cabeçalhos de segurança das páginas web servidas pelo backend: o portal do gestor (PORTAL_GESTOR_SPEC §3.5, PG-09)
- * e a página pública da loja online, que segue as mesmas regras técnicas (LOJA_ONLINE_SPEC §3.2, LO-11).
+ * Security headers for the web pages served by the backend: the manager portal (PORTAL_GESTOR_SPEC §3.5, PG-09)
+ * and the public online store page, which follows the same technical rules (LOJA_ONLINE_SPEC §3.2, LO-11).
  *
- * <p>Em {@code /portal}, {@code /loja} e tudo o que está por baixo: {@code Content-Security-Policy} só com {@code 'self'}/{@code 'none'}
- * (sem {@code unsafe-inline} nem origens externas), {@code X-Frame-Options: DENY} e
- * {@code Referrer-Policy: no-referrer}. O resto da aplicação mantém o {@code SAMEORIGIN} de que a consola
- * H2 precisa em desenvolvimento.
+ * <p>On {@code /portal}, {@code /loja} and everything beneath them: {@code Content-Security-Policy} with only {@code 'self'}/{@code 'none'}
+ * (no {@code unsafe-inline} and no external origins), {@code X-Frame-Options: DENY} and
+ * {@code Referrer-Policy: no-referrer}. The rest of the application keeps the {@code SAMEORIGIN} that the H2
+ * console needs in development.
  */
 public final class PortalSecurityHeaders {
 
@@ -37,15 +37,15 @@ public final class PortalSecurityHeaders {
             "frame-ancestors 'none'");
 
     /**
-     * Corresponde a {@code /portal} e {@code /loja} e a tudo o que está por baixo, segmento inteiro ({@code /portalx} e
-     * {@code /lojax} ficam de fora).
+     * Matches {@code /portal} and {@code /loja} and everything beneath them, whole segment ({@code /portalx} and
+     * {@code /lojax} are excluded).
      */
     public static final RequestMatcher PORTAL_PAGES = PortalSecurityHeaders::isPortalPath;
 
     private PortalSecurityHeaders() {
     }
 
-    /** Escritores a registar no {@code HttpSecurity.headers()} em vez do {@code frameOptions} global. */
+    /** Writers to register in {@code HttpSecurity.headers()} instead of the global {@code frameOptions}. */
     public static List<HeaderWriter> writers() {
         RequestMatcher rest = new NegatedRequestMatcher(PORTAL_PAGES);
         return List.of(

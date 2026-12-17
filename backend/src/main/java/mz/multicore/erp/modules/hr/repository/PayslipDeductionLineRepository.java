@@ -13,9 +13,9 @@ import java.util.List;
 public interface PayslipDeductionLineRepository extends JpaRepository<PayslipDeductionLine, Long> {
 
     /**
-     * Quanto já foi descontado de um compromisso. <b>É daqui que sai o saldo em dívida</b> — não há
-     * coluna de saldo, de propósito: uma anulação de recibo apaga as linhas e a dívida volta a
-     * existir sozinha, sem ninguém ter de se lembrar de a repor.
+     * How much has already been deducted from a commitment. <b>This is where the outstanding balance comes from</b>;
+     * there is deliberately no balance column: cancelling a payslip deletes its lines and the debt comes back
+     * by itself, without anyone having to remember to restore it.
      */
     @Query("SELECT COALESCE(SUM(l.amount), 0) FROM PayslipDeductionLine l "
             + "WHERE l.deduction.id = :deductionId")

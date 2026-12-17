@@ -15,10 +15,10 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Importação das dívidas a fornecedores por CSV (IMPORTACAO_DADOS_SPEC §5.3): cada linha é uma factura por pagar do
- * sistema antigo, que a confirmação grava como um documento "Saldo Inicial Fornecedor" (série SIF). O fornecedor é o
- * do NUIT na empresa activa. Mesmas regras do SI (§5.2): chave fornecedor + {@code numero_original} — já importada →
- * {@code JÁ EXISTE}, repetida no ficheiro → {@code ERRO} em ambas (§3.3) — e datas e valor pelas regras comuns de
+ * CSV import of supplier debts (IMPORTACAO_DADOS_SPEC §5.3): each row is an unpaid invoice from the
+ * old system, which the confirmation saves as a "Saldo Inicial Fornecedor" document (series SIF). The supplier is the
+ * one with that NUIT in the active company. Same rules as SI (§5.2): key supplier + {@code numero_original} — already imported →
+ * {@code JÁ EXISTE}, repeated in the file → {@code ERRO} on both (§3.3) — and dates and amount per the common rules of
  * {@link OpeningDebtColumns}.
  */
 @Service
@@ -37,12 +37,12 @@ public class OpeningPayableImportService {
         this.supplierLookup = supplierLookup;
     }
 
-    /** Lê o ficheiro e classifica cada linha na empresa activa, sem gravar nada (§3.1 passo 2). */
+    /** Reads the file and classifies each row in the active company without saving anything (§3.1 step 2). */
     public ImportPreviewDTO preview(byte[] content) {
         return plan(content).preview();
     }
 
-    /** Classificação com o pedido de cada linha válida; base da pré-visualização e da confirmação. */
+    /** Classification with the request for each valid row; basis for the preview and the confirmation. */
     ImportPlan<CreateOpeningPayableRequest> plan(byte[] content) {
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
         CsvTable table = reader.read(content, REQUIRED_COLUMNS, OpeningDebtColumns.OPTIONAL_COLUMNS);
@@ -89,7 +89,7 @@ public class OpeningPayableImportService {
         }
     }
 
-    /** O fornecedor primeiro (primeira coluna do modelo), depois as colunas comuns pela sua ordem. */
+    /** The supplier first (first template column), then the common columns in their order. */
     private CreateOpeningPayableRequest toRequest(CsvTable table, CsvTable.Row row, Long companyId,
                                                   Map<String, Optional<Supplier>> suppliersByTaxId) {
         int line = row.number();

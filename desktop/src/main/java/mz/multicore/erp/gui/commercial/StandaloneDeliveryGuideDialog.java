@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Emissão de guia avulsa; a criação não movimenta stock. */
+/** Issuing a standalone guide; creation does not move stock. */
 final class StandaloneDeliveryGuideDialog {
 
     private StandaloneDeliveryGuideDialog() {}

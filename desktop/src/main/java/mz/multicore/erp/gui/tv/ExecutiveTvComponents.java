@@ -32,15 +32,15 @@ import java.awt.font.TextAttribute;
 import java.util.Map;
 
 /**
- * Peças visuais do painel de TV Executiva: cartão, mosaico de KPI, crachá, botões e estado vazio.
- * Cores sempre de {@link ExecutiveTvTheme}; ícones FontAwesome via {@link UIHelper#icon}.
+ * Visual pieces of the Executive TV dashboard: card, KPI tile, badge, buttons and empty state.
+ * Colours always from {@link ExecutiveTvTheme}; FontAwesome icons via {@link UIHelper#icon}.
  */
 public final class ExecutiveTvComponents {
 
     public static final int RADIUS = 16;
     public static final int GAP = 14;
     public static final int CONTROL_HEIGHT = 38;
-    /** Altura mínima do conteúdo: abaixo disto a página rola em vez de cortar os cartões de baixo. */
+    /** Minimum content height: below this the page scrolls instead of cutting off the bottom cards. */
     public static final int MIN_CONTENT_HEIGHT = 600;
 
     private ExecutiveTvComponents() {}
@@ -63,7 +63,7 @@ public final class ExecutiveTvComponents {
         return label;
     }
 
-    /** Cartão arredondado; o contorno é desenhado com o mesmo raio do fundo. */
+    /** Rounded card; the outline is drawn with the same radius as the background. */
     public static JPanel card(boolean lightMode, LayoutManager layout, int padding) {
         JPanel card = new RoundedSurface(layout, ExecutiveTvTheme.getCardBgColor(lightMode),
                 ExecutiveTvTheme.getCardBorderColor(lightMode), RADIUS);
@@ -81,7 +81,7 @@ public final class ExecutiveTvComponents {
         return header;
     }
 
-    /** Crachá de estado: fundo suave da cor semântica, texto na própria cor. */
+    /** Status badge: soft background in the semantic colour, text in the same colour. */
     public static JLabel pill(String text, Color accent, boolean lightMode) {
         Color base = ExecutiveTvTheme.getCardBgColor(lightMode);
         Color fill = ExecutiveTvTheme.tint(accent, base, lightMode ? 0.12 : 0.18);
@@ -132,7 +132,7 @@ public final class ExecutiveTvComponents {
         return chip;
     }
 
-    /** Botão só com ícone (ações do cabeçalho); o texto vai para a dica e para leitores de ecrã. */
+    /** Icon-only button (header actions); the text goes to the tooltip and to screen readers. */
     public static ModernButton iconButton(String iconCode, String tooltip, Runnable action, boolean lightMode) {
         ModernButton button = ghostButton("", iconCode, ExecutiveTvTheme.getTextLightColor(lightMode), action, lightMode);
         button.setToolTipText(tooltip);
@@ -157,7 +157,7 @@ public final class ExecutiveTvComponents {
         return button;
     }
 
-    /** Selector no tema do painel (o estilo global do ERP é claro e ficaria branco no tema escuro). */
+    /** Selector in the dashboard's theme (the global ERP style is light and would turn white in the dark theme). */
     public static void styleCombo(JComboBox<?> combo, int width, boolean lightMode) {
         Color field = ExecutiveTvTheme.getSurfaceAltColor(lightMode);
         combo.setFont(font(Font.PLAIN, 13));
@@ -188,16 +188,16 @@ public final class ExecutiveTvComponents {
     }
 
     /**
-     * Rolagem só vertical: o conteúdo acompanha a largura disponível (sem barra horizontal)
-     * e a barra é fina e transparente, como no resto do ERP.
+     * Vertical-only scrolling: content follows the available width (no horizontal bar)
+     * and the bar is thin and transparent, as in the rest of the ERP.
      */
     public static JScrollPane verticalScroll(JComponent content) {
         return scrollFor(content, BorderLayout.NORTH, 0);
     }
 
     /**
-     * Página responsiva: com altura suficiente o conteúdo ocupa a janela toda (sem barra);
-     * abaixo de {@code minHeight} mantém essa altura e passa a rolar, em vez de esmagar os cartões.
+     * Responsive page: with enough height the content fills the whole window (no bar);
+     * below {@code minHeight} it keeps that height and scrolls, instead of squashing the cards.
      */
     public static JScrollPane responsiveScroll(JComponent content, int minHeight) {
         return scrollFor(content, BorderLayout.CENTER, minHeight);
@@ -238,7 +238,7 @@ public final class ExecutiveTvComponents {
         return g2;
     }
 
-    /** Acompanha sempre a largura; acompanha a altura só enquanto houver pelo menos {@code minHeight}. */
+    /** Always follows the width; follows the height only while there is at least {@code minHeight}. */
     private static final class WidthTrackingPanel extends JPanel implements Scrollable {
         private final int minHeight;
 
@@ -262,7 +262,7 @@ public final class ExecutiveTvComponents {
         }
     }
 
-    /** Superfície arredondada não opaca (o canto mostra o fundo do pai). */
+    /** Non-opaque rounded surface (the corner shows the parent's background). */
     static final class RoundedSurface extends JPanel {
         private final Color fill;
         private final Color stroke;

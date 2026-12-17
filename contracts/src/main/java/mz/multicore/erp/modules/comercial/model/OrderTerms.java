@@ -1,14 +1,14 @@
 package mz.multicore.erp.modules.comercial.model;
 
 /**
- * Origem e condições comerciais de uma encomenda — de onde veio o compromisso e o que foi acordado.
+ * Source and commercial terms of an order — where the commitment came from and what was agreed.
  *
- * <p>Viaja como <b>um</b> valor porque as cinco coisas vêm sempre da mesma decisão comercial e
- * nunca fazem sentido isoladas; {@code placeOrder} já recebia seis argumentos e passaria a onze.
+ * <p>Travels as <b>one</b> value because the five things always come from the same commercial decision and
+ * never make sense in isolation; {@code placeOrder} already took six arguments and would go to eleven.
  *
- * <p>{@code deliveryDays} são <b>dias a contar da confirmação</b>, não uma data: a cotação promete
- * "entrega em 7 dias após confirmação" sem saber quando o cliente vai confirmar. A data nasce na
- * conversão ({@link Order#assignExpectedDelivery}). Ver docs/ENCOMENDA_PROFISSIONAL_SPEC.md §P3.
+ * <p>{@code deliveryDays} are <b>days counted from confirmation</b>, not a date: the quotation promises
+ * "delivery within 7 days of confirmation" without knowing when the client will confirm. The date is born on
+ * conversion ({@link Order#assignExpectedDelivery}). See docs/ENCOMENDA_PROFISSIONAL_SPEC.md §P3.
  */
 public record OrderTerms(
         Long quotationId,
@@ -26,12 +26,12 @@ public record OrderTerms(
 
     private static final OrderTerms NONE = new OrderTerms(null, null, null, null, null, null);
 
-    /** Encomenda sem acordo prévio — o caso de quem a cria à mão a partir do catálogo. */
+    /** Order without prior agreement — the case of whoever creates it by hand from the catalogue. */
     public static OrderTerms none() {
         return NONE;
     }
 
-    /** Nunca devolve nulo: quem não declara condições fica com {@link #none()}. */
+    /** Never returns null: whoever declares no terms gets {@link #none()}. */
     public static OrderTerms orNone(OrderTerms terms) {
         return terms == null ? NONE : terms;
     }

@@ -17,12 +17,12 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Cria o documento "Saldo Inicial Fornecedor" (série SIF) de uma factura por pagar trazida de outro ERP
- * (IMPORTACAO_DADOS_SPEC §5.3). Fica em {@code purchases} como {@link PurchaseDocumentKind#OPENING_BALANCE}, para
- * aparecer nas contas a pagar e se pagar como uma compra; não tem linhas, armazém nem IVA, não movimenta stock e não
- * publica evento de compra, por isso não gera lançamento contabilístico. Numeração própria por empresa
- * ({@code SIF-aaaa/n}); o número original fica guardado e, com o fornecedor, é a chave: a mesma dívida nunca entra
- * duas vezes.
+ * Creates the "Saldo Inicial Fornecedor" document (series SIF) of an unpaid invoice brought from another ERP
+ * (IMPORTACAO_DADOS_SPEC §5.3). It is stored in {@code purchases} as {@link PurchaseDocumentKind#OPENING_BALANCE}, so it
+ * appears in accounts payable and is paid like a purchase; it has no lines, warehouse or VAT, does not move stock and
+ * does not publish a purchase event, so it generates no accounting entry. Own numbering per company
+ * ({@code SIF-yyyy/n}); the original number is kept and, with the supplier, is the key: the same debt never enters
+ * twice.
  */
 @Service
 public class OpeningPayableCommandService {
@@ -40,7 +40,7 @@ public class OpeningPayableCommandService {
         this.documentNumberService = documentNumberService;
     }
 
-    /** Grava o Saldo Inicial Fornecedor na empresa activa e devolve o número atribuído ({@code SIF-aaaa/n}). */
+    /** Saves the Supplier Opening Balance on the active company and returns the assigned number ({@code SIF-yyyy/n}). */
     @Transactional
     public String create(CreateOpeningPayableRequest request) {
         Long companyId = CurrentUserContext.requireCurrentCompanyId();

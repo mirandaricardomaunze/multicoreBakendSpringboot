@@ -16,7 +16,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Diálogo pesquisável para faturar uma encomenda pendente. */
+/** Searchable dialog to invoice a pending order. */
 public final class BillOrderDialog {
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private final JComponent owner;

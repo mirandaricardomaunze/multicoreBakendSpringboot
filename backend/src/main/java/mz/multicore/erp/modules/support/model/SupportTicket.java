@@ -12,8 +12,8 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Pedido de assistência aberto por uma empresa e tratado pelo superadmin. */
-// Nome de entidade distinto para não colidir com crm.model.SupportTicket (suporte ao cliente).
+/** Support request opened by a company and handled by the superadmin. */
+// Distinct entity name so as not to collide with crm.model.SupportTicket (customer support).
 @Entity(name = "PlatformSupportTicket")
 @Table(name = "support_tickets")
 @Getter

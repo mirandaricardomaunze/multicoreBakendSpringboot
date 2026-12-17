@@ -15,8 +15,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Gestor thread-safe de Auto-Salvamento e Recuperação de Rascunhos de Formulários.
- * Mantém rascunhos em memória e persiste em ficheiros JSON individuais no disco local.
+ * Thread-safe manager for auto-saving and recovering form drafts.
+ * Keeps drafts in memory and persists them to individual JSON files on the local disk.
  */
 public class FormDraftManager {
 

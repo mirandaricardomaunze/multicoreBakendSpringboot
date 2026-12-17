@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Detalhe de uma factura em mora para efeitos de cobrança formal.
+ * Detail of an overdue invoice for the purpose of formal collection.
  */
 public record OverdueInvoiceItemDTO(
         Long invoiceId,

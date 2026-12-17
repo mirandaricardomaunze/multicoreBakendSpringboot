@@ -7,9 +7,9 @@ import java.util.function.Function;
 import java.util.function.IntConsumer;
 
 /**
- * Fachada de estilização de abas e tabelas usada por {@link UIHelper}. Delega para
- * {@link UiTabbedPaneStyler}, {@link UiTableCellStyler}, {@link UiTableInteractionSupport} e
- * {@link UiTableFooterSupport}; mantém aqui só o estilo de scroll e a calibração de colunas.
+ * Facade for styling tabs and tables used by {@link UIHelper}. Delegates to
+ * {@link UiTabbedPaneStyler}, {@link UiTableCellStyler}, {@link UiTableInteractionSupport} and
+ * {@link UiTableFooterSupport}; keeps only the scroll style and column calibration here.
  */
 final class UiTabbedAndTableStyler {
 

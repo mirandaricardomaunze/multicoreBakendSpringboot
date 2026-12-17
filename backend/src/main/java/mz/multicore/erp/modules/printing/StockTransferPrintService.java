@@ -14,8 +14,8 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Orquestrador da geração de documentos PDF de transferências inter-armazém
- * (Guia de Transferência profissional com 3 vias nominais e Guia de Separação de Picking).
+ * Orchestrator for generating inter-warehouse transfer PDF documents
+ * (professional Transfer Note with 3 named copies and Picking Sheet).
  */
 @Service
 public class StockTransferPrintService {

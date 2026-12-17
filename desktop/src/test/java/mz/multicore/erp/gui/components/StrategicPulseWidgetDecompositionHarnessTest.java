@@ -16,7 +16,7 @@ class StrategicPulseWidgetDecompositionHarnessTest {
         StrategicPulseWidget widget = new StrategicPulseWidget(null, null, null, null, card -> {});
         widget.applyData(null, null, null, List.of());
 
-        // Sem dados não se inventa um 100% verde (galeria ao vivo, 2026-11-29).
+        // With no data, a green 100% is not invented (live gallery, 2026-11-29).
         assertEquals("—", widget.getForensicScoreLabel().getText());
         assertEquals("0,00 MT", widget.getLiquidityValLabel().getText());
         assertEquals("0,00 MT", widget.getCreditRiskValLabel().getText());

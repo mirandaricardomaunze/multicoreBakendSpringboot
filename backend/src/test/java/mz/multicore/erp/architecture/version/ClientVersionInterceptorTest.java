@@ -28,9 +28,9 @@ class ClientVersionInterceptorTest {
     }
 
     /**
-     * O corpo escrito na recusa. Verifica-se o <b>corpo</b> e não o {@code sendError}, porque
-     * ao correr ao vivo descobriu-se que o {@code sendError} descarta a mensagem — o cliente
-     * recebia um 426 sem explicação nenhuma. Ver spec §2.
+     * The body written on refusal. The <b>body</b> is checked and not {@code sendError}, because
+     * running live it was discovered that {@code sendError} discards the message — the client
+     * received a 426 with no explanation at all. See spec §2.
      */
     private String rejectionBody() {
         verify(response).setStatus(426);
@@ -61,7 +61,7 @@ class ClientVersionInterceptorTest {
 
     @Test // AC-13
     void semCabecalhoPassaPorOmissao() throws Exception {
-        // curl, testes e integrações antigas não mandam o cabeçalho — não têm de partir.
+        // curl, tests and old integrations do not send the header — they must not break.
         assertTrue(preHandle(null, "1.2.0", false));
         assertTrue(preHandle("  ", "1.2.0", false));
         verify(response, never()).setStatus(anyInt());
@@ -75,7 +75,7 @@ class ClientVersionInterceptorTest {
 
     @Test // AC-15
     void minimoZeroDeixaPassarTudo() throws Exception {
-        // O default do sistema não pode trancar ninguém fora.
+        // The system default must not lock anyone out.
         assertTrue(preHandle("0.0.1", "0.0.0", false));
         assertTrue(preHandle(ClientVersion.UNKNOWN, "0.0.0", false));
         verify(response, never()).setStatus(anyInt());

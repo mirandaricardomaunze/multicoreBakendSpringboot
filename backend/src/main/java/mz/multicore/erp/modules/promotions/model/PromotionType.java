@@ -1,11 +1,11 @@
 package mz.multicore.erp.modules.promotions.model;
 
 /**
- * Tipo de promoção de loja.
+ * Store promotion type.
  *
  * <ul>
- *   <li>{@link #PERCENT} — desconto percentual sobre o preço (sobre um produto ou uma categoria).</li>
- *   <li>{@link #BUY_X_GET_Y} — "leve X, pague Y" (ex.: leve 3, pague 2) sobre um produto.</li>
+ *   <li>{@link #PERCENT} — percentage discount on the price (on a product or a category).</li>
+ *   <li>{@link #BUY_X_GET_Y} — "buy X, pay for Y" (e.g. take 3, pay for 2) on a product.</li>
  * </ul>
  */
 public enum PromotionType {

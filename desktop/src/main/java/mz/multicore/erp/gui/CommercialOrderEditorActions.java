@@ -13,8 +13,8 @@ import java.math.RoundingMode;
 import java.util.List;
 
 /**
- * Interacções do editor de encomendas, coordenadas de forma desacoplada
- * com a política de crédito, coordenador de ciclo de vida e leitor de códigos de barras.
+ * Interactions of the order editor, coordinated in a decoupled way
+ * with the credit policy, the lifecycle coordinator and the barcode reader.
  */
 final class CommercialOrderEditorActions {
 

@@ -21,16 +21,16 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * A valorização das horas extra. O caso que carrega esta classe é o <b>primeiro</b>: sem
- * configuração de acréscimos, o sistema recusa-se a valorizar e diz porquê. A alternativa —
- * multiplicar por um número inventado — parece certa e paga mal.
+ * Valuation of overtime hours. The case that carries this class is the <b>first</b>: without
+ * surcharge configuration, the system refuses to value and says why. The alternative, multiplying
+ * by an invented number, looks right and pays wrongly.
  */
 class OvertimeValuationServiceTest {
 
     private static final Long COMPANY = 7L;
     private static final int YEAR = 2026;
     private static final int MONTH = 6;
-    /** 176 horas previstas no mês → com 35.200 de salário, a hora normal vale 200,00. */
+    /** 176 hours scheduled in the month, so with a salary of 35,200 the normal hour is worth 200.00. */
     private static final BigDecimal SALARY = new BigDecimal("35200.00");
 
     private TimeSheetService timeSheetService;
@@ -53,8 +53,8 @@ class OvertimeValuationServiceTest {
 
     @Test
     void withoutRateConfig_refusesAndSaysWhatToDo() {
-        // O ponto do bloco: nada de multiplicadores por omissão. A spec (§6) diz que os acréscimos
-        // legais têm de ser confirmados com o contabilista — o sistema não os adivinha.
+        // The point of the block: no default multipliers. The spec (§6) says the legal
+        // surcharges must be confirmed with the accountant; the system does not guess them.
         withLine(new BigDecimal("4.00"), BigDecimal.ZERO, BigDecimal.ZERO);
         when(configRepository.findByCompanyIdOrderByEffectiveFromDesc(COMPANY)).thenReturn(List.of());
 
@@ -66,8 +66,8 @@ class OvertimeValuationServiceTest {
 
     @Test
     void withoutOvertimeHours_needsNoConfigAtAll() {
-        // Sem horas extra não há nada a valorizar: exigir configuração aqui seria obrigar uma loja
-        // que nunca faz horas extra a configurar acréscimos que não usa.
+        // With no overtime there is nothing to value: requiring configuration here would force a shop
+        // that never works overtime to configure surcharges it does not use.
         withLine(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
 
         var valuation = service.valueFor(5L, YEAR, MONTH, SALARY).orElseThrow();
@@ -78,7 +78,7 @@ class OvertimeValuationServiceTest {
     @Test
     void valuesEachTierWithItsOwnMultiplier() {
         // 4h diurnas ×1,5 + 2h nocturnas ×2 + 8h de descanso ×2 sobre uma hora de 200,00:
-        // 1200 + 800 + 3200 = 5200,00. Somar as horas num total só perderia esta distinção.
+        // 1200 + 800 + 3200 = 5200.00. Summing the hours into one total would lose this distinction.
         withLine(new BigDecimal("4.00"), new BigDecimal("2.00"), new BigDecimal("8.00"));
         withConfig(new BigDecimal("1.5"), new BigDecimal("2.0"), new BigDecimal("2.0"));
 

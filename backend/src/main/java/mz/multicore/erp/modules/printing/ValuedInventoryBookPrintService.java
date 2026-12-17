@@ -13,8 +13,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Livro de Inventário Valorizado de Fim de Exercício (Código Comercial de Moçambique & PGC-NIRF).
- * Exigido para encerramento de contas e apuramento do Custo das Mercadorias Vendidas e Matérias Consumidas (CMVMC).
+ * Valued Year-End Inventory Book (Mozambique Commercial Code & PGC-NIRF).
+ * Required for closing the accounts and determining the Cost of Goods Sold and Materials Consumed (CMVMC).
  */
 @Service
 public class ValuedInventoryBookPrintService {

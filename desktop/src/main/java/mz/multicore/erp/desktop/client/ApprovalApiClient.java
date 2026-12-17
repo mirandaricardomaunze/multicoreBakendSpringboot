@@ -8,9 +8,9 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * Cliente HTTP para a fila de aprovações ({@code /api/approvals}). Espelha o padrão do
- * {@link ComercialApiClient}: métodos tipados sobre o {@link DesktopClientFactory}, que
- * anexa o token e o {@code X-Company-Id} da sessão activa a cada pedido.
+ * HTTP client for the approvals queue ({@code /api/approvals}). Mirrors the pattern of
+ * {@link ComercialApiClient}: typed methods over the {@link DesktopClientFactory}, which
+ * attaches the token and the {@code X-Company-Id} of the active session to each request.
  */
 @Component
 @Profile("desktop")

@@ -3,7 +3,7 @@ package mz.multicore.erp.modules.comercial.dto;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Devolução na obra de uma guia de remessa entregue (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3). */
+/** Return at the work site of a delivered delivery note (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3). */
 public record SiteReturnDTO(
         Long id,
         Long guideId,

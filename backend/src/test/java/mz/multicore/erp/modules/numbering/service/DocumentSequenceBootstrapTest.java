@@ -10,7 +10,7 @@ import java.util.List;
 
 import static org.mockito.Mockito.*;
 
-/** As séries do ano e do seguinte existem antes do primeiro documento (DN-01; carga de 2026-11-07). */
+/** The series for the current and the next year exist before the first document (DN-01; load test of 2026-11-07). */
 class DocumentSequenceBootstrapTest {
 
     @Test

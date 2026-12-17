@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/** Orquestrador tenant-scoped de sessões de inventário físico e contagem de stock. */
+/** Tenant-scoped orchestrator of physical inventory sessions and stock counting. */
 @Service
 public class InventoryPhysicalCountingService {
 

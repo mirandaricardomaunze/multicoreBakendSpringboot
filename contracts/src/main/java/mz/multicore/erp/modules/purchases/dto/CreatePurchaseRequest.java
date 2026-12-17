@@ -13,22 +13,22 @@ public record CreatePurchaseRequest(
         @NotNull(message = "Fornecedor é obrigatório.") Long supplierId,
         @NotNull(message = "Armazém é obrigatório.") Long warehouseId,
         @NotNull(message = "Empresa é obrigatória.") Long companyId,
-        // Conta de tesouraria para pagamento imediato. Se null, a compra fica a crédito (conta a pagar).
+        // Treasury account for immediate payment. If null, the purchase is on credit (account payable).
         Long financeAccountId,
         @NotEmpty(message = "A compra deve conter pelo menos uma linha.") @Valid List<CreatePurchaseLineRequest> lines,
-        /** Moeda do documento (MZN, USD, ZAR, EUR); vazia = moeda base da empresa. */
+        /** Document currency (MZN, USD, ZAR, EUR); empty = the company's base currency. */
         String currency,
-        /** Câmbio escrito pelo utilizador; vazio = o proposto pela tabela de câmbios. */
+        /** Exchange rate entered by the user; empty = the one proposed by the exchange rate table. */
         BigDecimal exchangeRate,
-        /** Número da factura do fornecedor (opcional). */
+        /** Supplier invoice number (optional). */
         @Size(max = 60, message = "O número da fatura do fornecedor não pode exceder 60 caracteres.")
         String supplierInvoiceNumber,
-        /** Data da factura do fornecedor; vazia = hoje. */
+        /** Supplier invoice date; empty = today. */
         LocalDate supplierInvoiceDate,
-        /** Vencimento; vazio = data da factura + prazo do fornecedor. */
+        /** Due date; empty = invoice date + supplier payment term. */
         LocalDate dueDate
 ) {
-    /** Anterior à factura do fornecedor. */
+    /** Predates the supplier invoice. */
     public CreatePurchaseRequest(Long supplierId, Long warehouseId, Long companyId, Long financeAccountId,
                                  List<CreatePurchaseLineRequest> lines, String currency, BigDecimal exchangeRate) {
         this(supplierId, warehouseId, companyId, financeAccountId, lines, currency, exchangeRate, null, null, null);
@@ -38,7 +38,7 @@ public record CreatePurchaseRequest(
         return new SupplierInvoiceInput(supplierInvoiceNumber, supplierInvoiceDate, dueDate);
     }
 
-    /** Compra na moeda base da empresa (anterior à moeda estrangeira). */
+    /** Purchase in the company's base currency (predates foreign currency). */
     public CreatePurchaseRequest(Long supplierId, Long warehouseId, Long companyId, Long financeAccountId,
                                  List<CreatePurchaseLineRequest> lines) {
         this(supplierId, warehouseId, companyId, financeAccountId, lines, null, null);

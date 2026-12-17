@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Fachada para compromissos salariais, aplicação em recibos e consultas de saldo. */
+/** Facade for salary commitments, application to payslips and balance queries. */
 @Service
 public class PayrollDeductionService {
     private final PayrollDeductionRepository deductionRepository;
@@ -47,7 +47,7 @@ public class PayrollDeductionService {
         this.queryService = queryService;
     }
 
-    /** Construtor retrocompatível preservado para testes e integrações existentes. */
+    /** Backward-compatible constructor kept for existing tests and integrations. */
     public PayrollDeductionService(PayrollDeductionRepository deductionRepository,
                                    PayslipDeductionLineRepository lineRepository,
                                    EmployeeRepository employeeRepository,

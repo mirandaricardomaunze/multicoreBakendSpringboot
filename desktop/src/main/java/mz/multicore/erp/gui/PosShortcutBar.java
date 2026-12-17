@@ -12,9 +12,9 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 /**
- * Barra visual de atalhos rápidos posicionada no rodapé do POS.
- * Permite ao operador visualizar instantaneamente as teclas de função disponíveis
- * e clicar directamente com rato ou touchscreen.
+ * Visual bar of quick shortcuts placed in the POS footer.
+ * Lets the operator instantly see the available function keys
+ * and click directly with the mouse or touchscreen.
  */
 public class PosShortcutBar extends ModernPanel {
 

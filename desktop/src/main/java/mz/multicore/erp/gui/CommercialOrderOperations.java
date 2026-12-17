@@ -15,8 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Operações e ciclo de vida de encomendas e pedidos no módulo comercial:
- * editor, rascunhos, listagem paginada, aprovação, separação, conversão e exportação.
+ * Operations and lifecycle of orders and requests in the commercial module:
+ * editor, drafts, paginated listing, approval, picking, conversion and export.
  */
 final class CommercialOrderOperations {
 

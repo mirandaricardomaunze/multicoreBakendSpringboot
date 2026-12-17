@@ -15,7 +15,7 @@ import java.awt.*;
 import java.math.BigDecimal;
 
 /**
- * Visualizador de detalhes documentais para o diálogo executivo de aprovação.
+ * Viewer of document details for the executive approval dialog.
  */
 final class ApprovalDocumentDetailsView {
 

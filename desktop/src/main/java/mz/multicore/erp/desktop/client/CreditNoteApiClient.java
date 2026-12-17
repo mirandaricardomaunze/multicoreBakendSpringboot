@@ -41,7 +41,7 @@ public class CreditNoteApiClient {
                 .post("/api/credit-notes/" + id + "/reject", new RejectRequest(reason), CreditNoteDTO.class);
     }
 
-    /** Quantidades já devolvidas por linha de fatura (linha → quantidade). */
+    /** Quantities already returned per invoice line (line → quantity). */
     public Map<Long, BigDecimal> getReturnedQuantitiesByInvoiceLine(Long invoiceId) {
         Map<Long, BigDecimal> result = new LinkedHashMap<>();
         for (ReturnedQtyDTO r : clientFactory.authenticatedClient()

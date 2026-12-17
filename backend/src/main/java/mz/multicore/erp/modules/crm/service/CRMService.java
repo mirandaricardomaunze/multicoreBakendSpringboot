@@ -25,8 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Orquestrador de topo para operações de CRM (Pedidos de Assistência e Folhas de Obra).
- * Delega o ciclo de vida para colaboradores especializados respeitando os limites físicos de linhas.
+ * Top-level orchestrator for CRM operations (Support Requests and Work Sheets).
+ * Delegates the lifecycle to specialised collaborators while respecting the physical line limits.
  */
 @Service
 public class CRMService {
@@ -47,7 +47,7 @@ public class CRMService {
     }
 
     /**
-     * Construtor de retrocompatibilidade para testes legados e instanciacao manual com repositórios.
+     * Backward-compatibility constructor for legacy tests and manual instantiation with repositories.
      */
     public CRMService(
             SupportTicketRepository ticketRepository,

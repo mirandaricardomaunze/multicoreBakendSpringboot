@@ -16,16 +16,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Regressão do bug multi-tenant da numeração de documentos.
+ * Regression of the multi-tenant bug in document numbering.
  *
- * <p>O número de documento é gerado <b>por empresa</b> (cada NUIT tem a sua série gapless). Antes do
- * fix, a coluna {@code invoices.invoice_number} tinha uma restrição {@code UNIQUE} <b>global</b>, pelo
- * que duas empresas que chegassem ao mesmo número (ex.: ambas {@code FT-2026/1}) colidiam com erro de
- * integridade — <b>mesmo sem concorrência</b>. O fix trocou-a por
- * {@code UNIQUE(company_id, invoice_number)} (anotação na entidade + migração {@code V31}).
+ * <p>The document number is generated <b>per company</b> (each NUIT has its own gapless series). Before the
+ * fix, the {@code invoices.invoice_number} column had a <b>global</b> {@code UNIQUE} constraint, so
+ * two companies reaching the same number (e.g. both {@code FT-2026/1}) collided with an integrity
+ * error - <b>even without concurrency</b>. The fix replaced it with
+ * {@code UNIQUE(company_id, invoice_number)} (annotation on the entity + migration {@code V31}).
  *
- * <p>Teste de camada JPA (H2, leve): a unicidade é uma regra <b>da base de dados</b>, logo não é
- * exercitável com repositórios <i>mock</i> — precisa de persistência real.
+ * <p>JPA layer test (H2, lightweight): uniqueness is a <b>database</b> rule, so it cannot be
+ * exercised with <i>mock</i> repositories - it needs real persistence.
  */
 @DataJpaTest
 class InvoiceNumberUniquenessPerCompanyTest {
@@ -55,7 +55,7 @@ class InvoiceNumberUniquenessPerCompanyTest {
 
         invoiceRepository.saveAndFlush(invoice("FT-2026/1", a, clientA));
 
-        // A unicidade por empresa mantém-se: repetir o número dentro da mesma empresa é rejeitado.
+        // Uniqueness per company remains: repeating the number within the same company is rejected.
         assertThrows(DataIntegrityViolationException.class,
                 () -> invoiceRepository.saveAndFlush(invoice("FT-2026/1", a, clientA)));
     }

@@ -76,7 +76,7 @@ class OnlineShopStaticAssetsHarnessTest {
             String content = read(file);
             Matcher matcher = external.matcher(content);
             while (matcher.find()) {
-                // O namespace do SVG é um identificador XML, não um pedido de rede.
+                // The SVG namespace is an XML identifier, not a network request.
                 assertThat(matcher.group()).as(file).isEqualTo("http://www.w3.org");
             }
             assertThat(content).as(file).doesNotContainPattern("(?i)@import");
@@ -121,7 +121,7 @@ class OnlineShopStaticAssetsHarnessTest {
             assertThat(response.getStatus()).as(asset).isEqualTo(200);
             assertSecurityHeaders(asset, response);
         }
-        // A CSP do portal não tem 'unsafe-inline' nem origens externas.
+        // The portal's CSP has no 'unsafe-inline' and no external origins.
         assertThat(PortalSecurityHeaders.CONTENT_SECURITY_POLICY).doesNotContain("unsafe", "http", "*");
         // Fora de /loja (ex.: /lojax) o cabeçalho não muda.
         assertThat(mockMvc.perform(get("/lojax")).andReturn().getResponse().getHeader("Content-Security-Policy"))
@@ -144,15 +144,15 @@ class OnlineShopStaticAssetsHarnessTest {
         String js = read("loja.js");
 
         assertThat(js).doesNotContain("sessionStorage", "document.cookie", "indexedDB", "Authorization");
-        // Uma só escrita no browser, e é a do carrinho.
+        // Only one write to the browser, and it is the cart's.
         assertThat(count(js, "localStorage.setItem(")).isEqualTo(1);
         assertThat(js).contains("localStorage.setItem(cartKey(), JSON.stringify(cartLines()))");
-        // As linhas guardadas e enviadas são só {sku, quantity}.
+        // The lines stored and sent are only {sku, quantity}.
         assertThat(js).containsPattern(
                 "function cartLines\\(\\) \\{[^}]*return \\{ sku: sku, quantity: cart\\[sku\\] \\};");
-        // Ao ler o carrinho, tudo o que não é SKU + quantidade positiva é descartado.
+        // When reading the cart, anything that is not SKU + positive quantity is discarded.
         assertThat(js).containsPattern("function loadCart\\(\\) \\{[\\s\\S]*?typeof line\\.sku === \"string\"");
-        // Os pedidos à API não levam credenciais.
+        // Requests to the API carry no credentials.
         assertThat(js).contains("credentials: \"omit\"");
         assertThat(js).contains("\"/api/shop/\" + encodeURIComponent(code)");
     }
@@ -201,7 +201,7 @@ class OnlineShopStaticAssetsHarnessTest {
         String css = read("loja.css");
         String js = read("loja.js");
 
-        // Campo-armadilha: fora do ecrã, fora do Tab e sem preenchimento automático.
+        // Honeypot field: off-screen, outside the Tab order and without autofill.
         assertThat(html).containsPattern(
                 "<div class=\"hp\" aria-hidden=\"true\">\\s*<label>Website\\s*<input[^>]*name=\"website\"[^>]*"
                         + "tabindex=\"-1\"[^>]*autocomplete=\"off\"");

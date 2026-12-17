@@ -4,10 +4,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Nota de crédito aprovada, pronta para estornar a venda no razão.
+ * Approved credit note, ready to reverse the sale in the ledger.
  *
- * @param warehouseId armazém da nota (ou da fatura) — o estorno fica no seu centro de custo (CC-05); {@code null}
- *                    usa o centro por omissão
+ * @param warehouseId warehouse of the note (or of the invoice); the reversal lands in its cost centre (CC-05); {@code null}
+ *                    uses the default centre
  */
 public record CreditNoteApprovedEvent(
         Long companyId,

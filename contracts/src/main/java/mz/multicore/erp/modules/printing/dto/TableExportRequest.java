@@ -6,12 +6,12 @@ import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
 
 /**
- * Uma listagem do desktop, tal como está no ecrã, a caminho do PDF.
+ * A desktop listing, as it is on screen, on its way to PDF.
  *
- * <p>O cliente manda o que mostrou — cabeçalhos e linhas já formatados — porque é isso que o
- * operador viu e é isso que ele espera no papel. Quem acrescenta o cabeçalho da empresa (nome,
- * NUIT, morada, telefone, email, logótipo) é o servidor: os dados da empresa vivem lá, e o
- * desktop é um cliente fino que não os conhece.</p>
+ * <p>The client sends what it showed — headers and rows already formatted — because that is what the
+ * operator saw and what they expect on paper. The one that adds the company header (name,
+ * NUIT, address, phone, email, logo) is the server: the company data lives there, and the
+ * desktop is a thin client that does not know it.</p>
  */
 public record TableExportRequest(
         @NotBlank(message = "O título do relatório é obrigatório.")
@@ -22,7 +22,7 @@ public record TableExportRequest(
 
         List<List<String>> rows
 ) {
-    /** Nunca devolve {@code null} — uma listagem vazia é um relatório sem linhas, não um erro. */
+    /** Never returns {@code null} — an empty listing is a report with no rows, not an error. */
     public List<List<String>> rows() {
         return rows == null ? List.of() : rows;
     }

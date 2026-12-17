@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Harness de validação do diálogo de recepção e conferência física de compras.
+ * Validation harness for the purchase goods-receipt and physical check dialog.
  */
 class PurchaseOrderReceivingHarnessTest {
 

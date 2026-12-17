@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Porta de leitura do imobilizado para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Fixed-assets read port for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
  */
 @Service
 @Transactional(readOnly = true)
@@ -20,7 +20,7 @@ public class AssetLookup {
         this.assetRepository = assetRepository;
     }
 
-    /** Activos da empresa, ordenados pelo código. */
+    /** The company's assets, ordered by code. */
     public List<Asset> listForCompany(Long companyId) {
         if (companyId == null) {
             return List.of();

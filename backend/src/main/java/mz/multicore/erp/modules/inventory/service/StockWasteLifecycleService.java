@@ -31,7 +31,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 /**
- * Gestão do ciclo de vida, registo com idempotência e decisão de aprovação de quebras de stock.
+ * Lifecycle management, idempotent registration and approval decision for stock breakages.
  */
 @Service
 public class StockWasteLifecycleService {

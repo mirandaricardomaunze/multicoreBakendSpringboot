@@ -5,8 +5,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Venda posta em espera neste posto. Não é um documento: não reserva stock nem tem efeito fiscal.
- * Guarda só o identificador dos artigos, para que o preço e o IVA sejam os do momento em que retoma.
+ * Sale put on hold at this terminal. It is not a document: it does not reserve stock nor have fiscal effect.
+ * Stores only the item identifiers, so that the price and VAT are those of the moment it is resumed.
  */
 public record PosSuspendedSale(
         String id,

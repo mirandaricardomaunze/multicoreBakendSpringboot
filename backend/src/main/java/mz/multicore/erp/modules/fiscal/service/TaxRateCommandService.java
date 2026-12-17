@@ -6,8 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Gravação de taxas de imposto pedida por outros módulos (seeders de referência e demonstração),
- * sem lhes expor o {@link TaxRateRepository} (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Saving of tax rates requested by other modules (reference and demo seeders),
+ * without exposing the {@link TaxRateRepository} to them (docs/MODULE_DECOUPLING_SPEC.md §2).
  */
 @Service
 public class TaxRateCommandService {

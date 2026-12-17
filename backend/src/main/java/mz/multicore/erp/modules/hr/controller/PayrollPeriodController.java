@@ -21,8 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * As correcções do §B8 que precisam de porta HTTP: fecho do mês da folha, ficheiro de pagamento
- * bancário e documentos do colaborador. Ver docs/RH_COMPLETO_SPEC.md §B8.
+ * The §B8 corrections that need an HTTP entry point: payroll month close, bank payment file
+ * and employee documents. See docs/RH_COMPLETO_SPEC.md §B8.
  */
 @RestController
 @RequestMapping("/api/hr")
@@ -40,7 +40,7 @@ public class PayrollPeriodController {
         this.employeeDocumentService = employeeDocumentService;
     }
 
-    // ─── Fecho do mês da folha (§B8.6) ────────────────────────────────────────
+    // ─── Payroll month close (§B8.6) ────────────────────────────────────────
 
     @GetMapping("/payroll/periods")
     public ResponseEntity<List<PayrollPeriodDTO>> periods() {
@@ -77,7 +77,7 @@ public class PayrollPeriodController {
         return ResponseEntity.ok(employeeDocumentService.listForEmployee(employeeId));
     }
 
-    /** Os que caducam em breve e os que já caducaram. Alimenta o sino. */
+    /** Those expiring soon and those already expired. Feeds the notification bell. */
     @GetMapping("/employee-documents/expiring")
     public ResponseEntity<List<EmployeeDocumentDTO>> expiringDocuments() {
         return ResponseEntity.ok(employeeDocumentService.expiringSoon());

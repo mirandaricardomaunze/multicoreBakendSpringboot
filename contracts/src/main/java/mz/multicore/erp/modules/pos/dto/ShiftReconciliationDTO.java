@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * DTO para registo de reconciliação de passagem de turno entre operadores.
+ * DTO for recording a shift-handover reconciliation between operators.
  */
 public record ShiftReconciliationDTO(
     Long id,

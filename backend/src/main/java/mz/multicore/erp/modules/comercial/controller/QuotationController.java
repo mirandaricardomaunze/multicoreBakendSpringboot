@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * HTTP da cotação. Só delega no serviço — regras, validade, tenant, permissão e auditoria vivem em
+ * HTTP layer for the quotation. Only delegates to the service - rules, validity, tenant, permission and auditing live in
  * {@link QuotationService}.
  */
 @RestController
@@ -75,7 +75,7 @@ public class QuotationController {
         return ResponseEntity.ok(quotationService.extendValidity(id, request.validUntil()));
     }
 
-    /** Converte na encomenda e devolve-a — quem converte quer o número da encomenda gerada. */
+    /** Converts to an order and returns it - the caller of the conversion needs the number of the generated order. */
     @PostMapping("/{id}/convert")
     public ResponseEntity<OrderDTO> convert(@PathVariable Long id) {
         return ResponseEntity.ok(quotationService.convert(id));
@@ -87,7 +87,7 @@ public class QuotationController {
         return ResponseEntity.ok(quotationService.convertToInvoice(id));
     }
 
-    /** Lista cotações em aberto e vigentes da empresa para importação no POS e seletores. */
+    /** Lists the company's open, valid quotations for import into the POS and selectors. */
     @GetMapping("/open")
     public ResponseEntity<List<QuotationDTO>> listOpen(@RequestParam Long companyId) {
         return ResponseEntity.ok(quotationService.findOpenByCompany(companyId));

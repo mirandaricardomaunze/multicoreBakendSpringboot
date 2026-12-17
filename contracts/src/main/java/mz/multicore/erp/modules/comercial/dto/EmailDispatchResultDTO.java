@@ -1,7 +1,7 @@
 package mz.multicore.erp.modules.comercial.dto;
 
 /**
- * Resultado da operação de envio de documento por correio eletrónico.
+ * Result of the operation of sending a document by email.
  */
 public record EmailDispatchResultDTO(
         boolean success,

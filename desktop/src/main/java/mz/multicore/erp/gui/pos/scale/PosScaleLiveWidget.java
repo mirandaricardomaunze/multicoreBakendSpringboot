@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Componente visual compacto de estado e peso em direto da balança USB/Serial no POS.
+ * Compact visual component showing the status and live weight of the USB/Serial scale at the POS.
  */
 public class PosScaleLiveWidget extends ModernPanel {
 
@@ -91,7 +91,7 @@ public class PosScaleLiveWidget extends ModernPanel {
         return new Dimension(d.width, UIHelper.FORM_CONTROL_HEIGHT);
     }
 
-    /** A simulação serve para gestão testar sem hardware; não deve chegar ao caixa. */
+    /** The simulation lets management test without hardware; it must not reach the cash register. */
     public static boolean canSimulate(boolean simulationMode, String role) {
         return simulationMode && role != null && SIMULATION_ROLES.contains(role);
     }

@@ -17,8 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Painel Executivo da Central de Auditoria Forense & Controlo de Fraude Interna.
- * Monitorização analítica de anomalias fiscais, cancelamentos, quebras de armazém e descontos manuais.
+ * Executive Panel of the Forensic Audit & Internal Fraud Control Center.
+ * Analytical monitoring of fiscal anomalies, cancellations, warehouse breakages and manual discounts.
  */
 public class ForensicAuditPanel extends JPanel {
 
@@ -142,7 +142,7 @@ public class ForensicAuditPanel extends JPanel {
         });
 
         TableQuickPeekController.install(table, card, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             ForensicAuditOperationsCoordinator.populatePeek(peek, tableModel, row, this::showAnomalyDetails);
         });
 

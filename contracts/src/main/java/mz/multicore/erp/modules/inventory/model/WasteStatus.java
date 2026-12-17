@@ -4,11 +4,11 @@ package mz.multicore.erp.modules.inventory.model;
  * Estado do registo de quebra / desperdício de stock.
  */
 public enum WasteStatus {
-    /** Pendente de validação e aprovação de gerência (quando ultrapassa a alçada). */
+    /** Pending validation and management approval (when it exceeds the authority limit). */
     PENDING_APPROVAL("Pendente Aprovação"),
-    /** Aprovada e com abate efetivo realizado no stock físico e contabilidade. */
+    /** Approved, with the write-off actually carried out on physical stock and accounting. */
     APPROVED("Aprovado"),
-    /** Rejeitada pela gerência (não abate stock). */
+    /** Rejected by management (does not write off stock). */
     REJECTED("Rejeitado");
 
     private final String description;

@@ -11,8 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Leitura das devoluções na obra (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3), sempre na empresa activa: as de uma
- * guia (para o detalhe e as acções do desktop) e as recebidas sem nota de crédito (aviso no sino da gestão).
+ * Reading of on-site returns (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3), always in the active company: those of a
+ * guide (for the detail and the desktop actions) and those received without a credit note (management bell notice).
  */
 @Service
 public class SiteReturnQueryService {
@@ -25,7 +25,7 @@ public class SiteReturnQueryService {
         this.returnRepository = returnRepository;
     }
 
-    /** Devoluções da guia, a mais recente primeiro; guia de outra empresa → recusada. */
+    /** Returns of the guide, most recent first; guide from another company -> refused. */
     @Transactional(readOnly = true)
     public List<SiteReturnDTO> findByGuide(Long guideId) {
         Long id = guideQueryService.load(guideId).getId();
@@ -34,7 +34,7 @@ public class SiteReturnQueryService {
                 .toList();
     }
 
-    /** Devoluções recebidas cuja nota de crédito ficou por criar, para a gestão tratar à mão. */
+    /** Returns received whose credit note was left uncreated, for management to handle by hand. */
     @Transactional(readOnly = true)
     public List<SiteReturnDTO> creditNoteIssues() {
         PermissionGuard.requireManagerOrAdmin("ver as devoluções com nota de crédito por tratar");

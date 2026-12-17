@@ -13,13 +13,13 @@ import java.io.ByteArrayOutputStream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * IM-23 a IM-25 do harness de {@code docs/IMPRESSAO_MODAL_SPEC.md}.
+ * IM-23 to IM-25 of the {@code docs/IMPRESSAO_MODAL_SPEC.md} harness.
  *
- * <p><b>A folha no ecrã e a folha na bandeja têm de ser a mesma.</b> O {@code PDFPrintable} não
- * roda páginas: mandar um documento em pé para uma folha deitada dá um documento pequeno ao meio
- * com margens enormes — nada parecido com a pré-visualização. Aqui prova-se que o
- * {@code PdfPrinter} vira as páginas antes de as enviar, e que decide virar exactamente com a
- * mesma regra que a pré-visualização usa para desenhar.</p>
+ * <p><b>The sheet on screen and the sheet in the tray must be the same.</b> {@code PDFPrintable} does not
+ * rotate pages: sending an upright document to a landscape sheet gives a small document in the middle
+ * with huge margins, nothing like the preview. This proves that
+ * {@code PdfPrinter} rotates the pages before sending them, and that it decides to rotate with exactly the
+ * same rule the preview uses to draw.</p>
  */
 class PdfPrinterOrientationTest {
 

@@ -70,13 +70,13 @@ public class PhysicalInventoryPanelHarnessTest {
         java.awt.Component top = cardLayout.getLayoutComponent(BorderLayout.NORTH);
         assertTrue(top instanceof java.awt.Container, "O topo do card deve conter filtros e acções");
         java.awt.Container topContainer = (java.awt.Container) top;
-        // Cabeçalho numa só fila: as acções ficam no EAST do próprio topo.
+        // Header on a single row: the actions stay in the EAST of the top itself.
         java.awt.Container actions = (java.awt.Container) ((BorderLayout) topContainer.getLayout()).getLayoutComponent(BorderLayout.EAST);
         java.util.List<javax.swing.AbstractButton> buttons = new java.util.ArrayList<>();
         collectButtons(actions, buttons);
         boolean hasActionMenu = buttons.stream()
                 .anyMatch(mz.multicore.erp.gui.components.ActionMenuButton.class::isInstance);
-        // O Actualizar padrão (BAU-03) fica sempre no cabeçalho e não conta para o limite de acções.
+        // The standard Refresh (BAU-03) always stays in the header and does not count towards the action limit.
         long buttonCount = buttons.stream().filter(button -> button.isShowing() || button.isVisible())
                 .filter(button -> !"Actualizar".equals(button.getText())).count();
 

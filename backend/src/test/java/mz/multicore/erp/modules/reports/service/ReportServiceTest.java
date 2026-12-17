@@ -30,11 +30,11 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes do ReportService. Foco na regressão dos recebimentos: o dashboard tinha uma
- * definição própria de "venda" e de "por cobrar", diferente da usada nas Contas Correntes
- * ({@code ComercialService.getOutstandingInvoicesByCompany}) e no relatório diário — dois
- * ecrãs do mesmo sistema davam números diferentes para a mesma pergunta.
- * Ver docs/RECEBIMENTOS_SALDO_SPEC.md. Dependências mockadas.
+ * Tests of ReportService. Focus on the regression in receipts: the dashboard had its own
+ * definition of "sale" and of "outstanding", different from the one used in Current Accounts
+ * ({@code ComercialService.getOutstandingInvoicesByCompany}) and in the daily report — two
+ * screens of the same system gave different numbers for the same question.
+ * See docs/RECEBIMENTOS_SALDO_SPEC.md. Dependencies mocked.
  */
 class ReportServiceTest {
 
@@ -85,14 +85,14 @@ class ReportServiceTest {
 
     @Test // RP-10
     void dashboard_porCobrar_incluiFaturasParcialmentePagas_eContaSoOSaldo() {
-        // Fatura de 1000 com 400 já recebidos: em dívida estão 600.
+        // Invoice of 1000 with 400 already received: 600 is outstanding.
         stubInvoices(List.of(
                 invoice(InvoiceStatus.PARTIALLY_PAID, "1000", "400")));
 
         StoreDashboardDTO dto = service.buildStoreDashboard(COMPANY_ID);
 
-        // Antes do fix: PARTIALLY_PAID não entrava no filtro (só APPROVED) → 0,00.
-        // O cliente que pagou metade aparecia como se nada devesse.
+        // Before the fix: PARTIALLY_PAID was not in the filter (only APPROVED) → 0.00.
+        // The customer who paid half appeared as if they owed nothing.
         assertEquals(0, dto.unpaidInvoicesAmount().compareTo(new BigDecimal("600")),
                 "por cobrar tem de ser o saldo em dívida das parcialmente pagas");
     }
@@ -107,7 +107,7 @@ class ReportServiceTest {
 
         StoreDashboardDTO dto = service.buildStoreDashboard(COMPANY_ID);
 
-        // 500 (fiado) + 200 (saldo da parcial). Paga e anulada não contam.
+        // 500 (on credit) + 200 (balance of the partial). Paid and voided do not count.
         assertEquals(0, dto.unpaidInvoicesAmount().compareTo(new BigDecimal("700")));
     }
 
@@ -119,8 +119,8 @@ class ReportServiceTest {
 
         StoreDashboardDTO dto = service.buildStoreDashboard(COMPANY_ID);
 
-        // Antes do fix contava só PAID → 100. Uma venda a fiado é uma venda: a mercadoria
-        // saiu e o stock baixou; só o recebimento é que ficou por fazer.
+        // Before the fix it counted only PAID → 100. A credit sale is a sale: the goods
+        // left and stock went down; only the receipt is still pending.
         assertEquals(2, dto.salesToday().count());
         assertEquals(0, dto.salesToday().totalAmount().compareTo(new BigDecimal("350")));
     }
@@ -135,7 +135,7 @@ class ReportServiceTest {
 
         StoreDashboardDTO dto = service.buildStoreDashboard(COMPANY_ID);
 
-        // Fatura à espera de aprovação de desconto ainda não é venda — não baixou stock.
+        // Invoice awaiting discount approval is not yet a sale — it did not reduce stock.
         assertEquals(1, dto.salesToday().count());
         assertEquals(0, dto.salesToday().totalAmount().compareTo(new BigDecimal("100")));
     }
@@ -152,8 +152,8 @@ class ReportServiceTest {
         StoreDashboardDTO dashboard = service.buildStoreDashboard(COMPANY_ID);
         DailyStoreReportDTO diario = service.buildDailyStoreReport(COMPANY_ID, LocalDate.now());
 
-        // O bug de confiança: o dashboard contava só PAID (100) e o relatório diário tudo o
-        // que não fosse anulado/rejeitado (1150). Quem conferisse perdia a fé em ambos.
+        // The trust bug: the dashboard counted only PAID (100) and the daily report everything
+        // that was not voided/rejected (1150). Whoever cross-checked lost faith in both.
         assertEquals(dashboard.salesToday().count(), diario.sales().count(),
                 "dashboard e relatório diário têm de contar as mesmas vendas");
         assertEquals(0, dashboard.salesToday().totalAmount().compareTo(diario.sales().totalAmount()),
@@ -163,11 +163,11 @@ class ReportServiceTest {
     // ────────────────────────── helpers ──────────────────────────
 
     /**
-     * Faz o mock responder <b>como a base de dados responderia</b> a cada uma das consultas,
-     * em vez de fixar a consulta que o serviço usa hoje. Assim os testes de regra (RP-*, MC-*)
-     * continuam a falar de faturas e não de queries — foi por fixarem
-     * {@code findByCompanyId} que quase todos partiram quando o dashboard deixou de varrer a
-     * tabela inteira.
+     * Makes the mock answer <b>as the database would answer</b> each of the queries,
+     * instead of fixing the query the service uses today. This way the rule tests (RP-*, MC-*)
+     * keep talking about invoices and not queries — it was because they fixed
+     * {@code findByCompanyId} that almost all of them broke when the dashboard stopped scanning the
+     * whole table.
      */
     private void stubInvoices(List<Invoice> all) {
         when(invoiceRepository.findByCompanyId(COMPANY_ID)).thenReturn(all);
@@ -200,7 +200,7 @@ class ReportServiceTest {
 
         assertEquals(0, dto.salesToday().totalAmount().compareTo(new BigDecimal("100")));
         assertEquals(0, dto.unpaidInvoicesAmount().compareTo(new BigDecimal("500")));
-        // O que interessa: a varredura à tabela inteira deixou de acontecer.
+        // What matters: the full-table scan no longer happens.
         verify(invoiceRepository, never()).findByCompanyId(COMPANY_ID);
     }
 
@@ -218,20 +218,20 @@ class ReportServiceTest {
         verify(invoiceRepository, never()).findByCompanyId(COMPANY_ID);
     }
 
-    // ────────────────────────── margem: custo do acto da venda ──────────────────────────
+    // ────────────────────────── margin: cost at the time of sale ──────────────────────────
 
     @Test // MC-01
     void margem_usaOCustoGravadoNaLinha_naoOPrecoDeCompraActual() {
         Product produto = produto(1L, "ARROZ", "Arroz 5kg", "80.00");
-        // Vendido a 100 quando custava 60. Hoje o fornecedor cobra 80 (o preço no cadastro).
+        // Sold at 100 when it cost 60. Today the supplier charges 80 (the price in the register).
         Invoice venda = vendaComLinha(produto, "2", "200.00", "60.00");
         stubInvoices(List.of(venda));
 
         DailyStoreReportDTO report = service.buildDailyStoreReport(COMPANY_ID, LocalDate.now());
         ProductMarginDTO margem = report.grossMarginByProduct().get(0);
 
-        // Antes do fix: custo = 80 × 2 = 160 → margem 40. A subida do fornecedor reescrevia
-        // a margem de uma venda já feita.
+        // Before the fix: cost = 80 × 2 = 160 → margin 40. The supplier's increase rewrote
+        // the margin of a sale already made.
         assertEquals(0, margem.estimatedCost().compareTo(new BigDecimal("120.00")),
                 "custo = 60 × 2, o que custou na altura");
         assertEquals(0, margem.grossMargin().compareTo(new BigDecimal("80.00")));
@@ -264,7 +264,7 @@ class ReportServiceTest {
     @Test // MC-04
     void margem_comIva_comparaReceitaSemIvaComOCusto() {
         Product produto = produto(1L, "CIM", "Cimento", "60.00");
-        // 2 x 100 + IVA 16% = 232 cobrados; a receita da empresa é 200. Custo 2 x 60 = 120.
+        // 2 x 100 + IVA 16% = 232 charged; the company's revenue is 200. Cost 2 x 60 = 120.
         Invoice venda = vendaComLinha(produto, "2", "200.00", "60.00");
         InvoiceLine line = venda.getLines().get(0);
         line.setTaxRate(new BigDecimal("0.16"));

@@ -20,9 +20,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Coletor de eventos e movimentos financeiros da conta corrente de clientes (Facturas,
- * Notas de Débito, Recibos, Liquidações directas e Notas de Crédito).
- * Ver {@code docs/CUSTOMER_STATEMENT_SERVICE_DECOMPOSITION_SPEC.md}.
+ * Collector of events and financial movements of the customer current account (Invoices,
+ * Debit Notes, Receipts, direct Settlements and Credit Notes).
+ * See {@code docs/CUSTOMER_STATEMENT_SERVICE_DECOMPOSITION_SPEC.md}.
  */
 @Component
 public class CustomerStatementCollector {
@@ -136,7 +136,7 @@ public class CustomerStatementCollector {
             ));
         }
 
-        // 3.1 Pagamentos a pronto / balcão registados directamente na fatura sem recibo autónomo
+        // 3.1 Cash / counter payments recorded directly on the invoice without a standalone receipt
         for (Invoice inv : clientInvoices) {
             BigDecimal totalPaid = inv.getAmountPaid() != null ? inv.getAmountPaid() : BigDecimal.ZERO;
             BigDecimal receiptSum = inv.getId() != null ? receiptsPerInvoice.getOrDefault(inv.getId(), BigDecimal.ZERO) : BigDecimal.ZERO;
@@ -182,7 +182,7 @@ public class CustomerStatementCollector {
         return new CollectedCustomerMovements(events, overdue);
     }
 
-    /** Saldo Inicial (IMPORTACAO_DADOS_SPEC §5.2): débito na data da factura antiga, com o nº original visível. */
+    /** Saldo Inicial (IMPORTACAO_DADOS_SPEC §5.2): debit on the date of the old invoice, with the original number visible. */
     private static CustomerStatementMovement openingBalanceMovement(Invoice inv, LocalDate date, String number,
             BigDecimal amount, LocalDateTime ts, Long buId, String buName) {
         String original = inv.getOriginalNumber() == null || inv.getOriginalNumber().isBlank() ? null : inv.getOriginalNumber();

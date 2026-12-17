@@ -16,8 +16,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Harness automatizado de validação de Densidade de Interface & Escala (HARNESS-DENS-001).
- * Verifica integridade dos modos de densidade, transição cíclica, UIManager, tabelas e restrições de código.
+ * Automated harness validating Interface Density & Scale (HARNESS-DENS-001).
+ * Checks the integrity of the density modes, cyclic transition, UIManager, tables and code constraints.
  */
 class UiDensityZoomHarnessTest {
 
@@ -142,7 +142,7 @@ class UiDensityZoomHarnessTest {
         manager.setDensity(UiDensity.COMPACT);
         assertTrue(notified.get(), "O ouvinte registado deve ter sido notificado");
 
-        // Remove listener e garante que não volta a ser notificado
+        // Removes the listener and ensures it is not notified again
         notified.set(false);
         manager.removeChangeListener(listener);
         manager.setDensity(UiDensity.COMFORTABLE);

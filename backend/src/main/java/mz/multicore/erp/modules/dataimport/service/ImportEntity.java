@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Entidades que se importam por CSV: cadastros (IMPORTACAO_DADOS_SPEC §4) e saldos iniciais (§5), com o nome usado na
- * rota, o nome do modelo descarregável, o nome em PT-MZ e as colunas pela ordem do modelo (obrigatórias primeiro).
+ * Entities imported via CSV: master data (IMPORTACAO_DADOS_SPEC §4) and opening balances (§5), with the name used in
+ * the route, the name of the downloadable template, the PT-MZ name and the columns in template order (required first).
  */
 public enum ImportEntity {
 
@@ -38,7 +38,7 @@ public enum ImportEntity {
         this.columns = Stream.concat(requiredColumns.stream(), optionalColumns.stream()).toList();
     }
 
-    /** Nome do ficheiro do modelo, ex.: {@code modelo-clientes.csv}, {@code modelo-stock-inicial.csv}. */
+    /** Template file name, e.g. {@code modelo-clientes.csv}, {@code modelo-stock-inicial.csv}. */
     public String templateFileName() {
         return "modelo-" + templateName + ".csv";
     }
@@ -52,7 +52,7 @@ public enum ImportEntity {
         return columns;
     }
 
-    /** Resolve a entidade pelo nome da rota ({@code clients}, …, {@code opening-payables}). */
+    /** Resolves the entity from the route name ({@code clients}, …, {@code opening-payables}). */
     public static ImportEntity fromPath(String pathName) {
         return Arrays.stream(values())
                 .filter(entity -> entity.pathName.equalsIgnoreCase(pathName == null ? "" : pathName.strip()))

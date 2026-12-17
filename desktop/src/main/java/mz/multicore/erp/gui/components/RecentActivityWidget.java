@@ -17,8 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Widget de Feed de Atividades Recentes para o Dashboard.
- * Exibe a linha do tempo das últimas operações realizadas na empresa.
+ * Recent Activity Feed widget for the Dashboard.
+ * Shows the timeline of the latest operations carried out in the company.
  */
 public class RecentActivityWidget extends ModernPanel {
 

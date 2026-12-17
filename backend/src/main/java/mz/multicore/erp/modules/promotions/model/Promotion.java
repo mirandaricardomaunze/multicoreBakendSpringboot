@@ -12,9 +12,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Promoção de loja: aplica-se a um produto OU a uma categoria, durante uma janela de validade.
- * O alcance é exclusivo — exactamente um de {@link #product}/{@link #category} é preenchido.
- * O motor de cálculo (PromotionService) traduz a promoção num desconto efectivo por linha.
+ * Store promotion: applies to a product OR to a category, during a validity window.
+ * The scope is exclusive — exactly one of {@link #product}/{@link #category} is filled in.
+ * The calculation engine (PromotionService) translates the promotion into an effective discount per line.
  */
 @Entity
 @Table(name = "promotions", indexes = {

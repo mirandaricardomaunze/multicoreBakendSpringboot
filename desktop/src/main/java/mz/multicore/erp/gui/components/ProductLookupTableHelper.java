@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Utilitário de formatação, colunas e configuração de tabela para pesquisa de produtos.
+ * Utility for formatting, columns and table configuration for product search.
  */
 public final class ProductLookupTableHelper {
 

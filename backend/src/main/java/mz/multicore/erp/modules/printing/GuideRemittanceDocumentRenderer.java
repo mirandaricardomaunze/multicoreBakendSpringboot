@@ -25,7 +25,7 @@ import java.math.RoundingMode;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** Renderizador A4 paisagem das 4 vias da Guia de Remessa derivada de factura. */
+/** Landscape A4 renderer for the 4 copies of the Delivery Note derived from an invoice. */
 @Component
 public class GuideRemittanceDocumentRenderer {
 

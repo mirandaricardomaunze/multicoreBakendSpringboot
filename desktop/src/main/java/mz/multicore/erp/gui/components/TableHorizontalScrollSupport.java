@@ -14,20 +14,20 @@ import java.awt.event.HierarchyListener;
 import java.beans.PropertyChangeListener;
 
 /**
- * Suporte canónico e DRY para rolagem horizontal em tabelas com muitas colunas no Multicore ERP.
+ * Canonical, DRY support for horizontal scrolling in tables with many columns in the Multicore ERP.
  *
- * <p><b>Problema resolvido:</b> Por omissão, o Swing força tabelas a caberem na largura da janela
- * ({@code AUTO_RESIZE_SUBSEQUENT_COLUMNS}), espremendo todas as colunas até truncar textos,
- * números e cabeçalhos em tabelas densas (6+ colunas) sem permitir rolagem horizontal.
+ * <p><b>Problem solved:</b> By default, Swing forces tables to fit the window width
+ * ({@code AUTO_RESIZE_SUBSEQUENT_COLUMNS}), squeezing all columns until texts,
+ * numbers and headers are truncated in dense tables (6+ columns) with no horizontal scrolling.
  *
- * <p><b>Comportamento adaptativo:</b>
+ * <p><b>Adaptive behaviour:</b>
  * <ul>
- *   <li>Se a tabela tiver muitas colunas (≥ 6) ou a soma das larguras preferidas exceder o viewport:
- *       ativa {@link JTable#AUTO_RESIZE_OFF} e disponibiliza rolagem horizontal ergonómica.</li>
- *   <li>Se o viewport for suficientemente largo para acomodar todas as colunas com folga:
- *       ativa {@link JTable#AUTO_RESIZE_SUBSEQUENT_COLUMNS} para preencher 100% da largura sem lacunas vazias.</li>
- *   <li>Instalado centralmente por {@link UIHelper#styleTable(JTable)} e {@link UIHelper#styleScrollPane(JScrollPane)},
- *       assegurando princípio DRY absoluto em todo o sistema.</li>
+ *   <li>If the table has many columns (≥ 6) or the sum of preferred widths exceeds the viewport:
+ *       enables {@link JTable#AUTO_RESIZE_OFF} and provides ergonomic horizontal scrolling.</li>
+ *   <li>If the viewport is wide enough to hold all columns with room to spare:
+ *       enables {@link JTable#AUTO_RESIZE_SUBSEQUENT_COLUMNS} to fill 100% of the width with no empty gaps.</li>
+ *   <li>Installed centrally by {@link UIHelper#styleTable(JTable)} and {@link UIHelper#styleScrollPane(JScrollPane)},
+ *       ensuring strict DRY across the whole system.</li>
  * </ul>
  */
 public final class TableHorizontalScrollSupport {
@@ -68,7 +68,7 @@ public final class TableHorizontalScrollSupport {
     }
 
     /**
-     * Instala o suporte de rolagem horizontal inteligente no scroll pane da tabela.
+     * Installs smart horizontal scroll support on the table's scroll pane.
      */
     public static void install(JScrollPane scroll) {
         if (scroll == null) return;
@@ -126,7 +126,7 @@ public final class TableHorizontalScrollSupport {
         calibrateColumnWidths(table);
         TableColumnFit.fit(table);
 
-        // O texto livre encolhe até ao mínimo antes de haver barra horizontal.
+        // Free text shrinks to its minimum before a horizontal bar appears.
         int totalPreferredWidth = calculateTotalMinimumWidth(table);
 
         boolean manyColumns = colCount >= MANY_COLUMNS_THRESHOLD;
@@ -141,19 +141,19 @@ public final class TableHorizontalScrollSupport {
 
         if (manyColumns || exceedsViewport) {
             if (viewportWidth > 0 && totalPreferredWidth <= viewportWidth) {
-                // Coube com folga na janela: expande uniformemente para não sobrar espaço vazio
+                // It fits with room to spare in the window: expand uniformly so no empty space is left over
                 if (table.getAutoResizeMode() != JTable.AUTO_RESIZE_SUBSEQUENT_COLUMNS) {
                     table.setAutoResizeMode(JTable.AUTO_RESIZE_SUBSEQUENT_COLUMNS);
                 }
             } else {
-                // Não cabe ou ultrapassa o viewport: fixa AUTO_RESIZE_OFF para permitir scroll horizontal limpo
+                // It does not fit or exceeds the viewport: fix AUTO_RESIZE_OFF to allow clean horizontal scrolling
                 if (table.getAutoResizeMode() != JTable.AUTO_RESIZE_OFF) {
                     table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
                 }
                 restorePreferredWidths(table);
             }
         } else {
-            // Poucas colunas que cabem no viewport: modo padrão
+            // Few columns that fit in the viewport: default mode
             if (table.getAutoResizeMode() != JTable.AUTO_RESIZE_SUBSEQUENT_COLUMNS) {
                 table.setAutoResizeMode(JTable.AUTO_RESIZE_SUBSEQUENT_COLUMNS);
             }
@@ -208,7 +208,7 @@ public final class TableHorizontalScrollSupport {
     }
 
     /**
-     * Calcula a soma das larguras preferidas das colunas.
+     * Calculates the sum of the columns' preferred widths.
      */
     public static int calculateTotalPreferredWidth(JTable table) {
         if (table == null) return 0;

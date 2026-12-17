@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Diálogo modal para criação rápida de Guia de Transferência de Stock com cálculo de carga e FEFO.
+ * Modal dialog for quick creation of a Stock Transfer Guide with load calculation and FEFO.
  */
 final class StockTransferCreateModalDialog {
 

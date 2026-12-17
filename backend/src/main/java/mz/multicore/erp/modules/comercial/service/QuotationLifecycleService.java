@@ -36,7 +36,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Gestão do ciclo de vida e negociação de propostas comerciais (criação, actualização, envio, decisão).
+ * Lifecycle management and negotiation of commercial proposals (creation, update, sending, decision).
  */
 @Service
 public class QuotationLifecycleService {

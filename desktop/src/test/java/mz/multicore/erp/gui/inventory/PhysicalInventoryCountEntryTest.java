@@ -22,7 +22,7 @@ import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** HARNESS-ICF-001 (GOAL-020): escrever o contado no separador "Inventário Físico" (SPEC-ICF §4.3). */
+/** HARNESS-ICF-001 (GOAL-020): typing the count in the "Inventário Físico" tab (SPEC-ICF §4.3). */
 @DisplayName("ICF-09..12: escrever o contado no Inventário Físico")
 class PhysicalInventoryCountEntryTest {
 
@@ -324,7 +324,7 @@ class PhysicalInventoryCountEntryTest {
         return text.get();
     }
 
-    /** Lê na EDT: a tabela é repovoada lá (antevisão e resposta do servidor). */
+    /** Reads on the EDT: the table is repopulated there (preview and server response). */
     private String cell(int column) {
         if (SwingUtilities.isEventDispatchThread()) {
             javax.swing.table.TableModel model = panel.getItemsTable().getModel();
@@ -367,7 +367,7 @@ class PhysicalInventoryCountEntryTest {
         volatile RuntimeException failure;
         volatile Mode mode = Mode.MANAGER;
 
-        /** MANAGER vê tudo; COUNTER recebe o que o servidor envia a quem conta (§4.2); CLOSED já fechou. */
+        /** MANAGER sees everything; COUNTER receives what the server sends to the counter (§4.2); CLOSED has already closed. */
         enum Mode { MANAGER, COUNTER, COUNTER_WITH_LEAKED_VALUES, CLOSED }
 
         RecordingApiClient() { super(null); }

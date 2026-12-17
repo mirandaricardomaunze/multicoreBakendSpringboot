@@ -21,6 +21,6 @@ public record CreateContractRequest(
         @NotBlank(message = "A função é obrigatória.")
         @Size(max = 120, message = "A função não pode exceder 120 caracteres.") String jobTitle,
         @Size(max = 200, message = "O local de trabalho não pode exceder 200 caracteres.") String workLocation,
-        /** Obrigatório em contrato a termo — exigência da lei laboral. Validado no serviço. */
+        /** Required for a fixed-term contract — a labour law requirement. Validated in the service. */
         @Size(max = 500, message = "O motivo do termo não pode exceder 500 caracteres.") String termReason
 ) {}

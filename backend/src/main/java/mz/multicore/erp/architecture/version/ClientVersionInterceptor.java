@@ -7,24 +7,24 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 /**
- * Aperto de mão de versão entre o desktop e o backend.
+ * Version handshake between the desktop and the backend.
  *
- * <p><b>O problema que resolve:</b> o desktop e o backend são o mesmo codebase mas vivem em
- * sítios diferentes — o servidor actualiza hoje, a loja da Beira só daqui a dois meses. Nesse
- * intervalo as duas metades falam línguas diferentes, e o sintoma que o operador vê é um erro
- * sem explicação a meio de uma factura.
+ * <p><b>The problem it solves:</b> the desktop and the backend are the same codebase but live in
+ * different places — the server updates today, the Beira store only two months from now. In that
+ * interval the two halves speak different languages, and the symptom the operator sees is an
+ * unexplained error in the middle of an invoice.
  *
- * <p>Com este cabeçalho, um cliente demasiado antigo recebe <b>426 Upgrade Required</b> e uma
- * mensagem que diz o que fazer, em vez de um 400 misterioso vindo de um campo que já não existe.
+ * <p>With this header, a client that is too old receives <b>426 Upgrade Required</b> and a
+ * message saying what to do, instead of a mysterious 400 coming from a field that no longer exists.
  *
- * <p>Cliente <b>sem</b> o cabeçalho passa: são as integrações antigas e as ferramentas de
- * diagnóstico (curl, testes). Bloquear quem não se identifica partiria o que já funciona hoje
- * para ganhar pouco — quem quiser apertar isso muda {@code app.client.require-version}.
+ * <p>A client <b>without</b> the header passes: these are old integrations and diagnostic
+ * tools (curl, tests). Blocking whoever does not identify itself would break what already works today
+ * for little gain — whoever wants to tighten this changes {@code app.client.require-version}.
  */
 @Component
 public class ClientVersionInterceptor implements HandlerInterceptor {
 
-    /** Cabeçalho que o desktop preenche com a sua própria versão. */
+    /** Header that the desktop fills with its own version. */
     public static final String HEADER = "X-Client-Version";
 
     private final String minClientVersion;
@@ -41,11 +41,11 @@ public class ClientVersionInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * Regista a versão vista <b>depois</b> do pedido, e não no {@code preHandle}.
+     * Records the version seen <b>after</b> the request, not in {@code preHandle}.
      *
-     * <p>A razão é de segurança: no {@code preHandle} ainda não houve autenticação, pelo que
-     * qualquer um poderia encher a tabela com versões inventadas. Aqui já se sabe quem é e a que
-     * empresa pertence — e só se regista o que passou pela porta.
+     * <p>The reason is security: in {@code preHandle} there has been no authentication yet, so
+     * anyone could fill the table with invented versions. Here it is already known who the user is and which
+     * company they belong to — and only what got through the door is recorded.
      */
     @Override
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
@@ -82,23 +82,23 @@ public class ClientVersionInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * 426 (Upgrade Required) e não 400: o 400 diz "o teu pedido está mal feito" e manda o técnico
-     * procurar no sítio errado. O 426 diz exactamente qual é o problema — o programa está velho.
-     * A constante não existe no {@code HttpServletResponse} (só vai até ao 505 do HTTP/1.1).
+     * 426 (Upgrade Required) and not 400: a 400 says "your request is badly formed" and sends the technician
+     * looking in the wrong place. A 426 says exactly what the problem is — the program is old.
+     * The constant does not exist in {@code HttpServletResponse} (it only goes up to HTTP/1.1's 505).
      */
     public static final int SC_UPGRADE_REQUIRED = 426;
 
     /**
-     * Escreve o corpo <b>à mão</b> em vez de usar {@code sendError(código, mensagem)}.
+     * Writes the body <b>by hand</b> instead of using {@code sendError(code, message)}.
      *
-     * <p>Verificado ao vivo: o {@code sendError} <b>descarta o texto</b> — o cliente recebia
-     * {@code {"status":426,"error":"Upgrade Required"}} e a mensagem cuidada ("actualize o
-     * programa", com as versões) nunca chegava a ninguém. A alternativa seria ligar
-     * {@code server.error.include-message=always}, mas isso exporia as mensagens internas de
-     * <b>todos</b> os erros do sistema para resolver um caso — preço alto de mais.
+     * <p>Verified live: {@code sendError} <b>discards the text</b> — the client received
+     * {@code {"status":426,"error":"Upgrade Required"}} and the carefully worded message ("actualize o
+     * programa", with the versions) never reached anyone. The alternative would be to turn on
+     * {@code server.error.include-message=always}, but that would expose the internal messages of
+     * <b>all</b> the system's errors to solve one case — too high a price.
      *
-     * <p>O formato espelha o do {@code GlobalExceptionHandler} para o desktop o ler pelo mesmo
-     * caminho ({@code DesktopApiClient.errorMessage} procura o campo {@code message}).
+     * <p>The format mirrors that of {@code GlobalExceptionHandler} so the desktop reads it through the same
+     * path ({@code DesktopApiClient.errorMessage} looks for the {@code message} field).
      */
     private void reject(HttpServletResponse response, String message) throws java.io.IOException {
         response.setStatus(SC_UPGRADE_REQUIRED);

@@ -11,7 +11,7 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
-/** Histórico pesquisável das vendas do POS. */
+/** Searchable history of POS sales. */
 final class PosSalesHistoryPanel {
     private final POSPanel owner;
     private final PosSalesHistoryViewCoordinator viewCoordinator = new PosSalesHistoryViewCoordinator();
@@ -94,7 +94,7 @@ final class PosSalesHistoryPanel {
 
         pager = new TablePager(this::loadPage);
 
-        // Como em Pedidos: título e acções no cabeçalho do card, filtros numa linha por baixo.
+        // As in Pedidos: title and actions in the card header, filters on a line below.
         ModernPanel tableCard = new ModernPanel(16);
         tableCard.setLayout(new BorderLayout(0, 6));
         tableCard.setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
@@ -134,7 +134,7 @@ final class PosSalesHistoryPanel {
                 error -> owner.showPosLoadError("histórico de vendas", error));
     }
 
-    /** Sem esta informação o histórico continua utilizável: as colunas Entregue e Troco ficam com "—". */
+    /** Without this information the history remains usable: the Entregue and Troco columns show "—". */
     private java.util.Map<Long, PosSalePaymentSummaryDTO> loadPayments(java.util.List<InvoiceDTO> sales) {
         if (owner.posApiClient == null || sales == null || sales.isEmpty()) return java.util.Map.of();
         try {

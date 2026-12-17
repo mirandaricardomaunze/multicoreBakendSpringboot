@@ -24,6 +24,6 @@ public interface TimeEntryRepository extends JpaRepository<TimeEntry, Long> {
             + "WHERE t.id = :id AND t.company.id = :companyId")
     Optional<TimeEntry> findByIdAndCompanyId(@Param("id") Long id, @Param("companyId") Long companyId);
 
-    /** Anti-duplicação: uma marcação por colaborador e dia (espelha o índice único da V50). */
+    /** Duplicate prevention: one entry per employee and day (mirrors the V50 unique index). */
     boolean existsByCompanyIdAndEmployeeIdAndEntryDate(Long companyId, Long employeeId, LocalDate entryDate);
 }

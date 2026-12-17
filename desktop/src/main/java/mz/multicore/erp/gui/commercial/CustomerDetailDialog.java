@@ -9,8 +9,8 @@ import java.awt.*;
 import java.math.BigDecimal;
 
 /**
- * Ficha executiva do cliente (Customer Profile View).
- * Implementada através do componente canónico {@link ExecutiveDetailDialog}.
+ * Executive customer profile (Customer Profile View).
+ * Implemented through the canonical {@link ExecutiveDetailDialog} component.
  */
 public class CustomerDetailDialog {
 
@@ -54,7 +54,7 @@ public class CustomerDetailDialog {
         dialog.addTab("Dados Gerais & Fiscais", "fas-id-badge", UIHelper.ACCENT_BLUE, buildInfoTab());
         dialog.addTab("Condições Comerciais", "fas-file-invoice-dollar", UIHelper.APPROVED_GREEN, buildCommercialTab());
 
-        // Ações à esquerda
+        // Actions on the left
         if (onEdit != null) {
             ModernButton editBtn = new ModernButton("Editar Cliente", UIHelper.ACCENT, UIHelper.ACCENT_HOVER);
             editBtn.setIcon(UIHelper.icon("fas-edit", 14, Color.WHITE));

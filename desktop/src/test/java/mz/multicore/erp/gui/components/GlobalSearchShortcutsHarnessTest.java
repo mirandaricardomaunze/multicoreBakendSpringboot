@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Testes automatizados para validação do SPEC docs/PESQUISA_GLOBAL_ATALHOS_SPEC.md
- * e HARNESS docs/PESQUISA_GLOBAL_ATALHOS_HARNESS.md.
+ * Automated tests validating SPEC docs/PESQUISA_GLOBAL_ATALHOS_SPEC.md
+ * and HARNESS docs/PESQUISA_GLOBAL_ATALHOS_HARNESS.md.
  */
 class GlobalSearchShortcutsHarnessTest {
 
@@ -112,7 +112,7 @@ class GlobalSearchShortcutsHarnessTest {
             assertFalse(dialog.isDisplayable(), "Diálogo deve ser fechado após execução");
         });
 
-        // Aguarda execução do runnable no EDT
+        // Waits for the runnable to run on the EDT
         Thread.sleep(100);
         assertTrue(actionExecuted.get(), "Acção deve ter sido executada no EDT");
     }

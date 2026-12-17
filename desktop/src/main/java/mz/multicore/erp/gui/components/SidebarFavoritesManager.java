@@ -12,8 +12,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Gestor thread-safe de Atalhos Favoritos da Barra Lateral executiva.
- * Persiste as escolhas do utilizador em formato JSON no diretório de dados do utilizador.
+ * Thread-safe manager of the executive Sidebar's Favourite Shortcuts.
+ * Persists the user's choices as JSON in the user's data directory.
  */
 public class SidebarFavoritesManager {
 
@@ -150,7 +150,7 @@ public class SidebarFavoritesManager {
         }
     }
 
-    /** Itens do menu que mudaram de nome: o favorito guardado continua a apontar para o mesmo ecrã. */
+    /** Menu items that were renamed: the saved favourite keeps pointing to the same screen. */
     static String renamedLabel(String label) {
         return "Stock & Armazéns".equalsIgnoreCase(label) ? "Stock" : label;
     }

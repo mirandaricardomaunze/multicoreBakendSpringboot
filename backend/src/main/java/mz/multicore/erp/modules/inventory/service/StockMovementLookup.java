@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Porta de leitura do ledger de movimentos de stock para os outros módulos
- * (docs/MODULE_DECOUPLING_SPEC.md §2). Movimentos só se registam pelo {@link StockMovementService}.
+ * Read port for the stock movement ledger for the other modules
+ * (docs/MODULE_DECOUPLING_SPEC.md §2). Movements are only recorded through {@link StockMovementService}.
  */
 @Service
 @Transactional(readOnly = true)
@@ -22,12 +22,12 @@ public class StockMovementLookup {
         this.movementRepository = movementRepository;
     }
 
-    /** Movimentos dos armazéns da empresa, dos mais recentes para os mais antigos. */
+    /** Movements of the company warehouses, from newest to oldest. */
     public List<StockMovement> listForCompany(Long companyId) {
         return movementRepository.findByCompanyId(companyId);
     }
 
-    /** Ids dos artigos que já têm algum movimento no armazém (stock inicial só entra sem movimentos). */
+    /** IDs of the items that already have some movement in the warehouse (initial stock is only allowed without movements). */
     public Set<Long> listProductIdsWithMovements(Long warehouseId) {
         return Set.copyOf(movementRepository.findProductIdsByWarehouseId(warehouseId));
     }

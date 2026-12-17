@@ -7,7 +7,7 @@ package mz.multicore.erp.modules.comercial.model;
  */
 public enum CreditNoteReason {
     RETURN,         // Cliente devolve produtos — restitui stock no armazém
-    DISCOUNT,       // Desconto comercial pós-emissão da fatura
+    DISCOUNT,       // Commercial discount after the invoice was issued
     ERROR,          // Correção de valor / dado fiscal incorreto
-    CANCELLATION    // Anulação total da fatura
+    CANCELLATION    // Full cancellation of the invoice
 }

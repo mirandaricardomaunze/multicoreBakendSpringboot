@@ -19,7 +19,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Pesquisa e selecção tipada de produtos nos formulários operacionais. */
+/** Typed product search and selection in operational forms. */
 public final class ProductSearchComboBox extends SearchableComboBox<ProductDTO> {
     private Consumer<ProductDTO> onLookupSelected;
     private Runnable onLookupRequested;

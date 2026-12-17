@@ -15,7 +15,7 @@ import java.math.RoundingMode;
 import java.util.List;
 
 /**
- * Construtor dos blocos de resumo/totais, carga e assinaturas dos documentos de transferência.
+ * Builder of the summary/totals, load and signature blocks of transfer documents.
  */
 @Component
 public class StockTransferPrintSummaryBuilder {

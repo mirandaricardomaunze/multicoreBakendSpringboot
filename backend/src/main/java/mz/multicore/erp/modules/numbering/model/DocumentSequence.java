@@ -5,12 +5,12 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Contador persistido por (empresa, série, ano) usado para emitir números de documento
- * sequenciais e sem saltos (gapless), como exigido pela AT/SAF-T.
+ * Counter persisted per (company, series, year) used to issue sequential, gapless
+ * document numbers, as required by the AT/SAF-T.
  *
- * A numeração é <b>por empresa</b>: cada empresa (contribuinte/NUIT) tem a sua própria sequência,
- * pelo que não há saltos causados por documentos de outras empresas. O acesso concorrente é
- * serializado por bloqueio pessimista no {@code DocumentNumberService}.
+ * Numbering is <b>per company</b>: each company (taxpayer/NUIT) has its own sequence,
+ * so there are no gaps caused by documents from other companies. Concurrent access is
+ * serialised by a pessimistic lock in {@code DocumentNumberService}.
  */
 @Entity
 @Table(
@@ -33,7 +33,7 @@ public class DocumentSequence {
     @Column(name = "series", nullable = false)
     private String series;
 
-    // "year" é palavra reservada em SQL (H2/Postgres) — mapear para coluna não-reservada.
+    // "year" is a reserved word in SQL (H2/Postgres) — map to a non-reserved column.
     @Column(name = "doc_year", nullable = false)
     private int year;
 

@@ -7,8 +7,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * Motor de cálculo de depreciação de activos fixos segundo as regras fiscais moçambicanas (IRPC / PGC-NIRF).
- * Aplica o método das quotas constantes (depreciação linear mensal).
+ * Depreciation calculation engine for fixed assets under Mozambican tax rules (IRPC / PGC-NIRF).
+ * Applies the straight-line method (constant monthly instalments).
  */
 @Component
 public class AssetDepreciationEngine {
@@ -16,8 +16,8 @@ public class AssetDepreciationEngine {
     private static final BigDecimal TWELVE = BigDecimal.valueOf(12);
 
     /**
-     * Calcula o valor da quota mensal de depreciação:
-     * Quota Mensal = (Custo de Aquisição - Valor Residual) * (Taxa Anual / 12)
+     * Calculates the monthly depreciation instalment:
+     * Monthly Instalment = (Acquisition Cost - Residual Value) * (Annual Rate / 12)
      */
     public BigDecimal calculateMonthlyDepreciation(Asset asset) {
         if (asset.getAcquisitionCost() == null || asset.getAnnualDepreciationRate() == null) {
@@ -37,7 +37,7 @@ public class AssetDepreciationEngine {
         BigDecimal theoreticalMonthly = depreciableBase.multiply(monthlyRate)
                 .setScale(2, RoundingMode.HALF_UP);
 
-        // Não pode depreciar além do valor residual
+        // Cannot depreciate beyond the residual value
         BigDecimal remainingDepreciable = asset.getNetBookValue()
                 .subtract(asset.getResidualValue() != null ? asset.getResidualValue() : BigDecimal.ZERO);
 

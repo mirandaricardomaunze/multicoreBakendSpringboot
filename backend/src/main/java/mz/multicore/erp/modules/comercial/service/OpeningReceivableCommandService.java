@@ -18,11 +18,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Cria o documento "Saldo Inicial" (série SI) de uma factura em aberto trazida de outro ERP
- * (IMPORTACAO_DADOS_SPEC §5.2). Fica em {@code invoices} como {@link InvoiceDocumentKind#OPENING_BALANCE}, emitido e
- * por receber, para se cobrar e liquidar como uma factura; não tem linhas nem IVA, não publica evento de venda e por
- * isso não gera lançamento contabilístico. Numeração própria por empresa ({@code SI-aaaa/n}); o número original fica
- * guardado e, com o cliente, é a chave: a mesma dívida nunca entra duas vezes.
+ * Creates the "Saldo Inicial" document (series SI) for an open invoice brought from another ERP
+ * (IMPORTACAO_DADOS_SPEC §5.2). It stays in {@code invoices} as {@link InvoiceDocumentKind#OPENING_BALANCE}, issued and
+ * receivable, to be collected and settled like an invoice; it has no lines or VAT, publishes no sales event and
+ * therefore generates no accounting entry. Own numbering per company ({@code SI-aaaa/n}); the original number is
+ * stored and, together with the customer, is the key: the same debt never enters twice.
  */
 @Service
 public class OpeningReceivableCommandService {
@@ -40,7 +40,7 @@ public class OpeningReceivableCommandService {
         this.documentNumberService = documentNumberService;
     }
 
-    /** Grava o Saldo Inicial na empresa activa e devolve o número atribuído ({@code SI-aaaa/n}). */
+    /** Saves the Saldo Inicial in the active company and returns the assigned number ({@code SI-aaaa/n}). */
     @Transactional
     public String create(CreateOpeningReceivableRequest request) {
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
@@ -67,7 +67,7 @@ public class OpeningReceivableCommandService {
         return invoiceRepository.save(document).getInvoiceNumber();
     }
 
-    /** Valor &gt; 0 e data não futura (§5.2); o vencimento ≥ data é garantido por {@link Invoice#assignDueDate}. */
+    /** Amount &gt; 0 and date not in the future (§5.2); due date ≥ date is guaranteed by {@link Invoice#assignDueDate}. */
     private static void requireValidValues(CreateOpeningReceivableRequest request) {
         if (request.amount() == null || request.amount().signum() <= 0) {
             throw new BusinessRuleException("O valor em dívida tem de ser maior que zero.");

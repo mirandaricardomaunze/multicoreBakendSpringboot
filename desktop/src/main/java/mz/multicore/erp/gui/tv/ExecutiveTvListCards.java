@@ -22,7 +22,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
-/** Cartões de lista do painel de TV: ranking de artigos e últimas faturas. */
+/** List cards of the TV dashboard: item ranking and latest invoices. */
 public final class ExecutiveTvListCards {
 
     private static final int TOP_LIMIT = 5;
@@ -58,7 +58,7 @@ public final class ExecutiveTvListCards {
         return withBody("Últimas faturas", list, true, lightMode);
     }
 
-    /** Listas ficam no topo do cartão; estados vazios ficam centrados. */
+    /** Lists stay at the top of the card; empty states are centred. */
     private static JPanel withBody(String title, JComponent body, boolean isList, boolean lightMode) {
         JPanel card = ExecutiveTvComponents.card(lightMode, new BorderLayout(), 16);
         card.add(ExecutiveTvComponents.sectionHeader(title, null, lightMode), BorderLayout.NORTH);
@@ -79,7 +79,7 @@ public final class ExecutiveTvListCards {
         Color accent = rank == 1 ? UIHelper.PENDING_YELLOW : ExecutiveTvTheme.seriesColor(0);
         JPanel row = ExecutiveTvComponents.transparent(new BorderLayout(10, 4));
         JPanel badgeHolder = ExecutiveTvComponents.transparent(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 2));
-        badgeHolder.add(rankBadge(rank, accent, lightMode)); // sem esticar: o círculo mantém-se redondo
+        badgeHolder.add(rankBadge(rank, accent, lightMode)); // no stretching: the circle stays round
         row.add(badgeHolder, BorderLayout.WEST);
 
         JPanel line = ExecutiveTvComponents.transparent(new BorderLayout(8, 0));

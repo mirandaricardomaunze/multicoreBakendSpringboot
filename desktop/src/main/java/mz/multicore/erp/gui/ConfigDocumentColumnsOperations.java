@@ -10,7 +10,7 @@ import mz.multicore.erp.modules.documents.model.DocumentType;
 import javax.swing.*;
 
 /**
- * Operações de predefinições, DTOs e persistência assíncrona de colunas de documentos.
+ * Operations for presets, DTOs and asynchronous persistence of document columns.
  */
 public final class ConfigDocumentColumnsOperations {
 

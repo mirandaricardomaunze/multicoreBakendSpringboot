@@ -32,7 +32,7 @@ public class CreditNoteController {
         return ResponseEntity.ok(service.findById(id));
     }
 
-    /** Quantidades já devolvidas por linha de uma fatura (para limitar novas devoluções). */
+    /** Quantities already returned per invoice line (to limit new returns). */
     @GetMapping("/returned-quantities")
     public ResponseEntity<List<ReturnedQtyDTO>> returnedQuantities(@RequestParam Long invoiceId) {
         List<ReturnedQtyDTO> result = service.getReturnedQuantitiesByInvoiceLine(invoiceId)

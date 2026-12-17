@@ -19,7 +19,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Gestor do ciclo de vida, permissões de venda e contagem cega de armazéns.
+ * Manager of warehouse lifecycle, sales permissions and blind counting.
  */
 @Service
 public class WarehouseService {

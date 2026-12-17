@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Assinaturas e pagamentos da plataforma. Protegido pelo caminho /api/platform/** (superadmin). */
+/** Platform subscriptions and payments. Protected by the /api/platform/** path (superadmin). */
 @RestController
 @RequestMapping("/api/platform/subscriptions")
 public class SubscriptionController {
@@ -32,7 +32,7 @@ public class SubscriptionController {
         this.noticeService = noticeService;
     }
 
-    /** Envia à empresa, por email, o plano em vigor. Chamado pelo desktop logo depois de gravar o plano. */
+    /** Emails the company the plan in force. Called by the desktop right after the plan is saved. */
     @PostMapping("/{companyId}/plan-notice")
     public SubscriptionNoticeDTO sendPlanNotice(@PathVariable Long companyId) {
         return noticeService.sendPlanNotice(companyId);

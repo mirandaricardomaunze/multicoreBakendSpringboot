@@ -299,7 +299,7 @@ class AutomaticPostingServiceTest {
 
     @Test
     void faltasDescontadas_reduzemOCusto_naoSaoProveito() {
-        // Trabalho que não foi prestado não é receita da empresa: entra a reduzir o custo do mês.
+        // Work that was not performed is not company revenue: it reduces the month's cost.
         service.onPayslipPaid(new mz.multicore.erp.architecture.events.PayslipPaidEvent(
                 COMPANY_ID, 78L, "REC-2026/5", "João", HOJE,
                 new BigDecimal("30000.00"), new BigDecimal("1000.00"), BigDecimal.ZERO,
@@ -325,9 +325,9 @@ class AutomaticPostingServiceTest {
 
     @Test
     void planoSemAsContasDePessoal_naoLanca_masDeixaRasto() {
-        // Um plano semeado antes destas contas existirem está incompleto, não inexistente. Recusar o
-        // pagamento do salário por causa disso seria pior do que o problema — o salário está certo,
-        // o que falta é escriturá-lo. Por isso fica rasto a dizer o que fazer.
+        // A chart seeded before these accounts existed is incomplete, not missing. Refusing the
+        // salary payment because of that would be worse than the problem: the salary is correct,
+        // what is missing is posting it. So a trace is left saying what to do.
         when(chartOfAccountsService.hasAccounts(eq(COMPANY_ID), any(String[].class))).thenReturn(false);
 
         assertDoesNotThrow(() -> service.onPayslipPaid(salario()));

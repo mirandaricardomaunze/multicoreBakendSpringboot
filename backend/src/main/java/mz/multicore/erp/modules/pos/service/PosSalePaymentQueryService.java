@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-/** Valor entregue e troco das vendas POS, para o histórico mostrar o que foi gravado no pagamento. */
+/** Amount handed over and change for POS sales, so the history shows what was stored on the payment. */
 @Service
 public class PosSalePaymentQueryService {
 

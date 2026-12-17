@@ -11,7 +11,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Harness de validação estrutural da decomposição de SystemMonitoringService (Fase 119).
+ * Structural validation harness for the decomposition of SystemMonitoringService (Phase 119).
  */
 class SystemMonitoringServiceDecompositionHarnessTest {
 

@@ -5,8 +5,8 @@ import mz.multicore.erp.modules.documents.model.DocumentLogoPosition;
 import java.util.List;
 
 /**
- * Opções visuais do modelo de documento por empresa e tipo (MODELOS_DOCUMENTO_SPEC §3.1), além das
- * colunas e do rodapé de {@link DocumentColumnsDTO}. {@code accentColor} nulo = cor do tema por omissão.
+ * Visual options of the document template per company and type (MODELOS_DOCUMENTO_SPEC §3.1), in addition to the
+ * columns and footer of {@link DocumentColumnsDTO}. {@code accentColor} null = default theme colour.
  */
 public record DocumentTemplateDTO(
         String accentColor,
@@ -20,7 +20,7 @@ public record DocumentTemplateDTO(
         bankAccounts = bankAccounts == null ? List.of() : List.copyOf(bankAccounts);
     }
 
-    /** Modelo por omissão: sem cor própria, logótipo à esquerda, sem notas nem bancos, QR quando existir. */
+    /** Default template: no own colour, logo on the left, no notes nor banks, QR when available. */
     public static DocumentTemplateDTO defaults() {
         return new DocumentTemplateDTO(null, DocumentLogoPosition.LEFT, null, List.of(), true);
     }

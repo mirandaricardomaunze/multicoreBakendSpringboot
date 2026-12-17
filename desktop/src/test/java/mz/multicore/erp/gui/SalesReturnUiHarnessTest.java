@@ -50,14 +50,14 @@ class SalesReturnUiHarnessTest {
     @Test
     @DisplayName("Valida simulação de cálculo de devolução e conversão em percentagem de caixa (ex: 0.75)")
     void testPackagingBoxesCalculationOnReturn() {
-        // Exemplo da regra do utilizador: 3 embalagens de 4 de uma caixa -> 0.75 caixa
+        // Example of the user's rule: 3 packs of 4 in a box -> 0.75 box
         BigDecimal qtyToReturn = new BigDecimal("3.00");
         int unitsPerBox = 4;
 
         BigDecimal boxes = qtyToReturn.divide(BigDecimal.valueOf(unitsPerBox), 2, RoundingMode.HALF_UP);
         assertEquals(new BigDecimal("0.75"), boxes);
 
-        // Se o produto não tiver caixa, usa 0.00 em vez de travessão
+        // If the product has no box, use 0.00 instead of a dash
         BigDecimal noBox = new BigDecimal("0.00");
         assertEquals(new BigDecimal("0.00"), noBox);
     }

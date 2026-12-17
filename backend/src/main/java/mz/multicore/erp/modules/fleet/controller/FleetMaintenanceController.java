@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/** Manutenção da frota: registos, plano de revisão por viatura e alertas de revisão. */
+/** Fleet maintenance: records, per-vehicle service plan and service alerts. */
 @RestController
 @RequestMapping("/api/fleet")
 public class FleetMaintenanceController {
@@ -27,7 +27,7 @@ public class FleetMaintenanceController {
         return ResponseEntity.ok(maintenanceService.record(request));
     }
 
-    /** Todas as manutenções da empresa, ou só as de uma viatura. */
+    /** All the company's maintenance records, or only those of one vehicle. */
     @GetMapping("/maintenance")
     public ResponseEntity<List<VehicleMaintenanceDTO>> list(@RequestParam(required = false) Long vehicleId) {
         return ResponseEntity.ok(maintenanceService.list(vehicleId));

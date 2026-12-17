@@ -78,7 +78,7 @@ class ComprasPanelDecompositionHarnessTest {
         ComprasPanel panel = new ComprasPanel(purchaseApi, invApi, comApi, finApi, stmtApi);
 
         assertNotNull(panel.tabbedPane, "JTabbedPane deve ser instanciado");
-        // 2026-12-04: "Divergências e Devoluções" (divergências de recepção e notas DF) entrou depois de Contas a Pagar.
+        // 2026-12-04: "Divergências e Devoluções" (receiving discrepancies and DF notes) was added after Contas a Pagar.
         assertEquals(9, panel.tabbedPane.getTabCount(), "Todas as 9 abas de compras devem estar presentes");
         assertEquals("Faturas de Compra (V/FT)", panel.tabbedPane.getTitleAt(0));
         assertEquals("Reposição", panel.tabbedPane.getTitleAt(1));

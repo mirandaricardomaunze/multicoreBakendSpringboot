@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Teste de homologação estrutural da decomposição de ApprovalDetailsDialog (Fase 76).
- * Valida limites estritos de linhas, ausência de JOptionPane e delegações canónicas.
+ * Structural acceptance test for the decomposition of ApprovalDetailsDialog (Phase 76).
+ * Validates strict line limits, absence of JOptionPane and canonical delegations.
  */
 class ApprovalDetailsDialogDecompositionHarnessTest {
 

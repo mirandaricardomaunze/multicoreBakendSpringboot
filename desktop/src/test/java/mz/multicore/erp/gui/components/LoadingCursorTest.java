@@ -8,10 +8,10 @@ import java.awt.Cursor;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Regressão do cursor de loading preso: o {@code loadAsync} guardava o cursor anterior da
- * janela e repunha-o no fim. Com dois carregamentos sobrepostos (um painel que carrega várias
- * tabelas), o segundo guardava o cursor de <i>espera</i> do primeiro e repunha-o — a janela
- * ficava com o cursor azul de loading por cima da aplicação, para sempre.
+ * Regression for the stuck loading cursor: {@code loadAsync} saved the window's previous
+ * cursor and restored it at the end. With two overlapping loads (a panel that loads several
+ * tables), the second saved the first one's <i>wait</i> cursor and restored it, so the window
+ * kept the blue loading cursor over the application forever.
  */
 class LoadingCursorTest {
 
@@ -28,7 +28,7 @@ class LoadingCursorTest {
             UIHelper.beginLoading(window);   // 2.ª tabela entra enquanto a 1.ª ainda corre
             assertEquals(WAIT, window.getCursor());
 
-            UIHelper.endLoading(window);     // a 1.ª termina — ainda há uma em curso
+            UIHelper.endLoading(window);     // the 1st finishes; one is still in progress
             assertEquals(WAIT, window.getCursor(), "ainda há um carregamento activo");
 
             UIHelper.endLoading(window);     // a última termina
@@ -56,7 +56,7 @@ class LoadingCursorTest {
     void endLoadingASolta_naoDesequilibraAContagem() {
         JFrame window = new JFrame();
         try {
-            UIHelper.endLoading(window); // erro que chega sem begin correspondente
+            UIHelper.endLoading(window); // error that arrives without a matching begin
             assertEquals(0, UIHelper.activeLoads(window));
 
             UIHelper.beginLoading(window);

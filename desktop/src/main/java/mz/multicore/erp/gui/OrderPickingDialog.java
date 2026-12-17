@@ -210,7 +210,7 @@ public class OrderPickingDialog {
         };
         updateProgress.run();
 
-        // Ação do leitor de código de barras
+        // Barcode reader action
         scanField.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {

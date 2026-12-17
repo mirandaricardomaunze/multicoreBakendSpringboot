@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Harness de testes e auditoria para a decomposição modular do PrintPreviewDialog.
+ * Test and audit harness for the modular decomposition of PrintPreviewDialog.
  */
 class PrintPreviewDialogDecompositionHarnessTest {
 

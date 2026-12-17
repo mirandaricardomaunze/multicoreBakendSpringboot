@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * Cliente HTTP especializado para guias de remessa (GR) e transferências de reposição.
+ * Specialised HTTP client for delivery guides (GR) and replenishment transfers.
  */
 @Component
 @Profile("desktop")

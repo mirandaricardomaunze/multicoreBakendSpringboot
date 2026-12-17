@@ -13,7 +13,7 @@ import javax.swing.*;
 import java.time.LocalDate;
 
 /**
- * Diálogo modal para registo de faltas e remoção de ausências.
+ * Modal dialog for recording absences and removing absence records.
  */
 final class HRAbsenceFormDialog {
 

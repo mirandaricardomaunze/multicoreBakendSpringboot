@@ -15,10 +15,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Importação de fornecedores por CSV (IMPORTACAO_DADOS_SPEC §4.2). Cada linha é convertida no mesmo
- * {@link CreateSupplierRequest} do registo manual e validada pelas mesmas regras: NUIT obrigatório e
- * válido, email opcional (se vier, válido), telefone moçambicano. A chave é o NUIT na empresa activa:
- * já existe → {@code JÁ EXISTE}; fornecedores não são partilhados entre empresas.
+ * CSV import of suppliers (IMPORTACAO_DADOS_SPEC §4.2). Each row is converted into the same
+ * {@link CreateSupplierRequest} as manual registration and validated by the same rules: NUIT required and
+ * valid, email optional (valid if present), Mozambican phone number. The key is the NUIT in the active company:
+ * already exists → {@code JÁ EXISTE}; suppliers are not shared between companies.
  */
 @Service
 public class SupplierImportService {
@@ -44,12 +44,12 @@ public class SupplierImportService {
         this.supplierLookup = supplierLookup;
     }
 
-    /** Lê o ficheiro e classifica cada linha na empresa activa, sem gravar nada (§3.1 passo 2). */
+    /** Reads the file and classifies each row in the active company without saving anything (§3.1 step 2). */
     public ImportPreviewDTO preview(byte[] content) {
         return plan(content).preview();
     }
 
-    /** Classificação com o pedido de cada linha válida; base da pré-visualização e da confirmação. */
+    /** Classification with the request for each valid row; basis for the preview and the confirmation. */
     ImportPlan<CreateSupplierRequest> plan(byte[] content) {
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
         CsvTable table = reader.read(content, REQUIRED_COLUMNS, OPTIONAL_COLUMNS);
@@ -97,6 +97,6 @@ public class SupplierImportService {
         columns.put("phone", PHONE);
         columns.put("address", ADDRESS);
         columns.put("contactPerson", CONTACT);
-        return Collections.unmodifiableMap(columns); // mantém a ordem das colunas do modelo
+        return Collections.unmodifiableMap(columns); // keeps the template's column order
     }
 }

@@ -15,8 +15,8 @@ import java.awt.GridLayout;
 import java.math.BigDecimal;
 
 /**
- * Bloco de resumo partilhado pela visão consolidada e pela visão de unidade:
- * o cartão principal (faturado, % da meta, barra com ritmo esperado) e a fila de KPIs.
+ * Summary block shared by the consolidated view and the unit view:
+ * the main card (invoiced, % of goal, bar with expected pace) and the KPI row.
  */
 public final class ExecutiveTvSummaryBuilder {
 
@@ -28,7 +28,7 @@ public final class ExecutiveTvSummaryBuilder {
         return String.format("%,.2f MT", value != null ? value : BigDecimal.ZERO);
     }
 
-    /** Cartão principal à esquerda e KPIs 2×2 à direita: deixa altura livre para as unidades. */
+    /** Main card on the left and 2×2 KPIs on the right: leaves free height for the units. */
     public static JPanel build(String title, ExecutiveTvMetrics m, boolean lightMode, Runnable onEditGoals) {
         JPanel summary = ExecutiveTvComponents.transparent(new BorderLayout(ExecutiveTvComponents.GAP, 0));
         summary.add(buildHero(title, m, lightMode, onEditGoals), BorderLayout.CENTER);

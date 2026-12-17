@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Utilitários de sanitização, parsing e validações semânticas de campos de produto.
+ * Utilities for sanitising, parsing and semantic validation of product fields.
  */
 final class StockProductFormValidator {
 

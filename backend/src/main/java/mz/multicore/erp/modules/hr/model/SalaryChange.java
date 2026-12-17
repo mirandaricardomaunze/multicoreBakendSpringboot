@@ -20,16 +20,16 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Alteração salarial (ou de função/departamento) com <b>data de efeito</b>.
- * Ver docs/RH_COMPLETO_SPEC.md §B4.
+ * Salary change (or role/department change) with an <b>effective date</b>.
+ * See docs/RH_COMPLETO_SPEC.md §B4.
  *
- * <p>Antes disto, {@code updateEmployee} sobrepunha o {@code baseSalary}: o valor anterior não
- * ficava em lado nenhum, nem quem o mudou, nem porquê, nem a partir de quando. É o mesmo defeito
- * da margem histórica que a V37 corrigiu no comercial, transposto para os salários.
+ * <p>Before this, {@code updateEmployee} overwrote {@code baseSalary}: the previous value was not
+ * kept anywhere, nor who changed it, nor why, nor since when. It is the same defect as the historical margin
+ * that V37 fixed on the commercial side, transposed to salaries.
  *
- * <p>A consequência que dói é a segunda: <b>o recibo de Março tem de usar o salário de Março</b>.
- * Sem histórico, reprocessar Março em Setembro pagava ao valor de Setembro — e ninguém reparava,
- * porque o número parecia perfeitamente normal.
+ * <p>The consequence that hurts is the second: <b>the March payslip must use the March salary</b>.
+ * Without history, reprocessing March in September paid at the September value, and nobody noticed,
+ * because the number looked perfectly normal.
  */
 @Entity
 @Table(name = "salary_changes")
@@ -45,12 +45,12 @@ public class SalaryChange extends BaseEntity {
     @JoinColumn(name = "employee_id", nullable = false)
     private Employee employee;
 
-    /** Redundante com {@code employee.company}, mas é por aqui que se filtra a empresa activa. */
+    /** Redundant with {@code employee.company}, but this is what the active company is filtered by. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "company_id", nullable = false)
     private Company company;
 
-    /** O que se ganhava antes. Nulo só na primeira alteração de um colaborador. */
+    /** What was earned before. Null only on an employee's first change. */
     @Column(name = "previous_salary", precision = 19, scale = 2)
     private BigDecimal previousSalary;
 
@@ -58,8 +58,8 @@ public class SalaryChange extends BaseEntity {
     private BigDecimal newSalary;
 
     /**
-     * A partir de quando vale. É o campo que carrega o bloco: sem ele, "o salário" é só o último
-     * número escrito, e o passado deixa de ser reconstituível.
+     * Since when it applies. This is the field that carries the block: without it, "the salary" is just the last
+     * number written, and the past can no longer be reconstructed.
      */
     @Column(name = "effective_date", nullable = false)
     private LocalDate effectiveDate;
@@ -68,7 +68,7 @@ public class SalaryChange extends BaseEntity {
     @Column(name = "reason", nullable = false, length = 20)
     private SalaryChangeReason reason;
 
-    /** Função a partir desta data, quando a alteração também a muda. Nulo mantém a anterior. */
+    /** Role from this date, when the change also changes it. Null keeps the previous one. */
     @Column(name = "job_title", length = 120)
     private String jobTitle;
 
@@ -81,7 +81,7 @@ public class SalaryChange extends BaseEntity {
     @Column(name = "notes", length = 500)
     private String notes;
 
-    /** Esta alteração já produz efeito na data dada. */
+    /** This change already takes effect on the given date. */
     public boolean appliesOn(LocalDate date) {
         return date != null && !date.isBefore(effectiveDate);
     }

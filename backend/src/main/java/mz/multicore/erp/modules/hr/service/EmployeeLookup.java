@@ -14,10 +14,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Porta de leitura de colaboradores do RH para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
- * Recibos de vencimento e contratos de trabalho, pouco lidos fora do RH, ficam aqui por serem do agregado
- * mais próximo. Escritas alheias passam por {@link EmployeeCommandService}. As entidades devolvidas servem
- * só para relações JPA dentro do backend e nunca saem para um Controller.
+ * Read port for HR employees, for other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Payslips and employment contracts, rarely read outside HR, live here because they belong to the closest
+ * aggregate. Writes from other modules go through {@link EmployeeCommandService}. The returned entities are meant
+ * only for JPA relations within the backend and never leave through a Controller.
  */
 @Service
 @Transactional(readOnly = true)
@@ -39,7 +39,7 @@ public class EmployeeLookup {
         this.contractRepository = contractRepository;
     }
 
-    /** Colaborador pelo id; {@code BusinessRuleException("Colaborador não encontrado.")} se não existir. */
+    /** Employee by id; {@code BusinessRuleException("Colaborador não encontrado.")} if it does not exist. */
     public Employee require(Long id) {
         return find(id).orElseThrow(() -> new BusinessRuleException(NOT_FOUND));
     }
@@ -48,7 +48,7 @@ public class EmployeeLookup {
         return id == null ? Optional.empty() : employeeRepository.findById(id);
     }
 
-    /** Colaborador da empresa; {@code BusinessRuleException("Colaborador não encontrado nesta empresa.")}. */
+    /** Employee of the company; {@code BusinessRuleException("Colaborador não encontrado nesta empresa.")}. */
     public Employee requireForCompany(Long id, Long companyId) {
         return findForCompany(id, companyId).orElseThrow(() -> new BusinessRuleException(NOT_FOUND_IN_COMPANY));
     }
@@ -57,22 +57,22 @@ public class EmployeeLookup {
         return id == null ? Optional.empty() : employeeRepository.findByIdAndCompanyId(id, companyId);
     }
 
-    /** Colaboradores da empresa, ordenados pelo nome. */
+    /** Employees of the company, ordered by name. */
     public List<Employee> listForCompany(Long companyId) {
         return employeeRepository.findByCompanyIdOrderByName(companyId);
     }
 
-    /** Colaboradores da empresa no estado indicado (ex.: {@code "ACTIVE"}). */
+    /** Employees of the company in the given status (e.g. {@code "ACTIVE"}). */
     public List<Employee> listByStatusForCompany(Long companyId, String status) {
         return employeeRepository.findByCompanyIdAndStatus(companyId, status);
     }
 
-    /** Recibo de vencimento do colaborador no período (ano/mês), se já emitido. */
+    /** The employee's payslip for the period (year/month), if already issued. */
     public Optional<Payslip> findPayslip(Long employeeId, int year, int month) {
         return payslipRepository.findByEmployeeIdAndYearAndMonth(employeeId, year, month);
     }
 
-    /** Contrato de trabalho da empresa com o colaborador carregado; "Contrato não encontrado." se não existir. */
+    /** Employment contract of the company with the employee loaded; "Contrato não encontrado." if it does not exist. */
     public EmploymentContract requireContractForCompany(Long contractId, Long companyId) {
         return contractRepository.findByIdWithEmployeeAndCompanyId(contractId, companyId)
                 .orElseThrow(() -> new BusinessRuleException(CONTRACT_NOT_FOUND));

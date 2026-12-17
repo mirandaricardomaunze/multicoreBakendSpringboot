@@ -10,8 +10,8 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * Categoria de produto (Alimentação, Bebidas, Higiene, Limpeza, …).
- * Mantida simples — sem hierarquia — para a maioria das mercearias.
+ * Product category (Food, Beverages, Hygiene, Cleaning, …).
+ * Kept simple - no hierarchy - for most grocery stores.
  */
 @Entity
 @Table(name = "product_categories")
@@ -29,7 +29,7 @@ public class ProductCategory extends BaseEntity {
     @Column(name = "name", nullable = false)
     private String name;
 
-    /** Cor hex para destaque visual nos cards/labels (ex.: "#10B981"). */
+    /** Hex colour for visual highlighting on cards/labels (e.g. "#10B981"). */
     @Column(name = "color_hex", length = 9)
     private String colorHex;
 

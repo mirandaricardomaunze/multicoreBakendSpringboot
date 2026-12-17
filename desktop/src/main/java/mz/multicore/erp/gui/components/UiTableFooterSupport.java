@@ -6,7 +6,7 @@ import javax.swing.table.TableModel;
 import java.awt.*;
 import java.awt.event.*;
 
-/** Rodapé paginado automático e calha de selecção de linha das tabelas de listagem. */
+/** Automatic paginated footer and row-selection gutter of list tables. */
 final class UiTableFooterSupport {
 
     private UiTableFooterSupport() {}
@@ -161,7 +161,7 @@ final class UiTableFooterSupport {
         });
     }
 
-    /** Sem linhas, a coluna de selecção não tem função e parecia um defeito. */
+    /** With no rows, the selection column serves no purpose and looked like a defect. */
     private static void syncRowSelector(JScrollPane scroll, JTable table) {
         boolean hasRows = table.getModel().getRowCount() > 0;
         scroll.getRowHeader().setVisible(hasRows);

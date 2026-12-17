@@ -21,14 +21,14 @@ import java.awt.event.ComponentEvent;
 import java.awt.event.HierarchyEvent;
 import java.awt.event.MouseWheelEvent;
 
-/** Setas com tamanho de clique e roda do rato para as abas que não cabem na janela. */
+/** Click-sized arrows and mouse wheel for tabs that do not fit in the window. */
 final class UiTabScrollSupport {
 
     private static final int BUTTON_SIZE = 30;
 
     private UiTabScrollSupport() {}
 
-    /** UIResource é obrigatório: sem ele, o JTabbedPane trataria o botão como uma aba nova. */
+    /** UIResource is mandatory: without it, the JTabbedPane would treat the button as a new tab. */
     static JButton button(int direction) {
         return new TabScrollButton(direction);
     }
@@ -43,7 +43,7 @@ final class UiTabScrollSupport {
         });
     }
 
-    /** A aba activa pode ser escolhida por outro ecrã, com a barra escondida ou a janela já mais estreita. */
+    /** The active tab may be chosen by another screen, with the bar hidden or the window already narrower. */
     static void keepSelectedTabVisible(JTabbedPane tabs) {
         Runnable later = () -> SwingUtilities.invokeLater(() -> revealSelectedTab(tabs));
         tabs.addChangeListener(event -> later.run());
@@ -123,7 +123,7 @@ final class UiTabScrollSupport {
             return getPreferredSize();
         }
 
-        /** Desenhado aqui porque o JTabbedPane associa uma acção sem ícone a este botão. */
+        /** Drawn here because JTabbedPane associates an action without an icon with this button. */
         @Override
         protected void paintComponent(Graphics g) {
             String glyph = direction == SwingConstants.EAST ? "fas-chevron-right" : "fas-chevron-left";

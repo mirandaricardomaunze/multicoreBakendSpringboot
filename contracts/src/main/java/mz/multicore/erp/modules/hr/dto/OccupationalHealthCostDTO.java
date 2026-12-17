@@ -5,11 +5,11 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * O que a saúde ocupacional custou à empresa num intervalo, e a quem.
+ * What occupational health cost the company over an interval, and to whom.
  *
- * <p>O custo do exame de aptidão é <b>encargo do empregador</b> — nunca desconto ao trabalhador
- * (ver docs/CONFORMIDADE_LEGAL_MZ_SPEC.md §3). Este relatório existe para que esse encargo tenha
- * um número: sem ele, o dinheiro sai da tesouraria misturado com tudo o resto.
+ * <p>The cost of the fitness exam is an <b>employer expense</b> — never a deduction from the worker
+ * (see docs/CONFORMIDADE_LEGAL_MZ_SPEC.md §3). This report exists so that this expense has
+ * a number: without it, the money leaves the treasury mixed in with everything else.
  */
 public record OccupationalHealthCostDTO(
         LocalDate from, LocalDate to,

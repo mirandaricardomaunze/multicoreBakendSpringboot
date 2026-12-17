@@ -28,7 +28,7 @@ public class PurchaseController {
         this.discrepancyService = discrepancyService;
     }
 
-    /** Reposição automática: produtos abaixo do stock mínimo, com quantidade sugerida (em caixas). */
+    /** Automatic replenishment: products below minimum stock, with suggested quantity (in boxes). */
     @GetMapping("/reorder-suggestions")
     public ResponseEntity<List<ReorderSuggestionDTO>> reorderSuggestions(@RequestParam Long companyId) {
         return ResponseEntity.ok(reorderService.suggestions(companyId));
@@ -116,13 +116,13 @@ public class PurchaseController {
         return ResponseEntity.ok(discrepancyService.list(from, to));
     }
 
-    /** Só o que ainda há a reclamar ao fornecedor. */
+    /** Only what is still left to claim from the supplier. */
     @GetMapping("/discrepancies/open")
     public ResponseEntity<List<mz.multicore.erp.modules.purchases.dto.GoodsReceiptDiscrepancyDTO>> listOpenDiscrepancies() {
         return ResponseEntity.ok(discrepancyService.listOpen());
     }
 
-    /** Resumo por fornecedor, do que mais custou para o que menos custou. */
+    /** Summary per supplier, from the costliest to the least costly. */
     @GetMapping("/discrepancies/by-supplier")
     public ResponseEntity<List<mz.multicore.erp.modules.purchases.dto.SupplierDiscrepancyDTO>> discrepanciesBySupplier(
             @RequestParam @org.springframework.format.annotation.DateTimeFormat(
@@ -158,7 +158,7 @@ public class PurchaseController {
             @RequestParam java.math.BigDecimal amount,
             @RequestParam Long financeAccountId,
             @RequestParam(required = false) String reference,
-            /* Câmbio do pagamento numa compra em moeda estrangeira; vazio = o proposto pela tabela (SPEC §3.4). */
+            /* Exchange rate of the payment on a foreign-currency purchase; empty = the one proposed by the rate table (SPEC §3.4). */
             @RequestParam(required = false) java.math.BigDecimal exchangeRate) {
         return ResponseEntity.ok(purchaseService.registerSupplierPayment(id, amount, financeAccountId, reference,
                 exchangeRate));

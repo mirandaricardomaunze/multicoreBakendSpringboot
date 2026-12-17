@@ -3,8 +3,8 @@ package mz.multicore.erp.modules.comercial.dto;
 import java.time.LocalDate;
 
 /**
- * Agendar ou reagendar a entrega de uma guia de remessa aprovada: dia, período ({@code MORNING} /
- * {@code AFTERNOON}) e viatura da frota. As regras vivem no serviço (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.1).
+ * Schedule or reschedule the delivery of an approved delivery note: day, period ({@code MORNING} /
+ * {@code AFTERNOON}) and fleet vehicle. The rules live in the service (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.1).
  */
 public record ScheduleDeliveryRequest(
         LocalDate scheduledDate,

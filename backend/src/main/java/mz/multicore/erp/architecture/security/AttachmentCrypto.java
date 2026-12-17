@@ -14,36 +14,36 @@ import java.util.Arrays;
 import java.util.Base64;
 
 /**
- * Cifra em repouso para anexos guardados na base de dados — hoje, os comprovativos dos exames de
- * saúde ocupacional. Ver docs/CONFORMIDADE_LEGAL_MZ_SPEC.md §5.
+ * Encryption at rest for attachments stored in the database — currently the proofs of
+ * occupational health exams. See docs/CONFORMIDADE_LEGAL_MZ_SPEC.md §5.
  *
- * <p><b>Porque é que isto existe.</b> Um comprovativo de exame médico é um documento clínico de uma
- * pessoa identificada. Guardado em claro, está legível para quem tenha a base de dados <i>ou um
- * backup</i> — e os backups saem da máquina. A base de dados protege o acesso pela aplicação; não
- * protege o ficheiro que alguém copia.
+ * <p><b>Why this exists.</b> A medical exam proof is a clinical document about an identified
+ * person. Stored in clear, it is readable by anyone who has the database <i>or a
+ * backup</i> — and backups leave the machine. The database protects access through the application; it does not
+ * protect a file that someone copies.
  *
- * <p><b>Três decisões que fazem isto ser seguro de instalar numa loja já a funcionar:</b>
+ * <p><b>Three decisions that make this safe to install in a store that is already running:</b>
  *
  * <ol>
- *   <li><b>Os dados dizem o que são.</b> O que é cifrado leva o prefixo {@code MCE1}. Ler um blob
- *       sem esse prefixo devolve-o tal e qual: os anexos gravados antes desta alteração continuam a
- *       abrir, sem migração e sem janela em que ninguém consegue ler nada.
- *   <li><b>Sem chave, não cifra — excepto em produção.</b> Com
- *       {@code security.attachment-key.required=true}, o servidor recusa arrancar sem chave, para um
- *       documento clínico nunca ficar em claro por esquecimento.
- *   <li><b>Mas nunca falha em silêncio.</b> Se o blob está cifrado e a chave falta ou está errada, a
- *       leitura é <b>recusada com a razão</b>. Devolver bytes ilegíveis a fingir que são o ficheiro
- *       é como um anexo se perde sem ninguém dar por isso.
+ *   <li><b>The data says what it is.</b> Encrypted data carries the {@code MCE1} prefix. Reading a blob
+ *       without that prefix returns it as is: attachments saved before this change still
+ *       open, with no migration and no window in which nobody can read anything.
+ *   <li><b>No key, no encryption — except in production.</b> With
+ *       {@code security.attachment-key.required=true}, the server refuses to start without a key, so a
+ *       clinical document is never left in clear by oversight.
+ *   <li><b>But it never fails silently.</b> If the blob is encrypted and the key is missing or wrong, the
+ *       read is <b>refused with the reason</b>. Returning unreadable bytes as if they were the file
+ *       is how an attachment gets lost without anyone noticing.
  * </ol>
  *
- * <p>AES-256-GCM: cifra e autentica na mesma operação, pelo que um anexo adulterado na base de
- * dados é detectado em vez de descodificado. O IV é aleatório por anexo e viaja com ele — reutilizar
- * um IV em GCM é a única forma de partir este esquema, e assim não há onde o reutilizar.
+ * <p>AES-256-GCM: encrypts and authenticates in the same operation, so an attachment tampered with in the
+ * database is detected instead of decoded. The IV is random per attachment and travels with it — reusing
+ * an IV in GCM is the only way to break this scheme, and this way there is nowhere to reuse it.
  */
 @Component
 public class AttachmentCrypto {
 
-    /** Marca de formato. Quatro bytes que dizem "isto está cifrado, versão 1". */
+    /** Format marker. Four bytes saying "this is encrypted, version 1". */
     static final byte[] MAGIC = {'M', 'C', 'E', '1'};
     private static final int IV_BYTES = 12;
     private static final int TAG_BITS = 128;
@@ -69,7 +69,7 @@ public class AttachmentCrypto {
         return key != null;
     }
 
-    /** Cifra para guardar. Sem chave configurada, devolve o conteúdo tal e qual. */
+    /** Encrypts for storage. With no key configured, returns the content unchanged. */
     public byte[] protect(byte[] plain) {
         if (plain == null || plain.length == 0 || key == null) {
             return plain;
@@ -91,7 +91,7 @@ public class AttachmentCrypto {
         }
     }
 
-    /** Decifra o que estiver cifrado. O que foi gravado em claro antes desta alteração passa igual. */
+    /** Decrypts whatever is encrypted. Data stored in clear before this change passes through unchanged. */
     public byte[] reveal(byte[] stored) {
         if (!isEncrypted(stored)) {
             return stored;

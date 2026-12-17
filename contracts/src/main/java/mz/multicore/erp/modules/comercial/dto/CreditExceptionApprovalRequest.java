@@ -7,9 +7,9 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 /**
- * Pedido de excepção comercial para desbloqueio de venda a cliente em risco de crédito.
+ * Commercial exception request to unblock a sale to a client at credit risk.
  *
- * <p>O motivo mínimo (10 caracteres) é regra de negócio do {@code CreditRiskService}.
+ * <p>The minimum reason length (10 characters) is a business rule of {@code CreditRiskService}.
  */
 public record CreditExceptionApprovalRequest(
         @NotNull(message = "O cliente é obrigatório.")

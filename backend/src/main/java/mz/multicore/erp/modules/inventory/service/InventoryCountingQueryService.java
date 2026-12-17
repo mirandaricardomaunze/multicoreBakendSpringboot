@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.function.Function;
 
-/** Consultas tenant-scoped, stock esperado e projecção DTO (com a regra de visibilidade por perfil) de inventário físico. */
+/** Tenant-scoped queries, expected stock and DTO projection (with the profile-based visibility rule) for physical inventory. */
 @Component
 public class InventoryCountingQueryService {
 
@@ -50,7 +50,7 @@ public class InventoryCountingQueryService {
                 .filter(q -> q != null).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    /** Stock de um artigo num só armazém: o esperado de uma contagem física (SPEC-ICF §5.2). */
+    /** Stock of one item in a single warehouse: the expected quantity of a physical count (SPEC-ICF §5.2). */
     public BigDecimal warehouseStock(Long productId, Long warehouseId) {
         return stockRepository.findByProductIdAndWarehouseId(productId, warehouseId)
                 .map(Stock::getQuantity)

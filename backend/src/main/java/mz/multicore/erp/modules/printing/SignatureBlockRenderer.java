@@ -5,18 +5,18 @@ import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 
 /**
- * Bloco de assinaturas dos documentos A4: duas linhas, com o rótulo de cada lado.
+ * Signature block of A4 documents: two lines, with a label on each side.
  *
- * <p>Estava escrito <b>duas vezes</b> — {@code DeliveryGuidePrintService} e
- * {@code QuotationPrintService}, o mesmo {@code signatureCell} copiado — e a encomenda profissional
- * ia escrevê-lo uma terceira. É a forma exacta do defeito que o {@link ClientBlockRenderer} já
- * corrigiu: documentos iguais por coincidência de manutenção, não por construção.
+ * <p>It was written <b>twice</b> ({@code DeliveryGuidePrintService} and
+ * {@code QuotationPrintService}, the same {@code signatureCell} copied), and the professional order
+ * was going to write it a third time. It is exactly the defect that {@link ClientBlockRenderer} already
+ * fixed: documents that are alike by maintenance coincidence, not by construction.
  *
- * <p>Só os rótulos mudam entre documentos, porque só isso é que muda mesmo:
+ * <p>Only the labels change between documents, because that is all that really changes:
  * <ul>
- *   <li>Guia de Remessa — "O Expedidor" / "Recebi em conformidade (Destinatário)"</li>
- *   <li>Cotação — "Pela empresa" / "Aceite pelo cliente (nome, assinatura e data)"</li>
- *   <li>Encomenda — "Pela empresa" / "Confirmação do cliente"</li>
+ *   <li>Delivery Note - "O Expedidor" / "Recebi em conformidade (Destinatário)"</li>
+ *   <li>Quotation - "Pela empresa" / "Aceite pelo cliente (nome, assinatura e data)"</li>
+ *   <li>Order - "Pela empresa" / "Confirmação do cliente"</li>
  * </ul>
  */
 public final class SignatureBlockRenderer {

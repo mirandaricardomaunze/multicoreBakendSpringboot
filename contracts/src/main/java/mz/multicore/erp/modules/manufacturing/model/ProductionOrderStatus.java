@@ -1,7 +1,7 @@
 package mz.multicore.erp.modules.manufacturing.model;
 
 /**
- * Estados da ordem de produção industrial / transformação.
+ * Statuses of the industrial production / transformation order.
  */
 public enum ProductionOrderStatus {
     DRAFT("Rascunho"),

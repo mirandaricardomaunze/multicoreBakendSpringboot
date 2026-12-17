@@ -5,18 +5,18 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.Instant;
 
-/** Activa a verificação em dois passos nos testes do portal (PORTAL_GESTOR_SPEC §3.1). */
+/** Enables two-step verification in the portal tests (PORTAL_GESTOR_SPEC §3.1). */
 final class PortalTwoFactorFixture {
 
     private PortalTwoFactorFixture() {
     }
 
-    /** @return o segredo TOTP, com o intervalo actual libertado para o login seguinte */
+    /** @return the TOTP secret, with the current time step released for the next login */
     static String enable(AccountSecurityService accountSecurity, JdbcTemplate jdbc, String username) {
         disable(jdbc, username);
         String secret = accountSecurity.beginTwoFactorSetup(username).secret();
         accountSecurity.confirmTwoFactorSetup(username, currentCode(secret));
-        // O código da configuração fica gasto; o teste liberta o intervalo para o login seguinte.
+        // The setup code is spent; the test releases the time step for the next login.
         jdbc.update("update app_users set last_totp_step = null where username = ?", username);
         return secret;
     }

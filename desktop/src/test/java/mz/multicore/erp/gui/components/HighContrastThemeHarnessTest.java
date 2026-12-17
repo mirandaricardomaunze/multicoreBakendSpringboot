@@ -13,9 +13,9 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Harness automatizado de validação do Modo de Alto Contraste Acessível (HARNESS-HCON-001).
- * Verifica conformidade estrita com WCAG 2.1 AAA, integridade da paleta canónica,
- * transições de ciclo e limites de arquitetura Swing.
+ * Automated harness validating the accessible High Contrast Mode (HARNESS-HCON-001).
+ * Checks strict WCAG 2.1 AAA compliance, integrity of the canonical palette,
+ * cycle transitions and Swing architecture limits.
  */
 class HighContrastThemeHarnessTest {
 

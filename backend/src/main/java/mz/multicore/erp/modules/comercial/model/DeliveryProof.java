@@ -8,9 +8,9 @@ import mz.multicore.erp.architecture.BaseEntity;
 import java.time.LocalDateTime;
 
 /**
- * Prova de entrega de uma guia de remessa: quem recebeu, quando e quem registou; assinatura e foto opcionais,
- * guardadas na BD (nunca no disco do servidor). Imutável depois de criada (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.2).
- * Fica numa tabela própria para que as imagens não pesem na leitura das guias.
+ * Proof of delivery of a delivery guide: who received it, when and who recorded it; optional signature and photo,
+ * stored in the DB (never on the server disk). Immutable once created (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.2).
+ * It lives in its own table so the images do not weigh on reading the guides.
  */
 @Entity
 @Table(name = "delivery_proofs", uniqueConstraints = @UniqueConstraint(

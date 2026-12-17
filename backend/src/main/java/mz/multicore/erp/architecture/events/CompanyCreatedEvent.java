@@ -1,4 +1,4 @@
 package mz.multicore.erp.architecture.events;
 
-/** Facto emitido quando uma empresa nova entra na plataforma. */
+/** Fact emitted when a new company joins the platform. */
 public record CompanyCreatedEvent(Long companyId) {}

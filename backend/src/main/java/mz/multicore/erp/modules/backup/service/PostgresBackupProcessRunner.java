@@ -28,7 +28,7 @@ public class PostgresBackupProcessRunner {
         runForOutput(command, tool);
     }
 
-    /** Corre o comando e devolve o que escreveu; falha com a saída quando o código não é zero. */
+    /** Runs the command and returns what it wrote; fails with the output when the exit code is not zero. */
     public String runForOutput(List<String> command, String tool) {
         ProcessBuilder pb = new ProcessBuilder(command);
         pb.redirectErrorStream(true);

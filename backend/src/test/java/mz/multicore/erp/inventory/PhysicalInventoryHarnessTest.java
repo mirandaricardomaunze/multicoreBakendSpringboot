@@ -122,7 +122,7 @@ public class PhysicalInventoryHarnessTest {
         assertEquals(InventoryStatus.CLOSED, session.status());
         assertNotNull(session.endDate());
 
-        // 6. Verificar se o stock real dos produtos foi ajustado
+        // 6. Check whether the products' real stock was adjusted
         BigDecimal newStockA = inventoryService.getStocksByWarehouse(testWarehouse.getId()).stream()
                 .filter(s -> s.getProduct().getId().equals(prodA.getId()))
                 .map(s -> s.getQuantity())

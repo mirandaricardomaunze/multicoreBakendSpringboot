@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Diálogo modal para criação de campanhas promocionais de loja. */
+/** Modal dialog for creating store promotional campaigns. */
 final class PromotionFormDialog {
 
     private PromotionFormDialog() {}

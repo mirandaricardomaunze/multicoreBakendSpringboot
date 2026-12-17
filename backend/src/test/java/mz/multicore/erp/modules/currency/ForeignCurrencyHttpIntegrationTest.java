@@ -27,10 +27,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Harness FX-12 (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3): endpoints da tabela de câmbios (criar e corrigir só
- * ADMIN, consultar quem regista compras), compra em moeda estrangeira com o câmbio proposto pela tabela e pagamento
- * com o câmbio do pagamento, sempre na empresa activa.
- * Utilizadores semeados: ana=ADMIN (PT+MZ), joao=MANAGER (PT). Password "password".
+ * Harness FX-12 (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3): exchange-rate table endpoints (create and correct only
+ * ADMIN, read by whoever records purchases), purchase in foreign currency with the rate proposed by the table and payment
+ * with the payment's rate, always in the active company.
+ * Seeded users: ana=ADMIN (PT+MZ), joao=MANAGER (PT). Password "password".
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:foreign-currency-http;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc
@@ -56,7 +56,7 @@ class ForeignCurrencyHttpIntegrationTest {
         assertThat(money(created, "rate")).isEqualByComparingTo("3.4512");
         long id = created.get("id").asLong();
 
-        // mesma moeda e data outra vez: regra de negócio, não erro técnico
+        // same currency and date again: business rule, not a technical error
         send(post("/api/exchange-rates"), admin, body).andExpect(status().isBadRequest());
 
         send(put("/api/exchange-rates/" + id), manager, "{\"rate\":3.5}").andExpect(status().isForbidden());
@@ -122,7 +122,7 @@ class ForeignCurrencyHttpIntegrationTest {
         assertThat(money(purchase, "baseTotalAmount")).isEqualByComparingTo("6390.55");
         long purchaseId = purchase.get("id").asLong();
 
-        // moeda fora da lista fechada é recusada como regra de negócio
+        // a currency outside the closed list is refused as a business rule
         send(post("/api/purchases"), manager, """
                 {"supplierId":%d,"warehouseId":%d,"companyId":%s,"currency":"GBP",
                  "lines":[{"productId":%d,"quantity":1,"unitPrice":50,"taxRate":0}]}"""
@@ -143,7 +143,7 @@ class ForeignCurrencyHttpIntegrationTest {
         assertThat(money(payable, "baseOutstanding")).as("60 × 63,9055").isEqualByComparingTo("3834.33");
     }
 
-    /** FX-13 (SPEC §3.3.1): PDFs de encomenda e compra com moeda e câmbio; só na empresa activa, MANAGER/ADMIN. */
+    /** FX-13 (SPEC §3.3.1): order and purchase PDFs with currency and rate; only in the active company, MANAGER/ADMIN. */
     @Test
     void fx13_pdfsDeEncomendaECompraMostramMoedaECambio() throws Exception {
         Session manager = login("joao", null);
@@ -181,7 +181,7 @@ class ForeignCurrencyHttpIntegrationTest {
         String mznPdf = pdfText("/api/print/purchase/" + mzn.get("id").asLong(), manager);
         assertThat(mznPdf).contains("Moeda: MZN", "100,00 MZN").doesNotContain("Câmbio", "Total em moeda base");
 
-        // documento de outra empresa: a ana, activa na outra empresa, não o vê
+        // document from another company: ana, active in the other company, does not see it
         Session otherCompany = new Session(admin.token(), otherCompanyOf("ana", manager.companyId()));
         mockMvc.perform(auth(get("/api/print/purchase/" + usd.get("id").asLong()), otherCompany))
                 .andExpect(status().isBadRequest());
@@ -227,7 +227,7 @@ class ForeignCurrencyHttpIntegrationTest {
         throw new IllegalStateException("Conta " + accountId + " não listada");
     }
 
-    /** joao só tem a empresa PT; ana entra na mesma empresa para os dois perfis verem a mesma tabela. */
+    /** joao only has the PT company; ana enters the same company so that both profiles see the same table. */
     private Session login(String username, String companyId) throws Exception {
         JsonNode login = loginJson(username);
         String active = companyId != null ? companyId : login.get("companies").get(0).get("id").asText();

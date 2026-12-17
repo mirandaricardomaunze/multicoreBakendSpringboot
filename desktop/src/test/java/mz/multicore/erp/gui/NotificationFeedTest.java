@@ -96,7 +96,7 @@ class NotificationFeedTest {
 
     @Test
     void load_experienciaATerminar_entraNoSinoComPrioridadeAlta() {
-        // Confirmar (ou não) alguém no fim da experiência não tem antecedência: é sempre urgente.
+        // Confirming (or not) someone at the end of the experience has no lead time: it is always urgent.
         silenciarOutrasFontes();
         when(hrApiClient.getContractAlerts()).thenReturn(new ContractAlertsDTO(
                 List.of(),
@@ -110,7 +110,7 @@ class NotificationFeedTest {
         assertEquals(3, items.get(0).priority());
     }
 
-    // ─── RHC-52: retenções por entregar chegam ao sino ────────────────────────
+    // ─── RHC-52: withholdings not yet remitted reach the bell ────────────────────────
 
     @Test
     void load_retencaoEmAtraso_entraNoSinoComPrioridadeAlta() {
@@ -128,8 +128,8 @@ class NotificationFeedTest {
 
     @Test
     void load_retencaoSemPrazoConfigurado_apareceNaMesma() { // §6
-        // É a que nunca chega a estar atrasada — e por isso é a que desaparecia. Sem esta linha, o
-        // dinheiro do Estado ficava outra vez invisível numa empresa que não configurou os prazos.
+        // It is the one that never gets to be overdue, and that is why it used to disappear. Without this line, the
+        // State's money would again be invisible in a company that has not configured the deadlines.
         silenciarOutrasFontes();
         when(hrApiClient.getPayrollLiabilityAlerts()).thenReturn(List.of(
                 retencao("INSS — quota do trabalhador", null, null, false)));

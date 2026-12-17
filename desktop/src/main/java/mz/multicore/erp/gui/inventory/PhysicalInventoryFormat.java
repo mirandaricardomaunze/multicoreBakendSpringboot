@@ -5,21 +5,21 @@ import mz.multicore.erp.gui.components.UIHelper;
 
 import java.math.BigDecimal;
 
-/** Formato numérico do projecto (1.460,00) para o Inventário Físico — nunca {@code String.format} (SPEC-ICF §4.3). */
+/** Project number format (1.460,00) for Physical Inventory; never {@code String.format} (SPEC-ICF §4.3). */
 final class PhysicalInventoryFormat {
 
     static final String HIDDEN = "***";
 
     private PhysicalInventoryFormat() {}
 
-    /** Quantidade com 2 casas, ou 3 quando o contado as tem; o texto volta a ser lido pelo parser. */
+    /** Quantity with 2 decimal places, or 3 when the count has them; the text is read back by the parser. */
     static String quantity(BigDecimal value) {
         BigDecimal v = value == null ? BigDecimal.ZERO : value;
         int scale = Math.max(2, Math.min(PhysicalInventoryCountParser.MAX_SCALE, v.stripTrailingZeros().scale()));
         return TableCellRenderers.format(v, scale, "");
     }
 
-    /** Diferença com sinal explícito (+2,00 / -3,00); vazio (oculto ao contador) mostra {@value #HIDDEN}. */
+    /** Difference with explicit sign (+2,00 / -3,00); empty (hidden from the counter) shows {@value #HIDDEN}. */
     static String signedQuantity(BigDecimal value) {
         return value == null ? HIDDEN : sign(value) + quantity(value);
     }

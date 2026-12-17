@@ -20,7 +20,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes unitários focados na lógica FEFO. Não levantam o Spring — repositório é mockado.
+ * Unit tests focused on the FEFO logic. They do not start Spring; the repository is mocked.
  */
 class ProductBatchServiceTest {
 
@@ -105,7 +105,7 @@ class ProductBatchServiceTest {
         when(repo.findAvailableFEFO(1L, 10L)).thenReturn(List.of(a, b));
         when(repo.save(any(ProductBatch.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        // Devolução da compra do LOTE-B (validade mais longa): 4 do B e só a falta (2) vem do A.
+        // Return of the purchase of LOTE-B (later expiry): 4 from B and only the shortfall (2) comes from A.
         var debits = service.consumePreferring(product, warehouse, new BigDecimal("6"), "LOTE-B");
 
         assertEquals("LOTE-B", debits.get(0).batch().getBatchNumber());
@@ -199,7 +199,7 @@ class ProductBatchServiceTest {
 
     @Test
     void addToBatch_validadeHoje_aindaEntra() {
-        // Um lote que expira hoje ainda não está vencido — deve poder entrar.
+        // A batch that expires today is not yet expired and must be accepted.
         when(repo.findByProductIdAndWarehouseIdAndBatchNumber(1L, 10L, "LOTE-HOJE"))
                 .thenReturn(Optional.empty());
         when(repo.save(any(ProductBatch.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -213,7 +213,7 @@ class ProductBatchServiceTest {
 
     @Test
     void addToBatch_semValidade_naoBloqueia() {
-        // Produto não-perecível (validade null) nunca é tratado como vencido.
+        // A non-perishable product (null expiry) is never treated as expired.
         when(repo.findByProductIdAndWarehouseIdAndBatchNumber(anyLong(), anyLong(), any()))
                 .thenReturn(Optional.empty());
         when(repo.save(any(ProductBatch.class))).thenAnswer(inv -> inv.getArgument(0));

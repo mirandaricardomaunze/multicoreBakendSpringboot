@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Diálogo interativo para converter itens de Cotações ou Encomendas diretamente em Ordens de Fabrico (OP).
+ * Interactive dialog to convert items of Quotes or Orders directly into Production Orders (OP).
  */
 public final class CommercialProductionOrderDialog {
 

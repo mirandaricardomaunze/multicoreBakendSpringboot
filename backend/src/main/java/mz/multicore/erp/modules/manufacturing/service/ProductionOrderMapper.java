@@ -4,7 +4,7 @@ import mz.multicore.erp.modules.manufacturing.dto.ProductionOrderDTO;
 import mz.multicore.erp.modules.manufacturing.model.ProductionOrder;
 
 /**
- * Mapeador determinístico para Ordens de Produção (ProductionOrder -> ProductionOrderDTO).
+ * Deterministic mapper for Production Orders (ProductionOrder -> ProductionOrderDTO).
  */
 public final class ProductionOrderMapper {
 

@@ -42,10 +42,10 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
- * Cotação ao cliente (Mockito puro — não levanta o Spring).
+ * Customer quotation (pure Mockito - does not start Spring).
  *
- * <p>Foco nas duas regras de dinheiro: o preço cotado é o preço honrado na conversão, e um preço
- * caducado não se honra. Ver docs/COTACAO_HARNESS.md (CT-08..CT-35).
+ * <p>Focus on the two money rules: the quoted price is the price honoured at conversion, and an
+ * expired price is not honoured. See docs/COTACAO_HARNESS.md (CT-08..CT-35).
  */
 class QuotationServiceTest {
 
@@ -280,7 +280,7 @@ class QuotationServiceTest {
         Quotation q = openQuotation(QuotationStatus.ACCEPTED, 10);
         stubLoad(q);
         stubPlaceOrder();
-        // O catálogo subiu de 80,00 (cotado) para 120,00 depois da proposta sair.
+        // The catalogue rose from 80.00 (quoted) to 120.00 after the proposal went out.
         assertEquals(0, new BigDecimal("120.00").compareTo(product.getUnitPrice()));
 
         service.convert(1L);
@@ -332,7 +332,7 @@ class QuotationServiceTest {
 
         service.convert(1L);
 
-        // Quem converte sem passar pelo passo explícito de aceitação não pode perder o "quando".
+        // Whoever converts without going through the explicit acceptance step must not lose the "when".
         assertNotNull(q.getDecidedAt());
         assertEquals("joao", q.getDecidedBy());
     }
@@ -359,8 +359,8 @@ class QuotationServiceTest {
 
         service.convert(1L);
 
-        // A via formal é o que faz a encomenda nascer PENDING_APPROVAL e ir à Engine de Aprovações,
-        // dentro de placeOrder — daí bastar verificar a via com que a porta é chamada.
+        // The formal channel is what makes the order be born PENDING_APPROVAL and go to the Approvals Engine,
+        // inside placeOrder - hence it is enough to verify the channel with which the door is called.
         verify(comercialService).placeOrder(eq(company), eq(client), eq(warehouse), any(), any(),
                 eq(OrderKind.FORMAL_ORDER), any());
     }
@@ -373,8 +373,8 @@ class QuotationServiceTest {
 
         service.convert(1L);
 
-        // O serviço não tem sequer InventoryService/FinanceService injectados (CT-39); o que se
-        // verifica aqui é que a única colaboração de escrita é a criação da encomenda.
+        // The service does not even have InventoryService/FinanceService injected (CT-39); what is
+        // verified here is that the only write collaboration is the creation of the order.
         verify(comercialService, times(1)).placeOrder(any(), any(), any(), any(), any(), any(), any());
         verifyNoMoreInteractions(comercialService);
     }
@@ -392,7 +392,7 @@ class QuotationServiceTest {
         assertEquals("EC-2026/9", service.convert(1L).orderNumber());
     }
 
-    // ─────────── origem e condições na encomenda gerada (ENCOMENDA_PROFISSIONAL) ───────────
+    // ─────────── origin and terms on the generated order (ENCOMENDA_PROFISSIONAL) ───────────
 
     @Test
     void convert_encomendaGuardaACotacaoDeOrigem() { // EP-07
@@ -421,7 +421,7 @@ class QuotationServiceTest {
         OrderTerms terms = capturePlacedTerms();
         assertEquals("30 dias", terms.paymentTerms());
         assertEquals("7 dias úteis", terms.deliveryTerms());
-        // Os DIAS é que viajam; a data nasce dentro do placeOrder, na confirmação.
+        // It is the DAYS that travel; the date is born inside placeOrder, at confirmation.
         assertEquals(7, terms.deliveryDays());
     }
 
@@ -453,7 +453,7 @@ class QuotationServiceTest {
         OrderTerms terms = capturePlacedTerms();
         assertNull(terms.paymentTerms());
         assertNull(terms.deliveryTerms());
-        // A origem continua a ser gravada mesmo sem condições.
+        // The origin is still stored even without terms.
         assertEquals("CT-2026/1", terms.quotationNumber());
     }
 
@@ -568,8 +568,8 @@ class QuotationServiceTest {
     }
 
     /**
-     * Cotação persistida com uma linha a 80,00 + IVA 5% e 10% de desconto — números diferentes do
-     * catálogo actual (120,00 a 16%), para que herdar o errado seja visível.
+     * Persisted quotation with one line at 80.00 + 5% VAT and 10% discount - numbers different from the
+     * current catalogue (120.00 at 16%), so that inheriting the wrong one is visible.
      */
     private Quotation openQuotation(QuotationStatus status, int validityDays) {
         Quotation q = new Quotation();

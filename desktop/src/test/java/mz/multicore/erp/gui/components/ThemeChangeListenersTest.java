@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Quem não é reconstruído com a janela principal fica a saber da troca de tema (ET-04). */
+/** Whoever is not rebuilt with the main window learns about the theme switch (ET-04). */
 class ThemeChangeListenersTest {
 
     @Test

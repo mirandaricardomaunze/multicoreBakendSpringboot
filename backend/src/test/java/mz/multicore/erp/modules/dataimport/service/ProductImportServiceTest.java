@@ -34,13 +34,13 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * IMPORTACAO_DADOS_HARNESS — IMP-AR-01: o {@code iva} do artigo é a percentagem ou o código de uma taxa
- * de IVA já existente na empresa activa; inexistente ou ambígua (duas taxas com a mesma percentagem)
- * → {@code ERRO} na coluna {@code iva} (SPEC §4.3).
- * IMP-AR-02: a {@code categoria} reconhece-se pelo nome sem maiúsculas/acentos entre as da empresa activa;
- * a inexistente não é erro, é listada em "categorias a criar" e a pré-visualização não a grava (SPEC §4.3).
- * IMP-AR-03: SKU já existente no sistema → {@code JÁ EXISTE}; código de barras ou referência de outro artigo
- * → {@code ERRO}; SKU, código de barras ou referência repetidos no ficheiro → {@code ERRO} em ambas (§3.3/§4.3).
+ * IMPORTACAO_DADOS_HARNESS — IMP-AR-01: the product's {@code iva} is the percentage or the code of an IVA rate
+ * already existing in the active company; non-existent or ambiguous (two rates with the same percentage)
+ * → {@code ERRO} on the {@code iva} column (SPEC §4.3).
+ * IMP-AR-02: the {@code categoria} is matched by name, ignoring case/accents, among those of the active company;
+ * a non-existent one is not an error, it is listed under "categorias a criar" and the preview does not save it (SPEC §4.3).
+ * IMP-AR-03: SKU already in the system → {@code JÁ EXISTE}; barcode or reference of another product
+ * → {@code ERRO}; SKU, barcode or reference repeated in the file → {@code ERRO} on both (§3.3/§4.3).
  */
 class ProductImportServiceTest {
 

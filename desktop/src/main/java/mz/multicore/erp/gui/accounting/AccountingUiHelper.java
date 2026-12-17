@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Utilitários comuns de UI e formatação para o módulo de Contabilidade.
+ * Common UI and formatting utilities for the Accounting module.
  */
 public final class AccountingUiHelper {
 
@@ -55,7 +55,7 @@ public final class AccountingUiHelper {
         card.add(scroll, BorderLayout.CENTER);
 
         TableQuickPeekController.install(table, card, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             peek.setHeaderIcon("fas-book", UIHelper.ACCENT_BLUE);
             peek.setTitle(String.valueOf(table.getModel().getValueAt(row, 0)));
             if (table.getModel().getColumnCount() > 1) {

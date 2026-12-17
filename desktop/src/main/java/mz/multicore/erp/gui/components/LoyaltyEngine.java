@@ -4,14 +4,14 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * Motor canónico do programa de fidelização de clientes e resgate de pontos no POS.
+ * Canonical engine for the customer loyalty programme and points redemption in the POS.
  */
 public class LoyaltyEngine {
 
     /** 1 ponto gerado por cada 100 MT em compras. */
     public static final BigDecimal SPEND_PER_POINT = new BigDecimal("100.00");
 
-    /** Cada ponto equivale a 1.00 MT de desconto na compra. */
+    /** Each point is worth 1.00 MT of discount on the purchase. */
     public static final BigDecimal POINT_VALUE_MZN = new BigDecimal("1.00");
 
     public record RedemptionResult(
@@ -21,7 +21,7 @@ public class LoyaltyEngine {
             BigDecimal remainingPoints
     ) {}
 
-    /** Calcula os pontos ganhos numa venda com base no total pago. */
+    /** Calculates the points earned on a sale based on the total paid. */
     public static BigDecimal calculateEarnedPoints(BigDecimal totalAmount) {
         if (totalAmount == null || totalAmount.compareTo(SPEND_PER_POINT) < 0) {
             return BigDecimal.ZERO.setScale(0, RoundingMode.DOWN);
@@ -35,7 +35,7 @@ public class LoyaltyEngine {
         return points.multiply(POINT_VALUE_MZN).setScale(2, RoundingMode.HALF_UP);
     }
 
-    /** Calcula o limite máximo de pontos que podem ser abatidos nesta venda. */
+    /** Calculates the maximum number of points that can be redeemed on this sale. */
     public static BigDecimal calculateMaxRedeemablePoints(BigDecimal availablePoints, BigDecimal saleTotal) {
         if (availablePoints == null || saleTotal == null || availablePoints.signum() <= 0 || saleTotal.signum() <= 0) {
             return BigDecimal.ZERO.setScale(0, RoundingMode.DOWN);

@@ -24,9 +24,9 @@ public interface PayrollDeductionRepository extends JpaRepository<PayrollDeducti
                                           @Param("companyId") Long companyId);
 
     /**
-     * Os compromissos activos de um colaborador que cobrem um período. A ordem é deliberada: quando
-     * o salário não chega para tudo, desconta-se primeiro o mais antigo — senão a ordem dependia da
-     * base de dados e o colaborador não conseguia prever o seu próprio líquido.
+     * An employee's active commitments that cover a period. The order is deliberate: when
+     * the salary is not enough for everything, the oldest is deducted first; otherwise the order depended on the
+     * database and the employee could not predict their own net pay.
      */
     @Query("SELECT d FROM PayrollDeduction d JOIN FETCH d.employee "
             + "WHERE d.company.id = :companyId AND d.employee.id = :employeeId AND d.active = true "

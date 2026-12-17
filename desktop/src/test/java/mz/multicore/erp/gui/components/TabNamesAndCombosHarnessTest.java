@@ -15,10 +15,10 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Harness dos nomes curtos nos separadores e dos combos com o texto inteiro (docs/SEPARADORES_SPEC.md). */
+/** Harness for short tab names and combos showing the full text (docs/SEPARADORES_SPEC.md). */
 class TabNamesAndCombosHarnessTest {
 
-    /** Espaço real num ecrã de 1366 px com o menu recolhido (igual ao TabStripFitsTest). */
+    /** Real space on a 1366 px screen with the menu collapsed (same as TabStripFitsTest). */
     private static final int VALIDATED_WIDTH = 1270;
     private static final int TAB_CHROME = 16 + 4 + 23;
 

@@ -6,8 +6,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Centraliza verificacoes simples de role para regras sensiveis.
- * Permissoes granulares podem substituir este guard sem mudar os Services.
+ * Centralises simple role checks for sensitive rules.
+ * Granular permissions can replace this guard without changing the Services.
  */
 public final class PermissionGuard {
 

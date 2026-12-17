@@ -11,27 +11,27 @@ import java.awt.GraphicsEnvironment;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * O valor escolhido de um selector tem de <b>caber</b> no selector.
+ * The chosen value of a selector must <b>fit</b> in the selector.
  *
- * <p>Parece óbvio e esteve errado em toda a aplicação. O {@code styleComboBox} fixava a largura
- * <b>antes</b> de instalar o renderer, e o renderer acrescenta 8 px de cada lado: a largura ficava
- * 16 px curta e o Swing truncava o texto. O resultado era visível em todas as tabelas paginadas —
- * <i>"Por página: …"</i> em vez de <i>"Por página: 50"</i> — e em todos os filtros de estado —
- * <i>"Todos os esta…"</i> em vez de <i>"Todos os estados"</i>.
+ * <p>It sounds obvious and was wrong across the whole application. {@code styleComboBox} fixed the width
+ * <b>before</b> installing the renderer, and the renderer adds 8 px on each side: the width ended up
+ * 16 px short and Swing truncated the text. The result was visible in every paginated table,
+ * <i>"Por página: …"</i> instead of <i>"Por página: 50"</i>, and in every status filter,
+ * <i>"Todos os esta…"</i> instead of <i>"Todos os estados"</i>.
  *
- * <p>Nenhum teste apanhava isto porque nenhum teste <b>media</b> um ecrã pintado; e o compilador
- * nunca apanha uma largura. Esta guarda mede.
+ * <p>No test caught this because no test <b>measured</b> a painted screen; and the compiler
+ * never catches a width. This guard measures.
  */
 class ComboWidthFitsTest {
 
     /**
-     * A invariante, dita directamente: a largura que o {@code styleComboBox} <b>congela</b> tem de
-     * ser pelo menos a largura <b>natural</b> do combo já com o renderer instalado.
+     * The invariant, stated directly: the width that {@code styleComboBox} <b>freezes</b> must
+     * be at least the combo's <b>natural</b> width with the renderer already installed.
      *
-     * <p>Medir assim — desfazendo o congelamento e voltando a perguntar ao Swing — é o que apanha o
-     * defeito. Duas versões anteriores deste teste calculavam a largura à mão e passavam contra o
-     * código partido, porque a conta à mão ignorava a seta e as margens do próprio combo. O Swing
-     * sabe medir-se; o teste só tem de lhe perguntar duas vezes.
+     * <p>Measuring this way, by undoing the freeze and asking Swing again, is what catches the
+     * defect. Two earlier versions of this test computed the width by hand and passed against the
+     * broken code, because the manual calculation ignored the combo's own arrow and margins. Swing
+     * knows how to measure itself; the test only has to ask it twice.
      */
     @Test
     void frozenWidthIsNotNarrowerThanTheRendererNeeds() {
@@ -50,7 +50,7 @@ class ComboWidthFitsTest {
                         + "o valor aparece truncado com reticências", frozen, natural));
     }
 
-    /** O caso concreto que se via em todas as tabelas paginadas do sistema. */
+    /** The concrete case seen in every paginated table of the system. */
     @Test
     void pageSizeComboShowsTheNumberAndNotEllipsis() {
         Assumptions.assumeFalse(GraphicsEnvironment.isHeadless(), "precisa de ambiente gráfico");
@@ -66,10 +66,10 @@ class ComboWidthFitsTest {
     }
 
     /**
-     * Um valor de conjunto fechado tem de caber, não só o cabeçalho.
+     * A closed-set value must fit, not just the header.
      *
-     * <p>Nas Contas Correntes via-se "Corrente (por …" — e todos os escalões de antiguidade começam
-     * por "Corrente" ou por um número, pelo que a célula cortada não distinguia nada de nada.
+     * <p>In Contas Correntes, "Corrente (por …" was visible, and all the ageing bands start
+     * with "Corrente" or a number, so the truncated cell distinguished nothing.
      */
     @Test
     void ensureColumnFitsMakesRoomForTheWidestKnownValue() {

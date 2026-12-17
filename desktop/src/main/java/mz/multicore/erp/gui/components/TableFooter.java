@@ -11,16 +11,16 @@ import java.math.BigDecimal;
 import java.util.Set;
 
 /**
- * Rodapé de tabela de listagem: mostra a <b>contagem de linhas visíveis</b> e, quando a tabela tem
- * uma coluna de valor monetário (Total/Valor/Em Dívida/…), a <b>soma</b>. Acompanha o filtro
- * (RowSorter) e alterações ao modelo. Uma fonte de verdade para o "N registo(s) · Total: X MT" por
- * baixo das tabelas — em vez de cada painel calcular o seu.
+ * List table footer: shows the <b>count of visible rows</b> and, when the table has
+ * a monetary value column (Total/Valor/Em Dívida/...), the <b>sum</b>. It follows the filter
+ * (RowSorter) and model changes. A single source of truth for the "N registo(s) · Total: X MT" below
+ * the tables, instead of each panel calculating its own.
  */
 public final class TableFooter {
 
     private TableFooter() {}
 
-    /** Cabeçalhos que representam um valor a somar (evita somar "Preço"/"IVA%" — sem sentido). */
+    /** Headers that represent a value to be summed (avoids summing "Preço"/"IVA%", which makes no sense). */
     private static final Set<String> MONEY_COLUMNS = Set.of(
             "total", "valor", "em dívida", "em divida", "montante", "saldo", "subtotal", "mensalidade");
 
@@ -29,7 +29,7 @@ public final class TableFooter {
         return install(table, detectMoneyColumn(table));
     }
 
-    /** Como acima, mas somando a coluna indicada (índice), ou {@code -1} para só contagem. */
+    /** As above, but summing the given column (index), or {@code -1} for count only. */
     public static JLabel install(JTable table, int moneyColumn) {
         JLabel label = new JLabel(" ");
         label.setForeground(UIHelper.TEXT_MUTED);
@@ -38,9 +38,9 @@ public final class TableFooter {
                 BorderFactory.createMatteBorder(1, 0, 0, 0, UIHelper.GRID),
                 new EmptyBorder(Spacing.XS, Spacing.XS, 0, Spacing.XS)));
 
-        // A actualização é DIFERIDA (invokeLater, coalescida): os eventos de modelo/sorter disparam
-        // durante a mutação da tabela (ex.: setRowCount(0) + addRow), antes de o RowSorter reprocessar
-        // — ler getValueAt aí veria estado inconsistente. Correr no fim do ciclo do EDT evita a corrida.
+        // The update is DEFERRED (invokeLater, coalesced): model/sorter events fire
+        // during the table mutation (e.g. setRowCount(0) + addRow), before the RowSorter reprocesses
+        // (e.g. reading getValueAt there would see an inconsistent state). Running at the end of the EDT cycle avoids the race.
         boolean[] pending = {false};
         Runnable update = () -> {
             if (pending[0]) return;
@@ -89,7 +89,7 @@ public final class TableFooter {
                 if (n != null) { sum = sum.add(n); any = true; }
             }
         } catch (RuntimeException ex) {
-            return count; // estado transitório da tabela — recalcula na próxima actualização
+            return count; // transient table state: recalculated on the next update
         }
         return any ? count + " · Total: " + String.format("%,.2f MT", sum) : count;
     }

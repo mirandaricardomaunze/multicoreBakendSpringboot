@@ -4,7 +4,7 @@ import org.springframework.data.domain.Page;
 
 import java.util.function.Function;
 
-/** Adapta a paginação interna do Spring Data ao contrato HTTP independente de framework. */
+/** Adapts Spring Data's internal pagination to the framework-independent HTTP contract. */
 public final class PageResponseMapper {
 
     private PageResponseMapper() {

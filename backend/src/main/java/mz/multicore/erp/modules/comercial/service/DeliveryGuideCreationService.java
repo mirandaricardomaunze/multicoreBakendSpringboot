@@ -128,7 +128,7 @@ public class DeliveryGuideCreationService {
 
     @Transactional
     public DeliveryGuideDTO createFromOrder(CreateDeliveryGuideRequest request) {
-        // Bloqueada como na faturação: guia e fatura em simultâneo não podem ambas ver "por faturar".
+        // Locked as in invoicing: a guide and an invoice at the same time cannot both see "por faturar" (to be invoiced).
         Order order = orderRepository.findForUpdate(request.orderId(), CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Encomenda não encontrada."));
 

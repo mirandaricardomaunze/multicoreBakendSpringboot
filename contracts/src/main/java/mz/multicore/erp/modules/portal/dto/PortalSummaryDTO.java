@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Resumo só de leitura do painel do portal do gestor (PORTAL_GESTOR_SPEC §3.3). */
+/** Read-only summary of the manager portal dashboard (PORTAL_GESTOR_SPEC §3.3). */
 public record PortalSummaryDTO(
         LocalDate date,
         BigDecimal salesToday,

@@ -11,7 +11,7 @@ import java.awt.Insets;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Filtros sempre numa linha: se não couberem, encolhem pesquisas e selectores em vez de sair da janela. */
+/** Filters always on a single row: if they do not fit, searches and selectors shrink instead of leaving the window. */
 final class SingleRowFilterLayout extends FlowLayout {
 
     private static final int MIN_FLEXIBLE_WIDTH = 90;
@@ -94,13 +94,13 @@ final class SingleRowFilterLayout extends FlowLayout {
         }
     }
 
-    /** As datas ficam de fora: cortadas, deixam de se conseguir ler. */
+    /** Dates are left out: once cut off, they can no longer be read. */
     private static boolean isFlexible(Component component) {
         return component instanceof JComboBox<?>
                 || (component instanceof JTextField && !(component instanceof DateField));
     }
 
-    /** Sem espaço, sai primeiro a etiqueta do selector: "Todos os artigos" já diz o que filtra. */
+    /** With no space, the selector's label goes first: "Todos os artigos" already says what it filters. */
     static int[] fit(int[] preferred, boolean[] flexible, boolean[] redundant, int available, int gap) {
         int[] widths = preferred.clone();
         int overflow = gap * Math.max(0, widths.length - 1) - available;

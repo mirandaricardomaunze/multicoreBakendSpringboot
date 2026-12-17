@@ -23,7 +23,7 @@ class KpiStripHarnessTest {
 
     private static final Path GUI = Path.of("src/main/java/mz/multicore/erp/gui");
 
-    /** Ecrãs em que o indicador é o próprio conteúdo: só estes mantêm os cartões altos. */
+    /** Screens where the indicator is the content itself: only these keep tall cards. */
     private static final Set<String> HERO_SCREENS = Set.of(
             "DashboardOverviewTab.java", "DashboardOperationsTab.java", "SellerDashboardViewCoordinator.java",
             "StockProductDetailHeroBuilder.java", "StrategicPulseWidget.java", "OperationalPulseWidget.java",

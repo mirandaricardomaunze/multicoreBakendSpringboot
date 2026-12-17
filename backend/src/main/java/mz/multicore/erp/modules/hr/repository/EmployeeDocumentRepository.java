@@ -24,9 +24,9 @@ public interface EmployeeDocumentRepository extends JpaRepository<EmployeeDocume
                                           @Param("companyId") Long companyId);
 
     /**
-     * Documentos que caducam até uma data — <b>e os que já caducaram</b>, porque um DIRE vencido há
-     * duas semanas é mais urgente do que um que vence daqui a cinco dias, e sair da janela não pode
-     * ser a forma de o alerta desaparecer.
+     * Documents expiring by a given date, <b>and those already expired</b>, because a DIRE expired
+     * two weeks ago is more urgent than one expiring in five days, and leaving the window cannot
+     * be how the alert disappears.
      */
     @Query("SELECT d FROM EmployeeDocument d JOIN FETCH d.employee "
             + "WHERE d.company.id = :companyId AND d.expiryDate IS NOT NULL AND d.expiryDate <= :limit "

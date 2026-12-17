@@ -21,11 +21,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * PG-06 — isolamento de empresa: o portal só abre as empresas do utilizador onde ele é ADMIN ou MANAGER;
- * os pedidos levam {@code X-Company-Id} e respeitam o isolamento existente (PORTAL_GESTOR_SPEC §3.2).
- * PG-07 — {@code /api/portal/summary} devolve os blocos do painel, só para ADMIN/MANAGER da empresa (§3.3).
- * PG-08 — aprovar/rejeitar pelo portal usa os endpoints e as regras do módulo de aprovações; rejeitar exige
- * motivo e o gestor não decide pedidos que pedem administrador (§3.4).
+ * PG-06 — company isolation: the portal only opens the user's companies where they are ADMIN or MANAGER;
+ * requests carry {@code X-Company-Id} and respect the existing isolation (PORTAL_GESTOR_SPEC §3.2).
+ * PG-07 — {@code /api/portal/summary} returns the dashboard blocks, only for the company's ADMIN/MANAGER (§3.3).
+ * PG-08 — approving/rejecting through the portal uses the endpoints and rules of the approvals module; rejecting requires
+ * a reason and the manager does not decide requests that call for an administrator (§3.4).
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:portal-http;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc

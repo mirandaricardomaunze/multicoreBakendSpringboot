@@ -12,7 +12,7 @@ import java.awt.Dimension;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Testes unitários do suporte DRY de rolagem horizontal em tabelas com muitas colunas.
+ * Unit tests of the DRY horizontal scroll support for tables with many columns.
  */
 class TableHorizontalScrollSupportTest {
 

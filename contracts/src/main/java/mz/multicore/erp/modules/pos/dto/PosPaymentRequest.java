@@ -9,12 +9,12 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 /**
- * Uma linha de pagamento submetida no checkout.
+ * A payment line submitted at checkout.
  * - {@code method}: CASH / CARD / BANK_TRANSFER / CREDIT
- * - {@code amount}: valor que esta entrada cobre
- * - {@code tenderedAmount}: para CASH, o valor que o cliente entregou (≥ amount); o troco é calculado pelo service
- * - {@code reference}: nº de autorização do cartão ou comprovativo de transferência
- * - {@code treasuryAccountId}: conta de tesouraria a movimentar (obrigatório para CASH/CARD/BANK_TRANSFER; null para CREDIT)
+ * - {@code amount}: amount this entry covers
+ * - {@code tenderedAmount}: for CASH, the amount the customer handed over (≥ amount); change is calculated by the service
+ * - {@code reference}: card authorisation number or transfer proof
+ * - {@code treasuryAccountId}: treasury account to be moved (mandatory for CASH/CARD/BANK_TRANSFER; null for CREDIT)
  */
 public record PosPaymentRequest(
         @NotBlank String method,
@@ -29,7 +29,7 @@ public record PosPaymentRequest(
         idempotencyKey = idempotencyKey == null || idempotencyKey.isBlank() ? null : idempotencyKey.trim();
     }
 
-    /** Construtor retrocompatível anterior à protecção de pagamentos posteriores. */
+    /** Backward-compatible constructor predating the protection of later payments. */
     public PosPaymentRequest(String method, BigDecimal amount, BigDecimal tenderedAmount,
                              String reference, Long treasuryAccountId) {
         this(method, amount, tenderedAmount, reference, treasuryAccountId, null);

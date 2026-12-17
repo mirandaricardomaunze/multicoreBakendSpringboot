@@ -18,9 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Orquestrador de Guias de Remessa ao Cliente (Fase 111).
- * Decomposto em colaboradores especializados para conformidade estrita com SOLID/SRP.
- * Ver docs/DELIVERY_GUIDE_SERVICE_DECOMPOSITION_SPEC.md.
+ * Orchestrator of customer Delivery Guides (Phase 111).
+ * Decomposed into specialised collaborators for strict SOLID/SRP compliance.
+ * See docs/DELIVERY_GUIDE_SERVICE_DECOMPOSITION_SPEC.md.
  */
 @Service
 public class DeliveryGuideService {
@@ -39,7 +39,7 @@ public class DeliveryGuideService {
     }
 
     /**
-     * Construtor retrocompatível preservado para compatibilidade integral com testes legados.
+     * Backward-compatible constructor kept for full compatibility with legacy tests.
      */
     public DeliveryGuideService(DeliveryGuideRepository guideRepository,
                                 OrderRepository orderRepository,

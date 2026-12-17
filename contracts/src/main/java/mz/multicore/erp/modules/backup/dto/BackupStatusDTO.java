@@ -2,7 +2,7 @@ package mz.multicore.erp.modules.backup.dto;
 
 import java.time.LocalDateTime;
 
-/** Estado do backup automático para a UI (achatado; campos de última execução a null se nunca correu). */
+/** Automatic backup status for the UI (flattened; last-run fields are null if it never ran). */
 public record BackupStatusDTO(
         boolean autoEnabled,
         LocalDateTime lastTime,

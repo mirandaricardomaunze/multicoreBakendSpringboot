@@ -116,7 +116,7 @@ class ExecutiveDetailDialogHarnessTest {
         assertDoesNotThrow(() -> {
             OrderDetailsDialog dlg = new OrderDetailsDialog(dummyOwner, null, null);
             assertNotNull(dlg);
-            // Testa renderização sem lançar exceções gráficas
+            // Tests rendering without throwing graphics exceptions
             dlg.show(order);
         });
     }

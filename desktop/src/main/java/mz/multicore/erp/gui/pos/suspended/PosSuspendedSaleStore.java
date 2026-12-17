@@ -47,7 +47,7 @@ public class PosSuspendedSaleStore {
             List<PosSuspendedSale> stored = mapper.readValue(file.toFile(), new TypeReference<>() {});
             if (stored != null) sales.addAll(stored);
         } catch (IOException e) {
-            // Põe o ficheiro de lado: a próxima gravação não pode apagar vendas que ainda se recuperam.
+            // Sets the file aside: the next write must not erase sales that can still be recovered.
             log.error("Ficheiro de vendas em espera ilegível: {}", e.getMessage(), e);
             try {
                 Files.move(file, file.resolveSibling(file.getFileName() + ".corrupt"), StandardCopyOption.REPLACE_EXISTING);

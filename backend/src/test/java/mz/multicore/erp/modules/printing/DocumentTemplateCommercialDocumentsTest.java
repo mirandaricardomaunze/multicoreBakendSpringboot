@@ -64,17 +64,17 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * MODELOS_DOCUMENTO_SPEC §3.5: os documentos comerciais não fiscais que o cliente recebe usam o modelo da
- * empresa ({@code DocumentConfigService.getTemplate(empresa, COMMERCIAL)}).
+ * MODELOS_DOCUMENTO_SPEC §3.5: the non-fiscal commercial documents the customer receives use the company
+ * template ({@code DocumentConfigService.getTemplate(empresa, COMMERCIAL)}).
  *
- * <p>DT-07: encomenda A4 e cotação A4 — cor e logótipo no bloco do emitente, notas e contas bancárias no fecho.
- * <p>DT-08: extracto do cliente e carta de cobrança — cabeçalho e fecho do modelo.
- * <p>DT-09: guias de remessa, talão LV e ficha de encomenda — só o cabeçalho do modelo.
- * <p>DT-10: sem modelo gravado saem como antes; o texto não muda entre modelos.
+ * <p>DT-07: A4 order and A4 quotation: colour and logo in the issuer block, notes and bank accounts in the closing.
+ * <p>DT-08: customer statement and collection letter: template header and closing.
+ * <p>DT-09: delivery notes, LV receipt and order sheet: template header only.
+ * <p>DT-10: with no saved template they come out as before; the text does not change between templates.
  */
 class DocumentTemplateCommercialDocumentsTest {
 
-    /** #CC0000 = (0.8, 0, 0): contraste 5,9:1 com branco, aceite pelo DT-01. */
+    /** #CC0000 = (0.8, 0, 0): contrast 5.9:1 against white, accepted by DT-01. */
     private static final String ACCENT_FILL = "0.8 0 0 rg";
     private static final String NOTES = "Mercadoria viaja por conta e risco do comprador.";
     private static final String BANK_LINE =
@@ -239,7 +239,7 @@ class DocumentTemplateCommercialDocumentsTest {
         }
     }
 
-    /** Os oito documentos da §3.5, gerados pelo caminho de produção com o modelo que o {@code config} devolver. */
+    /** The eight documents of §3.5, generated through the production path with the template that {@code config} returns. */
     private enum CommercialDocument {
         ORDER_A4, QUOTATION_A4, CUSTOMER_STATEMENT, DEBT_COLLECTION_NOTICE,
         ORDER_DELIVERY_GUIDE, INVOICE_DELIVERY_GUIDE, PICKUP_SLIP, CUSTOM_ORDER_SHEET
@@ -289,8 +289,8 @@ class DocumentTemplateCommercialDocumentsTest {
     }
 
     /**
-     * Texto do documento sem o que pertence ao modelo (notas, bloco bancário e contas). Na carta de cobrança,
-     * as contas do modelo substituem as de origem (§3.5), por isso as duas linhas de conta saem da comparação.
+     * Document text without what belongs to the template (notes, bank block and accounts). In the collection letter,
+     * the template accounts replace the original ones (§3.5), so the two account lines are left out of the comparison.
      */
     private static String contentText(byte[] pdf) throws Exception {
         return text(pdf).replace(NOTES, "").replace(BANK_LINE, "").replace(LEGACY_BANK, "")
@@ -434,7 +434,7 @@ class DocumentTemplateCommercialDocumentsTest {
         assertTrue(content.contains(" Do"), "Logótipo da empresa não impresso");
     }
 
-    /** §3.5: guias, talão LV e ficha de encomenda levam o cabeçalho do modelo, mas não o fecho. */
+    /** §3.5: delivery notes, LV receipt and order sheet carry the template header but not the closing. */
     private static void assertTemplatedHeaderOnly(byte[] pdf) throws Exception {
         String content = content(pdf);
         assertTrue(content.contains(ACCENT_FILL), "Cor de destaque do modelo não aplicada");
@@ -448,7 +448,7 @@ class DocumentTemplateCommercialDocumentsTest {
         return new DocumentTemplateDTO(null, position, null, List.of(), true);
     }
 
-    /** Primeiro elemento da célula; o OpenPDF embrulha imagens numa tabela de uma célula. */
+    /** First element of the cell; OpenPDF wraps images in a single-cell table. */
     private static Element firstElement(PdfPCell cell) {
         if (cell.getCompositeElements() == null || cell.getCompositeElements().isEmpty()) return null;
         Element first = (Element) cell.getCompositeElements().get(0);

@@ -9,12 +9,12 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Coordenador de acções do catálogo e lotes de artigos no módulo de Stock.
- * Delega a construção de diálogos modais para {@link StockBatchEntryDialog} e {@link StockProductFormDialog}.
+ * Coordinator of catalogue and product batch actions in the Stock module.
+ * Delegates the construction of modal dialogs to {@link StockBatchEntryDialog} and {@link StockProductFormDialog}.
  */
 final class StockProductActions {
 
-    // Contratos canónicos auditados pelo StockInteractionHarnessTest delegados para StockProductFormDialog:
+    // Canonical contracts audited by StockInteractionHarnessTest, delegated to StockProductFormDialog:
     // .setConfirmButton("Actualizar", "fas-save")
     // dialog.setOnSaveAsync
 
@@ -32,14 +32,14 @@ final class StockProductActions {
     }
 
     /**
-     * Abre o formulário modal para registo de um novo artigo no catálogo de produtos.
+     * Opens the modal form to register a new product in the product catalogue.
      */
     public void createProductDialog() {
         loadProductOptions(options -> StockProductFormDialog.showCreate(owner, options.categories(), options.vatRates()));
     }
 
     /**
-     * Abre o formulário modal para edição de um artigo pré-seleccionado no catálogo de produtos.
+     * Opens the modal form to edit a pre-selected product in the product catalogue.
      */
     public void editProductDialog(Long preselectedProductId) {
         loadProductOptions(options -> StockProductFormDialog.showEdit(

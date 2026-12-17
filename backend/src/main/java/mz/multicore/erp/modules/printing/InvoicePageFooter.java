@@ -12,7 +12,7 @@ import mz.multicore.erp.modules.company.model.Company;
 
 import java.util.List;
 
-/** Rodapé fiscal e identificação da via em cada página da factura A4. */
+/** Fiscal footer and copy identification on each page of the A4 invoice. */
 public class InvoicePageFooter extends PdfPageEventHelper {
     private final Company company;
     private final List<String> copies;
@@ -26,7 +26,7 @@ public class InvoicePageFooter extends PdfPageEventHelper {
         this.documentNumber = documentNumber;
     }
 
-    /** Chamar depois de abrir a primeira página da via: uma via pode ocupar várias páginas. */
+    /** Call after opening the first page of the copy: a copy may span several pages. */
     void startCopy(int index) {
         copyIndex = index;
         copyFirstPage = 0;

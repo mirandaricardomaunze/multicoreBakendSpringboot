@@ -4,15 +4,15 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
 /**
- * O stock disponível de um artigo num armazém de venda cruzou o zero (docs/API_PUBLICA_WEBHOOKS_SPEC.md §4.2.1,
- * WH-02): passou a esgotado ou voltou a ter stock. Disponível = quantidade − reservas activas, nunca negativo (o mesmo
- * cálculo do {@code GET /stock}, §3.3.1). Várias variações na mesma transacção comparam o primeiro antes com o último
- * depois. Leva só números e textos, nunca entidades.
+ * The available stock of an item in a sales warehouse crossed zero (docs/API_PUBLICA_WEBHOOKS_SPEC.md §4.2.1,
+ * WH-02): it ran out or came back in stock. Available = quantity − active reservations, never negative (the same
+ * calculation as {@code GET /stock}, §3.3.1). Several changes in the same transaction compare the first before with the last
+ * after. It carries only numbers and text, never entities.
  *
- * @param warehouseCode   número do armazém ({@code null} quando não tem)
- * @param availableBefore disponível antes da primeira variação da transacção
- * @param availableAfter  disponível depois da última variação da transacção
- * @param occurredAt      instante do facto
+ * @param warehouseCode   warehouse number ({@code null} when it has none)
+ * @param availableBefore available before the first change of the transaction
+ * @param availableAfter  available after the last change of the transaction
+ * @param occurredAt      instant of the event
  */
 public record StockAvailabilityChangedEvent(
         Long companyId,

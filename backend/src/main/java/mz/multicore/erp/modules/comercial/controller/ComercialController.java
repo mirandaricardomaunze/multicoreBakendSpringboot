@@ -57,7 +57,7 @@ public class ComercialController {
         return ResponseEntity.ok(comercialService.getAllProducts());
     }
 
-    /** Catálogo geral de produtos com paginação server-side e pesquisa multi-termo. */
+    /** General product catalogue with server-side pagination and multi-term search. */
     @GetMapping("/products/page")
     public ResponseEntity<PageResponse<ProductDTO>> getProductsPage(
             @RequestParam(defaultValue = "") String query,
@@ -67,7 +67,7 @@ public class ComercialController {
         return ResponseEntity.ok(comercialService.getProductsPage(query, categoryId, page, size));
     }
 
-    /** Produtos vendáveis no POS (com stock rastreado e activos). */
+    /** Products sellable at the POS (stock-tracked and active). */
     @GetMapping("/products/sellable")
     public ResponseEntity<List<ProductDTO>> getSellableProducts() {
         return ResponseEntity.ok(comercialService.getSellableProducts());
@@ -83,7 +83,7 @@ public class ComercialController {
         return ResponseEntity.ok(comercialService.getPOSCatalogPage(query, availableOnly, warehouseId, page, size));
     }
 
-    /** Localiza um produto pelo código de barras (leitor do POS). Corpo {@code null} se não existir. */
+    /** Finds a product by barcode (POS scanner). The body is {@code null} if it does not exist. */
     @GetMapping("/products/by-barcode")
     public ResponseEntity<ProductDTO> findProductByBarcode(@RequestParam String barcode) {
         return ResponseEntity.ok(comercialService.findProductByBarcode(barcode));
@@ -125,8 +125,8 @@ public class ComercialController {
     }
 
     /**
-     * Página de faturas. Preferir a esta listagem sobre {@code /invoices}, que traz a tabela
-     * toda. {@code page} começa em 0; {@code size} tem tecto no servidor (ver {@code PageQuery}).
+     * Page of invoices. Prefer this listing over {@code /invoices}, which returns the whole
+     * table. {@code page} starts at 0; {@code size} is capped on the server (see {@code PageQuery}).
      */
     @GetMapping("/invoices/page")
     public ResponseEntity<PageResponse<InvoiceDTO>> getInvoicePage(
@@ -136,7 +136,7 @@ public class ComercialController {
         return ResponseEntity.ok(comercialService.getInvoicePage(companyId, page, size));
     }
 
-    /** Página do histórico de vendas do POS. */
+    /** Page of the POS sales history. */
     @GetMapping("/pos-sales/page")
     public ResponseEntity<PageResponse<InvoiceDTO>> getPOSSalesPage(
             @RequestParam Long companyId,
@@ -165,7 +165,7 @@ public class ComercialController {
         return ResponseEntity.ok(comercialService.getOutstandingInvoicesByCompany(companyId));
     }
 
-    /** Vendas de balcão (POS) da empresa — histórico do painel de vendas. */
+    /** Company counter sales (POS) - history for the sales panel. */
     @GetMapping("/pos-sales")
     public ResponseEntity<List<InvoiceDTO>> getPOSSales(@RequestParam Long companyId) {
         return ResponseEntity.ok(comercialService.getPOSSalesByCompany(companyId));
@@ -228,7 +228,7 @@ public class ComercialController {
         return ResponseEntity.ok(comercialService.updateOrder(id, request));
     }
 
-    /** Converte uma reposição interna na transferência que a cumpre. Ver REPOSICAO_INTERNA_SPEC §4. */
+    /** Converts an internal replenishment into the transfer that fulfils it. See REPOSICAO_INTERNA_SPEC §4. */
     @PostMapping("/orders/{id}/transfer")
     public ResponseEntity<mz.multicore.erp.modules.inventory.dto.StockTransferDTO> convertToTransfer(
             @PathVariable Long id,

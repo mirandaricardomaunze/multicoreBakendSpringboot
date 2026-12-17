@@ -705,7 +705,7 @@ class WebhookDeliveryTest {
         assertThat(batches).containsExactly(500, 500, 203);
     }
 
-    // ---- WH-07: desactivação após 20 falhas seguidas ----
+    // ---- WH-07: deactivation after 20 consecutive failures ----
 
     @Test
     void wh07_aVigesimaEntregaFalhadaSeguidaDesactivaComAvisoEAuditoriaUmaSoVez() {
@@ -741,7 +741,7 @@ class WebhookDeliveryTest {
         assertThat(subscriptionService.list()).singleElement()
                 .satisfies(dto -> assertThat(dto.autoDisabledAt()).isEqualTo(clock.now()));
 
-        // Uma entrega que acabe FAILED depois (ex.: reclamada antes) não desactiva nem avisa outra vez.
+        // A delivery that ends up FAILED later (e.g. claimed earlier) neither deactivates nor warns again.
         subscription.setActive(true);
         WebhookDelivery late = lastAttempt(5000L, subscription);
         subscription.setActive(false);

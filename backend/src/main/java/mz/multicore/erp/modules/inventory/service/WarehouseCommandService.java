@@ -8,9 +8,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Única escrita de armazéns: a do próprio inventário e a pedida por outros módulos (seeders), sem expor o
- * {@link WarehouseRepository} (docs/MODULE_DECOUPLING_SPEC.md §2). Leituras passam por {@link WarehouseLookup}.
- * Cada gravação anuncia {@link WarehouseSavedEvent} para o centro de custo acompanhar o armazém
+ * The only warehouse writer: the inventory module's own writes and those requested by other modules (seeders), without exposing
+ * {@link WarehouseRepository} (docs/MODULE_DECOUPLING_SPEC.md §2). Reads go through {@link WarehouseLookup}.
+ * Each save announces {@link WarehouseSavedEvent} so the cost center follows the warehouse
  * (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §3.1, CC-02).
  */
 @Service

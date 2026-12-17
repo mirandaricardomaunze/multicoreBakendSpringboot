@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Teste de homologação estrutural da decomposição de LoginDialog (Fase 75).
- * Valida limites estritos de linhas, ausência de JOptionPane e delegações canónicas.
+ * Structural acceptance test of the LoginDialog decomposition (Phase 75).
+ * Validates strict line limits, absence of JOptionPane and canonical delegations.
  */
 class LoginDialogDecompositionHarnessTest {
 

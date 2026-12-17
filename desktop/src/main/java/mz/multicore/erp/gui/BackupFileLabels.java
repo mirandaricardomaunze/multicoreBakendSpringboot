@@ -7,7 +7,7 @@ import java.awt.Color;
 import java.util.Locale;
 import java.util.Map;
 
-/** Textos do arquivo de backups: distingue o backup físico (base inteira) do lógico (uma empresa). */
+/** Texts of the backup archive: distinguishes the physical backup (whole database) from the logical one (one company). */
 final class BackupFileLabels {
 
     private BackupFileLabels() {

@@ -3,10 +3,10 @@ package mz.multicore.erp.modules.comercial.dto;
 import jakarta.validation.constraints.Size;
 
 /**
- * Dados de transporte da transferência gerada a partir de uma encomenda de reposição.
+ * Transport data for the transfer generated from a replenishment order.
  *
- * <p>Todos opcionais: a origem, o destino e os artigos vêm da encomenda — o que falta é só quem
- * leva e em quê. Ver {@code docs/REPOSICAO_INTERNA_SPEC.md} §4.
+ * <p>All optional: the origin, destination and items come from the order — what is missing is only who
+ * carries it and in what. See {@code docs/REPOSICAO_INTERNA_SPEC.md} §4.
  */
 public record ConvertOrderToTransferRequest(
         @Size(max = 255, message = "O responsável deve ter no máximo 255 caracteres.")

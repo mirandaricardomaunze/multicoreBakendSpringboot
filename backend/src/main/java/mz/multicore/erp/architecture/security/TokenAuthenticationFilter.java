@@ -13,14 +13,14 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * Valida o token opaco (Bearer) contra o {@link AuthSessionService} e, se válido, popula o
- * {@code SecurityContext}. É a fronteira do Spring Security que fecha o filtro (defense-in-depth):
- * o {@link SecurityInterceptor} continua a resolver empresa/papel e a auditar, mas agora o próprio
- * Spring Security recusa {@code /api/**} sem token válido — em vez do antigo {@code permitAll()}.
+ * Validates the opaque (Bearer) token against {@link AuthSessionService} and, if valid, populates the
+ * {@code SecurityContext}. It is the Spring Security boundary that closes the filter (defense-in-depth):
+ * {@link SecurityInterceptor} still resolves company/role and audits, but now Spring
+ * Security itself rejects {@code /api/**} without a valid token — instead of the old {@code permitAll()}.
  *
- * <p>Lenient de propósito: token ausente/ inválido → simplesmente não autentica (deixa o
- * {@code authorizeHttpRequests} devolver 401). Nunca lança, para não curto-circuitar o login.
- * Um token de portal válido fora das rotas do portal ({@link PortalTokenScope}) recebe 403.
+ * <p>Lenient on purpose: missing/invalid token → simply does not authenticate (lets
+ * {@code authorizeHttpRequests} return 401). Never throws, so it does not short-circuit login.
+ * A valid portal token outside the portal routes ({@link PortalTokenScope}) gets 403.
  */
 @Component
 public class TokenAuthenticationFilter extends OncePerRequestFilter {
@@ -31,7 +31,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
         this.authSessionService = authSessionService;
     }
 
-    /** A API pública só aceita {@code X-Api-Key}: um token de utilizador nunca autentica lá (API-03). */
+    /** The public API only accepts {@code X-Api-Key}: a user token never authenticates there (API-03). */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         return PublicApiRoutes.isPublicApi(RequestPaths.withinApplication(request));
@@ -52,7 +52,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
                 filterChain.doFilter(request, response);
                 return;
             }
-            // Token de portal só abre as rotas do portal (PORTAL_GESTOR_SPEC §3.2, PG-05).
+            // A portal token only opens the portal routes (PORTAL_GESTOR_SPEC §3.2, PG-05).
             if (session.portal() && !PortalTokenScope.allows(RequestPaths.withinApplication(request))) {
                 response.sendError(HttpServletResponse.SC_FORBIDDEN, PortalTokenScope.OUT_OF_SCOPE_MESSAGE);
                 return;

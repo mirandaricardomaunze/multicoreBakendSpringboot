@@ -113,7 +113,7 @@ public class SupplierStatementMovementBuilder {
             BigDecimal debit, BigDecimal credit, LocalDateTime timestamp, int orderPriority,
             PurchaseBusinessUnit unit, Purchase purchase, BigDecimal signedDocumentAmount
     ) {
-        /** Variação da dívida em moeda base: compras aumentam, pagamentos baixam. */
+        /** Change in debt in base currency: purchases increase it, payments decrease it. */
         BigDecimal baseChange() {
             return credit.subtract(debit);
         }

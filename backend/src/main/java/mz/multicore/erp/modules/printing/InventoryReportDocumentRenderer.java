@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** Renderizador A4 do relatório de Inventário de Stock. */
+/** A4 renderer for the Stock Inventory report. */
 @Component
 public class InventoryReportDocumentRenderer {
 

@@ -23,7 +23,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Diálogo modal para inspecção, reimpressão e sincronização manual de vendas em contingência do POS.
+ * Modal dialog for inspecting, reprinting and manually synchronizing POS contingency sales.
  */
 public class PosContingencyDialog extends JDialog {
 

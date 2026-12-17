@@ -243,7 +243,7 @@ public class ComercialPanel extends JPanel {
         JTabbedPane tabbedPane = commercialTabs;
         UIHelper.styleTabbedPaneMulticore(tabbedPane);
 
-        // Rótulos sem o código da série: com dez separadores em SCROLL_TAB_LAYOUT, o que não cabe
+        // Labels without the series code: with ten tabs in SCROLL_TAB_LAYOUT, whatever does not fit
         // desaparece atrás das setas. Guarda em CommercialTabStripFitsTest. Ordem = ciclo comercial.
         tabbedPane.addTab("Cotações", UIHelper.icon("fas-file-signature", 16, UIHelper.ACCENT_BLUE),
                 quotationsPanel);

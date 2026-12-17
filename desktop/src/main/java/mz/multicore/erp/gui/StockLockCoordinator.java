@@ -13,7 +13,7 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Coordenador do bloqueio de stock para contagem cega (ocultação de saldos a não-administradores).
+ * Coordinator of the stock lock for blind counting (hiding balances from non-administrators).
  */
 public class StockLockCoordinator {
 

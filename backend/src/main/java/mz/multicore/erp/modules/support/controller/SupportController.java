@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Lado da empresa (tenant-scoped): abrir pedidos e conversar. Requer token + X-Company-Id. */
+/** Company side (tenant-scoped): open requests and chat. Requires token + X-Company-Id. */
 @RestController
 @RequestMapping("/api/support/tickets")
 public class SupportController {

@@ -9,8 +9,8 @@ import java.util.Base64;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * CL-08 do harness de conformidade: o comprovativo do exame deixa de estar em claro na base de
- * dados e nos backups.
+ * CL-08 of the compliance harness: the exam proof is no longer in clear in the database
+ * and in backups.
  */
 class AttachmentCryptoTest {
 
@@ -32,7 +32,7 @@ class AttachmentCryptoTest {
         assertArrayEquals(scan, crypto.reveal(stored));
     }
 
-    /** Dois anexos iguais não podem produzir o mesmo blob — é o IV por anexo a fazer o seu papel. */
+    /** Two identical attachments must not produce the same blob — that is the per-attachment IV doing its job. */
     @Test
     void sameFileEncryptedTwiceProducesDifferentBytes() {
         AttachmentCrypto crypto = new AttachmentCrypto(KEY);
@@ -40,8 +40,8 @@ class AttachmentCryptoTest {
     }
 
     /**
-     * A propriedade que torna isto instalável numa loja a funcionar: o que foi gravado em claro
-     * antes desta alteração continua a abrir, sem migração.
+     * The property that makes this installable in a store that is running: what was stored in clear
+     * before this change still opens, with no migration.
      */
     @Test
     void legacyPlainAttachmentsStillOpen() {
@@ -49,7 +49,7 @@ class AttachmentCryptoTest {
         assertArrayEquals(scan, new AttachmentCrypto("").reveal(scan));
     }
 
-    /** Sem chave configurada nada muda — uma instalação existente não pára por causa disto. */
+    /** With no key configured nothing changes — an existing installation does not stop because of this. */
     @Test
     void withoutKeyNothingIsEncrypted() {
         AttachmentCrypto crypto = new AttachmentCrypto("");
@@ -57,7 +57,7 @@ class AttachmentCryptoTest {
         assertArrayEquals(scan, crypto.protect(scan));
     }
 
-    /** Mas nunca falha em silêncio: cifrado sem chave é recusado, não devolvido como lixo. */
+    /** But it never fails silently: encrypted data without a key is refused, not returned as garbage. */
     @Test
     void encryptedWithoutKeyIsRefusedLoudly() {
         byte[] stored = new AttachmentCrypto(KEY).protect(scan);
@@ -72,7 +72,7 @@ class AttachmentCryptoTest {
         assertThrows(BusinessRuleException.class, () -> new AttachmentCrypto(OTHER_KEY).reveal(stored));
     }
 
-    /** GCM autentica: um anexo mexido na base de dados é detectado, não descodificado. */
+    /** GCM authenticates: an attachment altered in the database is detected, not decoded. */
     @Test
     void tamperedAttachmentIsDetected() {
         AttachmentCrypto crypto = new AttachmentCrypto(KEY);

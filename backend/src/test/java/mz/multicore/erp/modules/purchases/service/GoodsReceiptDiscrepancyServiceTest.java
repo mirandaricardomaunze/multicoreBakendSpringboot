@@ -23,8 +23,8 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Relatório de divergências da conferência à chegada (CC-10..CC-16).
- * Ver docs/CONFERENCIA_CHEGADA_SPEC.md.
+ * Report of receipt-check discrepancies on arrival (CC-10..CC-16).
+ * See docs/CONFERENCIA_CHEGADA_SPEC.md.
  */
 class GoodsReceiptDiscrepancyServiceTest {
 
@@ -85,7 +85,7 @@ class GoodsReceiptDiscrepancyServiceTest {
 
     @Test // CC-11
     void resumo_ordenaDoQueMaisCustou() {
-        // É esta ordenação que faz o trabalho: quem está em cima é com quem se vai falar.
+        // This ordering does the work: whoever is at the top is the one to talk to.
         stub(List.of(
                 item(7L, "Pequeno", DiscrepancyType.DAMAGED, "1", "10", false),
                 item(8L, "Grande", DiscrepancyType.DAMAGED, "10", "100", false)));
@@ -125,7 +125,7 @@ class GoodsReceiptDiscrepancyServiceTest {
         GoodsReceiptDiscrepancy item = item(7L, "Acme", DiscrepancyType.DAMAGED, "2", "25", false);
         when(repository.findById(5L)).thenReturn(Optional.of(item));
 
-        // Sem explicação, "resolvido" não vale nada daqui a seis meses.
+        // Without an explanation, "resolved" is worth nothing six months from now.
         assertThrows(BusinessRuleException.class, () -> service.resolve(5L, "  "));
         assertFalse(item.isResolved());
     }

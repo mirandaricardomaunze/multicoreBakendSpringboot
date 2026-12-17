@@ -25,9 +25,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Cabeçalho do painel de TV em duas linhas: identidade, contexto e relógio; depois o período
- * (controlo segmentado), a unidade, o rodízio e as acções em ícones com dica.
- * O cabeçalho é reconstruído ao mudar de tema; o selector de unidade é sempre a mesma instância.
+ * TV dashboard header on two rows: identity, context and clock; then the period
+ * (segmented control), the unit, the rotation and the actions as icons with tooltips.
+ * The header is rebuilt when the theme changes; the unit selector is always the same instance.
  */
 public class ExecutiveTvHeaderBuilder {
 
@@ -74,7 +74,7 @@ public class ExecutiveTvHeaderBuilder {
         return container;
     }
 
-    /** Reconstrói o cabeçalho com as cores do tema, mantendo o estado actual. */
+    /** Rebuilds the header with the theme's colours, keeping the current state. */
     public void applyTheme(boolean lightMode) {
         this.lightMode = lightMode;
         if (container == null) return;

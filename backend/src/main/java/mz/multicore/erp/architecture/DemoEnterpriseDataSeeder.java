@@ -244,7 +244,7 @@ public class DemoEnterpriseDataSeeder {
         seedStock(massa, wh, "160.000");
     }
 
-    /** Saldo inicial pelo ledger do inventário: grava movimento, lote e saldo juntos. */
+    /** Opening balance through the inventory ledger: records movement, batch and balance together. */
     private void seedStock(Product product, Warehouse warehouse, String quantity) {
         CurrentUserContext.runAsSystem(warehouse.getCompany().getId(), () ->
                 stockMovementService.registerMovement(product, warehouse, new BigDecimal(quantity),

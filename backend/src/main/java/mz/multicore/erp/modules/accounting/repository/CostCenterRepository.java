@@ -20,10 +20,10 @@ public interface CostCenterRepository extends JpaRepository<CostCenter, Long> {
 
     Optional<CostCenter> findFirstByCompanyIdAndDefaultCenterTrue(Long companyId);
 
-    /** Centro automático do armazém (CC-02); há no máximo um por armazém. */
+    /** Automatic center of the warehouse (CC-02); there is at most one per warehouse. */
     Optional<CostCenter> findByWarehouseId(Long warehouseId);
 
-    /** Há linhas de lançamento marcadas com este centro (impede apagar). */
+    /** There are posting lines tagged with this center (prevents deletion). */
     @Query("select count(l) > 0 from JournalLine l where l.costCenter.id = :costCenterId")
     boolean hasJournalLines(@Param("costCenterId") Long costCenterId);
 }

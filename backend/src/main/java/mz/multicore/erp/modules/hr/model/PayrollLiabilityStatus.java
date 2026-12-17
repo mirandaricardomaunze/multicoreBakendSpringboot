@@ -1,6 +1,6 @@
 package mz.multicore.erp.modules.hr.model;
 
-/** Estado de uma retenção da folha. Ver docs/RH_COMPLETO_SPEC.md §B5. */
+/** Status of a payroll withholding. See docs/RH_COMPLETO_SPEC.md §B5. */
 public enum PayrollLiabilityStatus {
 
     POR_ENTREGAR("Por entregar"),

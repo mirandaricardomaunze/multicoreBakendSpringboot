@@ -20,7 +20,7 @@ import java.awt.event.MouseEvent;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-/** Fila de notificações breves, não bloqueantes e animadas, ancorada à janela activa. */
+/** Queue of brief, non-blocking, animated notifications, anchored to the active window. */
 public final class ToastManager {
 
     static final int DEFAULT_DURATION_MS = 3600;

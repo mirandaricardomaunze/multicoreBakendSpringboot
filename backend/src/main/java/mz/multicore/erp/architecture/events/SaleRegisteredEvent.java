@@ -4,25 +4,25 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Uma venda foi registada (fatura emitida, incluindo venda de balcão).
+ * A sale was registered (invoice issued, including counter sale).
  *
- * <p><b>Porquê um evento e não uma chamada directa:</b> o módulo comercial não pode passar a
- * conhecer a contabilidade só para a manter informada — seria mais uma dependência entre
- * domínios, contra a direcção que este projecto tem seguido. O evento leva <b>números</b>, nunca
- * entidades JPA, para que quem o consome não fique preso ao modelo de quem o emite.
+ * <p><b>Why an event and not a direct call:</b> the commercial module must not come to
+ * know accounting just to keep it informed; that would be one more dependency between
+ * domains, against the direction this project has been following. The event carries <b>numbers</b>, never
+ * JPA entities, so that its consumer is not tied to the emitter's model.
  *
- * <p>Os {@code @EventListener} do Spring correm de forma síncrona e na <b>mesma transacção</b>:
- * se a contabilidade falhar, a venda não fica gravada pela metade.
+ * <p>Spring's {@code @EventListener}s run synchronously and in the <b>same transaction</b>:
+ * if accounting fails, the sale is not left half saved.
  *
- * @param netAmount     valor sem imposto (proveito)
- * @param taxAmount     IVA liquidado
- * @param totalAmount   total do documento (o que o cliente deve/pagou)
- * @param costOfGoods   custo das mercadorias vendidas, no acto da venda; zero se desconhecido
- * @param amountPaidNow quanto entrou em dinheiro no acto (0 = venda inteiramente a crédito)
- * @param cashPayment   o que foi pago entrou em numerário (caixa) e não por banco
- * @param cashPaidNow   parte de {@code amountPaidNow} em numerário; o resto entrou por banco (cartão, M-Pesa)
- * @param warehouseId   armazém de onde a venda saiu — o seu centro de custo recebe o proveito e o custo (CC-05);
- *                      {@code null} usa o centro por omissão
+ * @param netAmount     amount excluding tax (income)
+ * @param taxAmount     VAT charged
+ * @param totalAmount   document total (what the customer owes/paid)
+ * @param costOfGoods   cost of goods sold, at the time of sale; zero if unknown
+ * @param amountPaidNow how much came in as money at the time (0 = sale entirely on credit)
+ * @param cashPayment   what was paid came in as cash (till) and not by bank
+ * @param cashPaidNow   part of {@code amountPaidNow} in cash; the rest came in by bank (card, M-Pesa)
+ * @param warehouseId   warehouse the sale left from; its cost centre receives the income and the cost (CC-05);
+ *                      {@code null} uses the default centre
  */
 public record SaleRegisteredEvent(
         Long companyId,
@@ -38,7 +38,7 @@ public record SaleRegisteredEvent(
         BigDecimal cashPaidNow,
         Long warehouseId
 ) {
-    /** Venda sem armazém conhecido (centro por omissão). */
+    /** Sale with no known warehouse (default centre). */
     public SaleRegisteredEvent(Long companyId, Long invoiceId, String invoiceNumber, LocalDate date, BigDecimal netAmount,
                                BigDecimal taxAmount, BigDecimal totalAmount, BigDecimal costOfGoods,
                                BigDecimal amountPaidNow, boolean cashPayment, BigDecimal cashPaidNow) {
@@ -46,7 +46,7 @@ public record SaleRegisteredEvent(
                 cashPayment, cashPaidNow, null);
     }
 
-    /** Um único meio de pagamento: tudo em numerário ou tudo por banco. */
+    /** A single payment method: all cash or all by bank. */
     public SaleRegisteredEvent(Long companyId, Long invoiceId, String invoiceNumber, LocalDate date, BigDecimal netAmount,
                                BigDecimal taxAmount, BigDecimal totalAmount, BigDecimal costOfGoods,
                                BigDecimal amountPaidNow, boolean cashPayment) {

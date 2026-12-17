@@ -12,26 +12,26 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Recepção de mercadoria: o que a carrinha do fornecedor realmente descarregou.
+ * Goods receipt: what the supplier's van actually unloaded.
  *
- * <p>Distingue o que <b>entra em stock</b> do que <b>chegou estragado</b>. Sem essa distinção,
- * recebia-se 97 de 100 e ficava-se sem saber se faltaram 3 ou se vieram 3 partidos — e sem nada
- * que sustentasse uma reclamação ao fornecedor. Ver docs/CONFERENCIA_CHEGADA_SPEC.md.
+ * <p>It distinguishes what <b>enters stock</b> from what <b>arrived damaged</b>. Without that distinction,
+ * receiving 97 of 100 left you not knowing whether 3 were missing or 3 came broken, and with nothing
+ * to support a claim against the supplier. See docs/CONFERENCIA_CHEGADA_SPEC.md.
  */
 public record ReceivePurchaseOrderRequest(
         @NotEmpty(message = "Indique pelo menos uma linha a receber.")
         @Valid List<ReceiveLine> lines,
         @Size(max = 60, message = "A chave de idempotência não pode exceder 60 caracteres.")
         String idempotencyKey,
-        /** Número da factura do fornecedor que acompanha a mercadoria (opcional). */
+        /** Number of the supplier invoice that accompanies the goods (optional). */
         @Size(max = 60, message = "O número da fatura do fornecedor não pode exceder 60 caracteres.")
         String supplierInvoiceNumber,
-        /** Data da factura do fornecedor; vazia = hoje. */
+        /** Supplier invoice date; empty = today. */
         LocalDate supplierInvoiceDate,
-        /** Vencimento; vazio = data da factura + prazo do fornecedor. */
+        /** Due date; empty = invoice date + supplier payment term. */
         LocalDate dueDate
 ) {
-    /** Anterior à factura do fornecedor. */
+    /** Predates the supplier invoice. */
     public ReceivePurchaseOrderRequest(List<ReceiveLine> lines, String idempotencyKey) {
         this(lines, idempotencyKey, null, null, null);
     }
@@ -44,22 +44,22 @@ public record ReceivePurchaseOrderRequest(
         idempotencyKey = idempotencyKey == null || idempotencyKey.isBlank() ? null : idempotencyKey.trim();
     }
 
-    /** Construtor retrocompatível anterior à protecção de recepções parciais. */
+    /** Backward-compatible constructor predating the protection of partial receipts. */
     public ReceivePurchaseOrderRequest(List<ReceiveLine> lines) {
         this(lines, null);
     }
 
     /**
-     * Uma linha da conferência. O que se encomendou reparte-se em três:
+     * One line of the check. What was ordered splits into three:
      * <pre>
-     *   encomendado 100 = 95 boas (entram em stock) + 2 danificadas + 3 em falta
+     *   ordered 100 = 95 good (enter stock) + 2 damaged + 3 missing
      * </pre>
      *
-     * @param quantity        quantidade <b>em boas condições</b>, a única que entra em stock
-     * @param damagedQuantity chegou estragada ou foi recusada na descarga — não entra em stock,
-     *                        mas fica registada para reclamar ao fornecedor
-     * @param missingQuantity não chegou e o operador declara que não virá (fecho curto)
-     * @param notes           descrição da ocorrência (ex.: "2 sacos rasgados na descarga")
+     * @param quantity        quantity <b>in good condition</b>, the only one that enters stock
+     * @param damagedQuantity arrived damaged or was refused at unloading: does not enter stock,
+     *                        but is recorded so a claim can be made to the supplier
+     * @param missingQuantity did not arrive and the operator declares it will not (short close)
+     * @param notes           description of the occurrence (e.g. "2 sacos rasgados na descarga")
      */
     public record ReceiveLine(
             @NotNull(message = "Linha em falta.") Long lineId,
@@ -74,7 +74,7 @@ public record ReceivePurchaseOrderRequest(
             String notes
     ) {
 
-        /** Retrocompatível: recepção sem conferência de divergências (o comportamento anterior). */
+        /** Backward compatible: receipt without a discrepancy check (the previous behaviour). */
         public ReceiveLine(Long lineId, BigDecimal quantity) {
             this(lineId, quantity, null, null, null);
         }
@@ -87,7 +87,7 @@ public record ReceivePurchaseOrderRequest(
             return missingQuantity == null ? BigDecimal.ZERO : missingQuantity;
         }
 
-        /** Total que esta linha consome da encomenda: o que entrou mais o que se perdeu. */
+        /** Total this line consumes from the order: what came in plus what was lost. */
         public BigDecimal totalAccountedFor() {
             return quantity.add(safeDamaged()).add(safeMissing());
         }

@@ -66,7 +66,7 @@ class ResponsiveSectorUiHarnessTest {
         try (Stream<Path> files = Files.list(dir)) {
             for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
                 String source = Files.readString(file);
-                // ResponsiveSupport.cardTop delega no cabeçalho comum; os ecrãs de sector chamam-no a ele.
+                // ResponsiveSupport.cardTop delegates to the common header; the sector screens call it.
                 if (!file.getFileName().toString().equals("ResponsiveSupport.java")) {
                     assertThat(source).as(file.getFileName().toString()).doesNotContain("UIHelper.tableCardTop(");
                 }

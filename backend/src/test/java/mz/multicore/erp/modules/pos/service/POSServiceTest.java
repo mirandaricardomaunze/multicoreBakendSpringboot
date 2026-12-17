@@ -48,10 +48,10 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes do POS. Foco nas regras de dinheiro/stock que o POSService possui:
- * bloqueio de venda sem sessão, numeração FT, saída de stock, escolha de via de
- * pagamento (legado vs multi-método), fiado parcial, e fecho de caixa (diferença
- * exige permissão; depósito do líquido na tesouraria). Dependências mockadas.
+ * POS tests. Focus on the money/stock rules that POSService owns:
+ * blocking a sale without a session, FT numbering, stock outflow, choice of
+ * payment path (legacy vs multi-method), partial credit sale, and cash close (a difference
+ * requires permission; deposit of the net amount into the treasury). Dependencies mocked.
  */
 class POSServiceTest {
 
@@ -219,7 +219,7 @@ class POSServiceTest {
         verify(inventoryService).registerMovement(
                 eq(product), eq(warehouse), eq(new BigDecimal("1").negate()), eq("SALE"),
                 any(), any(), any());
-        // Via legada: numerário entra na gaveta, não na tesouraria.
+        // Legacy path: cash goes into the drawer, not the treasury.
         verify(tillMovementRepository).save(any(TillMovement.class));
         verify(financeService, never()).registerTransaction(any(), any(), any(), any());
     }
@@ -247,7 +247,7 @@ class POSServiceTest {
     void checkout_fiado_verificaOLimiteComOQueFicaPorPagar() {
         stubHappyPath();
 
-        // Venda de 116,00 (1 × 100 + 16%) com apenas 40,00 em numerário → 76,00 ficam a fiado.
+        // Sale of 116.00 (1 × 100 + 16%) with only 40.00 in cash → 76.00 stays on credit.
         PosPaymentRequest parcial = new PosPaymentRequest("CASH", new BigDecimal("40.00"), new BigDecimal("40.00"), null, null);
         service.checkout(checkout(List.of(parcial), null));
 
@@ -292,14 +292,14 @@ class POSServiceTest {
     void checkout_fiadoParcial_ficaParcialmentePaga() {
         stubHappyPath();
 
-        // Paga 50 em numerário de um total > 100 (preço 100 + IVA) → fica parcialmente paga.
+        // Pays 50 in cash of a total > 100 (price 100 + VAT) → ends up partially paid.
         PosPaymentRequest cash = new PosPaymentRequest("CASH", new BigDecimal("50"), new BigDecimal("50"), null, null);
         Invoice invoice = service.checkout(checkout(List.of(cash), null));
 
         assertEquals(InvoiceStatus.PARTIALLY_PAID, invoice.getStatus());
         assertEquals(0, new BigDecimal("50.00").compareTo(invoice.getAmountPaid()));
         verify(paymentEntryRepository).save(any());
-        verify(tillMovementRepository).save(any(TillMovement.class)); // numerário na gaveta
+        verify(tillMovementRepository).save(any(TillMovement.class)); // cash in the drawer
     }
 
     @Test
@@ -311,7 +311,7 @@ class POSServiceTest {
         Invoice invoice = service.checkout(checkout(List.of(cash, card), null));
 
         assertEquals(InvoiceStatus.PARTIALLY_PAID, invoice.getStatus()); // 100 < 100 + IVA
-        // Numerário → gaveta; cartão → tesouraria. Sem dupla contagem.
+        // Cash → drawer; card → treasury. No double counting.
         verify(tillMovementRepository).save(any(TillMovement.class));
         verify(financeService).registerTransaction(eq(ACCOUNT_ID), eq("DEBIT"), eq(new BigDecimal("50.00")), any());
         verify(paymentEntryRepository, times(2)).save(any());
@@ -321,7 +321,7 @@ class POSServiceTest {
     void checkout_mpesa_entraNaTesouraria_naoNaGaveta() {
         stubHappyPath();
 
-        // M-Pesa é electrónico: entra na tesouraria (DEBIT), não na gaveta, e guarda a referência.
+        // M-Pesa is electronic: goes into the treasury (DEBIT), not the drawer, and stores the reference.
         PosPaymentRequest mpesa = new PosPaymentRequest("MPESA", new BigDecimal("50"), null, "MP-ABC123", ACCOUNT_ID);
         service.checkout(checkout(List.of(mpesa), null));
 
@@ -333,7 +333,7 @@ class POSServiceTest {
     void checkout_walkInName_ficaGravadoNaFaturaParaRecibo() {
         stubHappyPath();
 
-        // Cliente não registado, mas operador escreveu o nome do comprador para o recibo.
+        // Unregistered customer, but the operator typed the buyer's name for the receipt.
         POSCheckoutRequest request = new POSCheckoutRequest(
                 OPERATOR, COMPANY_ID, /*clientId*/ null, /*walkInName*/ "João Sitoe", WAREHOUSE_ID,
                 ACCOUNT_ID,
@@ -380,7 +380,7 @@ class POSServiceTest {
 
     @Test
     void checkout_produtoIsento_naoAplicaIva() {
-        // IVA dinâmico: produto com taxa isenta (0%) → linha sem IVA, total = líquido.
+        // Dynamic VAT: product with an exempt rate (0%) → line without VAT, total = net.
         product.setTaxRate(taxRate(new BigDecimal("0.00")));
         stubHappyPath();
 
@@ -408,7 +408,7 @@ class POSServiceTest {
 
     @Test
     void closeSession_saldoCerto_fechaSemExigirPermissao() {
-        // Operador EMPLOYEE; sem diferença não há guarda de permissão.
+        // EMPLOYEE operator; with no difference there is no permission guard.
         when(tillSessionRepository.lockByIdAndCompanyId(1L, COMPANY_ID)).thenReturn(Optional.of(openSession));
         when(tillMovementRepository.findByTillSessionId(1L)).thenReturn(List.of());
         when(tillSessionRepository.save(any(TillSession.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -447,7 +447,7 @@ class POSServiceTest {
         when(tillMovementRepository.findByTillSessionId(1L)).thenReturn(List.of(sale));
         when(tillSessionRepository.save(any(TillSession.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        // Esperado = abertura 100 + venda 50 = 150; líquido da sessão = 50 → depósito.
+        // Expected = opening 100 + sale 50 = 150; session net = 50 → deposit.
         TillSession closed = service.closeSession(1L, new BigDecimal("150"), ACCOUNT_ID);
 
         assertEquals("CLOSED", closed.getStatus());
@@ -456,7 +456,7 @@ class POSServiceTest {
 
     @Test
     void closeSession_semContaIndicada_depositaNaCaixaDaEmpresa() {
-        // Decisão 2026-12-01: o desktop não escolhe conta; o numerário vai para a conta Caixa.
+        // Decision 2026-12-01: the desktop does not choose the account; cash goes to the Caixa account.
         CurrentUserContext.setCurrentUser("gerente", "MANAGER");
         when(tillSessionRepository.lockByIdAndCompanyId(1L, COMPANY_ID)).thenReturn(Optional.of(openSession));
         when(tillMovementRepository.findByTillSessionId(1L)).thenReturn(List.of(cashSale("50")));
@@ -470,7 +470,7 @@ class POSServiceTest {
 
     @Test
     void closeSession_comQuebra_depositaOContadoENaoOEsperado() {
-        // Esperado 150 (abertura 100 + venda 50); contados 140 → só 40 existem de facto para depositar.
+        // Expected 150 (opening 100 + sale 50); counted 140 → only 40 actually exist to deposit.
         CurrentUserContext.setCurrentUser("gerente", "MANAGER");
         when(tillSessionRepository.lockByIdAndCompanyId(1L, COMPANY_ID)).thenReturn(Optional.of(openSession));
         when(tillMovementRepository.findByTillSessionId(1L)).thenReturn(List.of(cashSale("50")));
@@ -496,7 +496,7 @@ class POSServiceTest {
 
     @Test
     void sangria_entraNaContaCaixa() {
-        // Decisão 2026-12-03: a sangria sai da gaveta para a conta Caixa, como o depósito do fecho.
+        // Decision 2026-12-03: the cash drop leaves the drawer for the Caixa account, like the close deposit.
         CurrentUserContext.setCurrentUser("gerente", "MANAGER");
         when(tillSessionRepository.lockByIdAndCompanyId(1L, COMPANY_ID)).thenReturn(Optional.of(openSession));
         when(tillMovementRepository.findByTillSessionId(1L)).thenReturn(List.of(cashSale("500")));

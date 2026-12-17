@@ -10,7 +10,7 @@ import java.awt.Image;
 import java.awt.RenderingHints;
 
 /**
- * Emblema 3D da aplicação no topo da barra lateral (Sidebar).
+ * 3D application emblem at the top of the sidebar.
  */
 public class SidebarLogoBadge extends JComponent {
 

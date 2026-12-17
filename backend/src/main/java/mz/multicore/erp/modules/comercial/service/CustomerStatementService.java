@@ -16,9 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 
 /**
- * Serviço de geração de extrato de conta corrente de clientes com saldo progressivo.
- * Fachada orquestradora que delega na coleta de movimentos e cálculo financeiro.
- * Ver {@code docs/CUSTOMER_STATEMENT_SERVICE_DECOMPOSITION_SPEC.md}.
+ * Service that generates customer current-account statements with running balance.
+ * Orchestrating facade that delegates to movement collection and financial calculation.
+ * See {@code docs/CUSTOMER_STATEMENT_SERVICE_DECOMPOSITION_SPEC.md}.
  */
 @Service
 public class CustomerStatementService {
@@ -38,7 +38,7 @@ public class CustomerStatementService {
         this.calculator = calculator;
     }
 
-    /** Construtor retrocompatível (compatibilidade com suites de teste unitário via InjectMocks). */
+    /** Backward-compatible constructor (compatibility with unit test suites via InjectMocks). */
     public CustomerStatementService(
             ClientRepository clientRepository,
             InvoiceRepository invoiceRepository,

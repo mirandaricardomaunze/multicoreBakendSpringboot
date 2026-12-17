@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Apuração de progresso de metas comerciais e transição de estado para alcançado/perdido.
+ * Calculation of commercial goal progress and state transition to achieved/missed.
  */
 @Service
 public class SalesGoalProgressCoordinator {

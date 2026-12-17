@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Teste de homologação estrutural da decomposição de BarcodeScannerCollectorDialog (Fase 80).
- * Valida limites estritos de linhas, ausência de JOptionPane, integridade do contrato público e delegações canónicas.
+ * Structural acceptance test for the decomposition of BarcodeScannerCollectorDialog (Phase 80).
+ * Validates strict line limits, absence of JOptionPane, integrity of the public contract and canonical delegations.
  */
 class BarcodeScannerCollectorDialogDecompositionHarnessTest {
 

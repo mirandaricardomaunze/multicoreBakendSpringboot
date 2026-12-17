@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Porta de leitura das receitas (listas de materiais) para os outros módulos
+ * Read port for recipes (bills of materials) for other modules
  * (docs/MODULE_DECOUPLING_SPEC.md §2).
  */
 @Service
@@ -24,7 +24,7 @@ public class BillOfMaterialsLookup {
         this.bomRepository = bomRepository;
     }
 
-    /** Receitas activas da empresa, ordenadas pelo nome. */
+    /** The company's active recipes, ordered by name. */
     public List<BillOfMaterials> listActiveForCompany(Long companyId) {
         if (companyId == null) {
             return List.of();
@@ -32,7 +32,7 @@ public class BillOfMaterialsLookup {
         return bomRepository.findByCompanyIdAndActiveTrueOrderByNameAsc(companyId);
     }
 
-    /** Receita da empresa (activa ou não); falha se não existir ou for de outra empresa. */
+    /** Company recipe (active or not); fails if it does not exist or belongs to another company. */
     public BillOfMaterials requireForCompany(Long bomId, Long companyId) {
         if (bomId == null || companyId == null) {
             throw new BusinessRuleException(NOT_FOUND);

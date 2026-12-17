@@ -7,7 +7,7 @@ import mz.multicore.erp.gui.components.UIHelper;
 
 import java.awt.Component;
 
-/** Emite a fatura de uma guia aprovada, sem voltar a mover stock. */
+/** Issues the invoice of an approved guide, without moving stock again. */
 final class DeliveryGuideBillingAction {
 
     private DeliveryGuideBillingAction() {}

@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** Coordenador de operações do ciclo de vida de encomendas a fornecedor. */
+/** Coordinator of lifecycle operations for supplier purchase orders. */
 final class PurchaseOrderOperationsCoordinator {
     private static final java.time.format.DateTimeFormatter EXPECTED_DATE =
             java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -56,7 +56,7 @@ final class PurchaseOrderOperationsCoordinator {
         boolean anyReceived = selected.lines().stream().anyMatch(line -> line.receivedQuantity() != null
                 && line.receivedQuantity().signum() > 0);
         boolean outstanding = "ORDERED".equals(selected.status()) || "PARTIALLY_RECEIVED".equals(selected.status());
-        // Com recepção parcial só gestor altera, e só o que falta receber (o backend valida linha a linha).
+        // With partial receipt only a manager can change, and only what is still to be received (the backend validates line by line).
         boolean editable = outstanding && (!anyReceived || mz.multicore.erp.desktop.session.SignedInUser.isManagerOrAdmin());
         panel.setLineGridEditable(editable);
         panel.setEditorDirty(false);

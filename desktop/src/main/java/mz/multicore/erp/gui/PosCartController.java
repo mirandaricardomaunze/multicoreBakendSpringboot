@@ -12,8 +12,8 @@ import java.awt.*;
 import java.math.BigDecimal;
 
 /**
- * Controlador de operações do carrinho de vendas do POS:
- * totalização, impostos, alteração de quantidades e gestão de linhas.
+ * Controller for the POS sales cart operations:
+ * totals, taxes, quantity changes and line management.
  */
 public class PosCartController {
 
@@ -100,7 +100,7 @@ public class PosCartController {
         refreshCartActions();
     }
 
-    /** As acções do carrinho só ficam activas quando podem fazer alguma coisa. */
+    /** Cart actions are only enabled when they can do something. */
     public void refreshCartActions() {
         boolean hasItems = !owner.cartItems.isEmpty();
         owner.cartLineButtons.forEach(button -> button.setEnabled(hasItems));
@@ -110,7 +110,7 @@ public class PosCartController {
                 : hasItems ? null : "Adicione um artigo ao carrinho.");
     }
 
-    /** Cada atendimento começa limpo: o cliente e o crédito do anterior nunca passam para o seguinte. */
+    /** Each sale starts clean: the previous customer and credit never carry over to the next. */
     public void resetCustomerForNextSale() {
         if (owner.creditCheck != null) owner.creditCheck.setSelected(false);
         owner.discountAuthorization = null;

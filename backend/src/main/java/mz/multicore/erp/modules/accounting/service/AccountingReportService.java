@@ -50,7 +50,7 @@ public class AccountingReportService {
         return ledgerCalculator.getTrialBalance(from, to, costCenterId);
     }
 
-    /** Razão da conta; com {@code costCenterId} só as partidas desse centro (CC-08), vazio dá o completo. */
+    /** Ledger of the account; with {@code costCenterId} only the lines of that center (CC-08), empty gives the full one. */
     public LedgerDTO getLedger(String accountCode, LocalDate from, LocalDate to, Long costCenterId) {
         return ledgerCalculator.getLedger(accountCode, from, to, costCenterId);
     }
@@ -59,7 +59,7 @@ public class AccountingReportService {
         return statementBuilder.getIncomeStatement(from, to);
     }
 
-    /** Resultados por centro de custo (CC-07); o total é igual ao da demonstração de resultados do período. */
+    /** Results per cost center (CC-07); the total equals that of the income statement for the period. */
     public CostCenterResultDTO getCostCenterResult(LocalDate from, LocalDate to) {
         return costCenterResultBuilder.getCostCenterResult(from, to);
     }

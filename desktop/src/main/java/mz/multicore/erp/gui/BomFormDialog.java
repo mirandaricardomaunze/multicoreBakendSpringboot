@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Diálogo modal para criação e registo de Fichas Técnicas (BOM).
+ * Modal dialog for creating and recording Bills of Materials (BOM).
  */
 public final class BomFormDialog {
 

@@ -10,8 +10,8 @@ import java.awt.*;
 import java.util.function.BiConsumer;
 
 /**
- * Grelha 2x2 de contas de demonstração do ecrã de login (avatar com inicial, nome e papel).
- * Só é montada quando o arranque usa -Dmulticore.demo-login=true; nunca em produção.
+ * 2x2 grid of demo accounts on the login screen (avatar with initial, name and role).
+ * Only mounted when startup uses -Dmulticore.demo-login=true; never in production.
  */
 final class LoginDemoAccountsPanel {
 

@@ -23,19 +23,19 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        // A verificação de versão vem PRIMEIRO e cobre também o login: o melhor momento para
-        // dizer "actualize o programa" é ao entrar, não a meio de uma venda. Exclui-se
-        // /api/version para que um cliente bloqueado ainda consiga perguntar qual é a versão boa.
+        // The version check comes FIRST and also covers login: the best moment to
+        // say "update the program" is at sign-in, not in the middle of a sale. /api/version is
+        // excluded so that a blocked client can still ask which version is the good one.
         registry.addInterceptor(clientVersionInterceptor)
                 .addPathPatterns("/api/**")
-                // A API pública é para sistemas externos, não para o desktop: sem verificação de versão.
+                // The public API is for external systems, not for the desktop: no version check.
                 .excludePathPatterns("/api/version", PublicApiRoutes.PATTERN, OnlineShopRoutes.PATTERN);
 
         registry.addInterceptor(securityInterceptor)
                 .addPathPatterns("/api/**")
-                // Login e logout só precisam do corpo/token; não exigem empresa (o superadmin não tem).
-                // A API pública autentica por X-Api-Key no ApiKeyAuthenticationFilter; a empresa é a da chave. API-03.
-                // A loja online é pública (sem login): a empresa é a da loja do código no endereço. LO-04.
+                // Login and logout only need the body/token; they do not require a company (the superadmin has none).
+                // The public API authenticates by X-Api-Key in ApiKeyAuthenticationFilter; the company is the key's company. API-03.
+                // The online store is public (no login): the company is the one for the store code in the address. LO-04.
                 .excludePathPatterns("/api/auth/**", "/api/version", PublicApiRoutes.PATTERN, OnlineShopRoutes.PATTERN);
 
         // The license in force must be accepted before the company uses the API (LICENCA_UTILIZADOR_SPEC).
@@ -46,15 +46,15 @@ public class WebConfig implements WebMvcConfigurer {
     }
 
     /**
-     * Portal web do gestor (PORTAL_GESTOR_SPEC §3.5): {@code /portal} e {@code /portal/} abrem a página estática.
-     * Forward (não redirect) para não gerar um {@code Location} http atrás do proxy HTTPS.
+     * Manager web portal (PORTAL_GESTOR_SPEC §3.5): {@code /portal} and {@code /portal/} open the static page.
+     * Forward (not redirect) so that no http {@code Location} is generated behind the HTTPS proxy.
      */
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
         registry.addViewController("/portal").setViewName("forward:/portal/index.html");
         registry.addViewController("/portal/").setViewName("forward:/portal/index.html");
-        // Loja online (LOJA_ONLINE_SPEC §3.1–3.2, LO-11): /loja/{código} abre a mesma página, que lê o código do
-        // endereço. O código só tem minúsculas, números e hífen, por isso /loja/loja.js e afins não são apanhados.
+        // Online store (LOJA_ONLINE_SPEC §3.1–3.2, LO-11): /loja/{code} opens the same page, which reads the code from the
+        // address. The code only has lowercase letters, digits and hyphens, so /loja/loja.js and the like are not matched.
         registry.addViewController("/loja/{code:[a-z0-9-]+}").setViewName("forward:/loja/index.html");
         registry.addViewController("/loja/{code:[a-z0-9-]+}/").setViewName("forward:/loja/index.html");
     }

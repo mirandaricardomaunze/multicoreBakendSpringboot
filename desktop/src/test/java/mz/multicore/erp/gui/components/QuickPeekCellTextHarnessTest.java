@@ -47,7 +47,7 @@ class QuickPeekCellTextHarnessTest {
         JTable table = table();
         TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>((DefaultTableModel) table.getModel());
         table.setRowSorter(sorter);
-        sorter.setRowFilter(RowFilter.regexFilter("FT-2", 0)); // fica só a 2.ª linha do modelo
+        sorter.setRowFilter(RowFilter.regexFilter("FT-2", 0)); // only the 2nd model row remains
 
         AtomicInteger received = new AtomicInteger(-1);
         TableQuickPeekController.install(table, new JPanel(new BorderLayout()), (p, mr) -> received.set(mr))

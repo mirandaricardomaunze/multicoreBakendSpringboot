@@ -12,8 +12,8 @@ import java.math.BigDecimal;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Harness canónico para validação do motor universal de exportação tabular (TableDataExporter).
- * Cobre exportação CSV, Excel XML Spreadsheet 2003, preservação de tipos numéricos e respeito a filtros.
+ * Canonical harness validating the universal tabular export engine (TableDataExporter).
+ * Covers CSV export, Excel XML Spreadsheet 2003, preservation of numeric types and respect for filters.
  */
 class TableExportHarnessTest {
 
@@ -32,7 +32,7 @@ class TableExportHarnessTest {
         assertThat(csv)
                 .contains("Código;Descrição;Preço;Notas")
                 .contains("ART-001;Arroz Agulha 5kg;\"550,00 MT\";Promoção especial")
-                // Ponto e vírgula na descrição deve ser delimitado por aspas
+                // A semicolon in the description must be delimited by quotes
                 .contains("\"Açúcar Branco; 1kg\"")
                 // Aspas internas devem ser duplicadas conforme RFC 4180
                 .contains("\"Contém \"\"lote\"\" A\"");

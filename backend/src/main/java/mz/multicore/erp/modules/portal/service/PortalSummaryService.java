@@ -29,8 +29,8 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * Resumo só de leitura do painel do portal do gestor (PORTAL_GESTOR_SPEC §3.3). Lê os outros módulos
- * pelas portas de leitura deles e devolve só DTOs.
+ * Read-only summary of the manager portal dashboard (PORTAL_GESTOR_SPEC §3.3). Reads the other modules
+ * through their read ports and returns only DTOs.
  */
 @Service
 public class PortalSummaryService {

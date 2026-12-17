@@ -13,7 +13,7 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 
-/** Adaptador externo opcional. Sem configuração, devolve vazio e o Service usa o analisador local. */
+/** Optional external adapter. Without configuration, it returns empty and the Service uses the local analyser. */
 @Component
 public class OptionalExternalManagementAiGateway implements ManagementAiGateway {
 

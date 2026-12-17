@@ -12,8 +12,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Renderizador e impressor de talões provisórios de contingência para o POS.
- * Utiliza Java AWT Printable padrão, sem necessidade de bibliotecas externas de composição de PDF.
+ * Renderer and printer of provisional contingency receipts for the POS.
+ * Uses standard Java AWT Printable, with no need for external PDF composition libraries.
  */
 public class PosThermalReceiptPrinter implements Printable {
 
@@ -27,7 +27,7 @@ public class PosThermalReceiptPrinter implements Printable {
     }
 
     /**
-     * Envia o talão directamente para a impressora padrão do sistema de forma assíncrona.
+     * Sends the receipt asynchronously straight to the system's default printer.
      */
     public static void printSilent(PosContingencySale sale) {
         if (sale == null) return;
@@ -57,7 +57,7 @@ public class PosThermalReceiptPrinter implements Printable {
     }
 
     /**
-     * Formata o talão como texto simples para pré-visualização ou fallback.
+     * Formats the receipt as plain text for preview or fallback.
      */
     public static String formatReceiptText(PosContingencySale sale) {
         StringBuilder sb = new StringBuilder();

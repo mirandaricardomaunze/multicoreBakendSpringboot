@@ -3,23 +3,23 @@ package mz.multicore.erp.modules.hr.dto;
 import java.util.List;
 
 /**
- * Resultado do processamento da folha mensal: o que foi gerado <b>e quem ficou de fora, e porquê</b>.
+ * Result of processing the monthly payroll: what was generated <b>and who was left out, and why</b>.
  *
- * <p>Devolver só a lista de recibos era o problema: quem processa a folha via "12 recibos gerados" e
- * não tinha como saber que o 13º colaborador foi saltado por o contrato ter terminado. Um silêncio
- * desses só se descobre no fim do mês, quando alguém reclama o ordenado.
- * Ver docs/RH_COMPLETO_SPEC.md §B1.
+ * <p>Returning only the list of payslips was the problem: whoever ran the payroll saw "12 payslips generated" and
+ * had no way of knowing that the 13th employee was skipped because their contract had ended. A silence
+ * like that is only discovered at the end of the month, when someone asks for their salary.
+ * See docs/RH_COMPLETO_SPEC.md §B1.
  */
 public record PayrollRunDTO(
         List<PayslipDTO> generated,
         List<PayrollSkipDTO> skipped
 ) {
-    /** Um colaborador que a folha não processou, e a razão em PT-MZ. */
+    /** An employee the payroll did not process, and the reason in PT-MZ. */
     public record PayrollSkipDTO(Long employeeId, String employeeName, String reason) {}
 
     /**
-     * O que dizer a quem carregou em "Processar". <b>Fonte única</b> desta frase — o painel não a
-     * remonta, e assim quem for saltado aparece na mesma caixa, em vez de num sítio que ninguém abre.
+     * What to tell whoever pressed "Processar". <b>Single source</b> of this sentence — the panel does not
+     * rebuild it, so whoever was skipped appears in the same box, instead of somewhere nobody opens.
      */
     public String summaryMessage() {
         StringBuilder message = new StringBuilder()

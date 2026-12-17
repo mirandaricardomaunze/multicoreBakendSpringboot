@@ -15,7 +15,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Agrega alertas operacionais existentes para o bell e a página de notificações.
+ * Aggregates existing operational alerts for the bell and the notifications page.
  */
 public class NotificationFeed {
 
@@ -81,13 +81,13 @@ public class NotificationFeed {
         this.stockTransferApiClient = stockTransferApiClient; this.qualityApiClient = qualityApiClient;
     }
 
-    /** Junta ao sino os alertas 90%/100% do orçamento (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4.3). */
+    /** Adds the 90%/100% budget alerts to the bell (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4.3). */
     public NotificationFeed withBudgetAlerts(AccountingApiClient client) { this.accountingApiClient = client; return this; }
 
     /** Junta ao sino os webhooks desactivados automaticamente (docs/API_PUBLICA_WEBHOOKS_SPEC.md §4.4.2). */
     public NotificationFeed withWebhookAlerts(WebhookApiClient client) { this.webhookApiClient = client; return this; }
 
-    /** Junta ao sino as encomendas da loja online por facturar (docs/LOJA_ONLINE_SPEC.md §3.5, LO-UI-03). */
+    /** Adds the online-store orders still to be invoiced to the bell (docs/LOJA_ONLINE_SPEC.md §3.5, LO-UI-03). */
     public NotificationFeed withOnlineShopOrders(OnlineShopApiClient client) { this.onlineShopApiClient = client; return this; }
 
     public List<NotificationItem> load(Long companyId) {

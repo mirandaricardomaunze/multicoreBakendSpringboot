@@ -13,7 +13,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Cliente HTTP especializado para contratos de trabalho, renovações, alertas e PDF.
+ * Specialised HTTP client for employment contracts, renewals, alerts and PDF.
  */
 @Component
 @Profile("desktop")

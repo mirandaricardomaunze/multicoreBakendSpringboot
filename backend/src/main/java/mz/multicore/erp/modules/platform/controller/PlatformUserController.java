@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Gestão global de utilizadores pelo superadmin. Protegido pelo caminho /api/platform/**. */
+/** Global user management by the superadmin. Protected by the path /api/platform/**. */
 @RestController
 @RequestMapping("/api/platform/users")
 public class PlatformUserController {

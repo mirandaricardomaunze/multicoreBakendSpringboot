@@ -98,7 +98,7 @@ class AccountStatementPanelHarnessTest {
         ComprasPanel comprasPanel = new ComprasPanel(purchaseApiClient, null, comercialApiClient, null, statementApiClient);
         assertNotNull(comprasPanel);
 
-        // Verifica que a aba de Conta Corrente de Fornecedor está presente no JTabbedPane
+        // Checks that the Supplier Current Account tab is present in the JTabbedPane
         JTabbedPane tabs = null;
         for (Component comp : comprasPanel.getComponents()) {
             if (comp instanceof JTabbedPane tp) {

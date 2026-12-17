@@ -46,21 +46,21 @@ public class InvoiceLine {
     private String serialNumber; // Série
 
     /**
-     * Custo unitário <b>no acto da venda</b> — fotografia, não referência.
+     * Unit cost <b>at the time of sale</b> - a snapshot, not a reference.
      *
-     * <p>A margem lia o preço de compra <i>actual</i> do produto: bastava o fornecedor mudar de
-     * preço para a margem de vendas antigas mudar sozinha, e o histórico deixava de bater certo
-     * com o que aconteceu. Nulo nas linhas anteriores à V37 — ver {@link #effectiveUnitCost()}.
+     * <p>The margin used the product's <i>current</i> purchase price: all it took was a supplier price
+     * change for the margin of old sales to shift by itself, and the history stopped matching
+     * what actually happened. Null on lines prior to V37 - see {@link #effectiveUnitCost()}.
      */
     @Column(name = "unit_cost", precision = 16, scale = 4)
     private BigDecimal unitCost;
 
     /**
-     * Custo unitário a usar no cálculo de margem: o gravado na linha, senão o preço de compra
-     * actual do produto (mesmo padrão de {@code Product.effectiveTaxRate()}).
+     * Unit cost to use in the margin calculation: the one stored on the line, otherwise the product's current
+     * purchase price (same pattern as {@code Product.effectiveTaxRate()}).
      *
-     * <p>O recurso ao preço actual existe só para as linhas anteriores à V37, que não têm
-     * fotografia. Para essas, a margem continua a ser uma <b>estimativa</b>.
+     * <p>Falling back to the current price exists only for lines prior to V37, which have no
+     * snapshot. For those, the margin remains an <b>estimate</b>.
      */
     public BigDecimal effectiveUnitCost() {
         if (unitCost != null) return unitCost;
@@ -68,7 +68,7 @@ public class InvoiceLine {
         return product.getPurchasePrice();
     }
 
-    /** Custo total da linha (custo unitário × quantidade), nunca nulo. */
+    /** Total cost of the line (unit cost × quantity), never null. */
     public BigDecimal lineCost() {
         BigDecimal qty = quantity == null ? BigDecimal.ZERO : quantity;
         return effectiveUnitCost().multiply(qty);

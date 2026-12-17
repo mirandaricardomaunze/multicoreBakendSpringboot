@@ -12,13 +12,13 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Harness arquitectural dos módulos de expansão empresarial (Tier-1):
- * - Activos Fixos & Património (assets)
- * - Produção & Transformação / Ficha Técnica BOM (manufacturing)
- * - Gestão de Frotas & Combustível (fleet)
- * - Contratos & Facturação Recorrente (recurring)
+ * Architectural harness for the enterprise expansion modules (Tier-1):
+ * - Fixed Assets & Property (assets)
+ * - Production & Transformation / BOM bill of materials (manufacturing)
+ * - Fleet & Fuel Management (fleet)
+ * - Contracts & Recurring Billing (recurring)
  *
- * Valida conformidade das regras SOLID, DRY, separação estrita de camadas e contratos imutáveis.
+ * Validates compliance with SOLID and DRY rules, strict layer separation and immutable contracts.
  */
 class EnterpriseModulesArchitectureHarnessTest {
 
@@ -120,7 +120,7 @@ class EnterpriseModulesArchitectureHarnessTest {
                 List<Path> files = stream.filter(p -> p.toString().endsWith(".java")).toList();
                 for (Path file : files) {
                     String content = Files.readString(file);
-                    // Proíbe campos de dinheiro/quantidade do tipo double/float nos DTOs de dados
+                    // Forbids money/quantity fields of type double/float in the data DTOs
                     assertThat(content)
                             .as("DTO %s não pode usar float nos campos de dados", file.getFileName())
                             .doesNotMatch("(?s).*\\bfloat\\s+[a-zA-Z0-9_]+.*");

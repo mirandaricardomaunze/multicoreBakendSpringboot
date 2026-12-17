@@ -17,7 +17,7 @@ import java.util.*;
 import java.util.List;
 
 /**
- * Agregador analítico e povoamento dos KPIs e gráficos da visão geral de RH.
+ * Analytical aggregator and populator of the KPIs and charts of the HR overview.
  */
 public final class HROverviewMetricsCoordinator {
 

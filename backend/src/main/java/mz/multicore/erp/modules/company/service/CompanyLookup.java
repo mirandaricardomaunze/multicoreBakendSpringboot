@@ -11,10 +11,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Porta de leitura da empresa para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
- * É o único ponto pelo qual um módulo alheio lê {@link Company}; escritas passam por
- * {@link CompanyService#saveCompany(Company)}. A entidade devolvida serve só para relações JPA
- * dentro do backend e nunca sai para um Controller.
+ * Company read port for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * It is the only point through which a foreign module reads {@link Company}; writes go through
+ * {@link CompanyService#saveCompany(Company)}. The returned entity is only for JPA relations
+ * inside the backend and never leaves to a Controller.
  */
 @Service
 @Transactional(readOnly = true)
@@ -29,12 +29,12 @@ public class CompanyLookup {
         this.companyRepository = companyRepository;
     }
 
-    /** Empresa pelo id; {@code BusinessRuleException("Empresa não encontrada.")} se não existir. */
+    /** Company by id; {@code BusinessRuleException("Empresa não encontrada.")} if it does not exist. */
     public Company require(Long id) {
         return find(id).orElseThrow(() -> new BusinessRuleException(NOT_FOUND));
     }
 
-    /** Como {@link #require(Long)}, para a empresa activa da sessão: "Empresa activa não encontrada.". */
+    /** Like {@link #require(Long)}, for the session's active company: "Empresa activa não encontrada.". */
     public Company requireActive(Long id) {
         return find(id).orElseThrow(() -> new BusinessRuleException(ACTIVE_NOT_FOUND));
     }
@@ -43,7 +43,7 @@ public class CompanyLookup {
         return id == null ? Optional.empty() : companyRepository.findById(id);
     }
 
-    /** Referência JPA (proxy, sem SELECT) para associar a empresa a outro agregado. */
+    /** JPA reference (proxy, no SELECT) to associate the company with another aggregate. */
     public Company reference(Long id) {
         if (id == null) {
             throw new BusinessRuleException(NOT_FOUND);
@@ -64,8 +64,8 @@ public class CompanyLookup {
     }
 
     /**
-     * Mutex de BD (lock pessimista) para invariantes criadas dentro de uma empresa (ex.: abrir caixa).
-     * Só faz sentido dentro da transacção de escrita do chamador, por isso exige-a.
+     * DB mutex (pessimistic lock) for invariants created inside a company (e.g. opening a cash register).
+     * Only makes sense inside the caller's write transaction, so it requires one.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public Company lockForUpdate(Long id) {

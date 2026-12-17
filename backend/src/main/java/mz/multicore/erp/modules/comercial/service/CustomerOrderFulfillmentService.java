@@ -19,8 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Orquestrador do circuito de separação e expedição de encomendas de clientes.
- * Delega a coordenação de impressão e o ciclo de vida para colaboradores dedicados.
+ * Orchestrator of the picking and dispatch circuit for customer orders.
+ * Delegates print coordination and the lifecycle to dedicated collaborators.
  */
 @Service
 public class CustomerOrderFulfillmentService {
@@ -86,7 +86,7 @@ public class CustomerOrderFulfillmentService {
     private OrderDTO createAndReserve(CreateFulfillmentOrderRequest request, String key) {
         OrderDTO created = comercialService.createOrder(request.order(), OrderKind.PICKING_REQUEST);
         Order order = pickingCoordinator.requireOrder(created.id());
-        // Somado por artigo: duas linhas do mesmo produto não podem, cada uma, caber no stock livre.
+        // Summed per item: two lines of the same product cannot each fit within the free stock separately.
         OrderStockAvailability.requireAndReserve(order, inventoryService, orderLineRepository);
         order.setIdempotencyKey(key);
         String previous = order.getStatus();

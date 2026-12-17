@@ -26,8 +26,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Painel Executivo para a sala de reuniões e a TV da administração, pensado para ecrã inteiro.
- * Coordena dados, tema e temporizadores; o desenho fica nos builders do pacote.
+ * Executive Dashboard for the meeting room and the management TV, designed for full screen.
+ * Coordinates data, theme and timers; the drawing lives in the package's builders.
  */
 public class ExecutiveTvDashboardDialog extends JDialog implements ExecutiveTvHeaderBuilder.HeaderActions, ExecutiveTvTimerCoordinator.TimerListener {
 
@@ -48,7 +48,7 @@ public class ExecutiveTvDashboardDialog extends JDialog implements ExecutiveTvHe
     private final Long companyId;
     private final ExecutiveTvHeaderBuilder headerBuilder;
     private final ExecutiveTvTimerCoordinator timerCoordinator;
-    private final Window anchor; // só para posicionar: o painel não é filho da janela principal
+    private final Window anchor; // only to position: the dashboard is not a child of the main window
     private final Consumer<Theme> appThemeListener = theme -> applyPanelTheme(theme == Theme.LIGHT); // alto contraste fica "Slate"
     private boolean lightMode = UIHelper.isLight(), isFullScreen, loading;
     private Period currentPeriod = Period.ESTE_MES;
@@ -57,7 +57,7 @@ public class ExecutiveTvDashboardDialog extends JDialog implements ExecutiveTvHe
     private List<InvoiceDTO> allInvoices = new ArrayList<>();
     private JPanel mainContentContainer, footer;
     private String syncText = "A carregar dados...";
-    private boolean syncOk = true; // falso quando a última leitura ao servidor falhou ou não há cliente
+    private boolean syncOk = true; // false when the last read from the server failed or there is no client
 
     public ExecutiveTvDashboardDialog(Window owner, ComercialApiClient comercialApiClient, Long companyId) {
         super((Window) null, "Painel Executivo", ModalityType.MODELESS); // sem dono: a troca de tema descarta a janela principal
@@ -87,7 +87,7 @@ public class ExecutiveTvDashboardDialog extends JDialog implements ExecutiveTvHe
         add(headerBuilder.build(lightMode, currentPeriod), BorderLayout.NORTH);
 
         mainContentContainer = ExecutiveTvComponents.transparent(new BorderLayout());
-        mainContentContainer.setBorder(new EmptyBorder(16, 20, 20, 20)); // 20 px em baixo: os cartões não colam ao rodapé
+        mainContentContainer.setBorder(new EmptyBorder(16, 20, 20, 20)); // 20 px at the bottom: the cards do not stick to the footer
         add(ExecutiveTvComponents.responsiveScroll(mainContentContainer, ExecutiveTvComponents.MIN_CONTENT_HEIGHT), BorderLayout.CENTER);
         rebuildFooter();
         applyWindowedBounds();
@@ -179,7 +179,7 @@ public class ExecutiveTvDashboardDialog extends JDialog implements ExecutiveTvHe
     @Override
     public void onToggleFullScreen() {
         GraphicsDevice gd = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
-        super.dispose(); // só para trocar a moldura: os temporizadores continuam
+        super.dispose(); // only to swap the frame: the timers keep running
         isFullScreen = !isFullScreen;
         setUndecorated(isFullScreen);
         if (isFullScreen) {

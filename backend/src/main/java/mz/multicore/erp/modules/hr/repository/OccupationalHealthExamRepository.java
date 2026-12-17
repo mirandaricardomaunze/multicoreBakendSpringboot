@@ -33,7 +33,7 @@ public interface OccupationalHealthExamRepository extends JpaRepository<Occupati
     List<OccupationalHealthExam> findLatestExpiring(@Param("companyId") Long companyId,
                                                     @Param("limit") LocalDate limit);
 
-    /** Exames de um intervalo, para apurar o custo. O intervalo é o da <b>data do exame</b>. */
+    /** Exams within an interval, to compute the cost. The interval applies to the <b>exam date</b>. */
     @Query("select e from OccupationalHealthExam e join fetch e.employee left join fetch e.provider "
             + "where e.company.id=:companyId and e.examDate between :from and :to "
             + "order by e.examDate desc, e.id desc")
@@ -41,7 +41,7 @@ public interface OccupationalHealthExamRepository extends JpaRepository<Occupati
                                               @Param("from") LocalDate from,
                                               @Param("to") LocalDate to);
 
-    /** Quem já tem exame — o complemento desta lista é quem nunca fez nenhum. */
+    /** Who already has an exam; the complement of this list is whoever never had any. */
     @Query("select distinct e.employee.id from OccupationalHealthExam e where e.company.id=:companyId")
     List<Long> findEmployeeIdsWithExam(@Param("companyId") Long companyId);
 }

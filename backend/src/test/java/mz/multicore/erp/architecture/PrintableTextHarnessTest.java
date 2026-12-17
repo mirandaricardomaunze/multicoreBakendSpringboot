@@ -17,18 +17,18 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Texto que o sistema escreve tem de sair igual no ecrã e no papel.
+ * Text the system writes must come out the same on screen and on paper.
  *
- * <p>Os PDFs usam Helvetica com a codificação Cp1252: os acentos portugueses passam, mas um
- * carácter fora dessa tabela ("→", "≤", "−", "≠", emojis) desaparece sem aviso — "(−) Sangrias"
- * imprimia "() Sangrias" e a rota "Armazém A → Armazém B" imprimia "Armazém A  Armazém B".
- * Para setas e caminhos de menu usa-se "›"; para limites, "até"; para subtrair, "-".
+ * <p>The PDFs use Helvetica with Cp1252 encoding: Portuguese accents pass, but a
+ * character outside that table ("→", "≤", "−", "≠", emojis) disappears without warning — "(−) Sangrias"
+ * printed "() Sangrias" and the route "Armazém A → Armazém B" printed "Armazém A  Armazém B".
+ * For arrows and menu paths use "›"; for limits, "até"; for subtraction, "-".
  */
 class PrintableTextHarnessTest {
 
     private static final Charset PDF_ENCODING = Charset.forName("windows-1252");
 
-    /** Ficheiro → razão. Só texto que nunca chega a um PDF. */
+    /** File → reason. Only text that never reaches a PDF. */
     private static final Map<String, String> ALLOWED = Map.of(
             "SystemAlertMailDispatcher.java", "email HTML em UTF-8, não passa por PDF",
             "PosWorkspaceBuilder.java", "botão '−' do POS, só Swing (PosProfessionalErgonomicsHarnessTest)");

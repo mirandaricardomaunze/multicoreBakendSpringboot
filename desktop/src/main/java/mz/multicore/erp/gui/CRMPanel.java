@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * CRM & Assistência: pedidos dos clientes da loja e folhas de obra dos técnicos.
+ * CRM & Assistência: customer requests from the store and technicians' work sheets.
  */
 public class CRMPanel extends JPanel {
 
@@ -83,7 +83,7 @@ public class CRMPanel extends JPanel {
         });
 
         TableQuickPeekController.install(ticketsTable, ticketsCard, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             CrmViewCoordinator.populateTicketPeek(peek, ticketsModel, row, ticketActions::openSelectedTicket);
         });
 

@@ -14,7 +14,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Aba de Gestão do Diário Contabilístico.
+ * Management tab for the Accounting Journal.
  */
 public final class AccountingJournalTab extends JPanel {
 

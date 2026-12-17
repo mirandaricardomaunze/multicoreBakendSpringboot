@@ -42,11 +42,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * B3 do harness do RH (RHC-35..40).
+ * B3 of the HR harness (RHC-35..40).
  *
- * <p>O que este bloco substitui é uma String: {@code changeEmployeeStatus(id, "TERMINATED")}, e
- * nada mais acontecia — o 13.º proporcional e o saldo de férias, que o sistema já sabia calcular,
- * nunca eram calculados nesta situação.
+ * <p>What this block replaces is a String: {@code changeEmployeeStatus(id, "TERMINATED")}, and
+ * nothing else happened; the pro-rata 13th month and the vacation balance, which the system already knew how to calculate,
+ * were never calculated in this situation.
  */
 class TerminationServiceTest {
 
@@ -107,7 +107,7 @@ class TerminationServiceTest {
 
     @Test
     void settlement_hasSalaryUntilExit_thirteenthAndUnusedVacation() { // RHC-36
-        // Estas três linhas o sistema já sabia calcular — só nunca as calculava nesta situação.
+        // The system already knew how to calculate these three lines; it just never calculated them in this situation.
         TerminationDTO dto = service.preview(request(TerminationReason.INICIATIVA_TRABALHADOR, true));
 
         // Salário: 15 de 30 dias de Junho sobre 30.000 = 15.000
@@ -121,7 +121,7 @@ class TerminationServiceTest {
 
     @Test
     void withoutConfiguredVacationEntitlement_theSettlementSaysSo() { // §6
-        // Um acerto que esconde o que não sabe calcular é pior do que um acerto incompleto que o diz.
+        // A settlement that hides what it cannot calculate is worse than an incomplete one that says so.
         TerminationDTO dto = service.preview(request(TerminationReason.INICIATIVA_TRABALHADOR, true));
 
         assertTrue(dto.warnings().stream().anyMatch(w -> w.contains("valor histórico de 22 dias")));
@@ -140,7 +140,7 @@ class TerminationServiceTest {
 
     @Test
     void unservedNotice_isOnlyDeductedWhenTheWorkerOwedIt() { // RHC-36
-        // Descontar aviso prévio a quem foi despedido seria cobrar-lhe a decisão da empresa.
+        // Deducting notice from someone who was dismissed would charge them for the company's decision.
         when(hrPolicyService.noticeDays(eq(false), any())).thenReturn(Optional.of(30));
 
         TerminationDTO byWorker = service.preview(request(TerminationReason.INICIATIVA_TRABALHADOR, false));
@@ -160,8 +160,8 @@ class TerminationServiceTest {
 
     @Test
     void outstandingLoan_isDeductedInTheSettlement() { // RHC-37
-        // Sem esta linha, quem sai a meio de um empréstimo levava o saldo consigo: o dinheiro tinha
-        // saído da caixa e não voltava por porta nenhuma.
+        // Without this line, someone leaving mid-loan took the balance with them: the money had
+        // left the cash register and did not come back through any door.
         when(payrollDeductionService.outstandingFor(5L)).thenReturn(List.of(outstandingLoan("8000")));
 
         TerminationDTO dto = service.preview(request(TerminationReason.INICIATIVA_TRABALHADOR, true));
@@ -173,8 +173,8 @@ class TerminationServiceTest {
 
     @Test
     void aSettlementCanBeNegative_andThatIsNotHidden() {
-        // Quem sai a dever mais do que os proporcionais fica a dever à empresa. Esconder isso num
-        // zero fingiria que a dívida desapareceu com a saída.
+        // Someone leaving owing more than the pro-rata amounts owes the company. Hiding that in a
+        // zero would pretend the debt disappeared with the departure.
         when(payrollDeductionService.outstandingFor(5L)).thenReturn(List.of(outstandingLoan("90000")));
 
         TerminationDTO dto = service.preview(request(TerminationReason.INICIATIVA_TRABALHADOR, true));
@@ -184,8 +184,8 @@ class TerminationServiceTest {
 
     @Test
     void terminate_closesTheContract_andMarksTheEmployeeTerminated() { // RHC-35/39
-        // O colaborador cessado deixa de poder ter recibos e férias — não por guarda nova, mas
-        // porque findActiveEmployee já exige ACTIVE nas duas portas. O que faltava era chegar lá.
+        // A terminated employee can no longer have payslips and vacation, not through a new guard, but
+        // because findActiveEmployee already requires ACTIVE at both doors. What was missing was reaching it.
         service.terminate(request(TerminationReason.FIM_DO_TERMO, true));
 
         var captor = org.mockito.ArgumentCaptor.forClass(Employee.class);

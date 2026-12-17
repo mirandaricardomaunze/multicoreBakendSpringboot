@@ -16,9 +16,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * PG-01 — login com canal PORTAL só para ADMIN/MANAGER;
- * PG-02 — e só com verificação em dois passos activa, com o código pedido como no desktop
- * PG-04 — as tentativas falhadas do portal contam no mesmo {@link LoginRateLimiter} do desktop
+ * PG-01 — login with the PORTAL channel only for ADMIN/MANAGER;
+ * PG-02 — and only with two-step verification enabled, with the code requested as on the desktop
+ * PG-04 — failed portal attempts count in the same {@link LoginRateLimiter} as the desktop
  * (PORTAL_GESTOR_SPEC §3.1).
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:portal-login;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
@@ -171,7 +171,7 @@ class PortalLoginTest {
         return login(username, "password", channel, totpCode, "127.0.0.1");
     }
 
-    /** Cada cenário PG-04 usa a sua origem, para o bloqueio não tocar nos outros testes. */
+    /** Each PG-04 scenario uses its own origin, so the lockout does not touch the other tests. */
     private ResultActions login(String username, String password, String channel, String totpCode,
                                 String clientIp) throws Exception {
         return mockMvc.perform(post("/api/auth/login")

@@ -1,8 +1,8 @@
 package mz.multicore.erp.modules.movimentos.dto;
 
 /**
- * Tipo de documento comercial agregado na vista unificada de movimentos.
- * O {@code label} é a designação em PT-MZ para apresentação directa na UI/PDF.
+ * Type of commercial document aggregated in the unified movements view.
+ * The {@code label} is the PT-MZ designation for direct presentation in the UI/PDF.
  */
 public enum MovimentoTipo {
 

@@ -127,8 +127,8 @@ class PurchaseOrderServiceTest {
         o.setId(99L); o.setOrderNumber(dto.orderNumber()); o.setStatus(PurchaseOrder.ORDERED);
         o.setSupplier(supplier(true)); o.setWarehouse(warehouse()); o.setCompany(company());
         PurchaseOrderLine line = new PurchaseOrderLine();
-        // Id da linha: uma encomenda já gravada tem-no, e a conferência à chegada identifica
-        // as linhas por id. Sem ele, os testes de conferência nem chegavam à validação.
+        // Line id: an already saved order has it, and the receipt check identifies
+        // lines by id. Without it, the receipt-check tests never even reached validation.
         line.setId(501L);
         line.setProduct(product()); line.setQuantity(new BigDecimal("10"));
         line.setUnitPrice(new BigDecimal("25")); line.setTaxRate(BigDecimal.ZERO);
@@ -152,8 +152,8 @@ class PurchaseOrderServiceTest {
         assertThrows(BusinessRuleException.class, () -> service.createOrder(request()));
     }
 
-    // ── IVA da compra: manda a factura do fornecedor; sem ela, a taxa do artigo ──
-    // Regressão: aplicava-se 16% cego a tudo, o que inflava o IVA dedutível em bens isentos.
+    // ── Purchase VAT: the supplier invoice rules; without it, the item's rate ──
+    // Regression: a blind 16% was applied to everything, which inflated deductible VAT on exempt goods.
 
     @Test // IV-11
     void createOrder_semTaxaIndicada_usaAdoArtigo_eNaoOsDezasseisPorCento() {
@@ -180,7 +180,7 @@ class PurchaseOrderServiceTest {
 
         PurchaseOrderDTO dto = service.createOrder(comIva);
 
-        // 250 líquido a 5% = 12,50 (a factura do fornecedor manda, mesmo que o artigo diga outra coisa).
+        // 250 net at 5% = 12.50 (the supplier invoice rules, even if the item says otherwise).
         assertEquals(0, dto.taxAmount().compareTo(new BigDecimal("12.50")));
     }
 
@@ -373,10 +373,10 @@ class PurchaseOrderServiceTest {
 
         assertEquals(new BigDecimal("2"), danificada.getQuantity());
         assertEquals(new BigDecimal("1"), emFalta.getQuantity());
-        // O valor é o que se reclama: 2 × 25 = 50.
+        // The value is what gets claimed: 2 × 25 = 50.
         assertEquals(0, danificada.amount().compareTo(new BigDecimal("50")));
-        // O fornecedor fica desnormalizado no registo: o relatório não tem de atravessar a
-        // encomenda, e o nome fica como estava à data da ocorrência.
+        // The supplier is denormalized on the record: the report does not have to traverse the
+        // order, and the name stays as it was at the date of the occurrence.
         assertEquals("Acme Lda", danificada.getSupplierName());
     }
 
@@ -396,7 +396,7 @@ class PurchaseOrderServiceTest {
         PurchaseOrder o = ordered();
         when(orderRepository.findById(99L)).thenReturn(Optional.of(o));
 
-        // 8 boas + 5 danificadas = 13, quando só havia 10 por receber.
+        // 8 good + 5 damaged = 13, when only 10 were left to receive.
         BusinessRuleException error = assertThrows(BusinessRuleException.class,
                 () -> service.receivePartial(99L, new ReceivePurchaseOrderRequest(List.of(
                         new ReceivePurchaseOrderRequest.ReceiveLine(o.getLines().get(0).getId(),
@@ -417,7 +417,7 @@ class PurchaseOrderServiceTest {
                         new BigDecimal("7"), new BigDecimal("2"), new BigDecimal("1"), null))));
 
         // 7 boas + 1 declarada em falta = 8 dadas por resolvidas. As 2 danificadas chegaram
-        // mesmo, pelo que também contam como recebidas na linha.
+        // same, so they also count as received on the line.
         assertEquals(0, new BigDecimal("8").compareTo(o.getLines().get(0).getReceivedQuantity()));
     }
 
@@ -469,7 +469,7 @@ class PurchaseOrderServiceTest {
 
     // ── Recepção parcial (RP-01..RP-12) ──────────────────────────────────────
 
-    /** Encomenda num estado dado com uma linha (qty/recebido/lineId controlados). */
+    /** Order in a given state with one line (qty/received/lineId controlled). */
     private PurchaseOrder orderInState(String status, BigDecimal qty, BigDecimal received, Long lineId) {
         PurchaseOrder o = new PurchaseOrder();
         o.setId(99L); o.setOrderNumber("EC-F-2026/1"); o.setStatus(status);

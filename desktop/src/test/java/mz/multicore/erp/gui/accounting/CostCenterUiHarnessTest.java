@@ -25,10 +25,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 /**
- * Harness de UI dos centros de custo (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §3.1–§3.3).
- * CC-UI-01: Configurações › Centros de Custo lista os centros da empresa activa, cria/edita os manuais,
- * apaga e escolhe o centro por omissão; centros de armazém só de leitura; gerir só ADMIN/MANAGER.
- * CC-UI-02: lançamento manual e despesa pedem o centro. CC-UI-03: Contabilidade › Resultados por centro.
+ * Cost center UI harness (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §3.1–§3.3).
+ * CC-UI-01: Settings › Cost Centers lists the active company's centers, creates/edits manual ones,
+ * deletes and chooses the default center; warehouse centers are read-only; managing is ADMIN/MANAGER only.
+ * CC-UI-02: manual entry and expense ask for the center. CC-UI-03: Accounting › Results by Center.
  */
 class CostCenterUiHarnessTest {
 

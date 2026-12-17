@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Devolução de mercadoria ao fornecedor: linhas da fatura de compra e quantidades que saem. */
+/** Return of goods to the supplier: purchase invoice lines and the quantities leaving. */
 public record CreateSupplierReturnRequest(
         @NotBlank(message = "Indique o motivo da devolução.")
         @Size(max = 300, message = "O motivo não pode exceder 300 caracteres.") String reason,

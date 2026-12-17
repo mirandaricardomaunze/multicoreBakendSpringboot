@@ -14,15 +14,15 @@ import java.util.Optional;
 @Repository
 public interface JournalEntryRepository extends JpaRepository<JournalEntry, Long> {
 
-    /** Lançamentos de um período — a consulta base do razão e do balancete. */
+    /** Entries of a period: the base query of the ledger and trial balance. */
     List<JournalEntry> findByCompanyIdAndEntryDateBetweenOrderByEntryDateAscIdAsc(
             Long companyId, LocalDate from, LocalDate to);
 
     Page<JournalEntry> findByCompanyIdOrderByEntryDateDescIdDesc(Long companyId, Pageable pageable);
 
     /**
-     * Lançamento já gerado para um documento — impede que o mesmo documento seja lançado duas
-     * vezes (uma repetição de pedido HTTP duplicaria as vendas na contabilidade).
+     * Entry already generated for a document: prevents the same document from being posted twice
+     * (a repeated HTTP request would duplicate sales in the accounting).
      */
     Optional<JournalEntry> findByCompanyIdAndSourceAndSourceDocumentId(
             Long companyId, JournalSource source, Long sourceDocumentId);

@@ -19,7 +19,7 @@ public record SaveOccupationalHealthExamRequest(
         String doctorName,
         String restrictions,
         String notes,
-        /** Custo do exame — encargo do empregador, nunca do trabalhador. */
+        /** Exam cost — employer expense, never the worker's. */
         BigDecimal cost,
         String invoiceNumber,
         String attachmentName,

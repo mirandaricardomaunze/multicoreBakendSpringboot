@@ -4,7 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Ícone composto que renderiza um ícone base com um badge numérico ou indicador no canto superior direito.
+ * Composite icon that renders a base icon with a numeric badge or indicator in the top-right corner.
  */
 public class BadgedIcon implements Icon {
 
@@ -68,7 +68,7 @@ public class BadgedIcon implements Icon {
                 int bx = x + baseIcon.getIconWidth() - (badgeW / 2);
                 int by = y - 2;
 
-                // Fundo do badge com cantos arredondados
+                // Badge background with rounded corners
                 g2.setColor(badgeBg);
                 g2.fillRoundRect(bx, by, badgeW, badgeH, 8, 8);
 

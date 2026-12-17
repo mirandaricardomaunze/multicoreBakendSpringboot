@@ -17,15 +17,15 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Os modais do Painel Executivo têm o tema do painel, também depois de trocar de tema.
- * Ver docs/SALA_DE_REUNIOES_TV_SPEC.md (ET-01 a ET-07).
+ * The Executive Dashboard modals carry the dashboard's theme, also after switching theme.
+ * See docs/SALA_DE_REUNIOES_TV_SPEC.md (ET-01 to ET-07).
  */
 class ExecutiveThemeConsistencyHarnessTest {
 
     private static final Path TV = Path.of("src/main/java/mz/multicore/erp/gui/tv");
     private static final List<String> MODALS = List.of(
             "ExecutiveTvDialog.java", "ExecutiveTvGoalsDialog.java", "SellerPerformanceDialog.java", "ExecutiveTvFormControls.java");
-    /** Tokens e fábricas que seguem o tema da APLICAÇÃO: dentro de um modal do painel ficavam brancos no escuro. */
+    /** Tokens and factories that follow the APPLICATION theme: inside a dashboard modal they turned white on dark. */
     private static final List<String> APP_THEME = List.of("UIHelper.BG_", "UIHelper.TEXT_", "UIHelper.GRID",
             "UIHelper.FIELD_BG", "UIHelper.BORDER", "UIHelper.styleTable", "UIHelper.styleTextField",
             "createSecondaryButton", "ModernFormDialog", "ModernPanel");
@@ -34,7 +34,7 @@ class ExecutiveThemeConsistencyHarnessTest {
         return Files.readString(TV.resolve(file));
     }
 
-    /** Só o código: os comentários podem explicar o que se deixou de usar sem fazer cair o teste. */
+    /** Code only: comments may explain what was stopped being used without making the test fail. */
     private static String code(String file) throws IOException {
         return source(file).replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\\n]*", "");
     }

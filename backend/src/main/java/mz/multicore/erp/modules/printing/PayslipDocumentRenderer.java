@@ -18,7 +18,7 @@ import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Locale;
 
-/** Compõe as vias e os blocos visuais do recibo de salário. */
+/** Composes the copies and visual blocks of the payslip. */
 @Component
 public class PayslipDocumentRenderer {
 

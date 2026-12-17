@@ -49,7 +49,7 @@ public class ArrowScrollPanel extends JPanel {
         int targetY = Math.max(0, Math.min(current.y + delta, getMaxScrollY()));
         if (targetY == current.y) return;
 
-        // Animação rápida em 6 passos para resposta tátil e suave
+        // Quick 6-step animation for a tactile, smooth response
         int frames = 6;
         int step = (targetY - current.y) / frames;
         Timer timer = new Timer(16, null);
@@ -125,8 +125,8 @@ public class ArrowScrollPanel extends JPanel {
     }
 
     /**
-     * Contentor que implementa {@link Scrollable} e força a largura exacta da viewport,
-     * impedindo qualquer overflow horizontal.
+     * Container that implements {@link Scrollable} and forces the exact viewport width,
+     * preventing any horizontal overflow.
      */
     public static class WidthTrackingContainer extends JPanel implements Scrollable {
 
