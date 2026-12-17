@@ -31,9 +31,10 @@ class DesktopThinContextTest {
                 .as("o desktop cliente-fino não deve ter DataSource")
                 .isEmpty();
 
-        // 2. Os clientes HTTP existem — a UI consegue falar com o backend.
-        assertThat(context.getBeansOfType(ComercialApiClient.class)).isNotEmpty();
-        assertThat(context.getBeansOfType(POSApiClient.class)).isNotEmpty();
+        // 2. The HTTP clients exist, so the UI can talk to the backend. Bean names (String[]) instead of
+        // getBeansOfType: assertThat(Map<String, X>) made javac's overload inference fail intermittently.
+        assertThat(context.getBeanNamesForType(ComercialApiClient.class)).isNotEmpty();
+        assertThat(context.getBeanNamesForType(POSApiClient.class)).isNotEmpty();
 
         // 3. No backend service/repository was loaded into the desktop context.
         assertThat(context.containsBean("comercialService")).isFalse();
