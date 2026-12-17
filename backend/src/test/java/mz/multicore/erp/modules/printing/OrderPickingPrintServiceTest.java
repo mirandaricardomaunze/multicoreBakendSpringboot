@@ -24,14 +24,14 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * ED-19..21 — o talão de separação passou a ser um talão como o do POS.
+ * ED-19..21: the picking receipt became a receipt like the POS one.
  *
- * <p>Ver docs/ENCOMENDA_DUAS_VIAS_SPEC.md §1.2. Antes desta iteração, este documento saía sem
- * qualquer identificação da empresa — nem logótipo, nem NUIT, nem morada, nem telefone — enquanto
- * o recibo do POS, impresso na mesma loja e muitas vezes na mesma impressora, levava tudo isso.
+ * <p>See docs/ENCOMENDA_DUAS_VIAS_SPEC.md §1.2. Before this iteration, this document came out without
+ * any company identification (no logo, NUIT, address or phone), while
+ * the POS receipt, printed in the same store and often on the same printer, carried all of it.
  *
- * <p>Estes casos lêem o <b>texto do PDF</b>, não o código que o gera: é a diferença entre provar
- * que sai impresso e confiar que sai.
+ * <p>These cases read the <b>PDF text</b>, not the code that generates it: that is the difference between proving
+ * it prints and trusting that it prints.
  */
 class OrderPickingPrintServiceTest {
 
@@ -67,9 +67,9 @@ class OrderPickingPrintServiceTest {
         Company semLogo = company(false);
 
         Company logoCorrompido = company(false);
-        logoCorrompido.setLogo(new byte[]{1, 2, 3, 4});   // não é uma imagem
+        logoCorrompido.setLogo(new byte[]{1, 2, 3, 4});   // not an image
 
-        // Um documento operacional não pode deixar de ser impresso por causa da decoração.
+        // An operational document must not fail to print because of decoration.
         assertTrue(renderText(semLogo).contains("GUIA DE SEPARACAO"));
         assertTrue(renderText(logoCorrompido).contains("GUIA DE SEPARACAO"));
     }

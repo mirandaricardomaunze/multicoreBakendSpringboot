@@ -9,8 +9,8 @@ import javax.swing.*;
 import java.util.List;
 
 /**
- * Folha de contagem para imprimir (sem quantidades do sistema), por armazém, a partir do separador
- * "Inventário Físico" — substitui o botão e o diálogo antigos do Stock (SPEC-ICF §4.1).
+ * Count sheet to print (without system quantities), per warehouse, from the
+ * "Inventário Físico" tab; replaces the old button and dialog in Stock (SPEC-ICF §4.1).
  */
 public final class PhysicalInventoryCountSheetAction {
 
@@ -48,7 +48,7 @@ public final class PhysicalInventoryCountSheetAction {
                 ex -> showError(parent, ex));
     }
 
-    /** Primeira opção = todos os armazéns; depois um por armazém, pela ordem recebida. */
+    /** First option = all warehouses; then one per warehouse, in the order received. */
     static String[] warehouseOptions(List<WarehouseDTO> warehouses) {
         String[] options = new String[warehouses.size() + 1];
         options[0] = ALL_WAREHOUSES;
@@ -56,7 +56,7 @@ public final class PhysicalInventoryCountSheetAction {
         return options;
     }
 
-    /** {@code null} (todos os armazéns) para a primeira opção ou índice fora da lista. */
+    /** {@code null} (all warehouses) for the first option or an index outside the list. */
     static Long warehouseIdAt(List<WarehouseDTO> warehouses, int optionIndex) {
         return optionIndex >= 1 && optionIndex <= warehouses.size() ? warehouses.get(optionIndex - 1).id() : null;
     }

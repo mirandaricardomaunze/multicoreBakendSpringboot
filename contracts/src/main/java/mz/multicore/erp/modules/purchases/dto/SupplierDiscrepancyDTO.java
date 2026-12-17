@@ -3,15 +3,15 @@ package mz.multicore.erp.modules.purchases.dto;
 import java.math.BigDecimal;
 
 /**
- * Divergências acumuladas de um fornecedor num período.
+ * Accumulated discrepancies of a supplier over a period.
  *
- * <p>É a linha que responde à pergunta que ninguém faz até ser tarde: <i>"quanto é que este
- * fornecedor me custou em mercadoria que paguei e não recebi?"</i>
+ * <p>It is the line that answers the question nobody asks until it is too late: <i>"how much has this
+ * supplier cost me in goods I paid for and did not receive?"</i>
  *
- * @param damagedAmount valor da mercadoria que chegou estragada
- * @param missingAmount valor da que nunca chegou
- * @param totalAmount   o que há a reclamar no total
- * @param openAmount    a parte que ainda não foi resolvida com o fornecedor
+ * @param damagedAmount value of the goods that arrived damaged
+ * @param missingAmount value of the goods that never arrived
+ * @param totalAmount   the total to be claimed
+ * @param openAmount    the part not yet resolved with the supplier
  */
 public record SupplierDiscrepancyDTO(
         Long supplierId,

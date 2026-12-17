@@ -12,8 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Mapa Oficial de Amortizações e Reintegrações da Autoridade Tributária de Moçambique (Modelo 22 Anexo D - PGC-NIRF).
- * Emissão em folha A4 horizontal (Landscape) com todas as colunas de apuramento fiscal e contabilístico.
+ * Official Depreciation and Amortization Schedule for the Mozambique Tax Authority (Modelo 22 Annex D - PGC-NIRF).
+ * Issued on a landscape A4 sheet with all the tax and accounting calculation columns.
  */
 @Service
 public class AssetDepreciationMapPrintService {

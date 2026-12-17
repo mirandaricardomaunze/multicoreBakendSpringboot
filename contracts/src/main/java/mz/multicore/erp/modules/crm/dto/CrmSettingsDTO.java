@@ -3,11 +3,11 @@ package mz.multicore.erp.modules.crm.dto;
 import java.math.BigDecimal;
 
 /**
- * Parâmetros da assistência técnica. Hoje só a tarifa horária.
+ * Technical support parameters. Today only the hourly rate.
  *
- * <p>A tarifa <b>não</b> é uma definição à parte: é o preço do produto de mão de obra no catálogo
- * ({@code labourSku}), que é o mesmo preço que a factura cobra. Guardá-la em dois sítios era
- * garantir que um dia divergiam — o que o cliente assina na folha e o que a factura diz.
+ * <p>The rate is <b>not</b> a separate setting: it is the price of the labour product in the catalogue
+ * ({@code labourSku}), which is the same price the invoice charges. Storing it in two places was
+ * guaranteeing they would diverge one day, between what the customer signs on the sheet and what the invoice says.
  */
 public record CrmSettingsDTO(
     BigDecimal hourlyRate,

@@ -11,8 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Fachada tenant-scoped para emissão do documento de <b>Fecho de Caixa (Z)</b>.
- * Ver {@code docs/FECHO_CAIXA_Z_SPEC.md}.
+ * Tenant-scoped facade for issuing the <b>Cash Closing (Z)</b> document.
+ * See {@code docs/FECHO_CAIXA_Z_SPEC.md}.
  */
 @Service
 public class POSZReportPrintService {
@@ -29,7 +29,7 @@ public class POSZReportPrintService {
         this.documentRenderer = documentRenderer;
     }
 
-    /** Construtor retrocompatível preservado para testes e integrações existentes. */
+    /** Backward-compatible constructor kept for existing tests and integrations. */
     public POSZReportPrintService(POSService posService, CompanyService companyService) {
         this(posService, companyService, new PosZReportDocumentRenderer());
     }

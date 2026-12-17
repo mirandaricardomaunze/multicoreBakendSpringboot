@@ -4,7 +4,7 @@ import javax.swing.JTextField;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/** Número decimal genérico para taxas e percentagens que não são montantes monetários. */
+/** Generic decimal number for rates and percentages that are not monetary amounts. */
 public class DecimalField extends JTextField {
 
     private final int scale;

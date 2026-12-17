@@ -3,9 +3,9 @@ package mz.multicore.erp.gui.components;
 import javax.swing.JTextField;
 
 /**
- * Input canónico de número inteiro (dias de prazo, tamanhos de página, contagens).
- * Mesmo contrato do {@link QuantityField}: {@code value()} valida, assinala o erro inline e
- * lança {@link IllegalArgumentException} com a mensagem a mostrar ao utilizador.
+ * Canonical integer input (term days, page sizes, counts).
+ * Same contract as {@link QuantityField}: {@code value()} validates, flags the error inline and
+ * throws {@link IllegalArgumentException} with the message to show the user.
  */
 public class IntegerField extends JTextField {
 
@@ -23,7 +23,7 @@ public class IntegerField extends JTextField {
         getAccessibleContext().setAccessibleDescription(description);
     }
 
-    /** Valor introduzido; campo vazio conta como {@code min} (o default do domínio). */
+    /** Entered value; an empty field counts as {@code min} (the domain default). */
     public int value() {
         String text = getText() == null ? "" : getText().trim();
         if (text.isEmpty()) {

@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 
 /**
- * Linha individual a ser devolvida no assistente de devolução.
+ * Individual line to be returned in the return wizard.
  */
 public record SalesReturnWizardLineRequest(
         @NotNull @Positive Long invoiceLineId,

@@ -22,7 +22,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Vista de gestão de empresas na consola da plataforma (superadmin).
+ * Company management view in the platform console (superadmin).
  */
 public class PlatformCompaniesView extends JPanel {
 

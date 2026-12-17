@@ -19,12 +19,12 @@ import java.time.DayOfWeek;
 import java.time.LocalTime;
 
 /**
- * Horário de trabalho: quantas horas se esperam em cada dia da semana. Ver
+ * Work schedule: how many hours are expected on each day of the week. See
  * docs/RH_COMPLETO_SPEC.md §B2.
  *
- * <p>É <b>isto</b> que transforma marcações em assiduidade. Sem horário, "trabalhou 6 horas" não
- * diz nada — pode ser uma hora a menos ou duas a mais. É o horário que diz qual era a expectativa,
- * e é por diferença a ele que nascem o atraso, a hora extra e a falta.
+ * <p>It is <b>this</b> that turns entries into attendance. Without a schedule, "worked 6 hours" says
+ * nothing; it could be one hour short or two over. The schedule says what was expected,
+ * and it is by difference from it that lateness, overtime and absence arise.
  */
 @Entity
 @Table(name = "work_schedules")
@@ -53,27 +53,27 @@ public class WorkSchedule extends BaseEntity {
     private BigDecimal thursdayHours = new BigDecimal("8.00");
     @Column(name = "friday_hours", nullable = false, precision = 5, scale = 2)
     private BigDecimal fridayHours = new BigDecimal("8.00");
-    /** Zero significa dia de descanso — e é isso que torna a hora trabalhada nele especial. */
+    /** Zero means a rest day, and that is what makes an hour worked on it special. */
     @Column(name = "saturday_hours", nullable = false, precision = 5, scale = 2)
     private BigDecimal saturdayHours = BigDecimal.ZERO;
     @Column(name = "sunday_hours", nullable = false, precision = 5, scale = 2)
     private BigDecimal sundayHours = BigDecimal.ZERO;
 
     /**
-     * Hora de entrada prevista. Sem ela o atraso é incalculável — "chegou tarde" só existe contra
-     * uma expectativa, e horas/dia sozinhas não dizem a que horas se começa.
+     * Expected start time. Without it lateness cannot be calculated: "arrived late" only exists against
+     * an expectation, and hours/day alone do not say when work starts.
      */
     @Column(name = "expected_start_time", nullable = false)
     private LocalTime expectedStartTime = LocalTime.of(8, 0);
 
-    /** Minutos de atraso ainda tolerados. Acima disto, é atraso registado. */
+    /** Minutes of lateness still tolerated. Above this, it is recorded lateness. */
     @Column(name = "late_tolerance_minutes", nullable = false)
     private int lateToleranceMinutes = 10;
 
     /**
-     * Janela de trabalho nocturno. É <b>dado</b> e não constante no código de propósito: o intervalo
-     * varia com a convenção aplicável, e o valor a usar tem de ser confirmado com o contabilista da
-     * empresa (ver §6 da spec). O que o sistema garante é a contagem, não a escolha do intervalo.
+     * Night work window. It is deliberately <b>data</b> and not a constant in the code: the interval
+     * varies with the applicable convention, and the value to use must be confirmed with the company's
+     * accountant (see §6 of the spec). What the system guarantees is the counting, not the choice of interval.
      */
     @Column(name = "night_start", nullable = false)
     private LocalTime nightStart = LocalTime.of(20, 0);
@@ -94,20 +94,20 @@ public class WorkSchedule extends BaseEntity {
     }
 
     /**
-     * Dia sem trabalho previsto. <b>Fonte única</b> da pergunta: é o que distingue uma hora extra
-     * normal de uma hora prestada em dia de descanso, que a lei trata de outra maneira.
+     * A day with no work scheduled. <b>Single source</b> of the question: it is what distinguishes normal
+     * overtime from an hour worked on a rest day, which the law treats differently.
      */
     public boolean isRestDay(DayOfWeek day) {
         return expectedHours(day).signum() == 0;
     }
 
-    /** A hora cai na janela nocturna (que pode atravessar a meia-noite). */
+    /** The hour falls within the night window (which may cross midnight). */
     public boolean isNightHour(LocalTime time) {
         if (time == null) return false;
         if (nightStart.isBefore(nightEnd)) {
             return !time.isBefore(nightStart) && time.isBefore(nightEnd);
         }
-        // Janela que atravessa a meia-noite: 20:00→06:00 é "depois das 20" ou "antes das 6".
+        // Window crossing midnight: 20:00→06:00 means "after 20:00" or "before 06:00".
         return !time.isBefore(nightStart) || time.isBefore(nightEnd);
     }
 }

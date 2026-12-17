@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Harness dos botões dos diálogos (docs/TABELAS_CONSISTENCIA_SPEC.md, TC-10 e TC-11). */
+/** Harness for dialog buttons (docs/TABELAS_CONSISTENCIA_SPEC.md, TC-10 and TC-11). */
 class DialogButtonsHarnessTest {
 
     @Test
@@ -51,8 +51,8 @@ class DialogButtonsHarnessTest {
     @DisplayName("TC-12: em todos os diálogos cada botão tem papel: principal (verde), secundário ou destrutivo")
     void tc12_everyDialogButtonHasARole() throws IOException {
         Path gui = Path.of("src/main/java/mz/multicore/erp/gui");
-        // Excepções nomeadas: confirmação de acção destrutiva (vermelho cheio de propósito), o selector de
-        // filtros dos alertas e o botão de cabeçalho de tabela do BonusTab (tratado pelo cabeçalho comum).
+        // Named exceptions: confirmation of a destructive action (solid red on purpose), the alerts'
+        // filter selector and the BonusTab table header button (handled by the common header).
         List<String> allowed = List.of(
                 "? UIHelper.createDangerButton(choices[i])",
                 "UIHelper.createSecondaryButton(\"Todos (\"",

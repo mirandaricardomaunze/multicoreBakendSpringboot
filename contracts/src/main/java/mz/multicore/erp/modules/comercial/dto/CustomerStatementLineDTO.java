@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Movimento mercantil ou financeiro individual no extrato de conta corrente do cliente.
+ * Individual commercial or financial movement in the client's current-account statement.
  */
 public record CustomerStatementLineDTO(
         LocalDate date,
@@ -14,7 +14,7 @@ public record CustomerStatementLineDTO(
         String reference,         // Ex: Referência a documento original
         BigDecimal debit,         // Aumenta dívida do cliente (FT, ND)
         BigDecimal credit,        // Reduz dívida do cliente (RC, NC)
-        BigDecimal runningBalance, // Saldo progressivo acumulado após este lançamento
+        BigDecimal runningBalance, // Running balance accumulated after this entry
         Long businessUnitId,
         String businessUnitName
 ) {

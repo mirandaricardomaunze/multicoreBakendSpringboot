@@ -4,24 +4,24 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Um recibo de vencimento foi pago.
+ * A payslip was paid.
  *
- * <p><b>Porquê um evento e não uma chamada directa:</b> o maior custo fixo de uma empresa de
- * retalho é a folha, e até aqui não chegava ao razão nem ao balancete (declarado em falta na
- * CONTABILIDADE_SPEC §7). Fechar essa lacuna com o {@code HRService} a chamar a contabilidade
- * criaria a dependência que o comercial não tem — e o RH passaria a conhecer um módulo que não é
- * da sua conta. O evento leva <b>números</b>, nunca entidades JPA.
+ * <p><b>Why an event and not a direct call:</b> the largest fixed cost of a retail
+ * company is payroll, and until now it did not reach the ledger or the trial balance (declared missing in
+ * CONTABILIDADE_SPEC §7). Closing that gap with {@code HRService} calling accounting
+ * would create a dependency that the commercial module does not have, and HR would come to know a module that is not
+ * its concern. The event carries <b>numbers</b>, never JPA entities.
  *
- * <p>Os {@code @EventListener} do Spring correm de forma síncrona e na <b>mesma transacção</b>: se
- * o lançamento falhar, o recibo não fica pago pela metade.
+ * <p>Spring's {@code @EventListener}s run synchronously and in the <b>same transaction</b>: if
+ * the entry fails, the payslip is not left half paid.
  *
- * @param grossPay          base + subsídios + horas extra
- * @param absenceDeduction  desconto por faltas não remuneradas (reduz o custo do mês)
- * @param irps              IRPS retido ao trabalhador
- * @param employeeInss      INSS descontado ao trabalhador
- * @param employerInss      INSS a cargo da empresa — custo dela, não desconto
- * @param otherDeductions   outros descontos retidos no recibo
- * @param netPay            o que sai da tesouraria para o colaborador
+ * @param grossPay          base + allowances + overtime
+ * @param absenceDeduction  deduction for unpaid absences (reduces the month's cost)
+ * @param irps              IRPS withheld from the employee
+ * @param employeeInss      INSS deducted from the employee
+ * @param employerInss      INSS borne by the company: a cost to it, not a deduction
+ * @param otherDeductions   other deductions withheld on the payslip
+ * @param netPay            what leaves treasury for the employee
  */
 public record PayslipPaidEvent(
         Long companyId,
@@ -38,7 +38,7 @@ public record PayslipPaidEvent(
         BigDecimal netPay,
         boolean cashPayment
 ) {
-    /** Pago em numerário pela conta Caixa (o caminho anterior à escolha da conta). */
+    /** Paid in cash through the Cash account (the path that predates choosing the account). */
     public PayslipPaidEvent(Long companyId, Long payslipId, String payslipNumber, String employeeName, LocalDate date,
                             BigDecimal grossPay, BigDecimal absenceDeduction, BigDecimal irps, BigDecimal employeeInss,
                             BigDecimal employerInss, BigDecimal otherDeductions, BigDecimal netPay) {

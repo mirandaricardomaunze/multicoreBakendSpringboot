@@ -10,9 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Cálculo puro dos custos de importação (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.2, §4.3): soma, em moeda
- * base, o que entra no custo dos artigos e o que vai a IVA dedutível. Sem estado nem persistência, para que a
- * pré-visualização e a confirmação usem exactamente as mesmas contas.
+ * Pure calculation of import costs (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.2, §4.3): sums, in base
+ * currency, what enters the item cost and what goes to deductible VAT. No state or persistence, so that the
+ * preview and the confirmation use exactly the same arithmetic.
  */
 public class LandedCostCalculator {
 
@@ -21,15 +21,15 @@ public class LandedCostCalculator {
     /** Totais em moeda base de um documento CI. */
     public record Totals(BigDecimal capitalizableCost, BigDecimal deductibleVat) {
 
-        /** Total das dívidas aos fornecedores do documento, em moeda base. */
+        /** Total of the document's debts to suppliers, in base currency. */
         public BigDecimal payableTotal() {
             return capitalizableCost.add(deductibleVat);
         }
     }
 
     /**
-     * Linha de compra a receber custo: valor em moeda base, quantidade recebida e peso líquido unitário
-     * (pode faltar, excepto na repartição por PESO).
+     * Purchase line to receive cost: amount in base currency, received quantity and unit net weight
+     * (may be missing, except for allocation by WEIGHT).
      */
     public record AllocationLine(Long lineId, BigDecimal baseLineValue, BigDecimal quantity,
                                  BigDecimal netUnitWeightKg) {
@@ -53,13 +53,13 @@ public class LandedCostCalculator {
         }
     }
 
-    /** Quota do custo, em moeda base, atribuída a uma linha de compra. */
+    /** Cost share, in base currency, assigned to a purchase line. */
     public record Allocation(Long lineId, BigDecimal share) {
     }
 
     /**
-     * Reparte {@code totalCost} pelas linhas, proporcionalmente à base do método (VALOR por omissão), com
-     * 2 casas HALF_UP; o resíduo de cêntimos vai para a maior quota, para a soma ser exactamente o total.
+     * Allocates {@code totalCost} across the lines, in proportion to the method's basis (VALUE by default), with
+     * 2 decimals HALF_UP; the cent residue goes to the largest share, so the sum is exactly the total.
      */
     public List<Allocation> allocate(BigDecimal totalCost, LandedCostAllocationMethod method,
                                      List<AllocationLine> lines) {
@@ -89,7 +89,7 @@ public class LandedCostCalculator {
         return List.copyOf(allocations);
     }
 
-    /** Linha com a maior quota (a maior base); em empate, a primeira — para o resíduo ser determinístico. */
+    /** Line with the largest share (the largest basis); on a tie, the first — so the residue is deterministic. */
     private static int indexOfLargest(List<BigDecimal> bases) {
         int largest = 0;
         for (int i = 1; i < bases.size(); i++) {
@@ -100,13 +100,13 @@ public class LandedCostCalculator {
         return largest;
     }
 
-    /** Quota de uma linha dividida entre o stock que ainda existe e a parte já vendida (CMV). */
+    /** Share of a line split between the stock that still exists and the already-sold part (COGS). */
     public record StockSplit(BigDecimal stockAmount, BigDecimal soldAmount) {
     }
 
     /**
-     * Parte para o stock = {@code C × min(1, S / Q)} (2 casas HALF_UP, nunca negativa); o resto da quota é a parte
-     * já vendida (§4.4). Sem stock, ou sem quantidade recebida, a quota toda vai a CMV.
+     * Stock part = {@code C × min(1, S / Q)} (2 decimals HALF_UP, never negative); the rest of the share is the
+     * already-sold part (§4.4). With no stock, or no received quantity, the whole share goes to COGS.
      */
     public StockSplit splitByStock(BigDecimal share, BigDecimal receivedQuantity, BigDecimal stockOnHand) {
         BigDecimal quota = share.setScale(MONEY_SCALE, RoundingMode.HALF_UP);

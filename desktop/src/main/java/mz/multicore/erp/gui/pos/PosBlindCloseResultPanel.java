@@ -11,7 +11,7 @@ import java.awt.*;
 import java.math.BigDecimal;
 
 /**
- * Painel de reconciliação e resultado pós-fecho da sessão POS (revelado após o fecho).
+ * Reconciliation and result panel after a POS session close (revealed after the close).
  */
 final class PosBlindCloseResultPanel {
 

@@ -13,9 +13,9 @@ import java.util.function.BiConsumer;
 import java.util.function.IntConsumer;
 
 /**
- * Controlador de «Quick Peek» Silencioso para Tabelas do Multicore ERP.
- * Permite alternar um painel lateral de inspeção rápida através da tecla de Espaço (SPACE),
- * setas UP/DOWN para navegação reativa e tecla ESC para fecho, sem criar diálogos modais nem ruído visual.
+ * Silent «Quick Peek» controller for Multicore ERP tables.
+ * Toggles a quick-inspection side panel with the Space key (SPACE),
+ * UP/DOWN arrows for reactive navigation and the ESC key to close, without creating modal dialogs or visual noise.
  */
 public class TableQuickPeekController {
 
@@ -47,7 +47,7 @@ public class TableQuickPeekController {
         this.peekPanel.bindTable(table);
         this.peekPanel.setVisible(false);
 
-        // Encaixa no lado direito do contentor (BorderLayout.EAST)
+        // Docks on the right side of the container (BorderLayout.EAST)
         if (container.getLayout() instanceof BorderLayout) {
             container.add(peekPanel, BorderLayout.EAST);
         } else {
@@ -73,7 +73,7 @@ public class TableQuickPeekController {
             }
         });
 
-        // 2. Atualização reativa de linha ao navegar por setas ou clique
+        // 2. Reactive row update when navigating by arrows or click
         table.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
             @Override
             public void valueChanged(ListSelectionEvent e) {
@@ -86,7 +86,7 @@ public class TableQuickPeekController {
             }
         });
 
-        // 3. Ações no painel lateral
+        // 3. Actions on the side panel
         peekPanel.setOnCloseAction(this::close);
         // "Ver Detalhes Completos" only appears when the screen has details to open (setOnOpenFullCallback).
         peekPanel.setOnOpenFullAction(null);
@@ -168,7 +168,7 @@ public class TableQuickPeekController {
                 }
             }
 
-            // Descrição ou nome da entidade
+            // Entity description or name
             if (c == 1 || lower.contains("cliente") || lower.contains("nome") || lower.contains("fornecedor") || lower.contains("descrição")) {
                 subtitle = valStr;
             }

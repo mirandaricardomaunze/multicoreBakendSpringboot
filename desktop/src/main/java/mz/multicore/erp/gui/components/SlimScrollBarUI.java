@@ -12,7 +12,7 @@ import java.awt.*;
  */
 public class SlimScrollBarUI extends BasicScrollBarUI {
 
-    /** Largura/espessura do thumb e da barra (px). */
+    /** Width/thickness of the thumb and the bar (px). */
     private static final int THICKNESS = 6;
 
     @Override
@@ -37,7 +37,7 @@ public class SlimScrollBarUI extends BasicScrollBarUI {
 
     @Override
     protected void paintTrack(Graphics g, JComponent c, Rectangle trackBounds) {
-        // Track transparente — o ScrollPane já tem o fundo do painel.
+        // Transparent track: the ScrollPane already has the panel background.
     }
 
     @Override
@@ -45,14 +45,14 @@ public class SlimScrollBarUI extends BasicScrollBarUI {
         if (thumbBounds.isEmpty() || !scrollbar.isEnabled()) return;
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        // Thumb: cor de acento com 60% de opacidade — visível mas não intrusivo
+        // Thumb: accent colour at 60% opacity, visible but not intrusive
         Color thumbColor = new Color(
                 UIHelper.ACCENT.getRed(),
                 UIHelper.ACCENT.getGreen(),
                 UIHelper.ACCENT.getBlue(),
                 153); // ~60% alpha
         g2.setColor(thumbColor);
-        // Padding de 1 px para o thumb não colar às extremidades do track
+        // 1 px padding so the thumb does not stick to the ends of the track
         int x = thumbBounds.x + 1;
         int y = thumbBounds.y + 1;
         int w = thumbBounds.width - 2;

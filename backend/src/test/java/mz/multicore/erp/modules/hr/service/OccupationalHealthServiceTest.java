@@ -122,8 +122,8 @@ class OccupationalHealthServiceTest {
     // ─── Protecção de dados (CL-01, CL-02, CL-03) ─────────────────────────────
 
     /**
-     * O resumo continua a ser dado de saúde. Antes desta guarda, qualquer conta autenticada da
-     * empresa lia o estado de aptidão de qualquer colega trocando o número no endereço.
+     * The summary is still health data. Before this guard, any authenticated account of the
+     * company read any colleague's fitness status by changing the number in the URL.
      */
     @Test
     void summaryOfAnotherEmployeeIsBlockedForNonManager() {
@@ -155,7 +155,7 @@ class OccupationalHealthServiceTest {
         assertEquals("VALID", service.summary(3L).validityStatus());
     }
 
-    /** Ler dados de saúde deixa rasto — é o registo de acesso que a protecção de dados exige. */
+    /** Reading health data leaves a trail; it is the access log that data protection requires. */
     @Test
     void readingClinicalHistoryIsAudited() {
         when(repository.findHistory(7L, 3L)).thenReturn(List.of(exam("FIT", LocalDate.now().plusMonths(6))));
@@ -166,8 +166,8 @@ class OccupationalHealthServiceTest {
     }
 
     /**
-     * A Lei n.º 19/2014 e a Lei n.º 13/2023 proíbem apurar o estado serológico do trabalhador. O
-     * campo de observações sem regra era exactamente onde isso ia parar.
+     * Law no. 19/2014 and Law no. 13/2023 forbid determining a worker's serological status. The
+     * observations field with no rule was exactly where that would end up.
      */
     @Test
     void serologyInFreeTextIsRejected() {
@@ -182,7 +182,7 @@ class OccupationalHealthServiceTest {
         verify(repository, never()).save(any());
     }
 
-    /** Uma restrição legítima com palavras normais não pode ser apanhada pela guarda. */
+    /** A legitimate restriction in normal words must not be caught by the guard. */
     @Test
     void ordinaryRestrictionIsNotMistakenForProhibitedData() {
         var request = new SaveOccupationalHealthExamRequest(3L, null, LocalDate.now(),
@@ -223,7 +223,7 @@ class OccupationalHealthServiceTest {
                         null, null, null, null)));
     }
 
-    /** Um número de factura sem valor é uma despesa que nunca chega a existir. */
+    /** An invoice number with no value is an expense that never comes to exist. */
     @Test
     void invoiceWithoutCostIsRejected() {
         BusinessRuleException error = assertThrows(BusinessRuleException.class, () -> service.register(
@@ -294,8 +294,8 @@ class OccupationalHealthServiceTest {
     }
 
     /**
-     * Quem nunca fez exame nunca tem validade a caducar, logo nunca aparecia em aviso nenhum — e é
-     * o caso que a inspecção do trabalho encontra primeiro.
+     * Someone who never had an exam never has an expiry date coming up, so never appeared in any warning, and it is
+     * the case the labour inspectorate finds first.
      */
     @Test
     void missingExamsListsActiveEmployeesWithoutAnyExam() {
@@ -322,9 +322,9 @@ class OccupationalHealthServiceTest {
         assertEquals(200L, missing.get(0).daysSinceHire());
     }
 
-    // ─── Comprovativo: cifrado em repouso, legível por quem pode (CL-08) ──────
+    // ─── Proof of exam: encrypted at rest, readable by those allowed (CL-08) ──────
 
-    /** O que fica na base de dados não pode ser o ficheiro. É isto que protege também os backups. */
+    /** What is left in the database must not be the file. This also protects the backups. */
     @Test
     void attachmentIsEncryptedBeforeItReachesTheDatabase() {
         byte[] scan = "PDF do exame".getBytes(java.nio.charset.StandardCharsets.UTF_8);

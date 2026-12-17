@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Painel executivo de Gestão de Utilizadores, Matriz de Permissões & PINs de Autorização.
+ * Executive panel for User Management, Permissions Matrix and Authorization PINs.
  */
 public class UserManagementPanel extends JPanel {
 
@@ -88,7 +88,7 @@ public class UserManagementPanel extends JPanel {
         TableFilter.install(usersTable, searchField, new TableFilter.ColumnFilter(estadoCombo, 4));
 
         TableQuickPeekController.install(usersTable, card, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             UserOperationsCoordinator.populateQuickPeek(peek, tableModel, row);
         });
 

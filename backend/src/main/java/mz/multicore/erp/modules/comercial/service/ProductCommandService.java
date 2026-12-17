@@ -8,9 +8,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Comandos de escrita de produtos e categorias para os outros módulos (seeders, custo médio, unidades,
- * variantes, CRM, adiantamentos): gravam por aqui, nunca pelo {@link ProductRepository} nem pelo
- * {@link ProductCategoryRepository} (docs/MODULE_DECOUPLING_SPEC.md §2). Leitura: {@link ProductLookup}.
+ * Write commands for products and categories for the other modules (seeders, average cost, units,
+ * variants, CRM, advances): they save through here, never through {@link ProductRepository} or
+ * {@link ProductCategoryRepository} (docs/MODULE_DECOUPLING_SPEC.md §2). Reading: {@link ProductLookup}.
  */
 @Service
 @Transactional

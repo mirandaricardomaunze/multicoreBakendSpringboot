@@ -25,8 +25,8 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes do {@link PlatformUserService}: exige SUPERADMIN, activa/desactiva, revoga acesso
- * (protegendo o último ADMIN) e não desactiva o superadmin. Dependências mockadas.
+ * Tests for {@link PlatformUserService}: requires SUPERADMIN, activates/deactivates, revokes access
+ * (protecting the last ADMIN) and does not deactivate the superadmin. Dependencies mocked.
  */
 class PlatformUserServiceTest {
 

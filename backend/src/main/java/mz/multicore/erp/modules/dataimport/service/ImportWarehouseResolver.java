@@ -7,10 +7,10 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Resolve a coluna {@code armazem} do stock inicial (IMPORTACAO_DADOS_SPEC §5.1): o código de um armazém
- * da empresa ou o seu nome, sem distinguir maiúsculas, acentos nem espaços nas pontas. O código ganha ao
- * nome; um nome partilhado por dois armazéns é erro da linha — nunca se adivinha o armazém. Classe pura:
- * recebe os armazéns da empresa já lidos pela porta do inventário.
+ * Resolves the {@code armazem} column of the opening stock (IMPORTACAO_DADOS_SPEC §5.1): the code of a company
+ * warehouse or its name, ignoring case, accents and surrounding whitespace. The code wins over the
+ * name; a name shared by two warehouses is a row error — the warehouse is never guessed. Pure class:
+ * receives the company's warehouses already read through the inventory port.
  */
 final class ImportWarehouseResolver {
 
@@ -21,7 +21,7 @@ final class ImportWarehouseResolver {
         this.warehouses = List.copyOf(companyWarehouses);
     }
 
-    /** Armazém da empresa indicado na célula; {@link ImportValueException} se não houver um só. */
+    /** Company warehouse given in the cell; {@link ImportValueException} if there is not exactly one. */
     Warehouse resolve(String raw, int lineNumber, String column) {
         String value = parser.requireText(raw, lineNumber, column);
         String key = ImportText.comparisonKey(value);

@@ -1,6 +1,6 @@
 package mz.multicore.erp.modules.subscription.model;
 
-/** Estado da assinatura. EXPIRED é derivado (validade no passado); os restantes são explícitos. */
+/** Subscription status. EXPIRED is derived (validity in the past); the others are explicit. */
 public enum SubscriptionStatus {
     TRIAL("Avaliação"),
     ACTIVE("Activa"),
@@ -17,7 +17,7 @@ public enum SubscriptionStatus {
         return label;
     }
 
-    /** Estados que permitem o login dos utilizadores da empresa. */
+    /** Statuses that allow the company's users to log in. */
     public boolean allowsLogin() {
         return this == ACTIVE || this == TRIAL;
     }

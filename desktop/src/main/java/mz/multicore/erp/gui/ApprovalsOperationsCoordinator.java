@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-/** Coordenador de operações, tradução semântica de documentos e métricas de aprovação. */
+/** Coordinator of operations, semantic translation of documents and approval metrics. */
 public final class ApprovalsOperationsCoordinator {
 
     private ApprovalsOperationsCoordinator() {}

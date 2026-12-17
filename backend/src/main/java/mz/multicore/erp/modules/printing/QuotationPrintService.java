@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Fachada tenant-scoped para emissão de cotações. */
+/** Tenant-scoped facade for issuing quotations. */
 @Service
 public class QuotationPrintService {
     private final OrderLookup orderLookup;
@@ -24,7 +24,7 @@ public class QuotationPrintService {
         this.thermalRenderer = thermalRenderer;
     }
 
-    /** Preserva a construção usada antes da decomposição. */
+    /** Preserves the construction used before the decomposition. */
     public QuotationPrintService(OrderLookup orderLookup, LineRowMapper lineRowMapper,
                                  DocumentConfigService documentConfigService) {
         this(orderLookup, new QuotationA4Renderer(lineRowMapper, documentConfigService),

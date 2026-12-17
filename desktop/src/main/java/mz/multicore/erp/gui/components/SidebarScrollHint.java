@@ -9,7 +9,7 @@ import java.awt.Dimension;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
-/** Seta discreta que avisa que há mais módulos abaixo. Ocupa sempre o mesmo espaço, para o menu não saltar. */
+/** Discreet arrow signalling that there are more modules below. Always takes the same space, so the menu does not jump. */
 final class SidebarScrollHint extends JLabel {
 
     private static final int STEP = 120;

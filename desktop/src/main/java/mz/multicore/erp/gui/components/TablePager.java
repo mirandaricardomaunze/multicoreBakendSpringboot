@@ -8,13 +8,13 @@ import java.awt.*;
 import java.util.function.BiConsumer;
 
 /**
- * Barra de paginação executiva para listagens servidas por página.
- * Botões de navegação simétricos com estilo moderno (ghost/outline), estados de hover/disabled refinados
- * e alinhamento harmónico de altura.
+ * Executive pagination bar for lists served page by page.
+ * Symmetric navigation buttons with a modern style (ghost/outline), refined hover/disabled states
+ * and harmonious height alignment.
  *
- * <p>Complementa o {@link TableFooter} (que conta as linhas <i>visíveis</i>): aqui o total é o
- * que existe no servidor, e as setas pedem a página seguinte por HTTP. Componente único para
- * todas as listagens paginadas, em vez de cada painel desenhar os seus botões.
+ * <p>Complements {@link TableFooter} (which counts the <i>visible</i> rows): here the total is what
+ * exists on the server, and the arrows request the next page over HTTP. A single component for
+ * all paginated lists, instead of each panel drawing its own buttons.
  */
 public final class TablePager extends JPanel {
 
@@ -85,12 +85,12 @@ public final class TablePager extends JPanel {
         setEnabledState();
     }
 
-    /** Carrega a primeira página — chamar quando o painel abre ou o utilizador actualiza. */
+    /** Loads the first page; call when the panel opens or the user refreshes. */
     public void reload() {
         reload(0);
     }
 
-    /** Actualiza o estado da barra depois de a página chegar do servidor. */
+    /** Updates the bar's state after the page arrives from the server. */
     public void apply(PageResponse<?> response) {
         if (response == null) {
             status.setText(" ");

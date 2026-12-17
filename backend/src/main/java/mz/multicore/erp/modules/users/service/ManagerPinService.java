@@ -15,8 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * PIN de gestor: definição pelo administrador (4 dígitos, BCrypt) e verificação com bloqueio
- * anti-força-bruta por empresa e IP via {@link ManagerPinRateLimiter}.
+ * Manager PIN: set by the administrator (4 digits, BCrypt) and verified with an anti-brute-force
+ * lockout per company and IP via {@link ManagerPinRateLimiter}.
  */
 @Service
 public class ManagerPinService {

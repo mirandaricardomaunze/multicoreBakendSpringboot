@@ -1,10 +1,10 @@
 package mz.multicore.erp.modules.purchases.model;
 
 /**
- * Tipo de linha de um documento "Custos de Importação" (série CI, docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.1).
+ * Line type of an "Custos de Importação" document (CI series, docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.1).
  *
- * <p>Só os tipos {@link #capitalizable() capitalizáveis} entram no custo dos artigos (sem IVA, §4.2); o IVA
- * aduaneiro é imposto recuperável e vai todo a IVA dedutível (2432).
+ * <p>Only the {@link #capitalizable() capitalisable} types enter the item cost (excl. VAT, §4.2); customs
+ * VAT is recoverable tax and goes entirely to deductible VAT (2432).
  */
 public enum LandedCostType {
 
@@ -27,7 +27,7 @@ public enum LandedCostType {
         return label;
     }
 
-    /** {@code true} quando o valor sem IVA desta linha entra no custo dos artigos importados (§4.2). */
+    /** {@code true} when the amount excl. VAT of this line enters the cost of the imported items (§4.2). */
     public boolean capitalizable() {
         return capitalizable;
     }

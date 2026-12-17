@@ -15,7 +15,7 @@ import java.awt.*;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Coordenador do sino de notificações da barra superior, popups de pré-visualização e badges de alerta. */
+/** Coordinator of the top bar notification bell, preview popups and alert badges. */
 final class MainFrameNotificationCoordinator {
 
     private final NotificationFeed notificationFeed;
@@ -36,8 +36,8 @@ final class MainFrameNotificationCoordinator {
     }
 
     /**
-     * Aviso de uma operação gravada (X-Operation-Warning, ex.: centro passou 90%/100% do orçamento — SPEC §4.3):
-     * toast de aviso, sem bloquear, e o sino volta a contar porque o alerta já está na lista.
+     * Warning from a saved operation (X-Operation-Warning, e.g. a cost centre passed 90%/100% of its budget — SPEC §4.3):
+     * warning toast, non-blocking, and the bell counts again because the alert is already in the list.
      */
     private void showOperationWarning(String warning) {
         ToastManager.show(null, FeedbackType.WARNING, warning);

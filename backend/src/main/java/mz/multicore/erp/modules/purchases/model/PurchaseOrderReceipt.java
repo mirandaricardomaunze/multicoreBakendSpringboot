@@ -7,7 +7,7 @@ import mz.multicore.erp.architecture.BaseEntity;
 
 import java.time.LocalDateTime;
 
-/** Registo imutável de uma confirmação parcial, usado para replay seguro. */
+/** Immutable record of a partial confirmation, used for safe replay. */
 @Entity
 @Table(name = "purchase_order_receipts", uniqueConstraints = @UniqueConstraint(
         name = "uk_purchase_order_receipt_key", columnNames = {"purchase_order_id", "idempotency_key"}))

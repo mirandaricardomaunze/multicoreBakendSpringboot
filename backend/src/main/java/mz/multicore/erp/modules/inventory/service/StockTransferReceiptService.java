@@ -23,9 +23,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Segundo passo do stock em trânsito: recepção conferida no destino com idempotência, entrada
- * no destino pela ordem FEFO do despacho e devolução da diferença à origem com o mesmo lote.
- * Ver {@code docs/STOCK_TRANSFER_RECEIPT_DISCREPANCY_SPEC.md}.
+ * Second step of in-transit stock: verified receipt at the destination with idempotency, inflow
+ * at the destination in the FEFO order of the dispatch, and return of the difference to the source with the same batch.
+ * See {@code docs/STOCK_TRANSFER_RECEIPT_DISCREPANCY_SPEC.md}.
  */
 @Service
 public class StockTransferReceiptService {

@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Porta de leitura de lotes para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
- * Quantidades de lote só mudam pelo {@link StockMovementService} (ledger). As entidades devolvidas
- * nunca saem para um Controller.
+ * Batch read port for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Batch quantities only change through {@link StockMovementService} (ledger). The returned entities
+ * never leave for a Controller.
  */
 @Service
 @Transactional(readOnly = true)
@@ -28,8 +28,8 @@ public class ProductBatchLookup {
     }
 
     /**
-     * Lote de um armazém da empresa; {@code "Lote não encontrado."} se não existir e
-     * {@code "Lote não encontrado nesta empresa."} se for de outra empresa ou não tiver armazém.
+     * Batch of a company warehouse; {@code "Lote não encontrado."} if it does not exist and
+     * {@code "Lote não encontrado nesta empresa."} if it belongs to another company or has no warehouse.
      */
     public ProductBatch requireForCompany(Long batchId, Long companyId) {
         ProductBatch batch = (batchId == null ? Optional.<ProductBatch>empty() : batchRepository.findById(batchId))
@@ -47,13 +47,13 @@ public class ProductBatchLookup {
         return batchRepository.findById(batchId).filter(b -> belongsTo(b, companyId));
     }
 
-    /** Lote do produto com a validade mais próxima (qualquer armazém). */
+    /** Batch of the product with the nearest expiry date (any warehouse). */
     public Optional<ProductBatch> findEarliestExpiring(Long productId) {
         return productId == null ? Optional.empty()
                 : batchRepository.findFirstByProductIdOrderByExpirationDateAsc(productId);
     }
 
-    /** Lote do produto com este número (qualquer armazém), o de validade mais próxima. */
+    /** Batch of the product with this number (any warehouse), the one with the nearest expiry date. */
     public Optional<ProductBatch> findByBatchNumber(Long productId, String batchNumber) {
         if (productId == null || batchNumber == null) {
             return Optional.empty();
@@ -61,7 +61,7 @@ public class ProductBatchLookup {
         return batchRepository.findFirstByProductIdAndBatchNumberOrderByExpirationDateAsc(productId, batchNumber);
     }
 
-    /** Lotes com quantidade do produto no armazém, por ordem FEFO. */
+    /** Batches of the product in the warehouse that have quantity, in FEFO order. */
     public List<ProductBatch> listAvailableFefo(Long productId, Long warehouseId) {
         return batchRepository.findAvailableFEFO(productId, warehouseId);
     }

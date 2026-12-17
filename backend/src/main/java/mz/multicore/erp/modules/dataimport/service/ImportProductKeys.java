@@ -11,9 +11,9 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Artigos já existentes no sistema com as chaves do ficheiro (IMPORTACAO_DADOS_SPEC §4.3): o SKU existente
- * é {@code JÁ EXISTE}; código de barras ou referência já usados por <em>outro</em> artigo (SKU diferente) são
- * {@code ERRO}, porque os três são únicos na base. Classe pura, sem Spring.
+ * Products already existing in the system with the file's keys (IMPORTACAO_DADOS_SPEC §4.3): an existing SKU
+ * is {@code JÁ EXISTE}; a barcode or reference already used by <em>another</em> product (different SKU) is
+ * {@code ERRO}, because all three are unique in the database. Pure class, no Spring.
  */
 final class ImportProductKeys {
 

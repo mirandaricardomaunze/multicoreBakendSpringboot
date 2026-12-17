@@ -61,7 +61,7 @@ class OrderStockAvailabilityTest {
 
     @Test // RS-03
     void pedidoDeSeparacao_consomeAPropriaReserva() {
-        // As 8 reservadas são deste pedido: não contam contra ele.
+        // The 8 reserved belong to this request: they do not count against it.
         when(lines.sumActiveReservations(1L, 10L)).thenReturn(new BigDecimal("8"));
         Order order = new Order();
         order.setWarehouse(warehouse);
@@ -76,7 +76,7 @@ class OrderStockAvailabilityTest {
 
     @Test // RS-04
     void duasLinhasDoMesmoArtigo_somam() {
-        // Cada linha de 6 cabia sozinha nas 10; juntas são 12.
+        // Each line of 6 fit on its own within the 10; together they are 12.
         when(lines.sumActiveReservations(1L, 10L)).thenReturn(BigDecimal.ZERO);
 
         assertThrows(BusinessRuleException.class, () -> OrderStockAvailability.require(

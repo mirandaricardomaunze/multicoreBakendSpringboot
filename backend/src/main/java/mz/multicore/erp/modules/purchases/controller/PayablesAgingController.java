@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 
-/** Antiguidade das contas a pagar da empresa activa, por vencimento. */
+/** Accounts payable aging for the active company, by due date. */
 @RestController
 @RequestMapping("/api/purchases/payables")
 public class PayablesAgingController {

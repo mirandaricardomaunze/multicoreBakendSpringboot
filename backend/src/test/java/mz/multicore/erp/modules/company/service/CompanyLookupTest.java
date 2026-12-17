@@ -18,7 +18,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** MD-C01 — porta de leitura da empresa para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2). */
+/** MD-C01 — company read port for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2). */
 class CompanyLookupTest {
 
     private final CompanyRepository repository = mock(CompanyRepository.class);

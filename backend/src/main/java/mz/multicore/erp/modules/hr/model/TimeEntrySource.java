@@ -1,12 +1,12 @@
 package mz.multicore.erp.modules.hr.model;
 
 /**
- * De onde veio a marcação. Ver docs/RH_COMPLETO_SPEC.md §B2.
+ * Where the entry came from. See docs/RH_COMPLETO_SPEC.md §B2.
  *
- * <p>A origem existe porque uma marcação escrita à mão por um chefe e uma vinda de um terminal não
- * merecem a mesma confiança — e quem audita a folha precisa de as distinguir sem ter de adivinhar.
- * A integração com relógio biométrico está fora desta iteração; {@code TERMINAL} fica declarado
- * para quando entrar.
+ * <p>The source exists because an entry written by hand by a manager and one coming from a terminal do not
+ * deserve the same trust, and whoever audits payroll needs to tell them apart without guessing.
+ * Biometric clock integration is out of scope for this iteration; {@code TERMINAL} is declared
+ * for when it arrives.
  */
 public enum TimeEntrySource {
 

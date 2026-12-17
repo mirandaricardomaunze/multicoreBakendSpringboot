@@ -19,9 +19,9 @@ public record EmployeeDTO(
     LocalDate hireDate,
     LocalDate contractEndDate,
     String status,
-    /** Conta de utilizador ligada, ou nulo. Nulo = este colaborador não faz self-service. */
+    /** Linked user account, or null. Null = this employee does not use self-service. */
     String username,
-    /** Banco e conta para o ficheiro de pagamento (§B8.7). Nulos = recebe em numerário. */
+    /** Bank and account for the payment file (§B8.7). Null = paid in cash. */
     String bankName,
     String bankAccount
 ) {}

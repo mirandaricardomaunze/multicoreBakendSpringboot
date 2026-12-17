@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import java.util.Base64;
 import java.util.Locale;
 
-/** Em produção, o servidor não arranca com segredos curtos ou deixados com o texto de exemplo. */
+/** In production, the server does not start with short secrets or secrets left with the sample text. */
 @Component
 @Profile("prod")
 public class ProductionSecretsGuard {

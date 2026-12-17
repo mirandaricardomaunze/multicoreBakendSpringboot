@@ -18,11 +18,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Regressão do bug multi-tenant na numeração de recibos de salário (payslips) — irmão de
- * {@code InvoiceNumberUniquenessPerCompanyTest}. O {@code payslip_number} é gerado por empresa
- * (via {@code DocumentNumberService}), mas a coluna tinha {@code UNIQUE} global e a tabela nem tinha
- * {@code company_id}. O fix adicionou {@code company_id} (= empresa do colaborador) e a restrição
- * {@code UNIQUE(company_id, payslip_number)} (migração {@code V32}).
+ * Regression test for the multi-tenant bug in payslip numbering, sibling of
+ * {@code InvoiceNumberUniquenessPerCompanyTest}. The {@code payslip_number} is generated per company
+ * (via {@code DocumentNumberService}), but the column had a global {@code UNIQUE} and the table did not even have
+ * {@code company_id}. The fix added {@code company_id} (= the employee's company) and the
+ * {@code UNIQUE(company_id, payslip_number)} constraint (migration {@code V32}).
  */
 @DataJpaTest
 class PayslipNumberUniquenessPerCompanyTest {
@@ -53,8 +53,8 @@ class PayslipNumberUniquenessPerCompanyTest {
 
         payslipRepository.saveAndFlush(payslip("RS-2026/1", a, e1, 2026, 1));
 
-        // Colaborador/período diferentes para isolar a UNIQUE(company, numero) da
-        // UNIQUE(employee, ano, mes) — o que dispara é a repetição do número na mesma empresa.
+        // Different employee/period to isolate UNIQUE(company, number) from
+        // UNIQUE(employee, year, month); what triggers is the number being repeated within the same company.
         assertThrows(DataIntegrityViolationException.class,
                 () -> payslipRepository.saveAndFlush(payslip("RS-2026/1", a, e2, 2026, 2)));
     }

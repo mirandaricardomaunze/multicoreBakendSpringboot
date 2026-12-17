@@ -1,7 +1,7 @@
 package mz.multicore.erp.modules.inventory.dto;
 
 /**
- * Estados da sessão de inventário físico.
+ * Statuses of the physical inventory session.
  */
 public enum InventoryStatus {
     DRAFT("Rascunho"),

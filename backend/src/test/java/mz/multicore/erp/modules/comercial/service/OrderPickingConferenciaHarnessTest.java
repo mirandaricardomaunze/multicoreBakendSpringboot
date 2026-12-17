@@ -277,7 +277,7 @@ class OrderPickingConferenciaHarnessTest {
         service.completeSeparationWithConfirmation(new CompleteOrderPickingRequest(1L, "TERM-01", null,
                 List.of(new OrderPickingConfirmationLineRequest(101L, new BigDecimal("6"), null))));
 
-        // As 4 que ficaram na prateleira voltam a estar livres para outras vendas.
+        // The 4 that stayed on the shelf become free again for other sales.
         assertEquals(0, new BigDecimal("6").compareTo(arroz.getReservedQuantity()));
     }
 

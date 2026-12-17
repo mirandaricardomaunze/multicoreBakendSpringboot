@@ -15,8 +15,8 @@ import javax.swing.*;
 import java.math.BigDecimal;
 
 /**
- * Coordenador das operações centrais de reconciliação:
- * auto-match, anulação de vínculos, fecho de extracto e exportação PDF.
+ * Coordinator of the core reconciliation operations:
+ * auto-match, unlinking, statement closing and PDF export.
  */
 final class BankReconciliationOperationsCoordinator {
 

@@ -28,8 +28,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * RHC-18 do harness do RH. Estes casos lêem o <b>texto do PDF</b>, não o código que o gera: um
- * contrato impresso que diga coisa diferente do que está gravado é pior do que não haver contrato.
+ * RHC-18 of the HR harness. These cases read the <b>PDF text</b>, not the code that generates it: a
+ * printed contract that says something different from what is saved is worse than having no contract.
  */
 class EmploymentContractPrintServiceTest {
 
@@ -68,7 +68,7 @@ class EmploymentContractPrintServiceTest {
         assertTrue(text.contains("A termo certo"), "tipo em PT-MZ, não a constante");
         assertTrue(text.contains("Operadora de Caixa"), "função acordada");
         assertTrue(text.contains("Loja da Baixa"), "local de trabalho");
-        // A justificação do termo é exigência legal: tem de sair no papel que se assina.
+        // The justification of the term is a legal requirement: it must appear on the paper that gets signed.
         assertTrue(text.contains("Acréscimo excepcional de actividade"), "motivo do termo");
         assertTrue(text.contains("Justificação do termo"), "cláusula do motivo");
         assertTrue(text.contains("31/12/2026"), "data de fim");
@@ -84,7 +84,7 @@ class EmploymentContractPrintServiceTest {
 
         assertTrue(text.contains("Sem termo"));
         assertTrue(text.contains("celebrado sem termo"), "cláusula de duração sem prazo");
-        // Sem termo não tem motivo do termo — a cláusula não pode aparecer vazia.
+        // Without a term there is no reason for the term: the clause must not appear empty.
         assertFalse(text.contains("Justificação do termo"));
     }
 

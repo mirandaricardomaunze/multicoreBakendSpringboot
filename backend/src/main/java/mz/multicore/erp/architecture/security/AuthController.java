@@ -76,8 +76,8 @@ public class AuthController {
         AuthSessionService.AuthSession session = authSessionService.create(
                 user, user.isPasswordChangeRequired() || setupRequired, portal); // PG-03: 12 h / 30 min sem uso
 
-        // Só empresas acessíveis entram na sessão: activas (suspensão manual) e com assinatura que
-        // permita login (não expirada/suspensa). Empresa sem assinatura continua acessível.
+        // Only accessible companies enter the session: active (manual suspension) and with a subscription that
+        // allows login (not expired/suspended). A company without a subscription remains accessible.
         List<CompanyAccess> companies = user.getCompanyAccesses().stream()
                 .filter(access -> access.getCompany().isActive())
                 .filter(access -> subscriptionService.allowsLogin(access.getCompany().getId()))
@@ -86,7 +86,7 @@ public class AuthController {
                         access.getCompany().getId(), access.getCompany().getName(), access.getRole()))
                 .toList();
 
-        // Utilizador de tenant sem nenhuma empresa acessível não entra; o superadmin pode ter zero.
+        // A tenant user with no accessible company cannot log in; the superadmin may have zero.
         if (!user.isPlatformAdmin() && companies.isEmpty()) {
             authSessionService.revoke(session.token());
             throw new BusinessRuleException(

@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * Rascunho da fatura de uma encomenda: linhas e totais, sem número fiscal nem IO. O número só é
- * pedido depois de o crédito passar, para uma recusa não queimar um número da série.
+ * Draft of an order's invoice: lines and totals, with no fiscal number or IO. The number is only
+ * requested after credit passes, so a refusal does not burn a number in the series.
  */
 final class OrderInvoiceDraft {
 

@@ -9,9 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Diálogo de geração e impressão de etiquetas de prateleira e códigos de barras
- * com suporte à cadeia logística multinível (Caixa → Embalagem → Unidade)
- * e formatação para Folha A4, Bobina Térmica e Etiquetas Individuais.
+ * Dialog for generating and printing shelf labels and barcodes
+ * with support for the multi-level logistics chain (Box → Pack → Unit)
+ * and formatting for A4 sheets, thermal rolls and individual labels.
  */
 public class ShelfLabelsDialog extends JDialog {
 

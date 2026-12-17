@@ -14,9 +14,9 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Harness de teste canónico dos PDFs executivos do Multicore ERP.
- * Valida a renderização corporativa A4, talão térmico 80mm, discriminação de impostos (IVA)
- * e coerência visual dos blocos de totais.
+ * Canonical test harness for the Multicore ERP executive PDFs.
+ * Validates the corporate A4 rendering, the 80mm thermal receipt, VAT itemisation
+ * and the visual consistency of the totals blocks.
  */
 class ExecutivePdfHarnessTest {
 

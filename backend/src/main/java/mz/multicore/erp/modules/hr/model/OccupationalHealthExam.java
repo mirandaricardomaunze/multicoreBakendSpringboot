@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
-/** Exame de saúde ocupacional imutável no tempo; uma renovação cria uma nova linha. */
+/** Occupational health exam, immutable over time; a renewal creates a new row. */
 @Entity
 @Table(name = "occupational_health_exams")
 @Getter
@@ -43,14 +43,14 @@ public class OccupationalHealthExam extends BaseEntity {
     private String fitnessResult;
 
     /**
-     * O prestador que fez o exame, no registo de fornecedores — é onde a factura da clínica vive.
-     * Anulável: clínicas ainda não cadastradas e os registos anteriores à V59 só têm {@link #clinic}.
+     * The provider that performed the exam, in the supplier registry, which is where the clinic's invoice lives.
+     * Nullable: clinics not yet registered and records prior to V59 only have {@link #clinic}.
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_id")
     private Supplier provider;
 
-    /** Nome da clínica em texto livre, para quando não há prestador cadastrado. */
+    /** Clinic name as free text, for when there is no registered provider. */
     @Column(name = "clinic", length = 160)
     private String clinic;
 
@@ -69,7 +69,7 @@ public class OccupationalHealthExam extends BaseEntity {
     @Column(name = "attachment_data", length = 16_777_216)
     private byte[] attachmentData;
 
-    /** Custo do exame, encargo do empregador. Anulável: nem toda a gente regista a factura. */
+    /** Cost of the exam, borne by the employer. Nullable: not everyone records the invoice. */
     @Column(name = "cost", precision = 19, scale = 2)
     private BigDecimal cost;
 
@@ -84,7 +84,7 @@ public class OccupationalHealthExam extends BaseEntity {
         return ChronoUnit.DAYS.between(today, expiryDate);
     }
 
-    /** Um exame sem custo registado não está "por pagar" — está por facturar. */
+    /** An exam with no cost recorded is not "unpaid"; it is not yet invoiced. */
     public boolean isPayable() {
         return cost != null && cost.signum() > 0;
     }
@@ -93,7 +93,7 @@ public class OccupationalHealthExam extends BaseEntity {
         return paidAt != null;
     }
 
-    /** O nome que se mostra: o prestador cadastrado manda sobre o texto livre. */
+    /** The name to display: the registered provider takes precedence over the free text. */
     public String providerLabel() {
         return provider != null ? provider.getName() : clinic;
     }

@@ -9,8 +9,8 @@ import java.util.prefs.Preferences;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Testes do estado lida/não-lida das notificações. Modo memória (Preferences null) para não poluir
- * as preferências do utilizador. Cenários NL-01..NL-05.
+ * Tests of the read/unread state of notifications. In-memory mode (Preferences null) so as not to pollute
+ * the user's preferences. Scenarios NL-01..NL-05.
  */
 class NotificationReadStoreTest {
 
@@ -61,7 +61,7 @@ class NotificationReadStoreTest {
     void itensIdenticos_partilhamEstado() {
         NotificationReadStore store = memoryStore();
         store.markRead(item("Stock", "A"));
-        // Uma nova instância com os mesmos campos é considerada a mesma notificação (chave estável).
+        // A new instance with the same fields is considered the same notification (stable key).
         assertTrue(store.isRead(item("Stock", "A")));
     }
 }

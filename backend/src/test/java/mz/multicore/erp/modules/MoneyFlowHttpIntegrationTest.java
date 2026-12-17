@@ -24,19 +24,19 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Fluxos de dinheiro ponta-a-ponta <b>por HTTP</b> — os mesmos endpoints (e cabeçalhos de sessão)
- * que os clientes do desktop cliente-fino usam. Prova, de forma automática e repetível, aquilo que
- * antes só estava verificado "a compilar":
+ * End-to-end money flows <b>over HTTP</b>: the same endpoints (and session headers)
+ * that the thin-client desktop clients use. Proves, automatically and repeatably, what
+ * was previously only verified by "compiling":
  *
  * <ul>
- *   <li>emissão de fatura desconta stock, e <b>vender a descoberto é recusado pelo servidor</b>
- *       ({@code consumeFEFO} + {@code @Version}) — a garantia que o utilizador questionou;</li>
- *   <li>o <b>checkout do POS devolve {@code InvoiceDTO}</b> (id + número + total) e desconta stock;</li>
- *   <li>uma encomenda pode ser criada e <b>faturada</b> numa fatura.</li>
+ *   <li>issuing an invoice deducts stock, and <b>selling short is refused by the server</b>
+ *       ({@code consumeFEFO} + {@code @Version}), the guarantee the user questioned;</li>
+ *   <li>the <b>POS checkout returns {@code InvoiceDTO}</b> (id + number + total) and deducts stock;</li>
+ *   <li>an order can be created and <b>invoiced</b> into an invoice.</li>
  * </ul>
  *
- * O teste é auto-contido: descobre empresa/produto/armazém/cliente pela API e semeia o seu próprio
- * stock (movimento de ENTRADA) antes de vender — não depende de dados semeados específicos.
+ * The test is self-contained: it discovers company/product/warehouse/customer through the API and seeds its own
+ * stock (an ENTRADA movement) before selling; it does not depend on specific seeded data.
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:money-flow;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc
@@ -46,18 +46,18 @@ class MoneyFlowHttpIntegrationTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper om;
 
-    /** Contexto de venda descoberto pela API + stock semeado. */
+    /** Sales context discovered through the API + seeded stock. */
     private record SalesContext(String token, String companyId, long productId,
                                 long warehouseId, long clientId, String taxRate, BigDecimal stockBaseline) {}
 
     private record ConcurrentSaleResult(int status, String responseBody) {}
 
-    // ─── Fatura: desconta stock e recusa venda a descoberto ──────────────────────
+    // ─── Invoice: deducts stock and refuses selling short ──────────────────────
     @Test
     void invoiceEmissionDecrementsStockAndRejectsOversell() throws Exception {
         SalesContext c = prepareSalesContext(new BigDecimal("50"));
 
-        // Vende 10 unidades — deve emitir a fatura.
+        // Sells 10 units; it must issue the invoice.
         ResultActions sale = postJson("/api/comercial/invoices", c.token(), c.companyId(), """
                 {"clientId":%d,"companyId":%s,"warehouseId":%d,
                  "lines":[{"productId":%d,"quantity":10,"taxRate":%s,"discountPercentage":0}]}"""
@@ -68,14 +68,14 @@ class MoneyFlowHttpIntegrationTest {
         BigDecimal after = stockQuantity(c);
         assertThat(after).isEqualByComparingTo(c.stockBaseline().subtract(new BigDecimal("10")));
 
-        // Vender muito acima do disponível é recusado PELO SERVIDOR (garantia de stock).
+        // Selling far above what is available is refused BY THE SERVER (stock guarantee).
         postJson("/api/comercial/invoices", c.token(), c.companyId(), """
                 {"clientId":%d,"companyId":%s,"warehouseId":%d,
                  "lines":[{"productId":%d,"quantity":999999,"taxRate":%s,"discountPercentage":0}]}"""
                 .formatted(c.clientId(), c.companyId(), c.warehouseId(), c.productId(), c.taxRate()))
                 .andExpect(status().isBadRequest());
 
-        // O stock não mudou com a tentativa recusada.
+        // Stock did not change because of the refused attempt.
         assertThat(stockQuantity(c)).isEqualByComparingTo(after);
     }
 
@@ -134,7 +134,7 @@ class MoneyFlowHttpIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
-        // A resposta é um InvoiceDTO (id + número + total) — o contrato que o desktop precisa para o recibo.
+        // The response is an InvoiceDTO (id + number + total), the contract the desktop needs for the receipt.
         JsonNode invoice = om.readTree(body);
         assertThat(invoice.hasNonNull("id")).isTrue();
         assertThat(invoice.get("invoiceNumber").asText()).isNotBlank();
@@ -145,8 +145,8 @@ class MoneyFlowHttpIntegrationTest {
     }
 
     // ─── Encomenda: criar e consultar (endpoints novos) ─────────────────────────
-    // Nota: faturar uma encomenda (billOrder) exige que ela esteja no estado PENDENTE, o que passa
-    // pela engine de aprovações — fora do âmbito deste teste. A baixa de stock do billOrder reutiliza
+    // Note: invoicing an order (billOrder) requires it to be in the PENDENTE status, which goes
+    // through the approvals engine, outside the scope of this test. The stock deduction of billOrder reuses
     // o mesmo createInvoice já coberto em invoiceEmissionDecrementsStockAndRejectsOversell.
     @Test
     void orderCanBeCreatedAndRetrievedOverHttp() throws Exception {
@@ -162,11 +162,11 @@ class MoneyFlowHttpIntegrationTest {
         long orderId = order.get("id").asLong();
         assertThat(order.get("orderNumber").asText()).isNotBlank();
 
-        // A encomenda é consultável pelo id (GET /orders/{id}).
+        // The order can be fetched by id (GET /orders/{id}).
         JsonNode fetched = getJson("/api/comercial/orders/" + orderId, c.token(), c.companyId());
         assertThat(fetched.get("id").asLong()).isEqualTo(orderId);
 
-        // E aparece na lista de encomendas da empresa (GET /orders?companyId=).
+        // And it appears in the company's order list (GET /orders?companyId=).
         JsonNode all = getJson("/api/comercial/orders?companyId=" + c.companyId(), c.token(), c.companyId());
         boolean found = false;
         for (JsonNode o : all) {
@@ -177,7 +177,7 @@ class MoneyFlowHttpIntegrationTest {
 
     // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-    /** Login como ADMIN, escolhe uma empresa com armazém de venda + produto vendável + cliente, e semeia stock. */
+    /** Logs in as ADMIN, picks a company with a sales warehouse + sellable product + customer, and seeds stock. */
     private SalesContext prepareSalesContext(BigDecimal stockToAdd) throws Exception {
         JsonNode login = om.readTree(mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -199,7 +199,7 @@ class MoneyFlowHttpIntegrationTest {
             String taxRate = products.get(0).hasNonNull("taxRate")
                     ? products.get(0).get("taxRate").asText() : "0.16";
 
-            // Semeia stock com um movimento de ENTRADA — o teste não depende de stock pré-existente.
+            // Seeds stock with an ENTRADA movement; the test does not depend on pre-existing stock.
             postJson("/api/inventory/movements", token, companyId, """
                     {"productId":%d,"warehouseId":%d,"quantity":%s,"movementType":"ENTRY"}"""
                     .formatted(productId, warehouseId, stockToAdd.toPlainString()))
@@ -212,7 +212,7 @@ class MoneyFlowHttpIntegrationTest {
         throw new IllegalStateException("Nenhuma empresa com armazém de venda + produto vendável + cliente na seed.");
     }
 
-    /** Saldo de stock actual do produto/armazém do contexto. */
+    /** Current stock balance of the context's product/warehouse. */
     private BigDecimal stockQuantity(SalesContext c) throws Exception {
         JsonNode stocks = getJson(
                 "/api/inventory/stocks?companyId=" + c.companyId() + "&warehouseId=" + c.warehouseId(),

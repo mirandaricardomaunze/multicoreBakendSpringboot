@@ -10,21 +10,21 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Exportação de uma listagem do desktop para PDF, <b>com os dados da empresa</b>.
+ * Export of a desktop listing to PDF, <b>with the company details</b>.
  *
- * <p>Até aqui o desktop desenhava estas exportações sozinho: título, tabela, e mais nada. Saíam
- * folhas sem nome, sem NUIT e sem morada — papel que não identifica quem o emitiu e que a
- * {@code DADOS_EMPRESA_DOCUMENTOS_SPEC} manda identificar em <i>todos</i> os documentos
- * imprimíveis. O desktop é um cliente fino e não tem a empresa; tem-na o servidor. Por isso a
- * listagem sobe, e desce PDF.</p>
+ * <p>Until now the desktop drew these exports on its own: title, table, and nothing else. They came out
+ * as sheets with no name, no NUIT and no address: paper that does not identify who issued it, and that
+ * {@code DADOS_EMPRESA_DOCUMENTOS_SPEC} requires to be identified on <i>every</i> printable
+ * document. The desktop is a thin client and does not hold the company; the server does. So the
+ * listing goes up, and a PDF comes down.</p>
  *
- * <p>Uma responsabilidade: pegar nas linhas que o operador está a ver e devolvê-las em PDF com o
- * mesmo cabeçalho que a factura, a guia e o recibo usam ({@link CompanyHeaderRenderer}).</p>
+ * <p>One responsibility: take the rows the operator is looking at and return them as a PDF with the
+ * same header the invoice, delivery note and receipt use ({@link CompanyHeaderRenderer}).</p>
  */
 @Service
 public class TableExportPrintService {
 
-    /** Tecto de segurança: uma listagem do ecrã não tem centenas de milhares de linhas. */
+    /** Safety ceiling: a screen listing does not have hundreds of thousands of rows. */
     static final int MAX_ROWS = 20_000;
     static final int MAX_COLUMNS = 40;
 
@@ -55,8 +55,8 @@ public class TableExportPrintService {
     }
 
     /**
-     * Normaliza a grelha: uma linha curta é preenchida com vazios e uma linha comprida é cortada,
-     * para que o número de células nunca desalinhe a tabela do PDF.
+     * Normalises the grid: a short row is padded with blanks and a long row is truncated,
+     * so the number of cells never misaligns the PDF table.
      */
     private String[][] toGrid(TableExportRequest request) {
         int columns = request.headers().size();

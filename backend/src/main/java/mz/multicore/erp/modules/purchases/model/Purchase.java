@@ -36,7 +36,7 @@ public class Purchase extends CurrencyDocument {
     @JoinColumn(name = "company_id", nullable = false)
     private Company company;
 
-    /** Armazém onde a mercadoria entrou; vazio no Saldo Inicial Fornecedor, que não movimenta stock. */
+    /** Warehouse where the goods entered; empty on the Supplier Opening Balance, which does not move stock. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "warehouse_id")
     private Warehouse warehouse;
@@ -47,27 +47,27 @@ public class Purchase extends CurrencyDocument {
             columnDefinition = "varchar(20) default 'PURCHASE' not null")
     private PurchaseDocumentKind documentKind = PurchaseDocumentKind.PURCHASE;
 
-    /** Número da factura no sistema antigo; só no Saldo Inicial, onde com o fornecedor forma a chave da importação. */
+    /** Invoice number in the legacy system; only on the Opening Balance, where together with the supplier it forms the import key. */
     @Column(name = "original_number", length = 60)
     private String originalNumber;
 
-    /** Vencimento: da factura do fornecedor (data + prazo do fornecedor, V182) ou da factura antiga no Saldo Inicial. */
+    /** Due date: from the supplier invoice (date + supplier's payment term, V182) or from the legacy invoice on the Opening Balance. */
     @Column(name = "due_date")
     private LocalDate dueDate;
 
-    /** Número da factura emitida pelo fornecedor; único por fornecedor entre compras não anuladas (V182). */
+    /** Number of the invoice issued by the supplier; unique per supplier among non-voided purchases (V182). */
     @Column(name = "supplier_invoice_number", length = 60)
     private String supplierInvoiceNumber;
 
-    /** Data da factura do fornecedor (V182). */
+    /** Supplier invoice date (V182). */
     @Column(name = "supplier_invoice_date")
     private LocalDate supplierInvoiceDate;
 
-    /** Descrição livre do Saldo Inicial Fornecedor, trazida do ficheiro importado. */
+    /** Free-text description of the Supplier Opening Balance, taken from the imported file. */
     @Column(name = "description", length = 300)
     private String description;
 
-    /** Encomenda cuja recepção criou esta compra; vazio na compra directa. */
+    /** Order whose receipt created this purchase; empty on a direct purchase. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "purchase_order_id")
     private PurchaseOrder purchaseOrder;
@@ -87,7 +87,7 @@ public class Purchase extends CurrencyDocument {
     @Column(name = "status", nullable = false)
     private String status = "COMPLETED"; // COMPLETED, CANCELLED
 
-    /** Valor devolvido ao fornecedor (notas DF): abate ao que se deve. */
+    /** Amount returned to the supplier (DF notes): reduces what is owed. */
     @Column(name = "returned_amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal returnedAmount = BigDecimal.ZERO;
 
@@ -101,10 +101,10 @@ public class Purchase extends CurrencyDocument {
     }
 
     /**
-     * Pago em moeda base, ao câmbio do documento. Liquidada a dívida, é exactamente o total em moeda base menos o
-     * devolvido, sem resíduos de cêntimos (SPEC §3.4).
+     * Paid in base currency, at the document rate. Once the debt is settled, it is exactly the total in base currency
+     * minus the returned amount, with no cent residue (SPEC §3.4).
      */
-    /** Id do armazém de entrada, ou {@code null} (Saldo Inicial): dá o centro de custo dos lançamentos (CC-05). */
+    /** Id of the receiving warehouse, or {@code null} (Opening Balance): gives the cost centre of the postings (CC-05). */
     public Long warehouseId() {
         return warehouse == null ? null : warehouse.getId();
     }
@@ -115,7 +115,7 @@ public class Purchase extends CurrencyDocument {
         return toBaseAmount(orZero(amountPaid));
     }
 
-    /** Dívida em moeda base, ao câmbio do documento: a que acompanha {@link #getOutstanding()} (SPEC §3.3). */
+    /** Debt in base currency, at the document rate: the one that accompanies {@link #getOutstanding()} (SPEC §3.3). */
     @Transient
     public BigDecimal getBaseOutstanding() {
         if (getOutstanding().signum() == 0) return toBaseAmount(BigDecimal.ZERO);
@@ -124,10 +124,10 @@ public class Purchase extends CurrencyDocument {
     }
 
     /**
-     * Abate um pagamento na moeda do documento e devolve quanto a dívida baixou em moeda base, ao câmbio do
-     * documento: a diferença do saldo em moeda base antes e depois. Nos parciais é o valor × câmbio do documento
-     * sobre o pago acumulado (o mesmo saldo que contas a pagar mostram); o pagamento que liquida baixa exactamente o
-     * que restava, sem resíduos de cêntimos (SPEC §3.4).
+     * Applies a payment in the document currency and returns how much the debt decreased in base currency, at the
+     * document rate: the difference of the base-currency balance before and after. For partial payments it is the
+     * amount × document rate over the accumulated paid amount (the same balance accounts payable show); the payment
+     * that settles the debt reduces exactly what remained, with no cent residue (SPEC §3.4).
      */
     public BigDecimal applyPayment(BigDecimal documentAmount) {
         BigDecimal before = getBaseOutstanding();
@@ -140,8 +140,8 @@ public class Purchase extends CurrencyDocument {
     }
 
     /**
-     * É uma compra: tudo menos o "Saldo Inicial Fornecedor" importado, que não é documento fiscal e fica fora do IVA
-     * dedutível (IMPORTACAO_DADOS_SPEC §5.3). Continua a ser pago como uma compra.
+     * Whether this is a purchase: everything except the imported "Saldo Inicial Fornecedor", which is not a fiscal
+     * document and stays outside deductible VAT (IMPORTACAO_DADOS_SPEC §5.3). It is still paid like a purchase.
      */
     /** The due date; older purchases without one fall due at the purchase date plus the supplier's term. */
     public LocalDate effectiveDueDate() {
@@ -156,17 +156,17 @@ public class Purchase extends CurrencyDocument {
     }
 
     /**
-     * Compra de mercadoria recebida em armazém: nem o Saldo Inicial Fornecedor nem a dívida de uma linha de custos
-     * de importação, que não trazem artigos (MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC §4.1).
+     * Purchase of goods received into a warehouse: neither the Supplier Opening Balance nor the debt of an import
+     * cost line, which carry no items (MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC §4.1).
      */
     public boolean isGoodsPurchase() {
         return documentKind == PurchaseDocumentKind.PURCHASE;
     }
 
     /**
-     * Como o documento se identifica num pagamento: "Compra CP-…", "Custos de Importação CI-…" ou, no Saldo Inicial
-     * Fornecedor, "Saldo Inicial Fornecedor SIF-… (nº original)" — o fornecedor reconhece-o pelo número do sistema
-     * antigo (SPEC §5.3).
+     * How the document identifies itself in a payment: "Compra CP-…", "Custos de Importação CI-…" or, on the Supplier
+     * Opening Balance, "Saldo Inicial Fornecedor SIF-… (nº original)" — the supplier recognises it by the legacy
+     * system's number (SPEC §5.3).
      */
     public String paymentLabel() {
         if (documentKind == PurchaseDocumentKind.LANDED_COST) return "Custos de Importação " + purchaseNumber;

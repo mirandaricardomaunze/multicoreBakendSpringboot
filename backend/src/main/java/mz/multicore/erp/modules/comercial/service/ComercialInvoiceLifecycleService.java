@@ -212,7 +212,7 @@ public class ComercialInvoiceLifecycleService {
         return toDTO(invoice);
     }
 
-    /** Também usado pela aprovação de desconto especial: a mesma saída, com a mesma verificação de reservas. */
+    /** Also used by special-discount approval: the same stock-out, with the same reservation check. */
     void deductStockForInvoice(Invoice invoice) {
         saleStockIssuer.issue(invoice, invoice.getWarehouse(),
                 String.format("Saída Fatura %s - Cliente %s", invoice.getInvoiceNumber(), invoice.getClient().getName()));
@@ -237,7 +237,7 @@ public class ComercialInvoiceLifecycleService {
             throw new BusinessRuleException("A fatura " + invoice.getInvoiceNumber()
                     + " tem notas de crédito ou de débito aprovadas e não pode ser anulada.");
         }
-        // Numa fatura de guia, a mercadoria continua entregue: a anulação não repõe stock.
+        // On a guide invoice the goods remain delivered: cancellation does not restore stock.
         if (realisedSale && invoice.getDeliveryGuideId() == null) {
             invoice.getLines().forEach(line -> {
                 String desc = String.format("Estorno Fatura %s - Motivo: %s", invoice.getInvoiceNumber(), reason);

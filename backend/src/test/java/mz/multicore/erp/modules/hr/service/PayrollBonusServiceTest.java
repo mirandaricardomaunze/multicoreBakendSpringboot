@@ -124,7 +124,7 @@ class PayrollBonusServiceTest {
 
         ThirteenthMonthDTO paid = service.payThirteenthMonth(2026);
 
-        // Só o colaborador ainda não pago entra; uma só saída de tesouraria e um só registo.
+        // Only the employee not yet paid is included; a single treasury outflow and a single record.
         assertEquals(1, paid.lines().size());
         assertEquals("EMP-2", paid.lines().get(0).employeeNumber());
         verify(bonusRepository, times(1)).save(any(PayrollBonus.class));

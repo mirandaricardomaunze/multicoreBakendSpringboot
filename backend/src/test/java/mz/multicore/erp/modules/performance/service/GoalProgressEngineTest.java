@@ -100,7 +100,7 @@ class GoalProgressEngineTest {
     void progressCriticalAlert() {
         SalesGoal goal = createMonthlyGoal(new BigDecimal("100000.00"));
 
-        // No dia 20 de 31 (64.5% do tempo), vendeu apenas 10.000 (10% da meta)
+        // On day 20 of 31 (64.5% of the time), it sold only 10,000 (10% of the goal)
         Invoice inv = createRealisedInvoice(new BigDecimal("10000.00"), new BigDecimal("5.00"), new BigDecimal("1000.00"));
         when(invoiceRepository.findByCompanyIdAndCreatedAtBetween(eq(1L), any(LocalDateTime.class), any(LocalDateTime.class)))
                 .thenReturn(List.of(inv));
@@ -118,7 +118,7 @@ class GoalProgressEngineTest {
     void historicalCostUsedInMargin() {
         SalesGoal goal = createMonthlyGoal(new BigDecimal("100000.00"));
 
-        // Venda de 50.000, custo unitário 30 * qtd 1.000 = custo 30.000 -> Margem = 20.000
+        // Sale of 50,000, unit cost 30 * qty 1,000 = cost 30,000 -> Margin = 20,000
         Invoice inv = createRealisedInvoice(new BigDecimal("50000.00"), new BigDecimal("30.00"), new BigDecimal("1000.00"));
         when(invoiceRepository.findByCompanyIdAndCreatedAtBetween(eq(1L), any(LocalDateTime.class), any(LocalDateTime.class)))
                 .thenReturn(List.of(inv));

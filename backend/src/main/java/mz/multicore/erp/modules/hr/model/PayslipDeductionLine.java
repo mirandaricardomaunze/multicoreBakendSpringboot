@@ -17,14 +17,14 @@ import mz.multicore.erp.architecture.BaseEntity;
 import java.math.BigDecimal;
 
 /**
- * O que um recibo levou de facto de um desconto. Ver docs/RH_COMPLETO_SPEC.md §B6.
+ * What a payslip actually took from a deduction. See docs/RH_COMPLETO_SPEC.md §B6.
  *
- * <p>É esta tabela que faz duas coisas ao mesmo tempo: <b>discrimina o recibo</b> (uma linha por
- * desconto, em vez de um total anónimo) e <b>é a fonte do saldo em dívida</b>, que por isso não
- * precisa de ser gravado em lado nenhum.
+ * <p>This table does two things at once: it <b>itemises the payslip</b> (one line per
+ * deduction, instead of an anonymous total) and <b>is the source of the outstanding balance</b>, which therefore
+ * does not need to be stored anywhere.
  *
- * <p>Único por recibo+desconto: sem isso, reprocessar um recibo cobrava a mesma prestação duas
- * vezes ao colaborador e o empréstimo ficava pago mais depressa do que devia.
+ * <p>Unique per payslip+deduction: without that, reprocessing a payslip charged the employee the same instalment
+ * twice and the loan was repaid faster than it should be.
  */
 @Entity
 @Table(name = "payslip_deduction_lines", uniqueConstraints = @UniqueConstraint(
@@ -45,7 +45,7 @@ public class PayslipDeductionLine extends BaseEntity {
     @JoinColumn(name = "deduction_id", nullable = false)
     private PayrollDeduction deduction;
 
-    /** Copiada do compromisso no momento em que se aplica — o recibo emitido não muda depois. */
+    /** Copied from the commitment at the moment it is applied; an issued payslip does not change afterwards. */
     @Column(name = "description", nullable = false, length = 200)
     private String description;
 

@@ -32,9 +32,9 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * Diálogo de conferência física e recepção de transferências de stock em trânsito.
- * Suporta recepção integral ou parcial (com divergências devolvidas à origem).
- * Ver {@code docs/STOCK_TRANSFER_RECEIPT_DISCREPANCY_SPEC.md}.
+ * Dialog for physical checking and receiving of in-transit stock transfers.
+ * Supports full or partial receipt (with discrepancies returned to the origin).
+ * See {@code docs/STOCK_TRANSFER_RECEIPT_DISCREPANCY_SPEC.md}.
  */
 public class StockTransferReceivingDialog {
 
@@ -54,7 +54,7 @@ public class StockTransferReceivingDialog {
         JPanel content = new JPanel(new BorderLayout(0, 10));
         content.setOpaque(false);
 
-        // Card superior com contexto da transferência
+        // Top card with the transfer context
         JPanel infoCard = new JPanel(new GridLayout(1, 4, 12, 0));
         infoCard.setOpaque(true);
         infoCard.setBackground(UIHelper.BG_CARD);
@@ -108,7 +108,7 @@ public class StockTransferReceivingDialog {
         table.putClientProperty(ClientTablePagination.DISABLED, Boolean.TRUE);
         UIHelper.styleTable(table);
 
-        // Listener para recalcular devolução em tempo real quando o operador altera 'A Receber'
+        // Listener to recompute the return in real time when the operator changes 'A Receber'
         model.addTableModelListener(e -> {
             if (e.getColumn() == COL_RECEIVED) {
                 int row = e.getFirstRow();

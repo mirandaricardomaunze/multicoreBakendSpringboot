@@ -21,7 +21,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-/** Select editável que filtra as opções enquanto o utilizador escreve. */
+/** Editable select that filters the options as the user types. */
 public class SearchableComboBox<T> extends JComboBox<T> {
     private final List<T> allItems = new ArrayList<>();
     private final Function<T, String> labelProvider;

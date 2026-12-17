@@ -1,14 +1,14 @@
 package mz.multicore.erp.modules.comercial.model;
 
 /**
- * Escalão de antiguidade de uma dívida — a pergunta "há quanto tempo é que isto está por receber?".
+ * Aging bucket of a debt — the question "how long has this been waiting to be collected?".
  *
- * <p><b>Fonte única</b> dos cortes: quem quiser classificar uma dívida chama {@link #of(int)}.
- * O dashboard, as contas correntes e o mapa de antiguidade partilham esta escala — a lição do IVA
- * e do saldo em dívida (a mesma regra em duas portas diverge em silêncio).
+ * <p><b>Single source</b> of the cut-offs: whoever wants to classify a debt calls {@link #of(int)}.
+ * The dashboard, the current accounts and the aging map share this scale — the lesson from VAT
+ * and from the outstanding balance (the same rule behind two doors silently diverges).
  *
- * <p>Os cortes (30/60/90 dias) são a convenção comercial corrente em Moçambique. Uma factura
- * dentro do prazo é {@link #CORRENTE} — não está em atraso, apenas por receber.
+ * <p>The cut-offs (30/60/90 days) are the current commercial convention in Mozambique. An invoice
+ * within its term is {@link #CORRENTE} — it is not overdue, just waiting to be collected.
  */
 public enum AgingBucket {
 
@@ -29,14 +29,14 @@ public enum AgingBucket {
         return label;
     }
 
-    /** A dívida já passou do vencimento (tudo menos {@link #CORRENTE}). */
+    /** The debt is already past its due date (everything except {@link #CORRENTE}). */
     public boolean isOverdue() {
         return this != CORRENTE;
     }
 
     /**
-     * Classifica pelos dias de atraso. Zero ou negativo (ainda dentro do prazo) é
-     * {@link #CORRENTE}; o primeiro dia de atraso já cai em {@link #ATE_30}.
+     * Classifies by days overdue. Zero or negative (still within term) is
+     * {@link #CORRENTE}; the first day overdue already falls in {@link #ATE_30}.
      */
     public static AgingBucket of(int daysOverdue) {
         if (daysOverdue <= 0)  return CORRENTE;

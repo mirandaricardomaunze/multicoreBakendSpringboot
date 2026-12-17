@@ -57,7 +57,7 @@ class TableActionPlacementHarnessTest {
 
             assertThat(top.getLayout()).isInstanceOf(BorderLayout.class);
             BorderLayout layout = (BorderLayout) top.getLayout();
-            // Uma só fila (docs/ECRA_CAMINHO_E_MENU_SPEC.md): título, filtros ao centro, acções à direita.
+            // A single row (docs/ECRA_CAMINHO_E_MENU_SPEC.md): title, filters in the centre, actions on the right.
             assertThat(layout.getLayoutComponent(BorderLayout.NORTH)).isNull();
             assertThat(layout.getLayoutComponent(BorderLayout.CENTER)).isSameAs(filters);
             assertThat(layout.getLayoutComponent(BorderLayout.EAST)).isInstanceOf(JPanel.class);
@@ -125,7 +125,7 @@ class TableActionPlacementHarnessTest {
                 "CommercialInvoicesView.java");
         String source = Files.readString(sourcePath);
 
-        // Cabeçalho comum (docs/ECRA_CAMINHO_E_MENU_SPEC.md): título, filtros e acções no topo do mesmo card.
+        // Common header (docs/ECRA_CAMINHO_E_MENU_SPEC.md): title, filters and actions at the top of the same card.
         assertThat(source).contains("listCard.add(UIHelper.tableCardTop(\"Faturas Recentes\", invFilters, refreshBtn, moreBtn, issueBtn), BorderLayout.NORTH)");
         assertThat(source).doesNotContain("panel.add(headerBar, BorderLayout.NORTH)");
         assertThat(source).doesNotContain("new JComponent[]{moreBtn, cancelInvoiceBtn, payInvoiceBtn}");

@@ -4,15 +4,15 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Pedido de um documento "Saldo Inicial" (série SI): uma factura em aberto de um cliente da empresa activa, trazida
- * de outro ERP (IMPORTACAO_DADOS_SPEC §5.2). A chave é cliente + {@code originalNumber}.
+ * Request for an "Saldo Inicial" document (series SI): an open invoice of a client of the active company, brought in
+ * from another ERP (IMPORTACAO_DADOS_SPEC §5.2). The key is client + {@code originalNumber}.
  *
- * @param clientId       cliente ligado à empresa activa
- * @param originalNumber número da factura no sistema antigo
- * @param documentDate   data da factura antiga
- * @param dueDate        vencimento da factura antiga
- * @param amount         valor ainda em dívida
- * @param description    descrição livre, opcional
+ * @param clientId       client linked to the active company
+ * @param originalNumber invoice number in the old system
+ * @param documentDate   date of the old invoice
+ * @param dueDate        due date of the old invoice
+ * @param amount         amount still owed
+ * @param description    optional free-form description
  */
 public record CreateOpeningReceivableRequest(
         Long clientId,

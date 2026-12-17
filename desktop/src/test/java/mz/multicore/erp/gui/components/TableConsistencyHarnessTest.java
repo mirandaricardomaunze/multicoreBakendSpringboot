@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Harness da consistência das tabelas (docs/TABELAS_CONSISTENCIA_SPEC.md). */
+/** Harness for table consistency (docs/TABELAS_CONSISTENCIA_SPEC.md). */
 class TableConsistencyHarnessTest {
 
     @Test

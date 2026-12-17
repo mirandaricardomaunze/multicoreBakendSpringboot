@@ -66,8 +66,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * MD-R06 — fleet, fiscal, approvals, manufacturing, assets, recurring, performance, audit, quality e crm
- * lidos fora do módulo dono só pelos Lookups desse módulo (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * MD-R06 — fleet, fiscal, approvals, manufacturing, assets, recurring, performance, audit, quality and crm
+ * read outside the owning module only through that module's Lookups (docs/MODULE_DECOUPLING_SPEC.md §2).
  */
 class RemainingOwnerLookupsTest {
 
@@ -246,7 +246,7 @@ class RemainingOwnerLookupsTest {
         }
     }
 
-    /** Nenhum módulo fora do dono importa um repositório de fleet, fiscal, approvals, ... ou crm. */
+    /** No module outside the owner imports a fleet, fiscal, approvals, ... or crm repository. */
     @Test
     void foraDoDono_naoHaRepositoriosDestesModulos() throws IOException {
         Path main = moduleRoot().resolve("src/main/java/mz/multicore/erp");

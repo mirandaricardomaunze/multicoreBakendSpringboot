@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Harness de validação da emissão directa de etiquetas na recepção de mercadorias.
+ * Validation harness for issuing labels directly when receiving goods.
  */
 class PurchaseReceivingLabelPrintingHarnessTest {
 

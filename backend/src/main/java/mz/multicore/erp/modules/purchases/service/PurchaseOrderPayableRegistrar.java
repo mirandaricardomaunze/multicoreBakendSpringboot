@@ -21,8 +21,8 @@ import java.time.LocalDateTime;
 import java.util.Map;
 
 /**
- * Cria a dívida ao fornecedor pela mercadoria aceite numa recepção de encomenda.
- * O stock já entrou na recepção, por isso aqui não há movimento de stock.
+ * Creates the debt to the supplier for the goods accepted in a purchase order receipt.
+ * Stock already entered at receipt, so there is no stock movement here.
  */
 @Component
 public class PurchaseOrderPayableRegistrar {
@@ -55,7 +55,7 @@ public class PurchaseOrderPayableRegistrar {
         purchase.setSupplier(order.getSupplier());
         purchase.setWarehouse(order.getWarehouse());
         purchase.setCompany(order.getCompany());
-        // A dívida nasce na moeda e ao câmbio gravados na encomenda (MOEDA_ESTRANGEIRA §3.3).
+        // The debt is born in the currency and at the rate stored on the order (MOEDA_ESTRANGEIRA §3.3).
         purchase.applyDocumentCurrency(new DocumentCurrency(order.getCurrency(), order.getExchangeRate()));
         purchase.setPurchaseDate(LocalDateTime.now());
         purchase.setCreatedBy(CurrentUserContext.getUsername());

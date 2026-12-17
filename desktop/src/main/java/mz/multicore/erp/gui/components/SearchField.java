@@ -8,14 +8,14 @@ import java.awt.Graphics;
 import java.awt.Insets;
 
 /**
- * Campo de pesquisa com **ícone de lupa** e texto-dica desenhados directamente — funciona em qualquer
- * Look&Feel (o projecto usa o L&F por omissão, onde os client-properties do FlatLaf não renderizam).
- * É um {@link JTextField}, por isso serve tal e qual nos filtros ({@link TableFilter}).
+ * Search field with a **magnifier icon** and hint text drawn directly; it works in any
+ * Look&Feel (the project uses the default L&F, where FlatLaf client properties do not render).
+ * It is a {@link JTextField}, so it can be used as-is in filters ({@link TableFilter}).
  */
 public class SearchField extends JTextField {
 
     private static final int ICON_SIZE = 14;
-    private static final int PAD_LEFT = 26; // espaço reservado à esquerda para a lupa
+    private static final int PAD_LEFT = 26; // space reserved on the left for the magnifier
 
     private final Icon icon = UIHelper.icon("fas-search", ICON_SIZE, UIHelper.TEXT_MUTED);
     private final String hint;
@@ -27,7 +27,7 @@ public class SearchField extends JTextField {
         putClientProperty("JTextField.leadingIcon", icon);
         putClientProperty("JTextField.showClearButton", Boolean.TRUE);
         if (!(javax.swing.UIManager.getLookAndFeel() instanceof com.formdev.flatlaf.FlatLaf)) {
-            // Empurra o texto para a direita da lupa, sem substituir a borda (foco continua a funcionar).
+            // Pushes the text to the right of the magnifier, without replacing the border (focus keeps working).
             Insets m = getMargin();
             setMargin(new Insets(m == null ? 0 : m.top, PAD_LEFT, m == null ? 0 : m.bottom, m == null ? 8 : m.right));
         }

@@ -264,7 +264,7 @@ class DeliveryProofTest {
         verify(queries).load(7L);
     }
 
-    // ---- EN-05: prova no PDF da guia ----
+    // ---- EN-05: proof on the guide PDF ----
 
     private static final LocalDateTime DELIVERED_AT = LocalDateTime.of(2026, 11, 28, 10, 15);
 

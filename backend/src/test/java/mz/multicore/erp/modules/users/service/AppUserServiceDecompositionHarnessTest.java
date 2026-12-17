@@ -11,7 +11,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Harness de validação estrutural da decomposição de AppUserService (Fase 121).
+ * Structural validation harness for the decomposition of AppUserService (Phase 121).
  */
 class AppUserServiceDecompositionHarnessTest {
 

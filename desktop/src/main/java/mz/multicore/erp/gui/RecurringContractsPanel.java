@@ -17,8 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Painel de Gestão de Contratos & Facturação Recorrente (Avenças).
- * Controlo de contratos periódicos, emissão de faturas em lote e renovações automáticas.
+ * Management panel for Contracts & Recurring Billing (retainers).
+ * Control of periodic contracts, batch invoice issuing and automatic renewals.
  */
 public final class RecurringContractsPanel extends JPanel {
 

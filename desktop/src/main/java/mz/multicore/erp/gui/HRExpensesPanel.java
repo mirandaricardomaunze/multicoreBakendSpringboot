@@ -40,7 +40,7 @@ final class HRExpensesPanel {
         UIHelper.styleScrollPane(scroll);
 
         TableQuickPeekController.install(table, card, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             HrExpensesViewCoordinator.populateQuickPeek(peek, row, owner);
         });
 

@@ -144,7 +144,7 @@ public class HRController {
         return ResponseEntity.ok(hrService.recordAbsence(request));
     }
 
-    /** Justificar uma falta (tipicamente nascida do fecho do ponto): muda o tipo, com motivo. */
+    /** Justifies an absence (typically created when the time sheet is closed): changes the type, with a reason. */
     @PostMapping("/absences/{id}/justify")
     public ResponseEntity<AbsenceDTO> justifyAbsence(@PathVariable Long id,
                                                      @RequestParam String absenceType,
@@ -155,7 +155,7 @@ public class HRController {
 
     // ─── Evolução salarial (§B4) ───────────────────────────────────────────
 
-    /** A série datada de um colaborador. É ela que responde a "quanto ganhava em Março?". */
+    /** An employee's dated series. It answers "how much did they earn in March?". */
     @GetMapping("/employees/{employeeId}/salary-history")
     public ResponseEntity<List<SalaryChangeDTO>> salaryHistory(@PathVariable Long employeeId) {
         return ResponseEntity.ok(salaryHistoryService.getHistory(employeeId));
@@ -211,7 +211,7 @@ public class HRController {
     ) {
         boolean approve = body.approve();
         String rejectionReason = body.rejectionReason();
-        // O decisor é resolvido no Service a partir do utilizador autenticado, não do corpo do pedido.
+        // The decision maker is resolved in the Service from the authenticated user, not from the request body.
         return ResponseEntity.ok(hrService.decideVacation(id, approve, rejectionReason));
     }
 
@@ -225,7 +225,7 @@ public class HRController {
         return ResponseEntity.ok(payrollTaxService.fiscalSummary(year, month));
     }
 
-    // ─── Configuração fiscal salarial (escalões IRPS / taxas INSS) ───────────
+    // ─── Payroll tax configuration (IRPS brackets / INSS rates) ───────────
 
     @GetMapping("/payroll/tax-config")
     public ResponseEntity<List<PayrollTaxConfigDTO>> taxConfigs() {

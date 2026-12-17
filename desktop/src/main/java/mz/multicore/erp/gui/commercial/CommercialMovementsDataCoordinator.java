@@ -17,7 +17,7 @@ import java.util.*;
 import java.util.List;
 
 /**
- * Coordenador de dados, filtros dinâmicos e sumarização analítica para movimentos comerciais.
+ * Coordinator of data, dynamic filters and analytical summarisation for commercial movements.
  */
 public final class CommercialMovementsDataCoordinator {
 

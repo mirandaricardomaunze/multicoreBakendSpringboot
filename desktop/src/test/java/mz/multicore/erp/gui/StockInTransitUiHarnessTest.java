@@ -10,8 +10,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Harness de UI para a funcionalidade de Stock em Trânsito (docs/STOCK_IN_TRANSIT_SPEC.md).
- * Valida a tradução de estados, os limites de menus (≤ 5 ações), o 5º KPI e o opt-in no formulário.
+ * UI harness for the Stock in Transit feature (docs/STOCK_IN_TRANSIT_SPEC.md).
+ * Validates status translation, menu limits (≤ 5 actions), the 5th KPI and the opt-in on the form.
  */
 class StockInTransitUiHarnessTest {
 
@@ -31,7 +31,7 @@ class StockInTransitUiHarnessTest {
     void stockPanel_possuiMenuDeRecepcaoEKpiEmTransitoSemQuebrarLimites() throws Exception {
         String panel = source("StockPanel.java");
 
-        // Regra de menus do sistema: ActionMenuButton não pode ter mais de 5 acções
+        // System menu rule: ActionMenuButton cannot have more than 5 actions
         assertThat(panel).contains(".addAction(\"Confirmar Recepção\", UIHelper.icon(\"fas-box-open\", 14, UIHelper.APPROVED_GREEN), () -> transferActions.receiveSelectedTransfer())");
         assertThat(panel).contains("KpiCard.createGrid(5)");
         assertThat(panel).contains("kpiTransfersInTransit");

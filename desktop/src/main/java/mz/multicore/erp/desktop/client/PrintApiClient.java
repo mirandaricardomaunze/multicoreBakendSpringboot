@@ -8,10 +8,10 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 /**
- * Cliente HTTP das impressões genéricas ({@code /api/print}).
+ * HTTP client for generic printouts ({@code /api/print}).
  *
- * <p>Hoje serve a exportação de listagens: o desktop manda o que está no ecrã e recebe o PDF já
- * com o cabeçalho da empresa — que só o servidor conhece.</p>
+ * <p>Currently serves the export of listings: the desktop sends what is on screen and receives the PDF already
+ * with the company header — which only the server knows.</p>
  */
 @Component
 @Profile("desktop")
@@ -23,20 +23,20 @@ public class PrintApiClient {
         this.clientFactory = clientFactory;
     }
 
-    /** Chamar <b>fora do EDT</b>: é rede. */
+    /** Call <b>off the EDT</b>: it is network. */
     public byte[] renderTable(Long companyId, TableExportRequest request) {
         return clientFactory.authenticatedClient()
                 .postForBytes("/api/print/table?companyId=" + companyId, request);
     }
 
-    /** Emissão do Mapa Oficial de Amortizações e Reintegrações (Modelo 22 Anexo D - Moçambique). */
+    /** Issues the Official Depreciation and Amortisation Map (Modelo 22 Anexo D - Mozambique). */
     public byte[] renderAssetDepreciationMap(Long companyId, Integer fiscalYear) {
         String url = "/api/print/asset-depreciation-map?companyId=" + companyId
                 + (fiscalYear != null ? "&fiscalYear=" + fiscalYear : "");
         return clientFactory.authenticatedClient().getBytes(url);
     }
 
-    /** Emissão do Livro de Inventário Valorizado de Fim de Exercício (Código Comercial e PGC-NIRF). */
+    /** Issues the Valued Inventory Book at Year End (Código Comercial and PGC-NIRF). */
     public byte[] renderValuedInventoryBook(Long companyId, Integer fiscalYear) {
         String url = "/api/print/valued-inventory-book?companyId=" + companyId
                 + (fiscalYear != null ? "&fiscalYear=" + fiscalYear : "");
@@ -50,7 +50,7 @@ public class PrintApiClient {
                 DocumentPrintStatusDTO.class);
     }
 
-    /** Estado de uma página de documentos, usado pelas colunas de rastreabilidade. */
+    /** Status of a page of documents, used by the traceability columns. */
     public java.util.List<DocumentPrintStatusDTO> getPrintStatuses(
             SensitiveDocumentType type, java.util.List<Long> documentIds) {
         if (documentIds == null || documentIds.isEmpty()) return java.util.List.of();
@@ -61,7 +61,7 @@ public class PrintApiClient {
                 DocumentPrintStatusDTO.class);
     }
 
-    /** Reimpressão autorizada; as credenciais são usadas pelo servidor e nunca persistidas. */
+    /** Authorised reprint; the credentials are used by the server and never persisted. */
     public byte[] reprint(SensitiveDocumentType type, Long documentId,
                           ReprintAuthorizationRequest request) {
         return clientFactory.authenticatedClient().postForBytes(

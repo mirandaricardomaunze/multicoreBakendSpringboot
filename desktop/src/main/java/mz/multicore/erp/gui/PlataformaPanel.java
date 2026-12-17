@@ -22,8 +22,8 @@ import java.awt.BorderLayout;
 import java.util.List;
 
 /**
- * Consola da plataforma (superadmin).
- * Orquestrador modular decomposto em sub-views especializadas no pacote mz.multicore.erp.gui.platform.
+ * Platform console (superadmin).
+ * Modular orchestrator decomposed into specialised sub-views in the package mz.multicore.erp.gui.platform.
  */
 public class PlataformaPanel extends JPanel implements PlatformFeedbackHandler {
 
@@ -69,7 +69,7 @@ public class PlataformaPanel extends JPanel implements PlatformFeedbackHandler {
         add(tabbedPane, BorderLayout.CENTER);
     }
 
-    /** Chamado pela MainFrame quando o painel fica activo. */
+    /** Called by MainFrame when the panel becomes active. */
     public void onPanelSelected() {
         companiesView.loadCompanies();
         subscriptionsView.loadSubscriptions();
@@ -94,7 +94,7 @@ public class PlataformaPanel extends JPanel implements PlatformFeedbackHandler {
         ToastManager.success(this, message);
     }
 
-    /** Retrocompatibilidade estática para renderização de conversas de suporte. */
+    /** Static backward compatibility for rendering support conversations. */
     public static String renderThread(List<SupportMessageDTO> messages) {
         return PlatformSupportTicketsView.renderThread(messages);
     }

@@ -6,9 +6,9 @@ import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 
 /**
- * Linha de uma nota de crédito. Aponta para uma {@code InvoiceLine} concreta —
- * produto, lote, preço e IVA são herdados dessa linha. O operador escolhe apenas
- * <b>quanto</b> devolver (limitado pela quantidade vendida menos o já devolvido).
+ * Line of a credit note. Points to a specific {@code InvoiceLine} —
+ * product, batch, price and VAT are inherited from that line. The operator only chooses
+ * <b>how much</b> to return (limited by the quantity sold minus what was already returned).
  */
 public record CreateCreditNoteLineRequest(
         @NotNull Long invoiceLineId,

@@ -4,8 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Projecção read-only de um documento comercial para a vista unificada de movimentos.
- * Nunca expõe a entidade JPA de origem — só os campos necessários à listagem.
+ * Read-only projection of a commercial document for the unified movements view.
+ * It never exposes the originating JPA entity — only the fields needed for the listing.
  */
 public record MovimentoDTO(
         MovimentoTipo tipo,

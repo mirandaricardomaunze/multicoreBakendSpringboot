@@ -3,8 +3,8 @@ package mz.multicore.erp.modules.monitoring.dto;
 import java.time.Instant;
 
 /**
- * DTO canónico de saúde operacional multi-tenant.
- * Informa o estado de integridade, anomalias, backups e volume de utilizadores de uma empresa.
+ * Canonical DTO of multi-tenant operational health.
+ * Reports the integrity status, anomalies, backups and user volume of a company.
  */
 public record TenantHealthDTO(
         Long companyId,

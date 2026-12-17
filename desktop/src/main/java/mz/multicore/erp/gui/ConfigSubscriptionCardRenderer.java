@@ -9,7 +9,7 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Renderizador da superfície visual do cartão de subscrição corporativa em ConfigSubscriptionPanel.
+ * Renderer of the visual surface of the corporate subscription card in ConfigSubscriptionPanel.
  */
 final class ConfigSubscriptionCardRenderer {
 

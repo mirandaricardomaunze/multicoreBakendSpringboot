@@ -5,8 +5,8 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 /**
- * Nova data de validade de uma cotação. Data explícita (e não "mais N dias") porque é assim que a
- * concessão é acordada com o cliente — "estendo-lhe o preço até dia 30".
+ * New validity date of a quotation. An explicit date (and not "N more days") because that is how the
+ * concession is agreed with the client — "I will extend the price to you until the 30th".
  */
 public record ExtendQuotationValidityRequest(
         @NotNull(message = "A nova data de validade é obrigatória.")

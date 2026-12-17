@@ -15,10 +15,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 
 /**
- * Ecrã "Importar dados" das Configurações (IMPORTACAO_DADOS_SPEC §3.4): escolher a entidade (cadastros ou
- * saldos iniciais: stock, dívidas de clientes e a fornecedores), descarregar
- * o modelo, escolher o ficheiro, ver a pré-visualização (linha, estado, coluna, mensagem) e confirmar.
- * Confirmar só fica activo com uma pré-visualização sem erros; o servidor volta a validar tudo.
+ * "Importar dados" screen in Settings (IMPORTACAO_DADOS_SPEC §3.4): choose the entity (master data or
+ * opening balances: stock, customer debts and supplier debts), download
+ * the template, choose the file, see the preview (row, status, column, message) and confirm.
+ * Confirm is only enabled with a preview that has no errors; the server validates everything again.
  */
 public class DataImportPanel extends JPanel {
 
@@ -90,7 +90,7 @@ public class DataImportPanel extends JPanel {
         return card;
     }
 
-    /** Mostra a classificação devolvida pelo servidor e decide se Confirmar fica activo. */
+    /** Shows the classification returned by the server and decides whether Confirm is enabled. */
     public void showPreview(String fileName, byte[] content, ImportPreviewDTO preview) {
         this.fileName = fileName;
         this.content = content.clone();

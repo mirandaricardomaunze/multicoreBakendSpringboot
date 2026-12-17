@@ -19,7 +19,7 @@ class StockInteractionHarnessTest {
         table.setRowSelectionInterval(0, 0);
         table.putClientProperty("noRowInspector", Boolean.TRUE);
 
-        // RowDetailsInspector.open não deve disparar erro nem abrir o diálogo genérico
+        // RowDetailsInspector.open must not raise an error or open the generic dialog
         RowDetailsInspector.open(table);
         assertThat(table.getClientProperty("noRowInspector")).isEqualTo(Boolean.TRUE);
     }

@@ -2,7 +2,7 @@ package mz.multicore.erp.modules.comercial.model;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 
-/** Período do dia em que a entrega está agendada (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.1). */
+/** Part of the day for which the delivery is scheduled (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.1). */
 public enum DeliveryPeriod {
 
     MORNING("Manhã"),
@@ -18,7 +18,7 @@ public enum DeliveryPeriod {
         return label;
     }
 
-    /** Lê o período enviado pelo cliente; valores desconhecidos são uma regra de negócio violada. */
+    /** Reads the period sent by the client; unknown values violate a business rule. */
     public static DeliveryPeriod parse(String value) {
         if (value == null || value.isBlank()) {
             throw new BusinessRuleException("Indique o período da entrega (Manhã ou Tarde).");

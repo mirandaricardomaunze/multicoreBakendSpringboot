@@ -11,8 +11,8 @@ import java.awt.Component;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Testes da lógica pura do lote de UX das tabelas: estado vazio ({@link TableEmptyState}) e menu de
- * contexto ({@link TableContextMenu}). Molde: {@code TableFilterTest}. Cenários UX-03..UX-06.
+ * Tests of the pure logic of the table UX batch: empty state ({@link TableEmptyState}) and context
+ * menu ({@link TableContextMenu}). Template: {@code TableFilterTest}. Scenarios UX-03..UX-06.
  */
 class TableUxTest {
 
@@ -46,7 +46,7 @@ class TableUxTest {
         assertTrue(emptyStateOverlay(scroll).isVisible());
 
         SwingUtilities.invokeAndWait(() -> model.addRow(new Object[]{"Registo existente"}));
-        SwingUtilities.invokeAndWait(() -> { }); // processa a confirmação diferida do estado
+        SwingUtilities.invokeAndWait(() -> { }); // processes the deferred confirmation of the state
 
         assertEquals(1, table.getRowCount());
         assertFalse(emptyStateOverlay(scroll).isVisible());

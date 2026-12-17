@@ -62,13 +62,13 @@ public class LandedCostDocument extends BaseEntity {
     @OrderColumn(name = "sort_order")
     private List<Purchase> purchases = new ArrayList<>();
 
-    /** Linhas de custo pela ordem escrita; cada uma com a sua dívida ao fornecedor (§4.1). */
+    /** Cost lines in the order written; each with its own debt to the supplier (§4.1). */
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "landed_cost_document_id", nullable = false)
     @OrderColumn(name = "sort_order")
     private List<LandedCostDocumentCharge> charges = new ArrayList<>();
 
-    /** Efeito em cada linha das compras ligadas, pela ordem das compras e das linhas (§4.4). */
+    /** Effect on each line of the linked purchases, in purchase and line order (§4.4). */
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "landed_cost_document_id", nullable = false)
     @OrderColumn(name = "sort_order")

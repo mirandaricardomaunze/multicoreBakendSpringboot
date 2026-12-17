@@ -8,7 +8,7 @@ import javax.swing.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-/** Diálogo modal para registo manual de marcação de ponto de colaborador. */
+/** Modal dialog for manual registration of an employee's time entry. */
 final class HrTimeEntryDialog {
     private HrTimeEntryDialog() {}
 

@@ -75,7 +75,7 @@ final class UiTableCellStyler {
                     return this;
                 }
                 String valStr = formatValue(value);
-                setText(valStr); // igual a toString() quando não há reformatação decimal
+                setText(valStr); // same as toString() when there is no decimal reformatting
                 setToolTipText(valStr.length() > 30
                         ? "<html><body style='width: 250px; font-family: Segoe UI; font-size: 11px; padding: 4px;'>" + valStr.replace("\n", "<br>") + "</body></html>"
                         : valStr);
@@ -97,8 +97,8 @@ final class UiTableCellStyler {
     }
 
     /**
-     * Texto apresentado na célula: decimais em formato pt-MZ, preservando sufixos (MT, un, kg, %) e o sinal, e datas
-     * sempre como dd/MM/yyyy (com HH:mm quando há hora), mesmo quando chegam em ISO (2026-11-14T10:20).
+     * Text displayed in the cell: decimals in pt-MZ format, preserving suffixes (MT, un, kg, %) and the sign, and dates
+     * always as dd/MM/yyyy (with HH:mm when there is a time), even when they arrive in ISO (2026-11-14T10:20).
      */
     static String formatValue(Object value) {
         // One sign for "nothing here" in every table: screens wrote "-" or "—" (live gallery, 2026-11-29).
@@ -183,7 +183,7 @@ final class UiTableCellStyler {
     static Color rowBackground(JTable t, int viewRow) {
         Color base = viewRow % 2 == 0 ? UIHelper.BG_CARD : UIHelper.ROW_ALT;
         Color status = rowStatusColor(t, viewRow);
-        // Só o que precisa de atenção pinta a linha: o estado normal fica no texto.
+        // Only what needs attention paints the row: the normal state stays in the text.
         return status == null ? base : blend(base, status, 0.10f);
     }
 
@@ -237,7 +237,7 @@ final class UiTableCellStyler {
         if (declared != Object.class && declared != String.class) return false;
         int rows = Math.min(table.getRowCount(), 25);
         boolean sawValue = false;
-        // Defensivo: um paint pode ocorrer com o modelo a meio de uma mutação.
+        // Defensive: a paint may occur while the model is in the middle of a mutation.
         try {
             for (int r = 0; r < rows && r < table.getRowCount(); r++) {
                 Object v = table.getValueAt(r, viewCol);

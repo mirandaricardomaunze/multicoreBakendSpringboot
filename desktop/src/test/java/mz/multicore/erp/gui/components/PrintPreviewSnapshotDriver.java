@@ -17,10 +17,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 
 /**
- * Fotografa o modal de impressão para inspecção visual — em retrato e em paisagem.
+ * Photographs the print modal for visual inspection, in portrait and landscape.
  *
- * <p>Driver manual, como o {@code PanelScreenshotDriver}: <b>não</b> é harness e não corre na
- * suite. Serve para olhar para o diálogo quando se lhe mexe no desenho.</p>
+ * <p>Manual driver, like {@code PanelScreenshotDriver}: it is <b>not</b> a harness and does not run in the
+ * suite. It is for looking at the dialog when its design is being changed.</p>
  *
  * <pre>
  *   mvn -o -pl desktop test-compile

@@ -74,11 +74,11 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * Harness FX-05 (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.3): encomenda e compra guardam moeda e
- * câmbio (fotografia); na moeda base o câmbio é 1; as compras antigas migram com câmbio 1 (FX-05). O documento
- * guarda também o total em moeda base (total × câmbio, 2 casas HALF_UP) e o stock e o custo médio entram ao
- * preço × câmbio (FX-06). Contas a pagar e extracto mostram a moeda, a dívida na moeda do documento e o
- * equivalente em moeda base, baixado ao câmbio do documento e sem resíduos na liquidação (FX-08).
+ * Harness FX-05 (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.3): order and purchase store currency and
+ * rate (snapshot); in the base currency the rate is 1; old purchases migrate with rate 1 (FX-05). The document
+ * also stores the total in base currency (total × rate, 2 decimals HALF_UP) and stock and average cost enter at
+ * price × rate (FX-06). Accounts payable and the statement show the currency, the debt in the document currency and the
+ * base-currency equivalent, reduced at the document rate and with no residue at settlement (FX-08).
  */
 class ForeignCurrencyPurchaseTest {
 
@@ -153,7 +153,7 @@ class ForeignCurrencyPurchaseTest {
         PurchaseOrder saved = savedOrder();
         assertEquals("USD", saved.getCurrency());
         assertEquals(new BigDecimal("63.9000"), saved.getExchangeRate());
-        // preços e totais ficam na moeda do documento
+        // prices and totals stay in the document currency
         assertEquals(new BigDecimal("1000.00"), dto.totalAmount());
     }
 

@@ -10,7 +10,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Folha de ajuste: o que falta separar e o que volta à prateleira depois de alterar a encomenda. */
+/** Adjustment sheet: what is still to be picked and what goes back on the shelf after changing the order. */
 class OrderSeparationAmendmentTest {
 
     private final Product leite = product(1L, "Leite");

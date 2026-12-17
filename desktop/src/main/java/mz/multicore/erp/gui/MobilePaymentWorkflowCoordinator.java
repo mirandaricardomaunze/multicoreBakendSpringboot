@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Coordenador assíncrono de requisições Push USSD, timers de contagem decrescente e polling de transações.
+ * Asynchronous coordinator of USSD Push requests, countdown timers and transaction polling.
  */
 public final class MobilePaymentWorkflowCoordinator {
 

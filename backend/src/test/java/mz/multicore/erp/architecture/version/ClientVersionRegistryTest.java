@@ -12,8 +12,8 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Registo de versões por empresa (AC-30..AC-36).
- * Ver docs/ACTUALIZACOES_CLIENTE_SPEC.md §8.
+ * Version registry per company (AC-30..AC-36).
+ * See docs/ACTUALIZACOES_CLIENTE_SPEC.md §8.
  */
 class ClientVersionRegistryTest {
 
@@ -43,7 +43,7 @@ class ClientVersionRegistryTest {
 
     @Test // AC-31
     void pedidosSeguidosNaoVoltamAGravar() {
-        // Uma loja faz milhares de pedidos por dia; a versão dela muda uma vez por mês.
+        // A store makes thousands of requests a day; its version changes once a month.
         for (int i = 0; i < 50; i++) {
             registry.record(7L, "1.4.0", "ana");
         }
@@ -88,7 +88,7 @@ class ClientVersionRegistryTest {
 
     @Test // AC-35
     void falhaAGravarNuncaRebentaOPedido() {
-        // Isto é informação de gestão, não parte da venda: mais vale perder o dado do que
+        // This is management information, not part of the sale: better to lose the data than
         // impedir a loja de facturar.
         when(repository.save(any())).thenThrow(new RuntimeException("base de dados em baixo"));
 
@@ -130,8 +130,8 @@ class ClientVersionRegistryTest {
 
     @Test // AC-38
     void empresaSemNomeConhecidoAparecePeloId() {
-        // Uma empresa apagada continua a ter avistamentos. A lista não pode ficar com uma célula
-        // vazia — quem a lê tem de perceber que aquilo existiu.
+        // A deleted company still has sightings. The list cannot be left with an empty cell
+        // — whoever reads it must understand that it existed.
         ClientVersionSighting sighting = new ClientVersionSighting();
         sighting.setCompanyId(99L);
         sighting.setClientVersion("1.0.0");

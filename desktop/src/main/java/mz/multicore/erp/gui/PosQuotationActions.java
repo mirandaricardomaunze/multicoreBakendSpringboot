@@ -18,8 +18,8 @@ import java.awt.*;
 import java.math.BigDecimal;
 
 /**
- * Gestor de acções de importação e conversão de cotações para o Ponto de Venda (POS).
- * Permite ao operador carregar uma cotação aberta no carrinho mantendo os preços e descontos acordados.
+ * Manager of import and conversion actions for quotations in the Point of Sale (POS).
+ * Lets the operator load an open quotation into the cart keeping the agreed prices and discounts.
  */
 public class PosQuotationActions {
 
@@ -32,7 +32,7 @@ public class PosQuotationActions {
     }
 
     /**
-     * Abre o diálogo modal para pesquisa e selecção de cotação aberta.
+     * Opens the modal dialog for searching and selecting an open quotation.
      */
     public void openImportDialog() {
         Window window = SwingUtilities.getWindowAncestor(owner);
@@ -41,7 +41,7 @@ public class PosQuotationActions {
     }
 
     /**
-     * Aplica os dados da cotação no cabeçalho e carrinho do POS.
+     * Applies the quotation data to the POS header and cart.
      */
     public void applyQuotation(QuotationDTO quotation) {
         if (quotation == null) return;
@@ -52,7 +52,7 @@ public class PosQuotationActions {
             return;
         }
 
-        // Se o carrinho já tem artigos, pede confirmação para substituir
+        // If the cart already has items, asks for confirmation to replace them
         if (!owner.cartItems.isEmpty()) {
             boolean replace = ModernMessageDialog.confirm(owner, FeedbackType.WARNING, "Importar Cotação",
                     "O carrinho actual contém " + DisplayCounts.of(owner.cartItems.size(), "artigo", "artigos") + ".\n"
@@ -74,7 +74,7 @@ public class PosQuotationActions {
         for (QuotationLineDTO qLine : quotation.lines()) {
             ProductDTO prod = findProduct(qLine);
             if (prod == null) {
-                // Constrói ProductDTO de fallback para garantir faturabilidade do artigo cotado
+                // Builds a fallback ProductDTO to guarantee the quoted item can be invoiced
                 prod = createFallbackProduct(qLine);
             }
             owner.registerSellableProduct(prod);

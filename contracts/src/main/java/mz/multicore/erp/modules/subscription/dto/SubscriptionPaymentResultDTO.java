@@ -1,7 +1,7 @@
 package mz.multicore.erp.modules.subscription.dto;
 
 /**
- * Resultado da operação de pagamento ou ativação de plano.
+ * Result of the payment or plan activation operation.
  */
 public record SubscriptionPaymentResultDTO(
         boolean success,

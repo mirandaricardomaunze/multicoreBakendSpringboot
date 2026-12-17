@@ -30,7 +30,7 @@ public class Payslip extends BaseEntity {
     @JoinColumn(name = "employee_id", nullable = false)
     private Employee employee;
 
-    /** Empresa do recibo (= empresa do colaborador). Torna o payslip_number único POR EMPRESA. */
+    /** Company of the payslip (= the employee's company). Makes payslip_number unique PER COMPANY. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_id", nullable = false)
     private Company company;
@@ -90,9 +90,9 @@ public class Payslip extends BaseEntity {
     private BigDecimal netPay = BigDecimal.ZERO;
 
     /**
-     * DRAFT → APPROVED → PAID (ou CANCELLED antes de pago). O {@code APPROVED} entrou no §B8.4: a
-     * {@code HR_PAYROLL_SPEC §3} prometia-o e o recibo nunca o teve, pelo que <b>quem processava a
-     * folha pagava-a sozinho</b>, sem segunda vista sobre os números antes de o dinheiro sair.
+     * DRAFT → APPROVED → PAID (or CANCELLED before payment). {@code APPROVED} was introduced in §B8.4:
+     * {@code HR_PAYROLL_SPEC §3} promised it and the payslip never had it, so <b>whoever processed the
+     * payroll paid it alone</b>, with no second pair of eyes on the numbers before the money left.
      */
     @Column(name = "status", nullable = false, length = 20)
     private String status = "DRAFT";

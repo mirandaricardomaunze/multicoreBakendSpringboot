@@ -21,7 +21,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/** MD-R02 — porta de leitura de colaboradores do RH para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2). */
+/** MD-R02: read port for HR employees, for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2). */
 class EmployeeLookupTest {
 
     private final EmployeeRepository employees = mock(EmployeeRepository.class);

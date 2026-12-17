@@ -6,7 +6,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Map;
 
-/** Valida o tenant declarado pelo cliente contra a empresa autenticada no servidor. */
+/** Validates the tenant declared by the client against the company authenticated on the server. */
 public final class TenantRequestBoundaryGuard {
 
     private TenantRequestBoundaryGuard() {}

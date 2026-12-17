@@ -32,7 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Gestor do ciclo de vida comercial da encomenda a fornecedor (criação, alteração e cancelamento).
+ * Manager of the commercial lifecycle of the supplier purchase order (creation, amendment and cancellation).
  */
 @Service
 public class PurchaseOrderLifecycleService {

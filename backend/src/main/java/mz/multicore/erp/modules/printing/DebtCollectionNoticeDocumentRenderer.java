@@ -17,7 +17,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** Carta de cobrança A4 com o cabeçalho, as contas bancárias e as notas do modelo da empresa (§3.5). */
+/** A4 collection letter with the header, bank accounts and notes from the company template (§3.5). */
 @Component
 public class DebtCollectionNoticeDocumentRenderer {
 
@@ -124,7 +124,7 @@ public class DebtCollectionNoticeDocumentRenderer {
         return table;
     }
 
-    /** Contas para liquidação: as do modelo quando existem; senão as da notificação, como antes. */
+    /** Settlement accounts: those from the template when they exist; otherwise those from the notification, as before. */
     private PdfPTable buildBankAccountsBlock(DebtCollectionNoticeDTO notice, DocumentTemplateDTO template) {
         List<String> banks = DocumentTemplateBlocks.bankAccountLines(template);
         if (banks.isEmpty()) banks = notice.paymentBankAccounts();

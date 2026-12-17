@@ -158,7 +158,7 @@ final class DashboardOverviewTab {
         salesValLabel.setText(String.format("%,.2f MT", data.totalSales()));
         boolean comparable = DashboardTrendCalculator.hasComparison(data.compLabel());
         salesTrendBadge.updateTrend(data.salesTrendPercent(), data.compLabel());
-        salesTrendBadge.setVisible(comparable && data.salesTrendPercent() != null); // RF-02: no base, no badge
+        salesTrendBadge.setVisible(comparable && data.salesTrendPercent() != null); // RF-02: at the base, in the badge
         salesSubLabel.setText(DashboardTrendCalculator.activityHint(data.totalSales(), data.previousSales(), data.compLabel(),
                 "Valor médio: " + DashboardTrendCalculator.formatAverageTicket(data.salesAvgTicket())));
 

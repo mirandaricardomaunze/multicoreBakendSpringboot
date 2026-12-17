@@ -3,7 +3,7 @@ package mz.multicore.erp.architecture.security;
 import java.util.Locale;
 import java.util.Set;
 
-/** Permissões HTTP por área; os Services mantêm as guardas das operações sensíveis. */
+/** HTTP permissions per area; the Services keep the guards for sensitive operations. */
 public final class ApiRolePolicy {
 
     private static final Set<String> MANAGER_AREAS = Set.of(
@@ -20,7 +20,7 @@ public final class ApiRolePolicy {
             "/api/inventory/transfers", "/api/inventory/movements",
             "/api/inventory/warehouses/all", "/api/intelligence", "/api/hr", "/api/quality", "/api/portal");
 
-    /** Raízes que têm uma decisão deliberada nesta política, mesmo quando a decisão fina é por método. */
+    /** Roots that have a deliberate decision in this policy, even when the fine-grained decision is per method. */
     private static final Set<String> EXPLICIT_AREAS = Set.of(
             "/api/auth", "/api/version", "/api/changes", "/api/platform", "/api/monitoring",
             "/api/backup", "/api/users", "/api/data-import", "/api/documents",
@@ -85,7 +85,7 @@ public final class ApiRolePolicy {
             return manager && "GET".equalsIgnoreCase(method);
         }
         if (matches(uri, "/api/exchange-rates")) {
-            // SPEC moeda estrangeira §3.2: criar/corrigir só ADMIN; consultar quem regista compras.
+            // Foreign-currency SPEC §3.2: only ADMIN can create/correct; whoever records purchases can read.
             return manager && "GET".equalsIgnoreCase(method);
         }
         if (matches(uri, PHYSICAL_COUNTING) && !manager) {
@@ -203,9 +203,9 @@ public final class ApiRolePolicy {
     }
 
     /**
-     * Indica se um mapping HTTP foi conscientemente incluído na matriz. É separado de
-     * {@link #allows(String, String, String)} para o harness poder detectar endpoints novos sem
-     * confundir "negado" com "esquecido".
+     * Tells whether an HTTP mapping was consciously included in the matrix. It is separate from
+     * {@link #allows(String, String, String)} so the harness can detect new endpoints without
+     * confusing "denied" with "forgotten".
      */
     public static boolean isExplicitlyClassified(String method, String uri) {
         if (method == null || method.isBlank() || uri == null || uri.isBlank()) {

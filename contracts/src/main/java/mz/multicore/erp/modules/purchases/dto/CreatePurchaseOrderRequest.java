@@ -17,16 +17,16 @@ public record CreatePurchaseOrderRequest(
         String notes,
         @NotEmpty(message = "A encomenda precisa de pelo menos uma linha.")
         @Valid List<CreatePurchaseOrderLineRequest> lines,
-        /** Moeda do documento (MZN, USD, ZAR, EUR); vazia = moeda base da empresa. */
+        /** Document currency (MZN, USD, ZAR, EUR); empty = the company's base currency. */
         String currency,
-        /** Câmbio escrito pelo utilizador; vazio = o proposto pela tabela de câmbios. */
+        /** Exchange rate entered by the user; empty = the one proposed by the exchange rate table. */
         BigDecimal exchangeRate
 ) {
     public CreatePurchaseOrderRequest {
         notes = mz.multicore.erp.architecture.validation.InputSanitizer.sanitizeNotes(notes, 1000);
     }
 
-    /** Encomenda na moeda base da empresa (anterior à moeda estrangeira). */
+    /** Order in the company's base currency (predates foreign currency). */
     public CreatePurchaseOrderRequest(Long supplierId, Long warehouseId, Long companyId, LocalDate expectedDate,
                                       String notes, List<CreatePurchaseOrderLineRequest> lines) {
         this(supplierId, warehouseId, companyId, expectedDate, notes, lines, null, null);

@@ -19,27 +19,27 @@ import java.util.regex.Pattern;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * As barras de separadores têm de caber na largura validada.
+ * Tab bars must fit within the validated width.
  *
- * <p>Os painéis usam {@code SCROLL_TAB_LAYOUT} (escolha deliberada — ver
- * {@code UIHelper.styleTabbedPaneMulticore}), pelo que os separadores que não couberem <b>não
- * partem nem encolhem: desaparecem</b> atrás de setas. Ao acrescentar o separador das Cotações, o
- * total do Comercial passou para 1563 px e a <b>Faturação</b> — o ecrã mais usado do módulo —
- * deixou de estar visível a 1382×736, a resolução que a iteração de 2026-08-15 validou ao vivo.
+ * <p>Panels use {@code SCROLL_TAB_LAYOUT} (a deliberate choice; see
+ * {@code UIHelper.styleTabbedPaneMulticore}), so tabs that do not fit <b>do not
+ * wrap or shrink: they disappear</b> behind arrows. When the Quotations tab was added, the
+ * Commercial total went to 1563 px and <b>Faturação</b>, the module's most used screen, stopped
+ * being visible at 1382×736, the resolution that the 2026-08-15 iteration validated live.
  *
- * <p>Um separador escondido não dá erro nem avisa: só desaparece. Daí esta guarda, que falha no
- * teste em vez de falhar no balcão.
+ * <p>A hidden tab gives no error or warning: it just disappears. Hence this guard, which fails in the
+ * test instead of failing at the counter.
  *
- * <p><b>Passou a cobrir o RH em 2026-08-24</b>, quando o bloco das retenções, dos descontos e das
- * cessações lhe acrescentou três separadores de uma vez: o RH tinha exactamente o mesmo risco e
- * nenhuma guarda. Foi por causa desta medição que "Notas de Despesas" passou a "Despesas".
+ * <p><b>It started covering HR on 2026-08-24</b>, when the block for withholdings, discounts and
+ * terminations added three tabs at once: HR had exactly the same risk and
+ * no guard. It was because of this measurement that "Notas de Despesas" became "Despesas".
  */
 class TabStripFitsTest {
 
     /** Espaço real num ecrã de 1366 px: a janela menos a sidebar recolhida e as margens. */
     private static final int VALIDATED_WIDTH = 1270;
 
-    /** Cromo de cada separador: ícone de 16 px, espaço para o texto e margens laterais. */
+    /** Chrome of each tab: 16 px icon, room for the text and side margins. */
     private static final int ICON = 16;
     private static final int GAP = 4;
     private static final int PADDING = 23;
@@ -81,12 +81,12 @@ class TabStripFitsTest {
     }
 
     /**
-     * Os separadores por <b>barra</b>, agrupados pela variável a que são adicionados.
+     * The tabs per <b>bar</b>, grouped by the variable they are added to.
      *
-     * <p>Contar todos os {@code addTab} do ficheiro junta a barra do módulo com a de qualquer
-     * diálogo que o painel construa — e foi assim que esta guarda deu um falso positivo no RH assim
-     * que o cadastro do colaborador ganhou separadores próprios. Cada barra é medida por si: a de um
-     * diálogo também não pode transbordar, só que tem muito menos por onde transbordar.
+     * <p>Counting every {@code addTab} in the file merges the module's bar with that of any
+     * dialog the panel builds, and that is how this guard gave a false positive in HR as soon as
+     * the employee record gained its own tabs. Each bar is measured on its own: a dialog's
+     * bar must not overflow either, though it has far less to overflow with.
      */
     private static Map<String, List<String>> tabStrips(String panel) throws IOException {
         String source = Files.readString(

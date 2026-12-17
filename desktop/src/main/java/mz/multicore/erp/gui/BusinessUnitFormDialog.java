@@ -11,7 +11,7 @@ import mz.multicore.erp.modules.purchases.dto.UpdateBusinessUnitRequest;
 import javax.swing.*;
 import java.util.List;
 
-/** Diálogo modal ergonómico para registo e edição de linhas de negócio/distribuição. */
+/** Ergonomic modal dialog for registering and editing business/distribution lines. */
 final class BusinessUnitFormDialog {
 
     private BusinessUnitFormDialog() {}

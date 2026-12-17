@@ -30,8 +30,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Operações corporativas de ciclo de vida de encomendas no {@link ComercialPanel}:
- * faturação, aprovação/rejeição por alçada, conversão em guias e geração de ordem de fabrico.
+ * Corporate order lifecycle operations in {@link ComercialPanel}:
+ * invoicing, approval/rejection by authority level, conversion into delivery notes and production order generation.
  */
 final class CommercialOrderActions {
 

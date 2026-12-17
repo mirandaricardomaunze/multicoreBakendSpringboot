@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Resultado da execução do ciclo de facturação recorrente em lote.
+ * Result of running the batch recurring billing cycle.
  */
 public record BatchBillingResultDTO(
         LocalDate executionDate,

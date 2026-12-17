@@ -45,11 +45,11 @@ public class SupportTicket extends BaseEntity {
     @Column(name = "assigned_technician")
     private String assignedTechnician;
 
-    /** Momento em que o pedido saiu de aberto (resolvido ou anulado). Nulo enquanto estiver em curso. */
+    /** Moment the request left the open state (resolved or cancelled). Null while in progress. */
     @Column(name = "resolved_at")
     private LocalDateTime resolvedAt;
 
-    /** Motivo da anulação, ou nota de fecho quando resolvido sem folha de obra. */
+    /** Cancellation reason, or closing note when resolved without a work sheet. */
     @Column(name = "closing_note", length = 500)
     private String closingNote;
 }

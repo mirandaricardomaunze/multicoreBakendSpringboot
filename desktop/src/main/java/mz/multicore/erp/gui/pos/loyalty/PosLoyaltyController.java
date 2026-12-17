@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Controller desacoplado para gestão do Cartão de Fidelidade do Cliente e resgate de pontos no POS.
+ * Decoupled controller for managing the Customer Loyalty Card and redeeming points at the POS.
  */
 public class PosLoyaltyController {
 
@@ -128,7 +128,7 @@ public class PosLoyaltyController {
     }
 
     /**
-     * Prepara o resgate de pontos de fidelidade para abater no total da venda.
+     * Prepares the redemption of loyalty points to deduct from the sale total.
      */
     public LoyaltyEngine.RedemptionResult calculateRedemption(BigDecimal saleTotal, BigDecimal pointsRequested) {
         if (selectedLoyaltyClient == null) {

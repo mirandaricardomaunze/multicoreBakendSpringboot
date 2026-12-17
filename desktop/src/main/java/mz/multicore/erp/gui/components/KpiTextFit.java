@@ -7,7 +7,7 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.util.function.IntSupplier;
 
-/** Reduz a letra de um texto de cartão até caber: um valor em dinheiro nunca fica cortado. */
+/** Shrinks a card text's font until it fits: a money value is never cut off. */
 final class KpiTextFit {
 
     /** Label property ({@link IntSupplier}): the width the text must fit, instead of card width minus reserve. */
@@ -21,7 +21,7 @@ final class KpiTextFit {
 
     private KpiTextFit() {}
 
-    /** Liga os textos do cartão ao ajuste e devolve o cartão, pronto a usar. */
+    /** Wires the card texts to the fitting and returns the card, ready to use. */
     static ModernPanel wire(ModernPanel card, JLabel title, JLabel value, mz.multicore.erp.gui.components.TrendBadge trend,
                             JLabel note, boolean hasIcon) {
         int reserved = CARD_PADDING + (hasIcon ? ICON_WIDTH : 0);

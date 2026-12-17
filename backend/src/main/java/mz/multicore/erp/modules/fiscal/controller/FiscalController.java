@@ -102,7 +102,7 @@ public class FiscalController {
         return ResponseEntity.noContent().build();
     }
 
-    // ── Retenções na Fonte ───────────────────────────────────────────────
+    // ── Withholding taxes ───────────────────────────────────────────────
 
     @GetMapping("/withholdings")
     public ResponseEntity<List<WithholdingRecordDTO>> listWithholdings(@RequestParam Long companyId) {
@@ -149,7 +149,7 @@ public class FiscalController {
         return ResponseEntity.ok(export.xml());
     }
 
-    /** Exportação SAF-T como DTO (XML + metadados) — para o desktop mostrar contagem/total. */
+    /** SAF-T export as a DTO (XML + metadata) — so the desktop can show count/total. */
     @GetMapping("/saft/export")
     public ResponseEntity<FiscalSalesExportDTO> exportSaftDto(
             @RequestParam Long companyId,
@@ -159,7 +159,7 @@ public class FiscalController {
         return ResponseEntity.ok(fiscalSalesExportService.exportSales(companyId, from, to));
     }
 
-    /** Valida a exportação SAF-T do período contra a XSD oficial (se configurada). */
+    /** Validates the period's SAF-T export against the official XSD (if configured). */
     @GetMapping("/saft/validate")
     public ResponseEntity<SaftValidationResult> validateSaft(
             @RequestParam Long companyId,

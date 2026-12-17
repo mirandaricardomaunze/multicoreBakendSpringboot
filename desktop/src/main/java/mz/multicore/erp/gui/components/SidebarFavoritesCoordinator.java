@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Coordenador dos itens favoritos na barra lateral retrátil.
+ * Coordinator of the favourite items in the collapsible sidebar.
  */
 public class SidebarFavoritesCoordinator {
 

@@ -26,24 +26,24 @@ import java.util.List;
 @Component
 public class ReceiptDocumentRenderer {
 
-    /** O total precisa de espaço para valores de nove dígitos sem partir a meio. */
+    /** The total needs room for nine-digit values without wrapping mid-number. */
     static final float[] LINE_COLUMNS = {55f, 45f};
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private final DocumentConfigService documentConfigService;
 
-    /** {@code documentConfigService} nulo (testes sem Spring) imprime com o modelo por omissão. */
+    /** A null {@code documentConfigService} (tests without Spring) prints with the default template. */
     public ReceiptDocumentRenderer(DocumentConfigService documentConfigService) {
         this.documentConfigService = documentConfigService;
     }
 
-    /** Usa o modelo POS actual da empresa (logótipo, notas e rodapé). */
+    /** Uses the company's current POS template (logo, notes and footer). */
     public byte[] renderDocument(Invoice invoice, DocumentColumnsDTO cols, List<PaymentEntry> entries) {
         return renderDocument(invoice, cols, entries, documentConfigService == null ? null
                 : documentConfigService.getTemplate(invoice.getCompany().getId(), DocumentType.POS_RECEIPT));
     }
 
-    /** Talão POS com logótipo, notas e rodapé do modelo; sem cor nem dados bancários (SPEC §3.3). */
+    /** POS receipt with the template's logo, notes and footer; no colour or bank details (SPEC §3.3). */
     public byte[] renderDocument(Invoice invoice, DocumentColumnsDTO cols, List<PaymentEntry> entries,
                                  DocumentTemplateDTO template) {
         return PdfDocumentBuilder.buildReceipt(doc -> {
@@ -68,7 +68,7 @@ public class ReceiptDocumentRenderer {
         doc.add(PdfDocumentBuilder.spacer(4f));
     }
 
-    /** Uma fatura a crédito fora do POS ainda não é um recibo. */
+    /** A credit invoice issued outside the POS is not yet a receipt. */
     static String title(Invoice invoice) {
         return invoice.getSalesChannel() == SalesChannel.POS ? "RECIBO POS" : "FATURA";
     }

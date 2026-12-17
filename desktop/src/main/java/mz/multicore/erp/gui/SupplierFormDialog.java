@@ -10,7 +10,7 @@ import javax.swing.*;
 import java.awt.Window;
 
 /**
- * Diálogo modal ergonómico para registo e edição de fornecedores.
+ * Ergonomic modal dialog for recording and editing suppliers.
  */
 public final class SupplierFormDialog {
 

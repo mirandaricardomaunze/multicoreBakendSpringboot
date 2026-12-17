@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Harness de validação estrutural da decomposição de StockProductActions (Fase 70).
- * Valida limites estritos de linhas, ausência de JOptionPane e contratos com o StockInteractionHarnessTest.
+ * Structural validation harness for the decomposition of StockProductActions (Phase 70).
+ * Validates strict line limits, absence of JOptionPane and contracts with StockInteractionHarnessTest.
  */
 class StockProductActionsDecompositionHarnessTest {
 
@@ -100,7 +100,7 @@ class StockProductActionsDecompositionHarnessTest {
                 .contains(".setConfirmButton(\"Actualizar\", \"fas-save\")")
                 .contains("dialog.setOnSaveAsync");
 
-        // Lote vencido é recusado logo no diálogo (como no servidor); validade só obrigatória em perecíveis.
+        // An expired batch is refused right in the dialog (as on the server); expiry is only mandatory for perishables.
         assertThat(batchDialog)
                 .contains("\"Validade expirada\"")
                 .contains("selectedDTO.tracksExpiry()")

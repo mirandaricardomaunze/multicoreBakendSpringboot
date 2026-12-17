@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Coordenador operacional para impressão, ativação e Quick Peek de contratos de trabalho.
+ * Operational coordinator for printing, activation and Quick Peek of employment contracts.
  */
 public final class HRContractsOperationsCoordinator {
 

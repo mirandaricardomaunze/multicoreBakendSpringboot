@@ -5,8 +5,8 @@ import mz.multicore.erp.gui.components.MoneyField;
 import java.math.BigDecimal;
 
 /**
- * Lê a quantidade contada escrita pelo utilizador (SPEC-ICF §4.3): aceita vírgula ou ponto decimal,
- * até 3 casas; vazio, texto, negativo ou mais casas dão erro com mensagem em PT-MZ — nunca se ignora.
+ * Reads the counted quantity typed by the user (SPEC-ICF §4.3): accepts a comma or a decimal point,
+ * up to 3 decimal places; empty, text, negative or more decimal places give an error with a PT-MZ message, never ignored.
  */
 public final class PhysicalInventoryCountParser {
 

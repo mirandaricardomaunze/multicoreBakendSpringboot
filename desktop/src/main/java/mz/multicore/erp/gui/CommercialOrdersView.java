@@ -16,7 +16,7 @@ import java.awt.*;
 final class CommercialOrdersView {
     private CommercialOrdersView() {}
 
-    /** O que muda ao escolher cada via, dito antes de o operador escolher. */
+    /** What changes when each route is chosen, stated before the operator chooses. */
     static String kindHint(OrderKind kind) {
         return CommercialOrderHeaderForm.kindHint(kind);
     }
@@ -30,7 +30,7 @@ final class CommercialOrdersView {
         // ===== EDITOR ÚNICO: inputs de cabeçalho agrupados em linha horizontal =====
         ModernPanel formCard = CommercialOrderHeaderForm.createHeaderCard(owner);
 
-        // Editores reutilizados apenas pelas células da grelha
+        // Editors reused only by the grid cells
         owner.orderProductCombo = new ProductSearchComboBox();
         owner.orderDiscountField = new DecimalField("0", 2, false);
         owner.orderSerialField = new JTextField();
@@ -39,7 +39,7 @@ final class CommercialOrdersView {
         ModernButton addLineBtn = UIHelper.createAddLineButton();
         addLineBtn.setText("Adicionar linha");
 
-        // ===== Cartão de rascunho: tabela de linhas + total (separado do formulário, igual às Faturas) =====
+        // ===== Draft card: line table + total (separate from the form, same as Invoices) =====
         String[] lineCols = {"Produto", "Qtd", "Emb.", "Cx.", "% Cx.", "Peso kg", "% Qtd",
                 "% Peso", "Preço Unit.", "Desc. %", "Série", "Total"};
         owner.orderLinesTableModel = new DefaultTableModel(lineCols, 0) {
@@ -133,7 +133,7 @@ final class CommercialOrdersView {
         }, KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F2, 0), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
         owner.orderFormContent = formContent;
 
-        // ===== ABA: acções, filtros e lista dentro do mesmo card =====
+        // ===== TAB: actions, filters and list inside the same card =====
         ModernButton newOrderBtn = UIHelper.createSuccessButton("Novo Pedido de Cliente");
         newOrderBtn.setIcon(UIHelper.icon("fas-file-signature", 14));
         newOrderBtn.addActionListener(e -> owner.openOrderEditor());
@@ -142,7 +142,7 @@ final class CommercialOrdersView {
         listCard.setLayout(new BorderLayout(0, 6));
         listCard.setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
 
-        // Colunas novas vão sempre para o fim, para não deslocar os índices já usados pelas acções.
+        // New columns always go at the end, so as not to shift the indexes already used by the actions.
         String[] ordersCols = {"ID", "Nº Encomenda", "Cliente", "Estado", "Total", "Impressões", "Tipo",
                 "Origem", "Entrega prevista", "Negócio"};
         owner.ordersTableModel = new DefaultTableModel(ordersCols, 0) {
@@ -166,7 +166,7 @@ final class CommercialOrdersView {
         owner.ordersTable.getColumnModel().getColumn(0).setMinWidth(0);
         owner.ordersTable.getColumnModel().getColumn(0).setMaxWidth(0);
         owner.ordersTable.getColumnModel().getColumn(0).setWidth(0);
-        // Larguras proporcionais — Swing distribui o que faltar pelo restante espaço.
+        // Proportional widths — Swing distributes whatever is left over among the remaining space.
         owner.ordersTable.getColumnModel().getColumn(1).setPreferredWidth(100);  // Nº Encomenda
         owner.ordersTable.getColumnModel().getColumn(2).setPreferredWidth(170);  // Cliente
         owner.ordersTable.getColumnModel().getColumn(3).setPreferredWidth(75);   // Estado
@@ -296,7 +296,7 @@ final class CommercialOrdersView {
 
         panel.add(listCard, BorderLayout.CENTER);
 
-        // LISTENERS (o duplo clique e Enter na tabela já são geridos pelo RowDetailsInspector via customDetailAction)
+        // LISTENERS (double click and Enter on the table are already handled by the RowDetailsInspector via customDetailAction)
         UIHelper.installDocumentGridShortcuts(owner.orderLinesTable,
                 owner::addDraftOrderLine, owner::removeSelectedDraftOrderLine, owner::saveOrderFromEditor,
                 owner::openOrderProductLookup);
@@ -308,13 +308,13 @@ final class CommercialOrdersView {
         });
         // Listeners de cabeçalho e controlo de dirty state (owner.markOrderEditorDirty()) configurados via CommercialOrderHeaderForm
         /*
-         * As acções que não se aplicam à linha seleccionada ficam DESACTIVADAS, não escondidas.
+         * Actions that do not apply to the selected row are DISABLED, not hidden.
          *
-         * Uma encomenda segue uma via só: a venda a cliente termina em fatura ou guia de remessa, a
-         * reposição interna termina em transferência entre armazéns. Com tudo sempre activo, dois
-         * dos três botões ofereciam um caminho que o servidor ia recusar — o operador só descobria
-         * qual, carregando. Desactivar diz-lhe antes, sem lhe tirar a acção da vista (regra do
-         * harness SCUI: Faturar, Converter e Cancelar continuam explícitas).
+         * An order follows a single route: a customer sale ends in an invoice or delivery guide, while
+         * internal replenishment ends in a transfer between warehouses. With everything always enabled, two
+         * of the three buttons offered a path the server would refuse — the operator only found out
+         * which by clicking. Disabling tells them beforehand, without removing the action from view (SCUI
+         * harness rule: Faturar, Converter and Cancelar remain explicit).
          */
         Runnable syncOrderActions = () -> {
             int row = TableFilter.selectedModelRow(owner.ordersTable);

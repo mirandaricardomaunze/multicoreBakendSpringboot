@@ -3,11 +3,11 @@ package mz.multicore.erp.modules.hr.dto;
 import java.time.LocalDate;
 
 /**
- * Trabalhador no activo <b>sem exame de aptidão nenhum</b>.
+ * Active worker <b>with no fitness exam at all</b>.
  *
- * <p>É a falha de conformidade que não se vê: a lista de exames a caducar só conhece quem já fez
- * exame, pelo que quem nunca fez é exactamente quem nunca aparece em aviso nenhum. Perante a
- * inspecção do trabalho, é também o caso mais grave dos dois.
+ * <p>It is the compliance gap that cannot be seen: the list of expiring exams only knows those who have already taken
+ * an exam, so whoever never took one is exactly who never appears in any warning. Before the
+ * labour inspection, it is also the more serious of the two cases.
  */
 public record MissingHealthExamDTO(
         Long employeeId, String employeeName, String role, String department,

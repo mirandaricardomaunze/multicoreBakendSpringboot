@@ -21,13 +21,13 @@ public interface DeliveryGuideRepository extends JpaRepository<DeliveryGuide, Lo
     @Query("select g from DeliveryGuide g where g.id = :id and g.company.id = :companyId")
     Optional<DeliveryGuide> findForUpdate(@Param("id") Long id, @Param("companyId") Long companyId);
 
-    /** Carrega a guia com as linhas (para decisão/impressão), garantindo o escopo da empresa. */
+    /** Loads the guide with its lines (for decision/printing), ensuring company scope. */
     @Query("select distinct g from DeliveryGuide g left join fetch g.lines "
             + "where g.id = :id and g.company.id = :companyId")
     Optional<DeliveryGuide> findByIdWithLinesAndCompanyId(@Param("id") Long id,
                                                           @Param("companyId") Long companyId);
 
-    /** Guias aprovadas com entrega marcada para o dia, na empresa indicada (agenda de entregas). */
+    /** Approved guides with delivery scheduled for the day, in the given company (delivery schedule). */
     @Query("select g from DeliveryGuide g left join fetch g.client where g.company.id = :companyId "
             + "and g.scheduledDate = :day and g.status = mz.multicore.erp.modules.comercial.model.DeliveryGuideStatus.APPROVED "
             + "and g.deliveryStatus <> mz.multicore.erp.modules.comercial.model.DeliveryStatus.UNSCHEDULED")

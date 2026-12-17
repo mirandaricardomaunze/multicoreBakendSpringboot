@@ -46,7 +46,7 @@ public class TillSession {
     @Column(name = "difference", precision = 12, scale = 2)
     private BigDecimal difference;
 
-    /** Operador actual após passagem de turno; null = mesmo que operator. */
+    /** Current operator after a shift handover; null = same as operator. */
     @Column(name = "current_operator", length = 100)
     private String currentOperator;
 

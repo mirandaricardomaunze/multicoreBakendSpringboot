@@ -31,8 +31,8 @@ import java.time.LocalDate;
 import java.util.Map;
 
 /**
- * Fatura mercadoria já expedida por guia. O stock saiu na aprovação da guia, por isso esta fatura
- * nunca move stock: nem ao ser emitida, nem ao ser anulada.
+ * Invoices goods already shipped by guide. Stock left on approval of the guide, so this invoice
+ * never moves stock: neither when issued nor when cancelled.
  */
 @Service
 public class DeliveryGuideBillingService {
@@ -105,8 +105,8 @@ public class DeliveryGuideBillingService {
     }
 
     /**
-     * Anulada a fatura, a encomenda volta a poder ser faturada. Com guia, a mercadoria continua
-     * entregue e fica por faturar; sem guia, o stock foi reposto e a encomenda volta a pendente.
+     * Once the invoice is cancelled, the order can be invoiced again. With a guide, the goods remain
+     * delivered and are left to invoice; without a guide, the stock was restored and the order goes back to pending.
      */
     @EventListener
     @Transactional
@@ -125,7 +125,7 @@ public class DeliveryGuideBillingService {
     }
 
     /**
-     * Cada linha fatura o entregue menos o devolvido recebido no armazém; linhas que ficam a zero não entram
+     * Each line invoices what was delivered minus what was returned and received at the warehouse; lines that end up at zero are not included
      * (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3).
      */
     private Invoice toInvoice(DeliveryGuide guide, Order order, Map<Long, BigDecimal> returnedByLine) {

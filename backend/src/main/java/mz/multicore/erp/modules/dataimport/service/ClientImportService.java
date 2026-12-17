@@ -16,9 +16,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Importação de clientes por CSV (IMPORTACAO_DADOS_SPEC §4.1). Cada linha é convertida no mesmo
- * {@link SaveClientRequest} do registo manual e validada pelas mesmas regras: NUIT obrigatório e válido,
- * email opcional (se vier, válido), prazo e limite de crédito com os limites do ecrã.
+ * CSV import of clients (IMPORTACAO_DADOS_SPEC §4.1). Each row is converted into the same
+ * {@link SaveClientRequest} as manual registration and validated by the same rules: NUIT required and valid,
+ * email optional (valid if present), payment term and credit limit within the screen's limits.
  */
 @Service
 public class ClientImportService {
@@ -44,12 +44,12 @@ public class ClientImportService {
         this.clientLookup = clientLookup;
     }
 
-    /** Lê o ficheiro e classifica cada linha na empresa activa, sem gravar nada (§3.1 passo 2). */
+    /** Reads the file and classifies each row in the active company without saving anything (§3.1 step 2). */
     public ImportPreviewDTO preview(byte[] content) {
         return plan(content).preview();
     }
 
-    /** Classificação com o pedido de cada linha válida; base da pré-visualização e da confirmação. */
+    /** Classification with the request for each valid row; basis for the preview and the confirmation. */
     ImportPlan<SaveClientRequest> plan(byte[] content) {
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
         CsvTable table = reader.read(content, REQUIRED_COLUMNS, OPTIONAL_COLUMNS);
@@ -78,7 +78,7 @@ public class ClientImportService {
                         ImportRowDTO.of(row.number(), statusOf(request.taxId(), companyId)), request));
     }
 
-    /** §4.1: já na empresa → ignorado; só noutra empresa → o cliente partilhado é associado. */
+    /** §4.1: already in the company → ignored; only in another company → the shared client is linked. */
     private ImportRowStatus statusOf(String taxId, Long companyId) {
         if (clientLookup.existsForCompanyByTaxId(taxId, companyId)) {
             return ImportRowStatus.JA_EXISTE;
@@ -118,6 +118,6 @@ public class ClientImportService {
         columns.put("address", ADDRESS);
         columns.put("paymentTermsDays", PAYMENT_TERMS_DAYS);
         columns.put("creditLimit", CREDIT_LIMIT);
-        return Collections.unmodifiableMap(columns); // mantém a ordem das colunas do modelo
+        return Collections.unmodifiableMap(columns); // keeps the template's column order
     }
 }

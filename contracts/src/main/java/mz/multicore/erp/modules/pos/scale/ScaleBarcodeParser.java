@@ -5,13 +5,13 @@ import java.math.RoundingMode;
 import java.util.Optional;
 
 /**
- * Lê etiquetas de balança (código de barras de medida variável) segundo um {@link ScaleBarcodeFormat}.
- * Lógica <b>pura</b> (sem Spring, sem IO) — testável directamente; o bean é construído em
- * {@link ScaleConfig} a partir de {@code retail.scale.*}.
+ * Reads scale labels (variable-measure barcode) according to a {@link ScaleBarcodeFormat}.
+ * <b>Pure</b> logic (no Spring, no IO), directly testable; the bean is built in
+ * {@link ScaleConfig} from {@code retail.scale.*}.
  *
- * <p>Fluxo no POS: {@link #parse(String)} → se presente, é uma etiqueta de balança; resolve-se o
- * artigo pelo {@code itemCode} (PLU) e calcula-se a quantidade em quilos com {@link #weightKg} ou,
- * quando a balança embute o preço, com {@link #priceMt} (o POS deriva o peso = preço ÷ preço/kg).
+ * <p>Flow at the POS: {@link #parse(String)}; if present, it is a scale label. The
+ * item is resolved by {@code itemCode} (PLU) and the quantity in kilos is calculated with {@link #weightKg} or,
+ * when the scale embeds the price, with {@link #priceMt} (the POS derives weight = price ÷ price/kg).
  */
 public class ScaleBarcodeParser {
 
@@ -25,15 +25,15 @@ public class ScaleBarcodeParser {
         return format;
     }
 
-    /** true quando a balança imprime o <b>preço</b> já calculado (em vez do peso). */
+    /** true when the scale prints the already-calculated <b>price</b> (instead of the weight). */
     public boolean embedsPrice() {
         return format.getEmbedded() == EmbeddedMeasure.PRICE;
     }
 
     /**
-     * Interpreta {@code raw} como etiqueta de balança. Devolve vazio quando <b>não</b> é uma etiqueta
-     * de medida variável (comprimento ≠ 13, não-numérico, prefixo diferente, ou formato inválido) —
-     * nesse caso o chamador deve seguir o caminho normal de código de barras.
+     * Interprets {@code raw} as a scale label. Returns empty when it is <b>not</b> a variable-measure
+     * label (length ≠ 13, non-numeric, different prefix, or invalid format); in that
+     * case the caller should follow the normal barcode path.
      */
     public Optional<ScaleBarcode> parse(String raw) {
         if (!format.isValid() || raw == null) {

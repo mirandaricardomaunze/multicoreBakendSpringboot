@@ -1,17 +1,17 @@
 package mz.multicore.erp.modules.pos.scale;
 
 /**
- * Formato do código de barras de <b>medida variável</b> impresso pelas balanças de loja (EAN-13).
- * As balanças de mercearia (carne, queijo, fruta pesada ao balcão) imprimem uma etiqueta cujo
- * código não é um EAN de fabricante — traz embutido o <b>artigo (PLU)</b> e a <b>medida</b> (peso
- * ou preço). O layout assumido é, da esquerda para a direita:
+ * Format of the <b>variable-measure</b> barcode printed by store scales (EAN-13).
+ * Grocery scales (meat, cheese, fruit weighed at the counter) print a label whose
+ * code is not a manufacturer EAN: it embeds the <b>item (PLU)</b> and the <b>measure</b> (weight
+ * or price). The assumed layout, left to right, is:
  *
  * <pre>{@code
- *   [ prefixo ][ artigo (PLU) ][ medida ][ dígito de controlo ]   → 13 dígitos (EAN-13)
+ *   [ prefix ][ item (PLU) ][ measure ][ check digit ]   → 13 digits (EAN-13)
  * }</pre>
  *
- * Tudo é configurável via {@code retail.scale.*} (ver {@link ScaleConfig}); os valores por omissão
- * ({@link #defaults()}) cobrem o caso comum {@code 2 + 5 + 6 + 1 = 13} com peso em gramas.
+ * Everything is configurable via {@code retail.scale.*} (see {@link ScaleConfig}); the default values
+ * ({@link #defaults()}) cover the common case {@code 2 + 5 + 6 + 1 = 13} with weight in grams.
  */
 public class ScaleBarcodeFormat {
 
@@ -43,10 +43,10 @@ public class ScaleBarcodeFormat {
     }
 
     /**
-     * O formato só é utilizável se estiver activo, o prefixo for de dígitos, os campos forem
-     * positivos e a soma {@code prefixo + PLU + medida + 1 (controlo)} der exactamente 13.
-     * Se não for válido, o parser ignora todos os códigos (falha segura → tudo é tratado como
-     * código de barras normal).
+     * The format is only usable if it is active, the prefix is made of digits, the fields are
+     * positive and the sum {@code prefix + PLU + measure + 1 (check)} is exactly 13.
+     * If it is not valid, the parser ignores all codes (fail-safe: everything is treated as a
+     * normal barcode).
      */
     public boolean isValid() {
         return enabled

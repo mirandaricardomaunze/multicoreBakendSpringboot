@@ -35,8 +35,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Diálogo canónico de conferência física e recepção de encomendas a fornecedor.
- * Suporta segregação entre quantidade em bom estado, mercadoria danificada e faltas definitivas.
+ * Canonical dialog for physical verification and receipt of supplier orders.
+ * Supports segregation between good-condition quantity, damaged goods and definitive shortfalls.
  */
 public class PurchaseOrderReceivingDialog {
 
@@ -55,7 +55,7 @@ public class PurchaseOrderReceivingDialog {
         JPanel content = new JPanel(new BorderLayout(0, 12));
         content.setOpaque(false);
 
-        // Card superior com contexto da encomenda
+        // Top card with the order context
         JPanel infoCard = new JPanel(new GridLayout(1, 3, 16, 0));
         infoCard.setOpaque(true);
         infoCard.setBackground(UIHelper.BG_CARD);

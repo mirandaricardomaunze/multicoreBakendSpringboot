@@ -131,7 +131,7 @@ public class UIHelper {
         return dateTime == null ? "—" : DATETIME_FMT.format(dateTime);
     }
 
-    // ── Tema e contenção de janelas (delega para UiThemeAndWindowSupport) ─────────────────────
+    // -- Theme and window containment (delegates to UiThemeAndWindowSupport) -----------------
     public static void requestLogout(Component parent) { UiThemeAndWindowSupport.requestLogout(parent); }
     public static boolean confirm(Component parent, String message, String title) { return UiThemeAndWindowSupport.confirm(parent, message, title); }
     public static Rectangle getUsableScreenBounds(Component ref) { return UiThemeAndWindowSupport.getUsableScreenBounds(ref); }
@@ -153,7 +153,7 @@ public class UIHelper {
     public static Color blendColors(Color c1, Color c2, float ratio) { return UiThemeAndWindowSupport.blendColors(c1, c2, ratio); }
     public static Color withAlpha(Color color, int alpha) { return UiThemeAndWindowSupport.withAlpha(color, alpha); }
     public static void initGlobalTheme() { UiThemeAndWindowSupport.initGlobalTheme(); }
-    // ── Botões e controlos (UiFormControlAndFormatSupport). Secundário e perigo nascem de contorno (regra 10) ──
+    // -- Buttons and controls (UiFormControlAndFormatSupport). Secondary and danger are outline-based (rule 10) --
     public static ModernButton createPrimaryButton(String text) { return new ModernButton(text, ACCENT_BLUE, ACCENT_BLUE_HOVER); }
     public static ModernButton createSuccessButton(String text) { return new ModernButton(text, APPROVED_GREEN, APPROVED_GREEN_HOVER); }
     public static ModernButton createDangerButton(String text) { return ButtonStyles.outlineDanger(new ModernButton(text, REJECTED_RED, REJECTED_RED_HOVER)); }
@@ -284,7 +284,7 @@ public class UIHelper {
     }
 
     /**
-     * Contentor composto para o rodapé SOUTH de tabelas com paginação e rodapé adicional (ex.: totais, acções).
+     * Composite container for the SOUTH footer of tables with pagination and an additional footer (e.g. totals, actions).
      */
     public static class PaginationSouthComposite extends JPanel {
         private JComponent pagination;

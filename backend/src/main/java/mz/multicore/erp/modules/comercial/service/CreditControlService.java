@@ -22,7 +22,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Controlo e validação de limites de crédito e tramitação de excepções de crédito.
+ * Control and validation of credit limits and handling of credit exceptions.
  */
 @Service
 public class CreditControlService {

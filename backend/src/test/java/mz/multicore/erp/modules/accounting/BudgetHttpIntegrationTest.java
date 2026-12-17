@@ -21,10 +21,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Harness OR-07 (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4.1, §4.2): os endpoints do orçamento, do real vs orçado e
- * dos alertas; só ADMIN/MANAGER, sempre na empresa activa, com auditoria {@code BUDGET_CHANGE} ao gravar e copiar.
- * Utilizadores semeados: ana=ADMIN (PT+MZ), joao=MANAGER (PT), maria=EMPLOYEE (PT). Password "password".
- * Cada teste usa o seu próprio ano para não partilhar orçamento com os outros.
+ * OR-07 harness (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4.1, §4.2): the budget, actual vs budgeted and
+ * alerts endpoints; ADMIN/MANAGER only, always on the active company, with {@code BUDGET_CHANGE} auditing on save and copy.
+ * Seeded users: ana=ADMIN (PT+MZ), joao=MANAGER (PT), maria=EMPLOYEE (PT). Password "password".
+ * Each test uses its own year so as not to share a budget with the others.
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:budget-http;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc

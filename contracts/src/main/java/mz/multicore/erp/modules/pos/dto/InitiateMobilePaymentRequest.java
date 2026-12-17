@@ -9,7 +9,7 @@ import mz.multicore.erp.architecture.validation.ValidPhoneMZ;
 import java.math.BigDecimal;
 
 /**
- * Pedido para envio de solicitação Push USSD ao telemóvel do cliente.
+ * Request to send a USSD Push prompt to the customer's mobile phone.
  */
 public record InitiateMobilePaymentRequest(
         @NotNull(message = "O operador de pagamento móvel é obrigatório.")

@@ -9,11 +9,11 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Confirmação de recepção de uma guia em trânsito pelo armazém de destino.
+ * Confirmation of receipt of an in-transit guide by the destination warehouse.
  *
- * <p>{@code lines} é opcional: nulo ou vazio = recepção integral (comportamento anterior). Cada
- * linha indicada declara a quantidade fisicamente recebida; a diferença volta à origem.
- * Ver {@code docs/STOCK_TRANSFER_RECEIPT_DISCREPANCY_SPEC.md}.
+ * <p>{@code lines} is optional: null or empty = full receipt (previous behaviour). Each
+ * line given declares the quantity physically received; the difference goes back to the origin.
+ * See {@code docs/STOCK_TRANSFER_RECEIPT_DISCREPANCY_SPEC.md}.
  */
 public record ReceiveStockTransferRequest(
         @Size(max = 500, message = "As observações da recepção não podem exceder 500 caracteres.")
@@ -28,24 +28,24 @@ public record ReceiveStockTransferRequest(
         idempotencyKey = idempotencyKey == null || idempotencyKey.isBlank() ? null : idempotencyKey.trim();
     }
 
-    /** Construtor retrocompatível: recepção integral, apenas com observações. */
+    /** Backward-compatible constructor: full receipt, with remarks only. */
     public ReceiveStockTransferRequest(String notes) {
         this(notes, null, null);
     }
 
-    /** Construtor retrocompatível anterior à protecção de replay. */
+    /** Backward-compatible constructor from before replay protection. */
     public ReceiveStockTransferRequest(String notes, List<ReceiveLine> lines) {
         this(notes, lines, null);
     }
 
     /**
-     * Quantidade conferida no destino para uma linha da guia.
+     * Quantity checked at the destination for a guide line.
      *
-     * @param lineId             linha da guia de transferência
-     * @param receivedQuantity   quantidade que chegou e entra no destino (0 até ao enviado)
-     * @param discrepancyReason  motivo obrigatório quando recebido &lt; enviado
-     * @param lostInTransit      a diferença perdeu-se no transporte (partida, roubada): não volta à origem e é
-     *                           abatida como quebra. Nulo ou falso: a diferença volta à origem
+     * @param lineId             transfer guide line
+     * @param receivedQuantity   quantity that arrived and enters the destination (0 up to the quantity sent)
+     * @param discrepancyReason  mandatory reason when received &lt; sent
+     * @param lostInTransit      the difference was lost in transport (broken, stolen): it does not go back to the origin and is
+     *                           written off as breakage. Null or false: the difference goes back to the origin
      */
     public record ReceiveLine(
             @NotNull(message = "Linha da guia em falta.") Long lineId,

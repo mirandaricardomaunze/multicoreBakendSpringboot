@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 
 /**
- * Gestor transacional do ciclo de vida dos contratos de trabalho (criação, ativação, renovação e rescisão).
+ * Transactional manager of the employment contract lifecycle (creation, activation, renewal and termination).
  */
 @Service
 public class ContractLifecycleService {
@@ -180,7 +180,7 @@ public class ContractLifecycleService {
                     SalaryChangeReason.CONTRATO, contract.getJobTitle(), null,
                     "Contrato " + contract.getContractNumber());
         } catch (BusinessRuleException alreadyAtThisSalary) {
-            // Salário inalterado face ao vigente: nada a registar.
+            // Salary unchanged from the one in force: nothing to record.
         }
     }
 

@@ -11,9 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Gerador canónico da identidade visual do Multicore ERP:
- * Monograma "M" Corporativo 3D com facetas de vidro e gradiente Azul Safira / Ciano.
- * Gera o conjunto multi-resolução completo (16, 24, 32, 48, 64, 128, 256) e compila o app-icon.ico.
+ * Canonical generator of the Multicore ERP visual identity:
+ * Corporate 3D "M" monogram with glass facets and a Sapphire Blue / Cyan gradient.
+ * Generates the full multi-resolution set (16, 24, 32, 48, 64, 128, 256) and compiles app-icon.ico.
  */
 public class IconGenerator {
 
@@ -92,7 +92,7 @@ public class IconGenerator {
         g.setPaint(glow);
         g.fill(squircle);
 
-        // Borda suave do Squircle com gradiente sutil
+        // Soft squircle border with a subtle gradient
         GradientPaint borderGrad = new GradientPaint(
                 14, 14, new Color(56, 189, 248, 90),   // Sky-400 translúcido
                 242, 242, new Color(99, 102, 241, 40)  // Indigo translúcido
@@ -212,7 +212,7 @@ public class IconGenerator {
         topGlassHighlight.lineTo(138, 150);
         topGlassHighlight.lineTo(128, 162);
         topGlassHighlight.closePath();
-        // Sombra de profundidade e oclusão na junção interior
+        // Depth shadow and occlusion at the inner junction
         GradientPaint innerShadow = new GradientPaint(
                 128, 70, new Color(255, 255, 255, 110),
                 128, 162, new Color(15, 23, 42, 160)
@@ -220,7 +220,7 @@ public class IconGenerator {
         g.setPaint(innerShadow);
         g.fill(topGlassHighlight);
 
-        // F) Núcleo Tecnológico Central (Prisma / Quadrante de alta tecnologia no coração do "M")
+        // F) Central technology core (high-tech prism / quadrant at the heart of the "M")
         // Um diamante/losango tecnológico perfeitamente alinhado abaixo do vértice central
         Path2D.Double coreDiamond = new Path2D.Double();
         float cx = 128f;

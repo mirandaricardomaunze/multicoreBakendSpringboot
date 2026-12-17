@@ -11,23 +11,23 @@ import java.util.List;
 public record POSCheckoutRequest(
         @NotBlank(message = "Operador é obrigatório.") String operator,
         @NotNull(message = "Empresa é obrigatória.") Long companyId,
-        /** Opcional. Se nulo, a venda é para cliente não cadastrado e o campo walkInName torna-se obrigatório. */
+        /** Optional. If null, the sale is to an unregistered customer and the walkInName field becomes mandatory. */
         Long clientId,
-        /** Obrigatório quando {@code clientId} é nulo. Nome do cliente/comprador para o recibo e fatura. */
+        /** Required when {@code clientId} is null. Customer/buyer name for the receipt and invoice. */
         @Size(max = 120, message = "Nome do comprador deve ter no máximo 120 caracteres.")
         String walkInName,
         @NotNull(message = "Armazém é obrigatório.") Long warehouseId,
         /** Compat antigo: pagamento único em conta de tesouraria. Use {@link #payments()} para multi-método. */
         Long treasuryAccountId,
         @NotEmpty(message = "A venda deve conter pelo menos uma linha.") @Valid List<POSCheckoutLineRequest> lines,
-        /** Multi-método: lista de pagamentos (CASH/CARD/BANK_TRANSFER/CREDIT). Se vazio, usa-se treasuryAccountId. */
+        /** Multi-method: list of payments (CASH/CARD/BANK_TRANSFER/CREDIT). If empty, treasuryAccountId is used. */
         @Valid List<PosPaymentRequest> payments,
         /** Referência única de contingência (ex.: CONT-20260917-192000-A1B2) para idempotência e rastreio. */
         @Size(max = 60, message = "Referência de contingência não pode exceder 60 caracteres.")
         String contingencyReference,
-        /** Cotação de origem (opcional). Se preenchida, o checkout marca a cotação como convertida. */
+        /** Originating quotation (optional). If set, the checkout marks the quotation as converted. */
         Long quotationId,
-        /** Autorização de gerente, obtida com PIN, para desconto acima do limite do caixa. */
+        /** Manager authorisation, obtained with a PIN, for a discount above the cashier's limit. */
         String discountAuthorization
 ) {
     public POSCheckoutRequest(String operator, Long companyId, Long clientId, String walkInName,
@@ -38,7 +38,7 @@ public record POSCheckoutRequest(
                 contingencyReference, quotationId, null);
     }
 
-    /** Construtor retrocompatível com referência de contingência sem cotação. */
+    /** Backward-compatible constructor with a contingency reference and no quotation. */
     public POSCheckoutRequest(String operator, Long companyId, Long clientId, String walkInName,
                               Long warehouseId, Long treasuryAccountId,
                               List<POSCheckoutLineRequest> lines, List<PosPaymentRequest> payments,
@@ -46,7 +46,7 @@ public record POSCheckoutRequest(
         this(operator, companyId, clientId, walkInName, warehouseId, treasuryAccountId, lines, payments, contingencyReference, null);
     }
 
-    /** Construtor de conveniência para checkout associando cotação de origem sem contingência. */
+    /** Convenience constructor for checkout linking an originating quotation without contingency. */
     public POSCheckoutRequest(String operator, Long companyId, Long clientId, String walkInName,
                               Long warehouseId, Long treasuryAccountId,
                               List<POSCheckoutLineRequest> lines, List<PosPaymentRequest> payments,
@@ -54,7 +54,7 @@ public record POSCheckoutRequest(
         this(operator, companyId, clientId, walkInName, warehouseId, treasuryAccountId, lines, payments, null, quotationId);
     }
 
-    /** Construtor de conveniência para compatibilidade com versões e testes anteriores. */
+    /** Convenience constructor for compatibility with earlier versions and tests. */
     public POSCheckoutRequest(String operator, Long companyId, Long clientId, String walkInName,
                               Long warehouseId, Long treasuryAccountId,
                               List<POSCheckoutLineRequest> lines, List<PosPaymentRequest> payments) {

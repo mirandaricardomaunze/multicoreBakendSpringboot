@@ -20,9 +20,9 @@ import java.awt.*;
 import java.math.BigDecimal;
 
 /**
- * Diálogo modal para passagem de turno entre operadores. Permite contagem
- * cega da gaveta e selecção do operador seguinte, registando reconciliação
- * parcial sem fechar a sessão.
+ * Modal dialog for shift handover between operators. Allows a blind
+ * drawer count and selection of the next operator, recording a partial
+ * reconciliation without closing the session.
  */
 public class PosShiftHandoverDialog extends JDialog {
 

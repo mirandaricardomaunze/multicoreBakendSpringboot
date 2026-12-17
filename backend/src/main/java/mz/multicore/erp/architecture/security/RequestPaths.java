@@ -2,7 +2,7 @@ package mz.multicore.erp.architecture.security;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-/** Caminho do pedido dentro da aplicação (sem o context path), para comparar com rotas fixas. */
+/** Request path inside the application (without the context path), for comparing with fixed routes. */
 final class RequestPaths {
 
     private RequestPaths() {
@@ -15,7 +15,7 @@ final class RequestPaths {
                 ? uri.substring(contextPath.length()) : uri;
     }
 
-    /** {@code path} é {@code prefix} ou está por baixo dele, segmento inteiro ({@code /portalx} não está em {@code /portal}). */
+    /** {@code path} is {@code prefix} or is beneath it, whole segment ({@code /portalx} is not under {@code /portal}). */
     static boolean isUnder(String path, String prefix) {
         return path != null && (path.equals(prefix) || path.startsWith(prefix + "/"));
     }

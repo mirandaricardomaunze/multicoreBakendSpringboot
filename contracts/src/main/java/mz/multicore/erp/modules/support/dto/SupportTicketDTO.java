@@ -2,7 +2,7 @@ package mz.multicore.erp.modules.support.dto;
 
 import java.time.LocalDateTime;
 
-/** Ticket de assistência. {@code companyName} só é preenchido na vista do superadmin. */
+/** Support ticket. {@code companyName} is only filled in on the superadmin view. */
 public record SupportTicketDTO(
         Long id,
         Long companyId,

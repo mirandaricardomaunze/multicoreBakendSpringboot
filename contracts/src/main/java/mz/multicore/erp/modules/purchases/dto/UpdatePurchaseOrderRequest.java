@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Actualização integral de uma encomenda a fornecedor antes de qualquer recepção. */
+/** Full update of a supplier order before any receipt. */
 public record UpdatePurchaseOrderRequest(
         @NotNull(message = "A versão da encomenda é obrigatória.") Long version,
         @NotNull(message = "Fornecedor é obrigatório.") Long supplierId,

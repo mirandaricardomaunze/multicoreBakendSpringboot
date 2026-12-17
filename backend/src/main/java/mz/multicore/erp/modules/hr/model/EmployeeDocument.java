@@ -18,13 +18,13 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 /**
- * Um documento do colaborador com data de validade. Ver docs/RH_COMPLETO_SPEC.md §B8.8.
+ * An employee document with an expiry date. See docs/RH_COMPLETO_SPEC.md §B8.8.
  *
- * <p><b>O DIRE de um trabalhador estrangeiro caducar sem aviso é multa</b> — e não havia sítio
- * nenhum no sistema onde essa data existisse.
+ * <p><b>A foreign worker's DIRE expiring without warning means a fine</b>, and there was no place
+ * in the system where that date existed.
  *
- * <p>A caducidade é <b>derivada</b> da data contra hoje, nunca gravada: mesma lição da cotação, do
- * contrato e da retenção. Sem agendador nocturno e sem linhas desactualizadas entre passagens.
+ * <p>Expiry is <b>derived</b> from the date against today, never stored: same lesson as the quotation, the
+ * contract and the withholding. No nightly scheduler and no stale rows between runs.
  */
 @Entity
 @Table(name = "employee_documents")
@@ -44,7 +44,7 @@ public class EmployeeDocument extends BaseEntity {
     @JoinColumn(name = "employee_id", nullable = false)
     private Employee employee;
 
-    /** BI · DIRE · PASSAPORTE · NUIT · CERTIFICADO · OUTRO. Texto, não enum: cada país tem os seus. */
+    /** BI · DIRE · PASSAPORTE · NUIT · CERTIFICADO · OUTRO. Text, not an enum: each country has its own. */
     @Column(name = "document_type", nullable = false, length = 40)
     private String documentType;
 
@@ -55,9 +55,9 @@ public class EmployeeDocument extends BaseEntity {
     private LocalDate issueDate;
 
     /**
-     * Nulo = <b>não caduca</b> (NUIT, BI vitalício). Não é o mesmo que "ainda não preenchi", e por
-     * isso o alerta só olha para os que têm data — avisar sobre um documento sem validade seria
-     * ruído que ensina a ignorar o sino.
+     * Null = <b>does not expire</b> (NUIT, lifetime BI). Not the same as "not filled in yet", and so
+     * the alert only looks at those with a date; warning about a document with no expiry would be
+     * noise that teaches people to ignore the bell.
      */
     @Column(name = "expiry_date")
     private LocalDate expiryDate;
@@ -69,7 +69,7 @@ public class EmployeeDocument extends BaseEntity {
         return expiryDate != null && today != null && today.isAfter(expiryDate);
     }
 
-    /** Dias até caducar; nulo quando o documento não caduca. */
+    /** Days until expiry; null when the document does not expire. */
     public Long daysUntilExpiry(LocalDate today) {
         if (expiryDate == null || today == null) {
             return null;

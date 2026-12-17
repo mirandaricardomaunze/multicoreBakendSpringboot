@@ -14,9 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lançamento no diário — um facto contabilístico com as suas partidas.
+ * Journal entry: an accounting fact with its lines.
  *
- * <p>Numeração própria (série {@code LC}) por empresa, como os restantes documentos (V31).
+ * <p>Own numbering (series {@code LC}) per company, like the other documents (V31).
  */
 @Entity
 @Table(name = "journal_entries", uniqueConstraints = @UniqueConstraint(
@@ -36,7 +36,7 @@ public class JournalEntry extends BaseEntity {
     @JoinColumn(name = "company_id", nullable = false)
     private Company company;
 
-    /** Data do facto (não a data em que se registou). */
+    /** Date of the fact (not the date it was recorded). */
     @Column(name = "entry_date", nullable = false)
     private LocalDate entryDate;
 
@@ -47,11 +47,11 @@ public class JournalEntry extends BaseEntity {
     @Column(name = "source", nullable = false, length = 30)
     private JournalSource source = JournalSource.MANUAL;
 
-    /** Id do documento de origem (fatura, recibo, compra), quando o lançamento é automático. */
+    /** Id of the source document (invoice, receipt, purchase), when the entry is automatic. */
     @Column(name = "source_document_id")
     private Long sourceDocumentId;
 
-    /** Número do documento de origem, para o razão ser legível sem ir buscar o documento. */
+    /** Number of the source document, so the ledger is readable without fetching the document. */
     @Column(name = "source_document_number", length = 40)
     private String sourceDocumentNumber;
 
@@ -71,19 +71,19 @@ public class JournalEntry extends BaseEntity {
         return lines.stream().map(JournalLine::safeCredit).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    /** Débito igual a crédito — a condição que define uma partida dobrada. */
+    /** Debit equals credit: the condition that defines double entry. */
     public boolean isBalanced() {
         return totalDebit().compareTo(totalCredit()) == 0;
     }
 
-    /** Há partidas das classes 6/7 ainda sem centro de custo (a porta de gravação completa-as com o por omissão). */
+    /** There are class 6/7 lines still without a cost center (the save gate completes them with the default). */
     public boolean hasLinesMissingCostCenter() {
         return lines.stream().anyMatch(line -> line.requiresCostCenter() && line.getCostCenter() == null);
     }
 
     /**
-     * Centros de custo das partidas (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §3.2, CC-04): obrigatório nas classes 6 e 7,
-     * proibido nas classes 1–5, activo e da empresa do lançamento.
+     * Cost centers of the lines (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §3.2, CC-04): required for classes 6 and 7,
+     * forbidden for classes 1–5, active and belonging to the entry's company.
      */
     public void validateCostCenters() {
         Long companyId = company == null ? null : company.getId();
@@ -93,9 +93,9 @@ public class JournalEntry extends BaseEntity {
     }
 
     /**
-     * <b>Fonte única</b> da validação de um lançamento. Chamada antes de gravar, venha o
-     * lançamento de onde vier (manual ou automático) — um lançamento desequilibrado gravado é
-     * um balancete que nunca mais fecha, e ninguém consegue dizer quando começou.
+     * <b>Single source</b> of entry validation. Called before saving, wherever the
+     * entry comes from (manual or automatic): an unbalanced entry that gets saved is
+     * a trial balance that never closes again, and nobody can say when it started.
      */
     public void validateForPosting() {
         if (lines.isEmpty()) {

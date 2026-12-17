@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/** POS, fatura directa e cotação convertida também respeitam reservas (RS-08, RS-09). */
+/** POS, direct invoice and converted quotation also respect reservations (RS-08, RS-09). */
 class SaleStockIssuerTest {
 
     private InventoryService inventory;

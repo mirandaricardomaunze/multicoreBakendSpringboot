@@ -1,10 +1,10 @@
 package mz.multicore.erp.modules.dataimport.service;
 
 /**
- * Linha não vazia de um CSV de importação (IMPORTACAO_DADOS_SPEC §3.2).
+ * Non-empty line of an import CSV (IMPORTACAO_DADOS_SPEC §3.2).
  *
- * @param number número da linha no ficheiro, com o cabeçalho como linha 1
- * @param text   conteúdo da linha, sem o fim de linha
+ * @param number line number in the file, with the header as line 1
+ * @param text   line content, without the line terminator
  */
 public record CsvLine(int number, String text) {
 }

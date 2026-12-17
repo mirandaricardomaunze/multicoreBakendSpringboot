@@ -12,8 +12,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Calculador financeiro de extrato de conta corrente de clientes com saldo progressivo e apuração de saldos.
- * Ver {@code docs/CUSTOMER_STATEMENT_SERVICE_DECOMPOSITION_SPEC.md}.
+ * Financial calculator for customer current-account statements with running balance and balance computation.
+ * See {@code docs/CUSTOMER_STATEMENT_SERVICE_DECOMPOSITION_SPEC.md}.
  */
 @Component
 public class CustomerStatementCalculator {

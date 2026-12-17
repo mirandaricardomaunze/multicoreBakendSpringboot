@@ -31,19 +31,19 @@ public class StockTransferLine {
     @Column(name = "batch_number")
     private String batchNumber;
 
-    /** Parcelas de lote em viagem (preenchido no despacho de guias com recepção). */
+    /** Batch portions in transit (filled in when dispatching notes that require receipt). */
     @OneToMany(mappedBy = "line", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private java.util.List<StockTransferLineBatch> transitBatches = new java.util.ArrayList<>();
 
-    /** Quantidade confirmada no destino (só guias com recepção). */
+    /** Quantity confirmed at the destination (only notes that require receipt). */
     @Column(name = "received_quantity", precision = 12, scale = 3)
     private BigDecimal receivedQuantity;
 
-    /** Quantidade devolvida à origem por divergência na recepção. */
+    /** Quantity returned to the source because of a receipt discrepancy. */
     @Column(name = "returned_quantity", precision = 12, scale = 3)
     private BigDecimal returnedQuantity;
 
-    /** Quantidade perdida no transporte (partida, roubada): não volta à origem, abate-se como quebra. */
+    /** Quantity lost in transport (broken, stolen): does not return to the source, written off as breakage. */
     @Column(name = "lost_quantity", precision = 12, scale = 3)
     private BigDecimal lostQuantity;
 

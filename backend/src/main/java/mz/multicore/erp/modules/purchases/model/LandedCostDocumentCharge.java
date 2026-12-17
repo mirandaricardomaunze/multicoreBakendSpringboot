@@ -19,10 +19,10 @@ import mz.multicore.erp.architecture.BaseEntity;
 import java.math.BigDecimal;
 
 /**
- * Linha de custo gravada num documento "Custos de Importação" (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.1):
- * tipo, fornecedor, moeda e câmbio (fotografia), valor sem IVA na moeda da linha e taxa de IVA do serviço. Cada linha
- * tem a sua dívida ao fornecedor, um documento {@link PurchaseDocumentKind#LANDED_COST} em {@code purchases} que
- * aparece nas contas a pagar e se paga com a acção normal de pagamento a fornecedor.
+ * Cost line saved on an "Custos de Importação" document (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.1):
+ * type, supplier, currency and rate (snapshot), amount excluding VAT in the line currency and the service VAT rate.
+ * Each line has its own debt to the supplier, a {@link PurchaseDocumentKind#LANDED_COST} document in
+ * {@code purchases} that shows up in accounts payable and is paid with the normal supplier payment action.
  */
 @Entity
 @Table(name = "landed_cost_charges")
@@ -48,11 +48,11 @@ public class LandedCostDocumentCharge extends BaseEntity {
     @Column(name = "exchange_rate", nullable = false, precision = 18, scale = 4)
     private BigDecimal exchangeRate;
 
-    /** Valor sem IVA na moeda da linha (no IVA aduaneiro, o próprio imposto). */
+    /** Amount excluding VAT in the line currency (for customs VAT, the tax itself). */
     @Column(name = "amount", nullable = false, precision = 14, scale = 2)
     private BigDecimal amount;
 
-    /** Taxa de IVA do serviço em percentagem (16 = 16%); vazia sem IVA e no IVA aduaneiro. */
+    /** Service VAT rate as a percentage (16 = 16%); empty without VAT and for customs VAT. */
     @Column(name = "vat_rate_percent", precision = 7, scale = 4)
     private BigDecimal vatRatePercent;
 
@@ -61,7 +61,7 @@ public class LandedCostDocumentCharge extends BaseEntity {
     @JoinColumn(name = "payable_purchase_id", nullable = false, unique = true)
     private Purchase payable;
 
-    /** Linha a gravar a partir do valor já validado e do fornecedor da empresa. */
+    /** Line to save from the already validated amount and the company's supplier. */
     public static LandedCostDocumentCharge of(LandedCostCharge charge, Supplier supplier) {
         LandedCostDocumentCharge line = new LandedCostDocumentCharge();
         line.setChargeType(charge.type());
@@ -79,9 +79,9 @@ public class LandedCostDocumentCharge extends BaseEntity {
     }
 
     /**
-     * Cria a dívida desta linha ao fornecedor: número {@code <nº do CI>-<n.º da linha>}, na moeda e ao câmbio da
-     * linha, total com IVA e o IVA do serviço (no IVA aduaneiro, o valor todo). Sem armazém nem linhas: não mexe no
-     * stock.
+     * Creates this line's debt to the supplier: number {@code <CI no.>-<line no.>}, in the line currency and at its
+     * rate, total with VAT and the service VAT (for customs VAT, the whole amount). No warehouse or lines: it does
+     * not touch stock.
      */
     public Purchase createPayable(LandedCostDocument document, int sequence) {
         LandedCostCharge value = charge();

@@ -25,9 +25,9 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Orquestrador de Compras e Gestão de Fornecedores (Fase 112).
- * Decomposto em colaboradores especializados para conformidade estrita com SOLID/SRP.
- * Ver docs/PURCHASE_SERVICE_DECOMPOSITION_SPEC.md.
+ * Orchestrator of Purchases and Supplier Management (Phase 112).
+ * Decomposed into specialised collaborators for strict SOLID/SRP compliance.
+ * See docs/PURCHASE_SERVICE_DECOMPOSITION_SPEC.md.
  */
 @Service
 public class PurchaseService {
@@ -46,7 +46,7 @@ public class PurchaseService {
     }
 
     /**
-     * Construtor retrocompatível preservado para compatibilidade integral com testes legados.
+     * Backward-compatible constructor kept for full compatibility with legacy tests.
      */
     public PurchaseService(
             SupplierRepository supplierRepository,
@@ -154,7 +154,7 @@ public class PurchaseService {
         return supplierPaymentService.findPayablesByCompany(companyId);
     }
 
-    /** Pagamento na moeda base, ou em moeda estrangeira ao câmbio proposto pela tabela. */
+    /** Payment in base currency, or in foreign currency at the rate proposed by the rate table. */
     @Transactional
     public PurchaseDTO registerSupplierPayment(Long purchaseId, BigDecimal amount, Long financeAccountId, String reference) {
         return registerSupplierPayment(purchaseId, amount, financeAccountId, reference, null);

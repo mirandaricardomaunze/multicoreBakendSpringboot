@@ -17,15 +17,15 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Folha de ajuste de separação (A4): só os artigos que mudaram depois de a encomenda já estar com o
- * armazém — o que falta ir buscar e o que tem de voltar à prateleira.
+ * Picking adjustment sheet (A4): only the items that changed after the order was already with the
+ * warehouse: what still has to be fetched and what has to go back on the shelf.
  */
 @Component
 public class OrderSeparationAdjustmentSheetRenderer {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    /** Uma linha da folha; quantidades nunca negativas, uma das duas é zero. */
+    /** One sheet row; quantities are never negative, and one of the two is zero. */
     public record Row(String reference, String barcode, String name, BigDecimal toPick, BigDecimal toReturn) {}
 
     public byte[] renderDocument(Order order, int revision, LocalDateTime changedAt, String changedBy, List<Row> rows) {

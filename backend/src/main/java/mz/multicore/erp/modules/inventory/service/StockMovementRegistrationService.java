@@ -100,8 +100,8 @@ public class StockMovementRegistrationService {
     }
 
     /**
-     * Stock novo que chega de fora (compra ou entrada manual) de um produto perecível tem de trazer
-     * validade. Devoluções, estornos, transferências e acertos repõem stock já existente e ficam de fora.
+     * New stock arriving from outside (purchase or manual entry) of a perishable product must come with
+     * an expiry date. Returns, reversals, transfers and adjustments restore already existing stock and are excluded.
      */
     static void requireExpiryForPerishableIntake(Product product, StockMovementType movementType,
                                                  LocalDate expirationDate) {

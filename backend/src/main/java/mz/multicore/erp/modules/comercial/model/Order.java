@@ -38,8 +38,8 @@ public class Order extends BaseEntity {
     @JoinColumn(name = "client_id", nullable = false)
     private Client client;
 
-    /** Nome livre do comprador quando a encomenda é para "Consumidor Final" — não cria registo
-     *  de cliente, só serve como rótulo no recibo / consulta. Null para clientes registados. */
+    /** Free-text buyer name when the order is for "Consumidor Final" - does not create a customer
+     *  record, it only serves as a label on the receipt / lookups. Null for registered customers. */
     @Column(name = "walk_in_name", length = 120)
     private String walkInName;
 
@@ -65,12 +65,12 @@ public class Order extends BaseEntity {
     private BigDecimal totalAmount = BigDecimal.ZERO;
 
     @Column(name = "status", nullable = false)
-    /** Nome de um {@link OrderStatus}; texto na base, comparado sempre através do enum. */
+    /** Name of an {@link OrderStatus}; text in the database, always compared through the enum. */
     private String status = OrderStatus.PENDING.name();
 
     /**
-     * Estado tal como está gravado na base (lido ou acabado de gravar) — serve só para saber, no fim do flush, se o
-     * estado mudou de facto e avisar com {@code OrderStatusChangedEvent} (WH-02). Não é coluna.
+     * Status as stored in the database (read or just saved) - used only to know, at the end of the flush, whether the
+     * status actually changed and to notify via {@code OrderStatusChangedEvent} (WH-02). Not a column.
      */
     @Transient
     @Getter(AccessLevel.NONE)
@@ -78,13 +78,13 @@ public class Order extends BaseEntity {
     private String persistedStatus;
 
     /**
-     * Via da encomenda — decide aprovação, formato do documento e se entra na separação.
-     * Declarada na criação e imutável a partir daí (R6). Ver {@link OrderKind}.
+     * Order channel - decides approval, document format and whether it enters picking.
+     * Declared at creation and immutable thereafter (R6). See {@link OrderKind}.
      */
     /**
-     * Largura 40 e não 20: {@code INTERNAL_REPLENISHMENT} tem 22 caracteres e não cabia na coluna
-     * criada pela V43, pelo que a via nova rebentava ao gravar. Folga deliberada para a próxima via
-     * não repetir o mesmo. Ver V46.
+     * Width 40 and not 20: {@code INTERNAL_REPLENISHMENT} has 22 characters and did not fit in the column
+     * created by V43, so the new channel blew up on save. Deliberate headroom so the next channel
+     * does not repeat the problem. See V46.
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "kind", nullable = false, length = 40)
@@ -97,15 +97,15 @@ public class Order extends BaseEntity {
     private Long invoiceId;
 
     // ─── Origem e condições acordadas (ver docs/ENCOMENDA_PROFISSIONAL_SPEC.md) ──
-    /** Cotação que deu origem a esta encomenda. Nulo = encomenda criada sem acordo prévio. */
+    /** Quotation that originated this order. Null = order created without a prior agreement. */
     @Column(name = "quotation_id")
     private Long quotationId;
 
     @Column(name = "quotation_number")
     private String quotationNumber;
 
-    /** Condições copiadas da cotação na conversão — nunca lidas por referência: um compromisso
-     *  assumido não muda porque o documento de origem mudou. */
+    /** Terms copied from the quotation at conversion - never read by reference: a commitment
+     *  already made does not change because the source document changed. */
     @Column(name = "payment_terms", length = 200)
     private String paymentTerms;
 
@@ -115,22 +115,22 @@ public class Order extends BaseEntity {
     @Column(name = "notes", length = 1000)
     private String notes;
 
-    /** Data prometida ao cliente, calculada na confirmação e <b>gravada</b> (molde do
-     *  {@code Invoice.dueDate}): mudar o prazo acordado amanhã não altera o que já foi prometido. */
+    /** Date promised to the customer, calculated at confirmation and <b>stored</b> (same mould as
+     *  {@code Invoice.dueDate}): changing the agreed term tomorrow does not alter what was already promised. */
     @Column(name = "expected_delivery_date")
     private LocalDate expectedDeliveryDate;
 
-    /** Guia de remessa gerada a partir desta encomenda (null enquanto não houver guia activa).
-     *  Caminho separado da faturação: uma encomenda vira guia OU fatura, nunca as duas. */
+    /** Delivery guide generated from this order (null while there is no active guide).
+     *  Separate path from invoicing: an order becomes a guide OR an invoice, never both. */
     @Column(name = "delivery_guide_id")
     private Long deliveryGuideId;
 
     // ─── Reposição interna (ver docs/REPOSICAO_INTERNA_SPEC.md) ──────────────
     /**
-     * Armazém que recebe — a loja que pediu. Obrigatório na reposição interna, nulo em tudo o resto.
+     * Receiving warehouse - the store that requested. Required for internal replenishment, null for everything else.
      *
-     * <p>O {@link #warehouse} continua a ser a origem. Gravar o destino no pedido é o que garante
-     * que a mercadoria chega a quem a pediu: sem ele, a conversão teria de o perguntar outra vez.
+     * <p>The {@link #warehouse} remains the origin. Storing the destination on the request is what guarantees
+     * the goods reach whoever asked for them: without it, the conversion would have to ask again.
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "destination_warehouse_id")
@@ -143,15 +143,15 @@ public class Order extends BaseEntity {
     @Column(name = "transfer_number", length = 40)
     private String transferNumber;
 
-    /** Timestamp da última impressão da encomenda (null se nunca foi impressa). */
+    /** Timestamp of the last print of the order (null if never printed). */
     @Column(name = "printed_at")
     private LocalDateTime printedAt;
 
-    /** Quantas vezes a encomenda foi impressa. Usado pelo UI para avisar de re-impressões. */
+    /** How many times the order has been printed. Used by the UI to warn about reprints. */
     @Column(name = "print_count", nullable = false)
     private int printCount = 0;
 
-    /** Username do operador que fez a última impressão. */
+    /** Username of the operator who made the last print. */
     @Column(name = "last_printed_by", length = 80)
     private String lastPrintedBy;
 
@@ -162,40 +162,40 @@ public class Order extends BaseEntity {
     private boolean reservationActive;
 
     // ─── Origem externa (docs/API_PUBLICA_WEBHOOKS_SPEC.md §3.4) ──────────────
-    /** Por onde entrou a encomenda; as do desktop ficam {@link OrderOrigin#DESKTOP}. */
+    /** Where the order came in from; desktop ones are {@link OrderOrigin#DESKTOP}. */
     @Enumerated(EnumType.STRING)
     @Column(name = "origin", nullable = false, length = 20,
             columnDefinition = "varchar(20) default 'DESKTOP' not null")
     private OrderOrigin origin = OrderOrigin.DESKTOP;
 
-    /** Nome da chave de API que a criou (ex.: "Loja online"); nulo nas do desktop. */
+    /** Name of the API key that created it (e.g. "Loja online"); null for desktop ones. */
     @Column(name = "origin_name", length = 120)
     private String originName;
 
-    /** Referência do sistema externo (número da encomenda na loja online); nulo nas do desktop. */
+    /** Reference in the external system (order number in the online store); null for desktop ones. */
     @Column(name = "external_reference", length = 80)
     private String externalReference;
 
-    /** Telefone de contacto do Consumidor Final que encomendou por um sistema externo. */
+    /** Contact phone of the Consumidor Final who ordered through an external system. */
     @Column(name = "contact_phone", length = 40)
     private String contactPhone;
 
-    /** Loja online (docs/LOJA_ONLINE_SPEC.md §3.5): "Levantamento — {loja}" ou "Entrega — {zona}"; nulo nas outras. */
+    /** Online store (docs/LOJA_ONLINE_SPEC.md §3.5): "Levantamento — {loja}" or "Entrega — {zona}"; null for the others. */
     @Column(name = "fulfilment_label", length = 120)
     private String fulfilmentLabel;
 
-    /** Morada do checkout da loja online, só na entrega ao domicílio. */
+    /** Online store checkout address, only for home delivery. */
     @Column(name = "delivery_address", length = 255)
     private String deliveryAddress;
 
-    /** SHA-256 do corpo que criou a encomenda pela API (§3.4.2): repetição igual → 200, diferente → 409. */
+    /** SHA-256 of the body that created the order via the API (§3.4.2): identical repeat -> 200, different -> 409. */
     @Column(name = "request_fingerprint", length = 64)
     private String requestFingerprint;
 
     @Version
     private long version;
 
-    /** Liberta o stock que a encomenda tinha prometido; nada muda se não houver reserva activa. */
+    /** Releases the stock the order had promised; nothing changes if there is no active reservation. */
     public void releaseReservation() {
         if (!reservationActive) {
             return;
@@ -210,12 +210,12 @@ public class Order extends BaseEntity {
     }
 
     /**
-     * Calcula e grava a data de entrega prometida. Regra pura de domínio, sem IO — mesmo molde do
+     * Calculates and stores the promised delivery date. Pure domain rule, no IO - same mould as
      * {@code Invoice.assignDueDate}.
      *
-     * @param confirmedOn data da confirmação (é daqui que o prazo conta, não da aprovação interna)
-     * @param days        dias acordados; <b>nulo deixa a data por definir</b>, que é o caso de quem
-     *                    não prometeu nenhuma (o comportamento de toda a base anterior à V45)
+     * @param confirmedOn confirmation date (the term counts from here, not from internal approval)
+     * @param days        agreed days; <b>null leaves the date undefined</b>, which is the case for
+     *                    orders that promised none (the behaviour of the whole base prior to V45)
      */
     public void assignExpectedDelivery(LocalDate confirmedOn, Integer days) {
         if (days == null) {
@@ -232,8 +232,8 @@ public class Order extends BaseEntity {
     }
 
     /**
-     * Passou a data prometida e a encomenda ainda não foi entregue nem fechada. O que já está
-     * facturado, expedido por guia ou cancelado não está em atraso — está feito.
+     * The promised date has passed and the order has not yet been delivered or closed. What is already
+     * invoiced, shipped by guide or cancelled is not late - it is done.
      */
     public boolean isDeliveryOverdue(LocalDate today) {
         if (today == null || expectedDeliveryDate == null || !today.isAfter(expectedDeliveryDate)) {
@@ -243,8 +243,8 @@ public class Order extends BaseEntity {
     }
 
     /**
-     * Estado anterior quando o estado gravado mudou desde a última leitura/gravação, e passa a lembrar o actual;
-     * vazio quando não mudou ou quando a encomenda acabou de ser criada (criar não é mudar de estado).
+     * Previous status when the stored status has changed since the last read/save, and it starts remembering the current one;
+     * empty when it did not change or when the order was just created (creating is not a status change).
      */
     public Optional<String> takePersistedStatusChange() {
         String previous = persistedStatus;
@@ -255,7 +255,7 @@ public class Order extends BaseEntity {
         return Optional.of(previous);
     }
 
-    /** Lembra o estado tal como ficou gravado (depois de ler ou de criar a encomenda). */
+    /** Remembers the status as it was stored (after reading or creating the order). */
     public void rememberPersistedStatus() {
         persistedStatus = status;
     }

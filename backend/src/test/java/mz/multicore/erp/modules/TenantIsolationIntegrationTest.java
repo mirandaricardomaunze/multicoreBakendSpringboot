@@ -55,8 +55,8 @@ class TenantIsolationIntegrationTest {
         int firstCompanyTaxRates = taxRateService.getAll().size();
 
         CurrentUserContext.setCurrentCompanyId(secondCompany);
-        // Cada empresa tem o seu "Consumidor Final" desde o arranque (WalkInClientBootstrap); fora dele,
-        // nenhum cliente da primeira empresa pode aparecer na segunda.
+        // Each company has its own "Consumidor Final" from startup (WalkInClientBootstrap); apart from it,
+        // no customer of the first company may appear in the second.
         assertTrue(comercialService.getAllClients().stream()
                 .allMatch(c -> mz.multicore.erp.modules.comercial.service.WalkInClientProvider.WALK_IN_TAX_ID.equals(c.taxId())));
         assertFalse(comercialService.getAllProducts().isEmpty());

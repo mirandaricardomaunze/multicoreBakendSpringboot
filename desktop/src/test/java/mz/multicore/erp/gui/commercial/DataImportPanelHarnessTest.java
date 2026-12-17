@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
 /**
- * Ecrã de importação e formulários que ela torna coerentes
+ * Import screen and the forms it makes consistent
  * (docs/IMPORTACAO_DADOS_HARNESS.md IMP-UI-01, IMP-UI-02, IMP-UI-03).
  */
 class DataImportPanelHarnessTest {
@@ -214,8 +214,8 @@ class DataImportPanelHarnessTest {
     }
 
     /**
-     * Corre o corpo na EDT:os instaladores do UIHelper.styleTable reagem aos eventos do modelo na EDT,
-     * e mexer na tabela fora dela dá corridas intermitentes no RowSorter.
+     * Runs the body on the EDT: UIHelper.styleTable's installers react to model events on the EDT,
+     * and touching the table outside it causes intermittent races in the RowSorter.
      */
     private static void onEdt(Runnable body) throws Exception {
         try {

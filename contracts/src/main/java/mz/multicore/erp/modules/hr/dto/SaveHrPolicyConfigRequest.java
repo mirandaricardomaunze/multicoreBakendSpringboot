@@ -8,10 +8,10 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 /**
- * Todos os valores são <b>opcionais</b> de propósito: uma empresa pode confirmar os prazos de
- * entrega com o contabilista esta semana e o direito a férias só no mês que vem. Obrigar a preencher
- * tudo de uma vez levaria a preencher à sorte, que é exactamente o que esta configuração existe
- * para evitar.
+ * All values are <b>optional</b> on purpose: a company may confirm the remittance deadlines
+ * with the accountant this week and the leave entitlement only next month. Forcing everything to be filled
+ * in at once would lead to guessing, which is exactly what this configuration exists
+ * to avoid.
  */
 public record SaveHrPolicyConfigRequest(
         @NotBlank(message = "Dê um nome a esta configuração.") String name,

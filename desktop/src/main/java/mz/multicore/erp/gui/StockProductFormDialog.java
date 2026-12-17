@@ -11,7 +11,7 @@ import javax.swing.*;
 import java.util.List;
 
 /**
- * Diálogos modais corporativos para criação e edição de artigos no catálogo de produtos.
+ * Corporate modal dialogs for creating and editing items in the product catalogue.
  */
 final class StockProductFormDialog {
 

@@ -28,7 +28,7 @@ class BrightButtonsHarnessTest {
         assertThat(UIHelper.BUTTON_NEUTRAL).isEqualTo(new Color(99, 102, 241));
     }
 
-    // TABELAS_CONSISTENCIA_SPEC regra 10: só a acção principal é cheia (verde). Secundário e "Actualizar" nascem de
+    // TABELAS_CONSISTENCIA_SPEC rule 10: only the main action is filled (green). Secondary and "Actualizar" start as
     // contorno — fora de um tableCardTop ficavam blocos azuis (galeria ao vivo, 2026-11-29).
     @Test
     void createSecondaryButtonIsOutline() {

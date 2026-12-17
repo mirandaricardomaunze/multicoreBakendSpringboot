@@ -9,12 +9,12 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 /**
- * Pedido para emitir uma cotação. Como na encomenda, o cliente é opcional — sem {@code clientId} a
- * proposta fica para "Consumidor Final" e {@code walkInName} serve de rótulo, sem criar registo.
+ * Request to issue a quotation. As with the order, the client is optional — without {@code clientId} the
+ * proposal is for "Consumidor Final" and {@code walkInName} serves as a label, without creating a record.
  *
- * <p>A validade entra em <b>dias</b> ("válida por 30 dias", que é como se cota); o documento grava
- * a <b>data</b> resultante. Prolongar depois é acto próprio e explícito
- * ({@code ExtendQuotationValidityRequest}), com permissão de gerente.
+ * <p>Validity is entered in <b>days</b> ("valid for 30 days", which is how quotes are given); the document stores
+ * the resulting <b>date</b>. Extending it afterwards is a separate, explicit act
+ * ({@code ExtendQuotationValidityRequest}), requiring manager permission.
  */
 public record CreateQuotationRequest(
         Long clientId,
@@ -35,7 +35,7 @@ public record CreateQuotationRequest(
         @Size(max = 200, message = "Prazo de entrega deve ter no máximo 200 caracteres.")
         String deliveryTerms,
 
-        /** Dias de entrega a contar da confirmação. Ausente = sem data prometida na conversão. */
+        /** Delivery days counted from confirmation. Absent = no promised date on conversion. */
         @Positive(message = "O prazo de entrega deve ser de pelo menos um dia.")
         Integer deliveryDays,
 

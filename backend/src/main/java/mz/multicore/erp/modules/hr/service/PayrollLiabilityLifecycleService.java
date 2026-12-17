@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
-/** Apuramento idempotente e entrega ao Estado das retenções da folha salarial. */
+/** Idempotent computation and remittance to the State of payroll withholdings. */
 @Component
 public class PayrollLiabilityLifecycleService {
 

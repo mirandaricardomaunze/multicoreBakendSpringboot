@@ -11,8 +11,8 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 
 /**
- * Construtor de componentes visuais, seletores de imagem e ligação de campos
- * dos formulários de produtos de stock.
+ * Builder of visual components, image selectors and field wiring
+ * for stock product forms.
  */
 final class StockProductFormBuilder {
 

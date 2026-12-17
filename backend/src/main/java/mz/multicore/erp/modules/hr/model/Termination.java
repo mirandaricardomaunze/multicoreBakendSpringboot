@@ -26,17 +26,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A cessação do vínculo e o <b>acerto final</b> que a acompanha.
- * Ver docs/RH_COMPLETO_SPEC.md §B3.
+ * Termination of the employment relationship and the <b>final settlement</b> that accompanies it.
+ * See docs/RH_COMPLETO_SPEC.md §B3.
  *
- * <p><b>O que isto substitui:</b> {@code changeEmployeeStatus(id, "TERMINATED")} — uma String, e
- * nada mais acontecia. O colaborador que saía tinha direito a proporcionais que o sistema já sabia
- * calcular (13.º, férias não gozadas) e nunca calculava neste contexto.
+ * <p><b>What this replaces:</b> {@code changeEmployeeStatus(id, "TERMINATED")}, a String, and
+ * nothing else happened. The departing employee was entitled to pro-rata amounts that the system already knew how to
+ * calculate (13th month, untaken vacation) and never calculated in this context.
  *
- * <p><b>As linhas são gravadas, ao contrário dos totais do ponto</b>, e isso é deliberado: um acerto
- * é um <b>documento</b>. O que foi acordado e pago naquele dia não pode mudar porque o direito a
- * férias da empresa mudou no ano seguinte — mesma razão pela qual a {@code InvoiceLine} fotografa o
- * custo (V37) e a fatura fotografa o preço.
+ * <p><b>The lines are stored, unlike the time sheet totals</b>, and that is deliberate: a settlement
+ * is a <b>document</b>. What was agreed and paid on that day cannot change because the company's
+ * vacation entitlement changed the following year; same reason {@code InvoiceLine} snapshots the
+ * cost (V37) and the invoice snapshots the price.
  */
 @Entity
 @Table(name = "terminations", uniqueConstraints = {
@@ -58,7 +58,7 @@ public class Termination extends BaseEntity {
     @JoinColumn(name = "employee_id", nullable = false)
     private Employee employee;
 
-    /** Cessa-se um contrato. Nulo só para quem saiu sem contrato registado (anterior ao B1). */
+    /** The contract being terminated. Null only for someone who left with no registered contract (prior to B1). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contract_id")
     private EmploymentContract contract;
@@ -107,9 +107,9 @@ public class Termination extends BaseEntity {
     }
 
     /**
-     * Recalcula os totais a partir das linhas. <b>O líquido pode ser negativo</b> — quem sai com um
-     * empréstimo maior do que os proporcionais fica a dever à empresa, e esconder isso num zero
-     * fingiria que a dívida desapareceu com a saída.
+     * Recomputes the totals from the lines. <b>The net amount may be negative</b>: someone leaving with a
+     * loan larger than the pro-rata amounts owes the company, and hiding that in a zero would
+     * pretend the debt disappeared with the departure.
      */
     public void recalculateTotals() {
         totalEarnings = lines.stream().filter(TerminationSettlementLine::isEarning)

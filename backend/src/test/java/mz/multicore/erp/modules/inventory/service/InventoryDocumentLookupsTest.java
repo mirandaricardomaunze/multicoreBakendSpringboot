@@ -35,8 +35,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * MD-I04 — quebras, transferências, lotes e movimentos lidos fora do inventário só pelos Lookups do
- * inventário (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * MD-I04: breakages, transfers, batches and movements read outside inventory only through the inventory
+ * Lookups (docs/MODULE_DECOUPLING_SPEC.md §2).
  */
 class InventoryDocumentLookupsTest {
 
@@ -134,7 +134,7 @@ class InventoryDocumentLookupsTest {
         }
     }
 
-    /** Nenhum módulo fora do inventário importa os repositórios de quebras, transferências, lotes ou movimentos. */
+    /** No module outside inventory imports the breakage, transfer, batch or movement repositories. */
     @Test
     void foraDoInventario_naoHaRepositoriosDeQuebrasTransferenciasLotesMovimentos() throws IOException {
         List<String> repos = List.of("inventory.repository.StockWasteRepository",

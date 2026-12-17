@@ -31,8 +31,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Formulário embebido reutilizado para criar e editar cotações no padrão PHC.
- * Delega o cabeçalho para {@link QuotationEditorHeaderForm} e cálculos para {@link QuotationEditorRowCalculator}.
+ * Embedded form reused to create and edit quotations in the PHC pattern.
+ * Delegates the header to {@link QuotationEditorHeaderForm} and calculations to {@link QuotationEditorRowCalculator}.
  */
 final class QuotationEditorForm {
 

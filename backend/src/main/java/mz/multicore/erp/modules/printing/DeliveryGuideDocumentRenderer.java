@@ -32,7 +32,7 @@ public class DeliveryGuideDocumentRenderer {
 
     private final LineRowMapper lineRowMapper;
     private final DocumentConfigService documentConfigService;
-    /** Nulo quando o PDF não imprime a prova de entrega (ver {@link #withoutDeliveryProof}). */
+    /** Null when the PDF does not print the proof of delivery (see {@link #withoutDeliveryProof}). */
     private final DeliveryProofService proofService;
 
     public DeliveryGuideDocumentRenderer(LineRowMapper lineRowMapper, DocumentConfigService documentConfigService,
@@ -42,7 +42,7 @@ public class DeliveryGuideDocumentRenderer {
         this.proofService = proofService;
     }
 
-    /** Sem prova de entrega (testes e usos que não a imprimem). */
+    /** Without proof of delivery (tests and uses that do not print it). */
     public static DeliveryGuideDocumentRenderer withoutDeliveryProof(LineRowMapper lineRowMapper,
                                                                      DocumentConfigService documentConfigService) {
         return new DeliveryGuideDocumentRenderer(lineRowMapper, documentConfigService, null);

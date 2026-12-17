@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Widget executivo unificado (Dashboard 360° - Pulso Estratégico da Empresa).
+ * Unified executive widget (360° Dashboard: Strategic Pulse of the Company).
  */
 public class StrategicPulseWidget extends ModernPanel {
 

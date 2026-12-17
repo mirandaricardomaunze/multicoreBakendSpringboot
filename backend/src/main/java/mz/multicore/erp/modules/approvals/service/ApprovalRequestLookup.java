@@ -9,8 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Porta de leitura dos pedidos de aprovação para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
- * Pedir, aprovar e rejeitar passa pelo {@link ApprovalService}.
+ * Read port for approval requests, for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Requesting, approving and rejecting go through {@link ApprovalService}.
  */
 @Service
 @Transactional(readOnly = true)
@@ -22,7 +22,7 @@ public class ApprovalRequestLookup {
         this.requestRepository = requestRepository;
     }
 
-    /** Pedidos da empresa no estado indicado. */
+    /** Company requests in the given status. */
     public List<ApprovalRequest> listForCompanyByStatus(Long companyId, ApprovalStatus status) {
         if (companyId == null || status == null) {
             return List.of();
@@ -30,7 +30,7 @@ public class ApprovalRequestLookup {
         return requestRepository.findByCompanyIdAndStatus(companyId, status);
     }
 
-    /** Pedidos da empresa sobre um documento concreto (tipo + id) no estado indicado. */
+    /** Company requests about a specific document (type + id) in the given status. */
     public List<ApprovalRequest> listForDocument(Long companyId, String documentType, Long documentId,
                                                  ApprovalStatus status) {
         if (companyId == null || documentType == null || documentId == null || status == null) {

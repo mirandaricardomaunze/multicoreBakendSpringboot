@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Coordenador de apresentação, renderização e Quick Peek das categorias de produto.
+ * Coordinator for presentation, rendering and Quick Peek of product categories.
  */
 public final class StockCategoriesViewCoordinator {
 

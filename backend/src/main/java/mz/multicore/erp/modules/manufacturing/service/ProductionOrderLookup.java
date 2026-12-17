@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Porta de leitura das ordens de produção para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Read port for production orders for other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
  */
 @Service
 @Transactional(readOnly = true)
@@ -20,7 +20,7 @@ public class ProductionOrderLookup {
         this.productionOrderRepository = productionOrderRepository;
     }
 
-    /** Ordens de produção da empresa, das mais recentes para as mais antigas. */
+    /** The company's production orders, from most recent to oldest. */
     public List<ProductionOrder> listForCompany(Long companyId) {
         if (companyId == null) {
             return List.of();

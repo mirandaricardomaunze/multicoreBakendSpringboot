@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Custos de Importação (série CI, docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4): pré-visualização por artigo sem
- * gravar e confirmação, sempre na empresa activa e com os perfis que registam compras.
+ * Import costs (series CI, docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4): per-item preview without saving,
+ * and confirmation, always on the active company and with the roles that register purchases.
  */
 @RestController
 @RequestMapping("/api/purchases/landed-costs")

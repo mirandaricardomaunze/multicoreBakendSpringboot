@@ -39,7 +39,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes de cobertura do Centro de Reconciliação Bancária & Importação de Extractos.
+ * Coverage tests for the Bank Reconciliation & Statement Import Centre.
  */
 class BankReconciliationHarnessTest {
 
@@ -160,7 +160,7 @@ class BankReconciliationHarnessTest {
 
         when(statementRepository.findByIdAndCompanyId(101L, COMPANY_ID)).thenReturn(Optional.of(st));
 
-        // Transação no sistema com mesmo valor na janela de datas
+        // Transaction in the system with the same amount within the date window
         TreasuryTransaction tx = new TreasuryTransaction();
         tx.setId(501L);
         tx.setTransactionType(TransactionType.DEBIT); // entrada de fundos
@@ -250,7 +250,7 @@ class BankReconciliationHarnessTest {
         assertEquals(new BigDecimal("125000.00"), summary.systemBalance());
         assertEquals(0, summary.difference().compareTo(BigDecimal.ZERO));
 
-        // Testar renderização do PDF oficial em OpenPDF
+        // Test rendering of the official PDF in OpenPDF
         byte[] pdfBytes = printService.render(COMPANY_ID, 103L);
         assertNotNull(pdfBytes);
         assertTrue(pdfBytes.length > 500);

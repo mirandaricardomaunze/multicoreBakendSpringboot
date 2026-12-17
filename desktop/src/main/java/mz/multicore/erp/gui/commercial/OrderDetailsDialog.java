@@ -19,8 +19,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
 /**
- * Ficha executiva e apresentação detalhada de uma encomenda (Order Detail View).
- * Utiliza o componente canónico {@link ExecutiveDetailDialog} para uma experiência visual uniforme.
+ * Executive profile and detailed presentation of an order (Order Detail View).
+ * Uses the canonical {@link ExecutiveDetailDialog} component for a uniform visual experience.
  */
 public final class OrderDetailsDialog {
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");

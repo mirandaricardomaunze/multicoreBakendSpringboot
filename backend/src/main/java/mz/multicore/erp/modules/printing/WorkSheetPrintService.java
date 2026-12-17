@@ -8,10 +8,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * PDF da Folha de Obra de assistência técnica — o papel que o técnico deixa assinado no cliente.
+ * PDF of the technical-assistance Job Sheet: the paper the technician leaves signed at the customer's.
  *
- * <p><b>Não é documento fiscal.</b> Os valores saem sem IVA e o rodapé di-lo — o que o cliente
- * paga sai na factura emitida a partir desta folha ("Faturar Folha de Obra").
+ * <p><b>Not a fiscal document.</b> Amounts are shown without VAT and the footer says so. What the customer
+ * pays appears on the invoice issued from this sheet ("Faturar Folha de Obra").
  */
 @Service
 public class WorkSheetPrintService {

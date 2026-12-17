@@ -28,7 +28,7 @@ import java.util.List;
 import static mz.multicore.erp.modules.movimentos.service.MovimentoSummarizer.*;
 
 /**
- * Coletor de movimentos comerciais a partir dos repositórios do sistema.
+ * Collector of commercial movements from the system's repositories.
  */
 @Component
 public class MovimentoCollector {

@@ -10,10 +10,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Harness AA-01..02:
- * Valida a conformidade canónica dos módulos de Administração, Aprovações, Risco e CRM:
- * - Ausência de GridBagLayout em filtros de tabelas
- * - Calibração de larguras de coluna com UIHelper.ensureHeadersFit
- * - Instalação de Quick Peek silencioso com tecla Espaço
+ * Validates canonical compliance of the Administration, Approvals, Risk and CRM modules:
+ * - No GridBagLayout in table filters
+ * - Column width calibration with UIHelper.ensureHeadersFit
+ * - Installation of silent Quick Peek with the Space key
  */
 class AdminApprovalsUnifiedHarnessTest {
 

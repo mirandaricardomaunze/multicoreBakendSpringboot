@@ -16,9 +16,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Cliente HTTP para a área fiscal ({@code /api/fiscal}) + impressões fiscais ({@code /api/print}).
- * Colapsa num só cliente os vários serviços que o {@code FiscalPanel} usava em processo (taxas,
- * retenções, apuramento IVA, mapa salarial, SAF-T). Espelha o padrão do {@link ComercialApiClient}.
+ * HTTP client for the fiscal area ({@code /api/fiscal}) + fiscal printouts ({@code /api/print}).
+ * Collapses into a single client the several services that {@code FiscalPanel} used in-process (rates,
+ * withholdings, IVA assessment, salary map, SAF-T). Mirrors the pattern of {@link ComercialApiClient}.
  */
 @Component
 @Profile("desktop")
@@ -70,7 +70,7 @@ public class FiscalApiClient {
         clientFactory.authenticatedClient().post("/api/fiscal/tax-rates/" + id + "/activate", null);
     }
 
-    // ─── Retenções na fonte ──────────────────────────────────────────────────
+    // ─── Withholding taxes ──────────────────────────────────────────────────
     public List<WithholdingRecordDTO> getWithholdings(Long companyId) {
         return clientFactory.authenticatedClient()
                 .getList("/api/fiscal/withholdings?companyId=" + companyId, WithholdingRecordDTO.class);

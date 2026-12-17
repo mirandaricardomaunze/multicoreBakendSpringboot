@@ -77,7 +77,7 @@ final class PosSuspendedSaleActions {
                 error -> owner.showPosNotice(FeedbackType.ERROR, "Não foi possível retomar a venda", error.getMessage()));
     }
 
-    /** A venda só sai da espera depois de voltar ao carrinho. */
+    /** The sale only leaves the held state after returning to the cart. */
     void apply(PosSuspendedSale sale, List<ProductDTO> products) {
         if (!owner.cartItems.isEmpty()) {
             owner.showPosNotice(FeedbackType.WARNING, "Carrinho em uso", "A venda continua em espera.");

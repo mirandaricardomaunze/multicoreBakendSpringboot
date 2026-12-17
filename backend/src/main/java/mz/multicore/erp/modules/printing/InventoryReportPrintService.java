@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Fachada para emissão PDF A4 do relatório de Inventário de Stock. */
+/** Facade for issuing the Stock Inventory report as an A4 PDF. */
 @Service
 public class InventoryReportPrintService {
 
@@ -35,7 +35,7 @@ public class InventoryReportPrintService {
         this.documentRenderer = documentRenderer;
     }
 
-    /** Construtor retrocompatível preservado para testes e integrações existentes. */
+    /** Backward-compatible constructor kept for existing tests and integrations. */
     public InventoryReportPrintService(StockLookup stockLookup,
                                        WarehouseLookup warehouseLookup,
                                        CompanyService companyService) {

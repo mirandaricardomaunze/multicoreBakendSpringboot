@@ -39,21 +39,21 @@ public class Stock {
     private BigDecimal quantity = BigDecimal.ZERO;
 
     /**
-     * Quantidade tal como estava na base quando a transacção pegou nesta linha (lida, ou zero quando a linha é
-     * criada) — serve só para saber, antes do commit, se o disponível cruzou o zero e avisar com
-     * {@code StockAvailabilityChangedEvent} (WH-02). Não é coluna.
+     * Quantity as it was in the database when the transaction picked up this row (read, or zero when the row is
+     * created). Used only to know, before commit, whether availability crossed zero and to notify with
+     * {@code StockAvailabilityChangedEvent} (WH-02). Not a column.
      */
     @Transient
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)
     private BigDecimal quantityAtStart;
 
-    /** Lembra a quantidade com que a transacção começou (ao ler a linha, ou zero ao criá-la). */
+    /** Remembers the quantity the transaction started with (when reading the row, or zero when creating it). */
     public void rememberQuantityAtStart(BigDecimal value) {
         quantityAtStart = value == null ? BigDecimal.ZERO : value;
     }
 
-    /** Quantidade com que a transacção começou; a actual quando nada foi lembrado. */
+    /** Quantity the transaction started with; the current one when nothing was remembered. */
     public BigDecimal quantityAtStart() {
         return quantityAtStart == null ? quantity : quantityAtStart;
     }

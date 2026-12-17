@@ -4,8 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Resumo da assinatura para a própria empresa (assinante). Só-leitura. {@code daysRemaining} é
- * negativo se já expirou e {@code null} se não houver validade definida.
+ * Subscription summary for the company itself (the subscriber). Read-only. {@code daysRemaining} is
+ * negative if it has already expired and {@code null} if no expiry is defined.
  */
 public record MySubscriptionDTO(
         String companyName,

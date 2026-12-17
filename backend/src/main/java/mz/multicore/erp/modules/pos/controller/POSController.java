@@ -83,8 +83,8 @@ public class POSController {
 
     @PostMapping("/checkout")
     public ResponseEntity<InvoiceDTO> checkout(@RequestBody @Valid POSCheckoutRequest request) {
-        // Rede de segurança: se dois postos colidirem na MESMA linha (stock/tesouraria) no mesmo
-        // instante, repete a venda numa transação nova em vez de falhar na cara do operador.
+        // Safety net: if two terminals collide on the SAME row (stock/treasury) at the same
+        // instant, retry the sale in a new transaction instead of failing in the operator's face.
         return ResponseEntity.ok(concurrencyRetry.run(() -> comercialService.toDTO(posService.checkout(request))));
     }
 
@@ -98,7 +98,7 @@ public class POSController {
         return ResponseEntity.ok(posService.getVoucher(code, companyId));
     }
 
-    /** Regista um pagamento posterior (fiado) sobre uma fatura em dívida. */
+    /** Records a later payment (on credit) against an invoice in debt. */
     @PostMapping("/invoices/{invoiceId}/late-payment")
     public ResponseEntity<Void> registerLatePayment(@PathVariable Long invoiceId,
                                                     @RequestBody @Valid PosPaymentRequest request) {
@@ -126,14 +126,14 @@ public class POSController {
             @PathVariable Long sessionId,
             @RequestBody @Valid ShiftHandoverRequest request
     ) {
-        // Garante que o sessionId do path é usado (segurança)
+        // Ensures the path sessionId is used (security)
         ShiftHandoverRequest safe = new ShiftHandoverRequest(
                 sessionId, request.outgoingOperator(), request.incomingOperator(),
                 request.countedCash(), request.cashBreakdownJson(), request.notes());
         return ResponseEntity.ok(posService.performShiftHandover(safe));
     }
 
-    /** Lista de reconciliações de passagem de turno de uma sessão. */
+    /** List of shift handover reconciliations of a session. */
     @GetMapping("/sessions/{sessionId}/shift-reconciliations")
     public ResponseEntity<List<ShiftReconciliationDTO>> getShiftReconciliations(
             @PathVariable Long sessionId

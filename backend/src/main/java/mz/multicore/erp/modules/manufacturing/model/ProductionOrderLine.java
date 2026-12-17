@@ -8,7 +8,7 @@ import mz.multicore.erp.modules.comercial.model.Product;
 import java.math.BigDecimal;
 
 /**
- * Linha de componente consumido dentro de uma Ordem de Produção.
+ * Line of a component consumed within a Production Order.
  */
 @Entity
 @Table(name = "production_order_lines")

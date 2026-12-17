@@ -5,8 +5,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Constrói o {@link ScaleBarcodeParser} a partir de {@code retail.scale.*} (ver
- * {@code application.properties}). Mantém a configuração fora do código e o parser puro/testável.
+ * Builds the {@link ScaleBarcodeParser} from {@code retail.scale.*} (see
+ * {@code application.properties}). Keeps the configuration out of the code and the parser pure/testable.
  */
 @Configuration
 public class ScaleConfig {

@@ -7,8 +7,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Driver de comunicação e gestão de tramas de peso para balanças USB / Serial COM no POS.
- * Suporta leitura contínua, tramas ASCII standard (NCI / Toledo / STX-ETX), tara e simulação.
+ * Communication driver and weight-frame handling for USB / Serial COM scales at the POS.
+ * Supports continuous reading, standard ASCII frames (NCI / Toledo / STX-ETX), tare and simulation.
  */
 public class SerialScaleReader {
 
@@ -71,8 +71,8 @@ public class SerialScaleReader {
     }
 
     /**
-     * Efetua o parse de uma trama bruta lida da porta Serial COM (formato NCI / Toledo ou simples).
-     * Exemplo de trama NCI: "\u000200001.450kg\r" ou "1.450"
+     * Parses a raw frame read from the Serial COM port (NCI / Toledo format or plain).
+     * Example NCI frame: "\u000200001.450kg\r" or "1.450"
      */
     public ScaleReading parseRawFrame(String rawFrame) {
         if (rawFrame != null) {
@@ -107,14 +107,14 @@ public class SerialScaleReader {
         }
     }
 
-    /** Define manualmente um peso simulado (útil para desenvolvimento, testes e checkout sem hardware físico). */
+    /** Manually sets a simulated weight (useful for development, tests and checkout without physical hardware). */
     public void setSimulatedWeight(BigDecimal weightKg, boolean stable) {
         BigDecimal weight = weightKg != null ? weightKg.setScale(3, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(3, RoundingMode.HALF_UP);
         ScaleStatus status = stable ? ScaleStatus.STABLE : ScaleStatus.UNSTABLE;
         updateReading(new ScaleReading(weight, status, "kg", System.currentTimeMillis()));
     }
 
-    /** Aplica a tara do peso actual presente na balança. */
+    /** Applies the tare of the weight currently on the scale. */
     public void applyTare() {
         ScaleReading current = currentReading.get();
         if (current.status() == ScaleStatus.STABLE) {

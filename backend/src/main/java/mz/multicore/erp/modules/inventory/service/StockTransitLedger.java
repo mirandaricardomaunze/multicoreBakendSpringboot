@@ -16,9 +16,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Razão físico do stock em trânsito: grava os movimentos {@code TRANSFER} de cada perna (saída,
- * entrada, devolução à origem) e ajusta o saldo com o bloqueio pessimista de reserva.
- * Ver {@code docs/STOCK_TRANSFER_TRANSIT_SERVICE_DECOMPOSITION_SPEC.md}.
+ * Physical ledger of in-transit stock: records the {@code TRANSFER} movements of each leg (outflow,
+ * inflow, return to source) and adjusts the balance with the pessimistic reservation lock.
+ * See {@code docs/STOCK_TRANSFER_TRANSIT_SERVICE_DECOMPOSITION_SPEC.md}.
  */
 @Component
 public class StockTransitLedger {
@@ -31,7 +31,7 @@ public class StockTransitLedger {
         this.stockMovementRepository = stockMovementRepository;
     }
 
-    /** Saldo agregado actual (ou {@code null} se não existir linha de stock) para materializar lotes legados. */
+    /** Current aggregate balance (or {@code null} if there is no stock row) used to materialize legacy batches. */
     public BigDecimal currentQuantity(Product product, Warehouse warehouse) {
         return stockRepository.findByProductIdAndWarehouseId(product.getId(), warehouse.getId())
                 .map(Stock::getQuantity)

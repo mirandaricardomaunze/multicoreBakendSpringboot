@@ -127,7 +127,7 @@ class QualityModuleUiHarnessTest {
         assertTrue(asDialog.getHeight() <= 650, "Altura do diálogo de atribuição não pode estourar ecrã");
         assertFalse(containsEmoji(asDialog.getTitle()), "Título do diálogo de atribuição não pode conter emojis");
 
-        // Verifica presença de DateField com botão de calendário
+        // Checks for a DateField with a calendar button
         mz.multicore.erp.gui.components.DateField dateField = findComponent(asDialog, mz.multicore.erp.gui.components.DateField.class);
         assertNotNull(dateField, "Diálogo de atribuição deve possuir DateField com seletor de calendário");
         assertNotNull(dateField.getCalendarButton(), "DateField deve possuir trailing calendar button");

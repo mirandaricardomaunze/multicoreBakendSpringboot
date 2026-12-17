@@ -21,16 +21,16 @@ import java.awt.image.BufferedImage;
 import java.nio.file.Path;
 
 /**
- * Fotografa os <b>diálogos</b> do RH que vivem fora dos separadores: evolução salarial, documentos
- * do colaborador e justificação de faltas.
+ * Photographs the HR <b>dialogs</b> that live outside the tabs: salary history, employee
+ * documents and absence justification.
  *
- * <p>Irmão do {@link HRPanelScreenshotDriver}, que só cobre separadores, e do
- * {@code OccupationalHealthScreensDriver}. Existe porque estes ecrãs são <b>diálogos por
- * colaborador</b> — decisão do §B4 — e por isso nunca aparecem numa fotografia de separador. Foi
- * exactamente aí que se esconderam os defeitos de layout da saúde ocupacional.
+ * <p>Sibling of {@link HRPanelScreenshotDriver}, which only covers tabs, and of
+ * {@code OccupationalHealthScreensDriver}. It exists because these screens are <b>per-employee
+ * dialogs</b> — a decision of §B4 — and therefore never appear in a tab photograph. That is
+ * exactly where the layout defects of occupational health were hiding.
  *
- * <p>Instala o tema como o {@code DesktopLauncher} faz. Sem isso, fotografa com o Look&amp;Feel de
- * fábrica e faz parecer defeito dos ecrãs o que é falta de arranque do driver.
+ * <p>It installs the theme as {@code DesktopLauncher} does. Without that, it photographs with the factory Look&amp;Feel and
+ * makes what is a missing driver startup step look like a defect of the screens.
  */
 public final class HREmployeeDialogsDriver {
 
@@ -57,8 +57,8 @@ public final class HREmployeeDialogsDriver {
         EmployeeDTO employee = hr.getAllEmployees().stream().findFirst().orElseThrow();
         System.out.println("[driver] " + company.name() + " · colaborador " + employee.name());
 
-        // Justificar uma falta precisa de uma falta seleccionada. Sem isto o diálogo não abre e o
-        // driver reportava "não abriu diálogo nenhum" como se fosse defeito do ecrã.
+        // Justifying an absence needs an absence to be selected. Without this the dialog does not open and the
+        // driver reported "no dialog opened" as if it were a defect of the screen.
         AbsenceDTO absence = hr.getAllAbsences().stream().findFirst().orElse(null);
         System.out.println("[driver] falta para justificar: "
                 + (absence == null ? "NENHUMA — semeie uma antes de correr" : absence.employeeName()));
@@ -69,7 +69,7 @@ public final class HREmployeeDialogsDriver {
             UIHelper.loadAndApplySavedTheme();
             JFrame frame = new JFrame("Driver Diálogos RH");
             UIHelper.registerMainWindow(frame);
-            // O driver fotografa ecrãs; não imprime. Sem cliente de impressão, o botão
+            // The driver photographs screens; it does not print. Without a print client, the button
             // "Exportar PDF" diz-lhe isso em vez de estoirar.
             HRPanel panel = new HRPanel(hr, null);
             frame.setContentPane(panel);

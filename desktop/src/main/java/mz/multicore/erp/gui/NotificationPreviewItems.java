@@ -6,7 +6,7 @@ import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import java.util.function.Consumer;
 
-/** Itens do popup de pré-visualização do sino: entrada por notificação (abrir / marcar como lida) e linhas informativas. */
+/** Items of the bell's preview popup: an entry per notification (open / mark as read) and informational lines. */
 final class NotificationPreviewItems {
 
     private static final int MAX_TITLE_LENGTH = 44;
@@ -20,7 +20,7 @@ final class NotificationPreviewItems {
         return item;
     }
 
-    /** Submenu de uma notificação por ler, com "Abrir módulo" e "Marcar como lida". */
+    /** Submenu of an unread notification, with "Abrir módulo" and "Marcar como lida". */
     static JMenu itemMenu(NotificationFeed.NotificationItem item, Consumer<String> onNavigate, Runnable onMarkRead) {
         JMenu itemMenu = new JMenu(item.type() + " · " + shorten(item.title(), MAX_TITLE_LENGTH));
         itemMenu.setToolTipText(item.detail());

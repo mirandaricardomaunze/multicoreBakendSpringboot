@@ -8,9 +8,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 /**
- * Comandos de escrita de facturas para os outros módulos (POS, tesouraria, adiantamentos): bloqueiam e
- * gravam por aqui, nunca pelo {@link InvoiceRepository} (docs/MODULE_DECOUPLING_SPEC.md §2).
- * Leitura: {@link InvoiceLookup}.
+ * Invoice write commands for the other modules (POS, treasury, advances): they lock and
+ * save through here, never through {@link InvoiceRepository} (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Reading: {@link InvoiceLookup}.
  */
 @Service
 @Transactional
@@ -22,7 +22,7 @@ public class InvoiceCommandService {
         this.invoiceRepository = invoiceRepository;
     }
 
-    /** Bloqueia a factura (PESSIMISTIC_WRITE) já filtrada pela empresa, para liquidar/anular sem corridas. */
+    /** Locks the invoice (PESSIMISTIC_WRITE) already filtered by company, to settle/cancel without races. */
     public Optional<Invoice> lockForCompany(Long id, Long companyId) {
         return invoiceRepository.lockByIdAndCompanyId(id, companyId);
     }

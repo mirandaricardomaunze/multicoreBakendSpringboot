@@ -13,13 +13,13 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Trava força-bruta no login:
- * 1. Nível Utilizador: após {@code maxAttempts} (padrão 5) falhas seguidas para um utilizador,
- *    bloqueia-o durante {@code lockoutMinutes} (padrão 15).
- * 2. Nível IP de Origem: após {@code maxIpAttempts} (padrão 30) falhas a partir do mesmo IP,
- *    bloqueia o IP durante {@code lockoutMinutes}.
- * Um login com sucesso limpa só o contador do utilizador: o do IP expira sozinho, para uma conta
- * válida não servir para apagar as tentativas contra outras contas.
+ * Brute-force guard on login:
+ * 1. User level: after {@code maxAttempts} (default 5) consecutive failures for a user,
+ *    locks the user out for {@code lockoutMinutes} (default 15).
+ * 2. Source IP level: after {@code maxIpAttempts} (default 30) failures from the same IP,
+ *    locks the IP out for {@code lockoutMinutes}.
+ * A successful login clears only the user's counter: the IP's counter expires on its own, so that a valid
+ * account cannot be used to wipe the attempts made against other accounts.
  */
 @Component
 public class LoginRateLimiter {
@@ -59,11 +59,11 @@ public class LoginRateLimiter {
         this.maxTrackedKeys = Math.max(2, maxTrackedKeys);
     }
 
-    /** Lança se o utilizador ou o IP estiverem bloqueados por excesso de tentativas falhadas. */
+    /** Throws if the user or the IP is locked out due to too many failed attempts. */
     public void checkAllowed(String username, String clientIp) {
         Instant now = clock.instant();
 
-        // 1. Verificação ao nível de IP
+        // 1. IP-level check
         if (clientIp != null && !clientIp.isBlank()) {
             Attempt ipAttempt = attempts.get(ipKey(clientIp));
             if (ipAttempt != null && ipAttempt.lockedUntil != null && now.isBefore(ipAttempt.lockedUntil)) {
@@ -73,7 +73,7 @@ public class LoginRateLimiter {
             }
         }
 
-        // 2. Verificação ao nível de Utilizador
+        // 2. User-level check
         Attempt userAttempt = attempts.get(userKey(username, clientIp));
         if (userAttempt != null && userAttempt.lockedUntil != null && now.isBefore(userAttempt.lockedUntil)) {
             long mins = Duration.between(now, userAttempt.lockedUntil).toMinutes() + 1;
@@ -87,12 +87,12 @@ public class LoginRateLimiter {
         checkAllowed(username, null);
     }
 
-    /** Regista uma tentativa falhada para o utilizador e para o IP. Ao atingir o limite, bloqueia. */
+    /** Records a failed attempt for the user and for the IP. Locks out when the limit is reached. */
     public synchronized void recordFailure(String username, String clientIp) {
         Instant now = clock.instant();
         prune(now);
 
-        // O limite por utilizador e origem nao permite a uma origem bloquear outra.
+        // The per-user-and-origin limit does not let one origin lock out another.
         attempts.compute(userKey(username, clientIp), (k, a) -> {
             if (a == null || !now.isBefore(a.lastSeen.plus(lockout))) {
                 a = new Attempt();
@@ -127,7 +127,7 @@ public class LoginRateLimiter {
         recordFailure(username, null);
     }
 
-    /** Login com sucesso → limpa o contador do utilizador; o do IP mantém-se. */
+    /** Successful login → clears the user's counter; the IP's counter is kept. */
     public void recordSuccess(String username, String clientIp) {
         attempts.remove(userKey(username, clientIp));
     }

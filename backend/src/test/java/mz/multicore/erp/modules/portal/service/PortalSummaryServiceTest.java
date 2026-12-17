@@ -33,7 +33,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** PG-07 — conteúdo do resumo do painel do portal (PORTAL_GESTOR_SPEC §3.3). */
+/** PG-07: content of the portal dashboard summary (PORTAL_GESTOR_SPEC §3.3). */
 class PortalSummaryServiceTest {
 
     private static final Long COMPANY = 7L;

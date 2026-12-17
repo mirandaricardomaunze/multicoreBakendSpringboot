@@ -6,10 +6,10 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Colunas comuns das dívidas em aberto importadas, de clientes (SI, IMPORTACAO_DADOS_SPEC §5.2) e a fornecedores (SIF,
- * §5.3), e as regras que as duas partilham: {@code numero_original} obrigatório, {@code data} não futura,
- * {@code vencimento} ≥ {@code data}, {@code valor_em_divida} &gt; 0. Lê pela ordem das colunas do modelo: o primeiro
- * problema da linha é o que se reporta, na coluna certa.
+ * Columns common to the imported open debts, from clients (SI, IMPORTACAO_DADOS_SPEC §5.2) and to suppliers (SIF,
+ * §5.3), and the rules both share: {@code numero_original} required, {@code data} not in the future,
+ * {@code vencimento} ≥ {@code data}, {@code valor_em_divida} &gt; 0. Reads in template column order: the first
+ * problem in the row is the one reported, on the right column.
  */
 final class OpeningDebtColumns {
 
@@ -19,17 +19,17 @@ final class OpeningDebtColumns {
     static final String AMOUNT = "valor_em_divida";
     static final String DESCRIPTION = "descricao";
 
-    /** Obrigatórias depois da coluna do NUIT da contraparte, pela ordem do modelo. */
+    /** Required after the counterparty's NUIT column, in template order. */
     static final List<String> REQUIRED_AFTER_PARTY = List.of(ORIGINAL_NUMBER, DATE, DUE_DATE, AMOUNT);
     static final List<String> OPTIONAL_COLUMNS = List.of(DESCRIPTION);
 
-    /** Valores de uma dívida já validados. */
+    /** Values of an already validated debt. */
     record Values(String originalNumber, LocalDate date, LocalDate dueDate, BigDecimal amount, String description) {
     }
 
     private final ImportValueParser parser = new ImportValueParser();
 
-    /** Colunas obrigatórias do modelo: o NUIT da contraparte seguido das comuns. */
+    /** Required template columns: the counterparty's NUIT followed by the common ones. */
     static List<String> requiredColumns(String partyTaxIdColumn) {
         return Stream.concat(Stream.of(partyTaxIdColumn), REQUIRED_AFTER_PARTY.stream()).toList();
     }

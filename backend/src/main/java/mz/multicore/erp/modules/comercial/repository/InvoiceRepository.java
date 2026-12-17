@@ -45,13 +45,13 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
     List<Invoice> findOutstandingWithClient(@Param("companyId") Long companyId,
                                           @Param("statuses") Collection<InvoiceStatus> statuses);
 
-    /** Chave do Saldo Inicial importado: cliente + número original, na empresa (IMPORTACAO_DADOS_SPEC §5.2). */
+    /** Key of the imported Saldo Inicial: customer + original number, within the company (IMPORTACAO_DADOS_SPEC §5.2). */
     boolean existsByCompanyIdAndClientIdAndOriginalNumber(Long companyId, Long clientId, String originalNumber);
 
-    /** Página de faturas da empresa, da mais recente para a mais antiga. */
+    /** Page of the company's invoices, most recent to oldest. */
     Page<Invoice> findByCompanyIdOrderByCreatedAtDesc(Long companyId, Pageable pageable);
 
-    /** Serializa liquidação/anulação da mesma fatura e aplica o tenant no próprio SELECT. */
+    /** Serialises settlement/cancellation of the same invoice and applies the tenant in the SELECT itself. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select i from Invoice i where i.id = :id and i.company.id = :companyId")
     Optional<Invoice> lockByIdAndCompanyId(@Param("id") Long id, @Param("companyId") Long companyId);
@@ -60,7 +60,7 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
     List<Invoice> findByCompanyIdAndSalesChannelOrderByCreatedAtDesc(
             Long companyId, SalesChannel salesChannel);
 
-    /** Página de vendas por canal (histórico do POS, que cresce todos os dias). */
+    /** Page of sales by channel (POS history, which grows every day). */
     Page<Invoice> findByCompanyIdAndSalesChannelOrderByCreatedAtDesc(
             Long companyId, SalesChannel salesChannel, Pageable pageable);
 
@@ -112,23 +112,23 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
             @Param("to") LocalDateTime to);
 
     /**
-     * Documentos de um intervalo de datas. Existe para o dashboard e o relatório diário não
-     * terem de carregar <b>todas</b> as faturas da empresa só para olhar para um dia.
+     * Documents within a date range. Exists so the dashboard and the daily report do not
+     * have to load <b>all</b> of the company's invoices just to look at one day.
      */
     List<Invoice> findByCompanyIdAndCreatedAtBetween(Long companyId, LocalDateTime from, LocalDateTime to);
 
     /**
-     * Documentos nos estados indicados — usar com {@code InvoiceStatus.collectableStatuses()}
-     * para que a pergunta "o que está por cobrar?" seja feita à base de dados.
+     * Documents in the given statuses - use with {@code InvoiceStatus.collectableStatuses()}
+     * so the question "what is left to collect?" is asked of the database.
      */
     List<Invoice> findByCompanyIdAndStatusIn(Long companyId, Collection<InvoiceStatus> statuses);
 
-    /** Procura fatura já gravada para a mesma referência de contingência (idempotência offline). */
+    /** Looks for an already stored invoice for the same contingency reference (offline idempotency). */
     java.util.Optional<Invoice> findByCompanyIdAndContingencyReference(Long companyId, String contingencyReference);
 
     /**
-     * Quantidade total vendida por produto para documentos realizados desde determinada data.
-     * Utilizado para cálculo de velocidade de rotação (Daily Sales Velocity).
+     * Total quantity sold per product for completed documents since a given date.
+     * Used to calculate rotation speed (Daily Sales Velocity).
      */
     @Query("""
             select l.product.id, coalesce(sum(l.quantity), 0)

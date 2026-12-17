@@ -4,9 +4,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Movimento individual no extrato de conta corrente de fornecedor (contas a pagar). Débito, crédito e saldo estão
- * em moeda base; {@code documentAmount} é o valor do movimento na moeda do documento ({@code currency}, ao câmbio
- * {@code exchangeRate}) — docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.3.
+ * Individual movement in the supplier current account statement (accounts payable). Debit, credit and balance are
+ * in base currency; {@code documentAmount} is the movement's amount in the document's currency ({@code currency}, at exchange rate
+ * {@code exchangeRate}) - docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.3.
  */
 public record SupplierStatementLineDTO(
         LocalDate date,

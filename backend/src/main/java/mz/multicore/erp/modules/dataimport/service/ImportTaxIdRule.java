@@ -7,8 +7,8 @@ import mz.multicore.erp.modules.dataimport.dto.ImportRowDTO;
 import java.util.Optional;
 
 /**
- * A mesma verificação de NUIT que o registo manual faz antes de gravar (IMPORTACAO_DADOS_SPEC §3.3),
- * traduzida num {@code ERRO} da linha. Classe pura, partilhada por clientes e fornecedores.
+ * The same NUIT check that manual registration performs before saving (IMPORTACAO_DADOS_SPEC §3.3),
+ * translated into a row {@code ERRO}. Pure class, shared by clients and suppliers.
  */
 final class ImportTaxIdRule {
 

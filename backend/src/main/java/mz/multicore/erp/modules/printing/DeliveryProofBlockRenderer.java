@@ -9,8 +9,8 @@ import mz.multicore.erp.modules.comercial.service.DeliveryProofPrint;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Bloco "Prova de entrega" do PDF da guia de remessa (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.2): quem recebeu,
- * data/hora do registo e, se existir, a assinatura. Uma assinatura que não se consegue desenhar não impede o PDF.
+ * "Proof of delivery" block of the delivery note PDF (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.2): who received,
+ * date/time of the record and, if present, the signature. A signature that cannot be drawn does not prevent the PDF.
  */
 public final class DeliveryProofBlockRenderer {
 

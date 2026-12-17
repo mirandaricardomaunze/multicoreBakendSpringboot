@@ -21,10 +21,10 @@ import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
 
 /**
- * Janela em ecrã inteiro de autenticação do Multicore ERP.
- * Apresenta imagem de fundo corporativa escurecida e cartão centralizado
- * com uma única acção primária ("Entrar"); sair faz-se por Esc ou pelo link discreto.
- * Autentica contra a API do backend fora do EDT via SwingWorker.
+ * Full-screen authentication window of Multicore ERP.
+ * Shows a darkened corporate background image and a centred card
+ * with a single primary action ("Entrar"); exiting is done with Esc or via the discreet link.
+ * Authenticates against the backend API off the EDT via SwingWorker.
  */
 public class LoginDialog extends JFrame {
 
@@ -173,8 +173,8 @@ public class LoginDialog extends JFrame {
     }
 
     /**
-     * Só mostra mensagens escritas por nós (servidor ou cliente). Excepções técnicas do Java
-     * trazem o endereço do servidor no texto ("Connection refused: host/porta") e ficam de fora.
+     * Only shows messages written by us (server or client). Technical Java exceptions
+     * carry the server address in the text ("Connection refused: host/port") and are left out.
      */
     static String loginFailureMessage(Throwable cause) {
         if (cause instanceof ApiClientException

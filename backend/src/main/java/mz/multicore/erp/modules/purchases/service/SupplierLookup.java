@@ -16,10 +16,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Porta de leitura de fornecedores das compras para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
- * As compras directas e as encomendas a fornecedor, pouco lidas fora das compras, ficam aqui por serem do
- * agregado mais próximo. Escritas alheias passam por {@link SupplierCommandService}. As entidades devolvidas
- * servem só para relações JPA dentro do backend e nunca saem para um Controller.
+ * Read port for purchases suppliers, for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Direct purchases and supplier orders, rarely read outside purchases, live here because they belong to the
+ * closest aggregate. Foreign writes go through {@link SupplierCommandService}. The returned entities
+ * are only for JPA relations inside the backend and never leave to a Controller.
  */
 @Service
 @Transactional(readOnly = true)
@@ -42,7 +42,7 @@ public class SupplierLookup {
         this.supplierReturnRepository = supplierReturnRepository;
     }
 
-    /** Fornecedor pelo id; {@code BusinessRuleException("Fornecedor não encontrado.")} se não existir. */
+    /** Supplier by id; {@code BusinessRuleException("Fornecedor não encontrado.")} if it does not exist. */
     public Supplier require(Long id) {
         return find(id).orElseThrow(() -> new BusinessRuleException(NOT_FOUND));
     }
@@ -51,24 +51,24 @@ public class SupplierLookup {
         return id == null ? Optional.empty() : supplierRepository.findById(id);
     }
 
-    /** Todos os fornecedores da empresa (activos e inactivos). */
+    /** All suppliers of the company (active and inactive). */
     public List<Supplier> listForCompany(Long companyId) {
         return supplierRepository.findByCompanyId(companyId);
     }
 
-    /** Há um fornecedor com este NUIT na empresa (activo ou inactivo). */
+    /** Whether a supplier with this NUIT exists in the company (active or inactive). */
     public boolean existsForCompanyByTaxId(String taxId, Long companyId) {
         return taxId != null && companyId != null && supplierRepository.existsByTaxIdAndCompanyId(taxId, companyId);
     }
 
-    /** Fornecedor da empresa pelo NUIT (activo ou inactivo). */
+    /** Company supplier by NUIT (active or inactive). */
     public Optional<Supplier> findForCompanyByTaxId(String taxId, Long companyId) {
         return taxId == null || companyId == null
                 ? Optional.empty()
                 : supplierRepository.findFirstByTaxIdAndCompanyId(taxId, companyId);
     }
 
-    /** Fornecedor pelo id, só se for da empresa; {@code BusinessRuleException("Fornecedor não encontrado.")} senão. */
+    /** Supplier by id, only if it belongs to the company; {@code BusinessRuleException("Fornecedor não encontrado.")} otherwise. */
     public Supplier requireForCompany(Long id, Long companyId) {
         return (id == null || companyId == null
                 ? Optional.<Supplier>empty()
@@ -76,34 +76,34 @@ public class SupplierLookup {
                 .orElseThrow(() -> new BusinessRuleException(NOT_FOUND));
     }
 
-    /** Já há um Saldo Inicial Fornecedor deste fornecedor com este número original na empresa (§5.3). */
+    /** A Supplier Opening Balance already exists for this supplier with this original number in the company (§5.3). */
     public boolean existsOpeningPayable(Long companyId, Long supplierId, String originalNumber) {
         return originalNumber != null
                 && purchaseRepository.existsByCompanyIdAndSupplierIdAndOriginalNumber(
                         companyId, supplierId, originalNumber);
     }
 
-    /** Fornecedores activos da empresa. */
+    /** Active suppliers of the company. */
     public List<Supplier> listActiveForCompany(Long companyId) {
         return supplierRepository.findByCompanyIdAndActiveTrue(companyId);
     }
 
-    /** Compras directas da empresa. */
+    /** Direct purchases of the company. */
     public List<Purchase> listPurchasesForCompany(Long companyId) {
         return purchaseRepository.findByCompanyId(companyId);
     }
 
-    /** Compras directas de todas as empresas (visão de plataforma, sem empresa activa). */
+    /** Direct purchases of all companies (platform view, no active company). */
     public List<Purchase> listAllPurchases() {
         return purchaseRepository.findAll();
     }
 
-    /** Encomendas a fornecedor da empresa, das mais recentes para as mais antigas. */
+    /** Supplier orders of the company, from most recent to oldest. */
     public List<PurchaseOrder> listPurchaseOrdersForCompany(Long companyId) {
         return purchaseOrderRepository.findByCompanyIdOrderByOrderDateDesc(companyId);
     }
 
-    /** Devoluções a fornecedor da empresa, das mais recentes para as mais antigas. */
+    /** Supplier returns of the company, from most recent to oldest. */
     public List<SupplierReturn> listSupplierReturnsForCompany(Long companyId) {
         return supplierReturnRepository.findByCompanyIdOrderByReturnDateDesc(companyId);
     }

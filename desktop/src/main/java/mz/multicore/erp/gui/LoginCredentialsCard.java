@@ -14,9 +14,9 @@ import java.awt.event.KeyEvent;
 import java.util.prefs.Preferences;
 
 /**
- * Cartão centralizado de credenciais de login: uma única acção primária ("Entrar"),
- * deteção de Caps Lock, alternância de visibilidade da senha, "Lembrar utilizador"
- * e contas de demonstração ({@link LoginDemoAccountsPanel}, só com -Dmulticore.demo-login=true).
+ * Centralised login credentials card: a single primary action ("Entrar"),
+ * Caps Lock detection, password visibility toggle, "Lembrar utilizador"
+ * and demo accounts ({@link LoginDemoAccountsPanel}, only with -Dmulticore.demo-login=true).
  */
 class LoginCredentialsCard {
 
@@ -159,10 +159,10 @@ class LoginCredentialsCard {
     JLabel getCapsLockWarning() { return capsLockWarning; }
     boolean isPasswordVisible() { return passwordVisible; }
 
-    /** Foco inicial: senha quando o utilizador já vem lembrado, senão o utilizador. */
+    /** Initial focus: password when the user is already remembered, otherwise the user field. */
     JComponent initialFocusTarget() { return usernameField.getText().isEmpty() ? usernameField : passwordField; }
 
-    /** Chamado após autenticação bem sucedida: guarda ou esquece o último utilizador. */
+    /** Called after successful authentication: saves or forgets the last user. */
     void rememberSuccessfulLogin() {
         try {
             if (rememberUser.isSelected()) PREFS.put(PREF_LAST_USER, usernameField.getText().trim());
@@ -242,7 +242,7 @@ class LoginCredentialsCard {
         return l;
     }
 
-    /** Campo com ícone: o contorno de foco (cor da marca) é pintado no contentor, não no campo interno. */
+    /** Field with icon: the focus outline (brand colour) is painted on the container, not on the inner field. */
     private JPanel iconField(String iconCode, JComponent field, JComponent trailing) {
         JPanel p = new JPanel(new BorderLayout(6, 0)) {
             @Override protected void paintComponent(Graphics g) {

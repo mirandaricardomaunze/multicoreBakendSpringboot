@@ -168,7 +168,7 @@ class OnlineShopOrderTest {
         assertRefused("A morada tem no máximo 255 caracteres.", delivery("Matola", "R".repeat(256)));
     }
 
-    // ─── LO-06: encomenda pelo serviço da API pública ─────────────────────────
+    // ─── LO-06: order through the public API service ─────────────────────────
 
     private final OnlineShopSettingsRepository settingsRepository = mock(OnlineShopSettingsRepository.class);
     private final ProductLookup productLookup = mock(ProductLookup.class);
@@ -310,7 +310,7 @@ class OnlineShopOrderTest {
         assertEquals(List.of("number", "statusLabel", "lines", "totalAmount"), fields);
     }
 
-    // ─── LO-07: armazém da encomenda e recusa sem stock ──────────────────────
+    // ─── LO-07: order warehouse and refusal without stock ──────────────────────
 
     @Test
     void lo07_levantamentoUsaALojaEscolhidaQuandoTemStock() {
@@ -508,7 +508,7 @@ class OnlineShopOrderTest {
         assertEquals("LOJA-ENTREGA-7-ZONA-ACUCAR", DeliveryFeeProductProvisioner.sku(7L, "Zona Açúcar"));
     }
 
-    // ─── LO-12: entrega guardada na encomenda e no OrderDTO ────────────────────
+    // ─── LO-12: delivery stored on the order and in the OrderDTO ────────────────────
 
     @Test
     void lo12_levantamentoGuardaALojaSemMorada() {

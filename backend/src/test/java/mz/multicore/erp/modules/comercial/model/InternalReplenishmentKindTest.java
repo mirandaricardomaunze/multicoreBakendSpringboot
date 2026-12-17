@@ -5,16 +5,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * RI-01..06 — a via da reposição interna e, sobretudo, a trava que ela carrega.
+ * RI-01..06 - the internal replenishment channel and, above all, the lock it carries.
  *
- * <p>Ver docs/REPOSICAO_INTERNA_SPEC.md §3. {@code isBillable()} não é uma conveniência de leitura:
- * é o que impede o stock de sair duas vezes pela mesma mercadoria.
+ * <p>See docs/REPOSICAO_INTERNA_SPEC.md §3. {@code isBillable()} is not a read convenience:
+ * it is what prevents stock from leaving twice for the same goods.
  */
 class InternalReplenishmentKindTest {
 
     @Test // RI-01
     void aReposicaoInternaNaoPassaPorAprovacao() {
-        // Quem aprova é a transferência, que já exige gerente ou administrador para mover stock.
+        // What approves is the transfer, which already requires a manager or administrator to move stock.
         assertFalse(OrderKind.INTERNAL_REPLENISHMENT.requiresApproval());
     }
 
@@ -39,7 +39,7 @@ class InternalReplenishmentKindTest {
         assertFalse(OrderKind.PICKING_REQUEST.usesWarehouseTransfer());
     }
 
-    @Test // RI-07 (a via é que exige o destino)
+    @Test // RI-07 (it is the channel that requires the destination)
     void soAReposicaoInternaExigeArmazemDeDestino() {
         assertTrue(OrderKind.INTERNAL_REPLENISHMENT.requiresDestinationWarehouse());
         assertFalse(OrderKind.FORMAL_ORDER.requiresDestinationWarehouse());
@@ -54,7 +54,7 @@ class InternalReplenishmentKindTest {
         }
     }
 
-    @Test // as vias de venda não mudaram
+    @Test // the sales channels did not change
     void asViasQueJaExistiamContinuamComoEstavam() {
         assertTrue(OrderKind.FORMAL_ORDER.requiresApproval());
         assertFalse(OrderKind.FORMAL_ORDER.isThermal());

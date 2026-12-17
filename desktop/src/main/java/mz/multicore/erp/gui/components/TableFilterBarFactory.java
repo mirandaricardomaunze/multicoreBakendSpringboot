@@ -133,7 +133,7 @@ final class TableFilterBarFactory {
 
     static JPanel toolbar(JComponent[] filters, JComponent[] actions) {
         JPanel p = new JPanel(new BorderLayout(8, 0) {
-            /** Os filtros ficam à esquerda, mas nunca passam por baixo das acções. */
+            /** Filters stay on the left, but never go under the actions. */
             @Override
             public void layoutContainer(Container target) {
                 super.layoutContainer(target);

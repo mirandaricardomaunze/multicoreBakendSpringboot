@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Harness de validação dos alertas proactivos de stock em trânsito em atraso.
- * Conforme docs/STOCK_IN_TRANSIT_OVERDUE_ALERT_SPEC.md.
+ * Validation harness for proactive alerts on overdue in-transit stock.
+ * Per docs/STOCK_IN_TRANSIT_OVERDUE_ALERT_SPEC.md.
  */
 class StockInTransitOverdueAlertHarnessTest {
 

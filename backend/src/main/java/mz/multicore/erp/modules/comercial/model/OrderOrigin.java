@@ -1,17 +1,17 @@
 package mz.multicore.erp.modules.comercial.model;
 
-/** Por onde entrou uma encomenda de cliente (docs/API_PUBLICA_WEBHOOKS_SPEC.md §3.4). */
+/** Where a customer order came in from (docs/API_PUBLICA_WEBHOOKS_SPEC.md §3.4). */
 public enum OrderOrigin {
-    /** Registada por um operador no desktop (ou convertida de cotação). */
+    /** Registered by an operator on the desktop (or converted from a quotation). */
     DESKTOP,
-    /** Criada por um sistema externo com uma chave da API pública. */
+    /** Created by an external system using a public API key. */
     API,
-    /** Encomendada pelo cliente na loja online pública (docs/LOJA_ONLINE_SPEC.md §3.3). */
+    /** Ordered by the customer in the public online store (docs/LOJA_ONLINE_SPEC.md §3.3). */
     LOJA_ONLINE;
 
     /**
-     * Rótulo PT-MZ da origem para o desktop (docs/LOJA_ONLINE_SPEC.md §3.5): "Desktop", "API · {chave}" ou
-     * "Loja online"; uma origem em falta conta como do desktop.
+     * PT-MZ label of the origin for the desktop (docs/LOJA_ONLINE_SPEC.md §3.5): "Desktop", "API · {chave}" or
+     * "Loja online"; a missing origin counts as desktop.
      */
     public static String label(OrderOrigin origin, String originName) {
         if (origin == null || origin == DESKTOP) {

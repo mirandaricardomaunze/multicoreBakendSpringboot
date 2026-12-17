@@ -25,8 +25,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Suite de testes automatizados para conformidade com GESTAO_QUEBRAS_STOCK_SPEC e HARNESS.
- * Valida o ciclo de vida completo de registo, filtragem, aprovação e monitorização de perdas.
+ * Automated test suite for compliance with GESTAO_QUEBRAS_STOCK_SPEC and HARNESS.
+ * Validates the full lifecycle of recording, filtering, approving and monitoring losses.
  */
 public class StockWastePanelHarnessTest {
 
@@ -148,12 +148,12 @@ public class StockWastePanelHarnessTest {
             panelRef.set(panel);
         });
 
-        // A paginação recalcula a vista por invokeLater depois das alterações do modelo.
+        // Pagination recalculates the view via invokeLater after model changes.
         SwingUtilities.invokeAndWait(() -> {
             StockWastePanel panel = panelRef.get();
             try {
 
-                // Sem seleção na tabela
+                // No selection in the table
                 panel.wasteTable.clearSelection();
                 panel.updateApprovalButtonsState();
                 assertFalse(panel.approveBtn.isEnabled(), "Sem linha seleccionada, aprovar deve estar inactivo");

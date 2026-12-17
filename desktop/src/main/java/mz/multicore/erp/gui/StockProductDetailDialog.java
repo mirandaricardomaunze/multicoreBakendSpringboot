@@ -16,9 +16,9 @@ import java.awt.*;
 import java.math.BigDecimal;
 
 /**
- * Ficha executiva e detalhada do artigo (Product Detail View).
- * Apresenta a fotografia em alta definição, indicadores financeiros e de margem,
- * especificações logísticas, saldos por armazém e rastreabilidade de lotes com validade.
+ * Executive, detailed product sheet (Product Detail View).
+ * Shows the high-definition photo, financial and margin indicators,
+ * logistics specifications, balances per warehouse and traceability of batches with expiry dates.
  */
 public class StockProductDetailDialog {
 
@@ -37,7 +37,7 @@ public class StockProductDetailDialog {
         dialog.getContentPane().setBackground(UIHelper.BG_DARK);
         dialog.setIconImage(UIHelper.iconImage("fas-box-open", 24, UIHelper.MODULE_STOCK));
 
-        // Corpo: identificação (SKU, referência, estado) + Hero com Imagem + KPIs + Abas de Detalhe
+        // Body: identification (SKU, reference, status) + Hero with Image + KPIs + Detail Tabs
         JPanel body = new JPanel(new BorderLayout(0, 10));
         body.setOpaque(false);
         BigDecimal totalQty = computeTotalStockQuantity();
@@ -60,7 +60,7 @@ public class StockProductDetailDialog {
         dialog.setVisible(true);
     }
 
-    /** SKU, referência, EAN e estado do stock, por baixo do cabeçalho comum. */
+    /** SKU, reference, EAN and stock status, below the common header. */
     private JComponent buildTags() {
         JPanel header = new JPanel(new BorderLayout(14, 0));
         header.setOpaque(false);

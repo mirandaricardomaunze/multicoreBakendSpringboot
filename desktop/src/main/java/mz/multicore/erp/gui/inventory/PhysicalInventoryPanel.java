@@ -15,7 +15,7 @@ import java.awt.event.KeyEvent;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Painel de Contagem Física, Reconciliação e Acerto Automático de Inventário. */
+/** Panel for Physical Count, Reconciliation and Automatic Inventory Adjustment. */
 public class PhysicalInventoryPanel extends JPanel {
 
     private final InventoryPhysicalCountingApiClient apiClient;
@@ -46,7 +46,7 @@ public class PhysicalInventoryPanel extends JPanel {
         initTable();
         initActions();
         add(buildCenterPanel(), BorderLayout.CENTER);
-        // Depois da barra: a tabela precisa do campo de bipagem e do botão Registar já criados.
+        // After the bar: the table needs the scan field and the Registar button already created.
         PhysicalInventoryTableHelper.configureTableInteractions(this, itemsTable, tableModel, barcodeScanField,
                 recordCountBtn, () -> currentSession, apiClient, this::applySessionUpdated, saveFeedback);
         refreshSessions();

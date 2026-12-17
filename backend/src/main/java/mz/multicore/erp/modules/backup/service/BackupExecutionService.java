@@ -53,7 +53,7 @@ public class BackupExecutionService {
         }
     }
 
-    /** Se falhar, a versão em claro fica para {@link BackupPlainFileSealer} a cifrar mais tarde. */
+    /** If it fails, the plain version stays for {@link BackupPlainFileSealer} to encrypt later. */
     private File seal(File plain) throws IOException, GeneralSecurityException {
         if (!cipher.isEnabled()) return plain;
         File encrypted = new File(plain.getPath() + BackupFileCipher.ENCRYPTED_SUFFIX);

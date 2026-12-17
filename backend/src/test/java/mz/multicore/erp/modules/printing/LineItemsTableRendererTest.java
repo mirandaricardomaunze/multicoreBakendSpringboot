@@ -14,7 +14,7 @@ class LineItemsTableRendererTest {
 
     @Test
     void subtotal_isNetBeforeTax_withDiscount() {
-        // 2 × 100 = 200; desconto 10% → 20; líquido = 180 (antes de IVA, IVA não conta no subtotal).
+        // 2 × 100 = 200; 10% discount → 20; net = 180 (before VAT; VAT does not count in the subtotal).
         LineItemsTableRenderer.Row row = new LineItemsTableRenderer.Row(
                 "560000000001", "REF-1", "Iogurte", LocalDate.of(2026, 12, 31),
                 new BigDecimal("2"), 12, 6, new BigDecimal("100"), new BigDecimal("0.16"),

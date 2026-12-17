@@ -19,17 +19,17 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Orquestrador transacional de contratos de trabalho.
- * A invariante central é um só contrato vigente numa data.
- * Delega validações a {@link ContractValidationService}, ciclo de vida a {@link ContractLifecycleService}
- * e consultas a {@link ContractQueryService}.
+ * Transactional orchestrator of employment contracts.
+ * The central invariant is a single contract in force on a given date.
+ * Delegates validations to {@link ContractValidationService}, lifecycle to {@link ContractLifecycleService}
+ * and queries to {@link ContractQueryService}.
  */
 @Service
 public class EmploymentContractService {
 
-    /** Antecedência com que um fim de contrato passa a ser avisado. */
+    /** Lead time with which a contract end starts to be flagged. */
     public static final int CONTRACT_ENDING_ALERT_DAYS = 30;
-    /** Antecedência com que um fim de período experimental passa a ser avisado. */
+    /** Lead time with which the end of a probation period starts to be flagged. */
     public static final int PROBATION_ENDING_ALERT_DAYS = 7;
 
     private final ContractLifecycleService lifecycleService;

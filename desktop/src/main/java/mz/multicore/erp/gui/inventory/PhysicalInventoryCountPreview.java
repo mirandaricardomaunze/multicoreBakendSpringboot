@@ -8,9 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Antevisão local de um contado aceite (SPEC-ICF §4.3): recalcula a diferença e o impacto da linha e os
- * KPIs da sessão antes da resposta do servidor, que depois confirma. Só calcula o que o servidor enviou:
- * a quem conta chegam esperado e totais vazios (§4.2), e esses continuam vazios.
+ * Local preview of an accepted count (SPEC-ICF §4.3): recalculates the line's difference and impact and the
+ * session KPIs before the server's response, which then confirms. It only calculates what the server sent:
+ * the counter receives empty expected values and totals (§4.2), and those stay empty.
  */
 final class PhysicalInventoryCountPreview {
 
@@ -34,7 +34,7 @@ final class PhysicalInventoryCountPreview {
                 List.copyOf(items), session.notes());
     }
 
-    /** Diferença e impacto a null: o construtor do DTO recalcula-os só se o esperado for conhecido. */
+    /** Difference and impact null: the DTO constructor recalculates them only if the expected value is known. */
     private static InventoryItemDTO recount(InventoryItemDTO item, BigDecimal counted) {
         return new InventoryItemDTO(item.id(), item.productId(), item.productCode(), item.productName(),
                 item.barcode(), item.expectedQuantity(), counted, null, item.unitCost(), null, item.notes(), true);

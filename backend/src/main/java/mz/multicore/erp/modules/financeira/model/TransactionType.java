@@ -1,9 +1,9 @@
 package mz.multicore.erp.modules.financeira.model;
 
 /**
- * Tipo de movimento de tesouraria.
- * Convenção interna do sistema (ver {@code FinanceService}):
- * DEBIT = entrada/receita (aumenta o saldo); CREDIT = saída/despesa (diminui o saldo).
+ * Treasury movement type.
+ * Internal convention of the system (see {@code FinanceService}):
+ * DEBIT = inflow/income (increases the balance); CREDIT = outflow/expense (decreases the balance).
  */
 public enum TransactionType {
     DEBIT,

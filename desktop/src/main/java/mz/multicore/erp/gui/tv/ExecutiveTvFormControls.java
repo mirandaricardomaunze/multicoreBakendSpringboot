@@ -19,9 +19,9 @@ import java.awt.Dimension;
 import java.awt.Font;
 
 /**
- * Controlos de formulário e tabela no tema do Painel Executivo. Os estilos globais do ERP
- * ({@code UIHelper.styleTextField}, {@code styleTable}) seguem o tema da aplicação e ficavam brancos
- * dentro de um modal escuro do painel. Tudo aqui lê {@link ExecutiveTvTheme}.
+ * Form and table controls in the Executive Dashboard theme. The ERP's global styles
+ * ({@code UIHelper.styleTextField}, {@code styleTable}) follow the application theme and would turn white
+ * inside a dark dashboard modal. Everything here reads {@link ExecutiveTvTheme}.
  */
 final class ExecutiveTvFormControls {
 
@@ -56,7 +56,7 @@ final class ExecutiveTvFormControls {
         return box;
     }
 
-    /** Acção principal do modal (Gravar): verde de confirmação, texto branco em ambos os temas. */
+    /** Main modal action (Save): confirmation green, white text in both themes. */
     static ModernButton primaryButton(String text, String iconCode, Runnable action) {
         ModernButton button = new ModernButton(text);
         button.setColors(UIHelper.APPROVED_GREEN, UIHelper.APPROVED_GREEN_HOVER);
@@ -70,7 +70,7 @@ final class ExecutiveTvFormControls {
         return button;
     }
 
-    /** Tabela de leitura: cabeçalho, linhas alternadas e selecção no tema do painel. */
+    /** Read-only table: header, alternating rows and selection in the dashboard's theme. */
     static JScrollPane table(JTable table, boolean lightMode, int[] centered, int[] rightAligned) {
         Color card = ExecutiveTvTheme.getCardBgColor(lightMode);
         Color alt = ExecutiveTvTheme.getSurfaceAltColor(lightMode);

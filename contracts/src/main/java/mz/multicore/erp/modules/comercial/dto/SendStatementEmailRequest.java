@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 /**
- * Requisição para envio de extrato de conta corrente por correio eletrónico (email).
+ * Request to send a current-account statement by email.
  */
 public record SendStatementEmailRequest(
         @NotNull(message = "O cliente é obrigatório.")

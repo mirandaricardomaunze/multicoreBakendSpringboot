@@ -19,9 +19,9 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * O servidor decide o que um caixa pode cobrar: o desktop não é prova de nada, porque a API pode
- * ser chamada directamente. Um caixa vende a preço de tabela, com promoção, com o combinado numa
- * cotação, ou até 10% de desconto. Acima disso, é precisa uma autorização de gerente.
+ * The server decides what a cashier can charge: the desktop proves nothing, because the API can
+ * be called directly. A cashier sells at list price, with a promotion, at the agreed price in a
+ * quotation, or with up to 10% discount. Above that, a manager's authorization is required.
  */
 @Component
 public class PosPriceGuard {

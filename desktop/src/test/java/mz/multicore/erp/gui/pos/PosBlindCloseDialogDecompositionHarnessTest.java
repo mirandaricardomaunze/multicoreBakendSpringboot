@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Teste de homologação estrutural da decomposição de PosBlindCloseDialog (Fase 73).
- * Valida limites estritos de linhas, ausência de JOptionPane e contratos com harnesses POS.
+ * Structural acceptance test of the decomposition of PosBlindCloseDialog (Phase 73).
+ * Validates strict line limits, absence of JOptionPane and contracts with the POS harnesses.
  */
 class PosBlindCloseDialogDecompositionHarnessTest {
 

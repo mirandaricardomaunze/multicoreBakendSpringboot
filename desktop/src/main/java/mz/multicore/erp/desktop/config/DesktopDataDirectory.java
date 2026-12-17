@@ -3,12 +3,12 @@ package mz.multicore.erp.desktop.config;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-/** Pasta local onde o desktop guarda os dados que sobrevivem a um reinício (filas e saldos sem ligação). */
+/** Local folder where the desktop stores data that survives a restart (offline queues and balances). */
 public final class DesktopDataDirectory {
 
     private DesktopDataDirectory() {}
 
-    /** {@code %LOCALAPPDATA%/MulticoreERP/data}, ou {@code ~/.multicore/data} fora do Windows. */
+    /** {@code %LOCALAPPDATA%/MulticoreERP/data}, or {@code ~/.multicore/data} outside Windows. */
     public static Path path() {
         String localAppData = System.getenv("LOCALAPPDATA");
         return localAppData != null && !localAppData.isBlank()

@@ -9,8 +9,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Resumo de carga partilhado pelos documentos que movimentam mercadoria (PS-01..PS-06).
- * Ver docs/PESO_LOGISTICO_DOCUMENTOS_SPEC.md.
+ * Load summary shared by the documents that move goods (PS-01..PS-06).
+ * See docs/PESO_LOGISTICO_DOCUMENTOS_SPEC.md.
  */
 class LoadSummaryRendererTest {
 
@@ -36,7 +36,7 @@ class LoadSummaryRendererTest {
 
     @Test // PS-02
     void semPesosNoCadastro_naoImprimeNada() {
-        // Imprimir "Carga total: 0,000 kg" diria que a carrinha vai vazia — pior do que nada.
+        // Printing "Carga total: 0,000 kg" would say the van is going out empty, which is worse than nothing.
         assertNull(LoadSummaryRenderer.build(List.of(
                 item("Arroz 5kg", "4", null, 6),
                 item("Açúcar 1kg", "20", null, 12))));

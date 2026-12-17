@@ -54,8 +54,8 @@ final class PosCashSessionActions {
     }
 
     /**
-     * Passagem de turno: o operador actual faz contagem da gaveta, selecciona o
-     * operador seguinte, e transfere a posse da sessão sem a fechar.
+     * Shift handover: the current operator counts the drawer, selects the
+     * next operator, and transfers ownership of the session without closing it.
      */
     public void shiftHandover() {
         if (owner.activeSession == null) return;
@@ -70,9 +70,9 @@ final class PosCashSessionActions {
     }
 
     /**
-     * Pergunta ao operador para que conta de tesouraria deve ir o depósito do numerário
-     * da sessão. Devolve o id da conta, ou null se o operador optar por não depositar
-     * agora (ou não houver contas configuradas).
+     * Asks the operator which treasury account the session's cash deposit should go to.
+     * Returns the account id, or null if the operator chooses not to deposit
+     * now (or there are no configured accounts).
      */
     private Long chooseDepositAccount() {
         if (owner.accountsList == null || owner.accountsList.isEmpty()) return null;
@@ -118,7 +118,7 @@ final class PosCashSessionActions {
         owner.showPosNotice(FeedbackType.ERROR, action, error.getMessage());
     }
 
-    // (Adicionar ao carrinho agora é feito por clique no card — ver addProductToCart. O FEFO é
-    //  aplicado pelo backend no checkout; deixou de haver pré-visualização no formulário.)
+    // (Adding to the cart is now done by clicking the card; see addProductToCart. FEFO is
+    //  applied by the backend at checkout; there is no longer a preview in the form.)
 
 }

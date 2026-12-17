@@ -21,7 +21,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Documentos fiscais de exemplo partilhados pelos testes do modelo de documento (DT-03, DT-04, DT-05). */
+/** Sample fiscal documents shared by the document template tests (DT-03, DT-04, DT-05). */
 final class FiscalDocumentFixtures {
 
     static final String EXEMPTION = "Artigo 9.º do CIVA";

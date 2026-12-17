@@ -12,8 +12,8 @@ import java.util.logging.Logger;
 import java.util.prefs.Preferences;
 
 /**
- * Gestor thread-safe de Densidade de Interface e Escala do Multicore ERP.
- * Permite comutar a densidade de linhas e controlos dinamicamente e persiste a escolha do operador.
+ * Thread-safe manager of Interface Density and Scale for the Multicore ERP.
+ * Allows switching row and control density dynamically and persists the operator's choice.
  */
 public class UiDensityManager {
 

@@ -15,12 +15,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 /**
- * PG-09 — as respostas de {@code /portal/**} levam {@code Content-Security-Policy} sem {@code unsafe-inline}
- * nem origens externas, {@code X-Frame-Options: DENY} e {@code Referrer-Policy: no-referrer}
- * (PORTAL_GESTOR_SPEC §3.5). O resto da aplicação mantém o {@code SAMEORIGIN} da consola H2.
+ * PG-09 — responses from {@code /portal/**} carry {@code Content-Security-Policy} without {@code unsafe-inline}
+ * or external origins, {@code X-Frame-Options: DENY} and {@code Referrer-Policy: no-referrer}
+ * (PORTAL_GESTOR_SPEC §3.5). The rest of the application keeps the H2 console's {@code SAMEORIGIN}.
  *
- * <p>PG-10 — em produção (perfil {@code prod}) o portal ({@code /portal/**} e {@code /api/portal/**}) só responde
- * por HTTPS, directo ou atrás de proxy com {@code X-Forwarded-Proto: https}; sem isso → 403 com mensagem PT-MZ.
+ * <p>PG-10 — in production (profile {@code prod}) the portal ({@code /portal/**} and {@code /api/portal/**}) only responds
+ * over HTTPS, direct or behind a proxy with {@code X-Forwarded-Proto: https}; otherwise → 403 with a PT-MZ message.
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:portal-headers;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc

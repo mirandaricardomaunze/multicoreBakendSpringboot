@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Gestão de promoções de loja: lista, criação e activação/desactivação.
+ * Store promotions management: list, creation and activation/deactivation.
  */
 public class PromotionsPanel extends JPanel {
 

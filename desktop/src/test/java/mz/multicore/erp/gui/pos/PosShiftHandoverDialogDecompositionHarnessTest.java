@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Teste de homologação estrutural da decomposição de PosShiftHandoverDialog (Fase 74).
- * Valida limites estritos de linhas, ausência de JOptionPane e contratos de passagem de turno.
+ * Structural acceptance test of the decomposition of PosShiftHandoverDialog (Phase 74).
+ * Validates strict line limits, absence of JOptionPane and shift handover contracts.
  */
 class PosShiftHandoverDialogDecompositionHarnessTest {
 

@@ -7,12 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Componente canónico e reutilizável de apresentação de fichas de detalhe executivas no Multicore ERP.
- * Oferece uma estrutura universal com:
- * 1. Cabeçalho rico com Avatar/Ícone, Títulos e Badge Pill de Estado
- * 2. Faixa horizontal de KPIs com cartões modernos (ModernPanel)
- * 3. Seção central em abas com ícones temáticos vibrantes
- * 4. Rodapé flexível de ações (Imprimir, Editar, Exportar, Fechar)
+ * Canonical, reusable component for presenting executive detail sheets in the Multicore ERP.
+ * Offers a universal structure with:
+ * 1. Rich header with Avatar/Icon, Titles and a status Badge Pill
+ * 2. Horizontal KPI strip with modern cards (ModernPanel)
+ * 3. Central tabbed section with vibrant themed icons
+ * 4. Flexible action footer (Print, Edit, Export, Close)
  */
 public class ExecutiveDetailDialog {
 
@@ -149,7 +149,7 @@ public class ExecutiveDetailDialog {
         leftActionsPanel.setOpaque(false);
         rightActionsPanel.setOpaque(false);
 
-        // Botão padrão de fechar se nenhum outro botão for definido à direita
+        // Default close button if no other button is defined on the right
         defaultCloseBtn = UIHelper.createSecondaryButton("Fechar");
         defaultCloseBtn.setIcon(UIHelper.icon("fas-times", 14));
         defaultCloseBtn.addActionListener(e -> dispose());
@@ -262,7 +262,7 @@ public class ExecutiveDetailDialog {
 
         card.add(header, BorderLayout.NORTH);
         card.add(body, BorderLayout.CENTER);
-        // Valor longo (ex.: nome completo) alarga o cartão em vez de aparecer cortado com "...".
+        // A long value (e.g. full name) widens the card instead of appearing cut off with "...".
         card.setPreferredSize(kpiCardSize(card, header, body));
 
         kpiCards.add(card);

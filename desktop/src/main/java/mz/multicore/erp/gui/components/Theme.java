@@ -3,12 +3,12 @@ package mz.multicore.erp.gui.components;
 import java.awt.Color;
 
 /**
- * Paleta de cores de um tema da interface (claro/escuro). As cores de acento (ACCENT, verdes,
- * vermelhos…) são partilhadas entre temas e vivem em {@link UIHelper}; aqui ficam só as cores
- * sensíveis ao tema: fundos, texto, tabelas e campos.
+ * Colour palette of a UI theme (light/dark). The accent colours (ACCENT, greens,
+ * reds...) are shared across themes and live in {@link UIHelper}; only the
+ * theme-sensitive colours stay here: backgrounds, text, tables and fields.
  *
- * O par {@code DARK}/{@code LIGHT} expõe a paleta na mesma ordem ({@link #palette()}), o que permite
- * re-pintar janelas abertas mapeando, posição a posição, a cor antiga para a nova.
+ * The {@code DARK}/{@code LIGHT} pair exposes the palette in the same order ({@link #palette()}), which allows
+ * repainting open windows by mapping, position by position, the old colour to the new one.
  */
 public final class Theme {
 
@@ -39,7 +39,7 @@ public final class Theme {
         this.selectionBg = selectionBg;
     }
 
-    /** Cores na ordem canónica — usada para mapear paleta antiga → nova ao re-pintar. */
+    /** Colours in canonical order; used to map the old palette → new one when repainting. */
     public Color[] palette() {
         return new Color[]{bg, card, textPrimary, textMuted, grid, tableHeaderBg, rowAlt, fieldBg, border, selectionBg};
     }

@@ -18,7 +18,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Serviço em segundo plano que monitoriza e sincroniza automaticamente as vendas em contingência do POS.
+ * Background service that monitors and automatically synchronizes POS contingency sales.
  */
 @org.springframework.stereotype.Component
 @Profile("desktop")
@@ -42,7 +42,7 @@ public class PosContingencySyncService {
 
     @PostConstruct
     public void start() {
-        // Tenta sincronizar a cada 45 segundos se houver pendências
+        // Tries to synchronize every 45 seconds if there are pending items
         scheduler.scheduleWithFixedDelay(this::runAutoSync, 15, 45, TimeUnit.SECONDS);
     }
 
@@ -67,7 +67,7 @@ public class PosContingencySyncService {
     }
 
     /**
-     * Sincronização manual accionada pelo operador com indicador visual de progresso.
+     * Manual synchronization triggered by the operator with a visual progress indicator.
      */
     public void triggerManualSync(Component parent, Runnable onComplete) {
         if (contingencyManager.getPendingCount() == 0) {

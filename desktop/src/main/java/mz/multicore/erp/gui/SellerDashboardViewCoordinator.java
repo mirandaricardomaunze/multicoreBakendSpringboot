@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * Coordenador de apresentação, snapshot assíncrono e estrutura de KPIs do vendedor.
+ * Coordinator of presentation, asynchronous snapshot and KPI structure of the seller.
  */
 public final class SellerDashboardViewCoordinator {
 

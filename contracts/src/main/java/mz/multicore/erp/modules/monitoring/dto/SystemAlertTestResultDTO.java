@@ -3,7 +3,7 @@ package mz.multicore.erp.modules.monitoring.dto;
 import java.time.Instant;
 
 /**
- * DTO canónico com o resultado de teste de canais de alarme (e-mail ou som).
+ * Canonical DTO with the result of testing alarm channels (e-mail or sound).
  */
 public record SystemAlertTestResultDTO(
         String channel, // "EMAIL", "AUDIO"

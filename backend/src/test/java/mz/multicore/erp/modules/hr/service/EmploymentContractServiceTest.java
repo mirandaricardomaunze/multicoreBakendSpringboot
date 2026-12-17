@@ -81,7 +81,7 @@ class EmploymentContractServiceTest {
 
     @Test
     void fixedTermContract_withoutReason_isBlocked() {
-        // Exigência da lei laboral: um contrato a termo tem de dizer porquê é a termo.
+        // Labour law requirement: a fixed-term contract must say why it is fixed-term.
         var request = new CreateContractRequest(5L, "TERMO_CERTO", LocalDate.of(2026, 1, 1),
                 LocalDate.of(2026, 12, 31), null, new BigDecimal("30000"), 40, "Operador", null, "  ");
 
@@ -109,7 +109,7 @@ class EmploymentContractServiceTest {
 
     @Test
     void termoIncerto_withoutEndDate_isAllowed() {
-        // O termo incerto acaba quando a tarefa acaba: a data só se conhece no fim.
+        // An uncertain-term contract ends when the task ends: the date is only known at the end.
         var dto = service.createContract(new CreateContractRequest(5L, "TERMO_INCERTO",
                 LocalDate.of(2026, 1, 1), null, null, new BigDecimal("30000"), 40,
                 "Operador", null, "Obra certa"));
@@ -120,13 +120,13 @@ class EmploymentContractServiceTest {
 
     @Test
     void newContract_startsAsDraft() {
-        // Um rascunho não manda em nada — só o vigente é que conta para a folha.
+        // A draft governs nothing; only the one in force counts for payroll.
         assertEquals("RASCUNHO", service.createContract(request(ContractType.SEM_TERMO)).status());
     }
 
     @Test
     void activating_whenAnotherContractIsAlreadyCurrent_isBlocked() {
-        // A invariante do bloco: um só contrato vigente numa data. Sem ela, "qual é o salário deste
+        // The block's invariant: a single contract in force on a date. Without it, "what is this
         // colaborador em Agosto?" deixa de ter resposta única.
         EmploymentContract draft = contract(10L, ContractStatus.RASCUNHO,
                 LocalDate.of(2026, 3, 1), null);
@@ -143,9 +143,9 @@ class EmploymentContractServiceTest {
 
     @Test
     void activating_registersTheAgreedSalaryAsADatedChange() {
-        // O salário acordado num contrato que passa a vigorar É uma alteração salarial, com data de
-        // efeito no início do contrato (B4). Escrevê-lo na ficha à socapa deixava um buraco na série
-        // exactamente no momento que mais interessa.
+        // The salary agreed in a contract that takes effect IS a salary change, effective from
+        // the contract start (B4). Writing it to the employee record on the quiet would leave a hole in the series
+        // exactly at the moment that matters most.
         EmploymentContract draft = contract(10L, ContractStatus.RASCUNHO, LocalDate.of(2026, 3, 1), null);
         draft.setAgreedSalary(new BigDecimal("42000"));
         when(contractRepository.findByIdWithEmployeeAndCompanyId(10L, 7L)).thenReturn(Optional.of(draft));
@@ -160,7 +160,7 @@ class EmploymentContractServiceTest {
 
     @Test
     void renewal_createsNewContractAndClosesThePreviousOnTheDayBefore() {
-        // O histórico do que foi acordado é imutável: renovar cria contrato novo, não edita o antigo.
+        // The history of what was agreed is immutable: renewing creates a new contract, it does not edit the old one.
         EmploymentContract previous = contract(3L, ContractStatus.VIGENTE,
                 LocalDate.of(2025, 1, 1), LocalDate.of(2025, 12, 31));
         previous.setTermReason("Acréscimo de actividade");
@@ -173,7 +173,7 @@ class EmploymentContractServiceTest {
         assertEquals("CTR-2026/2", renewal.contractNumber());
         assertEquals(3L, renewal.renewedFromId());
         assertEquals(0, new BigDecimal("35000").compareTo(renewal.agreedSalary()));
-        // O anterior fecha na véspera do novo — nunca há dois vigentes no mesmo dia.
+        // The previous one ends the day before the new one; there are never two in force on the same day.
         assertEquals(ContractStatus.CESSADO, previous.getStatus());
         assertEquals(LocalDate.of(2025, 12, 31), previous.getTerminationDate());
     }
@@ -226,8 +226,8 @@ class EmploymentContractServiceTest {
 
     @Test
     void expiryIsDerived_neverStored() {
-        // Mesma lição da cotação: a caducidade deriva-se da data, não se grava. Um contrato que
-        // acabou continua VIGENTE na coluna e sai como caducado no DTO — sem agendador nocturno.
+        // Same lesson as the quotation: expiry is derived from the date, not stored. A contract that
+        // has ended stays VIGENTE in the column and comes out as expired in the DTO, with no nightly scheduler.
         EmploymentContract ended = contract(3L, ContractStatus.VIGENTE,
                 LocalDate.of(2020, 1, 1), LocalDate.of(2020, 12, 31));
         when(contractRepository.findAllWithEmployeeByCompanyId(7L)).thenReturn(List.of(ended));
@@ -240,7 +240,7 @@ class EmploymentContractServiceTest {
 
     @Test
     void lastDayOfContract_stillCounts() {
-        // Quem tem contrato "até 31/07" trabalha no dia 31 — e tem de ser pago por ele.
+        // Someone with a contract "until 31/07" works on the 31st, and must be paid for it.
         EmploymentContract contract = contract(3L, ContractStatus.VIGENTE,
                 LocalDate.of(2026, 1, 1), LocalDate.of(2026, 7, 31));
 

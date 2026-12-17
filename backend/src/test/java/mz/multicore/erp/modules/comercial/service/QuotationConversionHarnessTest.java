@@ -55,8 +55,8 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Test Harness para validação da Conversão Direta de Cotações em Factura e no POS.
- * Conforme especificado em docs/COTACAO_CONVERSAO_SPEC.md e docs/COTACAO_CONVERSAO_HARNESS.md.
+ * Test Harness for validating the Direct Conversion of Quotations into Invoice and POS.
+ * As specified in docs/COTACAO_CONVERSAO_SPEC.md and docs/COTACAO_CONVERSAO_HARNESS.md.
  */
 class QuotationConversionHarnessTest {
 
@@ -324,7 +324,7 @@ class QuotationConversionHarnessTest {
         assertNotNull(checkoutResult);
         assertEquals("FT-2026/088", checkoutResult.getInvoiceNumber());
 
-        // Verifica que a cotação foi convertida e associada à fatura emitida
+        // Verifies that the quotation was converted and linked to the issued invoice
         assertEquals(QuotationStatus.CONVERTED, quotation.getStatus());
         assertEquals(777L, quotation.getInvoiceId());
         assertEquals("FT-2026/088", quotation.getInvoiceNumber());

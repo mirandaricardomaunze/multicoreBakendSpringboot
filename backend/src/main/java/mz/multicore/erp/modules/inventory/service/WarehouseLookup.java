@@ -10,10 +10,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Porta de leitura de armazéns para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
- * É o único ponto pelo qual um módulo alheio lê {@link Warehouse}; escritas passam por
- * {@link WarehouseCommandService}. As entidades devolvidas servem só para relações JPA dentro do backend
- * e nunca saem para um Controller.
+ * Warehouse read port for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * It is the only point through which another module reads {@link Warehouse}; writes go through
+ * {@link WarehouseCommandService}. The returned entities are for JPA relations inside the backend only
+ * and never leave for a Controller.
  */
 @Service
 @Transactional(readOnly = true)
@@ -28,7 +28,7 @@ public class WarehouseLookup {
         this.warehouseRepository = warehouseRepository;
     }
 
-    /** Armazém pelo id; {@code BusinessRuleException("Armazém não encontrado.")} se não existir. */
+    /** Warehouse by id; {@code BusinessRuleException("Armazém não encontrado.")} if it does not exist. */
     public Warehouse require(Long id) {
         return find(id).orElseThrow(() -> new BusinessRuleException(NOT_FOUND));
     }
@@ -37,7 +37,7 @@ public class WarehouseLookup {
         return id == null ? Optional.empty() : warehouseRepository.findById(id);
     }
 
-    /** Armazém da empresa; {@code BusinessRuleException("Armazém não encontrado nesta empresa.")} caso contrário. */
+    /** Company warehouse; {@code BusinessRuleException("Armazém não encontrado nesta empresa.")} otherwise. */
     public Warehouse requireForCompany(Long id, Long companyId) {
         return findForCompany(id, companyId).orElseThrow(() -> new BusinessRuleException(NOT_FOUND_IN_COMPANY));
     }
@@ -47,7 +47,7 @@ public class WarehouseLookup {
                 && w.getCompany().getId().equals(companyId));
     }
 
-    /** Armazéns da empresa (activos e inactivos), pela ordem do repositório. */
+    /** Company warehouses (active and inactive), in repository order. */
     public List<Warehouse> listForCompany(Long companyId) {
         return warehouseRepository.findByCompanyId(companyId);
     }

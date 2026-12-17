@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Coordenador de paginação, filtros e dados da aba de Movimentos & Rastreabilidade de Stock.
+ * Coordinator of pagination, filters and data for the Stock Movements & Traceability tab.
  */
 public class StockMovementsCoordinator {
 

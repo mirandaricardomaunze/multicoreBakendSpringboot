@@ -21,8 +21,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Separador das retenções por entregar ao Estado de Moçambique (IRPS e INSS)
- * e acompanhamento do custo total do trabalhador.
+ * Tab for withholdings still to be remitted to the Mozambican State (IRPS and INSS)
+ * and for tracking the worker's total cost.
  */
 final class HRLiabilitiesPanel {
 
@@ -72,7 +72,7 @@ final class HRLiabilitiesPanel {
         UIHelper.styleScrollPane(scroll);
 
         TableQuickPeekController.install(table, card, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             HRLiabilitiesOperationsCoordinator.populatePeek(peek, model, row);
         });
 

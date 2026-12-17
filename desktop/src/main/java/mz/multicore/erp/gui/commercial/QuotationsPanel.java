@@ -15,7 +15,7 @@ import java.awt.*;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Cotações ao cliente: listagem, decisão e conversão em encomenda. */
+/** Customer quotations: listing, decision and conversion into an order. */
 public final class QuotationsPanel extends JPanel {
 
     private static final int COL_ID = 0, COL_NUMBER = 1, COL_STATUS = 6, COL_VALIDITY = 7;

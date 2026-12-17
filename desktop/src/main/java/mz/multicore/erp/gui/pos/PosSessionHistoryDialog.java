@@ -25,7 +25,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Diálogo modal para consulta e auditoria do histórico de fechos de caixa (Z) com re-impressão de Dossiê PDF.
+ * Modal dialog for querying and auditing the history of cash closes (Z) with PDF dossier reprinting.
  */
 public class PosSessionHistoryDialog extends JDialog {
 

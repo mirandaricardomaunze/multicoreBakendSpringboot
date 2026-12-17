@@ -11,8 +11,8 @@ import java.awt.*;
 import java.awt.event.ActionListener;
 
 /**
- * Componente visual do artigo identificado no diálogo de leitura por código de barras.
- * Gerencia a apresentação das propriedades do artigo, estado da BOM e seletor de quantidade.
+ * Visual component for the item identified in the barcode reading dialog.
+ * Manages the display of the item's properties, the BOM status and the quantity selector.
  */
 public class BarcodeScannerProductDetailsCard {
 

@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * PDF do acerto final e do certificado de trabalho.
+ * PDF of the final settlement and the employment certificate.
  */
 @Service
 public class TerminationPrintService {

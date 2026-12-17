@@ -13,8 +13,8 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Diz a quem conta que o contado ficou gravado (SPEC-ICF §4.4): frase fixa por cima da tabela e, por baixo,
- * "Guardado" com a hora (ou "Não guardado" com a mensagem) durante alguns segundos após cada gravação.
+ * Tells the counter that the count was saved (SPEC-ICF §4.4): a fixed sentence above the table and, below it,
+ * "Guardado" with the time (or "Não guardado" with the message) for a few seconds after each save.
  */
 final class PhysicalInventorySaveFeedback {
 
@@ -34,12 +34,12 @@ final class PhysicalInventorySaveFeedback {
         help.setBorder(new EmptyBorder(0, Spacing.XS, 0, 0));
     }
 
-    /** Frase de ajuda logo abaixo dos KPIs, por cima do card da tabela (que fica com a tabela no centro). */
+    /** Help sentence right below the KPIs, above the table card (which keeps the table in the centre). */
     JComponent withHelpBelow(JComponent kpis) {
         return stack(kpis, help);
     }
 
-    /** Confirmação de gravação logo por baixo da tabela, por cima da paginação. */
+    /** Save confirmation right below the table, above the pagination. */
     JComponent withStatusAbove(JComponent pagination) {
         return stack(status, pagination);
     }

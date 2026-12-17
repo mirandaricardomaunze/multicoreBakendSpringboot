@@ -45,7 +45,7 @@ public class CreditRiskService {
     }
 
     /**
-     * Construtor de retrocompatibilidade para testes legados e instanciacao manual com repositórios.
+     * Backward-compatibility constructor for legacy tests and manual instantiation with repositories.
      */
     public CreditRiskService(
             InvoiceRepository invoiceRepository,
@@ -63,7 +63,7 @@ public class CreditRiskService {
     }
 
     /**
-     * Resumo executivo da carteira de crédito para o dashboard e tomadores de decisão.
+     * Executive summary of the credit portfolio for the dashboard and decision makers.
      */
     @Transactional(readOnly = true)
     public CreditRiskSummaryDTO getSummary(LocalDate referenceDate) {
@@ -71,7 +71,7 @@ public class CreditRiskService {
     }
 
     /**
-     * Lista detalhada de risco e aging de todos os clientes com dívida ou limite activo.
+     * Detailed risk and aging list for all customers with debt or an active limit.
      */
     @Transactional(readOnly = true)
     public List<ClientCreditRiskDTO> getClientsRisk(LocalDate referenceDate) {
@@ -79,7 +79,7 @@ public class CreditRiskService {
     }
 
     /**
-     * Valida se a concessão de crédito é permitida tendo em conta mora e limite financeiro.
+     * Validates whether granting credit is allowed, taking arrears and the financial limit into account.
      */
     @Transactional(readOnly = true)
     public void assertCreditAllowed(Client client, BigDecimal newDebt, LocalDate referenceDate) {
@@ -87,7 +87,7 @@ public class CreditRiskService {
     }
 
     /**
-     * Submete um pedido formal de excepção de crédito para aprovação pela Direcção/Gerência.
+     * Submits a formal credit exception request for approval by Management.
      */
     @Transactional
     public ApprovalRequestDTO requestCreditException(CreditExceptionApprovalRequest req) {
@@ -95,7 +95,7 @@ public class CreditRiskService {
     }
 
     /**
-     * Prepara os dados consolidados para a Notificação Formal de Cobrança de um cliente.
+     * Prepares the consolidated data for a customer's Formal Collection Notice.
      */
     @Transactional(readOnly = true)
     public DebtCollectionNoticeDTO getDebtCollectionNotice(Long clientId, LocalDate referenceDate) {

@@ -2,7 +2,7 @@ package mz.multicore.erp.modules.inventory.dto;
 
 import java.math.BigDecimal;
 
-/** Produto em ruptura de stock (esgotado): controla stock e tem saldo total ≤ 0 na empresa. */
+/** Product out of stock (sold out): tracks stock and has a total balance ≤ 0 in the company. */
 public record StockAlertDTO(
         Long productId,
         String sku,

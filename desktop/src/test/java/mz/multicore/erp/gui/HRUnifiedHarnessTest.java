@@ -10,10 +10,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Harness HR-01..03:
- * Valida a conformidade canónica do módulo de Recursos Humanos (RH):
- * - Ausência de GridBagLayout em filtros de tabelas
- * - Calibração de larguras de coluna com UIHelper.ensureHeadersFit
- * - Instalação de Quick Peek silencioso com tecla Espaço
+ * Validates the canonical conformity of the Human Resources (HR) module:
+ * - Absence of GridBagLayout in table filters
+ * - Column width calibration with UIHelper.ensureHeadersFit
+ * - Installation of silent Quick Peek with the Space key
  */
 class HRUnifiedHarnessTest {
 

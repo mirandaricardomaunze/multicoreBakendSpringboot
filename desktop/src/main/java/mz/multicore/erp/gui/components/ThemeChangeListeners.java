@@ -6,9 +6,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 /**
- * Quem precisa de saber que o tema da aplicação mudou. Para janelas que <b>não</b> são reconstruídas
- * com a janela principal, como o Painel Executivo: sem isto, trocar de tema fechava-o (era filho da
- * janela principal, que é descartada) ou deixava-o com as cores antigas.
+ * Whoever needs to know that the application theme changed. For windows that are <b>not</b> rebuilt
+ * with the main window, such as the Painel Executivo: without this, switching theme closed it (it was a child of the
+ * main window, which is discarded) or left it with the old colours.
  */
 public final class ThemeChangeListeners {
 
@@ -24,7 +24,7 @@ public final class ThemeChangeListeners {
         LISTENERS.remove(listener);
     }
 
-    /** Avisa no EDT, depois da reconstrução da janela principal (que também é agendada no EDT). */
+    /** Notifies on the EDT, after the main window is rebuilt (which is also scheduled on the EDT). */
     static void fire(Theme theme) {
         for (Consumer<Theme> listener : LISTENERS) {
             EventQueue.invokeLater(() -> listener.accept(theme));

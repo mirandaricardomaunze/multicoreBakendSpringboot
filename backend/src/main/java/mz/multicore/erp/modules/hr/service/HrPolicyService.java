@@ -18,13 +18,13 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Fonte única dos <b>valores legais</b> do RH — direito a férias por antiguidade, prazos de entrega
- * das retenções e aviso prévio. Ver docs/RH_COMPLETO_SPEC.md §6.
+ * Single source of the HR <b>statutory values</b>: vacation entitlement by seniority, remittance deadlines
+ * for withholdings, and notice periods. See docs/RH_COMPLETO_SPEC.md §6.
  *
- * <p><b>O que este serviço nunca faz é inventar um número.</b> Cada resposta é um
- * {@link Optional}: quem chama tem de decidir explicitamente o que fazer com a ausência, e é isso
- * que impede um valor por omissão de se instalar por acidente e passar despercebido — que foi
- * exactamente como o {@code DEFAULT_ANNUAL_VACATION_DAYS = 22} sobreviveu compilado no código.
+ * <p><b>What this service never does is invent a number.</b> Each answer is an
+ * {@link Optional}: the caller has to decide explicitly what to do about the absence, and that is what
+ * stops a default value from settling in by accident and going unnoticed, which is
+ * exactly how {@code DEFAULT_ANNUAL_VACATION_DAYS = 22} survived compiled into the code.
  */
 @Service
 public class HrPolicyService {
@@ -47,15 +47,15 @@ public class HrPolicyService {
                 .stream().map(HrPolicyService::toDTO).toList();
     }
 
-    /** A configuração em vigor numa data. Vazio quando a empresa ainda não configurou nada. */
+    /** The configuration in force on a date. Empty when the company has not configured anything yet. */
     @Transactional(readOnly = true)
     public Optional<HrPolicyConfig> applicableOn(LocalDate date) {
         return repository.findApplicable(currentCompanyId(), date).stream().findFirst();
     }
 
     /**
-     * Direito anual de férias para uma antiguidade. Vazio quando não há configuração — e nesse caso
-     * quem chama tem de dizer, na resposta ao utilizador, que está a usar um valor por omissão.
+     * Annual vacation entitlement for a seniority. Empty when there is no configuration, in which case
+     * the caller must state, in the response to the user, that a default value is being used.
      */
     @Transactional(readOnly = true)
     public Optional<Integer> annualVacationDays(int completedYears, LocalDate on) {
@@ -64,9 +64,9 @@ public class HrPolicyService {
     }
 
     /**
-     * Prazo de entrega de uma retenção do período {@code year/month}: o dia configurado do mês
-     * <b>seguinte</b>. Vazio quando o prazo não está configurado — a obrigação nasce na mesma, sem
-     * data, e o painel diz "prazo por configurar" em vez de inventar um.
+     * Remittance deadline of a withholding for the period {@code year/month}: the configured day of the
+     * <b>following</b> month. Empty when the deadline is not configured; the obligation is created anyway, with no
+     * date, and the dashboard says "prazo por configurar" instead of inventing one.
      */
     @Transactional(readOnly = true)
     public Optional<LocalDate> deliveryDeadline(PayrollLiabilityType type, int year, int month) {
@@ -80,7 +80,7 @@ public class HrPolicyService {
                 });
     }
 
-    /** Dias de aviso prévio por iniciativa de cada parte. Vazio quando não está configurado. */
+    /** Days of notice by initiative of each party. Empty when not configured. */
     @Transactional(readOnly = true)
     public Optional<Integer> noticeDays(boolean employerInitiative, LocalDate on) {
         return applicableOn(on).map(config -> employerInitiative

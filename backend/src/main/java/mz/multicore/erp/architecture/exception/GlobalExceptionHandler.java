@@ -113,15 +113,15 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Caminho que não existe é <b>404</b>, não 500.
+     * A path that does not exist is <b>404</b>, not 500.
      *
-     * <p>Sem este tratamento, qualquer URL enganado caía no {@code handleGeneric} e saía como
-     * <i>Internal Server Error</i>, com a linha "Erro não tratado" no log. Duas consequências, e
-     * nenhuma delas óbvia: quem vigia o servidor deixa de conseguir separar uma avaria real de um
-     * cliente a bater na porta errada, e um desktop de versão antiga a chamar um endpoint que já
-     * não existe recebe "o servidor está avariado" em vez de "isso aqui não existe" — que é
-     * precisamente a distinção de que a compatibilidade de versões (§6 da spec dos módulos)
-     * depende.
+     * <p>Without this handling, any wrong URL fell into {@code handleGeneric} and came out as
+     * <i>Internal Server Error</i>, with an "Erro não tratado" line in the log. Two consequences, neither
+     * obvious: whoever monitors the server can no longer tell a real failure apart from a
+     * client knocking on the wrong door, and an old-version desktop calling an endpoint that no longer
+     * exists gets "the server is broken" instead of "that does not exist here", which is
+     * precisely the distinction that version compatibility (§6 of the modules spec)
+     * depends on.
      */
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<?> notFound(NoResourceFoundException ex) {
@@ -144,15 +144,15 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Pedido mal formado é <b>400</b>, não 500.
+     * A malformed request is <b>400</b>, not 500.
      *
-     * <p>Mesma família do 404 acima, e mais frequente na prática: faltar um parâmetro obrigatório
-     * ({@code ?companyId=}), mandá-lo com o tipo errado, ou enviar um corpo JSON que não se lê. São
-     * todos erros de <b>quem chama</b>, e nenhum deles é uma avaria do servidor — mas todos saíam
-     * como <i>Internal Server Error</i> e escreviam "Erro não tratado" no log, com stack trace.
+     * <p>Same family as the 404 above, and more frequent in practice: a missing required parameter
+     * ({@code ?companyId=}), sending it with the wrong type, or sending an unreadable JSON body. These are
+     * all errors by <b>the caller</b>, and none is a server failure, yet all came out
+     * as <i>Internal Server Error</i> and wrote "Erro não tratado" to the log, with a stack trace.
      *
-     * <p>A mensagem diz <b>o que falta</b>, porque quem integra contra a API tem de o poder
-     * descobrir sem acesso ao log do servidor.
+     * <p>The message says <b>what is missing</b>, because whoever integrates against the API must be able to
+     * find out without access to the server log.
      */
     @ExceptionHandler({MissingServletRequestParameterException.class,
                        MethodArgumentTypeMismatchException.class,
@@ -172,9 +172,9 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Método HTTP errado é <b>405</b>, não 500. Acontece sobretudo com um desktop mais antigo do que
-     * o servidor (a folha A4 de separação passou de GET a POST): o operador tem de ler "actualize o
-     * programa", não "erro interno".
+     * A wrong HTTP method is <b>405</b>, not 500. It happens mostly with a desktop older than
+     * the server (the A4 picking sheet changed from GET to POST): the operator must read "update the
+     * program", not "internal error".
      */
     @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<?> methodNotSupported(org.springframework.web.HttpRequestMethodNotSupportedException ex) {
@@ -208,8 +208,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneric(Exception ex) {
-        // O detalhe da exceção (mensagem, stack, eventual SQL) fica só no log do servidor;
-        // o cliente recebe uma mensagem genérica para não expor internos.
+        // The exception detail (message, stack, possible SQL) stays only in the server log;
+        // the client receives a generic message so as not to expose internals.
         log.error("Erro não tratado a processar pedido", ex);
         ErrorResponse response = new ErrorResponse(
                 LocalDateTime.now(),

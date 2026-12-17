@@ -18,8 +18,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Diálogo modal para criação de Manifesto de Carga e Rota de Distribuição.
- * Ver {@code docs/MANIFESTO_CARGA_ROTAS_SPEC.md}.
+ * Modal dialog for creating a Cargo Manifest and Distribution Route.
+ * See {@code docs/MANIFESTO_CARGA_ROTAS_SPEC.md}.
  */
 public class CreateFleetManifestDialog {
 

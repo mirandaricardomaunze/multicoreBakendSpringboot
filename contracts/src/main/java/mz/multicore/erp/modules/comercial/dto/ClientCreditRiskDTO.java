@@ -6,8 +6,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Análise consolidada de risco de crédito por cliente, conjugando dívida em aberto,
- * limites acordados, maturidade da dívida e situação de bloqueio.
+ * Consolidated credit-risk analysis per client, combining outstanding debt,
+ * agreed limits, debt maturity and blocked status.
  */
 public record ClientCreditRiskDTO(
         Long clientId,

@@ -41,12 +41,12 @@ public final class TotpCodec {
         return "otpauth://totp/Multicore:" + account + "?secret=" + secret + "&issuer=Multicore";
     }
 
-    /** Aceita o intervalo actual e o vizinho de cada lado, para tolerar relógios ligeiramente diferentes. */
+    /** Accepts the current time step and the neighbouring one on each side, to tolerate slightly different clocks. */
     public static boolean verify(String secret, String code, Instant now) {
         return matchingStep(secret, code, now).isPresent();
     }
 
-    /** Devolve o intervalo do código, para que o servidor nunca aceite o mesmo intervalo duas vezes. */
+    /** Returns the time step of the code, so the server never accepts the same step twice. */
     public static OptionalLong matchingStep(String secret, String code, Instant now) {
         if (secret == null || code == null || !code.trim().matches("\\d{6}")) return OptionalLong.empty();
         long step = now.getEpochSecond() / STEP_SECONDS;

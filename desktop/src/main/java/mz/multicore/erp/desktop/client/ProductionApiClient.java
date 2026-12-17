@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Cliente HTTP Desktop para o módulo de Produção & Fichas Técnicas (/api/manufacturing).
+ * Desktop HTTP client for the Production & Bills of Materials module (/api/manufacturing).
  */
 @Component
 @Profile("desktop")

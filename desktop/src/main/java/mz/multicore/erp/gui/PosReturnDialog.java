@@ -20,7 +20,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Fluxo de devolução/troca com emissão de Vale de Compras (Store Credit) ou reembolso. */
+/** Return/exchange flow with issuance of a Store Credit voucher ("Vale de Compras") or refund. */
 final class PosReturnDialog {
     private final POSPanel owner;
 

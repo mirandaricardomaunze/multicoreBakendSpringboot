@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * Cliente HTTP para a tesouraria ({@code /api/finance}). Espelha o padrão do
- * {@link ComercialApiClient}: métodos tipados sobre o {@link DesktopClientFactory}.
+ * HTTP client for treasury ({@code /api/finance}). Mirrors the pattern of
+ * {@link ComercialApiClient}: typed methods over the {@link DesktopClientFactory}.
  */
 @Component
 @Profile("desktop")

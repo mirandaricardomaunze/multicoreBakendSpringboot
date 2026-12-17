@@ -24,13 +24,13 @@ import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 
 /**
- * Moldura única dos modais do Painel Executivo (Metas, Vendedores).
+ * Single frame for the Executive Dashboard modals (Goals, Sellers).
  *
- * <p>O modal abre <b>no tema em que o painel está nesse momento</b>, claro ou escuro, e não no tema
- * da aplicação. Antes, as Metas usavam o modal de formulário global do ERP e abriam brancas por cima
- * do painel escuro; os Vendedores tinham uma paleta própria, um tom ao lado da do painel. Aqui todas
- * as cores vêm de {@link ExecutiveTvTheme}, e o comportamento é o dos modais do ERP: Ctrl+S grava,
- * Esc fecha, o erro aparece dentro do modal e o painel por trás fica escurecido.
+ * <p>The modal opens <b>in the theme the dashboard is in at that moment</b>, light or dark, and not in the
+ * application theme. Previously, Goals used the ERP's global form modal and opened white on top of
+ * the dark dashboard; Sellers had its own palette, a shade off from the dashboard's. Here all
+ * colours come from {@link ExecutiveTvTheme}, and the behaviour is that of the ERP modals: Ctrl+S saves,
+ * Esc closes, the error appears inside the modal and the dashboard behind it is dimmed.
  */
 final class ExecutiveTvDialog {
 
@@ -98,7 +98,7 @@ final class ExecutiveTvDialog {
         return this;
     }
 
-    /** Cancelar + Gravar. Uma {@link RuntimeException} da acção fica escrita no modal, que não fecha. */
+    /** Cancel + Save. A {@link RuntimeException} from the action is shown in the modal, which does not close. */
     ExecutiveTvDialog onSave(String saveLabel, Runnable action) {
         this.onSave = action;
         buttons.add(ExecutiveTvComponents.ghostButton("Cancelar", "fas-times",
@@ -107,7 +107,7 @@ final class ExecutiveTvDialog {
         return this;
     }
 
-    /** Só leitura: um único botão para fechar. */
+    /** Read-only: a single close button. */
     ExecutiveTvDialog closeOnly(String label) {
         buttons.add(ExecutiveTvComponents.ghostButton(label, "fas-check",
                 ExecutiveTvTheme.getTextLightColor(lightMode), dialog::dispose, lightMode));

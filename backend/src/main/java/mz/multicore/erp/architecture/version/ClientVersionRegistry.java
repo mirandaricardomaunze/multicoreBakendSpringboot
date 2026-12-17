@@ -11,29 +11,29 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Guarda que versão do programa cada empresa está a usar.
+ * Stores which program version each company is using.
  *
- * <p>Duas regras que este serviço não pode quebrar:
+ * <p>Two rules this service must not break:
  *
  * <ol>
- *   <li><b>Não escrever a cada pedido.</b> Uma loja faz milhares de pedidos por dia e a versão
- *       dela muda uma vez por mês. Gravar sempre seria transformar informação de gestão num
- *       problema de desempenho. Só se grava quando passou {@link #THROTTLE} desde a última vez
- *       — o resto do tempo a decisão é tomada em memória.</li>
- *   <li><b>Nunca partir um pedido.</b> Isto é informação para quem gere, não parte da venda. Se
- *       a gravação falhar, engole-se o erro: mais vale ficar sem o dado do que impedir a loja de
- *       facturar por causa dele.</li>
+ *   <li><b>Do not write on every request.</b> A store makes thousands of requests a day and its version
+ *       changes once a month. Always writing would turn management information into a
+ *       performance problem. It only writes when {@link #THROTTLE} has elapsed since the last time
+ *       — the rest of the time the decision is made in memory.</li>
+ *   <li><b>Never break a request.</b> This is information for those who manage, not part of the sale. If
+ *       the write fails, the error is swallowed: better to be without the data than to stop the store from
+ *       invoicing because of it.</li>
  * </ol>
  */
 @Service
 public class ClientVersionRegistry {
 
-    /** Intervalo mínimo entre gravações da mesma (empresa, versão). */
+    /** Minimum interval between writes for the same (company, version). */
     private static final Duration THROTTLE = Duration.ofMinutes(15);
 
     private final ClientVersionSightingRepository repository;
 
-    /** Última gravação por chave, para não ir à base de dados a cada pedido. */
+    /** Last write per key, so the database is not hit on every request. */
     private final Map<String, LocalDateTime> lastPersisted = new ConcurrentHashMap<>();
 
     public ClientVersionRegistry(ClientVersionSightingRepository repository) {
@@ -41,8 +41,8 @@ public class ClientVersionRegistry {
     }
 
     /**
-     * Regista que esta empresa foi vista nesta versão. Chamada por pedido HTTP autenticado —
-     * daí a travagem e o silêncio em caso de falha.
+     * Records that this company was seen on this version. Called per authenticated HTTP request —
+     * hence the throttling and the silence on failure.
      */
     public void record(Long companyId, String clientVersion, String username) {
         if (companyId == null || clientVersion == null || clientVersion.isBlank()) return;
@@ -59,8 +59,8 @@ public class ClientVersionRegistry {
         try {
             persist(companyId, version, username, now);
         } catch (RuntimeException ex) {
-            // Informação de gestão nunca pode fazer cair um pedido de negócio.
-            lastPersisted.remove(key); // tenta outra vez no próximo pedido
+            // Management information must never bring down a business request.
+            lastPersisted.remove(key); // try again on the next request
         }
     }
 
@@ -83,11 +83,11 @@ public class ClientVersionRegistry {
     }
 
     /**
-     * Quem está em que versão, do visto mais recentemente para o mais antigo.
+     * Who is on which version, from most recently seen to oldest.
      *
-     * @param companyNames nomes por id, para o DTO sair completo do servidor. Recebido de fora
-     *                     porque este serviço vive em {@code architecture} e não deve passar a
-     *                     conhecer o módulo das empresas só para escrever um nome.
+     * @param companyNames names by id, so the DTO leaves the server complete. Received from outside
+     *                     because this service lives in {@code architecture} and must not come to
+     *                     know the companies module just to write a name.
      */
     @Transactional(readOnly = true)
     public List<ClientVersionUsageDTO> listUsage(Map<Long, String> companyNames) {

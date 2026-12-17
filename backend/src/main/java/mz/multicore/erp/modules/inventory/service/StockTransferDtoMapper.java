@@ -11,10 +11,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Conversão sem estado {@link StockTransfer} → {@link StockTransferDTO}.
+ * Stateless conversion {@link StockTransfer} → {@link StockTransferDTO}.
  *
- * <p>Fonte única partilhada por {@link StockTransferService} e {@link StockTransferTransitService},
- * para que nenhum dependa do outro só para devolver um DTO.
+ * <p>Single source shared by {@link StockTransferService} and {@link StockTransferTransitService},
+ * so that neither depends on the other just to return a DTO.
  */
 public final class StockTransferDtoMapper {
 

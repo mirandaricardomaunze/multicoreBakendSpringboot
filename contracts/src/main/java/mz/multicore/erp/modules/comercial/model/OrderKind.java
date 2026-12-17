@@ -1,43 +1,43 @@
 package mz.multicore.erp.modules.comercial.model;
 
 /**
- * De que <b>via</b> é esta encomenda — declarado na criação e gravado no documento.
+ * Which <b>flow</b> this order follows — declared at creation and stored on the document.
  *
- * <p>O sistema tem dois circuitos de encomenda desde alturas diferentes. Antes desta enumeração,
- * qual deles se aplicava era <b>adivinhado a partir do estado</b>: quem imprimia perguntava "está
- * em separação?" e, se não estivesse, assumia A4. Um estado novo no circuito de separação fazia
- * sair o documento errado sem ninguém dar por isso.
+ * <p>The system has had two order circuits since different times. Before this enum,
+ * which one applied was <b>guessed from the status</b>: whoever printed asked "is it
+ * in picking?" and, if not, assumed A4. A new status in the picking circuit made
+ * the wrong document come out without anyone noticing.
  *
- * <p>A via é um facto do documento, não uma consequência do sítio onde ele está parado. É ela —
- * e só ela — que decide três coisas: se precisa de aprovação, que documento se imprime, e se
- * entra no circuito de separação do armazém.
+ * <p>The flow is a fact about the document, not a consequence of where it happens to be stopped. It — and
+ * only it — decides three things: whether it needs approval, which document is printed, and whether it
+ * enters the warehouse picking circuit.
  *
- * <p>Ver {@code docs/ENCOMENDA_DUAS_VIAS_SPEC.md}.
+ * <p>See {@code docs/ENCOMENDA_DUAS_VIAS_SPEC.md}.
  */
 public enum OrderKind {
 
     /**
-     * Compromisso comercial formal com o cliente. Passa pelo motor de aprovações antes de ser
-     * faturável e imprime em A4 com o mesmo desenho da fatura.
+     * Formal commercial commitment with the client. Goes through the approvals engine before being
+     * invoiceable and prints on A4 with the same design as the invoice.
      */
     FORMAL_ORDER("Encomenda (A4)"),
 
     /**
-     * Trabalho interno de armazém: reserva stock, imprime talão térmico e segue para separação.
-     * Não passa por aprovação — o dinheiro e o stock só se movem na facturação, que tem as suas
-     * próprias travas (limite de crédito, stock disponível).
+     * Internal warehouse work: reserves stock, prints a thermal receipt and goes on to picking.
+     * Does not go through approval — money and stock only move on invoicing, which has its
+     * own locks (credit limit, available stock).
      */
     PICKING_REQUEST("Pedido de separação"),
 
     /**
-     * Pedido de uma loja da própria empresa ao armazém que a abastece. Termina em
-     * <b>transferência entre armazéns</b>, não em factura: a mercadoria muda de armazém e continua
-     * a ser da empresa.
+     * Request from one of the company's own stores to the warehouse that supplies it. Ends in a
+     * <b>transfer between warehouses</b>, not in an invoice: the goods change warehouse and remain
+     * the company's.
      *
-     * <p>Não passa por aprovação porque a transferência já exige MANAGER/ADMIN para mover stock —
-     * pedir autorização nas duas pontas seria pedir duas vezes a mesma coisa, para o mesmo acto.
+     * <p>Does not go through approval because the transfer already requires MANAGER/ADMIN to move stock —
+     * asking for authorisation at both ends would be asking twice for the same act.
      *
-     * <p>Ver {@code docs/REPOSICAO_INTERNA_SPEC.md}.
+     * <p>See {@code docs/REPOSICAO_INTERNA_SPEC.md}.
      */
     INTERNAL_REPLENISHMENT("Reposição interna");
 
@@ -56,41 +56,41 @@ public enum OrderKind {
         return this == FORMAL_ORDER;
     }
 
-    /** Talão de 80 mm (com o desenho do recibo do POS) em vez de A4. */
+    /** 80 mm receipt (with the POS receipt design) instead of A4. */
     public boolean isThermal() {
         return this != FORMAL_ORDER;
     }
 
-    /** Percorre aguarda separação → em separação → separado. Trabalho de armazém. */
+    /** Goes through awaiting picking → picking → picked. Warehouse work. */
     public boolean usesSeparationFlow() {
         return this != FORMAL_ORDER;
     }
 
     /**
-     * Se esta via termina em factura ao cliente.
+     * Whether this flow ends in an invoice to the client.
      *
-     * <p><b>É a trava que impede o stock de sair duas vezes.</b> Uma reposição interna termina em
-     * transferência; se também pudesse ser facturada, a mercadoria saía uma vez na aprovação da
-     * transferência e outra na facturação — e a segunda saída viria do armazém de onde ela já tinha
-     * partido. A trava vive aqui, no documento, e não num aviso do ecrã.
+     * <p><b>It is the lock that stops stock from leaving twice.</b> An internal replenishment ends in a
+     * transfer; if it could also be invoiced, the goods would leave once on approval of the
+     * transfer and again on invoicing — and the second departure would come from the warehouse they had already
+     * left. The lock lives here, in the document, and not in an on-screen warning.
      */
     public boolean isBillable() {
         return this != INTERNAL_REPLENISHMENT;
     }
 
-    /** Só a reposição interna se converte em transferência entre armazéns. */
+    /** Only internal replenishment converts into a transfer between warehouses. */
     public boolean usesWarehouseTransfer() {
         return this == INTERNAL_REPLENISHMENT;
     }
 
-    /** A reposição interna precisa de saber para que loja vai. */
+    /** Internal replenishment needs to know which store it is going to. */
     public boolean requiresDestinationWarehouse() {
         return this == INTERNAL_REPLENISHMENT;
     }
 
     /**
-     * A via a usar quando o pedido não a declara — {@link #FORMAL_ORDER}, que é o comportamento
-     * que o sistema sempre teve na porta comercial (R1 da spec).
+     * The flow to use when the request does not declare one — {@link #FORMAL_ORDER}, which is the behaviour
+     * the system has always had on the commercial side (R1 of the spec).
      */
     public static OrderKind orDefault(OrderKind kind) {
         return kind == null ? FORMAL_ORDER : kind;

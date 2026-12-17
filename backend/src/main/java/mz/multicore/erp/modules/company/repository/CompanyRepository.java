@@ -14,7 +14,7 @@ import java.util.Optional;
 public interface CompanyRepository extends JpaRepository<Company, Long> {
     Optional<Company> findByTaxId(String taxId);
 
-    /** Mutex de BD para invariantes criadas dentro de uma empresa (ex.: abrir caixa). */
+    /** DB mutex for invariants created inside a company (e.g. opening a cash register). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Company c where c.id = :id")
     Optional<Company> lockById(@Param("id") Long id);

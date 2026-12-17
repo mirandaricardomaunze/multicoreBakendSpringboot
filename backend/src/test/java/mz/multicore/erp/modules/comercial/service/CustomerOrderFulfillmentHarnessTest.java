@@ -41,9 +41,9 @@ class CustomerOrderFulfillmentHarnessTest {
     }
 
     // ─── Mensagens de estado errado (SEP-10..SEP-13) ────────────────────────
-    // Ver docs/SEPARACAO_MENSAGENS_SPEC.md. O que se verifica aqui não é a recusa (essa já
-    // existia) — é a mensagem DIZER O QUE FAZER. "Estado actual invalido: PENDING" é verdade e
-    // não ajuda ninguém que esteja ao balcão com um cliente à espera.
+    // See docs/SEPARACAO_MENSAGENS_SPEC.md. What is checked here is not the refusal (that already
+    // existed) - it is that the message SAYS WHAT TO DO. "Estado actual invalido: PENDING" is true and
+    // helps nobody who is at the counter with a customer waiting.
 
     private CustomerOrderFulfillmentService serviceFor(Order order, OrderRepository orders) {
         CurrentUserContext.setCurrentUser("gerente", "MANAGER");
@@ -56,7 +56,7 @@ class CustomerOrderFulfillmentHarnessTest {
                 mock(OrderPickingPrintService.class), mock(AppUserService.class));
     }
 
-    /** Pedido do circuito de separação — é sobre estes que as mensagens de estado se aplicam. */
+    /** Request of the picking circuit - these are the ones the status messages apply to. */
     private Order order(String status) {
         return order(status, mz.multicore.erp.modules.comercial.model.OrderKind.PICKING_REQUEST);
     }
@@ -107,7 +107,7 @@ class CustomerOrderFulfillmentHarnessTest {
                 () -> service.completeSeparation(7L,
                         new mz.multicore.erp.modules.comercial.dto.OrderActionRequest(null, "POS-1")));
 
-        // Nada de códigos internos na cara do operador.
+        // No internal codes in the operator's face.
         org.junit.jupiter.api.Assertions.assertTrue(error.getMessage().contains("Separado"),
                 error.getMessage());
         org.junit.jupiter.api.Assertions.assertFalse(error.getMessage().contains("IN_SEPARATION"),
@@ -126,10 +126,10 @@ class CustomerOrderFulfillmentHarnessTest {
                 error.getMessage());
     }
 
-    // ─── Circuito de separação fechado à via A4 (ED-09..13) ─────────────────
-    // Ver docs/ENCOMENDA_DUAS_VIAS_SPEC.md §4 (R4). O que se prova aqui é que a recusa vem da
-    // VIA e não do estado: uma encomenda A4 nunca esteve em separação, pelo que dizer-lhe "ainda
-    // aguarda separação" mandaria o operador imprimir uma lista que não existe.
+    // ─── Picking circuit closed to the A4 channel (ED-09..13) ─────────────────
+    // See docs/ENCOMENDA_DUAS_VIAS_SPEC.md §4 (R4). What is proven here is that the refusal comes from the
+    // CHANNEL and not the status: an A4 order was never in picking, so telling it "still
+    // awaiting picking" would send the operator to print a list that does not exist.
 
     private Order formalOrder(String status) {
         return order(status, mz.multicore.erp.modules.comercial.model.OrderKind.FORMAL_ORDER);
@@ -151,8 +151,8 @@ class CustomerOrderFulfillmentHarnessTest {
 
     @Test // ED-10
     void marcarComoSeparadoNumaEncomendaA4_recusaPelaViaEnaoPeloEstado() {
-        // Estado que, num pedido de separação, seria o estado CERTO para separar. A recusa tem de
-        // vir da via — se viesse do estado, esta encomenda passava.
+        // A status that, on a picking request, would be the RIGHT status for picking. The refusal must
+        // come from the channel - if it came from the status, this order would pass.
         Order order = formalOrder("IN_SEPARATION");
         CustomerOrderFulfillmentService service = serviceFor(order, mock(OrderRepository.class));
 

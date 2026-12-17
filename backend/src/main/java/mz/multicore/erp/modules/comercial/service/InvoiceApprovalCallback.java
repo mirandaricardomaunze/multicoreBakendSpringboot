@@ -45,9 +45,9 @@ public class InvoiceApprovalCallback implements ApprovalCallback {
             invoice.setStatus(InvoiceStatus.APPROVED);
             invoiceRepository.save(invoice);
 
-            // Mesma saída da fatura directa, incluindo a verificação de stock reservado.
+            // Same stock-out as the direct invoice, including the reserved-stock check.
             invoiceLifecycleService.deductStockForInvoice(invoice);
-            // Sem isto, a venda com desconto especial nunca chegava à contabilidade.
+            // Without this, the sale with a special discount never reached accounting.
             invoiceLifecycleService.publishSale(invoice, BigDecimal.ZERO, false);
         });
     }

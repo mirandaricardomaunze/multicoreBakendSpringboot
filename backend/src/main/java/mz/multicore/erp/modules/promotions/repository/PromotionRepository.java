@@ -16,7 +16,7 @@ public interface PromotionRepository extends JpaRepository<Promotion, Long> {
             "WHERE p.company.id = :companyId ORDER BY p.active DESC, p.endDate DESC")
     List<Promotion> findByCompany(@Param("companyId") Long companyId);
 
-    /** Promoções activas e dentro da janela de validade na data indicada (para aplicar na venda). */
+    /** Promotions that are active and within the validity window at the given date (to apply on a sale). */
     @Query("SELECT p FROM Promotion p LEFT JOIN FETCH p.product LEFT JOIN FETCH p.category " +
             "WHERE p.company.id = :companyId AND p.active = true " +
             "AND p.startDate <= :date AND p.endDate >= :date")

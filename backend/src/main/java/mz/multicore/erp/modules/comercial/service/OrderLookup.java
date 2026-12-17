@@ -18,9 +18,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Porta de leitura de encomendas e dos documentos que as rodeiam (cotações e guias de entrega) para os
- * outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2, granularidade: agregado mais próximo). As entidades
- * devolvidas servem só para relações JPA e renderização dentro do backend e nunca saem para um Controller.
+ * Read port for orders and the documents around them (quotations and delivery guides) for the
+ * other modules (docs/MODULE_DECOUPLING_SPEC.md §2, granularity: closest aggregate). The returned entities
+ * serve only for JPA relations and rendering inside the backend and never leave to a Controller.
  */
 @Service
 @Transactional(readOnly = true)
@@ -41,7 +41,7 @@ public class OrderLookup {
 
     // ---- Encomendas ----
 
-    /** Encomenda pelo id; {@code BusinessRuleException("Encomenda não encontrada.")} se não existir. */
+    /** Order by id; {@code BusinessRuleException("Encomenda não encontrada.")} if it does not exist. */
     public Order requireOrder(Long id) {
         return findOrder(id).orElseThrow(() -> new BusinessRuleException(ORDER_NOT_FOUND));
     }
@@ -50,7 +50,7 @@ public class OrderLookup {
         return id == null ? Optional.empty() : orderRepository.findById(id);
     }
 
-    /** Encomenda pelo id, só se pertencer à empresa indicada. */
+    /** Order by id, only if it belongs to the given company. */
     public Optional<Order> findOrderForCompany(Long id, Long companyId) {
         return findOrder(id).filter(o -> o.getCompany() != null && o.getCompany().getId() != null
                 && o.getCompany().getId().equals(companyId));
@@ -60,14 +60,14 @@ public class OrderLookup {
         return orderRepository.findByCompanyId(companyId);
     }
 
-    /** Primeira encomenda da empresa ligada à factura indicada. */
+    /** First company order linked to the given invoice. */
     public Optional<Order> findOrderByInvoice(Long companyId, Long invoiceId) {
         return orderRepository.findFirstByCompanyIdAndInvoiceId(companyId, invoiceId);
     }
 
     /**
-     * Encomendas da empresa com a origem indicada, criadas antes de {@code createdBefore} e ainda canceláveis (antes
-     * de guia, transferência ou fatura) — base do cancelamento automático da loja online (LOJA_ONLINE_SPEC §3.4).
+     * Company orders from the given origin, created before {@code createdBefore} and still cancellable (before
+     * guide, transfer or invoice) - basis of the online store's automatic cancellation (LOJA_ONLINE_SPEC §3.4).
      */
     public List<Order> listCancellableByOriginCreatedBefore(Long companyId, OrderOrigin origin,
                                                             LocalDateTime createdBefore) {
@@ -80,8 +80,8 @@ public class OrderLookup {
     }
 
     /**
-     * Encomendas da empresa com a origem indicada ainda por facturar e não canceladas, da mais recente para a mais
-     * antiga — base do alerta das encomendas da loja online no sino (LOJA_ONLINE_SPEC §3.5).
+     * Company orders from the given origin still to be invoiced and not cancelled, most recent to
+     * oldest - basis of the bell alert for online store orders (LOJA_ONLINE_SPEC §3.5).
      */
     public List<Order> listUnbilledByOrigin(Long companyId, OrderOrigin origin) {
         List<String> done = Arrays.stream(OrderStatus.values())
@@ -94,7 +94,7 @@ public class OrderLookup {
 
     // ---- Cotações ----
 
-    /** Cotações da empresa, da mais recente para a mais antiga. */
+    /** Company quotations, most recent to oldest. */
     public List<Quotation> listQuotationsForCompany(Long companyId) {
         return quotationRepository.findByCompanyIdOrderByQuotationDateDesc(companyId);
     }
@@ -103,7 +103,7 @@ public class OrderLookup {
         return quotationRepository.findByIdAndCompanyId(id, companyId);
     }
 
-    /** Cotação da empresa com as linhas já carregadas (impressão, preços do POS). */
+    /** Company quotation with its lines already loaded (printing, POS prices). */
     public Optional<Quotation> findQuotationWithLines(Long id, Long companyId) {
         return quotationRepository.findByIdWithLinesAndCompanyId(id, companyId);
     }
@@ -114,7 +114,7 @@ public class OrderLookup {
         return deliveryGuideRepository.findByCompanyId(companyId);
     }
 
-    /** Guia de entrega da empresa com as linhas já carregadas (impressão, manifestos de frota). */
+    /** Company delivery guide with its lines already loaded (printing, fleet manifests). */
     public Optional<DeliveryGuide> findDeliveryGuideWithLines(Long id, Long companyId) {
         return deliveryGuideRepository.findByIdWithLinesAndCompanyId(id, companyId);
     }

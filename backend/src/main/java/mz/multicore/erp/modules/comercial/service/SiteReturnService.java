@@ -33,15 +33,15 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Devolução na obra das guias entregues (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3): o motorista regista o que
- * voltou por linha da guia; a devolução nasce "A caminho do armazém" e, tal como o cancelamento pela gestão,
- * não mexe no stock (o stock só volta quando o camião chega ao armazém).
+ * On-site return of delivered guides (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3): the driver records what
+ * came back per guide line; the return starts as "A caminho do armazém" and, like cancellation by management,
+ * does not touch stock (stock only returns when the truck reaches the warehouse).
  */
 @Service
 public class SiteReturnService {
 
     private static final int MAX_REASON_LENGTH = 255;
-    /** Uma guia tem no máximo uma devolução activa; as canceladas não contam. */
+    /** A guide has at most one active return; cancelled ones do not count. */
     private static final Set<SiteReturnStatus> ACTIVE = EnumSet.of(
             SiteReturnStatus.PENDING_RECEIPT, SiteReturnStatus.RECEIVED);
 
@@ -58,7 +58,7 @@ public class SiteReturnService {
         this.auditLogService = auditLogService;
     }
 
-    /** Regista o material que voltou da obra numa guia entregue. */
+    /** Records the material that came back from site on a delivered guide. */
     @Transactional
     public SiteReturnDTO register(Long guideId, RegisterSiteReturnRequest request) {
         String reason = reason(request == null ? null : request.reason(), "o motivo da devolução");
@@ -90,7 +90,7 @@ public class SiteReturnService {
         return toDTO(saved);
     }
 
-    /** A gestão cancela uma devolução que ainda vem a caminho do armazém; não mexe no stock. */
+    /** Management cancels a return that is still on its way to the warehouse; does not touch stock. */
     @Transactional
     public SiteReturnDTO cancel(Long returnId, String cancelReason) {
         PermissionGuard.requireManagerOrAdmin("cancelar devoluções na obra");
@@ -110,8 +110,8 @@ public class SiteReturnService {
     }
 
     /**
-     * Quantidade devolvida já recebida no armazém por linha da guia (id da linha → quantidade). Só a devolução
-     * recebida conta: a que vem a caminho ainda não reduz o que se fatura (§3.3).
+     * Returned quantity already received at the warehouse per guide line (line id -> quantity). Only a received
+     * return counts: one still on its way does not yet reduce what is invoiced (§3.3).
      */
     @Transactional(readOnly = true)
     public Map<Long, BigDecimal> receivedReturnedByGuideLine(Long guideId) {
@@ -122,8 +122,8 @@ public class SiteReturnService {
     }
 
     /**
-     * Carrega a devolução da empresa activa, bloqueia a guia (dois gestores não recebem nem cancelam a mesma
-     * devolução ao mesmo tempo) e exige que ainda venha a caminho do armazém.
+     * Loads the return of the active company, locks the guide (two managers must not receive or cancel the same
+     * return at the same time) and requires that it is still on its way to the warehouse.
      */
     static SiteReturn lockPending(SiteReturnRepository returnRepository, DeliveryGuideRepository guideRepository,
                                   Long returnId, String action) {

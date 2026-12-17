@@ -346,7 +346,7 @@ class AccountStatementHarnessTest {
     void testCustomerStatementRobustnessAndDirectPayments() {
         when(clientRepository.findByIdAndCompaniesId(TEST_CLIENT_ID, TEST_COMPANY_ID)).thenReturn(Optional.of(testClient));
 
-        // 1. Factura paga a pronto (POS / Balcão) no valor de 3.000 MT, amountPaid = 3.000 MT, sem recibo na tabela
+        // 1. Invoice paid on the spot (POS / Counter) for 3,000 MT, amountPaid = 3,000 MT, no receipt in the table
         Invoice paidInv = new Invoice();
         paidInv.setId(50L);
         paidInv.setInvoiceNumber("FT-2026/050");
@@ -356,7 +356,7 @@ class AccountStatementHarnessTest {
         paidInv.setCreatedAt(LocalDateTime.of(2026, 1, 10, 10, 0));
         paidInv.setStatus(InvoiceStatus.PAID);
 
-        // 2. Factura em RASCUNHO (DRAFT) no valor de 9.000 MT - NÃO pode entrar no extrato!
+        // 2. Invoice in DRAFT for 9,000 MT - it must NOT enter the statement!
         Invoice draftInv = new Invoice();
         draftInv.setId(51L);
         draftInv.setInvoiceNumber("FT-DRAFT");

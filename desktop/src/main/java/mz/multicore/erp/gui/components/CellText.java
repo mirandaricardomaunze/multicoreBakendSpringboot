@@ -6,25 +6,25 @@ import java.awt.Component;
 import java.math.BigDecimal;
 
 /**
- * O texto de uma célula tal como o ecrã o mostra: {@code "1.460,00 MT"} e não {@code "1460.00"}.
+ * A cell's text exactly as the screen shows it: {@code "1.460,00 MT"} and not {@code "1460.00"}.
  *
- * <p>O modelo da tabela guarda o valor cru, porque as acções e a ordenação precisam dele. Quem o
- * repete fora da tabela (export PDF, painel de espreitar) tem de passar por aqui, senão diverge do
- * ecrã. Ver {@code FORMATO_NUMERICO_SPEC} FN-08 e FN-09.</p>
+ * <p>The table model keeps the raw value, because actions and sorting need it. Anyone who
+ * repeats it outside the table (PDF export, peek panel) must go through here, otherwise it diverges from
+ * the screen. See {@code FORMATO_NUMERICO_SPEC} FN-08 and FN-09.</p>
  */
 public final class CellText {
 
     private CellText() {
     }
 
-    /** Célula de uma linha do modelo, pela coluna da vista. */
+    /** Cell of a model row, by view column. */
     public static String displayed(JTable table, int modelRow, int viewColumn) {
         Object value = table.getModel().getValueAt(modelRow, table.convertColumnIndexToModel(viewColumn));
         int viewRow = modelRow < table.getModel().getRowCount() ? table.convertRowIndexToView(modelRow) : -1;
         return rendered(table, value, Math.max(0, viewRow), viewColumn);
     }
 
-    /** Um valor do modelo, pela coluna do modelo; colunas escondidas ficam com o formato base. */
+    /** A model value, by model column; hidden columns keep the base format. */
     public static String of(JTable table, Object value, int modelColumn) {
         if (table == null || modelColumn < 0 || modelColumn >= table.getModel().getColumnCount()) {
             return plain(value);
@@ -34,7 +34,7 @@ public final class CellText {
         return rendered(table, value, 0, viewColumn);
     }
 
-    /** Sem tabela: números com vírgula decimal e ponto no milhar; identificadores inteiros intactos. */
+    /** Without a table: numbers with decimal comma and thousands dot; integer identifiers left intact. */
     public static String plain(Object value) {
         if (value == null) return "—";
         if (value instanceof BigDecimal decimal) return TableCellRenderers.format(decimal, 2, "");
@@ -54,7 +54,7 @@ public final class CellText {
                 return plainText(label.getText());
             }
         } catch (RuntimeException ignored) {
-            // Um renderer que dependa do estado da vista não pode impedir a leitura.
+            // A renderer that depends on the view state must not prevent reading.
         }
         return plain(value);
     }

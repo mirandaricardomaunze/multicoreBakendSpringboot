@@ -13,9 +13,9 @@ public interface QuotationRepository extends JpaRepository<Quotation, Long> {
     List<Quotation> findByCompanyIdOrderByQuotationDateDesc(Long companyId);
 
     /**
-     * Carrega a cotação com as linhas, garantindo o escopo da empresa. É o <b>único</b> carregador
-     * usado pelas acções do serviço — quem não tem acesso à empresa não encontra o documento, em
-     * vez de o encontrar e ser recusado depois.
+     * Loads the quotation with its lines, ensuring company scope. It is the <b>only</b> loader
+     * used by the service's actions - whoever has no access to the company does not find the document, instead
+     * of finding it and being refused afterwards.
      */
     @Query("select distinct q from Quotation q left join fetch q.lines "
             + "where q.id = :id and q.company.id = :companyId")

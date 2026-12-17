@@ -8,8 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Porta de leitura do registo de auditoria para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
- * O registo de eventos passa pelo {@link AuditLogService}.
+ * Read port for the audit log, for other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Event recording goes through {@link AuditLogService}.
  */
 @Service
 @Transactional(readOnly = true)
@@ -21,7 +21,7 @@ public class AuditLogLookup {
         this.auditLogRepository = auditLogRepository;
     }
 
-    /** Eventos da empresa, do mais recente para o mais antigo. */
+    /** Events of the company, from most recent to oldest. */
     public List<AuditLog> listForCompany(Long companyId) {
         if (companyId == null) {
             return List.of();

@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Testes do {@link SaftXsdValidator} (SV-01/02) — prova o mecanismo de validação contra uma XSD de
- * exemplo (a XSD oficial da AT-MZ é fornecida em runtime via {@code fiscal.saft.xsd-path}).
+ * Tests of {@link SaftXsdValidator} (SV-01/02) — proves the validation mechanism against a sample
+ * XSD (the official AT-MZ XSD is provided at runtime via {@code fiscal.saft.xsd-path}).
  */
 class SaftXsdValidatorTest {
 

@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Harness de teste para validação de NUIT moçambicano e limites de crédito.
+ * Test harness for Mozambican NUIT validation and credit limits.
  */
 class NuitAndCreditLimitValidationHarnessTest {
 
@@ -49,7 +49,7 @@ class NuitAndCreditLimitValidationHarnessTest {
         BigDecimal limit = BigDecimal.valueOf(50000);
         BigDecimal debt = BigDecimal.valueOf(30000);
 
-        // Caso 1: Venda normal dentro do saldo disponível (20.000 disponível, pede 15.000)
+        // Case 1: Normal sale within the available balance (20,000 available, requests 15,000)
         var assessNormal = CustomerCreditValidator.evaluate(limit, debt, BigDecimal.valueOf(15000), false);
         assertTrue(assessNormal.isApproved(), "Deve aprovar crédito dentro do limite");
         assertEquals(CustomerCreditValidator.CreditCheckStatus.APPROVED, assessNormal.status());

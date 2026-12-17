@@ -12,9 +12,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes do callback que liga a Engine de Aprovações à encomenda. Aprovar promove a
- * encomenda de PENDING_APPROVAL para PENDING (faturável); rejeitar cancela. Nunca mexe
- * numa encomenda que já saiu do estado de aprovação.
+ * Tests of the callback that connects the Approvals Engine to the order. Approving promotes the
+ * order from PENDING_APPROVAL to PENDING (invoiceable); rejecting cancels. It never touches
+ * an order that has already left the approval status.
  */
 class OrderApprovalCallbackTest {
 

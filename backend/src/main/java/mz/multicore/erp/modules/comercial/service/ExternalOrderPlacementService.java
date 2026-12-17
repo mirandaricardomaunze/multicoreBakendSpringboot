@@ -15,10 +15,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 /**
- * Encomendas de sistemas externos (API pública, loja online — docs/API_PUBLICA_WEBHOOKS_SPEC.md §3.4): nascem como
- * {@link OrderKind#FORMAL_ORDER} com as regras e a aprovação do desktop e, além disso, reservam logo o stock
- * disponível — a loja online não pode vender o que já está prometido a outro pedido. Sem stock livre, nada fica
- * gravado. A reserva liberta-se ao facturar, cancelar ou rejeitar, como nos pedidos de separação.
+ * Orders from external systems (public API, online store - docs/API_PUBLICA_WEBHOOKS_SPEC.md §3.4): they are born as
+ * {@link OrderKind#FORMAL_ORDER} with the desktop's rules and approval and, in addition, immediately reserve the available
+ * stock - the online store cannot sell what is already promised to another order. Without free stock, nothing is
+ * saved. The reservation is released on invoicing, cancellation or rejection, as with picking requests.
  */
 @Service
 @Transactional
@@ -38,7 +38,7 @@ public class ExternalOrderPlacementService {
         this.inventoryService = inventoryService;
     }
 
-    /** @throws InsufficientStockException quando o stock livre de um artigo não chega (a transacção é desfeita) */
+    /** @throws InsufficientStockException when the free stock of an item is not enough (the transaction is rolled back) */
     public OrderDTO placeReservedFormalOrder(CreateOrderRequest request, ExternalOrderSource source) {
         OrderDTO created = orderLifecycleService.createOrder(request, OrderKind.FORMAL_ORDER);
         Order order = orderRepository.findById(created.id()).orElseThrow();
@@ -54,7 +54,7 @@ public class ExternalOrderPlacementService {
         return orderLifecycleService.toDTO(orderRepository.save(order));
     }
 
-    /** A encomenda externa já criada com esta chave de idempotência na empresa (SPEC §3.4.2), se existir. */
+    /** The external order already created with this idempotency key in the company (SPEC §3.4.2), if any. */
     @Transactional(readOnly = true)
     public Optional<PlacedExternalOrder> findPlaced(Long companyId, String idempotencyKey) {
         return orderRepository.findByCompanyIdAndIdempotencyKey(companyId, idempotencyKey)

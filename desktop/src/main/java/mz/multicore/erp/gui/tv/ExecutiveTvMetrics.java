@@ -8,10 +8,10 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Indicadores de desempenho de um período (empresa ou unidade). Sem Swing: só cálculo.
+ * Performance indicators for a period (company or unit). No Swing: calculation only.
  *
- * @param elapsedDays dias já decorridos do período (inclui hoje)
- * @param totalDays   duração total do período, para o ritmo esperado e a previsão de fecho
+ * @param elapsedDays days already elapsed in the period (includes today)
+ * @param totalDays   total duration of the period, for the expected pace and the closing forecast
  */
 public record ExecutiveTvMetrics(BigDecimal billed, BigDecimal goal, long invoiceCount, int elapsedDays, int totalDays) {
 
@@ -26,7 +26,7 @@ public record ExecutiveTvMetrics(BigDecimal billed, BigDecimal goal, long invoic
         return new ExecutiveTvMetrics(billed, goal != null ? goal : BigDecimal.ZERO, count, days[0], days[1]);
     }
 
-    /** {dias decorridos, dias totais} do período a que o filtro de faturas corresponde. */
+    /** {elapsed days, total days} of the period the invoice filter corresponds to. */
     static int[] periodDays(ExecutiveTvDashboardDialog.Period period, LocalDate today) {
         return switch (period) {
             case HOJE -> new int[]{1, 1};
@@ -48,7 +48,7 @@ public record ExecutiveTvMetrics(BigDecimal billed, BigDecimal goal, long invoic
         return GoalStatus.of(hasGoal(), percent());
     }
 
-    /** Percentagem da meta que já devia estar feita hoje, a ritmo constante. */
+    /** Percentage of the goal that should already be done today, at a constant pace. */
     public double expectedPercent() {
         return totalDays <= 0 ? 0.0 : Math.min(100.0, elapsedDays * 100.0 / totalDays);
     }
@@ -67,7 +67,7 @@ public record ExecutiveTvMetrics(BigDecimal billed, BigDecimal goal, long invoic
         return billed.divide(BigDecimal.valueOf(Math.max(1, elapsedDays)), 2, RoundingMode.HALF_UP);
     }
 
-    /** Fecho previsto do período se o ritmo diário actual se mantiver. */
+    /** Forecast period close if the current daily pace is maintained. */
     public BigDecimal projection() {
         return dailyRate().multiply(BigDecimal.valueOf(Math.max(1, totalDays)));
     }
@@ -76,7 +76,7 @@ public record ExecutiveTvMetrics(BigDecimal billed, BigDecimal goal, long invoic
         return hasGoal() ? projection().multiply(HUNDRED).divide(goal, 1, RoundingMode.HALF_UP).doubleValue() : 0.0;
     }
 
-    /** Venda diária necessária nos dias que faltam para chegar à meta (zero se já foi atingida). */
+    /** Daily sales needed in the remaining days to reach the goal (zero if already reached). */
     public BigDecimal requiredDailyRate() {
         if (!hasGoal() || difference().signum() >= 0) return BigDecimal.ZERO;
         int remaining = Math.max(1, totalDays - elapsedDays);

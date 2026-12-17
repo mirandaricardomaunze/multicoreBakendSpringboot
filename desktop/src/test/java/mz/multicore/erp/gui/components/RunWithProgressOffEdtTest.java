@@ -12,9 +12,9 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /**
- * Chamado fora do EDT (construtores de diálogos nos testes), o diálogo de progresso modal fecha
- * sempre — mesmo quando a tarefa acaba enquanto ele ainda está a abrir. Antes, a corrida deixava
- * o build do CI pendurado até ao limite de 30 minutos.
+ * When called off the EDT (dialog constructors in tests), the modal progress dialog always
+ * closes, even when the task finishes while it is still opening. Previously, the race left
+ * the CI build hanging until the 30-minute limit.
  */
 class RunWithProgressOffEdtTest {
 
@@ -27,7 +27,7 @@ class RunWithProgressOffEdtTest {
             for (int i = 0; i < 40; i++) {
                 UIHelper.runWithProgress(null, "A carregar…", () -> "ok", r -> succeeded.incrementAndGet(), ex -> { });
             }
-            // done() corre no EDT e pode chegar depois de o diálogo fechar: esperar que se esvazie.
+            // done() runs on the EDT and may arrive after the dialog closes: wait for it to drain.
             while (succeeded.get() < 40) {
                 SwingUtilities.invokeAndWait(() -> { });
                 Thread.sleep(20);

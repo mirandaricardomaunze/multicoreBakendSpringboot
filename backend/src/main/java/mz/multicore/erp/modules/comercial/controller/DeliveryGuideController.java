@@ -15,8 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * HTTP da Guia de Remessa ao cliente. Só delega no serviço — regras, tenant, permissão e
- * auditoria vivem em {@link DeliveryGuideService}.
+ * HTTP layer for the customer Delivery Guide. Only delegates to the service - rules, tenant, permission and
+ * auditing live in {@link DeliveryGuideService}.
  */
 @RestController
 @RequestMapping("/api/comercial/delivery-guides")

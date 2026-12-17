@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Consultas analíticas e projecção de metas comerciais para DTO.
+ * Analytical queries and projection of commercial goals to DTO.
  */
 @Service
 public class SalesGoalQueryService {

@@ -4,15 +4,15 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Ficheiro de pagamento bancário da folha do mês. Ver docs/RH_COMPLETO_SPEC.md §B8.7.
+ * Bank payment file for the month's payroll. See docs/RH_COMPLETO_SPEC.md §B8.7.
  *
- * <p>Numa folha de 30 pessoas, pagava-se uma a uma. O ficheiro sai em <b>CSV</b> — o formato que
- * qualquer banco moçambicano importa ou converte — em vez de um formato proprietário de um banco em
- * particular, que ficaria errado para todos os outros clientes.
+ * <p>On a payroll of 30 people, payments used to be made one by one. The file is produced as <b>CSV</b> — the format that
+ * any Mozambican bank imports or converts — instead of one specific bank's proprietary format, which
+ * would be wrong for all the other clients.
  *
- * @param missingAccount colaboradores <b>sem conta bancária</b> na ficha. Vêm em lista própria em
- *                       vez de silenciosamente fora do ficheiro: um pagamento que falta é a coisa
- *                       que menos pode desaparecer sem aviso
+ * @param missingAccount employees <b>without a bank account</b> on their record. They come in their own list
+ *                       instead of being silently left out of the file: a missing payment is the thing
+ *                       that can least afford to disappear without notice
  */
 public record BankPaymentFileDTO(
         int year,

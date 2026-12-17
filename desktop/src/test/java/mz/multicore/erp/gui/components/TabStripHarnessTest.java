@@ -23,7 +23,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Harness dos separadores (docs/SEPARADORES_SPEC.md): "Mais ▾", aspecto sóbrio e memória do separador. */
+/** Harness for tabs (docs/SEPARADORES_SPEC.md): "Mais ▾", sober look and tab memory. */
 class TabStripHarnessTest {
 
     private static final List<String> COMMERCIAL = List.of("Cotações", "Faturação", "Pedidos & Separação", "Recibos",

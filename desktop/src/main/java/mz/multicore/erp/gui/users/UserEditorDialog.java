@@ -12,7 +12,7 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Diálogo modal de criação e edição de utilizadores e atribuição de perfis de acesso.
+ * Modal dialog for creating and editing users and assigning access profiles.
  */
 public class UserEditorDialog {
 
@@ -57,7 +57,7 @@ public class UserEditorDialog {
         UIHelper.styleTextField(nameField);
         form.add(nameField, gbc);
 
-        // 3. Senha (Apenas na Criação)
+        // 3. Password (creation only)
         JPasswordField passwordField = new JPasswordField();
         if (!isEdit) {
             gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0.3;

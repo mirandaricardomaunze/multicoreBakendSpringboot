@@ -5,22 +5,22 @@ import mz.multicore.erp.modules.accounting.model.AccountNature;
 import java.util.List;
 
 /**
- * Plano de contas de origem — <b>PGC-NIRF</b> (Plano Geral de Contabilidade de Moçambique),
- * no recorte que uma loja/mercearia usa de facto.
+ * Source chart of accounts: <b>PGC-NIRF</b> (Plano Geral de Contabilidade de Moçambique),
+ * in the subset that a shop/grocery store actually uses.
  *
- * <p>Não é o plano oficial completo (que tem centenas de contas): é o subconjunto que cobre o
- * que este ERP regista — vendas, compras, IVA, caixa, banco, clientes, fornecedores, existências
- * e pessoal. O contabilista acrescenta o resto pelo ecrã do plano de contas; a estrutura de
- * códigos é a mesma, pelo que nada tem de ser refeito.
+ * <p>It is not the complete official chart (which has hundreds of accounts): it is the subset that covers
+ * what this ERP records: sales, purchases, VAT, cash, bank, customers, suppliers, inventory
+ * and staff. The accountant adds the rest through the chart of accounts screen; the code structure
+ * is the same, so nothing has to be redone.
  *
- * <p><b>Natureza por conta, não por classe:</b> Clientes (21) e Fornecedores (22) são ambos
- * classe 2 e têm naturezas opostas. Ver {@code AccountClass.defaultNature()}.
+ * <p><b>Nature per account, not per class:</b> Customers (21) and Suppliers (22) are both
+ * class 2 and have opposite natures. See {@code AccountClass.defaultNature()}.
  */
 public final class PgcNirfChart {
 
     private PgcNirfChart() {}
 
-    /** Uma linha do plano semeado. {@code postable} falso = conta-mãe, só agrega. */
+    /** One line of the seeded chart. {@code postable} false = parent account, only aggregates. */
     public record Seed(String code, String name, AccountNature nature, boolean postable) {}
 
     /** Contas usadas pelos lançamentos automáticos — referidas por código, nunca por nome. */
@@ -37,16 +37,16 @@ public final class PgcNirfChart {
     public static final String MERCADORIAS = "3201";
     public static final String CMVMC = "6101";              // custo das mercadorias vendidas
     public static final String CUSTOS_PESSOAL = "6301";
-    public static final String ENCARGOS_PESSOAL = "6302";   // INSS patronal: custo da empresa
+    public static final String ENCARGOS_PESSOAL = "6302";   // Employer INSS: company cost
     public static final String VENDAS = "7101";
     public static final String OUTROS_PROVEITOS_OPERACIONAIS = "7501";
     public static final String PRODUTOS_ACABADOS = "3401";
     public static final String AMORTIZACOES_ACUMULADAS = "2801";
     public static final String FROTA_COMBUSTIVEIS = "6221";
-    public static final String FROTA_CONSERVACAO = "6222";   // manutenção da frota (V184)
+    public static final String FROTA_CONSERVACAO = "6222";   // fleet maintenance (V184)
     public static final String DEPRECIACAO_EXERCICIO = "6501";
     public static final String VARIACAO_PRODUCAO = "7301";
-    public static final String RESULTADOS_TRANSITADOS = "5901"; // contrapartida do inventário inicial
+    public static final String RESULTADOS_TRANSITADOS = "5901"; // offsetting account for the opening inventory
     public static final String FSE = "6201";                    // fornecimentos e serviços de terceiros
     public static final String EXCHANGE_LOSS = "6601";          // diferenças de câmbio desfavoráveis
     public static final String EXCHANGE_GAIN = "7601";          // diferenças de câmbio favoráveis
@@ -108,7 +108,7 @@ public final class PgcNirfChart {
                         AccountNature.DEVEDORA, true),
                 new Seed("65", "Amortizações do exercício", AccountNature.DEVEDORA, false),
                 new Seed(DEPRECIACAO_EXERCICIO, "Amortizações e depreciações do exercício", AccountNature.DEVEDORA, true),
-                // 66/6601 e 76/7601: empresas que já tinham plano recebem-nas pela migração V142.
+                // 66/6601 and 76/7601: companies that already had a chart receive them through migration V142.
                 new Seed("66", "Custos financeiros", AccountNature.DEVEDORA, false),
                 new Seed(EXCHANGE_LOSS, "Diferenças de câmbio desfavoráveis", AccountNature.DEVEDORA, true),
 

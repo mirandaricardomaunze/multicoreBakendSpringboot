@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Cliente HTTP para as promoções de loja ({@code /api/promotions}). Espelha o padrão do
- * {@link ComercialApiClient}: métodos tipados sobre o {@link DesktopClientFactory}.
+ * HTTP client for store promotions ({@code /api/promotions}). Mirrors the pattern of
+ * {@link ComercialApiClient}: typed methods over the {@link DesktopClientFactory}.
  */
 @Component
 @Profile("desktop")
@@ -38,7 +38,7 @@ public class PromotionApiClient {
                 .post("/api/promotions/" + id + "/active?active=" + active, null, PromotionDTO.class);
     }
 
-    /** Melhor promoção aplicável a uma linha (produto/categoria/quantidade); vazio se nenhuma. */
+    /** Best promotion applicable to a line (product/category/quantity); empty if none. */
     public Optional<AppliedPromotionDTO> bestPromotion(Long companyId, Long productId, Long categoryId,
                                                        BigDecimal quantity) {
         String path = "/api/promotions/best?companyId=" + companyId + "&productId=" + productId

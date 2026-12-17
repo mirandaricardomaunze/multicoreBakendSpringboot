@@ -12,10 +12,10 @@ import javax.swing.*;
 import java.util.List;
 
 /**
- * Converter uma reposição interna na transferência que a cumpre.
+ * Convert an internal replenishment into the transfer that fulfils it.
  *
- * <p>A origem, o destino e os artigos vêm todos da encomenda — o que falta perguntar é só quem
- * leva a mercadoria e em quê. Ver {@code docs/REPOSICAO_INTERNA_SPEC.md} §4.
+ * <p>Origin, destination and items all come from the order — all that is left to ask is who
+ * carries the goods and in what. See {@code docs/REPOSICAO_INTERNA_SPEC.md} §4.
  */
 final class InternalReplenishmentActions {
     private InternalReplenishmentActions() {}

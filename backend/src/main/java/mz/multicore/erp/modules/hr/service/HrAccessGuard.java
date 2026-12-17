@@ -12,18 +12,18 @@ import org.springframework.stereotype.Component;
 import java.util.Optional;
 
 /**
- * Quem pode agir, sobre quem, e em que empresa — as perguntas que <b>todas</b> as áreas do RH fazem
- * antes de fazer seja o que for.
+ * Who can act, on whom, and in which company: the questions that <b>every</b> HR area asks
+ * before doing anything at all.
  *
- * <p><b>Porque existe.</b> Estas guardas viviam privadas no {@code HRService}. Enquanto o RH era só
- * a folha de salários isso chegava; deixou de chegar quando o módulo passou a ter contratos, ponto,
- * cessação, retenções e descontos, cada um a precisar exactamente das mesmas respostas. A alternativa
- * era copiá-las para cada serviço novo — e regra copiada é a forma exacta dos bugs que este projecto
- * já apanhou no IVA (a taxa em duas portas) e no saldo em dívida (o valor por cobrar em três).
+ * <p><b>Why it exists.</b> These guards used to be private in {@code HRService}. While HR was just
+ * payroll that was enough; it stopped being enough when the module gained contracts, time tracking,
+ * termination, withholdings and deductions, each needing exactly the same answers. The alternative
+ * was to copy them into every new service, and copied rules are the exact form of bugs this project
+ * has already hit in VAT (the rate in two places) and in the outstanding balance (the receivable amount in three).
  *
- * <p>Não substitui o {@link mz.multicore.erp.architecture.security.PermissionGuard}, que é estático e
- * só sabe de papéis. Esta guarda precisa de ir à base de dados — para saber <b>qual colaborador</b> é
- * o utilizador autenticado — e por isso é um bean.
+ * <p>It does not replace {@link mz.multicore.erp.architecture.security.PermissionGuard}, which is static and
+ * only knows about roles. This guard has to go to the database, to find out <b>which employee</b> the
+ * authenticated user is, and so it is a bean.
  */
 @Component
 public class HrAccessGuard {
@@ -49,14 +49,14 @@ public class HrAccessGuard {
     }
 
     /**
-     * Perfil de gestão exigido, dizendo <b>qual</b> operação foi recusada.
+     * Management profile required, saying <b>which</b> operation was refused.
      *
-     * <p>Delega no {@link PermissionGuard} canónico de propósito. Antes desta unificação, treze
-     * serviços do RH tinham cada um a sua cópia privada de
-     * {@code !"ADMIN".equalsIgnoreCase(role) && !"MANAGER".equalsIgnoreCase(role)} — mecânica
-     * idêntica, mensagem própria. Treze cópias de uma regra de autorização é uma divergência à
-     * espera de acontecer: bastava a décima quarta ser escrita com {@code equals} em vez de
-     * {@code equalsIgnoreCase} para abrir uma porta que ninguém veria a correr o programa.
+     * <p>Deliberately delegates to the canonical {@link PermissionGuard}. Before this unification, thirteen
+     * HR services each had their own private copy of
+     * {@code !"ADMIN".equalsIgnoreCase(role) && !"MANAGER".equalsIgnoreCase(role)}: identical
+     * mechanics, own message. Thirteen copies of an authorization rule is a divergence waiting
+     * to happen: it would take the fourteenth being written with {@code equals} instead of
+     * {@code equalsIgnoreCase} to open a door that nobody would see by running the program.
      */
     public void ensureHrManager(String operation) {
         PermissionGuard.requireManagerOrAdmin(operation);
@@ -83,7 +83,7 @@ public class HrAccessGuard {
         return employee;
     }
 
-    /** O colaborador do utilizador autenticado, quando a conta está ligada a um (V48). */
+    /** The authenticated user's employee, when the account is linked to one (V48). */
     /**
      * Segregation of duties: a manager never decides a request of their own (vacations, for example). The ADMIN may,
      * as in the approvals engine, where self-approval by the administrator is deliberate.
@@ -103,9 +103,9 @@ public class HrAccessGuard {
     }
 
     /**
-     * Um gestor age por qualquer colaborador; toda a gente age <b>por si própria</b> e por mais
-     * ninguém. É esta regra que devolve o self-service sem reabrir o furo: até à V48, "o próprio" não
-     * era identificável, pelo que agir por outro era indistinguível de agir por si.
+     * A manager acts for any employee; everyone acts <b>for themselves</b> and for no one
+     * else. This rule brings back self-service without reopening the hole: until V48, "oneself" was not
+     * identifiable, so acting for another was indistinguishable from acting for oneself.
      */
     public void ensureCanActFor(Employee employee) {
         if (isHrManager()) {

@@ -9,7 +9,7 @@ import java.awt.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** O nome completo do autor aparecia cortado ("Miranda Ricardo Mau...") no cartão da janela Sobre. */
+/** The author's full name appeared cut off ("Miranda Ricardo Mau...") on the card of the Sobre window. */
 class ExecutiveKpiCardWidthTest {
 
     @Test

@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-/** Uma marcação. {@code workedHours} vem derivado da entidade — não é coluna. */
+/** A clocking entry. {@code workedHours} is derived from the entity — it is not a column. */
 public record TimeEntryDTO(
         Long id,
         Long employeeId,

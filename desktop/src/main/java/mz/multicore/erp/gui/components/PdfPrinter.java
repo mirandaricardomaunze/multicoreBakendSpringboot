@@ -23,21 +23,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Envia um PDF já gerado para uma impressora concreta, com as opções escolhidas no modal.
+ * Sends an already-generated PDF to a specific printer, with the options chosen in the modal.
  *
- * <p>Não desenha nada e não decide nada: recebe {@link PrintOptions} e cumpre. Cada trabalho abre a
- * sua própria cópia do documento — a pré-visualização e a impressão nunca partilham o
- * {@code PDDocument}, que não é seguro entre threads.</p>
+ * <p>It draws nothing and decides nothing: it receives {@link PrintOptions} and complies. Each job opens
+ * its own copy of the document; the preview and the printing never share the
+ * {@code PDDocument}, which is not thread-safe.</p>
  *
- * <p>A <b>posição do documento</b> é resolvida folha a folha: em automático, cada página escolhe
- * retrato ou paisagem consoante a sua forma; em retrato/paisagem, o operador manda.</p>
+ * <p>The <b>document orientation</b> is resolved sheet by sheet: in automatic mode, each page picks
+ * portrait or landscape according to its shape; in portrait/landscape, the operator decides.</p>
  */
 public final class PdfPrinter {
 
     private PdfPrinter() {
     }
 
-    /** Impressoras instaladas no sistema, pela ordem em que o SO as devolve. */
+    /** Printers installed on the system, in the order the OS returns them. */
     public static List<String> printerNames() {
         List<String> names = new ArrayList<>();
         for (PrintService service : PrintServiceLookup.lookupPrintServices(null, null)) {
@@ -46,7 +46,7 @@ public final class PdfPrinter {
         return names;
     }
 
-    /** Impressora por defeito do sistema, ou {@code null} se não houver nenhuma instalada. */
+    /** The system's default printer, or {@code null} if none is installed. */
     public static String defaultPrinterName() {
         PrintService service = PrintServiceLookup.lookupDefaultPrintService();
         return service == null ? null : service.getName();
@@ -57,13 +57,13 @@ public final class PdfPrinter {
     }
 
     /**
-     * Imprime. Chamar <b>fora do EDT</b> — o spool bloqueia.
+     * Prints. Call <b>off the EDT</b>; the spooler blocks.
      *
-     * @param pdf      bytes do documento
-     * @param options  escolhas do operador (impressora, cópias, intervalo, posição, ajuste, cor)
-     * @param jobName  nome do trabalho, como aparece na fila de impressão
-     * @throws IllegalArgumentException se a impressora não existir ou o intervalo não fizer sentido
-     * @throws PrinterException         se o spool recusar o trabalho
+     * @param pdf      document bytes
+     * @param options  operator's choices (printer, copies, range, orientation, fit, colour)
+     * @param jobName  job name, as it appears in the print queue
+     * @throws IllegalArgumentException if the printer does not exist or the range makes no sense
+     * @throws PrinterException         if the spooler rejects the job
      */
     public static void print(byte[] pdf, PrintOptions options, String jobName)
             throws PrinterException, IOException {
@@ -89,7 +89,7 @@ public final class PdfPrinter {
         }
     }
 
-    /** Vira o que houver a virar, monta o {@link Book} e entrega ao spool. */
+    /** Rotates whatever needs rotating, builds the {@link Book} and hands it to the spooler. */
     private static void spool(PrinterJob job, PDDocument document, PrintOptions options)
             throws PrinterException {
         turnPages(document, options.orientation());
@@ -115,8 +115,8 @@ public final class PdfPrinter {
     }
 
     /**
-     * Um {@link Book} com um {@link PageFormat} por página: é assim que a posição escolhida chega
-     * ao spool página a página, em vez de um único formato para o documento inteiro.
+     * A {@link Book} with one {@link PageFormat} per page: this is how the chosen orientation reaches
+     * the spooler page by page, instead of a single format for the whole document.
      */
     private static Book book(PDDocument document, List<Integer> pages, PrinterJob job,
                              PrintOptions options) {
@@ -135,16 +135,16 @@ public final class PdfPrinter {
     }
 
     /**
-     * Vira as páginas que a posição escolhida obriga a virar, <b>antes</b> de as enviar.
+     * Rotates the pages that the chosen orientation requires rotating, <b>before</b> sending them.
      *
-     * <p>Sem isto, escolher "Paisagem" mandava o documento em pé para uma folha deitada: o
-     * {@code PDFPrintable} encolhe a página para caber e sairia um documento pequeno ao meio da
-     * folha, com margens enormes — <i>diferente do que a pré-visualização mostra</i>. Um modal que
-     * mostra uma coisa e imprime outra é pior do que não ter modal nenhum.</p>
+     * <p>Without this, choosing "Paisagem" sent the upright document to a landscape sheet: the
+     * {@code PDFPrintable} shrinks the page to fit and a small document would come out in the middle of the
+     * sheet, with huge margins, <i>different from what the preview shows</i>. A modal that
+     * shows one thing and prints another is worse than having no modal at all.</p>
      *
-     * <p>A decisão de virar é a mesma que a pré-visualização usa ({@link PaperLayout#rotates}):
-     * uma única fonte de verdade, para que a folha no ecrã e a folha na bandeja não possam
-     * divergir.</p>
+     * <p>The decision to rotate is the same one the preview uses ({@link PaperLayout#rotates}):
+     * a single source of truth, so that the sheet on screen and the sheet in the tray cannot
+     * diverge.</p>
      */
     static void turnPages(PDDocument document, PrintOptions.Orientation orientation) {
         if (orientation == PrintOptions.Orientation.AUTO) {
@@ -162,7 +162,7 @@ public final class PdfPrinter {
         return aspectOf(page) > 1 ? PageFormat.LANDSCAPE : PageFormat.PORTRAIT;
     }
 
-    /** Proporção largura/altura da página, já com a rotação declarada no PDF aplicada. */
+    /** Width/height ratio of the page, with the rotation declared in the PDF already applied. */
     static double aspectOf(PDPage page) {
         PDRectangle box = page.getCropBox();
         boolean quarterTurn = (page.getRotation() / 90) % 2 != 0;
@@ -185,7 +185,7 @@ public final class PdfPrinter {
         return pages;
     }
 
-    /** Documento novo só com as páginas pedidas — mantém os índices alinhados com o {@link Book}. */
+    /** New document with only the requested pages; keeps the indices aligned with the {@link Book}. */
     private static PDDocument subset(PDDocument source, List<Integer> pages) throws IOException {
         PDDocument selection = new PDDocument();
         for (int page : pages) {

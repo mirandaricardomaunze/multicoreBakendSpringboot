@@ -134,7 +134,7 @@ public class DirectPurchaseRegistrationService {
         boolean cashPayment = false;
         if (payNow) {
             String description = "Pagamento Compra " + purchase.getPurchaseNumber() + " - Fornecedor " + supplier.getName();
-            // A tesouraria é sempre na moeda base (MOEDA_ESTRANGEIRA §3.4): sai o total ao câmbio do documento.
+            // Treasury is always in base currency (MOEDA_ESTRANGEIRA §3.4): the total at the document rate goes out.
             financeService.registerTransaction(request.financeAccountId(), "CREDIT", purchase.baseTotal(),
                     description);
             cashPayment = financeService.accountType(request.financeAccountId()) == TreasuryAccountType.CASH;

@@ -187,7 +187,7 @@ class OnlineShopSettingsTest {
         verify(repository, never()).save(any());
     }
 
-    // ─── LO-08: artigo da taxa de entrega criado na activação ─────────────────
+    // ─── LO-08: delivery-fee product created on activation ─────────────────
 
     @Test
     void lo08_activarCriaOArtigoDaTaxaDeEntregaDeCadaZona() {

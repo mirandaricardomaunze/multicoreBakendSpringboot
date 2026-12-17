@@ -1,17 +1,17 @@
 package mz.multicore.erp.modules.numbering.service;
 
 /**
- * Séries de documentos do sistema. Cada série tem a sua numeração sequencial,
- * sem saltos, por ano. O prefixo é também o que aparece no número final
- * (ex.: série {@code "FT"} → {@code "FT-2026/1"}).
+ * Document series of the system. Each series has its own sequential numbering,
+ * gapless, per year. The prefix is also what appears in the final number
+ * (e.g. series {@code "FT"} → {@code "FT-2026/1"}).
  */
 public final class DocumentSeries {
 
-    /** Fatura (inclui vendas POS, que são faturas-recibo reais). */
+    /** Invoice (includes POS sales, which are real invoice-receipts). */
     public static final String INVOICE = "FT";
     /** Encomenda de cliente. */
     public static final String ORDER = "EC";
-    /** Cotação ao cliente (proposta de preço). Não é série fiscal — a AT não numera propostas. */
+    /** Quotation to the client (price proposal). Not a fiscal series — the AT does not number proposals. */
     public static final String QUOTATION = "CT";
     /** Recibo de pagamento. */
     public static final String RECEIPT = "RC";
@@ -21,7 +21,7 @@ public final class DocumentSeries {
     public static final String DEBIT_NOTE = "ND";
     /** Transferência de stock entre armazéns. */
     public static final String STOCK_TRANSFER = "TRF";
-    /** Guia de remessa ao cliente (mercadoria expedida a partir de uma encomenda). */
+    /** Delivery note to the client (goods dispatched from an order). */
     public static final String DELIVERY_GUIDE = "GR";
     /** Documento interno de compra a fornecedor. */
     public static final String PURCHASE = "V/FT";
@@ -29,9 +29,9 @@ public final class DocumentSeries {
     public static final String PURCHASE_ORDER = "EC-F";
     /** Recibo de vencimento (folha salarial). */
     public static final String PAYSLIP = "REC";
-    /** Contrato de trabalho. Não é série fiscal — numera-se para o contrato ser referenciável. */
+    /** Employment contract. Not a fiscal series — it is numbered so the contract can be referenced. */
     public static final String EMPLOYMENT_CONTRACT = "CTR";
-    /** Acerto final de cessação. Documento próprio: é contra ele que o trabalhador confere a conta. */
+    /** Final termination settlement. A document in its own right: the worker checks the account against it. */
     public static final String TERMINATION = "AF";
     /** Lançamento contabilístico (diário). */
     public static final String JOURNAL_ENTRY = "LC";

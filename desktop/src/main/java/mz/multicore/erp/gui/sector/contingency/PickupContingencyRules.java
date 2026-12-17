@@ -19,9 +19,9 @@ import java.util.Set;
 import java.util.random.RandomGenerator;
 
 /**
- * Regras do talão provisório de levantamento emitido sem ligação ({@code docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md}
- * §3.2), sem I/O: quando se pode emitir, quanto se pode entregar por linha e a chave única que o identifica ao
- * sincronizar. O servidor volta a validar tudo quando a ligação regressa.
+ * Rules of the provisional pickup slip issued without a connection ({@code docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md}
+ * §3.2), without I/O: when it can be issued, how much can be delivered per line and the unique key that identifies it on
+ * synchronization. The server validates everything again when the connection returns.
  */
 public final class PickupContingencyRules {
 
@@ -35,12 +35,12 @@ public final class PickupContingencyRules {
     private PickupContingencyRules() {
     }
 
-    /** Só uma falha de rede/timeout autoriza o provisório; uma recusa do servidor mostra-se como sempre. */
+    /** Only a network failure/timeout allows the provisional slip; a server refusal is shown as usual. */
     public static boolean mayIssueOffline(Throwable failure) {
         return ConnectivityErrors.isConnectivityError(failure);
     }
 
-    /** Chave {@code CONT-LV-YYYYMMDD-HHMMSS-XXXX}, que segue como {@code requestKey} ao sincronizar. */
+    /** Key {@code CONT-LV-YYYYMMDD-HHMMSS-XXXX}, sent as {@code requestKey} on synchronization. */
     public static String newKey(LocalDateTime issuedAt) {
         return newKey(issuedAt, SECURE_RANDOM);
     }
@@ -54,8 +54,8 @@ public final class PickupContingencyRules {
     }
 
     /**
-     * O que ainda se pode entregar sem ligação, por linha da fatura: saldo guardado menos o que já saiu em talões
-     * provisórios por sincronizar. Nunca negativo.
+     * What can still be delivered without a connection, per invoice line: stored balance minus what already left on
+     * provisional slips pending synchronization. Never negative.
      */
     public static Map<Long, BigDecimal> available(PickupOfflineAccount account, Map<Long, BigDecimal> pendingByLine) {
         Map<Long, BigDecimal> available = new LinkedHashMap<>();
@@ -67,8 +67,8 @@ public final class PickupContingencyRules {
     }
 
     /**
-     * Valida um talão provisório contra o saldo guardado. Recusa conta fechada ou anulada, fatura anulada, prazo
-     * vencido sem sessão de gestão, linhas repetidas ou de outra fatura e quantidades acima do disponível.
+     * Validates a provisional slip against the stored balance. Refuses a closed or cancelled account, a cancelled invoice, an expired
+     * deadline without a management session, repeated lines or lines from another invoice, and quantities above what is available.
      */
     public static void validate(PickupOfflineAccount account, List<IssuePickupLineRequest> lines,
                                 Map<Long, BigDecimal> pendingByLine, boolean managerSession, LocalDate today) {

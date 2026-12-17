@@ -1,18 +1,18 @@
 package mz.multicore.erp.modules.inventory.model;
 
 /**
- * Motivo comercial e operacional da perda ou quebra de stock.
+ * Commercial and operational reason for stock loss or breakage.
  */
 public enum WasteReason {
     /** Validade do produto expirada. */
     EXPIRED("Validade Expirada"),
     /** Produto ou embalagem danificada / quebra física. */
     DAMAGED("Avaria / Quebra Física"),
-    /** Falha na cadeia de frio / refrigeração. */
+    /** Failure in the cold chain / refrigeration. */
     COLD_CHAIN_FAILURE("Falha de Refrigeração"),
-    /** Consumo interno, amostras ou degustação em loja. */
+    /** Internal consumption, samples or in-store tasting. */
     INTERNAL_CONSUMPTION("Consumo Interno / Amostra"),
-    /** Furto ou quebra desconhecida apurada em inventário. */
+    /** Theft or unknown breakage found in an inventory count. */
     THEFT_OR_SHRINKAGE("Furto / Quebra Desconhecida"),
     /** Outro motivo justificado operacionalmente. */
     OTHER("Outro Motivo");

@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/** A guia é onde a mercadoria da encomenda A4 sai: também tem de respeitar reservas (RS-06, RS-07). */
+/** The guide is where the A4 order's goods leave: it must also respect reservations (RS-06, RS-07). */
 class DeliveryGuideApprovalReservationTest {
 
     private DeliveryGuideRepository guides;

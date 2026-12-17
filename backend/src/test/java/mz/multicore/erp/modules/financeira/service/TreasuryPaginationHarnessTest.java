@@ -22,7 +22,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Harness da paginação real de tesouraria definida na SPEC de robustez multiutilizador. */
+/** Harness for real treasury pagination, defined in the multi-user robustness SPEC. */
 class TreasuryPaginationHarnessTest {
 
     @AfterEach

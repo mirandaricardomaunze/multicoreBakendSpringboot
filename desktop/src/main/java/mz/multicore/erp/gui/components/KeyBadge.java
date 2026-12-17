@@ -5,8 +5,8 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Componente visual que renderiza um badge estilizado em formato de tecla física de teclado (ex: [F9], [Enter], [Esc]).
- * Melhora a ergonomia e curva de aprendizagem no POS e ecrãs operacionais.
+ * Visual component that renders a styled badge shaped like a physical keyboard key (e.g. [F9], [Enter], [Esc]).
+ * Improves ergonomics and the learning curve in the POS and operational screens.
  */
 public class KeyBadge extends JComponent {
 

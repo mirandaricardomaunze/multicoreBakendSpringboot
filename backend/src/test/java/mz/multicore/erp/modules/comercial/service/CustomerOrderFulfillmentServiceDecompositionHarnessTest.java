@@ -11,7 +11,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Harness de validação estrutural da decomposição de CustomerOrderFulfillmentService (Fase 120).
+ * Structural validation harness for the decomposition of CustomerOrderFulfillmentService (Phase 120).
  */
 class CustomerOrderFulfillmentServiceDecompositionHarnessTest {
 

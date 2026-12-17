@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Harness de validação estrutural da decomposição de HREmployeeActions (Fase 72).
- * Valida limites estritos de linhas, ausência de JOptionPane e contratos com drivers de ecrã.
+ * Structural validation harness for the decomposition of HREmployeeActions (Phase 72).
+ * Validates strict line limits, absence of JOptionPane and contracts with screen drivers.
  */
 class HREmployeeActionsDecompositionHarnessTest {
 

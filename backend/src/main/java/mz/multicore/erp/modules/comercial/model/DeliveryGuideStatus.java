@@ -1,8 +1,8 @@
 package mz.multicore.erp.modules.comercial.model;
 
 /**
- * Estados da Guia de Remessa ao cliente. Espelha o ciclo da Guia de Transferência
- * ({@code TransferStatus}): nasce pendente e o stock só sai na aprovação.
+ * Statuses of the customer Delivery Guide. Mirrors the lifecycle of the Transfer Guide
+ * ({@code TransferStatus}): it starts pending and stock only leaves on approval.
  */
 public enum DeliveryGuideStatus {
 

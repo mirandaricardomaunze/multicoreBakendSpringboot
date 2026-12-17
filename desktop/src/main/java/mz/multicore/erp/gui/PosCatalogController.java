@@ -15,7 +15,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Pesquisa e apresentação do catálogo, e sincronização visual do carrinho. */
+/** Search and presentation of the catalogue, and visual synchronisation of the cart. */
 final class PosCatalogController {
     static final int CARD_IMAGE_WIDTH = 80;
     static final int CARD_IMAGE_HEIGHT = 42;
@@ -51,7 +51,7 @@ final class PosCatalogController {
         for (ClientDTO c : owner.filteredClients) {
             owner.clientCombo.addItem(PosLayout.clientLabel(c.name(), c.taxId()));
         }
-        // Só informa: o índice fica fora de filteredClients, por isso a venda usa o nome escrito.
+        // Informational only: the index stays outside filteredClients, so the sale uses the typed name.
         if (owner.filteredClients.isEmpty() && !q.isEmpty()) owner.clientCombo.addItem(NEW_CLIENT_HINT);
         if (q.isEmpty()) selectWalkInClient();
     }
@@ -157,7 +157,7 @@ final class PosCatalogController {
         owner.productGrid.repaint();
     }
 
-    /** Card clicável de um produto: imagem (ou marcador) + nome + preço. Clique adiciona ao carrinho. */
+    /** Clickable product card: image (or placeholder) + name + price. Clicking adds to the cart. */
     private JComponent productCard(ProductDTO p) {
         boolean sellable = owner.isProductSellable(p);
         ModernPanel card = new ModernPanel(10);
@@ -315,7 +315,7 @@ final class PosCatalogController {
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
-    /** Legenda (esquerda) do bloco de discriminação Subtotal/IVA. */
+    /** Caption (left) of the Subtotal/VAT breakdown block. */
     public void addProductToCart(ProductDTO product) {
         if (!owner.isProductSellable(product)) {
             mz.multicore.erp.gui.pos.audio.PosAudioFeedbackEngine.getInstance().playAsync(
@@ -355,7 +355,7 @@ final class PosCatalogController {
                         "Não foi possível consultar promoções", error.getMessage()));
     }
 
-    /** Adiciona artigo de venda ao peso com a quantidade lida da balança. */
+    /** Adds a sold-by-weight item with the quantity read from the scale. */
     public void addWeighedProductToCart(ProductDTO product, BigDecimal weight) {
         if (!owner.isProductSellable(product)) {
             owner.showPosNotice(FeedbackType.WARNING, "Sem stock",
@@ -388,7 +388,7 @@ final class PosCatalogController {
                         "Não foi possível consultar promoções", error.getMessage()));
     }
 
-    /** Reconstrói todas as linhas da tabela do carrinho a partir de {@link #owner.cartItems}. */
+    /** Rebuilds all rows of the cart table from {@link #owner.cartItems}. */
     public void rebuildCartRows() {
         owner.cartModel.setRowCount(0);
         for (POSPanel.CartItem item : owner.cartItems) {

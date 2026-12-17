@@ -22,10 +22,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Leitura e resolução das divergências da conferência à chegada.
+ * Reading and resolution of receipt-check discrepancies on arrival.
  *
- * <p>Serviço próprio: o {@code PurchaseOrderService} <b>regista</b> a ocorrência no acto da
- * recepção; quem a lê, agrega e fecha é este (SRP).
+ * <p>Separate service: {@code PurchaseOrderService} <b>records</b> the occurrence at the moment of
+ * receipt; this one reads, aggregates and closes it (SRP).
  */
 @Service
 public class GoodsReceiptDiscrepancyService {
@@ -39,13 +39,13 @@ public class GoodsReceiptDiscrepancyService {
         this.auditLogService = auditLogService;
     }
 
-    /** Ocorrências de um período, da mais recente para a mais antiga. */
+    /** Occurrences of a period, from most recent to oldest. */
     @Transactional(readOnly = true)
     public List<GoodsReceiptDiscrepancyDTO> list(LocalDate from, LocalDate to) {
         return between(from, to).stream().map(GoodsReceiptDiscrepancyService::toDTO).toList();
     }
 
-    /** Só o que ainda está por resolver com o fornecedor. */
+    /** Only what is still unresolved with the supplier. */
     @Transactional(readOnly = true)
     public List<GoodsReceiptDiscrepancyDTO> listOpen() {
         return repository.findByCompanyIdAndResolvedFalseOrderByOccurredOnDesc(
@@ -54,10 +54,10 @@ public class GoodsReceiptDiscrepancyService {
     }
 
     /**
-     * Resumo por fornecedor, do que mais custou para o que menos custou.
+     * Summary per supplier, from the costliest to the least costly.
      *
-     * <p>É esta ordenação que faz o trabalho: o fornecedor que aparece em cima é aquele com quem
-     * vale a pena ter a conversa.
+     * <p>This ordering does the work: the supplier at the top is the one worth
+     * having the conversation with.
      */
     @Transactional(readOnly = true)
     public List<SupplierDiscrepancyDTO> summaryBySupplier(LocalDate from, LocalDate to) {
@@ -72,7 +72,7 @@ public class GoodsReceiptDiscrepancyService {
         return summary;
     }
 
-    /** Fecha uma ocorrência: o fornecedor creditou, substituiu, ou perdoou-se. */
+    /** Closes an occurrence: the supplier credited, replaced, or it was forgiven. */
     @Transactional
     public GoodsReceiptDiscrepancyDTO resolve(Long id, String resolutionNotes) {
         PermissionGuard.requireManagerOrAdmin("resolver divergência de recepção");
@@ -83,7 +83,7 @@ public class GoodsReceiptDiscrepancyService {
             throw new BusinessRuleException("Esta divergência já está resolvida.");
         }
         if (resolutionNotes == null || resolutionNotes.isBlank()) {
-            // Sem explicação, "resolvido" não vale nada daqui a seis meses.
+            // Without an explanation, "resolved" is worth nothing six months from now.
             throw new BusinessRuleException("Indique como a divergência foi resolvida.");
         }
         item.setResolved(true);

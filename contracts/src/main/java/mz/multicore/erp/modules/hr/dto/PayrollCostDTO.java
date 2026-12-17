@@ -4,17 +4,17 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * <b>Custo total do trabalhador</b> — base + subsídios + horas extra + INSS patronal.
- * Ver docs/RH_COMPLETO_SPEC.md §B5 (RHC-55).
+ * <b>Total cost of the worker</b> — base + allowances + overtime + employer INSS.
+ * See docs/RH_COMPLETO_SPEC.md §B5 (RHC-55).
  *
- * <p>Existe porque o INSS patronal <b>é custo da empresa</b> e não aparecia em relatório nenhum: o
- * mapa fiscal imprimia-o e mais nada. Quem olhava para a folha via o ilíquido e pensava que era o
- * que a empresa gasta — e não é.
+ * <p>It exists because employer INSS <b>is a company cost</b> and did not appear in any report: the
+ * tax map printed it and nothing else. Whoever looked at the payroll saw the gross pay and thought it was
+ * what the company spends — and it is not.
  *
- * @param grossPay      o que o colaborador ganha (base + subsídios + extra)
- * @param employerInss  o que a empresa paga por cima disso
- * @param totalCost     o que a empresa gasta de facto
- * @param netPay        o que o colaborador recebe à mão
+ * @param grossPay      what the employee earns (base + allowances + overtime)
+ * @param employerInss  what the company pays on top of that
+ * @param totalCost     what the company actually spends
+ * @param netPay        what the employee takes home
  */
 public record PayrollCostDTO(
         int year,

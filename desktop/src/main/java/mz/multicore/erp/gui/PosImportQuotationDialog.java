@@ -28,9 +28,9 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Diálogo modal para pesquisa e importação rápida de cotações abertas no Ponto de Venda (POS).
- * Permite ao operador selecionar uma cotação vigente para carregar o cliente, armazém
- * e carrinho com os preços acordados na proposta comercial.
+ * Modal dialog for searching and quickly importing open quotations at the Point of Sale (POS).
+ * Lets the operator select a valid quotation to load the customer, warehouse
+ * and cart with the prices agreed in the commercial proposal.
  */
 public class PosImportQuotationDialog extends JDialog {
 

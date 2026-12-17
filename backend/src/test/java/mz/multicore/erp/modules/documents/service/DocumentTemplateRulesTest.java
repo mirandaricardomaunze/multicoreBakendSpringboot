@@ -20,9 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Regras do modelo de documento (MODELOS_DOCUMENTO_HARNESS).
- * DT-01: cor {@code #RRGGBB} com contraste ≥ 4,5:1 com branco; inválida recusada; omissão do PdfTheme.
- * DT-02: posição do logótipo, notas (≤ 500), até 3 contas bancárias e QR.
+ * Document template rules (MODELOS_DOCUMENTO_HARNESS).
+ * DT-01: {@code #RRGGBB} colour with contrast ≥ 4.5:1 against white; invalid rejected; default from PdfTheme.
+ * DT-02: logo position, notes (≤ 500), up to 3 bank accounts and QR.
  */
 class DocumentTemplateRulesTest {
 
@@ -40,7 +40,7 @@ class DocumentTemplateRulesTest {
         assertEquals(0, BigDecimal.ONE.compareTo(
                 DocumentAccentColorPolicy.contrastWithWhite("#FFFFFF").setScale(2, RoundingMode.HALF_UP)
                         .stripTrailingZeros()));
-        // #767676 é o cinzento mais claro que ainda passa 4,5:1 com branco; #777777 já não passa.
+        // #767676 is the lightest grey that still passes 4.5:1 against white; #777777 no longer passes.
         assertTrue(DocumentAccentColorPolicy.contrastWithWhite("#767676")
                 .compareTo(DocumentAccentColorPolicy.MIN_CONTRAST_WITH_WHITE) >= 0);
         assertTrue(DocumentAccentColorPolicy.contrastWithWhite("#777777")

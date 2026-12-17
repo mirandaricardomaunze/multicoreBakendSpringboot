@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Porta de leitura de recibos para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2). As entidades
- * devolvidas servem só para relações JPA e renderização dentro do backend e nunca saem para um Controller.
- * Escrita: {@link ReceiptCommandService}.
+ * Read port for receipts for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2). The returned entities
+ * serve only for JPA relations and rendering inside the backend and never leave to a Controller.
+ * Writing: {@link ReceiptCommandService}.
  */
 @Service
 @Transactional(readOnly = true)
@@ -27,7 +27,7 @@ public class ReceiptLookup {
         return id == null ? Optional.empty() : receiptRepository.findById(id);
     }
 
-    /** Todos os recibos da empresa (todas as situações, incluindo anulados). */
+    /** All company receipts (all statuses, including cancelled). */
     public List<Receipt> listForCompany(Long companyId) {
         return receiptRepository.findByCompanyId(companyId);
     }

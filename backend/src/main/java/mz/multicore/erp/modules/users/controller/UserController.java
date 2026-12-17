@@ -19,8 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Gestão de utilizadores da empresa activa (ADMIN). A autorização/escopo é feita no
- * {@code AppUserService} (requireAdmin + empresa do contexto); aqui só mapeamos para DTO.
+ * Management of the active company's users (ADMIN). Authorisation/scope is handled in
+ * {@code AppUserService} (requireAdmin + the context's company); here we only map to DTOs.
  */
 @RestController
 @RequestMapping("/api/users")

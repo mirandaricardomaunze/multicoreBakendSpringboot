@@ -7,7 +7,7 @@ import java.time.Clock;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Testes do rate-limiter de login (RL-01..04) — lógica pura, sem Spring. */
+/** Login rate-limiter tests (RL-01..04) — pure logic, no Spring. */
 class LoginRateLimiterTest {
 
     @Test

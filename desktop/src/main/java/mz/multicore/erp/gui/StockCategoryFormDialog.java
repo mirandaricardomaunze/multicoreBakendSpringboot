@@ -10,7 +10,7 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Diálogo modal para criação e edição de categorias de produtos de stock.
+ * Modal dialog for creating and editing stock product categories.
  */
 public final class StockCategoryFormDialog {
 

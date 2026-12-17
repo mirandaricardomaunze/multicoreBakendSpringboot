@@ -6,7 +6,7 @@ import mz.multicore.erp.modules.hr.dto.PayrollLiabilityDTO;
 
 import javax.swing.*;
 
-/** Diálogo modal moderno para registo de entrega de retenção fiscal ao Estado. */
+/** Modern modal dialog to record the remittance of tax withholding to the State. */
 final class HrLiabilityDeliveryDialog {
 
     private HrLiabilityDeliveryDialog() {}

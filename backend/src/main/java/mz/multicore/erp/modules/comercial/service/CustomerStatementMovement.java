@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * Movimento bruto da conta corrente de clientes (Factura, Recibo, Nota de Crédito ou Débito).
+ * Raw movement of the customer current account (Invoice, Receipt, Credit or Debit Note).
  */
 public record CustomerStatementMovement(
         LocalDate date,

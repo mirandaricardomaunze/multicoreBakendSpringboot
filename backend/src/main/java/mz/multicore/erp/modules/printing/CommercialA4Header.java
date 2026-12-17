@@ -13,9 +13,9 @@ import mz.multicore.erp.modules.documents.model.DocumentLogoPosition;
 import java.awt.Color;
 
 /**
- * Cabeçalho dos A4 comerciais (factura, encomenda, cotação) com o modelo da empresa (MODELOS_DOCUMENTO_SPEC
- * §3.3/§3.5): bloco do emitente à esquerda, título e número do documento à direita na cor de destaque, e o
- * logótipo na posição do modelo. Uma implementação para os três documentos.
+ * Header of the commercial A4 documents (invoice, order, quotation) using the company template (MODELOS_DOCUMENTO_SPEC
+ * §3.3/§3.5): issuer block on the left, document title and number on the right in the accent colour, and the
+ * logo in the template's position. One implementation for all three documents.
  */
 final class CommercialA4Header {
 

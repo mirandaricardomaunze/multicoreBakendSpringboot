@@ -32,7 +32,7 @@ public class DeliveryGuideLifecycleService {
     private final InventoryService inventoryService;
     private final AuditLogService auditLogService;
     private final DeliveryGuideQueryService queryService;
-    /** Nulo só no construtor legado dos testes antigos; aí não há reservas a respeitar. */
+    /** Null only in the legacy constructor of old tests; there are no reservations to respect then. */
     private final OrderLineRepository orderLineRepository;
 
     @org.springframework.beans.factory.annotation.Autowired

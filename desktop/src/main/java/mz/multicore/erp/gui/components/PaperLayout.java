@@ -4,16 +4,16 @@ import java.awt.Dimension;
 import java.awt.Rectangle;
 
 /**
- * Geometria da pré-visualização: onde fica a folha dentro da área de desenho, se a página precisa
- * de ser virada e onde assenta dentro da folha.
+ * Geometry of the preview: where the sheet sits within the drawing area, whether the page needs
+ * to be rotated and where it sits within the sheet.
  *
- * <p>Está separada do diálogo de propósito — é a parte da pré-visualização que se pode errar em
- * silêncio (uma página encostada ao canto, cortada, ou "de lado" sem o operador reparar) e é a
- * única que se testa sem abrir janela nenhuma.</p>
+ * <p>It is kept separate from the dialog on purpose: it is the part of the preview that can go wrong
+ * silently (a page pushed into a corner, cropped, or "sideways" without the operator noticing) and it is the
+ * only part that can be tested without opening any window.</p>
  */
 public final class PaperLayout {
 
-    /** Proporção largura/altura de uma folha A4 em retrato. */
+    /** Width/height ratio of an A4 sheet in portrait. */
     public static final double A4_ASPECT = 210.0 / 297.0;
 
     /** Margem entre a folha e os limites da área de desenho, em pixéis. */
@@ -23,9 +23,9 @@ public final class PaperLayout {
     }
 
     /**
-     * Proporção da folha depois de aplicada a posição escolhida. Retrato e paisagem <b>viram</b> a
-     * folha do próprio documento em vez de a forçar a A4 — um recibo térmico de 80&nbsp;mm continua
-     * estreito, como sai da impressora.
+     * Sheet aspect ratio after applying the chosen orientation. Portrait and landscape <b>rotate</b> the
+     * document's own sheet instead of forcing it to A4: an 80&nbsp;mm thermal receipt stays
+     * narrow, as it comes out of the printer.
      */
     public static double paperAspect(double pageAspect, PrintOptions.Orientation orientation) {
         double safe = pageAspect > 0 ? pageAspect : A4_ASPECT;
@@ -36,25 +36,25 @@ public final class PaperLayout {
         };
     }
 
-    /** {@code true} quando a página tem de ser rodada 90° para assentar na folha escolhida. */
+    /** {@code true} when the page has to be rotated 90° to sit on the chosen sheet. */
     public static boolean rotates(double pageAspect, PrintOptions.Orientation orientation) {
         double safe = pageAspect > 0 ? pageAspect : A4_ASPECT;
         return Math.abs(paperAspect(safe, orientation) - safe) > 1e-9;
     }
 
-    /** Proporção da página <i>já com a rotação aplicada</i> — é esta que se desenha na folha. */
+    /** Aspect ratio of the page <i>with the rotation already applied</i>; this is what gets drawn on the sheet. */
     public static double contentAspect(double pageAspect, PrintOptions.Orientation orientation) {
         double safe = pageAspect > 0 ? pageAspect : A4_ASPECT;
         return rotates(safe, orientation) ? 1 / safe : safe;
     }
 
     /**
-     * Rectângulo da folha, centrado na área disponível.
+     * Sheet rectangle, centred in the available area.
      *
-     * @param area        área de desenho, em pixéis
-     * @param pageAspect  proporção largura/altura da página do PDF
-     * @param orientation posição escolhida pelo operador
-     * @param zoom        1.0 = folha ajustada à área; &gt;1 amplia
+     * @param area        drawing area, in pixels
+     * @param pageAspect  width/height ratio of the PDF page
+     * @param orientation orientation chosen by the operator
+     * @param zoom        1.0 = sheet fitted to the area; &gt;1 enlarges
      */
     public static Rectangle paper(Dimension area, double pageAspect,
                                   PrintOptions.Orientation orientation, double zoom) {
@@ -77,13 +77,13 @@ public final class PaperLayout {
     }
 
     /**
-     * Rectângulo da página dentro da folha. Com {@link PrintOptions.Fit#SHRINK_TO_FIT} a página é
-     * reduzida até caber inteira, com a margem que a impressora não consegue imprimir; com
-     * {@code ACTUAL_SIZE} mantém a escala real e fica centrada — se transbordar, o excesso sai
-     * cortado, exactamente como sairia no papel.
+     * Rectangle of the page within the sheet. With {@link PrintOptions.Fit#SHRINK_TO_FIT} the page is
+     * reduced until it fits entirely, with the margin the printer cannot print; with
+     * {@code ACTUAL_SIZE} it keeps the real scale and is centred; if it overflows, the excess is
+     * cut off, exactly as it would come out on paper.
      *
-     * @param contentAspect proporção da página já rodada ({@link #contentAspect})
-     * @param actualScale   tamanho real da página em fracção da largura da folha (1.0 = folha cheia)
+     * @param contentAspect aspect ratio of the already-rotated page ({@link #contentAspect})
+     * @param actualScale   real page size as a fraction of the sheet width (1.0 = full sheet)
      */
     public static Rectangle content(Rectangle paper, double contentAspect, PrintOptions.Fit fit,
                                     double actualScale) {

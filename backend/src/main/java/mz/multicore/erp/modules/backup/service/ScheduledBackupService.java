@@ -14,14 +14,14 @@ import java.time.LocalDateTime;
 import java.util.Locale;
 
 /**
- * Cópia de segurança física <b>automática e agendada</b> da base de dados (recuperação de desastres).
+ * <b>Automatic and scheduled</b> physical backup of the database (disaster recovery).
  *
- * <p>Corre num contexto de sistema (sem utilizador autenticado), por isso chama o núcleo do
- * {@link DatabaseBackupService#runPhysicalBackup()} sem verificação de permissão. Depois aplica
- * <b>retenção</b> (apaga backups além do prazo) e <b>regista/alerta</b> o resultado (auditoria +
- * log + estado da última execução para a UI).
+ * <p>Runs in a system context (no authenticated user), so it calls the core of
+ * {@link DatabaseBackupService#runPhysicalBackup()} without a permission check. Then it applies
+ * <b>retention</b> (deletes backups past the deadline) and <b>records/alerts</b> the result (audit +
+ * log + last-run status for the UI).
  *
- * <p>Só actua quando {@code backup.schedule.enabled=true} (perfis desktop/prod em PostgreSQL). Ver
+ * <p>Only acts when {@code backup.schedule.enabled=true} (desktop/prod profiles on PostgreSQL). See
  * {@code docs/BACKUP_AUTOMATICO_SPEC.md}.
  */
 @Service
@@ -37,7 +37,7 @@ public class ScheduledBackupService {
     private final int retentionDays;
     private final String backupDir;
 
-    private volatile LastRun lastRun; // null até à primeira execução
+    private volatile LastRun lastRun; // null until the first run
 
     public ScheduledBackupService(
             DatabaseBackupService databaseBackupService,
@@ -54,7 +54,7 @@ public class ScheduledBackupService {
         this.backupDir = backupDir;
     }
 
-    /** Corre à hora configurada (default 23:00 diário). No-op quando desativado. */
+    /** Runs at the configured time (default 23:00 daily). No-op when disabled. */
     @Scheduled(cron = "${backup.schedule.cron:0 0 23 * * *}")
     public void scheduledBackup() {
         if (!enabled) return;
@@ -62,8 +62,8 @@ public class ScheduledBackupService {
     }
 
     /**
-     * Executa o backup físico + retenção e regista o resultado (auditoria + estado). <b>Não lança</b>
-     * — uma falha é registada e alertada, não interrompe a app. Devolve o estado da execução.
+     * Runs the physical backup + retention and records the result (audit + status). <b>Does not throw</b>
+     * — a failure is recorded and alerted, it does not interrupt the app. Returns the run status.
      */
     public LastRun runAndRecord() {
         try {
@@ -93,7 +93,7 @@ public class ScheduledBackupService {
         return lastRun;
     }
 
-    /** Apaga backups físicos (.dump) além do prazo de retenção. Devolve quantos removeu. */
+    /** Deletes physical backups (.dump) past the retention period. Returns how many it removed. */
     int applyRetention() {
         File dir = new File(backupDir);
         File[] files = dir.listFiles();
@@ -120,8 +120,8 @@ public class ScheduledBackupService {
     // ─── Lógica pura (testável sem ambiente) ─────────────────────────────────
 
     /**
-     * É um ficheiro de backup físico ({@code .dump}) elegível para retenção e já além do prazo?
-     * Retenção {@code <= 0} significa "reter tudo" (nunca apaga).
+     * Is it a physical backup file ({@code .dump}) eligible for retention and already past the deadline?
+     * Retention {@code <= 0} means "keep everything" (never deletes).
      */
     static boolean isExpiredBackup(String name, long lastModifiedMs, long nowMs, int retentionDays) {
         if (retentionDays <= 0) return false;
@@ -132,7 +132,7 @@ public class ScheduledBackupService {
         return ageMs > retentionDays * DAY_MS;
     }
 
-    /** Estado da última execução automática (para visibilidade/alerta na UI). */
+    /** Status of the last automatic run (for visibility/alerting in the UI). */
     public record LastRun(LocalDateTime time, boolean success, String message) {
     }
 }

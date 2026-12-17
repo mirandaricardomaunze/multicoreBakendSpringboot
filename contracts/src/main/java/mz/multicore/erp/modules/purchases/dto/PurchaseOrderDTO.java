@@ -25,12 +25,12 @@ public record PurchaseOrderDTO(
         String businessUnitName,
         /** Moeda do documento; preços e totais estão nesta moeda. */
         String currency,
-        /** Câmbio gravado no documento (unidades da moeda base por 1 unidade da moeda). */
+        /** Exchange rate saved on the document (units of base currency per 1 unit of the currency). */
         BigDecimal exchangeRate,
         /** Total em moeda base = total × câmbio, 2 casas (gravado no documento). */
         BigDecimal baseTotalAmount
 ) {
-    /** Construtor retrocompatível, anterior à moeda estrangeira: moeda base com câmbio 1. */
+    /** Backward-compatible constructor, predating foreign currency: base currency with exchange rate 1. */
     public PurchaseOrderDTO(
             Long id, String orderNumber, Long supplierId, String supplierName,
             Long warehouseId, Long companyId, LocalDate expectedDate, LocalDateTime orderDate,
@@ -43,7 +43,7 @@ public record PurchaseOrderDTO(
                 null, BigDecimal.ONE, totalAmount);
     }
 
-    /** Construtor retrocompatível com 15 argumentos (sem unidade de negócio). */
+    /** Backward-compatible constructor with 15 arguments (without business unit). */
     public PurchaseOrderDTO(
             Long id, String orderNumber, Long supplierId, String supplierName,
             Long warehouseId, Long companyId, LocalDate expectedDate, LocalDateTime orderDate,

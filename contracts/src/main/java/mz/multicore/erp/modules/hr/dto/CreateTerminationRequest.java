@@ -7,10 +7,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * @param compensationAmount compensação por cessação, quando aplicável. <b>Introduzida por quem
- *                           cessa, não calculada pelo sistema</b>: a fórmula é legal, varia com o
- *                           motivo e a antiguidade, e não é a IA que a decide (§6). Nulo = sem
- *                           compensação, e o acerto di-lo em vez de fingir que a calculou.
+ * @param compensationAmount termination compensation, when applicable. <b>Entered by whoever terminates,
+ *                           not calculated by the system</b>: the formula is legal, varies with the
+ *                           reason and seniority, and it is not the AI that decides it (§6). Null = no
+ *                           compensation, and the settlement says so instead of pretending to have calculated it.
  */
 public record CreateTerminationRequest(
         @NotNull(message = "Indique o colaborador.") Long employeeId,

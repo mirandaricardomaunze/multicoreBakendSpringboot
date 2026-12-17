@@ -124,20 +124,20 @@ public class GuiActionAlertGuidanceHarnessTest {
             });
 
             try {
-                // 1. Desconciliar sem selecção
+                // 1. Unreconcile without a selection
                 panel.unmatchSelectedItem();
                 assertNotNull(toastMessage.get());
                 assertEquals(FeedbackType.WARNING, toastType.get());
                 assertTrue(toastMessage.get().contains("Seleccione um movimento bancário reconciliado"));
 
-                // 2. Reconciliar manualmente sem selecção
+                // 2. Reconcile manually without a selection
                 toastMessage.set(null);
                 panel.openManualMatchDialog();
                 assertNotNull(toastMessage.get());
                 assertEquals(FeedbackType.WARNING, toastType.get());
                 assertTrue(toastMessage.get().contains("Seleccione um item do extracto pendente"));
 
-                // 3. Despesa directa sem selecção
+                // 3. Direct expense without a selection
                 toastMessage.set(null);
                 panel.openExpenseDialog();
                 assertNotNull(toastMessage.get());

@@ -7,9 +7,9 @@ import java.awt.Component;
 import java.awt.Container;
 
 /**
- * Cor do cartão. A faixa só tem cor num alerta com valor (vermelho, âmbar, laranja); os restantes ficam no cinzento
- * do tema (docs/KPI_FAIXA_COMPACTA_SPEC.md KFC-08). O ícone leva sempre a cor da métrica, para o painel se ler por
- * cor (KFC-09, 2026-12-06), também num alerta a zero: o aviso é a faixa, não o ícone.
+ * Card colour. The strip is only coloured for an alert with a value (red, amber, orange); the others stay in the theme's
+ * grey (docs/KPI_FAIXA_COMPACTA_SPEC.md KFC-08). The icon always carries the metric colour, so the panel reads by
+ * colour (KFC-09, 2026-12-06), even for an alert at zero: the warning is the strip, not the icon.
  */
 final class KpiAccent {
 

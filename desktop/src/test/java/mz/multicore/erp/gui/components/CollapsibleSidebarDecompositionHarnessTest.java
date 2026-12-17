@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Harness de validação física e funcional da decomposição do CollapsibleSidebar (Fase 89).
+ * Physical and functional validation harness for the decomposition of CollapsibleSidebar (Phase 89).
  */
 class CollapsibleSidebarDecompositionHarnessTest {
 

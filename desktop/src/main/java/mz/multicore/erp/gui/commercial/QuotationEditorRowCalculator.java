@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * Calculador de linhas e totais para o editor de cotações comerciais.
+ * Line and totals calculator for the commercial quotation editor.
  */
 final class QuotationEditorRowCalculator {
 

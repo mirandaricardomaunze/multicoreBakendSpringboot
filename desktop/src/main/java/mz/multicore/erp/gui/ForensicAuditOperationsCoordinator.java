@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Coordenador de operações assíncronas, emissão em PDF e Quick Peek da Auditoria Forense. */
+/** Coordinator for asynchronous operations, PDF issuance and Quick Peek of the Forensic Audit. */
 public final class ForensicAuditOperationsCoordinator {
 
     private ForensicAuditOperationsCoordinator() {}

@@ -30,9 +30,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Devolução de mercadoria ao fornecedor (nota DF): a mercadoria sai do armazém da compra, a dívida ao fornecedor
- * baixa pelo valor das linhas devolvidas (preço e IVA da compra) e a contabilidade estorna a entrada
- * ({@code SupplierReturnRegisteredEvent}). Se a compra já estava paga, o fornecedor fica a dever esse valor.
+ * Return of goods to the supplier (DF note): the goods leave the purchase's warehouse, the debt to the supplier
+ * decreases by the value of the returned lines (purchase price and VAT) and accounting reverses the entry
+ * ({@code SupplierReturnRegisteredEvent}). If the purchase was already paid, the supplier ends up owing that amount.
  */
 @Service
 public class SupplierReturnService {

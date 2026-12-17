@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Radar de lotes com validade a expirar e resumo analítico de quebras com rácio sobre vendas.
+ * Radar of batches nearing expiry and analytical summary of breakages with a ratio against sales.
  */
 @Service
 public class StockWasteAnalyticsService {

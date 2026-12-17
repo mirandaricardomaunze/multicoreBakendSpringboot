@@ -8,10 +8,10 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 /**
- * Pedido de passagem de turno (handover) entre operadores na mesma sessão de caixa.
+ * Request for a shift handover between operators in the same cash session.
  *
- * <p>As regras de negócio (operadores diferentes, operador de saída coincide com o da sessão,
- * sessão aberta) continuam no {@code POSService}; aqui só se barra o que é malformado.
+ * <p>The business rules (different operators, outgoing operator matches the session's,
+ * open session) remain in {@code POSService}; here only what is malformed is rejected.
  */
 public record ShiftHandoverRequest(
     @NotNull(message = "A sessão de caixa é obrigatória.")

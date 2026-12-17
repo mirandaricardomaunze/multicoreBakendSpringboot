@@ -48,7 +48,7 @@ class FeedbackAutoCloseAndManualDismissHarnessTest {
         assertNotNull(panel.getCloseButton(), "Botão de fechar deve existir");
         assertEquals("Fechar mensagem", panel.getCloseButton().getToolTipText());
 
-        // Utilizador clica no botão de fechar manualmente
+        // User clicks the close button manually
         SwingUtilities.invokeAndWait(() -> {
             panel.getCloseButton().doClick();
         });
@@ -90,7 +90,7 @@ class FeedbackAutoCloseAndManualDismissHarnessTest {
         assertTrue(panel.isHovered(), "Estado hovered deve estar activo");
         assertFalse(panel.getAutoCloseTimer().isRunning(), "Temporizador deve pausar enquanto o utilizador tiver o rato sobre a mensagem");
 
-        // Dormir mais tempo do que a duração inicial para provar que NÃO fecha enquanto o rato estiver sobre ela
+        // Sleep longer than the initial duration to prove it does NOT close while the mouse is over it
         Thread.sleep(120);
 
         SwingUtilities.invokeAndWait(() -> {

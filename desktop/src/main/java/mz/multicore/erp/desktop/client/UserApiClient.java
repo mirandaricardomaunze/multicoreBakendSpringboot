@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 
-/** Cliente HTTP para a gestão de utilizadores da empresa ({@code /api/users}). */
+/** HTTP client for managing company users ({@code /api/users}). */
 @Component
 @Profile("desktop")
 public class UserApiClient {

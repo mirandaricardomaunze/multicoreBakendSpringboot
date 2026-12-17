@@ -38,11 +38,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 
 /**
- * Harness de UI da agenda e prova de entrega (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.5).
- * EN-UI-01: Comercial › Guias de remessa ganha o menu "Entrega" com Agendar entrega, Registar entrega
- * (nome obrigatório no campo, quadro de assinatura, foto) e Não entregue.
- * EN-UI-02: Devolução na obra (motivo e quantidade por linha) e, só para a gestão, Receber devolução.
- * EN-UI-03: separador Agenda de Entregas (dia, camião, períodos, estado com StatusTone, abrir a guia).
+ * UI harness for the agenda and proof of delivery (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.5).
+ * EN-UI-01: Comercial › Guias de remessa gains the "Entrega" menu with Schedule delivery, Register delivery
+ * (name required in the field, signature pad, photo) and Not delivered.
+ * EN-UI-02: Return on site (reason and quantity per line) and, for management only, Receive return.
+ * EN-UI-03: Agenda de Entregas tab (day, truck, periods, status with StatusTone, open the guide).
  */
 class DeliveryAgendaUiHarnessTest {
 
@@ -292,7 +292,7 @@ class DeliveryAgendaUiHarnessTest {
             holder.set(new DeliveryAgendaPanel(mock(ComercialApiClient.class), List::of, id -> {}));
             holder.get().show(agenda());
         });
-        onEdt(() -> { // a paginação da listagem aplica-se no ciclo seguinte do EDT
+        onEdt(() -> { // the listing's pagination applies on the next EDT cycle
             DeliveryAgendaPanel panel = holder.get();
             JTable table = panel.table();
             assertThat(table.getRowCount()).isEqualTo(3);

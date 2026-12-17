@@ -25,7 +25,7 @@ public record EquipmentAssignmentRequest(
         String serialNumber,
         @Size(max = 1000, message = "As observações devem ter no máximo 1000 caracteres.")
         String notes,
-        /** Validade definida à mão; vazia = calculada pelo período do equipamento. */
+        /** Validity set by hand; empty = calculated from the equipment's period. */
         LocalDate expiryDate
 ) {
     public EquipmentAssignmentRequest(

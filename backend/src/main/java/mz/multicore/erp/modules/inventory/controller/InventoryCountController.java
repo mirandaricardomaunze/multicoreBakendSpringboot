@@ -14,8 +14,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Sessões de contagem de inventário (inventário físico): criar, listar, consultar, guardar contagens,
- * aplicar (gera os ajustes de stock) e cancelar. Só HTTP — a lógica e as regras vivem em
+ * Inventory count sessions (physical inventory): create, list, query, save counts,
+ * apply (generates the stock adjustments) and cancel. HTTP only; the logic and rules live in
  * {@link InventoryCountService}.
  */
 @RestController

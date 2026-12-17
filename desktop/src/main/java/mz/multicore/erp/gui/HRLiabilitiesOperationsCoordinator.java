@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** Coordenador de operações visuais e entregas para retenções da folha de salários. */
+/** Coordinator of visual operations and remittances for payroll withholdings. */
 final class HRLiabilitiesOperationsCoordinator {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");

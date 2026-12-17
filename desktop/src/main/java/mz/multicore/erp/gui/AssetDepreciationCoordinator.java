@@ -15,7 +15,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Coordenador de cálculo e visualização de histórico de amortizações de activos. */
+/** Coordinator of calculation and display of the asset depreciation history. */
 public final class AssetDepreciationCoordinator {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");

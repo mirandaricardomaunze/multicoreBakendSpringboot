@@ -1,12 +1,12 @@
 package mz.multicore.erp.modules.dataimport.dto;
 
 /**
- * Resultado de uma linha do ficheiro na pré-visualização (IMPORTACAO_DADOS_SPEC §3.1).
+ * Result of a file row in the preview (IMPORTACAO_DADOS_SPEC §3.1).
  *
- * @param lineNumber número da linha no ficheiro, com o cabeçalho como linha 1
- * @param status     {@code NOVO}, {@code JÁ EXISTE}, {@code ASSOCIADO} ou {@code ERRO}
- * @param column     coluna com o erro (só em {@code ERRO})
- * @param message    mensagem em PT-MZ (só em {@code ERRO})
+ * @param lineNumber line number in the file, with the header as line 1
+ * @param status     {@code NOVO}, {@code JÁ EXISTE}, {@code ASSOCIADO} or {@code ERRO}
+ * @param column     column with the error (only for {@code ERRO})
+ * @param message    message in PT-MZ (only for {@code ERRO})
  */
 public record ImportRowDTO(int lineNumber, ImportRowStatus status, String column, String message) {
 

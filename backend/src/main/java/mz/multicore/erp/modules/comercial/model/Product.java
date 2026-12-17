@@ -47,11 +47,11 @@ public class Product extends BaseEntity {
     @Column(name = "min_stock")
     private BigDecimal minStock = BigDecimal.ZERO;
 
-    /** Preço de venda ao grosso (opcional). Aplica-se quando a quantidade da linha ≥ {@link #wholesaleMinQty}. */
+    /** Wholesale selling price (optional). Applies when the line quantity is ≥ {@link #wholesaleMinQty}. */
     @Column(name = "wholesale_price")
     private BigDecimal wholesalePrice;
 
-    /** Quantidade mínima (em unidades) a partir da qual se aplica o {@link #wholesalePrice}. */
+    /** Minimum quantity (in units) from which {@link #wholesalePrice} applies. */
     @Column(name = "wholesale_min_qty")
     private BigDecimal wholesaleMinQty;
 
@@ -59,7 +59,7 @@ public class Product extends BaseEntity {
     @Column(name = "units_per_box", nullable = false)
     private int unitsPerBox = 1;
 
-    /** Número de embalagens comerciais que compõem uma caixa. */
+    /** Number of commercial packs that make up a box. */
     @Column(name = "packages_per_box", nullable = false)
     private int packagesPerBox = 1;
 
@@ -105,8 +105,8 @@ public class Product extends BaseEntity {
     private mz.multicore.erp.modules.purchases.model.BusinessUnit businessUnit;
 
     /**
-     * Taxa de IVA do produto (IVA dinâmico). Aponta para uma {@link TaxRate} configurável
-     * (normal 16%, reduzida, isento). Quando nula, aplica-se a taxa-padrão do sistema.
+     * Product VAT rate (dynamic VAT). Points to a configurable {@link TaxRate}
+     * (standard 16%, reduced, exempt). When null, the system default rate applies.
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tax_rate_id")
@@ -119,7 +119,7 @@ public class Product extends BaseEntity {
     @Column(name = "description", length = 500)
     private String description;
 
-    /** Imagem do produto (thumbnail ~320px) para o catálogo POS em cards. */
+    /** Product image (thumbnail ~320px) for the POS card catalogue. */
     @Column(name = "image_data", length = 16_777_216)
     private byte[] imageData;
 
@@ -137,9 +137,9 @@ public class Product extends BaseEntity {
     }
 
     /**
-     * Preço unitário efectivo para uma dada quantidade: aplica o preço de grosso quando definido e a
-     * quantidade atinge a mínima de grosso; caso contrário, o preço de retalho ({@link #unitPrice}).
-     * Regra pura de domínio (sem IO) — usada por faturação, encomenda e POS.
+     * Effective unit price for a given quantity: applies the wholesale price when defined and the
+     * quantity reaches the wholesale minimum; otherwise, the retail price ({@link #unitPrice}).
+     * Pure domain rule (no IO) - used by invoicing, orders and POS.
      */
     public BigDecimal effectiveUnitPrice(BigDecimal quantity) {
         if (wholesalePrice != null && wholesaleMinQty != null && quantity != null
@@ -151,10 +151,10 @@ public class Product extends BaseEntity {
     }
 
     /**
-     * Taxa de IVA efectiva do artigo: a do cadastro ({@link #taxRate}) e, na ausência dela, a
-     * taxa-padrão do sistema. <b>Fonte única</b> para todos os documentos de venda — a taxa é uma
-     * propriedade do artigo, não do ecrã que o vende, pelo que POS, fatura e encomenda têm de
-     * chegar sempre ao mesmo valor. Regra pura de domínio (sem IO).
+     * Effective VAT rate of the item: the one on record ({@link #taxRate}) and, in its absence, the
+     * system default rate. <b>Single source</b> for all sales documents - the rate is a
+     * property of the item, not of the screen selling it, so POS, invoice and order must
+     * always arrive at the same value. Pure domain rule (no IO).
      */
     public BigDecimal effectiveTaxRate() {
         return taxRate != null && taxRate.getRate() != null

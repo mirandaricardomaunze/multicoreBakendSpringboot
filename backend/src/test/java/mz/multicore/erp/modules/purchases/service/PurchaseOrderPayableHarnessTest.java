@@ -41,7 +41,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Harness CD-01..CD-07: a recepção de uma encomenda cria a dívida ao fornecedor. */
+/** Harness CD-01..CD-07: receiving a purchase order creates the debt to the supplier. */
 class PurchaseOrderPayableHarnessTest {
 
     private static final Long ORDER_ID = 99L;

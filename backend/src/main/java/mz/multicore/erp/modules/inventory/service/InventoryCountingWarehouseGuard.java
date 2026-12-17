@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import java.util.EnumSet;
 import java.util.Set;
 
-/** Um armazém por inventário físico (SPEC-ICF §5.2): escolha, uma sessão aberta por armazém e sessões antigas. */
+/** One warehouse per physical inventory (SPEC-ICF §5.2): selection, one open session per warehouse, and old sessions. */
 @Component
 class InventoryCountingWarehouseGuard {
 
@@ -26,7 +26,7 @@ class InventoryCountingWarehouseGuard {
         this.sessionRepository = sessionRepository;
     }
 
-    /** Armazém activo da empresa e sem outro inventário aberto; é nele que a nova sessão conta. */
+    /** Active warehouse of the company with no other open inventory; the new session counts it. */
     Warehouse warehouseForNewSession(Long warehouseId, Long companyId) {
         if (warehouseId == null) {
             throw new BusinessRuleException("Escolha o armazém a inventariar.");
@@ -44,7 +44,7 @@ class InventoryCountingWarehouseGuard {
         return warehouse;
     }
 
-    /** Armazém onde o fecho acerta o stock; sessões antigas sem armazém não fecham com acerto. */
+    /** Warehouse where the close adjusts stock; old sessions without a warehouse do not close with an adjustment. */
     Warehouse warehouseToAdjust(InventoryPhysicalSession session) {
         if (session.getWarehouse() == null) {
             throw new BusinessRuleException("Esta sessão foi aberta sem armazém. Cancele-a e abra outra escolhendo o armazém.");

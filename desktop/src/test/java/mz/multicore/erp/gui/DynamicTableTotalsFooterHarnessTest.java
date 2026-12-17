@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Harness de teste para a barra dinâmica de totais e contagens no rodapé das tabelas.
+ * Test harness for the dynamic bar of totals and counts in the table footers.
  */
 class DynamicTableTotalsFooterHarnessTest {
 
@@ -32,11 +32,11 @@ class DynamicTableTotalsFooterHarnessTest {
         JTable table = new JTable(model);
         JPanel pager = ClientTablePagination.install(table);
 
-        // Encontra o label statusLeft no painel do pager
+        // Finds the statusLeft label in the pager panel
         JLabel statusLabel = findStatusLabel(pager);
         assertTrue(statusLabel != null, "statusLabel deve existir no rodapé");
 
-        // Sem selecção: deve indicar 3 registos
+        // With no selection: should indicate 3 records
         assertTrue(statusLabel.getText().contains("3 registos"), "Deve indicar 3 registos");
 
         // Selecciona linhas 0 e 1 (1.500 + 750 = 2.250,00 MT)

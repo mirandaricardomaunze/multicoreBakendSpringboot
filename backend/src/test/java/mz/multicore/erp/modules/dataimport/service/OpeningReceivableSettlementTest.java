@@ -65,10 +65,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * IMPORTACAO_DADOS_HARNESS — IMP-SI-05: o "Saldo Inicial" importado liquida-se com recibos normais (série RC), total
- * ou parcialmente, como uma factura: pelo recibo do ecrã comercial e pela liquidação a partir da tesouraria. O valor
- * entra na conta de tesouraria, o estado passa a parcialmente pago / pago, o recibo aparece a crédito no extracto e o
- * movimento de tesouraria identifica o Saldo Inicial pelo número SI e pelo número original (SPEC §5.2).
+ * IMPORTACAO_DADOS_HARNESS — IMP-SI-05: the imported "Saldo Inicial" is settled with normal receipts (series RC), in full
+ * or partially, like an invoice: through the commercial screen's receipt and through settlement from treasury. The amount
+ * goes into the treasury account, the status becomes partially paid / paid, the receipt appears as a credit in the statement and the
+ * treasury movement identifies the Saldo Inicial by the SI number and the original number (SPEC §5.2).
  */
 class OpeningReceivableSettlementTest {
 

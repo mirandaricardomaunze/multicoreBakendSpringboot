@@ -17,9 +17,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Orquestrador de Saúde Ocupacional: aptidão médica, prestador, custo e conformidade.
- * Decomposto na Fase 109 em colaboradores especializados para conformidade estrita com SOLID/SRP.
- * Ver docs/OCCUPATIONAL_HEALTH_SERVICE_DECOMPOSITION_SPEC.md.
+ * Occupational Health orchestrator: medical fitness, provider, cost and compliance.
+ * Decomposed in Phase 109 into specialised collaborators for strict SOLID/SRP compliance.
+ * See docs/OCCUPATIONAL_HEALTH_SERVICE_DECOMPOSITION_SPEC.md.
  */
 @Service
 public class OccupationalHealthService {
@@ -39,7 +39,7 @@ public class OccupationalHealthService {
     }
 
     /**
-     * Construtor retrocompatível preservado para compatibilidade integral com testes legados.
+     * Backward-compatible constructor kept for full compatibility with legacy tests.
      */
     public OccupationalHealthService(OccupationalHealthExamRepository repository,
                                      EmployeeRepository employeeRepository,

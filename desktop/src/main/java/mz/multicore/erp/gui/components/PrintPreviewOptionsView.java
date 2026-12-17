@@ -19,7 +19,7 @@ import java.awt.Rectangle;
 import java.util.List;
 
 /**
- * Coluna lateral de opções e configurações de impressão do PrintPreviewDialog.
+ * Side column of print options and settings for the PrintPreviewDialog.
  */
 public class PrintPreviewOptionsView {
 

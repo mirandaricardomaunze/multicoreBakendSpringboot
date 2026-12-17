@@ -19,11 +19,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * A exportação de uma listagem sai com os dados da empresa.
+ * The export of a listing comes out with the company details.
  *
- * <p>O desktop desenhava estas folhas sozinho e elas saíam sem nome, sem NUIT e sem morada — papel
- * que não diz quem o emitiu, contra a {@code DADOS_EMPRESA_DOCUMENTOS_SPEC}. Estes casos lêem o
- * <b>texto do PDF</b>, e não o código que o gera: se o cabeçalho voltar a desaparecer, falham.</p>
+ * <p>The desktop drew these sheets on its own and they came out with no name, no NUIT and no address: paper
+ * that does not say who issued it, contrary to {@code DADOS_EMPRESA_DOCUMENTOS_SPEC}. These cases read the
+ * <b>PDF text</b>, not the code that generates it: if the header disappears again, they fail.</p>
  */
 class TableExportPrintServiceTest {
 

@@ -11,7 +11,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** O docker-compose.yml tem de ser YAML válido: um erro de sintaxe só aparecia no VPS. */
+/** docker-compose.yml must be valid YAML: a syntax error only showed up on the VPS. */
 class DeployComposeHarnessTest {
 
     @Test
@@ -46,7 +46,7 @@ class DeployComposeHarnessTest {
     void webPagesAreRoutedAndCaddyfileIsApplied() throws Exception {
         String caddy = Files.readString(Path.of("../deployment/Caddyfile"));
         assertThat(caddy).contains("@webPages path /portal /portal/* /loja /loja/*", "handle @webPages");
-        // Sem prefixo solto: /portalx e /lojax ficam no 404.
+        // No loose prefix: /portalx and /lojax stay at 404.
         assertThat(caddy).doesNotContain("/portal*", "/loja*");
 
         String build = Files.readString(Path.of("../.github/workflows/build.yml"));

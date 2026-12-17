@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.OptionalLong;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** O que o titular faz pela sua conta: trocar a senha e configurar a dupla autenticação. */
+/** What the account holder does with their own account: change the password and set up two-factor authentication. */
 @Service
 public class AccountSecurityService {
 
@@ -44,14 +44,14 @@ public class AccountSecurityService {
         this.twoFactorRequired = twoFactorRequired;
     }
 
-    /** Administradores e plataforma: são as contas que mais danos podem causar. */
+    /** Administrators and platform: these are the accounts that can do the most damage. */
     public boolean mustUseTwoFactor(AppUser user) {
         if (user.getTotpSecret() != null) return true;
         return twoFactorRequired && (user.isPlatformAdmin() || user.getCompanyAccesses().stream()
                 .anyMatch(access -> "ADMIN".equalsIgnoreCase(access.getRole())));
     }
 
-    /** Cada código entra uma só vez: um código visto por alguém não abre uma segunda sessão. */
+    /** Each code is accepted only once: a code seen by someone cannot open a second session. */
     @Transactional
     public boolean consumeCode(AppUser user, String code) {
         OptionalLong step = TotpCodec.matchingStep(readSecret(user), code, Instant.now());
@@ -101,7 +101,7 @@ public class AccountSecurityService {
         auditLogService.logEvent(username, null, "USER_2FA_ENABLED", "Dupla autenticação configurada.");
     }
 
-    /** Telemóvel perdido: só a plataforma limpa o segredo, e o titular volta a configurar no login. */
+    /** Lost phone: only the platform clears the secret, and the holder sets it up again at login. */
     @Transactional
     public void resetTwoFactor(String username) {
         AppUser user = requireUser(username);

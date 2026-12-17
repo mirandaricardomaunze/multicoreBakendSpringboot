@@ -8,9 +8,9 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 /**
- * Partida de um lançamento: uma conta, e um valor <b>ou</b> a débito <b>ou</b> a crédito.
- * Nunca os dois — uma partida com os dois lados preenchidos é ambígua e é assim que entram
- * lançamentos que parecem equilibrados sem o estar.
+ * Line of an entry: one account, and an amount that is <b>either</b> a debit <b>or</b> a credit.
+ * Never both: a line with both sides filled in is ambiguous, and that is how entries that look
+ * balanced but are not get in.
  */
 @Entity
 @Table(name = "journal_lines")
@@ -78,15 +78,15 @@ public class JournalLine {
         }
     }
 
-    /** Conta das classes 6 ou 7: a partida tem de levar centro de custo (§3.2). */
+    /** Class 6 or 7 account: the line must carry a cost center (§3.2). */
     public boolean requiresCostCenter() {
         int digit = accountClassDigit();
         return digit == 6 || digit == 7;
     }
 
     /**
-     * Centro de custo bem aplicado (CC-04): obrigatório nas classes 6 e 7, proibido nas classes 1–5, e só um centro
-     * activo da empresa do lançamento.
+     * Cost center correctly applied (CC-04): required for classes 6 and 7, forbidden for classes 1–5, and only an
+     * active center of the entry's company.
      */
     public void validateCostCenter(Long companyId) {
         int digit = accountClassDigit();

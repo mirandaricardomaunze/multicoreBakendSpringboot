@@ -12,7 +12,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 /**
- * Botão de alternância estilizado com chevron vetorial e acessível para a barra lateral retrátil.
+ * Styled toggle button with an accessible vector chevron for the collapsible sidebar.
  */
 public class SidebarToggleButton extends JButton {
 

@@ -10,12 +10,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Harness PURCH-01..03:
- * Valida a conformidade canónica do módulo de Compras e Fornecedores:
- * - Filtros em linha única horizontal via TableFilter.bar (sem GridBagLayout em 2 linhas)
- * - Ausência de reticências proibidas nos botões
- * - Ausência de cabeçalhos/títulos duplicados fora do card
- * - Instalação de Quick Peek silencioso com tecla Espaço
- * - Calibração de larguras de coluna com UIHelper.ensureHeadersFit
+ * Validates the canonical conformance of the Purchases and Suppliers module:
+ * - Single-line horizontal filters via TableFilter.bar (no two-row GridBagLayout)
+ * - No forbidden ellipses on buttons
+ * - No duplicate headers/titles outside the card
+ * - Installation of a silent Quick Peek with the Space key
+ * - Column width calibration with UIHelper.ensureHeadersFit
  */
 class PurchasesUnifiedHarnessTest {
 
@@ -47,7 +47,7 @@ class PurchasesUnifiedHarnessTest {
     void purch02_purchasePayablesCanonical() throws Exception {
         String s = source("PurchasePayablesPanel.java");
 
-        // Sem duplicação de cabeçalho fora do card
+        // No header duplication outside the card
         assertThat(s).doesNotContain("tab.add(header");
         assertThat(s).contains("UIHelper.tableCardTop(");
 

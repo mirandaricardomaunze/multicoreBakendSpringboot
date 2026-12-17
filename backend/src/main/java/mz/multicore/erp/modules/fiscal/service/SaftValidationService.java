@@ -12,9 +12,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Valida a exportação SAF-T de vendas contra a <b>XSD oficial</b> (caminho em {@code fiscal.saft.xsd-path}).
- * O export segue a <i>estrutura</i> SAF-T mas só é <b>certificável</b> depois de validado contra a XSD da
- * AT-MZ — este serviço fecha esse passo assim que a XSD é fornecida. Ver {@code docs/FISCAL_SAFT_VALIDACAO_SPEC.md}.
+ * Validates the SAF-T sales export against the <b>official XSD</b> (path in {@code fiscal.saft.xsd-path}).
+ * The export follows the SAF-T <i>structure</i> but is only <b>certifiable</b> once validated against the AT-MZ
+ * XSD — this service closes that step as soon as the XSD is provided. See {@code docs/FISCAL_SAFT_VALIDACAO_SPEC.md}.
  */
 @Service
 public class SaftValidationService {
@@ -28,7 +28,7 @@ public class SaftValidationService {
         this.xsdPath = xsdPath;
     }
 
-    /** Gera a exportação do período e valida-a contra a XSD configurada. */
+    /** Generates the period's export and validates it against the configured XSD. */
     @Transactional(readOnly = true)
     public SaftValidationResult validateSalesExport(Long companyId, LocalDate from, LocalDate to) {
         FiscalSalesExportDTO export = fiscalSalesExportService.exportSales(companyId, from, to);

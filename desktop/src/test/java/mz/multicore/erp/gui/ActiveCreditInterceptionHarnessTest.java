@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Harness de validação da intercepção activa de crédito na faturação e POS.
+ * Validation harness for the active credit interception in invoicing and POS.
  */
 class ActiveCreditInterceptionHarnessTest {
 

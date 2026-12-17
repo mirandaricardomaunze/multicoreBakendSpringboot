@@ -340,7 +340,7 @@ public class PickupsPanel extends JPanel {
         offlineBtn.setVisible(pending > 0 || offlineSnapshot != null);
     }
 
-    /** Guarda os saldos no computador para o balcão continuar sem ligação (SA-C20 §3.1); falhar aqui não bloqueia o ecrã. */
+    /** Stores the balances on the computer so the counter can continue without a connection (SA-C20 §3.1); failing here does not block the screen. */
     private void keepOfflineCopy(Long companyId, List<PickupAccountSummaryDTO> loaded) {
         UIHelper.loadAsync(null, () -> offlineSnapshotter.capture(companyId, loaded), saved -> { },
                 error -> putClientProperty("offlineCacheError", error.getMessage()));

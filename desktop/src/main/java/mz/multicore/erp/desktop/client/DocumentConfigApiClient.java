@@ -6,7 +6,7 @@ import mz.multicore.erp.modules.documents.model.DocumentType;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
-/** Cliente HTTP para as colunas e o modelo dos documentos ({@code /api/documents}). */
+/** HTTP client for the document columns and template ({@code /api/documents}). */
 @Component
 @Profile("desktop")
 public class DocumentConfigApiClient {
@@ -38,7 +38,7 @@ public class DocumentConfigApiClient {
         return clientFactory.authenticatedClient().put(templatePath(companyId, documentType), dto, DocumentTemplateDTO.class);
     }
 
-    /** Factura de exemplo em PDF com o modelo pedido, sem gravar (MODELOS_DOCUMENTO_SPEC §3.4). */
+    /** Sample invoice as PDF with the requested template, without saving (MODELOS_DOCUMENTO_SPEC §3.4). */
     public byte[] previewTemplate(Long companyId, DocumentTemplateDTO dto) {
         return clientFactory.authenticatedClient().postForBytes(
                 "/api/documents/template/preview?companyId=" + companyId, dto);

@@ -19,8 +19,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Homologação repetível dos editores pré-emissão pela mesma fronteira HTTP usada pelo desktop.
- * A base H2 é exclusiva desta classe, portanto não cria documentos nos dados operacionais.
+ * Repeatable acceptance testing of the pre-issuance editors through the same HTTP boundary used by the desktop.
+ * The H2 database is exclusive to this class, so it creates no documents in the operational data.
  */
 @SpringBootTest(properties =
         "spring.datasource.url=jdbc:h2:mem:editable-document-editors;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
@@ -106,7 +106,7 @@ class EditableDocumentEditorsHttpIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PARTIALLY_RECEIVED")));
 
-        // Com recepção parcial o gestor ainda altera o que falta receber (decisão 2026-12-05)...
+        // With partial receipt the manager can still change what remains to be received (decision 2026-12-05)...
         JsonNode amended = json(putJson("/api/purchases/orders/" + id, context,
                 purchaseOrderUpdate(context, supplierId, received.get("version").asLong(), 6,
                         "Mais artigos depois da primeira entrega"))
@@ -116,7 +116,7 @@ class EditableDocumentEditorsHttpIntegrationTest {
                 .andExpect(jsonPath("$.lines[0].quantity").value(6))
                 .andExpect(jsonPath("$.lines[0].receivedQuantity").value(1)));
 
-        // ...mas nunca abaixo do que já entrou em stock.
+        // ...but never below what has already entered stock.
         putJson("/api/purchases/orders/" + id, context,
                 purchaseOrderUpdate(context, supplierId, amended.get("version").asLong(), 0,
                         "Tentativa abaixo do recebido").replace("\"quantity\":0", "\"quantity\":0.5"))

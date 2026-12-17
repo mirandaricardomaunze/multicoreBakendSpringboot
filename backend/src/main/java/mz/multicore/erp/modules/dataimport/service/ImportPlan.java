@@ -12,11 +12,11 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Classificação de um ficheiro de importação (IMPORTACAO_DADOS_SPEC §3.1): o estado de cada linha e, nas
- * linhas válidas, o pedido do registo manual que a confirmação grava. A mesma classificação serve a
- * pré-visualização e a confirmação, que a refaz do zero em vez de confiar na pré-visualização.
+ * Classification of an import file (IMPORTACAO_DADOS_SPEC §3.1): the status of each row and, for
+ * valid rows, the manual-registration request that the confirmation saves. The same classification serves the
+ * preview and the confirmation, which redoes it from scratch instead of trusting the preview.
  *
- * @param <T> pedido gravado por linha (ex.: {@code SaveClientRequest})
+ * @param <T> request saved per row (e.g. {@code SaveClientRequest})
  */
 record ImportPlan<T>(List<Line<T>> lines, List<String> extraColumns, List<String> categoriesToCreate) {
 
@@ -32,7 +32,7 @@ record ImportPlan<T>(List<Line<T>> lines, List<String> extraColumns, List<String
         this(lines, extraColumns, List.of());
     }
 
-    /** Linha classificada; {@code item} é {@code null} quando a linha tem erro. */
+    /** Classified row; {@code item} is {@code null} when the row has an error. */
     record Line<T>(ImportRowDTO row, T item) {
 
         static <T> Line<T> error(ImportRowDTO row) {
@@ -44,7 +44,7 @@ record ImportPlan<T>(List<Line<T>> lines, List<String> extraColumns, List<String
         return new ImportPreviewDTO(lines.stream().map(Line::row).toList(), extraColumns, categoriesToCreate);
     }
 
-    /** Tudo ou nada (§2, §3.1): com qualquer {@code ERRO} a confirmação é recusada e nada é gravado. */
+    /** All or nothing (§2, §3.1): with any {@code ERRO} the confirmation is refused and nothing is saved. */
     ImportPlan<T> requireNoErrors() {
         List<ImportRowDTO> errors = lines.stream()
                 .map(Line::row)
@@ -59,7 +59,7 @@ record ImportPlan<T>(List<Line<T>> lines, List<String> extraColumns, List<String
         return this;
     }
 
-    /** Pedidos das linhas a gravar ({@code NOVO} e {@code ASSOCIADO}), pela ordem do ficheiro. */
+    /** Requests of the rows to save ({@code NOVO} and {@code ASSOCIADO}), in file order. */
     List<T> toWrite() {
         return lines.stream()
                 .filter(line -> WRITTEN.contains(line.row().status()))

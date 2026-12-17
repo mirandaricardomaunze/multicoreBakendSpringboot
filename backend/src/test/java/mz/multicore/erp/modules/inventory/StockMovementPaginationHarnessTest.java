@@ -7,7 +7,7 @@ import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Harness permanente da paginação server-side do histórico de stock. */
+/** Permanent harness for server-side pagination of the stock history. */
 class StockMovementPaginationHarnessTest {
 
     private static final Path ROOT = Files.isDirectory(Path.of("backend"))

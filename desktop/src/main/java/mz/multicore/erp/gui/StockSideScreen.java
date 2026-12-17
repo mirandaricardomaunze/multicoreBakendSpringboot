@@ -9,8 +9,8 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Ecrã próprio no menu lateral para uma área de cadastro do stock (Armazéns, Categorias).
- * Antes eram abas escondidas dentro de Stock; os dados e as acções continuam no {@link StockPanel}.
+ * Dedicated screen in the side menu for a stock registry area (Warehouses, Categories).
+ * They used to be hidden tabs inside Stock; the data and actions remain in {@link StockPanel}.
  */
 public final class StockSideScreen extends JPanel {
 
@@ -26,7 +26,7 @@ public final class StockSideScreen extends JPanel {
         add(content, BorderLayout.CENTER);
     }
 
-    /** Os avisos aparecem no ecrã que está aberto: o de um cadastro, ou o do Stock por omissão. */
+    /** Notices appear on the screen that is open: that of a registry, or Stock's by default. */
     static InlineFeedbackPanel visibleFeedback(InlineFeedbackPanel stockFeedback, StockSideScreen... screens) {
         for (StockSideScreen screen : screens) {
             if (screen != null && screen.isShowing()) return screen.feedback;

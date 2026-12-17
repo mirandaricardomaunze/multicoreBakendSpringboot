@@ -50,7 +50,7 @@ class KpiDrilldownAndTableErgonomicsHarnessTest {
 
         assertFalse(clicked.get());
 
-        // Simular clique do botão esquerdo do rato
+        // Simulate a left mouse button click
         MouseEvent click = new MouseEvent(
                 card,
                 MouseEvent.MOUSE_CLICKED,
@@ -187,10 +187,10 @@ class KpiDrilldownAndTableErgonomicsHarnessTest {
         java.util.List<ModernPanel> kpiCards = new java.util.ArrayList<>();
         findKpiCards(dashboard, kpiCards);
 
-        // Deve conter os 8 cartões de KPI do topo
+        // Must contain the 8 top KPI cards
         assertThat(kpiCards).isNotEmpty();
 
-        // Todos os cartões de KPI interativos devem possuir HAND_CURSOR e tooltip descritiva
+        // All interactive KPI cards must have HAND_CURSOR and a descriptive tooltip
         for (ModernPanel card : kpiCards) {
             assertThat(card.getCursor().getType()).isEqualTo(Cursor.HAND_CURSOR);
             assertThat(card.getToolTipText()).isNotBlank();

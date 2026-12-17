@@ -78,7 +78,7 @@ final class CrmWorkSheetActions {
         }
     }
 
-    /** Corrige uma folha por faturar — antes um engano ficava lá para sempre. */
+    /** Corrects a not-yet-invoiced work sheet; previously a mistake stayed there forever. */
     void editWorkSheet() {
         WorkSheetDTO ws = selected();
         if (ws == null) return;
@@ -118,7 +118,7 @@ final class CrmWorkSheetActions {
         }
     }
 
-    /** Anula com motivo. A folha continua na lista, marcada — não se apaga trabalho registado. */
+    /** Voids with a reason. The sheet stays in the list, marked; recorded work is not deleted. */
     void voidWorkSheet() {
         WorkSheetDTO ws = selected();
         if (ws == null) return;
@@ -137,7 +137,7 @@ final class CrmWorkSheetActions {
                 error -> owner.showNotice(FeedbackType.ERROR, "Não foi possível anular a folha", error.getMessage()));
     }
 
-    /** O papel que o técnico deixa assinado no cliente. */
+    /** The paper the technician leaves signed at the customer's site. */
     void printWorkSheet() {
         WorkSheetDTO ws = selected();
         if (ws == null) return;
@@ -171,8 +171,8 @@ final class CrmWorkSheetActions {
     }
 
     /**
-     * Tarifa horária da loja. É o preço do produto de mão de obra no catálogo — a mesma tarifa que
-     * a factura cobra — mas ninguém tem de saber isso para a mudar.
+     * The shop's hourly rate. It is the price of the labour product in the catalogue, the same rate that
+     * the invoice charges, but nobody needs to know that in order to change it.
      */
     void editHourlyRate() {
         UIHelper.runWithProgress(owner, "A ler a tarifa…",

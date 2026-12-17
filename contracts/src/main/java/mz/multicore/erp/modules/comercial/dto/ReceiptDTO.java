@@ -3,7 +3,7 @@ package mz.multicore.erp.modules.comercial.dto;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** Recibo de liquidação de fatura (vista de tabela do painel comercial). */
+/** Invoice settlement receipt (table view of the commercial panel). */
 public record ReceiptDTO(
         Long id,
         String receiptNumber,

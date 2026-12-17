@@ -12,7 +12,7 @@ import java.awt.*;
 import java.time.LocalDate;
 
 /**
- * Painel executivo de consulta de Conta Corrente de Clientes com Saldo Progressivo e Reconciliação em PDF.
+ * Executive panel for querying the Customer Current Account with Running Balance and PDF Reconciliation.
  */
 public class CustomerStatementPanel extends JPanel {
 

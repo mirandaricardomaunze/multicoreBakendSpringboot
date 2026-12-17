@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-/** Coordenador de operações visuais e ações de cobrança para contas correntes. */
+/** Coordinator of visual operations and collection actions for customer accounts. */
 public final class OutstandingAccountsOperationsCoordinator {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");

@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Harness de validação estrutural da decomposição de KpiCard (Fase 92).
- * Valida limites estritos de linhas, ausência de JOptionPane, e delegação para helpers especializados.
+ * Structural validation harness for the decomposition of KpiCard (Phase 92).
+ * Validates strict line limits, absence of JOptionPane, and delegation to specialised helpers.
  */
 class KpiCardDecompositionHarnessTest {
 

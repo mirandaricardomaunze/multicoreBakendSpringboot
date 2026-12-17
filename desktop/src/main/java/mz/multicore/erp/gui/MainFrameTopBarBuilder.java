@@ -9,7 +9,7 @@ import mz.multicore.erp.gui.components.UIHelper;
 import javax.swing.*;
 import java.awt.*;
 
-/** Construtor da barra superior (TopNavBar), botões de utilitários e chip de utilizador da janela principal. */
+/** Builder of the top bar (TopNavBar), utility buttons and user chip of the main window. */
 final class MainFrameTopBarBuilder {
 
     private final JLabel sessionUserLabel = new JLabel("—");

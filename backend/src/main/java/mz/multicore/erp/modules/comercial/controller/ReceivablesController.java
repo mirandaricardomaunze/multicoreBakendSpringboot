@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 
-/** Contas a receber — antiguidade de saldos. Só HTTP; a regra vive no serviço e no domínio. */
+/** Accounts receivable - aging of balances. HTTP only; the rule lives in the service and the domain. */
 @RestController
 @RequestMapping("/api/comercial/receivables")
 public class ReceivablesController {
@@ -24,9 +24,9 @@ public class ReceivablesController {
     }
 
     /**
-     * Mapa de antiguidade da empresa activa.
+     * Aging map for the active company.
      *
-     * @param reference data de referência (opcional, {@code yyyy-MM-dd}); omitida = hoje
+     * @param reference reference date (optional, {@code yyyy-MM-dd}); defaults to today when omitted
      */
     @GetMapping("/aging")
     public ResponseEntity<AgingSummaryDTO> getAging(

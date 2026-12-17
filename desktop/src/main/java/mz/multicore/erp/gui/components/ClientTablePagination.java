@@ -29,7 +29,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Paginação local uniforme para tabelas de listagem já carregadas pelo desktop. */
+/** Uniform client-side pagination for list tables already loaded by the desktop. */
 public final class ClientTablePagination {
 
     public static final String DISABLED = "clientPagination.disabled";
@@ -86,7 +86,7 @@ public final class ClientTablePagination {
         pageLabel.setFont(Typography.BODY_BOLD);
         component.add(pageLabel, BorderLayout.CENTER);
 
-        // Direita: botões de navegação ghost
+        // Right: ghost navigation buttons
         JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
         navPanel.setOpaque(false);
         navPanel.add(first);
@@ -139,13 +139,13 @@ public final class ClientTablePagination {
                 : new TableRowSorter<>(table.getModel());
         ClientTablePagination pagination = new ClientTablePagination(table, sorter);
         table.putClientProperty(INSTANCE, pagination);
-        // Só depois de registar: trocar o ordenador volta a pedir o rodapé, e sem o registo nasciam
-        // duas paginações, ficando à vista a que nunca viu linhas.
+        // Only after registering: swapping the sorter asks for the footer again, and without the registration
+        // two paginations would be created, leaving the one that never saw any rows visible.
         if (!hasSorter) table.setRowSorter(sorter);
         return pagination.component;
     }
 
-    /** Vai para a página que contém a linha do modelo, se ela passa o filtro da listagem. Sem paginação não faz nada. */
+    /** Goes to the page that contains the model row, if it passes the list filter. Does nothing without pagination. */
     public static void reveal(JTable table, int modelRow) {
         if (table.getClientProperty(INSTANCE) instanceof ClientTablePagination pagination) {
             int position = pagination.filteredPosition(modelRow);
@@ -163,7 +163,7 @@ public final class ClientTablePagination {
         return -1;
     }
 
-    /** Verifica se a paginação de cliente já foi instalada para esta tabela. */
+    /** Checks whether client-side pagination has already been installed for this table. */
     public static boolean isInstalled(JTable table) {
         return table.getClientProperty(INSTANCE) instanceof ClientTablePagination;
     }
@@ -172,7 +172,7 @@ public final class ClientTablePagination {
         return component;
     }
 
-    /** Define o filtro funcional da listagem; a página é aplicada depois dele. */
+    /** Sets the list's functional filter; the page is applied after it. */
     @SuppressWarnings("unchecked")
     public static void setBaseFilter(JTable table, RowFilter<? extends TableModel, ? extends Integer> filter) {
         Object value = table.getClientProperty(INSTANCE);
@@ -187,13 +187,13 @@ public final class ClientTablePagination {
     }
 
     /**
-     * Linhas do modelo que passam o filtro da listagem, <b>ignorando a paginação</b>.
+     * Model rows that pass the list filter, <b>ignoring pagination</b>.
      *
-     * <p>É isto que uma exportação deve levar: o que o operador filtrou, e não a página que
-     * calhou estar a ver. Exportar só a página seria mentir sobre o que está no ecrã; exportar o
-     * modelo inteiro seria ignorar o filtro que ele acabou de escrever.</p>
+     * <p>This is what an export should carry: what the operator filtered, not the page that
+     * happened to be on screen. Exporting only the page would misrepresent what is on screen; exporting the
+     * whole model would ignore the filter the operator just typed.</p>
      *
-     * <p>Funciona com ou sem paginação instalada — sem ela, o filtro vive directamente no
+     * <p>Works with or without pagination installed; without it, the filter lives directly in the
      * {@code RowSorter}.</p>
      */
     @SuppressWarnings("unchecked")
@@ -329,8 +329,8 @@ public final class ClientTablePagination {
     }
 
     /**
-     * Botão de navegação ghost circular (30×30).
-     * Fundo transparente em repouso; acento suave ao passar o rato; desativado com opacidade reduzida.
+     * Circular ghost navigation button (30x30).
+     * Transparent background at rest; soft accent on mouse hover; disabled with reduced opacity.
      */
     static GhostNavButton ghostBtn(String icon, String tooltip) {
         boolean light = UIHelper.isLight();

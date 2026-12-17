@@ -15,8 +15,8 @@ import java.time.temporal.TemporalAdjusters;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Harness de validação do filtro universal por período em tabelas transacionais (UFP-01 a UFP-08).
- * Verifica a lógica temporal de cálculo retrospetivo e a integração nos painéis de Faturação e Quebras.
+ * Validation harness for the universal period filter on transactional tables (UFP-01 to UFP-08).
+ * Checks the retrospective calculation time logic and the integration in the Billing and Breakage panels.
  */
 public class UniversalPeriodFilterHarnessTest {
 

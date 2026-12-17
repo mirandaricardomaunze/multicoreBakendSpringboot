@@ -21,9 +21,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Cliente HTTP para a consola do superadmin ({@code /api/platform/**}). Colapsa num só cliente os 4
- * serviços que o {@code PlataformaPanel} usava em processo: empresas, utilizadores globais,
- * assinaturas/pagamentos e assistência. Espelha o padrão do {@link ComercialApiClient}.
+ * HTTP client for the superadmin console ({@code /api/platform/**}). Collapses into a single client the 4
+ * services that {@code PlataformaPanel} used in-process: companies, global users,
+ * subscriptions/payments and support. Mirrors the pattern of {@link ComercialApiClient}.
  */
 @Component
 @Profile("desktop")
@@ -40,7 +40,7 @@ public class PlatformApiClient {
         return clientFactory.authenticatedClient().getList("/api/platform/companies", PlatformCompanyDTO.class);
     }
 
-    /** Que versão do programa cada empresa está a usar — a lista a olhar antes de subir a mínima. */
+    /** Which program version each company is using — the list to look at before raising the minimum. */
     public List<mz.multicore.erp.architecture.version.ClientVersionUsageDTO> listClientVersions() {
         return clientFactory.authenticatedClient().getList("/api/platform/client-versions",
                 mz.multicore.erp.architecture.version.ClientVersionUsageDTO.class);
@@ -64,7 +64,7 @@ public class PlatformApiClient {
                 .patch("/api/platform/companies/" + id + "/active", Map.of("active", active), PlatformCompanyDTO.class);
     }
 
-    /** Envia o logótipo (imagem já reduzida) da empresa como octet-stream. */
+    /** Sends the company logo (already downsized image) as octet-stream. */
     public void updateCompanyLogo(Long id, byte[] logo) {
         clientFactory.authenticatedClient().postBytes("/api/platform/companies/" + id + "/logo", logo);
     }

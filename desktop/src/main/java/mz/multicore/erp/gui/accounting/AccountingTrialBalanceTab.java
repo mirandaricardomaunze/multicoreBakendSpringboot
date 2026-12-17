@@ -12,7 +12,7 @@ import java.awt.*;
 import java.time.LocalDate;
 
 /**
- * Aba de Apuramento do Balancete de Verificação.
+ * Trial Balance computation tab.
  */
 public final class AccountingTrialBalanceTab extends JPanel {
 

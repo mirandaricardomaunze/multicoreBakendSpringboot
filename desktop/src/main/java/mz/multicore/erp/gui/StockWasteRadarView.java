@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Vista da aba "Radar de Validades & Prevenção" de quebras de stock.
+ * View of the "Radar de Validades & Prevenção" tab for stock breakage.
  */
 public class StockWasteRadarView extends JPanel {
 

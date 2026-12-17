@@ -77,7 +77,7 @@ public class FleetApiClient {
         return clientFactory.authenticatedClient().getList("/api/comercial/delivery-guides", mz.multicore.erp.modules.comercial.dto.DeliveryGuideDTO.class);
     }
 
-    /** Manutenção da frota (decisão 2026-12-04). */
+    /** Fleet maintenance (decision 2026-12-04). */
     public VehicleMaintenanceDTO recordMaintenance(RecordMaintenanceRequest request) {
         return clientFactory.authenticatedClient().post("/api/fleet/maintenance", request, VehicleMaintenanceDTO.class);
     }

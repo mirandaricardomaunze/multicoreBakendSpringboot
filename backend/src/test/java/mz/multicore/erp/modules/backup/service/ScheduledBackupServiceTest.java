@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Lógica pura de retenção do backup automático ({@link ScheduledBackupService#isExpiredBackup}).
+ * Pure retention logic of the automatic backup ({@link ScheduledBackupService#isExpiredBackup}).
  */
 class ScheduledBackupServiceTest {
 
@@ -22,14 +22,14 @@ class ScheduledBackupServiceTest {
 
     @Test
     void expiraBackupAlemDoPrazo() {
-        // 31 dias com retenção de 30 → expirado.
+        // 31 days with 30-day retention → expired.
         assertTrue(ScheduledBackupService.isExpiredBackup(
                 "multicore_db_20260101_230000.dump", NOW - 31 * DAY, NOW, 30));
     }
 
     @Test
     void mantemBackupDentroDoPrazo() {
-        // 10 dias com retenção de 30 → mantém.
+        // 10 days with 30-day retention → kept.
         assertFalse(ScheduledBackupService.isExpiredBackup(
                 "multicore_db_20260101_230000.dump", NOW - 10 * DAY, NOW, 30));
     }

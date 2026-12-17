@@ -4,13 +4,13 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Pagamento posterior de uma dívida a fornecedor, em moeda base (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.4).
+ * Later payment of a supplier debt, in base currency (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.4).
  *
- * @param amount         o que saiu da tesouraria = valor × câmbio do pagamento
- * @param supplierAmount o que a dívida ao fornecedor baixou = valor ao câmbio do documento (na liquidação, o saldo
- *                       em moeda base que restava); igual a {@code amount} numa compra na moeda base
- * @param warehouseId    armazém da compra — a diferença de câmbio fica no seu centro de custo (CC-05); {@code null}
- *                       usa o centro por omissão
+ * @param amount         what left treasury = amount × the payment's exchange rate
+ * @param supplierAmount how much the supplier debt went down = amount at the document's exchange rate (on settlement, the balance
+ *                       in base currency that remained); equal to {@code amount} on a base-currency purchase
+ * @param warehouseId    warehouse of the purchase; the exchange difference lands in its cost centre (CC-05); {@code null}
+ *                       uses the default centre
  */
 public record SupplierPaymentRegisteredEvent(
         Long companyId,
@@ -28,7 +28,7 @@ public record SupplierPaymentRegisteredEvent(
         this(companyId, transactionId, purchaseNumber, date, amount, cashPayment, amount, null);
     }
 
-    /** Pagamento de uma compra sem armazém conhecido (centro por omissão). */
+    /** Payment of a purchase with no known warehouse (default centre). */
     public SupplierPaymentRegisteredEvent(Long companyId, Long transactionId, String purchaseNumber, LocalDate date,
                                           BigDecimal amount, boolean cashPayment, BigDecimal supplierAmount) {
         this(companyId, transactionId, purchaseNumber, date, amount, cashPayment, supplierAmount, null);

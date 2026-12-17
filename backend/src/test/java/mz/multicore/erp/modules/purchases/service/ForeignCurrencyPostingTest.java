@@ -48,11 +48,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Harness FX-07 (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.3): o lançamento automático da compra é feito na
- * moeda base, ao câmbio gravado no documento, com as mesmas contas de hoje. O facto contabilístico publicado pela
- * compra directa e pela compra nascida da recepção da encomenda leva os valores já convertidos e equilibrados
- * (líquido + IVA = total em moeda base); o pagamento no acto sai da tesouraria (sempre em moeda base) pelo
- * total em moeda base.
+ * Harness FX-07 (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.3): the automatic posting of the purchase is made in
+ * base currency, at the rate saved on the document, with the same accounts as today. The accounting fact published by
+ * the direct purchase and by the purchase born from the order receipt carries the already converted and balanced
+ * amounts (net + VAT = total in base currency); the payment at the time of purchase leaves treasury (always in base currency) for the
+ * total in base currency.
  */
 class ForeignCurrencyPostingTest {
 

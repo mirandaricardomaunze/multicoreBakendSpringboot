@@ -13,7 +13,7 @@ import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 
 /**
- * Área de desenho da folha de papel na pré-visualização de impressão.
+ * Drawing area for the sheet of paper in the print preview.
  */
 public class PrintPreviewPaperCanvas extends JPanel {
 

@@ -8,9 +8,9 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Elementos fiscais que nenhum modelo de documento pode esconder (DT-03, SPEC §3.2): identificação do
- * adquirente (ou "Consumidor Final") e o IVA discriminado por taxa, com o motivo de isenção quando é zero.
- * Não depende das colunas visíveis: as linhas para o IVA são construídas só com os valores fiscais.
+ * Fiscal elements that no document template may hide (DT-03, SPEC §3.2): identification of the
+ * buyer (or "Consumidor Final") and VAT itemised by rate, with the exemption reason when it is zero.
+ * Independent of the visible columns: the VAT rows are built from the fiscal values only.
  */
 public final class FiscalElements {
 
@@ -18,19 +18,19 @@ public final class FiscalElements {
 
     private FiscalElements() {}
 
-    /** Nome do adquirente: o nome escrito no documento, senão o do cliente, senão "Consumidor Final". */
+    /** Buyer name: the name written on the document, otherwise the customer's, otherwise "Consumidor Final". */
     public static String buyerName(String customerName, Client client) {
         if (useful(customerName)) return customerName.trim();
         if (client != null && useful(client.getName())) return client.getName().trim();
         return FINAL_CONSUMER;
     }
 
-    /** NUIT do adquirente, ou "Consumidor Final" quando não existe. */
+    /** Buyer's NUIT, or "Consumidor Final" when there is none. */
     public static String buyerTaxId(Client client) {
         return client != null && useful(client.getTaxId()) ? client.getTaxId().trim() : FINAL_CONSUMER;
     }
 
-    /** Linha só com os valores fiscais, para o discriminativo de IVA. */
+    /** Row with fiscal values only, for the VAT breakdown. */
     public static LineItemsTableRenderer.Row taxRow(BigDecimal quantity, BigDecimal unitPrice, BigDecimal taxRate,
                                                     BigDecimal discountPercentage, BigDecimal lineTotal,
                                                     String exemptionReason) {
@@ -38,7 +38,7 @@ public final class FiscalElements {
                 discountPercentage, lineTotal, exemptionReason);
     }
 
-    /** IVA por taxa das linhas de uma factura (inclui o motivo de isenção das linhas a 0%). */
+    /** VAT by rate for an invoice's lines (includes the exemption reason for 0% lines). */
     public static List<TotalsBlockRenderer.TaxBreakdown> invoiceBreakdowns(List<InvoiceLine> lines) {
         return TotalsBlockRenderer.calculateBreakdowns(lines.stream().map(line -> taxRow(line.getQuantity(),
                 line.getUnitPrice(), line.getTaxRate(), line.getDiscountPercentage(), line.getLineTotal(),

@@ -8,10 +8,10 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 /**
- * Linha de uma {@link InventoryCount}: um artigo do armazém e a sua contagem. {@code countedQuantity}
- * fica null até ser contado (contagem cega); {@code systemQuantity} guarda a quantidade do sistema no
- * momento da aplicação (para o histórico da diferença). Não estende BaseEntity — não precisa de auditoria
- * própria (a sessão-pai já a tem).
+ * Line of an {@link InventoryCount}: one warehouse item and its count. {@code countedQuantity}
+ * stays null until counted (blind count); {@code systemQuantity} stores the system quantity at the
+ * time of application (for the variance history). Does not extend BaseEntity; it needs no auditing
+ * of its own (the parent session already has it).
  */
 @Entity
 @Table(name = "inventory_count_lines")
@@ -31,11 +31,11 @@ public class InventoryCountLine {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    /** Quantidade contada fisicamente. Null = ainda não contado (não é tocado ao aplicar). */
+    /** Physically counted quantity. Null = not yet counted (left untouched on apply). */
     @Column(name = "counted_quantity")
     private BigDecimal countedQuantity;
 
-    /** Quantidade do sistema no momento da aplicação (snapshot para o histórico da diferença). */
+    /** System quantity at the time of application (snapshot for the variance history). */
     @Column(name = "system_quantity")
     private BigDecimal systemQuantity;
 

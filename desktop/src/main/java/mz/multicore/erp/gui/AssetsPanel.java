@@ -18,9 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Painel de Gestão de Activos Fixos & Património.
- * Implementa controlo de imobilizado, mapa de amortizações (Código do IRPC)
- * e apuramento do Valor Líquido Contabilístico (VLC).
+ * Fixed Assets & Property management panel.
+ * Implements fixed-asset control, depreciation map (IRPC Code)
+ * and calculation of the Net Book Value (VLC).
  */
 public final class AssetsPanel extends JPanel {
 

@@ -37,20 +37,20 @@ public class InvoicePrintService {
         this.documentConfigService = documentConfigService;
     }
 
-    /** Preserva a construção usada pelos testes e integrações anteriores à decomposição. */
+    /** Preserves the construction used by tests and integrations that predate the decomposition. */
     public InvoicePrintService(InvoiceLookup invoiceLookup, LineRowMapper lineRowMapper,
                                DocumentConfigService documentConfigService) {
         this(invoiceLookup, new InvoiceA4Renderer(lineRowMapper), new InvoiceThermalRenderer(), documentConfigService);
     }
 
-    /** A4 com o modelo actual da empresa, também nas 2.ª vias de documentos antigos (SPEC §3.3). */
+    /** A4 using the company's current template, also on 2nd copies of old documents (SPEC §3.3). */
     @Transactional(readOnly = true)
     public byte[] render(Long invoiceId) {
         Invoice invoice = loadOwned(invoiceId);
         return a4Renderer.render(invoice, INVOICE_COPIES, template(invoice));
     }
 
-    /** Talão térmico: do modelo só usa logótipo, notas e rodapé (SPEC §3.3). */
+    /** Thermal receipt: from the template it only uses logo, notes and footer (SPEC §3.3). */
     @Transactional(readOnly = true)
     public byte[] renderThermal(Long invoiceId) {
         Invoice invoice = loadOwned(invoiceId);

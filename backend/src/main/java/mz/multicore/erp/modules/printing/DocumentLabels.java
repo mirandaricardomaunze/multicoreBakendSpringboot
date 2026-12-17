@@ -2,7 +2,7 @@ package mz.multicore.erp.modules.printing;
 
 import java.util.Map;
 
-/** Textos em português para os valores internos que aparecem nos documentos impressos. */
+/** Portuguese texts for the internal values that appear on printed documents. */
 final class DocumentLabels {
 
     private static final Map<String, String> STATUS = Map.ofEntries(

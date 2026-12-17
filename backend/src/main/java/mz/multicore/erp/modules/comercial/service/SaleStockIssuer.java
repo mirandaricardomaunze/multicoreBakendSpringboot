@@ -9,12 +9,12 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
 /**
- * Saída de stock de uma venda que não vem de encomenda: fatura directa, cotação convertida,
- * fatura aprovada após desconto especial, e POS.
+ * Stock-out for a sale that does not come from an order: direct invoice, converted quotation,
+ * invoice approved after a special discount, and POS.
  *
- * <p>Antes de registar a saída, confirma que não leva stock reservado para pedidos de separação
- * (a mesma regra da faturação de encomendas, em {@link OrderStockAvailability}). Sem isto o balcão
- * vendia o que o armazém já tinha separado para outro cliente.
+ * <p>Before recording the stock-out, it confirms that it does not take stock reserved for picking requests
+ * (the same rule as order invoicing, in {@link OrderStockAvailability}). Without this the counter
+ * sold what the warehouse had already picked for another customer.
  */
 @Component
 public class SaleStockIssuer {
@@ -27,7 +27,7 @@ public class SaleStockIssuer {
         this.orderLineRepository = orderLineRepository;
     }
 
-    /** Verifica o stock livre de todas as linhas e só depois regista a saída de cada uma. */
+    /** Checks the free stock of all lines and only then records the stock-out of each one. */
     public void issue(Invoice invoice, Warehouse warehouse, String description) {
         OrderStockAvailability.require(null, warehouse, invoice.getLines().stream()
                 .map(line -> new OrderStockAvailability.Outgoing(line.getProduct(), line.getQuantity())).toList(),

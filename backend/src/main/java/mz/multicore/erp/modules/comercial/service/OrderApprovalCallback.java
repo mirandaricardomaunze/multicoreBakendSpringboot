@@ -8,10 +8,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Liga a Engine de Aprovações ao ciclo da encomenda. Uma encomenda nasce em
- * {@code PENDING_APPROVAL}; ao ser aprovada fica {@code PENDING} (faturável via
- * {@code ComercialService.billOrder}); ao ser rejeitada fica {@code CANCELLED}.
- * O stock só é movido na faturação — a aprovação não toca em inventário.
+ * Connects the Approvals Engine to the order lifecycle. An order is born in
+ * {@code PENDING_APPROVAL}; when approved it becomes {@code PENDING} (invoiceable via
+ * {@code ComercialService.billOrder}); when rejected it becomes {@code CANCELLED}.
+ * Stock is only moved at invoicing - approval does not touch inventory.
  */
 @Component
 public class OrderApprovalCallback implements ApprovalCallback {
@@ -31,7 +31,7 @@ public class OrderApprovalCallback implements ApprovalCallback {
     @Transactional
     public void onApproved(Long documentId) {
         orderRepository.findById(documentId).ifPresent(order -> {
-            // Só promove encomendas ainda à espera de aprovação — nunca reabre uma já faturada.
+            // Only promotes orders still awaiting approval - never reopens one already invoiced.
             if (OrderStatus.is(order.getStatus(), OrderStatus.PENDING_APPROVAL)) {
                 order.setStatus(OrderStatus.PENDING.name());
                 orderRepository.save(order);
@@ -45,7 +45,7 @@ public class OrderApprovalCallback implements ApprovalCallback {
         orderRepository.findById(documentId).ifPresent(order -> {
             if (OrderStatus.is(order.getStatus(), OrderStatus.PENDING_APPROVAL)) {
                 order.setStatus(OrderStatus.CANCELLED.name());
-                // Encomendas da API reservam na criação (API_PUBLICA_WEBHOOKS_SPEC §3.4.1): rejeitada, liberta.
+                // API orders reserve at creation (API_PUBLICA_WEBHOOKS_SPEC §3.4.1): when rejected, release.
                 order.releaseReservation();
                 orderRepository.save(order);
             }

@@ -6,8 +6,8 @@ import org.springframework.stereotype.Component;
 import java.util.Set;
 
 /**
- * Os dados de demonstração trazem contas com senhas conhecidas, como admin/admin. Por isso o
- * servidor recusa arrancar com eles se estiver acessível a partir de outra máquina.
+ * Demo data ships with accounts that have well-known passwords, such as admin/admin. For that reason the
+ * server refuses to start with them if it is reachable from another machine.
  */
 @Component
 public class DemoExposureGuard {

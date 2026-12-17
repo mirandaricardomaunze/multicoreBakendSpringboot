@@ -7,8 +7,8 @@ import org.springframework.stereotype.Component;
 import java.util.Set;
 
 /**
- * Regras de entrada pelo portal web do gestor (PORTAL_GESTOR_SPEC §3.1).
- * O login do desktop não passa por aqui: só pedidos com o canal {@code PORTAL}.
+ * Entry rules for the manager web portal (PORTAL_GESTOR_SPEC §3.1).
+ * The desktop login does not go through here: only requests with the {@code PORTAL} channel.
  */
 @Component
 public class PortalLoginPolicy {
@@ -27,8 +27,8 @@ public class PortalLoginPolicy {
     }
 
     /**
-     * PG-01: entra quem é ADMIN ou MANAGER em pelo menos uma empresa a que já tem acesso.
-     * PG-02: e só com a verificação em dois passos já activa; o código é pedido depois, como no desktop.
+     * PG-01: anyone who is ADMIN or MANAGER in at least one company they already have access to may log in.
+     * PG-02: and only with two-step verification already enabled; the code is requested afterwards, as on the desktop.
      */
     public void requireAllowed(AppUser user) {
         if (!allowedPortalRole(user)) {
@@ -39,12 +39,12 @@ public class PortalLoginPolicy {
         }
     }
 
-    /** Empresas que entram na sessão de portal: só aquelas onde o perfil é ADMIN ou MANAGER. */
+    /** Companies that enter the portal session: only those where the profile is ADMIN or MANAGER. */
     public boolean allowsCompanyRole(String companyRole) {
         return companyRole != null && PORTAL_ROLES.contains(companyRole.toUpperCase());
     }
 
-    /** PG-06: um pedido do portal só entra numa empresa onde o perfil é ADMIN ou MANAGER. */
+    /** PG-06: a portal request only enters a company where the profile is ADMIN or MANAGER. */
     public void requireCompanyRole(String companyRole) {
         if (!allowsCompanyRole(companyRole)) {
             throw new BusinessRuleException(COMPANY_REFUSED_MESSAGE);

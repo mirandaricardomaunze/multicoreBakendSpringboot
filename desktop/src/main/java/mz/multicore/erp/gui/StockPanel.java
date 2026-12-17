@@ -22,12 +22,12 @@ public class StockPanel extends JPanel {
     final ProductCategoryApiClient productCategoryApiClient;
     final StockWasteApiClient stockWasteApiClient;
     final InventoryPhysicalCountingApiClient physicalCountingApiClient;
-    final OnlineShopApiClient onlineShopApiClient; // "Publicar na loja online" na ficha do artigo (LO-UI-02)
+    final OnlineShopApiClient onlineShopApiClient; // "Publicar na loja online" in the product record (LO-UI-02)
     private final StockTransferActions transferActions;
     private final StockProductActions productActions;
     final StockWarehousesPanel warehousesPanel;
     private final StockCategoriesPanel categoriesPanel;
-    private StockSideScreen warehousesScreen, categoriesScreen; // cadastros com ecrã próprio no menu lateral
+    private StockSideScreen warehousesScreen, categoriesScreen; // records with their own screen in the side menu
     private final StockAlertsPanel alertsPanel;
     private final StockBatchesPanel batchesPanel;
     private final StockWastePanel wastePanel;
@@ -87,7 +87,7 @@ public class StockPanel extends JPanel {
                       OnlineShopApiClient onlineShopApiClient) {
         this.inventoryApiClient = inventoryApiClient; this.printApiClient = printApiClient; this.onlineShopApiClient = onlineShopApiClient;
         this.comercialApiClient = comercialApiClient; this.stockTransferApiClient = stockTransferApiClient;
-        this.productCategoryApiClient = productCategoryApiClient; // InventoryCountApiClient: contagens antigas ficam só no servidor (SPEC-ICF §4.1)
+        this.productCategoryApiClient = productCategoryApiClient; // InventoryCountApiClient: old counts stay only on the server (SPEC-ICF §4.1)
         this.stockWasteApiClient = stockWasteApiClient; this.physicalCountingApiClient = physicalCountingApiClient;
         this.physicalInventoryPanel = physicalCountingApiClient != null ? new mz.multicore.erp.gui.inventory.PhysicalInventoryPanel(physicalCountingApiClient, inventoryApiClient) : null;
 

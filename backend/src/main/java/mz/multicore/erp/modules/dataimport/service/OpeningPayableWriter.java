@@ -6,10 +6,10 @@ import mz.multicore.erp.modules.purchases.service.OpeningPayableCommandService;
 import org.springframework.stereotype.Component;
 
 /**
- * Grava as dívidas a fornecedores classificadas pelo {@link OpeningPayableImportService} (IMPORTACAO_DADOS_SPEC §5.3).
- * Tudo ou nada: com algum {@code ERRO} não grava nenhuma linha. Cada linha {@code NOVO} vira um documento "Saldo
- * Inicial Fornecedor" (série SIF) pelo serviço das compras, dono das contas a pagar. A transacção é a da confirmação
- * que o chama.
+ * Saves the supplier debts classified by {@link OpeningPayableImportService} (IMPORTACAO_DADOS_SPEC §5.3).
+ * All or nothing: with any {@code ERRO} it saves no rows. Each {@code NOVO} row becomes a "Saldo
+ * Inicial Fornecedor" document (series SIF) through the purchasing service, owner of accounts payable. The transaction is that of the
+ * confirmation that calls it.
  */
 @Component
 public class OpeningPayableWriter {
@@ -20,7 +20,7 @@ public class OpeningPayableWriter {
         this.commandService = commandService;
     }
 
-    /** Recusa o ficheiro com erros e grava as linhas pela ordem do ficheiro; devolve a classificação gravada. */
+    /** Rejects the file if it has errors and saves the rows in file order; returns the classification that was saved. */
     ImportPreviewDTO write(ImportPlan<CreateOpeningPayableRequest> plan) {
         plan.requireNoErrors().toWrite().forEach(commandService::create);
         return plan.preview();

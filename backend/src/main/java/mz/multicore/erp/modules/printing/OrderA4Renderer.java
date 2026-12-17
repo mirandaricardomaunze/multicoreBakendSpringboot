@@ -20,7 +20,7 @@ import java.math.RoundingMode;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** Compõe a encomenda comercial A4 sem conhecer persistência ou tenant. */
+/** Composes the A4 commercial order without knowing about persistence or tenant. */
 @Component
 public class OrderA4Renderer {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");

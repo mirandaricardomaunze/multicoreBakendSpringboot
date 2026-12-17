@@ -5,8 +5,8 @@ import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.users.model.AppUser;
 
 /**
- * Barreiras partilhadas da gestão de utilizadores: perfil administrador da sessão e pertença do
- * utilizador alvo à empresa activa (nunca administradores de plataforma).
+ * Shared barriers of user management: the session's administrator profile and the target
+ * user's membership of the active company (never platform administrators).
  */
 public final class UserAdminGuard {
 

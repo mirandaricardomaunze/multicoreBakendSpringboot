@@ -6,18 +6,18 @@ import org.springframework.stereotype.Component;
 import java.util.function.Supplier;
 
 /**
- * Reexecuta uma operação de escrita quando falha por <b>conflito de concorrência</b> — lock optimista
- * ({@code @Version} no stock/lote/tesouraria) ou lock pessimista não adquirido — com um curto backoff.
+ * Re-runs a write operation when it fails due to a <b>concurrency conflict</b>: optimistic lock
+ * ({@code @Version} on stock/batch/treasury) or a pessimistic lock not acquired, with a short backoff.
  *
- * <p><b>Cada tentativa é uma NOVA transação.</b> O {@code Supplier} deve invocar um método
- * {@code @Transactional} <b>através do proxy do bean</b> (ex.: chamada do controller para o service),
- * nunca por auto-invocação; assim a tentativa falhada faz rollback completo antes da seguinte começar.
+ * <p><b>Each attempt is a NEW transaction.</b> The {@code Supplier} must invoke a
+ * {@code @Transactional} method <b>through the bean's proxy</b> (e.g. a controller calling the service),
+ * never by self-invocation; this way the failed attempt rolls back completely before the next one starts.
  *
- * <p>Não substitui os locks existentes (numeração pessimista gapless, {@code @Version}); é a
- * <b>rede de segurança</b> para o caso raro de dois postos escreverem a MESMA linha no mesmo instante
- * por um caminho que não serializa. {@link ConcurrencyFailureException} é a superclasse comum das
- * falhas transitórias (optimista, pessimista, deadlock) — só essas se repetem; erros de negócio ou de
- * integridade propagam de imediato.
+ * <p>It does not replace the existing locks (gapless pessimistic numbering, {@code @Version}); it is the
+ * <b>safety net</b> for the rare case of two terminals writing the SAME row at the same instant
+ * through a path that does not serialise. {@link ConcurrencyFailureException} is the common superclass of
+ * transient failures (optimistic, pessimistic, deadlock); only those are retried; business or
+ * integrity errors propagate immediately.
  */
 @Component
 public class ConcurrencyRetry {

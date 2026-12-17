@@ -17,20 +17,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Ficheiro de pagamento bancário da folha do mês. Ver docs/RH_COMPLETO_SPEC.md §B8.7.
+ * Bank payment file for the month's payroll. See docs/RH_COMPLETO_SPEC.md §B8.7.
  *
- * <p><b>O problema:</b> numa folha de 30 pessoas, pagava-se uma a uma — 30 transferências manuais,
- * 30 hipóteses de trocar um dígito.
+ * <p><b>The problem:</b> on a payroll of 30 people, each was paid one by one: 30 manual transfers,
+ * 30 chances to mistype a digit.
  *
- * <p><b>CSV, e não o formato de um banco em particular.</b> Os formatos de ficheiro de pagamento
- * variam de banco para banco; escolher um deixaria o produto errado para todos os outros clientes.
- * O CSV é o que qualquer banco moçambicano importa ou converte, e é legível por uma pessoa — o que
- * importa quando se está a conferir um pagamento antes de o submeter.
+ * <p><b>CSV, rather than any particular bank's format.</b> Payment file formats
+ * vary from bank to bank; choosing one would leave the product wrong for every other customer.
+ * CSV is what any Mozambican bank imports or converts, and it is human-readable, which
+ * matters when checking a payment before submitting it.
  */
 @Service
 public class BankPaymentFileService {
 
-    /** Estados cujo líquido entra no ficheiro: já aprovado, ainda não saiu da conta. */
+    /** Statuses whose net pay goes into the file: already approved, not yet out of the account. */
     private static final String APPROVED = "APPROVED";
 
     private final PayslipRepository payslipRepository;
@@ -43,11 +43,11 @@ public class BankPaymentFileService {
     }
 
     /**
-     * Gera o ficheiro dos recibos <b>aprovados</b> do período.
+     * Generates the file of the period's <b>approved</b> payslips.
      *
-     * <p>Só aprovados: um rascunho ainda pode mudar de valor, e um recibo já pago já saiu da conta —
-     * incluí-lo pagaria a mesma pessoa duas vezes, que é exactamente o erro que um ficheiro de
-     * pagamento em lote torna fácil e caro.
+     * <p>Approved only: a draft can still change value, and a paid payslip has already left the account;
+     * including it would pay the same person twice, which is exactly the error that a batch
+     * payment file makes easy and costly.
      */
     @Transactional(readOnly = true)
     public BankPaymentFileDTO generate(int year, int month) {
@@ -67,8 +67,8 @@ public class BankPaymentFileService {
         for (Payslip p : approved) {
             String account = p.getEmployee().getBankAccount();
             if (account == null || account.isBlank()) {
-                // Fora do ficheiro, mas NUNCA em silêncio: um pagamento que falta é a coisa que
-                // menos pode desaparecer sem aviso.
+                // Left out of the file, but NEVER silently: a missing payment is the thing that
+                // must not disappear without warning.
                 missingAccount.add(p.getEmployee().getName());
                 continue;
             }
@@ -106,8 +106,8 @@ public class BankPaymentFileService {
     }
 
     /**
-     * O separador é ';' e o nome de um colaborador pode trazê-lo — "Silva; Jr." parte a linha em
-     * duas e o banco lê o valor errado na coluna errada. Aspas e escape, como manda o CSV.
+     * The separator is ';' and an employee's name may contain it ("Silva; Jr." splits the line in
+     * two and the bank reads the wrong value in the wrong column). Quoting and escaping, as CSV prescribes.
      */
     private String csvCell(String value) {
         if (value == null) {

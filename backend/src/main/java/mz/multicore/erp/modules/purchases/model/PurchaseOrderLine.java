@@ -9,8 +9,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Linha de uma encomenda a fornecedor. Lote/validade são a intenção de recepção; a entrada
- * efectiva de stock acontece na recepção da encomenda.
+ * Line of a supplier purchase order. Batch/expiry are the intent at receipt; the actual
+ * stock entry happens when the order is received.
  */
 @Entity
 @Table(name = "purchase_order_lines")
@@ -33,7 +33,7 @@ public class PurchaseOrderLine {
     @Column(name = "quantity", nullable = false)
     private BigDecimal quantity;
 
-    /** Quantidade já recebida em stock (recepção parcial). Em falta = quantity − receivedQuantity. */
+    /** Quantity already received into stock (partial receipt). Missing = quantity − receivedQuantity. */
     @Column(name = "received_quantity", nullable = false)
     private BigDecimal receivedQuantity = BigDecimal.ZERO;
 

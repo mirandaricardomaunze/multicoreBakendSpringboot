@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Gera o PDF da Guia de Remessa ao cliente a partir do documento persistido {@link DeliveryGuide}.
+ * Generates the customer Delivery Note PDF from the persisted {@link DeliveryGuide} document.
  */
 @Service
 public class DeliveryGuidePrintService {

@@ -23,9 +23,9 @@ import java.awt.*;
 import java.math.BigDecimal;
 
 /**
- * Diálogo modal para fecho cego de caixa, contagem física discriminada
- * por notas e moedas de Meticais (MZN), apuramento de divergência e emissão do Relatório Z.
- * Delega contagem para {@link PosCashBreakdownPanel} e resultado para {@link PosBlindCloseResultPanel}.
+ * Modal dialog for blind cash close, itemized physical count
+ * by Metical (MZN) notes and coins, variance calculation and issuing the Z Report.
+ * Delegates counting to {@link PosCashBreakdownPanel} and the result to {@link PosBlindCloseResultPanel}.
  */
 public class PosBlindCloseDialog extends JDialog {
 

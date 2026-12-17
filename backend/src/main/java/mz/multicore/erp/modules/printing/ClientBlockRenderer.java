@@ -11,13 +11,13 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Bloco "Cliente" dos documentos A4: identificação do cliente à esquerda, data e armazém à direita.
+ * "Customer" block of A4 documents: customer identification on the left, date and warehouse on the right.
  *
- * <p>Existia escrito duas vezes — uma em {@code InvoicePrintService}, outra em
- * {@code OrderPrintService}, ~35 linhas idênticas. A encomenda A4 era igual à fatura por
- * coincidência de manutenção, não por construção; bastava alguém mexer num e esquecer o outro.
- * É a forma exacta do defeito que este projecto já apanhou três vezes — <b>a mesma regra em duas
- * portas</b>. Agora é uma só.
+ * <p>It used to be written twice, once in {@code InvoicePrintService} and once in
+ * {@code OrderPrintService}, ~35 identical lines. The A4 order matched the invoice by
+ * maintenance coincidence, not by construction; all it took was someone changing one and forgetting the other.
+ * It is exactly the defect this project has already hit three times: <b>the same rule behind two
+ * doors</b>. Now there is only one.
  */
 public final class ClientBlockRenderer {
 
@@ -25,16 +25,16 @@ public final class ClientBlockRenderer {
 
     private ClientBlockRenderer() {}
 
-    /** Sem nome livre — o documento identifica o comprador pelo cliente registado. */
+    /** No free-text name: the document identifies the buyer by the registered customer. */
     public static PdfPTable build(Client client, LocalDateTime date, Warehouse warehouse) {
         return build(client, null, date, warehouse);
     }
 
     /**
-     * @param buyerLabel nome escrito à mão para um comprador sem registo ({@code walkInName} na
-     *        encomenda e na cotação, {@code customerName} na fatura). Quando existe, é <b>este</b>
-     *        o nome impresso: foi o que o operador escreveu, e é a esta pessoa que o documento se
-     *        dirige. Vazio ou nulo cai no cliente registado.
+     * @param buyerLabel handwritten name for an unregistered buyer ({@code walkInName} on the
+     *        order and the quotation, {@code customerName} on the invoice). When present, <b>this</b>
+     *        is the name printed: it is what the operator wrote, and this is the person the document
+     *        is addressed to. Empty or null falls back to the registered customer.
      */
     public static PdfPTable build(Client client, String buyerLabel, LocalDateTime date, Warehouse warehouse) {
         PdfPTable table = new PdfPTable(2);

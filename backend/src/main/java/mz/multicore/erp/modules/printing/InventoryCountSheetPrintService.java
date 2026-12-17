@@ -15,8 +15,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Folha de contagem de inventário — <b>contagem cega</b>: lista os artigos (referência/SKU, nome) com
- * uma coluna <b>Contagem</b> em branco para o funcionário escrever à mão.
+ * Inventory count sheet: <b>blind count</b>. It lists the items (reference/SKU, name) with
+ * a blank <b>Count</b> column for the employee to fill in by hand.
  */
 @Service
 public class InventoryCountSheetPrintService {

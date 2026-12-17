@@ -93,24 +93,24 @@ public class Company extends BaseEntity {
     @Column(name = "contact_phone", length = 40)
     private String contactPhone;
 
-    /** Logótipo da empresa (imagem reduzida) para os cabeçalhos dos documentos. Espelha Product.imageData. */
+    /** Company logo (reduced image) for document headers. Mirrors Product.imageData. */
     @Column(name = "logo", length = 16_777_216)
     private byte[] logo;
 
-    /** Empresa inactiva não pode iniciar sessão (suspensa pelo superadmin / falta de pagamento). */
+    /** An inactive company cannot log in (suspended by the superadmin / non-payment). */
     @Column(name = "active", nullable = false)
     private boolean active = true;
 
     /**
-     * Bloqueio de stock: quando {@code true}, utilizadores sem papel ADMIN não vêem as quantidades
-     * de stock (contagem cega / inventário). O ADMIN vê sempre. Controlado pelo ADMIN.
+     * Stock lock: when {@code true}, users without the ADMIN role do not see stock quantities
+     * (blind count / inventory). ADMIN always sees them. Controlled by ADMIN.
      */
     @Column(name = "stock_count_locked", nullable = false)
     private boolean stockCountLocked = false;
 
     /**
-     * Moeda base (ISO 4217) em que ficam stock, custo médio, contabilidade e relatórios. MZN por omissão;
-     * só muda enquanto a empresa não tem movimentos ({@code CompanyBaseCurrencyService}, V140).
+     * Base currency (ISO 4217) in which stock, average cost, accounting and reports are kept. MZN by default;
+     * only changes while the company has no movements ({@code CompanyBaseCurrencyService}, V140).
      */
     @Column(name = "base_currency", length = 3, nullable = false,
             columnDefinition = "varchar(3) default 'MZN' not null")

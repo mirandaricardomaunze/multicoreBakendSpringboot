@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Representação imutável de um Manifesto de Carga e Rota de Distribuição.
+ * Immutable representation of a Cargo Manifest and Distribution Route.
  */
 public record FleetManifestDTO(
         Long id,

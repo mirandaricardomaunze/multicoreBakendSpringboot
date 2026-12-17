@@ -15,8 +15,8 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 /**
- * Página central das notificações operacionais da empresa ativa. Partilha com o sino o mesmo
- * {@link NotificationReadStore} — o que se marca aqui reflecte-se no badge e vice-versa.
+ * Central page of the active company's operational notifications. Shares the same
+ * {@link NotificationReadStore} with the bell: what is marked here is reflected in the badge and vice versa.
  */
 public class NotificationsPanel extends JPanel {
 
@@ -67,7 +67,7 @@ public class NotificationsPanel extends JPanel {
         for (int i = 0; i < widths.length; i++) table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
 
         TableQuickPeekController.install(table, card, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             NotificationsViewCoordinator.populateQuickPeek(peek, tableModel, row, this::openSelectedModule);
         });
 

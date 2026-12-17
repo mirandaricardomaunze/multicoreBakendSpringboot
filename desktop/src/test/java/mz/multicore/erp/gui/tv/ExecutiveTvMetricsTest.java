@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Indicadores do painel de TV: ritmo, previsão de fecho e estado sem meta. */
+/** TV dashboard indicators: pace, closing forecast and no-goal state. */
 class ExecutiveTvMetricsTest {
 
     private static final LocalDate DAY_10_OF_30 = LocalDate.of(2026, 11, 10);

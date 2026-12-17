@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Registos de auditoria da empresa activa. Escopo pela empresa do contexto (SecurityInterceptor). */
+/** Audit records of the active company. Scoped by the context's company (SecurityInterceptor). */
 @RestController
 @RequestMapping("/api/audit")
 public class AuditController {

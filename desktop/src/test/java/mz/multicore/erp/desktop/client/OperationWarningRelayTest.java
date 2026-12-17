@@ -23,8 +23,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * OR-UI-02 (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4.3): os avisos {@code X-Operation-Warning} de uma resposta de
- * sucesso chegam descodificados a quem os mostra (o toast); respostas com erro não avisam.
+ * OR-UI-02 (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4.3): the {@code X-Operation-Warning} warnings of a successful
+ * response reach whoever displays them (the toast) decoded; error responses do not warn.
  */
 class OperationWarningRelayTest {
 

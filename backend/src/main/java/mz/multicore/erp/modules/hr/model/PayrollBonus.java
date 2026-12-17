@@ -9,8 +9,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Subsídio legal pago a um colaborador (13.º mês / subsídio de férias). Registo persistido para
- * garantir idempotência (não pagar duas vezes) e rasto da saída de tesouraria.
+ * Statutory bonus paid to an employee (13th month / vacation bonus). Persisted record to
+ * guarantee idempotence (not paying twice) and a trail of the treasury outflow.
  */
 @Entity
 @Table(name = "payroll_bonuses", uniqueConstraints = {
@@ -34,7 +34,7 @@ public class PayrollBonus extends BaseEntity {
     @Column(name = "ref_year", nullable = false)
     private int year;
 
-    /** Documento de origem (ex.: pedido de férias) quando aplicável; 0 quando não aplicável. */
+    /** Source document (e.g. vacation request) when applicable; 0 when not applicable. */
     @Column(name = "reference_id", nullable = false)
     private long referenceId = 0L;
 

@@ -46,14 +46,14 @@ public class CustomerOrderFulfillmentController {
         return ResponseEntity.ok(service.getPickingDetails(id));
     }
 
-    /** POST e não GET: a primeira impressão inicia a separação, ou seja, muda o estado da encomenda. */
+    /** POST and not GET: the first print starts picking, i.e. it changes the order status. */
     @PostMapping("/{id}/picking-sheet-a4")
     public ResponseEntity<ByteArrayResource> printA4(@PathVariable Long id,
             @RequestBody(required = false) @Valid OrderActionRequest request) {
         return pdf(service.printForPickingA4(id, request == null ? null : request.terminalName()), "guia-separacao-a4-" + id);
     }
 
-    /** Folha com o que mudou depois de a encomenda já estar em separação. Não muda o estado. */
+    /** Sheet showing what changed after the order was already in picking. Does not change the status. */
     @GetMapping("/{id}/separation-adjustment-sheet")
     public ResponseEntity<ByteArrayResource> printSeparationAdjustment(@PathVariable Long id) {
         return pdf(separationAdjustmentService.printLatest(id), "ajuste-separacao-" + id);

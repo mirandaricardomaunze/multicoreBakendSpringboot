@@ -18,7 +18,7 @@ public interface SiteReturnRepository extends JpaRepository<SiteReturn, Long> {
 
     List<SiteReturn> findByGuideIdOrderByRegisteredAtDesc(Long guideId);
 
-    /** Devoluções recebidas cuja nota de crédito não pôde ser criada (aviso no sino da gestão, §3.3). */
+    /** Returns received whose credit note could not be created (management bell notice, §3.3). */
     List<SiteReturn> findByGuideCompanyIdAndStatusAndCreditNoteIssueIsNotNullOrderByReceivedAtDesc(
             Long companyId, SiteReturnStatus status);
 }

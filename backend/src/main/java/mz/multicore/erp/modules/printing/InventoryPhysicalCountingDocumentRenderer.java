@@ -18,7 +18,7 @@ import java.util.List;
 public class InventoryPhysicalCountingDocumentRenderer {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-    /** Marca dos valores do sistema ocultos a quem conta até ao fecho (SPEC-ICF §4.2). */
+    /** Marker for system values hidden from the counter until closing (SPEC-ICF §4.2). */
     private static final String HIDDEN = "***";
 
     public byte[] render(Company company, InventorySessionDTO session) {

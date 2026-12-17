@@ -15,8 +15,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Harness para os Indicadores Executivos de Gestão de Armazéns (docs/WAREHOUSE_MANAGEMENT_KPIS_SPEC.md).
- * Valida a presença de KpiCard.createGrid(4), títulos, ícones semânticos e integridade do cálculo.
+ * Harness for the Warehouse Management Executive Indicators (docs/WAREHOUSE_MANAGEMENT_KPIS_SPEC.md).
+ * Validates the presence of KpiCard.createGrid(4), titles, semantic icons and calculation integrity.
  */
 class StockWarehouseKpiHarnessTest {
 

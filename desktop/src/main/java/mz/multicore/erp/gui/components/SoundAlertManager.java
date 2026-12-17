@@ -14,9 +14,9 @@ import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.SourceDataLine;
 
 /**
- * Gestor Singleton de alarmes sonoros em tempo real para o Multicore ERP.
- * Dispara tons sintetizados de alta atenção quando falhas operacionais críticas são detectadas.
- * Não requer ficheiros .wav externos e possui salvaguarda estrita para ambientes de teste headless.
+ * Singleton manager of real-time sound alarms for the Multicore ERP.
+ * Fires synthesised high-attention tones when critical operational failures are detected.
+ * Requires no external .wav files and has a strict safeguard for headless test environments.
  */
 public class SoundAlertManager {
 

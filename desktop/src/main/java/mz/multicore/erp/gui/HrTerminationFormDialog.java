@@ -12,7 +12,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Diálogo modal para registo de cessação contratual e conferência prévia do acerto final.
+ * Modal dialog for recording a contract termination and previewing the final settlement.
  */
 public final class HrTerminationFormDialog {
 

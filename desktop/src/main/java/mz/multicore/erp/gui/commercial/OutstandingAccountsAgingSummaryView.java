@@ -14,7 +14,7 @@ import java.awt.*;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 
-/** Resumo visual dos cinco escalões de dívida e do total vencido. */
+/** Visual summary of the five debt tiers and the total overdue. */
 final class OutstandingAccountsAgingSummaryView extends JPanel {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private final JLabel referenceDate = new JLabel("Antiguidade da dívida");

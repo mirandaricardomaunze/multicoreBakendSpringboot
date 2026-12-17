@@ -12,9 +12,9 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
- * Cria o "Consumidor Final" de cada empresa antes da primeira venda, no arranque e quando nasce uma
- * empresa. Assim a primeira rajada de vendas ao balcão não disputa a criação do mesmo cliente.
- * Ver {@link WalkInClientProvider}.
+ * Creates each company's "Consumidor Final" before the first sale, at startup and when a
+ * company is created. This way the first burst of counter sales does not race to create the same customer.
+ * See {@link WalkInClientProvider}.
  */
 @Component
 @Order(Ordered.LOWEST_PRECEDENCE)

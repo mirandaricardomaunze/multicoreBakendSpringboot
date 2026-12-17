@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 /**
- * Pedido de registo/atualização de quantidade contada de um item de inventário.
+ * Request to record/update the counted quantity of an inventory item.
  */
 public record UpdateInventoryItemCountRequest(
         Long itemId,

@@ -54,3 +54,14 @@ security, and audit explanations are not damaged by blind word substitution. Eac
 
 The migration is complete when no Portuguese prose remains in source-code comments, except quoted
 official terms or user-facing text explicitly identified as such.
+
+## Status of the legacy migration
+
+Completed on 2026-12-17: 3,775 Portuguese comments in 1,651 Java files (`contracts`, `backend`, `desktop`,
+main and test sources) were translated in one comment-only batch. A script proved that every changed file
+is identical to the previous version once comments and whitespace are removed, and the full test suite
+passed.
+
+`CodeCommentLanguageHarnessTest` (CCL-01) now fails the build when a Java comment is Portuguese prose. It
+skips string literals, quoted text and `{@code}` fragments, which hold user-facing Portuguese by design
+(rule 3). SQL migrations are out of scope: Flyway checksums forbid editing applied migrations.

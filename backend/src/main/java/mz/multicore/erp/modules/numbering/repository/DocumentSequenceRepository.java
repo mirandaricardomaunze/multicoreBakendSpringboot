@@ -14,8 +14,8 @@ import java.util.Optional;
 public interface DocumentSequenceRepository extends JpaRepository<DocumentSequence, Long> {
 
     /**
-     * Lê o contador da empresa/série/ano com bloqueio de escrita pessimista, garantindo que
-     * duas transações concorrentes não obtêm o mesmo número. Numeração é <b>por empresa</b>.
+     * Reads the company/series/year counter with a pessimistic write lock, ensuring that
+     * two concurrent transactions do not obtain the same number. Numbering is <b>per company</b>.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from DocumentSequence s where s.companyId = :companyId and s.series = :series and s.year = :year")

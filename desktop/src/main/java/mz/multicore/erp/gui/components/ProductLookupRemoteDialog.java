@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import static mz.multicore.erp.gui.components.ProductLookupTableHelper.*;
 
 /**
- * Diálogo modal para pesquisa e selecção de produtos com paginação assíncrona remota no servidor.
+ * Modal dialog for searching and selecting products with asynchronous remote server-side pagination.
  */
 public final class ProductLookupRemoteDialog {
 

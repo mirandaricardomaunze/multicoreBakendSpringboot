@@ -35,13 +35,13 @@ public final class CustomerCreditValidator {
     private CustomerCreditValidator() {}
 
     /**
-     * Avalia a elegibilidade de concessão de crédito para uma nova venda/encomenda.
+     * Evaluates eligibility to grant credit for a new sale/order.
      *
-     * @param creditLimit limite de crédito atribuído ao cliente (pode ser null se ilimitado)
-     * @param currentDebt dívida total actual em aberto do cliente
-     * @param newAmount valor do novo documento a emitir a crédito
-     * @param hasOverdue flag indicando se existem faturas vencidas em mora
-     * @return avaliação detalhada com status e saldos
+     * @param creditLimit credit limit assigned to the customer (may be null if unlimited)
+     * @param currentDebt customer's current total outstanding debt
+     * @param newAmount amount of the new credit document to be issued
+     * @param hasOverdue flag indicating whether there are overdue invoices in arrears
+     * @return detailed assessment with status and balances
      */
     public static CreditAssessment evaluate(
             BigDecimal creditLimit,
@@ -98,9 +98,9 @@ public final class CustomerCreditValidator {
     }
 
     /**
-     * Validação preliminar na interface antes de submeter uma venda a crédito.
-     * @param client cliente seleccionado (pode ser null)
-     * @param saleAmount valor da venda
+     * Preliminary validation in the interface before submitting a credit sale.
+     * @param client selected customer (may be null)
+     * @param saleAmount sale amount
      */
     public static CreditAssessment validateCreditPreFlight(ClientDTO client, BigDecimal saleAmount) {
         if (client == null) {

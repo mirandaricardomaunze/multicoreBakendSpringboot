@@ -5,9 +5,9 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
 /**
- * Callback do workflow central de aprovações para guias de transferência de stock.
- * Permite que um Gestor ou Administrador aprove ou rejeite transferências diretamente
- * no ApprovalsPanel (Central de Aprovações), movimentando o stock via FEFO.
+ * Callback of the central approvals workflow for stock transfer notes.
+ * Lets a Manager or Administrator approve or reject transfers directly
+ * in the ApprovalsPanel (Approvals Center), moving the stock via FEFO.
  */
 @Component
 public class StockTransferApprovalCallback implements ApprovalCallback {

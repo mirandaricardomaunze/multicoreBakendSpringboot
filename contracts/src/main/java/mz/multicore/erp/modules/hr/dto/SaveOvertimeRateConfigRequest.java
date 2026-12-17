@@ -19,6 +19,6 @@ public record SaveOvertimeRateConfigRequest(
         @Positive(message = "O multiplicador deve ser superior a zero.") BigDecimal nightMultiplier,
         @NotNull(message = "O acréscimo de dia de descanso é obrigatório.")
         @Positive(message = "O multiplicador deve ser superior a zero.") BigDecimal restDayMultiplier,
-        /** De onde vieram os valores. Sem isto ninguém sabe contra o quê conferir. */
+        /** Where the values came from. Without this nobody knows what to check them against. */
         @Size(max = 500) String legalBasis
 ) {}

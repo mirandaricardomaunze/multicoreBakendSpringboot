@@ -95,7 +95,7 @@ public class PlataformaPanelDecompositionHarnessTest {
         assertNotNull(panel.getSupportTicketsView());
         assertNotNull(panel.getClientVersionsView());
 
-        // Validação do método estático de renderização de thread de suporte
+        // Validation of the static rendering method of the support thread
         SupportMessageDTO msg = new SupportMessageDTO(1L, "Admin", true, "Teste", LocalDateTime.now());
         String thread = PlataformaPanel.renderThread(List.of(msg));
         assertThat(thread).contains("[Suporte · Admin]");

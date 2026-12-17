@@ -9,9 +9,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Avisos dos webhooks no sino (docs/API_PUBLICA_WEBHOOKS_SPEC.md §4.4.2, WH-UI-01): cada subscrição desactivada
- * automaticamente após 20 falhas seguidas vira uma notificação de prioridade alta com o texto PT-MZ do backend que
- * abre as Configurações. Só o ADMIN os vê; outro perfil não faz pedido.
+ * Webhook warnings in the notification bell (docs/API_PUBLICA_WEBHOOKS_SPEC.md §4.4.2, WH-UI-01): each subscription
+ * automatically deactivated after 20 consecutive failures becomes a high-priority notification with the backend's PT-MZ text that
+ * opens the Configurações. Only ADMIN sees them; any other profile makes no request.
  */
 final class NotificationWebhookAlertProvider {
 
@@ -32,7 +32,7 @@ final class NotificationWebhookAlertProvider {
                 items.add(new NotificationItem(TYPE, alert.message(), alert.url(), when, MODULE_CARD, PRIORITY));
             }
         } catch (Exception ignored) {
-            // O sino nunca falha por um fornecedor: sem avisos dos webhooks, mostra os restantes.
+            // The bell never fails because of one provider: without the webhook warnings, it shows the rest.
         }
     }
 }

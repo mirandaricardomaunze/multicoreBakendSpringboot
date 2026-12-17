@@ -8,8 +8,8 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Ficha executiva do fornecedor (Supplier Profile View).
- * Implementada através do componente canónico {@link ExecutiveDetailDialog}.
+ * Executive supplier profile (Supplier Profile View).
+ * Implemented through the canonical {@link ExecutiveDetailDialog} component.
  */
 public class SupplierDetailDialog {
 

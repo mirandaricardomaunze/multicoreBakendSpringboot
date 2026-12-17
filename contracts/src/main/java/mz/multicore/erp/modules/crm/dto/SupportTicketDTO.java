@@ -3,9 +3,9 @@ package mz.multicore.erp.modules.crm.dto;
 import java.time.LocalDateTime;
 
 /**
- * Pedido de assistência na fronteira HTTP. {@code status}/{@code priority} viajam como nome do
- * enum (a tabela pinta o badge a partir dele) e os {@code *Label} trazem o texto PT-MZ já feito,
- * para o desktop não ter de repetir a tradução em cada ecrã.
+ * Support request at the HTTP boundary. {@code status}/{@code priority} travel as the enum
+ * name (the table paints the badge from it) and the {@code *Label} fields carry the ready-made PT-MZ text,
+ * so the desktop does not have to repeat the translation on every screen.
  */
 public record SupportTicketDTO(
     Long id,

@@ -11,14 +11,14 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Divergência entre o que se encomendou ao fornecedor e o que ele entregou.
+ * Discrepancy between what was ordered from the supplier and what the supplier delivered.
  *
- * <p><b>Porque existe:</b> pagar 100 e receber 95 não é um roubo grande — são 3 sacos de cada
- * vez, todas as semanas, durante um ano. Sem um registo por ocorrência não há reclamação
- * possível nem forma de perceber que fornecedor entrega mal.
+ * <p><b>Why it exists:</b> paying for 100 and receiving 95 is not a big theft — it is 3 bags at a
+ * time, every week, for a year. Without one record per occurrence there is no possible claim
+ * and no way to tell which supplier delivers badly.
  *
- * <p>Uma linha por ocorrência (não é um saldo acumulado): a data e a quantidade daquele dia são
- * a prova. Guarda-se também o <b>valor</b>, porque é isso que se reclama.
+ * <p>One row per occurrence (not an accumulated balance): the date and quantity of that day are
+ * the evidence. The <b>value</b> is also stored, because that is what gets claimed.
  */
 @Entity
 @Table(name = "goods_receipt_discrepancies")
@@ -46,7 +46,7 @@ public class GoodsReceiptDiscrepancy extends BaseEntity {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    /** Fornecedor, desnormalizado para o relatório não ter de atravessar a encomenda. */
+    /** Supplier, denormalized so the report does not have to traverse the order. */
     @Column(name = "supplier_id")
     private Long supplierId;
 
@@ -60,7 +60,7 @@ public class GoodsReceiptDiscrepancy extends BaseEntity {
     @Column(name = "quantity", nullable = false, precision = 14, scale = 3)
     private BigDecimal quantity;
 
-    /** Preço unitário da encomenda — o que se pagou (ou vai pagar) por cada unidade. */
+    /** Unit price on the order — what was paid (or will be paid) for each unit. */
     @Column(name = "unit_price", precision = 14, scale = 2)
     private BigDecimal unitPrice;
 
@@ -70,7 +70,7 @@ public class GoodsReceiptDiscrepancy extends BaseEntity {
     @Column(name = "occurred_on", nullable = false)
     private LocalDate occurredOn;
 
-    /** Já foi resolvida com o fornecedor (nota de crédito, substituição, perdoada). */
+    /** Already resolved with the supplier (credit note, replacement, forgiven). */
     @Column(name = "resolved", nullable = false)
     private boolean resolved = false;
 
@@ -78,8 +78,8 @@ public class GoodsReceiptDiscrepancy extends BaseEntity {
     private String resolutionNotes;
 
     /**
-     * Valor em causa — quantidade × preço unitário. É este o número que se reclama, e o que
-     * torna visível quanto é que "faltar 3 de vez em quando" custa ao fim do ano.
+     * Value at stake — quantity × unit price. This is the number that gets claimed, and it makes visible how much
+     * "being short by 3 every now and then" costs by the end of the year.
      */
     public BigDecimal amount() {
         BigDecimal qty = quantity == null ? BigDecimal.ZERO : quantity;

@@ -6,8 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Comandos de escrita de notas de crédito/débito para os outros módulos (POS): gravam por aqui, nunca pelo
- * {@link CreditNoteRepository} (docs/MODULE_DECOUPLING_SPEC.md §2). Leitura: {@link InvoiceNoteLookup}.
+ * Write commands for credit/debit notes for the other modules (POS): they save through here, never through
+ * {@link CreditNoteRepository} (docs/MODULE_DECOUPLING_SPEC.md §2). Reading: {@link InvoiceNoteLookup}.
  */
 @Service
 @Transactional
@@ -19,7 +19,7 @@ public class InvoiceNoteCommandService {
         this.creditNoteRepository = creditNoteRepository;
     }
 
-    /** Marca a nota de crédito criada por uma devolução POS com a chave de idempotência e a impressão digital do pedido. */
+    /** Marks the credit note created by a POS return with the idempotency key and the request fingerprint. */
     public void markCreditNotePosReturn(Long noteId, String idempotencyKey, String requestFingerprint) {
         CreditNote note = creditNoteRepository.findById(noteId)
                 .orElseThrow(() -> new IllegalStateException("Nota de crédito criada não foi encontrada."));

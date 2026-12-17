@@ -21,7 +21,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Emissão e consolidação de notificações formais de cobrança com discriminação de facturas em mora.
+ * Issuance and consolidation of formal collection notices itemising overdue invoices.
  */
 @Service
 public class DebtCollectionNoticeService {

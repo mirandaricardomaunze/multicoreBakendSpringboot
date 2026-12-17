@@ -13,8 +13,8 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Gestão das colunas visíveis nos documentos oficiais (Fatura, Encomenda,
- * Guia de Remessa, etc.), texto de rodapé de recibos POS e o modelo do documento.
+ * Management of the columns visible on official documents (Invoice, Order,
+ * Delivery Guide, etc.), the POS receipt footer text and the document template.
  */
 final class ConfigDocumentColumnsPanel {
 

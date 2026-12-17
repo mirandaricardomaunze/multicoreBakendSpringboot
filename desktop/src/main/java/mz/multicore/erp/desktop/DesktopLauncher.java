@@ -39,11 +39,11 @@ public class DesktopLauncher {
             apiConfig = DesktopApiConfig.from(context.getEnvironment());
             authApiClient = new AuthApiClient(apiConfig);
 
-            // Trocar de tema reconstrói a janela já com a paleta nova (cobre ícones/pintura custom).
+            // Switching theme rebuilds the window with the new palette already applied (covers custom icons/painting).
             UIHelper.onThemeChanged = () -> EventQueue.invokeLater(this::rebuildMainFrame);
-            // Assinatura expirada com a app aberta → volta ao ecrã de login (re-login bloqueado).
+            // Subscription expired with the app open: back to the login screen (re-login blocked).
             UIHelper.onForcedLogout = () -> EventQueue.invokeLater(this::logoutToLogin);
-            // Sessão terminada no servidor (8 horas ou revogada) → avisa uma vez e volta ao login.
+            // Session ended on the server (8 hours or revoked): warn once and return to login.
             mz.multicore.erp.desktop.client.SessionExpiry.onExpired(
                     () -> EventQueue.invokeLater(this::sessionExpiredToLogin));
 
@@ -70,7 +70,7 @@ public class DesktopLauncher {
         }
 
         if (session.superAdmin()) {
-            // Superadmin não tem empresa: corre com papel de plataforma e sem tenant activo.
+            // Superadmin has no company: runs with a platform role and no active tenant.
             CurrentUserContext.setCurrentUser(session.username(), SignedInUser.SUPERADMIN);
         } else {
             if (session.companies().isEmpty()) {
@@ -95,7 +95,7 @@ public class DesktopLauncher {
             return;
         }
 
-        // Arranque após login: tamanho e posição da última sessão; maximizada por omissão (docs/MEMORIA_ECRA_SPEC.md).
+        // Startup after login: size and position of the last session; maximised by default (docs/MEMORIA_ECRA_SPEC.md).
         showMainFrame(mz.multicore.erp.gui.components.WindowPrefs.savedBounds(),
                 mz.multicore.erp.gui.components.WindowPrefs.savedState(), true);
     }
@@ -116,19 +116,19 @@ public class DesktopLauncher {
     }
 
     /**
-     * Logout forçado (assinatura expirada/suspensa): invalida a sessão, fecha a janela sem encerrar a
-     * app e volta ao ecrã de login — que recusa o re-login enquanto a assinatura não for regularizada.
+     * Forced logout (subscription expired/suspended): invalidates the session, closes the window without shutting down
+     * the app and returns to the login screen, which refuses re-login until the subscription is regularised.
      */
     private void logoutToLogin() {
         if (currentFrame != null) {
             try {
                 authApiClient.logout(session);
             } catch (RuntimeException ignore) {
-                // Melhor esforço: mesmo que a invalidação remota falhe, seguimos para o login.
+                // Best effort: even if the remote invalidation fails, we proceed to login.
             }
             context.getBean(DesktopSessionStore.class).clear();
             CurrentUserContext.clear();
-            currentFrame.dispose(); // dispose programático → não dispara o fecho da app (windowClosing)
+            currentFrame.dispose(); // programmatic dispose, so it does not trigger app shutdown (windowClosing)
             currentFrame = null;
         }
         session = null;
@@ -147,11 +147,11 @@ public class DesktopLauncher {
     }
 
     private void rebuildMainFrame() {
-        // Preserva tamanho/posição E estado (maximizado/normal) ao reconstruir por troca de tema.
+        // Preserves size/position AND state (maximised/normal) when rebuilding on a theme switch.
         java.awt.Rectangle bounds = currentFrame != null ? currentFrame.getBounds() : null;
         int extendedState = currentFrame != null ? currentFrame.getExtendedState() : java.awt.Frame.MAXIMIZED_BOTH;
         if (currentFrame != null) {
-            currentFrame.dispose(); // dispose programático → não dispara o logout (que é em windowClosing)
+            currentFrame.dispose(); // programmatic dispose, so it does not trigger logout (which happens in windowClosing)
         }
         showMainFrame(bounds, extendedState, false);
     }
@@ -173,14 +173,14 @@ public class DesktopLauncher {
             }
         });
         if (bounds != null) {
-            mainFrame.setBounds(bounds); // preserva tamanho/posição ao reconstruir
+            mainFrame.setBounds(bounds); // preserves size/position when rebuilding
         }
-        mainFrame.setExtendedState(extendedState); // maximizado no arranque; estado preservado na reconstrução
+        mainFrame.setExtendedState(extendedState); // maximised at startup; state preserved on rebuild
         currentFrame = mainFrame;
         mainFrame.setVisible(true);
         mainFrame.toFront();
         mainFrame.requestFocus();
-        // Aviso de assinatura só no primeiro arranque, não na reconstrução por tema.
+        // Subscription warning only on first startup, not on the theme rebuild.
         if (firstStart) {
             java.awt.EventQueue.invokeLater(mainFrame::checkSubscriptionOnStartup);
         }

@@ -17,9 +17,9 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Harness de validação visual e padrões de UI Swing para os módulos de expansão:
- * Garante que qualquer novo painel de Activos, Produção, Frotas ou Contratos segue
- * à risca o Design System corporativo e as regras não negociáveis do AGENTS.md.
+ * Visual validation harness and Swing UI standards for the expansion modules:
+ * Ensures that any new Assets, Production, Fleet or Contracts panel strictly follows
+ * the corporate Design System and the non-negotiable rules of AGENTS.md.
  */
 class EnterpriseModulesUiUniformityHarnessTest {
 
@@ -78,7 +78,7 @@ class EnterpriseModulesUiUniformityHarnessTest {
                         .as("Ficheiro %s não deve conter cores locais ou termos em pt-BR", file.getFileName())
                         .doesNotContain("new color(", "atualizar", "cadastrar");
 
-                // Proíbe emojis Unicode que renderizam como retângulos/quadrinhos no Windows
+                // Forbids Unicode emojis that render as rectangles/boxes on Windows
                 assertThat(source)
                         .as("Ficheiro %s não deve conter emojis Unicode — usar ícones FontAwesome", file.getFileName())
                         .doesNotMatch("(?s).*[⭐✅❌🚗🏭🚛🏢].*");

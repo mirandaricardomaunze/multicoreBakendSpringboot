@@ -15,7 +15,7 @@ import java.util.List;
 import static mz.multicore.erp.gui.components.ProductLookupTableHelper.*;
 
 /**
- * Diálogo modal para pesquisa e selecção de produtos a partir de catálogo local em memória.
+ * Modal dialog for searching and selecting products from a local in-memory catalogue.
  */
 public final class ProductLookupLocalDialog {
 

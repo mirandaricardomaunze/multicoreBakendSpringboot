@@ -14,8 +14,8 @@ import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
 /**
- * Fluxo único de impressão de documentos sensíveis no desktop.
- * A primeira via usa o endpoint normal; as seguintes pedem autorização de outro responsável.
+ * Single printing flow for sensitive documents on the desktop.
+ * The first copy uses the normal endpoint; later ones require authorisation from another supervisor.
  */
 public final class SensitivePrintCoordinator {
     private SensitivePrintCoordinator() {}

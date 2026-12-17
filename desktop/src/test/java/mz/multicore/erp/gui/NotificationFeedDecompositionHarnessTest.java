@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Teste de homologação estrutural da decomposição de NotificationFeed (Fase 78).
- * Valida limites estritos de linhas, ausência de JOptionPane e delegações canónicas.
+ * Structural acceptance test for the decomposition of NotificationFeed (Phase 78).
+ * Validates strict line limits, absence of JOptionPane and canonical delegations.
  */
 class NotificationFeedDecompositionHarnessTest {
 

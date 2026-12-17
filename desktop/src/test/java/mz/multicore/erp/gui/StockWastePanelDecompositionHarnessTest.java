@@ -17,8 +17,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Suite de testes automatizados para conformidade com HARNESS-STOCK-WASTE-PANEL-DECOMPOSITION-001.
- * Valida limites de linhas, desacoplamento, ausência de JOptionPane e integridade operacional.
+ * Automated test suite for compliance with HARNESS-STOCK-WASTE-PANEL-DECOMPOSITION-001.
+ * Validates line limits, decoupling, absence of JOptionPane and operational integrity.
  */
 public class StockWastePanelDecompositionHarnessTest {
 

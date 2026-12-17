@@ -13,7 +13,7 @@ import java.awt.Window;
 import java.util.List;
 
 /**
- * Diálogo especializado para consulta do histórico de pagamentos de uma assinatura.
+ * Specialised dialog for viewing a subscription's payment history.
  */
 public class SubscriptionPaymentsHistoryDialog {
 

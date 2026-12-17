@@ -27,9 +27,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * IMPORTACAO_DADOS_HARNESS — IMP-FO-01: fornecedor com NUIT obrigatório e válido, email opcional;
- * NUIT já na empresa activa → {@code JÁ EXISTE}; NUIT repetido no ficheiro → {@code ERRO} em ambas as
- * linhas (SPEC §4.2, §3.3).
+ * IMPORTACAO_DADOS_HARNESS — IMP-FO-01: supplier with required and valid NUIT, optional email;
+ * NUIT already in the active company → {@code JÁ EXISTE}; NUIT repeated in the file → {@code ERRO} on both
+ * rows (SPEC §4.2, §3.3).
  */
 class SupplierImportServiceTest {
 
@@ -120,7 +120,7 @@ class SupplierImportServiceTest {
 
     @Test
     void suppliersAreNeverAssociatedAcrossCompanies() {
-        // §4.2: a chave é o NUIT na empresa — um fornecedor de outra empresa não conta.
+        // §4.2: the key is the NUIT within the company — a supplier of another company does not count.
         ImportRowDTO row = singleRow("Forn A;400123456;;;;");
 
         assertThat(row.status()).isEqualTo(ImportRowStatus.NOVO);

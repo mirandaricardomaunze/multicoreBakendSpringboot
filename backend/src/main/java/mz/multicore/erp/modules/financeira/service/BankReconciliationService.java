@@ -17,8 +17,8 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Orquestrador executivo para conciliação bancária e conferência de tesouraria.
- * Delega o ciclo de vida para colaboradores especializados respeitando os limites físicos de linhas.
+ * Executive orchestrator for bank reconciliation and treasury checking.
+ * Delegates the lifecycle to specialised collaborators, respecting the physical line limits.
  */
 @Service
 public class BankReconciliationService {

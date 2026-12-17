@@ -33,7 +33,7 @@ public class ReportService {
         this.operationsCollector = operationsCollector;
     }
 
-    /** Construtor retrocompatível preservado para testes e integrações existentes. */
+    /** Backward-compatible constructor preserved for existing tests and integrations. */
     public ReportService(InvoiceLookup invoiceLookup, StockLookup stockLookup,
                          ApprovalRequestLookup approvalRequestLookup,
                          TillSessionLookup tillSessionLookup,

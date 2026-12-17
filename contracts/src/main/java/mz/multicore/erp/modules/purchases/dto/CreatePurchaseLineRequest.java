@@ -19,15 +19,15 @@ public record CreatePurchaseLineRequest(
         LocalDate expirationDate,
         String serialNumber,
         /**
-         * Taxa de IVA da linha <b>como vem na factura do fornecedor</b> (ex.: 0.16, 0.05, 0.00).
-         * Ao contrário da venda, numa compra quem manda é o documento do fornecedor. Opcional:
-         * vazio ⇒ aplica-se a taxa do artigo. Ver docs/IVA_TAXA_CANONICA_SPEC.md §4.
+         * VAT rate of the line <b>as it appears on the supplier's invoice</b> (e.g. 0.16, 0.05, 0.00).
+         * Unlike a sale, in a purchase the supplier's document prevails. Optional:
+         * empty means the item's rate applies. See docs/IVA_TAXA_CANONICA_SPEC.md §4.
          */
         @DecimalMin(value = "0.00", message = "Taxa de IVA não pode ser negativa.")
         @DecimalMax(value = "1.00", message = "Taxa de IVA é uma fracção (ex.: 0.16 para 16%).")
         BigDecimal taxRate
 ) {
-    /** Retrocompatível: chamadas antigas sem taxa continuam a compilar e caem na taxa do artigo. */
+    /** Backward compatible: old calls without a rate still compile and fall back to the item's rate. */
     public CreatePurchaseLineRequest(Long productId, BigDecimal quantity, BigDecimal unitPrice,
                                      String batchNumber, LocalDate expirationDate, String serialNumber) {
         this(productId, quantity, unitPrice, batchNumber, expirationDate, serialNumber, null);

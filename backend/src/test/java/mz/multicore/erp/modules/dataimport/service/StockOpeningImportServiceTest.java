@@ -42,15 +42,15 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * IMPORTACAO_DADOS_HARNESS — IMP-ST-01: no stock inicial o SKU, o armazém, a quantidade e o custo unitário são
- * obrigatórios; o artigo e o armazém têm de existir na empresa activa (armazém pelo código ou pelo nome);
- * quantidade &gt; 0 e custo &ge; 0; artigo perecível sem validade, ou com lote já vencido, é {@code ERRO} como na
- * entrada manual; SKU+armazém+lote repetidos no ficheiro são {@code ERRO} em ambas (SPEC §5.1, §3.3).
- * IMP-ST-02: artigo que já tem movimentos no armazém é {@code ERRO} ("use um ajuste"), por isso reimportar o
- * mesmo ficheiro nunca duplica stock (SPEC §5.1).
- * IMP-ST-03: cada linha grava pelo ledger do inventário um movimento {@code ENTRY} com lote e validade (saldo e lote
- * sobem pelo ledger), depois de levar o custo médio do artigo ao custo unitário do ficheiro; {@code ENTRY} não gera
- * lançamento contabilístico, e um ficheiro com algum erro não grava nada (SPEC §5.1, §3.1).
+ * IMPORTACAO_DADOS_HARNESS — IMP-ST-01: in opening stock the SKU, warehouse, quantity and unit cost are
+ * required; the product and warehouse must exist in the active company (warehouse by code or by name);
+ * quantity &gt; 0 and cost &ge; 0; a perishable product without expiry, or with an already expired batch, is {@code ERRO} as in
+ * manual entry; repeated SKU+warehouse+batch in the file is {@code ERRO} on both (SPEC §5.1, §3.3).
+ * IMP-ST-02: a product that already has movements in the warehouse is {@code ERRO} ("use um ajuste"), so re-importing the
+ * same file never duplicates stock (SPEC §5.1).
+ * IMP-ST-03: each row saves an {@code ENTRY} movement with batch and expiry through the inventory ledger (balance and batch
+ * rise through the ledger), after bringing the product's average cost to the file's unit cost; {@code ENTRY} does not generate an
+ * accounting entry, and a file with any error saves nothing (SPEC §5.1, §3.1).
  */
 class StockOpeningImportServiceTest {
 
@@ -266,7 +266,7 @@ class StockOpeningImportServiceTest {
         ledger.verify(averageCost).beforeEntry(eq(rice), eq(store), amount("10"), amount("0"));
         ledger.verify(movementService).registerMovement(eq(rice), eq(store), amount("10"), eq("ENTRY"),
                 eq(null), eq(null), eq(StockOpeningWriter.DESCRIPTION), eq(null));
-        // nenhum acerto nem outro tipo de movimento: ENTRY não é lançado na contabilidade
+        // no adjustment or other type of movement: ENTRY is not posted to accounting
         verifyNoMoreInteractions(movementService, averageCost);
     }
 

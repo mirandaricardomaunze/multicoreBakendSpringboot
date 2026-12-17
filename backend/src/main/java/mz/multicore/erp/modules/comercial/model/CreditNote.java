@@ -82,8 +82,8 @@ public class CreditNote extends BaseEntity {
     private String posReturnRequestFingerprint;
 
     /**
-     * Nota proposta pela recepção de uma devolução na obra: o stock já voltou na recepção, por isso aprová-la não
-     * volta a mexer no stock (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3).
+     * Note proposed by the reception of an on-site return: the stock already came back at reception, so approving it does not
+     * touch the stock again (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3).
      */
     @Column(name = "stock_already_returned", nullable = false)
     private boolean stockAlreadyReturned;

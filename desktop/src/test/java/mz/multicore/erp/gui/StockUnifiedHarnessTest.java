@@ -9,13 +9,13 @@ import java.nio.file.Path;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Harness STOCK-01..03:
- * Valida a conformidade canónica do módulo de Stock & Armazéns:
- * - Filtros em linha única horizontal via TableFilter.bar (sem GridBagLayout em 2 linhas)
- * - Ausência de reticências proibidas nos botões
- * - Ausência de cabeçalhos/títulos duplicados fora do card
- * - Instalação de Quick Peek silencioso com tecla Espaço
- * - Calibração de larguras de coluna com UIHelper.ensureHeadersFit
+ * STOCK-01..03 harness:
+ * Validates canonical compliance of the Stock & Warehouses module:
+ * - Filters on a single horizontal line via TableFilter.bar (no two-line GridBagLayout)
+ * - No forbidden ellipses on buttons
+ * - No duplicate headers/titles outside the card
+ * - Silent Quick Peek installed with the Space key
+ * - Column width calibration with UIHelper.ensureHeadersFit
  */
 class StockUnifiedHarnessTest {
 

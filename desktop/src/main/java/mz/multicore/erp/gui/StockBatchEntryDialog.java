@@ -124,7 +124,7 @@ final class StockBatchEntryDialog {
             return;
         }
 
-        // Validade só obrigatória em produtos perecíveis; loiça, mobília e afins entram sem validade.
+        // Expiry date only mandatory for perishable products; crockery, furniture and the like enter without an expiry date.
         String expRaw = expirationField.getText().trim();
         LocalDate expirationDate = null;
         if (expRaw.isEmpty() && selectedDTO.tracksExpiry()) {

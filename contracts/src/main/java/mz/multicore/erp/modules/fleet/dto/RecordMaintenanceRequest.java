@@ -13,7 +13,7 @@ import java.time.LocalDate;
 public record RecordMaintenanceRequest(
         @NotNull(message = "Indique a viatura.") Long vehicleId,
         @NotNull(message = "Indique o tipo de manutenção.") MaintenanceType type,
-        /** Data da manutenção; vazia = hoje. */
+        /** Maintenance date; empty = today. */
         LocalDate serviceDate,
         @NotNull(message = "Indique os quilómetros da viatura.")
         @PositiveOrZero(message = "Os quilómetros não podem ser negativos.") BigDecimal odometerKm,

@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Funções puras de cálculo e agregação para o painel de TV Executiva.
+ * Pure calculation and aggregation functions for the Executive TV dashboard.
  */
 public final class ExecutiveTvCalculationHelper {
 
@@ -34,7 +34,7 @@ public final class ExecutiveTvCalculationHelper {
                 .toList();
     }
 
-    /** Visão global ({@code businessUnitId == null}): faturas sem unidade ou de unidades incluídas na meta. */
+    /** Global view ({@code businessUnitId == null}): invoices without a unit or from units included in the goal. */
     public static boolean belongsTo(InvoiceDTO inv, Long businessUnitId) {
         if (businessUnitId == null) {
             return inv.businessUnitId() == null || BusinessUnitGoalManager.isUnitIncluded(inv.businessUnitId());

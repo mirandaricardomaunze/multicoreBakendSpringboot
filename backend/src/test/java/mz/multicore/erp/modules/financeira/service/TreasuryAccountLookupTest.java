@@ -31,8 +31,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * MD-R05 — contas de tesouraria lidas fora da financeira só pelo {@link TreasuryAccountLookup}
- * e criadas só pelo {@link TreasuryAccountProvisioningService} (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * MD-R05 — treasury accounts read outside the finance module only through {@link TreasuryAccountLookup}
+ * and created only by {@link TreasuryAccountProvisioningService} (docs/MODULE_DECOUPLING_SPEC.md §2).
  */
 class TreasuryAccountLookupTest {
 
@@ -106,7 +106,7 @@ class TreasuryAccountLookupTest {
                 .noneMatch(m -> m.getReturnType() == void.class);
     }
 
-    /** Nenhum módulo fora da financeira importa um repositório da financeira. */
+    /** No module outside finance imports a finance repository. */
     @Test
     void foraDaFinanceira_naoHaRepositoriosDaFinanceira() throws IOException {
         Path main = moduleRoot().resolve("src/main/java/mz/multicore/erp");

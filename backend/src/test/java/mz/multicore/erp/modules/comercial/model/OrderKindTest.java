@@ -8,10 +8,10 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * ED-01..05 e ED-08 — a via como facto do documento.
+ * ED-01..05 and ED-08 - the channel as a fact of the document.
  *
- * <p>Ver docs/ENCOMENDA_DUAS_VIAS_SPEC.md. O que estas asserções protegem é a ligação entre a via
- * e as três decisões que dela dependem: aprovação, formato do documento e circuito de separação.
+ * <p>See docs/ENCOMENDA_DUAS_VIAS_SPEC.md. What these assertions protect is the link between the channel
+ * and the three decisions that depend on it: approval, document format and the picking circuit.
  */
 class OrderKindTest {
 
@@ -47,8 +47,8 @@ class OrderKindTest {
 
     @Test // ED-08
     void oConstrutorAntigoDoPedidoContinuaAFuncionar() {
-        // Retrocompatibilidade: quem construía o pedido antes da via existir continua a compilar
-        // e cai na via que o sistema sempre teve na porta comercial.
+        // Backward compatibility: whoever built the request before the channel existed still compiles
+        // and falls into the channel the system always had on the commercial door.
         CreateOrderRequest request = new CreateOrderRequest(1L, null, 2L, 3L, List.of());
 
         assertEquals(OrderKind.FORMAL_ORDER, request.effectiveKind());
@@ -61,7 +61,7 @@ class OrderKindTest {
         assertEquals(OrderKind.FORMAL_ORDER, request.effectiveKind());
     }
 
-    @Test // ED-06 (a via é gravada no documento)
+    @Test // ED-06 (the channel is stored on the document)
     void aEncomendaNasceComViaNaoNula() {
         assertNotNull(new Order().getKind(), "uma encomenda sem via não deve existir");
         assertEquals(OrderKind.FORMAL_ORDER, new Order().getKind());

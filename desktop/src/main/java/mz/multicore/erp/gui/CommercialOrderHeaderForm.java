@@ -11,13 +11,13 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Constrói e gere o formulário de cabeçalho do editor de encomendas (cliente, modalidade, armazém, tipo e notas).
+ * Builds and manages the header form of the order editor (client, mode, warehouse, type and notes).
  */
 final class CommercialOrderHeaderForm {
 
     private CommercialOrderHeaderForm() {}
 
-    /** O que muda ao escolher cada via, dito antes de o operador escolher. */
+    /** What changes when each flow is chosen, stated before the operator chooses. */
     static String kindHint(OrderKind kind) {
         return kind.isThermal()
                 ? "Reserva stock e imprime talão para o armazém separar. Não passa por aprovação."
@@ -46,7 +46,7 @@ final class CommercialOrderHeaderForm {
         owner.orderClientCombo.setPrototypeDisplayValue("Consumidor Final — nome comprido");
         formCard.add(owner.orderClientCombo, gbc);
 
-        // Coluna 1: Nome do Comprador (Walk-in se 'Consumidor Final')
+        // Column 1: Buyer Name (Walk-in if 'Consumidor Final')
         gbc.gridx = 1; gbc.gridy = 0; gbc.weightx = 0.7;
         gbc.insets = new Insets(2, 6, 2, 6);
         JLabel walkInLbl = new JLabel("Comprador (se Consumidor Final):");
@@ -105,7 +105,7 @@ final class CommercialOrderHeaderForm {
         owner.orderKindCombo.setSelectedItem(OrderKind.PICKING_REQUEST);
         formCard.add(owner.orderKindCombo, gbc);
 
-        // Coluna 5: Armazém Destino (visível apenas para reposição interna)
+        // Column 5: Destination Warehouse (visible only for internal replenishment)
         JLabel destLbl = new JLabel("Armazém de destino:");
         destLbl.setForeground(UIHelper.TEXT_MUTED);
         owner.orderDestinationCombo = new JComboBox<>();
@@ -120,7 +120,7 @@ final class CommercialOrderHeaderForm {
         gbc.insets = new Insets(2, 6, 4, 6);
         formCard.add(destPanel, gbc);
 
-        // Linha 2: Dica contextual da via selecionada + Alerta de crédito para clientes problemáticos
+        // Row 2: Contextual hint for the selected flow + Credit alert for problem clients
         gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 6; gbc.gridheight = 1; gbc.weightx = 1.0;
         gbc.insets = new Insets(3, 6, 2, 6);
         JPanel hintsPanel = new JPanel(new BorderLayout(12, 0));
@@ -156,7 +156,7 @@ final class CommercialOrderHeaderForm {
         owner.orderKindCombo.addActionListener(e -> syncKind.run());
         syncKind.run();
 
-        // Linha 3: Nota no pé da página / Observações
+        // Row 3: Footer note / Remarks
         gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 6; gbc.gridheight = 1; gbc.weightx = 1.0;
         gbc.insets = new Insets(3, 6, 4, 6);
         JPanel notesPanel = new JPanel(new BorderLayout(0, 2));
@@ -173,7 +173,7 @@ final class CommercialOrderHeaderForm {
         gbc.gridy = 3; gbc.insets = new Insets(8, 6, 4, 6);
         formCard.add(OrderEditorExtras.build(owner), gbc);
 
-        // Instalar listeners de alteração para controlo de dirty state
+        // Install change listeners for dirty-state tracking
         owner.orderClientCombo.addActionListener(e -> {
             owner.markOrderEditorDirty();
             CommercialOrderEditorActions.handleClientChanged(owner);

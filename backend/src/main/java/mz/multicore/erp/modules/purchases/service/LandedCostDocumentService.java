@@ -68,8 +68,8 @@ public class LandedCostDocumentService {
     }
 
     /**
-     * Pré-visualização (§4.3): as mesmas validações e o mesmo cálculo da confirmação, sem número, sem dívidas e sem
-     * mexer no custo médio dos artigos.
+     * Preview (§4.3): the same validations and the same calculation as the confirmation, without a number, without debts and
+     * without touching the items' average cost.
      */
     @Transactional(readOnly = true)
     public LandedCostPreviewDTO preview(CreateLandedCostRequest request) {
@@ -81,7 +81,7 @@ public class LandedCostDocumentService {
                 totals.payableTotal(), allocations.stream().map(LandedCostDocumentService::toDto).toList());
     }
 
-    /** Confirmação (§4.4): grava o CI, as dívidas, a fotografia por linha e o novo custo médio numa transacção. */
+    /** Confirmation (§4.4): saves the CI, the debts, the per-line snapshot and the new average cost in one transaction. */
     @Transactional
     public LandedCostDocumentDTO register(CreateLandedCostRequest request) {
         Draft draft = draft(request);
@@ -106,7 +106,7 @@ public class LandedCostDocumentService {
         return toDto(saved);
     }
 
-    /** Pedido validado na empresa activa: compras recebidas, linhas de custo resolvidas, método e totais. */
+    /** Request validated on the active company: received purchases, resolved cost lines, method and totals. */
     private record Draft(Company company, LocalDate documentDate, LandedCostAllocationMethod method,
                          List<Purchase> purchases, List<LandedCostDocumentCharge> charges,
                          LandedCostCalculator.Totals totals) {
@@ -126,8 +126,8 @@ public class LandedCostDocumentService {
     }
 
     /**
-     * Valores do lançamento (§4.4): a parte do stock e a já vendida vêm das quotas fotografadas; cada dívida entra
-     * pelo seu total em moeda base (o que se vai pagar) e o IVA dedutível é a diferença, para o lançamento fechar.
+     * Posting amounts (§4.4): the stock part and the already-sold part come from the snapshotted shares; each debt enters
+     * at its total in base currency (what will be paid) and deductible VAT is the difference, so the posting balances.
      */
     private static LandedCostConfirmedEvent postingEvent(LandedCostDocument document) {
         BigDecimal stockAmount = sum(document.getAllocations().stream().map(LandedCostAllocation::getStockAmount));
@@ -142,7 +142,7 @@ public class LandedCostDocumentService {
                 payableTotal.subtract(stockAmount).subtract(soldAmount), payables, soldByWarehouse(document));
     }
 
-    /** Parte já vendida por armazém da compra de cada linha (CC-05): o custo vai ao centro de custo desse armazém. */
+    /** Already-sold part per warehouse of each line's purchase (CC-05): the cost goes to that warehouse's cost centre. */
     private static List<LandedCostConfirmedEvent.WarehouseShare> soldByWarehouse(LandedCostDocument document) {
         Map<Long, BigDecimal> sold = new LinkedHashMap<>();
         for (LandedCostAllocation allocation : document.getAllocations()) {

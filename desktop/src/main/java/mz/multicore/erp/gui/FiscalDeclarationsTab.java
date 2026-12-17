@@ -10,7 +10,7 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
-/** Aba de declarações fiscais e documentos para a Autoridade Tributária. */
+/** Tab for tax declarations and documents for the Tax Authority ("Autoridade Tributária"). */
 final class FiscalDeclarationsTab {
 
     private final FiscalIvaTab ivaTab;

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.TreeSet;
 
 /**
- * Filtro e sincronização de seletores da aba Níveis de Stock no {@link StockPanel}.
+ * Filter and synchronisation of selectors of the Stock Levels tab in {@link StockPanel}.
  */
 final class StockLevelsFilter {
 

@@ -1,19 +1,19 @@
 package mz.multicore.erp.modules.hr.model;
 
 /**
- * Os três casos que o campo único {@code otherDeductions} escondia.
- * Ver docs/RH_COMPLETO_SPEC.md §B6.
+ * The three cases hidden by the single {@code otherDeductions} field.
+ * See docs/RH_COMPLETO_SPEC.md §B6.
  *
- * <p>Partilham tabela porque partilham forma: um empréstimo é um adiantamento em N prestações, e um
- * desconto recorrente é um empréstimo sem capital. O que os distingue é <b>se o dinheiro saiu da
- * caixa antes</b> e <b>quantas vezes se desconta</b>.
+ * <p>They share a table because they share a shape: a loan is an advance in N instalments, and a
+ * recurring deduction is a loan with no principal. What distinguishes them is <b>whether the money left
+ * the cash register beforehand</b> and <b>how many times it is deducted</b>.
  */
 public enum PayrollDeductionKind {
 
-    /** Dinheiro entregue a meio do mês, descontado por inteiro no recibo do período. */
+    /** Money handed over mid-month, deducted in full on the period's payslip. */
     ADIANTAMENTO("Adiantamento", true),
 
-    /** Capital entregue, devolvido em prestações ao longo de vários recibos. */
+    /** Principal handed over, repaid in instalments across several payslips. */
     EMPRESTIMO("Empréstimo", true),
 
     /** Sindicato, seguro, quota — desconta enquanto vigorar, e não devolve capital nenhum. */
@@ -31,7 +31,7 @@ public enum PayrollDeductionKind {
         return label;
     }
 
-    /** Criar isto entrega dinheiro ao colaborador — logo, sai da tesouraria na hora. */
+    /** Creating this hands money to the employee, so it leaves the treasury immediately. */
     public boolean paysOutOnCreation() {
         return paysOutOnCreation;
     }

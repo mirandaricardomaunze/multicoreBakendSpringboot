@@ -16,7 +16,7 @@ import java.util.function.Consumer;
 import static mz.multicore.erp.gui.StockTransferEditorRowCalculator.COL_PRODUCT;
 import static mz.multicore.erp.gui.StockTransferEditorRowCalculator.COL_QUANTITY;
 
-/** Coordenador de integração com leitor óptico (código/SKU) e pesquisa no catálogo de artigos. */
+/** Coordinator for integration with the optical scanner (code/SKU) and search in the item catalog. */
 final class StockTransferCatalogCoordinator {
 
     private StockTransferCatalogCoordinator() {}

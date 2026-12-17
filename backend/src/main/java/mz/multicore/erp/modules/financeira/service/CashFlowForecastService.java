@@ -26,7 +26,7 @@ public class CashFlowForecastService {
         this.projectionCalculator = projectionCalculator;
     }
 
-    /** Construtor retrocompatível preservado para testes e integrações existentes. */
+    /** Backward-compatible constructor kept for existing tests and integrations. */
     public CashFlowForecastService(TreasuryAccountRepository accountRepository,
                                    InvoiceLookup invoiceLookup,
                                    SupplierLookup supplierLookup) {

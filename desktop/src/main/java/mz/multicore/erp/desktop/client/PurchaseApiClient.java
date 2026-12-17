@@ -27,9 +27,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * Cliente HTTP para as compras ({@code /api/purchases}). Colapsa num só cliente os serviços que o
- * {@code ComprasPanel} usava em processo: compras, fornecedores, contas a pagar, encomendas a
- * fornecedor e sugestões de reposição. Espelha o padrão do {@link ComercialApiClient}.
+ * HTTP client for purchasing ({@code /api/purchases}). Collapses into a single client the services that
+ * {@code ComprasPanel} used in-process: purchases, suppliers, accounts payable, supplier
+ * orders and replenishment suggestions. Mirrors the pattern of {@link ComercialApiClient}.
  */
 @Component
 @Profile("desktop")
@@ -82,7 +82,7 @@ public class PurchaseApiClient {
                 .getList("/api/purchases/payables?companyId=" + companyId, PayableDTO.class);
     }
 
-    /** Divergências de recepção: só as por resolver, ou todas do período. */
+    /** Receiving discrepancies: only the unresolved ones, or all of the period. */
     public List<GoodsReceiptDiscrepancyDTO> listDiscrepancies(boolean openOnly, java.time.LocalDate from, java.time.LocalDate to) {
         String path = openOnly ? "/api/purchases/discrepancies/open" : "/api/purchases/discrepancies?from=" + from + "&to=" + to;
         return clientFactory.authenticatedClient().getList(path, GoodsReceiptDiscrepancyDTO.class);
@@ -93,12 +93,12 @@ public class PurchaseApiClient {
                 new ResolveDiscrepancyRequest(resolutionNotes), GoodsReceiptDiscrepancyDTO.class);
     }
 
-    /** Devoluções a fornecedor (DF) da empresa. */
+    /** The company's supplier returns (DF). */
     public List<SupplierReturnDTO> listSupplierReturns(Long companyId) {
         return clientFactory.authenticatedClient().getList("/api/purchases/returns?companyId=" + companyId, SupplierReturnDTO.class);
     }
 
-    /** Antiguidade das contas a pagar da empresa activa, por vencimento. */
+    /** Ageing of the active company's accounts payable, by due date. */
     public PayablesAgingDTO getPayablesAging() {
         return clientFactory.authenticatedClient().get("/api/purchases/payables/aging", PayablesAgingDTO.class);
     }
@@ -118,14 +118,14 @@ public class PurchaseApiClient {
         return clientFactory.authenticatedClient().post(path, null, PurchaseDTO.class);
     }
 
-    /** Devolução de mercadoria ao fornecedor (nota DF). */
+    /** Return of goods to the supplier (DF note). */
     public mz.multicore.erp.modules.purchases.dto.SupplierReturnDTO registerSupplierReturn(
             Long purchaseId, mz.multicore.erp.modules.purchases.dto.CreateSupplierReturnRequest request) {
         return clientFactory.authenticatedClient().post("/api/purchases/" + purchaseId + "/returns", request,
                 mz.multicore.erp.modules.purchases.dto.SupplierReturnDTO.class);
     }
 
-    /** Dinheiro devolvido pelo fornecedor depois de uma devolução de mercadoria já paga. */
+    /** Money refunded by the supplier after a return of goods already paid for. */
     public PurchaseDTO registerSupplierRefund(Long purchaseId, BigDecimal amount, Long financeAccountId, String reference) {
         String path = "/api/purchases/" + purchaseId + "/supplier-refund?amount=" + amount + "&financeAccountId=" + financeAccountId;
         if (reference != null && !reference.isBlank()) path += "&reference=" + URLEncoder.encode(reference, StandardCharsets.UTF_8);

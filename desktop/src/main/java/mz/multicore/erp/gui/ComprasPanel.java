@@ -25,7 +25,7 @@ public class ComprasPanel extends JPanel {
     final InventoryApiClient inventoryApiClient;
     final ComercialApiClient comercialApiClient;
     final FinanceApiClient financeApiClient;
-    final ExchangeRateApiClient exchangeRateApiClient; // câmbio proposto no pagamento (SPEC FX §3.4); pode ser null
+    final ExchangeRateApiClient exchangeRateApiClient; // rate proposed at payment (SPEC FX §3.4); may be null
     private final PurchaseSuppliersPanel suppliersPanel;
     private final PurchaseBusinessUnitsPanel businessUnitsPanel;
     final PurchaseReorderPanel reorderPanel;
@@ -347,7 +347,7 @@ public class ComprasPanel extends JPanel {
         String serial = serialField.getText().trim();
         if (serial.isEmpty()) serial = null;
 
-        // Validade só obrigatória em produtos perecíveis; loiça, mobília e afins entram sem validade.
+        // Expiry date only mandatory for perishable products; crockery, furniture and the like enter without an expiry date.
         LocalDate expirationDate = null;
         if (!expirationField.getText().isBlank() || product.tracksExpiry()) {
             try {

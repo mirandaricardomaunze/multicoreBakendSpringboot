@@ -20,7 +20,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** Compõe a proposta comercial A4 sem conhecer persistência ou tenant. */
+/** Composes the A4 commercial proposal without knowing about persistence or tenant. */
 @Component
 public class QuotationA4Renderer {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");

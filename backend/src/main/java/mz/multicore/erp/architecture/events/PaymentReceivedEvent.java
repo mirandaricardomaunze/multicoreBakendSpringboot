@@ -4,13 +4,13 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Um cliente pagou (recibo emitido ou fatura liquidada em tesouraria).
+ * A customer paid (receipt issued or invoice settled in treasury).
  *
- * <p>Só o <b>recebimento</b>: a venda já foi lançada quando a fatura foi emitida. Aqui o que
- * muda é a natureza do saldo — sai de Clientes e entra em Caixa/Banco. Lançar aqui outra vez o
- * proveito seria contar a mesma venda duas vezes.
+ * <p>Only the <b>receipt of payment</b>: the sale was already booked when the invoice was issued. What
+ * changes here is the nature of the balance: it leaves Customers and enters Cash/Bank. Booking the
+ * income again here would count the same sale twice.
  *
- * @param cashPayment entrou em numerário (caixa) e não por banco
+ * @param cashPayment received in cash (till) and not by bank
  */
 public record PaymentReceivedEvent(
         Long companyId,

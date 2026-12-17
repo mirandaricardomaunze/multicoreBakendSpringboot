@@ -5,8 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import java.math.BigDecimal;
 
 /**
- * Criação/edição de produto. Em edição (PUT /products/{id}) o {@code sku} é ignorado (identidade
- * vem do path). A composição nova preserva {@code unitsPerBox} para compatibilidade HTTP.
+ * Product creation/editing. On edit (PUT /products/{id}) the {@code sku} is ignored (identity
+ * comes from the path). The new composition preserves {@code unitsPerBox} for HTTP compatibility.
  */
 public record CreateProductRequest(
         String sku,
@@ -29,7 +29,7 @@ public record CreateProductRequest(
         BigDecimal netUnitWeightKg,
         BigDecimal grossUnitWeightKg,
         Long businessUnitId,
-        /** Perecível. {@code null} (cliente anterior) mantém o valor actual; na criação vale {@code false}. */
+        /** Perishable. {@code null} (older client) keeps the current value; on creation it is {@code false}. */
         Boolean tracksExpiry,
         /** Shelf life in days (cuts from a carcass breakdown get this validity). {@code null} keeps the current value. */
         Integer shelfLifeDays
@@ -48,7 +48,7 @@ public record CreateProductRequest(
                 netUnitWeightKg, grossUnitWeightKg, businessUnitId, tracksExpiry, null);
     }
 
-    /** Construtor compatível anterior à opção de produto perecível. */
+    /** Constructor compatible with the version before the perishable-product option. */
     public CreateProductRequest(
             String sku, String reference, String barcode, String name,
             BigDecimal unitPrice, BigDecimal purchasePrice, BigDecimal minStock,

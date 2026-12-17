@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Extrato consolidado de conta corrente de cliente com saldo progressivo e conciliação.
+ * Consolidated client current-account statement with running balance and reconciliation.
  */
 public record CustomerStatementDTO(
         Long clientId,

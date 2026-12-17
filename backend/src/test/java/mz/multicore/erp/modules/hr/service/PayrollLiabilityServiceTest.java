@@ -40,10 +40,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * B5 do harness do RH (RHC-50..52, RHC-55).
+ * B5 of the HR harness (RHC-50..52, RHC-55).
  *
- * <p>O caso que carrega a classe é o primeiro: até aqui, pagar a folha fazia sair só o líquido e o
- * dinheiro do Estado ficava na conta da empresa <b>sem estar marcado como dívida</b>.
+ * <p>The case that carries the class is the first: until now, paying payroll sent out only the net pay and the
+ * State's money stayed in the company account <b>without being marked as a debt</b>.
  */
 class PayrollLiabilityServiceTest {
 
@@ -86,7 +86,7 @@ class PayrollLiabilityServiceTest {
 
     @Test
     void payingPayroll_raisesTheThreeLiabilities() { // RHC-50 — o 🔴 do bloco
-        // Até aqui só o líquido saía. O IRPS e as duas quotas do INSS eram impressos no mapa fiscal
+        // Until now only the net pay left. The IRPS and the two INSS contributions were printed on the tax map
         // e desapareciam: nenhuma linha de código voltava a tocar-lhes.
         when(payslipRepository.findByCompanyIdAndYearAndMonth(COMPANY, 2026, 8))
                 .thenReturn(List.of(paidPayslip("1200", "900", "1500"),
@@ -103,7 +103,7 @@ class PayrollLiabilityServiceTest {
 
     @Test
     void onlyPaidPayslipsCount() {
-        // A retenção acontece no pagamento. Um recibo em rascunho ainda não reteve nada a ninguém.
+        // The withholding happens at payment. A draft payslip has not yet withheld anything from anyone.
         Payslip draft = paidPayslip("5000", "5000", "5000");
         draft.setStatus("DRAFT");
         when(payslipRepository.findByCompanyIdAndYearAndMonth(COMPANY, 2026, 8))
@@ -116,8 +116,8 @@ class PayrollLiabilityServiceTest {
 
     @Test
     void accrueIsIdempotent_theSecondRunUpdatesInsteadOfDuplicating() {
-        // Pagar o mesmo recibo duas vezes não pode duplicar a dívida ao Estado. Reapurar (em vez de
-        // somar recibo a recibo) é o que torna isto verdade sem estado extra.
+        // Paying the same payslip twice must not duplicate the debt to the State. Recomputing (instead of
+        // summing payslip by payslip) is what makes this true without extra state.
         PayrollLiability existing = pending(PayrollLiabilityType.IRPS, "1200");
         when(liabilityRepository.findByCompanyIdAndYearAndMonthAndLiabilityType(
                 COMPANY, 2026, 8, PayrollLiabilityType.IRPS)).thenReturn(Optional.of(existing));
@@ -133,7 +133,7 @@ class PayrollLiabilityServiceTest {
 
     @Test
     void withoutAConfiguredDeadline_theObligationIsStillBorn() { // RHC-52
-        // Não saber o prazo nunca foi razão para perder o rasto do dinheiro. Nasce sem data, e o
+        // Not knowing the deadline was never a reason to lose track of the money. It is created with no date, and the
         // painel diz "prazo por configurar" em vez de inventar um.
         when(payslipRepository.findByCompanyIdAndYearAndMonth(COMPANY, 2026, 8))
                 .thenReturn(List.of(paidPayslip("1200", "900", "1500")));
@@ -175,7 +175,7 @@ class PayrollLiabilityServiceTest {
 
     @Test
     void markDelivered_twice_isRefused() { // RHC-51
-        // É a forma mais fácil de a empresa pagar ao Estado a dobrar e só dar por isso na
+        // It is the easiest way for the company to pay the State twice and only notice on the
         // reconciliação — meses depois.
         PayrollLiability already = pending(PayrollLiabilityType.IRPS, "2000");
         already.setStatus(PayrollLiabilityStatus.ENTREGUE);
@@ -198,7 +198,7 @@ class PayrollLiabilityServiceTest {
 
     @Test
     void aNewPayslipInAnAlreadyDeliveredPeriod_isRefusedByName() {
-        // Alterar em silêncio um valor já declarado ao Estado é pior do que não deixar pagar.
+        // Silently changing a value already declared to the State is worse than not allowing payment.
         PayrollLiability delivered = pending(PayrollLiabilityType.IRPS, "1200");
         delivered.setStatus(PayrollLiabilityStatus.ENTREGUE);
         when(liabilityRepository.findByCompanyIdAndYearAndMonthAndLiabilityType(
@@ -215,8 +215,8 @@ class PayrollLiabilityServiceTest {
 
     @Test
     void dueAlerts_includeTheUndatedOnes() { // RHC-52
-        // Uma obrigação sem prazo nunca chega a estar atrasada — e por isso nunca apareceria em
-        // lista nenhuma. É precisamente a que não pode ficar escondida.
+        // An obligation with no deadline is never overdue, and so would never appear in any
+        // list. It is precisely the one that must not stay hidden.
         PayrollLiability undated = pending(PayrollLiabilityType.IRPS, "2000");
         PayrollLiability faraway = pending(PayrollLiabilityType.INSS_TRABALHADOR, "1500");
         faraway.setDueDate(LocalDate.now().plusMonths(2));
@@ -234,7 +234,7 @@ class PayrollLiabilityServiceTest {
 
     @Test
     void monthlyCost_countsTheEmployerInssOnTop() { // RHC-55
-        // O ilíquido não é o que a empresa gasta. O patronal era impresso no mapa fiscal e não
+        // Gross pay is not what the company spends. The employer contribution was printed on the tax map and not
         // aparecia em relatório nenhum de custo.
         when(payslipRepository.findByCompanyIdAndYearAndMonth(COMPANY, 2026, 8))
                 .thenReturn(List.of(paidPayslip("1200", "900", "1500")));

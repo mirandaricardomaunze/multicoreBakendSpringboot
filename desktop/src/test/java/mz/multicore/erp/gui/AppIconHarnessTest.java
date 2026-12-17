@@ -19,7 +19,7 @@ class AppIconHarnessTest {
         assertThat(icons).isNotEmpty();
         assertThat(icons.size()).isGreaterThanOrEqualTo(5);
 
-        // Verifica se existem resoluções chave para o Windows
+        // Checks whether key resolutions exist for Windows
         boolean has16 = icons.stream().anyMatch(img -> img.getWidth(null) == 16);
         boolean has32 = icons.stream().anyMatch(img -> img.getWidth(null) == 32);
         boolean has64 = icons.stream().anyMatch(img -> img.getWidth(null) == 64);

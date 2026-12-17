@@ -28,8 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Seletor popup de calendário executivo e moderno para campos de data (`DateField`).
- * Totalmente compatível com FlatLaf (modo claro/escuro) e dias da semana em português (Seg a Dom).
+ * Modern executive popup calendar picker for date fields (`DateField`).
+ * Fully compatible with FlatLaf (light/dark mode), with weekdays in Portuguese (Seg to Dom).
  */
 public class ModernCalendarPopup extends JPopupMenu {
 
@@ -111,7 +111,7 @@ public class ModernCalendarPopup extends JPopupMenu {
         content.add(navPanel);
         content.add(Box.createVerticalStrut(8));
 
-        // 2. Linha dos Dias da Semana (Seg a Dom)
+        // 2. Weekday row (Seg to Dom)
         JPanel weekdaysPanel = new JPanel(new GridLayout(1, 7, 3, 0));
         weekdaysPanel.setOpaque(false);
         for (String wd : WEEKDAY_NAMES) {
@@ -248,7 +248,7 @@ public class ModernCalendarPopup extends JPopupMenu {
     }
 
     /**
-     * Botão customizado para cada dia da grelha de calendário.
+     * Custom button for each day of the calendar grid.
      */
     private class DayButton extends JButton {
         private LocalDate date;

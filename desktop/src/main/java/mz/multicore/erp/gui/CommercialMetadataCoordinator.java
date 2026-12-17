@@ -11,8 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Coordenador de carregamento e aplicação de metadados do módulo comercial:
- * Clientes, produtos do catálogo, armazéns de expedição e unidades de negócio.
+ * Coordinator of loading and applying commercial module metadata:
+ * Customers, catalogue products, dispatch warehouses and business units.
  */
 final class CommercialMetadataCoordinator {
 

@@ -21,12 +21,12 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * Cockpit Operacional & Industrial 360° no Dashboard principal.
- * Consolida as métricas estratégicas dos 4 novos módulos empresariais:
- * 1. Manufatura & Produção Industrial
- * 2. Gestão de Frotas & Viaturas
- * 3. Contratos & Faturação Recorrente
- * 4. Activos Fixos & Património
+ * 360° Operational & Industrial cockpit on the main Dashboard.
+ * Consolidates the strategic metrics of the 4 new business modules:
+ * 1. Manufacturing & Industrial Production
+ * 2. Fleet & Vehicle Management
+ * 3. Contracts & Recurring Billing
+ * 4. Fixed Assets & Property
  */
 public class OperationalPulseWidget extends ModernPanel {
 

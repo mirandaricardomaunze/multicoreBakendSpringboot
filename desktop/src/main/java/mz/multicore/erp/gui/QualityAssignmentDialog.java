@@ -39,7 +39,7 @@ public class QualityAssignmentDialog extends JDialog {
     private final JComboBox<EmployeeDTO> employeeCombo = new JComboBox<>();
     private final JComboBox<EquipmentDTO> equipmentCombo = new JComboBox<>();
     private final DateField assignedDateField = new DateField(LocalDate.now());
-    /** Validade: vem calculada pelo período do equipamento e pode ser alterada à mão. */
+    /** Expiry: computed from the equipment's period and may be changed by hand. */
     private final DateField expiryDateField = new DateField();
     private final JLabel expiryHintLabel = new JLabel(" ");
     private boolean expiryEditedByUser;
@@ -258,7 +258,7 @@ public class QualityAssignmentDialog extends JDialog {
         });
     }
 
-    /** Preenche a validade pelo período do equipamento, salvo se o utilizador já a escreveu à mão. */
+    /** Fills in the expiry from the equipment's period, unless the user has already typed it by hand. */
     private void updateCalculatedExpiry() {
         EquipmentDTO eq = (EquipmentDTO) equipmentCombo.getSelectedItem();
         if (eq == null) {

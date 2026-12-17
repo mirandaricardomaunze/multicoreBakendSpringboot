@@ -29,16 +29,16 @@ import java.awt.event.HierarchyEvent;
 import java.awt.event.KeyEvent;
 
 /**
- * Barra lateral de navegação para tabelas: <b>Topo · Página acima · Página abaixo · Fundo</b>.
+ * Navigation side bar for tables: <b>Top · Page up · Page down · Bottom</b>.
  *
- * <p>Colocada <b>fora da tabela</b>, no lado direito (região EAST) do contentor que aloja o scroll —
- * o mesmo padrão do rodapé de listagem (que vai ao SOUTH). Não sobrepõe células.</p>
+ * <p>Placed <b>outside the table</b>, on the right side (EAST region) of the container that hosts the scroll,
+ * the same pattern as the list footer (which goes SOUTH). It does not overlap cells.</p>
  *
- * <p><b>Auto-esconder:</b> só é visível quando a tabela transborda (há mais linhas do que cabem).
- * <b>Teclado:</b> Home/End/PageUp/PageDown na tabela fazem topo/fundo/página.</p>
+ * <p><b>Auto-hide:</b> only visible when the table overflows (there are more rows than fit).
+ * <b>Keyboard:</b> Home/End/PageUp/PageDown on the table go to top/bottom/page.</p>
  *
- * <p>Instalada centralmente por {@link UIHelper#styleScrollPane(JScrollPane)}. Ver
- * docs/TABELAS_NAVEGACAO_SPEC.md e docs/UI_TABELAS_UX_SPEC.md.</p>
+ * <p>Installed centrally by {@link UIHelper#styleScrollPane(JScrollPane)}. See
+ * docs/TABELAS_NAVEGACAO_SPEC.md and docs/UI_TABELAS_UX_SPEC.md.</p>
  */
 public final class TableNavigator {
 
@@ -64,7 +64,7 @@ public final class TableNavigator {
         attachToHost(scroll);
     }
 
-    /** Adiciona a barra ao EAST do contentor do scroll (fora da tabela) e liga o auto-esconder. */
+    /** Adds the bar to the EAST of the scroll's container (outside the table) and wires up auto-hide. */
     private static void attachToHost(JScrollPane scroll) {
         if (Boolean.TRUE.equals(scroll.getClientProperty(ATTACHED))) return;
         Container host = scroll.getParent();
@@ -78,7 +78,7 @@ public final class TableNavigator {
         NavigationBar bar = buildBar(sb);
         parent.add(bar, BorderLayout.EAST);
 
-        // Auto-esconder: só visível quando a lista transborda.
+        // Auto-hide: only visible when the list overflows.
         Runnable sync = () -> {
             boolean show = overflowed(sb.getMinimum(), sb.getMaximum(), sb.getVisibleAmount());
             bar.sync(sb);
@@ -95,7 +95,7 @@ public final class TableNavigator {
         parent.repaint();
     }
 
-    /** true quando o conteúdo é maior do que a área visível (vale a pena navegar). */
+    /** true when the content is larger than the visible area (navigation is worthwhile). */
     public static boolean overflowed(int min, int max, int extent) {
         return (max - min) > extent;
     }
@@ -108,7 +108,7 @@ public final class TableNavigator {
         return value >= max - extent;
     }
 
-    // ─── Acções de scroll (puras, testáveis sem display) ─────────────────────
+    // ─── Scroll actions (pure, testable without a display) ─────────────────────
 
     public static void top(JScrollBar bar) {
         if (bar != null) bar.setValue(bar.getMinimum());

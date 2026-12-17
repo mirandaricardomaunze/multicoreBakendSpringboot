@@ -75,7 +75,7 @@ public final class ModernMessageDialog {
         }
     }
 
-    /** Prompt temático para substituir os inputs textuais legados do JOptionPane. */
+    /** Themed prompt to replace the legacy JOptionPane text inputs. */
     public static String prompt(Component owner, FeedbackType type, String title, String message,
                                 String initialValue, boolean secret) {
         JTextField field = secret ? new JPasswordField() : new JTextField();

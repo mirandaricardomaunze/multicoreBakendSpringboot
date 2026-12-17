@@ -5,13 +5,13 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * O acerto final de um colaborador que sai. Ver docs/RH_COMPLETO_SPEC.md §B3.
+ * The final settlement of a departing employee. See docs/RH_COMPLETO_SPEC.md §B3.
  *
- * @param netAmount        pode ser <b>negativo</b>: quem sai com um empréstimo maior do que os
- *                         proporcionais fica a dever à empresa, e isso tem de aparecer
- * @param warnings         o que ficou por calcular por falta de configuração (§6), em PT-MZ.
- *                         Um acerto que esconde o que não sabe calcular é pior do que um acerto
- *                         incompleto que o diz
+ * @param netAmount        may be <b>negative</b>: someone leaving with a loan larger than the
+ *                         pro-rata amounts owes the company, and that must show
+ * @param warnings         what was left uncalculated for lack of configuration (§6), in PT-MZ.
+ *                         A settlement that hides what it cannot calculate is worse than an
+ *                         incomplete settlement that says so
  */
 public record TerminationDTO(
         Long id,

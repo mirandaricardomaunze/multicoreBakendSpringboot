@@ -14,7 +14,7 @@ import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Harness do ecrã mais limpo (docs/ECRA_CAMINHO_E_MENU_SPEC.md): caminho na topbar, cabeçalho numa fila, menu lateral. */
+/** Harness for the cleaner screen (docs/ECRA_CAMINHO_E_MENU_SPEC.md): path in the topbar, single-row header, side menu. */
 class ScreenChromeHarnessTest {
 
     private static final Path COMPONENTS = Path.of("src/main/java/mz/multicore/erp/gui/components");

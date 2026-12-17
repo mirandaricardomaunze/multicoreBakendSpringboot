@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Serviço de geração de PDF para o Termo de Entrega e Responsabilidade de Equipamento / EPI.
+ * PDF generation service for the Equipment / PPE Delivery and Responsibility Statement.
  */
 @Service
 public class QualityEquipmentPrintService {

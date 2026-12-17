@@ -7,7 +7,7 @@ import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Harness que impede regressão para liquidação concorrente sem lock tenant-scoped. */
+/** Harness that prevents regression to concurrent settlement without a tenant-scoped lock. */
 class InvoicePaymentConcurrencyHarnessTest {
 
     private static final Path ROOT = Files.isDirectory(Path.of("backend"))

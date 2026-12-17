@@ -10,7 +10,7 @@ import javax.swing.table.TableCellRenderer;
 import java.awt.*;
 
 /**
- * Alertas de rupturas e validades do stock com alinhamento canónico ao design system.
+ * Stock-out and expiry alerts with canonical alignment to the design system.
  */
 final class StockAlertsPanel {
 
@@ -101,7 +101,7 @@ final class StockAlertsPanel {
         JScrollPane outScroll = new JScrollPane(owner.alertsOutTable);
         UIHelper.styleScrollPane(outScroll);
         TableQuickPeekController.install(owner.alertsOutTable, outCard, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             StockAlertsViewCoordinator.populateOutOfStockPeek(peek, owner, row);
         });
 

@@ -11,8 +11,8 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Aba "Visão Geral" do módulo de Recursos Humanos:
- * Métricas-chave (KPIs), distribuição de massa salarial e colaboradores por departamento.
+ * "Visão Geral" tab of the Human Resources module:
+ * Key metrics (KPIs), payroll mass distribution and employees by department.
  */
 final class HROverviewTabPanel {
 

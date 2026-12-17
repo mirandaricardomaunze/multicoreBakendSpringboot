@@ -14,8 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Apuramento e pagamento de subsídios legais da folha moçambicana — 13.º mês (subsídio de Natal)
- * proporcional ao tempo de serviço no ano e subsídio de férias por pedido aprovado.
+ * Computation and payment of statutory bonuses in Mozambican payroll: 13th month (Christmas bonus),
+ * pro rata to the time of service in the year, and vacation bonus per approved request.
  */
 @Service
 public class PayrollBonusService {

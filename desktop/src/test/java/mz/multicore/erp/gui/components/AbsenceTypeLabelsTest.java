@@ -11,23 +11,23 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Nenhum tipo de falta pode chegar ao ecrã em inglês.
+ * No absence type may reach the screen in English.
  *
- * <p>Chegavam: a tabela de Faltas mostrava <i>"PENDING_JUSTIFIC…"</i> — enum cru, em inglês e
- * truncado na mesma célula — e o diálogo de justificação dizia <i>"hoje PENDING_JUSTIFICATION"</i>.
- * Num módulo cujas mensagens são todas em PT-MZ, e num ecrã que existe para ser lido por quem faz
- * folhas de salário.
+ * <p>They did: the Faltas table showed <i>"PENDING_JUSTIFIC…"</i> (a raw enum, in English and
+ * truncated, all in the same cell) and the justification dialog said <i>"hoje PENDING_JUSTIFICATION"</i>.
+ * In a module whose messages are all in PT-MZ, and on a screen meant to be read by whoever prepares
+ * payroll sheets.
  *
- * <p>Esta guarda existe porque o custo de um tipo novo é assimétrico: acrescentar
- * {@code SUSPENSION} no backend não parte nada, não falha nenhum teste, e aparece no ecrã do
- * cliente em inglês.
+ * <p>This guard exists because the cost of a new type is asymmetric: adding
+ * {@code SUSPENSION} in the backend breaks nothing, fails no test, and shows up on the
+ * customer's screen in English.
  */
 class AbsenceTypeLabelsTest {
 
     /**
-     * Os tipos que o backend produz hoje. Duplicados aqui de propósito: o desktop não vê o modelo
-     * do backend — é essa a fronteira dos módulos — pelo que a lista é um <b>contrato escrito</b>.
-     * Um tipo novo do lado do backend obriga a mexer aqui, e é esse o aviso.
+     * The types the backend produces today. Duplicated here on purpose: the desktop does not see the
+     * backend model (that is the module boundary), so the list is a <b>written contract</b>.
+     * A new type on the backend side forces a change here, and that is the warning.
      */
     private static final List<String> ABSENCE_TYPES = List.of(
             "PENDING_JUSTIFICATION", "JUSTIFIED", "UNJUSTIFIED", "SICK", "MATERNITY", "UNPAID_LEAVE");
@@ -42,7 +42,7 @@ class AbsenceTypeLabelsTest {
         }
     }
 
-    /** Traduções distintas para tipos distintos: dois rótulos iguais tornam o filtro ambíguo. */
+    /** Distinct translations for distinct types: two identical labels make the filter ambiguous. */
     @Test
     void labelsAreDistinctSoTheColumnFilterStaysUnambiguous() {
         Map<String, String> byLabel = new HashMap<>();
@@ -56,8 +56,8 @@ class AbsenceTypeLabelsTest {
     }
 
     /**
-     * Tipos de movimento de stock: apareciam em bruto — PURCHASE, SALE, ADJUSTMENT — na coluna
-     * "Tipo Mov." da rastreabilidade. O renderer já os humanizava; faltavam os casos.
+     * Stock movement types: they appeared raw (PURCHASE, SALE, ADJUSTMENT) in the
+     * "Tipo Mov." column of traceability. The renderer already humanised them; some cases were missing.
      */
     @Test
     void everyStockMovementTypeHasAPortugueseLabel() {
@@ -80,12 +80,12 @@ class AbsenceTypeLabelsTest {
     }
 
     /**
-     * O contrato que torna a correcção necessária: o filtro por coluna compara <b>texto exacto</b>
-     * com o valor do modelo, não com o que o renderer desenha.
+     * The contract that makes the fix necessary: the per-column filter compares <b>exact text</b>
+     * with the model value, not with what the renderer draws.
      *
-     * <p>Foi isto que partiu quando a coluna passou a mostrar português e o dropdown continuou com
-     * os enums: o filtro deixou de encontrar linha nenhuma. Quem humanizar uma coluna tem de
-     * humanizar o filtro dela — e este teste di-lo por escrito.
+     * <p>This is what broke when the column started showing Portuguese and the dropdown kept
+     * the enums: the filter stopped finding any row. Whoever humanises a column must
+     * humanise its filter too, and this test says so in writing.
      */
     @Test
     void columnFilterComparesAgainstTheModelValueNotTheRenderedText() {

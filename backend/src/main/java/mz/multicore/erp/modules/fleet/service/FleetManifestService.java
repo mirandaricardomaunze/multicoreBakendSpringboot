@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/** Orquestrador tenant-scoped de manifestos de carga e rotas de distribuição da frota. */
+/** Tenant-scoped orchestrator of cargo manifests and fleet distribution routes. */
 @Service
 public class FleetManifestService {
 
@@ -29,7 +29,7 @@ public class FleetManifestService {
         this.queryService = queryService;
     }
 
-    /** Construtor retrocompatível preservado para testes e integrações existentes. */
+    /** Backward-compatible constructor preserved for existing tests and integrations. */
     public FleetManifestService(FleetManifestRepository manifestRepository,
                                 VehicleRepository vehicleRepository,
                                 OrderLookup orderLookup,

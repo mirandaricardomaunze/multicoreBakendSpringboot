@@ -10,7 +10,7 @@ import java.awt.Point;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Nenhum diálogo maior do que o ecrã (docs/TABELAS_CONSISTENCIA_SPEC.md, regra 13, TC-15). */
+/** No dialog larger than the screen (docs/TABELAS_CONSISTENCIA_SPEC.md, rule 13, TC-15). */
 class DialogFitHarnessTest {
 
     @Test
@@ -20,7 +20,7 @@ class DialogFitHarnessTest {
         JDialog[] big = new JDialog[1];
         SwingUtilities.invokeAndWait(() -> {
             big[0] = new JDialog();
-            big[0].setSize(5000, 5000); // como o Fecho de Caixa (720x760) num ecrã de 1366x720, mas em qualquer ecrã
+            big[0].setSize(5000, 5000); // like the Fecho de Caixa (720x760) on a 1366x720 screen, but on any screen
             big[0].setVisible(true);
         });
         for (int i = 0; i < 5; i++) SwingUtilities.invokeAndWait(() -> {});

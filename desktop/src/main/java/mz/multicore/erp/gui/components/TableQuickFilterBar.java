@@ -18,10 +18,10 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
- * Barra Universal de Filtro Rápido e Pesquisa em Tabelas (TableQuickFilterBar / Ctrl+F).
- * Permite filtrar linhas em tempo real através de TableRowSorter com correspondência multi-termo,
- * case-insensitive, contador dinâmico e atalhos rápidos de teclado.
- * Em conformidade com SPEC-TBLF-001.
+ * Universal Quick Filter and Search bar for tables (TableQuickFilterBar / Ctrl+F).
+ * Filters rows in real time through a TableRowSorter with multi-term,
+ * case-insensitive matching, a dynamic counter and quick keyboard shortcuts.
+ * Compliant with SPEC-TBLF-001.
  */
 public class TableQuickFilterBar extends JPanel {
 
@@ -83,7 +83,7 @@ public class TableQuickFilterBar extends JPanel {
         this.countLabel.setBorder(new EmptyBorder(0, Spacing.XS, 0, Spacing.XS));
         add(this.countLabel, BorderLayout.EAST);
 
-        // 5. Ouvinte de digitação no campo de pesquisa
+        // 5. Typing listener on the search field
         this.filterField.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {
@@ -101,7 +101,7 @@ public class TableQuickFilterBar extends JPanel {
             }
         });
 
-        // 6. Navegação com Enter e Seta Abaixo para focar a tabela
+        // 6. Navigation with Enter and Down Arrow to focus the table
         this.filterField.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
@@ -116,7 +116,7 @@ public class TableQuickFilterBar extends JPanel {
             }
         });
 
-        // 7. Ouvinte de alterações de dados no modelo da tabela
+        // 7. Listener for data changes in the table model
         this.modelListener = e -> updateCountLabel();
         if (this.table.getModel() != null) {
             this.table.getModel().addTableModelListener(this.modelListener);
@@ -270,7 +270,7 @@ public class TableQuickFilterBar extends JPanel {
     }
 
     /**
-     * Anexa o botão discreto de alternância do «Quick Peek» no lado direito da barra de filtros.
+     * Attaches the discreet «Quick Peek» toggle button on the right side of the filter bar.
      */
     public void attachQuickPeek(TableQuickPeekController controller) {
         if (controller == null) return;

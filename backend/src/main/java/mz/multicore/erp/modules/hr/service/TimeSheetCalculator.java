@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Apuração e cálculo mensal de folha de ponto, horas normais, escalões extraordinários e atrasos.
+ * Monthly time sheet computation: normal hours, overtime tiers and lateness.
  */
 @Service
 public class TimeSheetCalculator {

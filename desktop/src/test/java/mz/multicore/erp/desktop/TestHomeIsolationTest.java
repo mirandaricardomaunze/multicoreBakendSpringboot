@@ -6,7 +6,7 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Os testes nunca escrevem em ~/.multicore do utilizador real (favoritos, rascunhos, contingência POS). */
+/** Tests never write to the real user's ~/.multicore (favourites, drafts, POS contingency). */
 class TestHomeIsolationTest {
 
     @Test

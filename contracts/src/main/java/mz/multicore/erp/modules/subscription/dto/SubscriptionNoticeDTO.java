@@ -1,8 +1,8 @@
 package mz.multicore.erp.modules.subscription.dto;
 
 /**
- * Resultado do aviso do plano enviado por email à empresa cliente. {@code recipient} é o endereço
- * usado (null quando a empresa não tem nenhum); {@code message} vai tal como está para o superadmin.
+ * Result of the plan notice sent by email to the customer company. {@code recipient} is the address
+ * used (null when the company has none); {@code message} goes as-is to the superadmin.
  */
 public record SubscriptionNoticeDTO(
         boolean sent,

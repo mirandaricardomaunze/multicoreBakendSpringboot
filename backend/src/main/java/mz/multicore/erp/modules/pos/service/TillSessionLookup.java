@@ -11,9 +11,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Porta de leitura das sessões de caixa do POS (e dos seus movimentos) para os outros módulos
- * (docs/MODULE_DECOUPLING_SPEC.md §2). Abertura, fecho e movimentos passam pelo
- * {@link PosSessionAndShiftService}. As entidades devolvidas servem só para uso dentro do backend.
+ * Read port for POS cash sessions (and their movements) for the other modules
+ * (docs/MODULE_DECOUPLING_SPEC.md §2). Opening, closing and movements go through
+ * {@link PosSessionAndShiftService}. The returned entities are for use inside the backend only.
  */
 @Service
 @Transactional(readOnly = true)
@@ -27,12 +27,12 @@ public class TillSessionLookup {
         this.movementRepository = movementRepository;
     }
 
-    /** Todas as sessões de caixa da empresa. */
+    /** All company cash sessions. */
     public List<TillSession> listForCompany(Long companyId) {
         return sessionRepository.findByCompanyId(companyId);
     }
 
-    /** Movimentos de caixa da empresa com data no intervalo [from, to]. */
+    /** Company cash movements dated within the interval [from, to]. */
     public List<TillMovement> listMovementsForCompany(Long companyId, LocalDateTime from, LocalDateTime to) {
         return movementRepository.findByTillSessionCompanyIdAndMovementDateBetween(companyId, from, to);
     }

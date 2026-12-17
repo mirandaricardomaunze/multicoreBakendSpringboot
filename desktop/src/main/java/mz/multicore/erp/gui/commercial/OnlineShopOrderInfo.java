@@ -7,9 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * O que a encomenda da loja online mostra a mais no desktop (docs/LOJA_ONLINE_SPEC.md §3.5, LO-UI-03): a marca
- * "Loja online" na coluna "Origem" da lista e, no detalhe, o contacto, a entrega e a morada. Os rótulos vêm do
- * servidor ({@code OrderDTO.originLabel}, {@code fulfilmentLabel}); o desktop não os traduz.
+ * What the online-shop order shows additionally on the desktop (docs/LOJA_ONLINE_SPEC.md §3.5, LO-UI-03): the
+ * "Loja online" mark in the list's "Origem" column and, in the detail, the contact, delivery and address. The labels come from the
+ * server ({@code OrderDTO.originLabel}, {@code fulfilmentLabel}); the desktop does not translate them.
  */
 public final class OnlineShopOrderInfo {
 
@@ -23,8 +23,8 @@ public final class OnlineShopOrderInfo {
     }
 
     /**
-     * Texto da coluna "Origem": "Loja online" na encomenda da loja; nas outras mantém-se a origem comercial
-     * ("Directa" ou "Cotação {número}").
+     * Text of the "Origem" column: "Loja online" on a shop order; on the others the commercial origin is kept
+     * ("Directa" or "Cotação {number}").
      */
     public static String originColumn(OrderDTO order) {
         if (isOnlineShop(order)) {
@@ -33,7 +33,7 @@ public final class OnlineShopOrderInfo {
         return order.quotationNumber() == null ? "Directa" : "Cotação " + order.quotationNumber();
     }
 
-    /** Linhas do detalhe: "Contacto", "Entrega" e, só na entrega, "Morada"; vazio fora da loja online. */
+    /** Detail rows: "Contacto", "Entrega" and, only for delivery, "Morada"; empty outside the online shop. */
     public static List<RecordDetailsDialog.PropertyItem> details(OrderDTO order) {
         List<RecordDetailsDialog.PropertyItem> items = new ArrayList<>();
         if (!isOnlineShop(order)) return items;

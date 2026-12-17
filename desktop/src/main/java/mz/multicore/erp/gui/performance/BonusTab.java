@@ -99,7 +99,7 @@ public class BonusTab extends JPanel {
         UIHelper.ensureHeadersFit(table);
 
         TableQuickPeekController.install(table, card, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             peek.setHeaderIcon("fas-award", UIHelper.APPROVED_GREEN);
             peek.setTitle(String.valueOf(tableModel.getValueAt(row, 2)));
             peek.setSubtitle("Meta: " + tableModel.getValueAt(row, 1));

@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Ciclo de vida das sessões de contagem física e ajustes de stock resultantes. */
+/** Lifecycle of physical count sessions and the resulting stock adjustments. */
 @Component
 public class InventoryCountingLifecycleService {
 
@@ -139,8 +139,8 @@ public class InventoryCountingLifecycleService {
     }
 
     /**
-     * Esperado na hora da contagem (SPEC-ICF §5.3): definir fixa-o no stock actual do armazém; incrementar
-     * fixa-o só na primeira leitura. Sessões antigas sem armazém mantêm o esperado da abertura.
+     * Expected quantity at counting time (SPEC-ICF §5.3): "set" fixes it at the warehouse's current stock; "increment"
+     * fixes it only on the first reading. Old sessions without a warehouse keep the expected quantity from when they were opened.
      */
     private void fixExpectedAtCountTime(InventoryPhysicalSession session, InventoryPhysicalItem item,
                                         UpdateInventoryItemCountRequest request) {

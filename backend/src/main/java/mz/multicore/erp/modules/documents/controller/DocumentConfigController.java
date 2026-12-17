@@ -46,7 +46,7 @@ public class DocumentConfigController {
         return ResponseEntity.ok(service.getTemplate(companyId, documentType));
     }
 
-    /** Só ADMIN; auditado como {@code DOCUMENT_TEMPLATE_CHANGE} (MODELOS_DOCUMENTO_SPEC §3.3). */
+    /** ADMIN only; audited as {@code DOCUMENT_TEMPLATE_CHANGE} (MODELOS_DOCUMENTO_SPEC §3.3). */
     @PutMapping("/template")
     public ResponseEntity<DocumentTemplateDTO> saveTemplate(
             @RequestParam Long companyId,

@@ -24,10 +24,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Harness DT-06 (docs/MODELOS_DOCUMENTO_SPEC.md §3.3, §3.4): alterar o modelo de documento é só do ADMIN e
- * fica auditado como {@code DOCUMENT_TEMPLATE_CHANGE}; a pré-visualização devolve uma factura de exemplo em
- * PDF com o modelo pedido, sem o gravar nem auditar.
- * Utilizadores semeados: ana=ADMIN, joao=MANAGER, maria=EMPLOYEE. Password "password".
+ * Harness DT-06 (docs/MODELOS_DOCUMENTO_SPEC.md §3.3, §3.4): changing the document template is ADMIN-only and
+ * is audited as {@code DOCUMENT_TEMPLATE_CHANGE}; the preview returns a sample invoice as
+ * PDF with the requested template, without saving or auditing it.
+ * Seeded users: ana=ADMIN, joao=MANAGER, maria=EMPLOYEE. Password "password".
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:document-template-http;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc
@@ -150,7 +150,7 @@ class DocumentTemplateHttpIntegrationTest {
 
     // --- HTTP ---
 
-    /** ADMIN na empresa do gestor semeado, onde os outros perfis também entram. */
+    /** ADMIN in the seeded manager's company, where the other roles also belong. */
     private Session admin() throws Exception {
         return login("ana", login("joao", null).companyId());
     }

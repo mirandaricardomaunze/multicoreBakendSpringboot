@@ -15,12 +15,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Regras puras da alteração de uma encomenda que já está em separação ou separada. Sem IO.
+ * Pure rules for changing an order that is already in picking or picked. No IO.
  *
- * <p>O que conta como "já está com o armazém" depende do estado: numa encomenda separada é a quantidade
- * conferida; numa encomenda em separação ainda não há conferência, por isso o armazém está a trabalhar
- * com a folha impressa — a quantidade encomendada. A diferença para as linhas novas, artigo a artigo,
- * é o que falta ir buscar ({@code toPick}) ou o que tem de voltar à prateleira ({@code toReturn}).
+ * <p>What counts as "already with the warehouse" depends on the status: for a picked order it is the verified
+ * quantity; for an order in picking there is no verification yet, so the warehouse is working
+ * from the printed sheet - the ordered quantity. The difference against the new lines, item by item,
+ * is what is still to be fetched ({@code toPick}) or what must go back on the shelf ({@code toReturn}).
  */
 final class OrderSeparationAmendment {
 
@@ -41,7 +41,7 @@ final class OrderSeparationAmendment {
         this.products = products;
     }
 
-    /** Fotografia das linhas antes de serem substituídas. O armazém de uma separação em curso não muda. */
+    /** Snapshot of the lines before they are replaced. The warehouse of a picking in progress does not change. */
     static OrderSeparationAmendment snapshot(Order order, Warehouse target) {
         if (!target.getId().equals(order.getWarehouse().getId())) {
             throw new BusinessRuleException("A encomenda " + order.getOrderNumber() + " já está a ser separada no armazém "
@@ -68,9 +68,9 @@ final class OrderSeparationAmendment {
     }
 
     /**
-     * Diferença por artigo, pela ordem das linhas antigas e depois das novas. Só conta o artigo cuja
-     * quantidade encomendada mudou: a falta de uma separação parcial já conferida não volta ao armazém
-     * só porque se corrigiram as observações.
+     * Difference per item, in the order of the old lines and then the new ones. Only counts an item whose
+     * ordered quantity changed: the shortfall of an already verified partial picking does not go back to the warehouse
+     * just because the remarks were corrected.
      */
     List<Change> changesFor(List<OrderLine> replacement) {
         Map<Long, BigDecimal> requested = new LinkedHashMap<>();
@@ -95,8 +95,8 @@ final class OrderSeparationAmendment {
     }
 
     /**
-     * Calcula a diferença, passa o já conferido para as linhas novas e, havendo trabalho novo para o
-     * armazém (separar o que falta, devolver o que sobra), põe a encomenda outra vez em separação.
+     * Calculates the difference, carries what was already verified over to the new lines and, if there is new work for the
+     * warehouse (pick what is missing, return what is left over), puts the order back into picking.
      */
     List<Change> applyTo(Order order, List<OrderLine> replacement) {
         List<Change> changes = changesFor(replacement);
@@ -106,8 +106,8 @@ final class OrderSeparationAmendment {
     }
 
     /**
-     * O que já foi conferido continua conferido nas linhas novas do mesmo artigo, até à quantidade
-     * de cada linha. A conferência seguinte volta a dizer quanto saiu de cada uma.
+     * What was already verified remains verified on the new lines of the same item, up to the quantity
+     * of each line. The next verification again states how much left for each one.
      */
     void carrySeparated(List<OrderLine> replacement) {
         Map<Long, BigDecimal> remaining = new HashMap<>(separatedByProduct);

@@ -1,7 +1,7 @@
 package mz.multicore.erp.modules.recurring.model;
 
 /**
- * Frequência / periodicidade de emissão da facturação recorrente.
+ * Frequency / periodicity of recurring billing issuance.
  */
 public enum BillingFrequency {
     MONTHLY("Mensal", 1),

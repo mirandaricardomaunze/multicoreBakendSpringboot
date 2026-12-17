@@ -4,7 +4,7 @@ import javax.swing.Timer;
 import java.time.LocalDateTime;
 
 /**
- * Coordenador dos temporizadores de atualização do painel de TV (Relógio, Auto-refresh e Rodízio).
+ * Coordinator of the TV dashboard refresh timers (Clock, Auto-refresh and Rotation).
  */
 public class ExecutiveTvTimerCoordinator {
 

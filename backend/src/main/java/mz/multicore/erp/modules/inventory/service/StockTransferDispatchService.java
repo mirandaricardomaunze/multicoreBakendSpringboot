@@ -16,8 +16,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Primeiro passo do stock em trânsito: retira o stock da origem por FEFO, regista as parcelas
- * despachadas por lote e coloca a guia em {@code IN_TRANSIT}. Nunca toca no destino.
+ * First step of in-transit stock: removes stock from the source by FEFO, records the portions
+ * dispatched per batch and sets the note to {@code IN_TRANSIT}. Never touches the destination.
  */
 @Service
 public class StockTransferDispatchService {

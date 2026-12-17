@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-/** Compõe exclusivamente a versão térmica informativa da cotação. */
+/** Composes only the informational thermal version of the quotation. */
 @Component
 public class QuotationThermalRenderer {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");

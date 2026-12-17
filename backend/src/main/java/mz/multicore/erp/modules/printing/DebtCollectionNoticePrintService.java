@@ -15,8 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 
 /**
- * Serviço de geração de Notificação Formal de Cobrança e Regularização de Dívida em PDF A4, com o modelo da
- * empresa (MODELOS_DOCUMENTO_SPEC §3.5).
+ * Service that generates the Formal Collection and Debt Regularisation Notice as an A4 PDF, using the company
+ * template (MODELOS_DOCUMENTO_SPEC §3.5).
  */
 @Service
 public class DebtCollectionNoticePrintService {

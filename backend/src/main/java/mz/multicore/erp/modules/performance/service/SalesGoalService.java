@@ -24,8 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Gestão de metas comerciais e apuração de prémios de desempenho.
- * Orquestrador desacoplado delegando para serviços especializados.
+ * Management of commercial goals and calculation of performance bonuses.
+ * Decoupled orchestrator delegating to specialised services.
  */
 @Service
 public class SalesGoalService {
@@ -46,7 +46,7 @@ public class SalesGoalService {
         this.queryService = queryService;
     }
 
-    /** Construtor para retrocompatibilidade com testes legados. */
+    /** Constructor for backward compatibility with legacy tests. */
     public SalesGoalService(SalesGoalRepository salesGoalRepository,
                             SalesGoalBonusRepository bonusRepository,
                             CompanyLookup companyLookup,

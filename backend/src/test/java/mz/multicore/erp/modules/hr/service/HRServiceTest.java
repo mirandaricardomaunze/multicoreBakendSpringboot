@@ -109,7 +109,7 @@ class HRServiceTest {
                 payslipRepository,
                 absenceRepository,
                 vacationRepository,
-                // Guarda REAL sobre os mocks: as regras de "quem pode agir sobre quem" continuam a
+                // REAL guard over the mocks: the rules of "who can act on whom" keep
                 // ser exercitadas por estes testes. Um mock da guarda esvaziava-os em silêncio.
                 new HrAccessGuard(employeeRepository, new CompanyLookup(companyRepository)),
                 payrollTaxService,
@@ -255,8 +255,8 @@ class HRServiceTest {
     }
 
     // ─── B7.1: guardas de perfil e rasto de auditoria (RHC-01..05) ─────────────
-    // Antes destas guardas, qualquer utilizador autenticado da empresa lançava faltas, apagava faltas
-    // e pedia férias em nome de um colega — o employeeId vem do corpo do pedido.
+    // Before these guards, any authenticated user of the company logged absences, deleted absences
+    // and requested vacation on behalf of a colleague; the employeeId comes from the request body.
 
     @Test
     void recordAbsence_employeeRole_isBlocked() { // RHC-01
@@ -283,7 +283,7 @@ class HRServiceTest {
 
     @Test
     void deleteAbsence_employeeRole_isBlocked() { // RHC-02
-        // A falta existe e é da empresa activa: sem a guarda, esta chamada eliminava-a.
+        // The absence exists and belongs to the active company: without the guard, this call would delete it.
         Absence absence = new Absence();
         absence.setEmployee(employee(5L, "EMP-5", "Faltoso"));
         absence.setAbsenceType("UNJUSTIFIED");
@@ -315,7 +315,7 @@ class HRServiceTest {
     }
 
     // ─── B7.2: "o próprio" passa a ser identificável (RHC-03/04/06) ────────────
-    // A ligação Employee↔AppUser (V48) devolve o self-service sem reabrir o furo: agir por outro
+    // The Employee↔AppUser link (V48) brings back self-service without reopening the hole: acting for another
     // deixa de ser indistinguível de agir por si.
 
     @Test
@@ -358,7 +358,7 @@ class HRServiceTest {
 
         var ex = assertThrows(BusinessRuleException.class, () -> service.submitVacation(
                 new CreateVacationRequest(5L, LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 3), 2026, null)));
-        // A recusa tem de dizer o que fazer a seguir, não só que falhou.
+        // The refusal must say what to do next, not just that it failed.
         assertEquals(true, ex.getMessage().contains("Peça ao RH"));
     }
 
@@ -389,7 +389,7 @@ class HRServiceTest {
 
         ArgumentCaptor<String> detail = ArgumentCaptor.forClass(String.class);
         verify(auditLogService).logCurrent(eq("EXPENSE_SUBMIT"), detail.capture());
-        // O rasto continua a dizer as duas coisas: de quem é a despesa e quem a submeteu.
+        // The trail still says both things: whose expense it is and who submitted it.
         assertEquals(true, detail.getValue().contains("Maria"));
         assertEquals(true, detail.getValue().contains("maria"));
     }
@@ -463,7 +463,7 @@ class HRServiceTest {
 
     @Test
     void monthlyPayroll_skipsEmployeeWithoutCurrentContract_andSaysWho() {
-        // O furo que este bloco fecha: quem tem contrato terminado a 31 de Julho recebia recibo em
+        // The hole this block closes: someone whose contract ended on 31 July received a payslip in
         // Agosto, em silêncio, com saída de tesouraria e tudo.
         Employee comContrato = employee(5L, "EMP-5", "Com Contrato");
         Employee semContrato = employee(9L, "EMP-9", "Sem Contrato");
@@ -481,13 +481,13 @@ class HRServiceTest {
         assertEquals(1, run.skipped().size());
         assertEquals("Sem Contrato", run.skipped().get(0).employeeName());
         assertEquals(true, run.skipped().get(0).reason().contains("Sem contrato vigente em 8/2026"));
-        // O silêncio era o problema: a mensagem ao operador tem de nomear quem ficou de fora.
+        // The silence was the problem: the message to the operator must name who was left out.
         assertEquals(true, run.summaryMessage().contains("Sem Contrato"));
     }
 
     @Test
     void monthlyPayroll_inactiveEmployeeIsNotReportedAsSkipped() {
-        // Inactivo é decisão já tomada e visível na ficha — listá-lo como "não processado" seria ruído.
+        // Inactive is a decision already made and visible on the record; listing them as "not processed" would be noise.
         Employee inactivo = employee(9L, "EMP-9", "Saiu");
         inactivo.setStatus("TERMINATED");
         when(employeeRepository.findByCompanyIdOrderByName(7L)).thenReturn(List.of(inactivo));
@@ -502,7 +502,7 @@ class HRServiceTest {
 
     @Test
     void payslip_usesTheSalaryInForceForThatPeriod() { // RHC-46
-        // Reprocessar Março depois de um aumento em Junho pagava, até agora, ao valor de Junho —
+        // Reprocessing March after a raise in June used to pay at the June value, until now,
         // e nada parecia errado, porque o número era perfeitamente normal.
         Employee emp = employee(8L, "EMP-8", "Aumentado");
         emp.setBaseSalary(new BigDecimal("35000")); // valor de HOJE, depois do aumento
@@ -520,7 +520,7 @@ class HRServiceTest {
 
     @Test
     void payslip_withoutSalaryHistory_fallsBackToTheEmployeeCard() {
-        // Colaboradores anteriores a este bloco continuam a comportar-se como sempre.
+        // Employees prior to this block keep behaving as they always did.
         Employee emp = employee(8L, "EMP-8", "Antigo");
         emp.setBaseSalary(new BigDecimal("27000"));
         stubPayslipCreation(emp, 3);
@@ -551,7 +551,7 @@ class HRServiceTest {
 
     @Test
     void payslip_withClosedTimeSheet_readsOvertimeFromIt() { // RHC-26
-        // O defeito que este bloco fecha: o valor era digitado à mão, sem origem e sem contestação.
+        // The defect this block closes: the value was typed by hand, with no source and no way to contest it.
         Employee emp = employee(8L, "EMP-8", "Extra");
         emp.setBaseSalary(new BigDecimal("30000"));
         stubPayslipCreation(emp, 6);
@@ -588,7 +588,7 @@ class HRServiceTest {
 
     @Test
     void payslip_manualOvertimeWithJustification_isAllowedAndAudited() { // RHC-30
-        // A porta que era a regra passa a ser a excepção — mas continua a existir, e com nome.
+        // The door that used to be the rule becomes the exception, but it still exists, and with a name.
         Employee emp = employee(8L, "EMP-8", "Extra");
         emp.setBaseSalary(new BigDecimal("30000"));
         stubPayslipCreation(emp, 6);
@@ -609,7 +609,7 @@ class HRServiceTest {
 
     @Test
     void payslip_withoutClosedTimeSheet_keepsManualValue() {
-        // Sem ponto fechado o comportamento é o de sempre: uma loja que não usa o módulo continua
+        // With no closed time sheet the behaviour is as always: a shop that does not use the module keeps
         // a emitir recibos avulsos.
         Employee emp = employee(8L, "EMP-8", "Extra");
         emp.setBaseSalary(new BigDecimal("30000"));
@@ -634,8 +634,8 @@ class HRServiceTest {
 
     @Test
     void monthlyPayroll_withoutAnyTimeEntries_isNotBlocked() { // RHC-27
-        // Uma empresa que não usa o ponto não pode ficar sem processar salários por causa de um
-        // fecho que não lhe diz respeito.
+        // A company that does not use time tracking cannot be left unable to process payroll because of a
+        // close that does not concern it.
         when(timeSheetService.getEntries(2026, 8)).thenReturn(List.of());
         when(employeeRepository.findByCompanyIdOrderByName(7L)).thenReturn(List.of());
 
@@ -670,8 +670,8 @@ class HRServiceTest {
 
     @Test
     void markPayslipPaid_raisesTheStateLiabilities() { // RHC-50
-        // Antes disto só o líquido saía. O IRPS retido e o INSS das duas partes ficavam na conta da
-        // empresa indistinguíveis de dinheiro próprio, sem obrigação, sem prazo e sem aviso.
+        // Before this, only the net pay left. The withheld IRPS and the INSS from both parties stayed in the company's
+        // account indistinguishable from own money, with no obligation, no deadline and no warning.
         when(payslipRepository.findByIdWithEmployeeAndCompanyId(4L, 7L))
                 .thenReturn(Optional.of(approvedPayslipToPay()));
         when(payslipRepository.save(any(Payslip.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -683,8 +683,8 @@ class HRServiceTest {
 
     @Test
     void markPayslipPaid_publishesTheEventThatFeedsAccounting() { // RHC-53/54
-        // Por evento, e não por chamada directa: o RH não pode passar a conhecer a contabilidade só
-        // para a manter informada — é a mesma decisão do SaleRegisteredEvent no comercial.
+        // By event, not by direct call: HR must not come to know about accounting just
+        // to keep it informed; it is the same decision as SaleRegisteredEvent in the commercial module.
         when(payslipRepository.findByIdWithEmployeeAndCompanyId(4L, 7L))
                 .thenReturn(Optional.of(approvedPayslipToPay()));
         when(payslipRepository.save(any(Payslip.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -716,11 +716,11 @@ class HRServiceTest {
         assertEquals(false, ((mz.multicore.erp.architecture.events.PayslipPaidEvent) captor.getValue()).cashPayment());
     }
 
-    // ─── B6: adiantamentos e prestações entram no recibo ──────────────────────
+    // ─── B6: advances and instalments enter the payslip ──────────────────────
 
     @Test
     void payslip_addsCommittedDeductionsOnTopOfTheManualOne() { // RHC-60/61
-        // O adiantamento saía da caixa e nunca voltava. Agora volta pelo recibo do período, e o
+        // The advance left the cash register and never came back. Now it comes back through the period's payslip, and the
         // valor manual continua a existir por cima — são coisas diferentes.
         Employee emp = employee(5L, "EMP-5", "Maria");
         emp.setBaseSalary(new BigDecimal("30000"));
@@ -738,7 +738,7 @@ class HRServiceTest {
 
     @Test
     void cancelPayslip_putsTheInstallmentsBackInDebt() { // RHC-61
-        // Sem isto, o empréstimo ficava pago com dinheiro que ninguém chegou a descontar.
+        // Without this, the loan would end up repaid with money nobody actually deducted.
         Payslip draft = payslip(employee(5L, "EMP-5", "Maria"));
         draft.setId(4L);
         draft.setStatus("DRAFT");
@@ -750,7 +750,7 @@ class HRServiceTest {
         verify(payrollDeductionService).releaseFromPayslip(4L);
     }
 
-    // ─── B8: correcções ao que já existia ─────────────────────────────────────
+    // ─── B8: corrections to what already existed ─────────────────────────────
 
     @Test
     void approvePayslip_movesDraftToApproved_andIsAudited() { // RHC-72
@@ -769,7 +769,7 @@ class HRServiceTest {
     @Test
     void payingAPayslipThatWasNotApproved_isRefused() { // RHC-72
         // A HR_PAYROLL_SPEC §3 prometia DRAFT → APPROVED → PAID e o recibo só conhecia DRAFT e PAID:
-        // quem processava a folha pagava-a sozinho, sem segunda vista sobre os números.
+        // whoever processed payroll paid it alone, with no second pair of eyes on the numbers.
         Payslip draft = payslip(employee(5L, "EMP-5", "Maria"));
         draft.setStatus("DRAFT");
         when(payslipRepository.findByIdWithEmployeeAndCompanyId(4L, 7L)).thenReturn(Optional.of(draft));
@@ -782,7 +782,7 @@ class HRServiceTest {
 
     @Test
     void vacation_countsWorkingDays_notCalendarDays() { // RHC-70
-        // Quem pedia 22 dias seguidos gastava o ano inteiro; quem partia as férias em bocados saía a
+        // Someone requesting 22 consecutive days used up the whole year; someone splitting the vacation into pieces came out ahead,
         // ganhar. Duas contas diferentes para o mesmo direito.
         Employee emp = employee(5L, "EMP-5", "Maria");
         when(employeeRepository.findByIdAndCompanyId(5L, 7L)).thenReturn(Optional.of(emp));
@@ -800,8 +800,8 @@ class HRServiceTest {
 
     @Test
     void vacation_usesTheConfiguredAnnualEntitlement() { // RHC-71
-        // O direito anual era a constante 22 compilada no serviço — não era da empresa, não era do
-        // contrato, não era da lei. Passou a vir da configuração, e 22 é só o último recurso.
+        // The annual entitlement was the constant 22 compiled into the service: it was not the company's, not the
+        // contract's, not the law's. It now comes from configuration, and 22 is only the last resort.
         Employee emp = employee(5L, "EMP-5", "Maria");
         emp.setHireDate(LocalDate.of(2020, 1, 1));
         when(employeeRepository.findByIdAndCompanyId(5L, 7L)).thenReturn(Optional.of(emp));
@@ -812,7 +812,7 @@ class HRServiceTest {
         when(vacationRepository.sumReservedDays(5L, 2026)).thenReturn(0);
         when(vacationRepository.save(any(Vacation.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        // 25 dias úteis passariam do direito antigo (22) e cabem no configurado (30).
+        // 25 working days would exceed the old entitlement (22) and fit within the configured one (30).
         var dto = service.submitVacation(new CreateVacationRequest(
                 5L, LocalDate.of(2026, 6, 1), LocalDate.of(2026, 7, 10), 2026, null));
 
@@ -837,8 +837,8 @@ class HRServiceTest {
 
     @Test
     void payslipInAClosedPayrollMonth_isRefusedByName() { // RHC-74
-        // Um mês já pago, entregue ao Estado e contabilizado continuava a aceitar recibos novos — e
-        // cada recibo novo desalinhava a retenção já declarada.
+        // A month already paid, remitted to the State and booked kept accepting new payslips, and
+        // each new payslip threw off the already-declared withholding.
         org.mockito.Mockito.doThrow(new BusinessRuleException("A folha de 8/2026 está fechada."))
                 .when(payrollPeriodService).ensureOpen(2026, 8);
 
@@ -881,7 +881,7 @@ class HRServiceTest {
         return p;
     }
 
-    /** Stubs mínimos para o {@code createPayslip} correr até ao fim dentro da folha mensal. */
+    /** Minimal stubs for {@code createPayslip} to run through to the end within the monthly payroll. */
     private void stubPayslipCreation(Employee employee) {
         stubPayslipCreation(employee, 8);
     }
@@ -926,13 +926,13 @@ class HRServiceTest {
         );
     }
 
-    // ─── §B8.3: a folha passa a perguntar QUANDO, não só se a pessoa está activa hoje ───────────
+    // ─── §B8.3: payroll now asks WHEN, not just whether the person is active today ───────────
 
     @Test
     void createPayslip_afterContractEnded_isRefusedNamingTheDate() {
         Employee gone = employee(30L, "EMP-30", "Contrato Findo");
         gone.setHireDate(LocalDate.of(2024, 1, 10));
-        // Contrato a prazo terminou em Maio; ninguém correu a cessação, pelo que continua ACTIVE.
+        // Fixed-term contract ended in May; nobody ran the termination, so it is still ACTIVE.
         gone.setContractEndDate(LocalDate.of(2026, 5, 31));
         when(employeeRepository.findByIdAndCompanyId(30L, 7L)).thenReturn(Optional.of(gone));
 
@@ -959,7 +959,7 @@ class HRServiceTest {
                         BigDecimal.ZERO, "cfg", "lei"));
         when(payslipRepository.save(any(Payslip.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        // Trabalhou 20 dias de Junho: o recibo desse mês é legítimo. A guarda é contra a DATA,
+        // Worked 20 days of June: that month's payslip is legitimate. The guard is against the DATE,
         // não contra o facto de a pessoa ter saído — senão o último recibo era sempre impossível.
         var dto = service.createPayslip(new CreatePayslipRequest(
                 31L, 2026, 6, BigDecimal.ZERO, BigDecimal.ZERO,
@@ -983,8 +983,8 @@ class HRServiceTest {
 
     @Test
     void wasEmployedDuring_withoutDates_imposesNoRestriction() {
-        // Quem não tem admissão nem fim registados continua exactamente como antes: esta guarda
-        // não pode transformar fichas incompletas — o caso normal numa loja — em folha bloqueada.
+        // Someone with no hire or end date registered continues exactly as before: this guard
+        // must not turn incomplete records (the normal case in a shop) into blocked payroll.
         Employee bare = employee(33L, "EMP-33", "Sem Datas");
 
         assertEquals(true, bare.wasEmployedDuring(2026, 6));

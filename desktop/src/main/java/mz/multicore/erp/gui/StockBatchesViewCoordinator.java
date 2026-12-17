@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
-/** Coordenador de apresentação, filtragem em memória, resumo e exportação de lotes. */
+/** Coordinator of presentation, in-memory filtering, summary and export of batches. */
 final class StockBatchesViewCoordinator {
     private static final String MASK = "•••";
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");

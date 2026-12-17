@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.util.*;
 
-/** Coordenador de povoamento e atualização analítica de dados de reposição inteligente. */
+/** Coordinator for populating and analytically refreshing smart replenishment data. */
 public final class PurchaseReorderDataCoordinator {
 
     private PurchaseReorderDataCoordinator() {}

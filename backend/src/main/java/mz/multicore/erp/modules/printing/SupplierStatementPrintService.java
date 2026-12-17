@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 
 /**
- * Serviço de geração de Extrato Canónico de Conta Corrente e Reconciliação de Fornecedores em PDF A4.
+ * Service that generates the Canonical Supplier Current Account Statement and Reconciliation as an A4 PDF.
  */
 @Service
 public class SupplierStatementPrintService {

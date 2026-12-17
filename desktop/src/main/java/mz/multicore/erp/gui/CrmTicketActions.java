@@ -20,14 +20,14 @@ import javax.swing.*;
 import java.util.List;
 
 /**
- * Acções sobre pedidos de assistência: abrir, atribuir, assumir, resolver, anular e reabrir.
+ * Actions on support requests: open, assign, take, resolve, void and reopen.
  *
- * <p>Vive fora do {@link CRMPanel} pela mesma razão que o {@code StockTransferActions} — o painel
- * trata do layout, os casos de uso tratam-se aqui.
+ * <p>Lives outside {@link CRMPanel} for the same reason as {@code StockTransferActions} — the panel
+ * handles layout, the use cases are handled here.
  */
 final class CrmTicketActions {
 
-    /** Rótulos PT-MZ ↔ nomes do enum {@code TicketPriority} do backend. */
+    /** PT-MZ labels ↔ names of the backend's {@code TicketPriority} enum. */
     private static final String[] PRIORITY_LABELS = {"Baixa", "Normal", "Alta", "Urgente"};
     private static final String[] PRIORITY_NAMES = {"LOW", "NORMAL", "HIGH", "URGENT"};
 
@@ -42,8 +42,8 @@ final class CrmTicketActions {
     }
 
     /**
-     * Abre um pedido de assistência. O endpoint existia desde sempre; o que faltava era isto — não
-     * havia como registar um pedido a partir da aplicação, só os que vinham do povoamento.
+     * Opens a support request. The endpoint has always existed; what was missing was this — there
+     * was no way to record a request from the application, only those that came from seed data.
      */
     void createTicket() {
         UIHelper.runWithProgress(owner, "A carregar clientes…",
@@ -115,8 +115,8 @@ final class CrmTicketActions {
     }
 
     /**
-     * Ficha do pedido: o que se pode alterar (prioridade, técnico) fica editável; o ciclo de vida
-     * fica nos botões do rodapé, porque cada transição tem regras próprias no servidor.
+     * Request details: what can be changed (priority, technician) stays editable; the lifecycle
+     * stays in the footer buttons, because each transition has its own rules on the server.
      */
     private void showTicketDialog(SupportTicketDTO ticket) {
         JComboBox<String> priorityCombo = new JComboBox<>(PRIORITY_LABELS);
@@ -173,8 +173,8 @@ final class CrmTicketActions {
     }
 
     /**
-     * Botão de transição de estado. {@code needsNote} pede o motivo antes de disparar — anular sem
-     * motivo é recusado pelo servidor, e é melhor perguntar do que mostrar o erro depois.
+     * Status transition button. {@code needsNote} asks for the reason before firing — voiding without a
+     * reason is refused by the server, and it is better to ask than to show the error afterwards.
      */
     private ModernButton statusButton(ModernFormDialog dlg, SupportTicketDTO ticket, String label,
                                       String icon, String targetStatus, boolean needsNote,

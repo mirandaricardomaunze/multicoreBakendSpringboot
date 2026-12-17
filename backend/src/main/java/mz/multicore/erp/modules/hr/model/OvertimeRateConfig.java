@@ -18,13 +18,13 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Acréscimos de hora extra por escalão. Molde do {@code PayrollTaxConfig}: configurável por empresa,
- * com vigência e <b>base legal registada</b>. Ver docs/RH_COMPLETO_SPEC.md §B2 e §6.
+ * Overtime surcharges per tier. Modelled on {@code PayrollTaxConfig}: configurable per company,
+ * with validity dates and a <b>recorded legal basis</b>. See docs/RH_COMPLETO_SPEC.md §B2 and §6.
  *
- * <p><b>Não há valores por omissão.</b> Sem configuração, o sistema recusa-se a valorizar horas
- * extra e diz porquê — em vez de multiplicar por um número inventado. Um acréscimo escrito à sorte
- * é o pior resultado possível: parece certo e paga mal, e ninguém repara até alguém reclamar. Os
- * valores a usar têm de ser confirmados com o contabilista da empresa.
+ * <p><b>There are no default values.</b> Without configuration, the system refuses to value overtime
+ * hours and says why, instead of multiplying by an invented number. A surcharge written at random
+ * is the worst possible outcome: it looks right and pays wrongly, and nobody notices until someone
+ * complains. The values to use must be confirmed with the company's accountant.
  */
 @Entity
 @Table(name = "overtime_rate_configs")
@@ -49,21 +49,21 @@ public class OvertimeRateConfig extends BaseEntity {
     @Column(name = "effective_to")
     private LocalDate effectiveTo;
 
-    /** Multiplicador sobre o valor/hora normal, para extra em dia útil dentro do horário diurno. */
+    /** Multiplier on the normal hourly rate, for overtime on a working day within daytime hours. */
     @Column(name = "day_multiplier", nullable = false, precision = 7, scale = 4)
     private BigDecimal dayMultiplier;
 
-    /** Multiplicador para extra prestada dentro da janela nocturna. */
+    /** Multiplier for overtime worked within the night window. */
     @Column(name = "night_multiplier", nullable = false, precision = 7, scale = 4)
     private BigDecimal nightMultiplier;
 
-    /** Multiplicador para horas prestadas em dia de descanso ou feriado. */
+    /** Multiplier for hours worked on a rest day or holiday. */
     @Column(name = "rest_day_multiplier", nullable = false, precision = 7, scale = 4)
     private BigDecimal restDayMultiplier;
 
     /**
-     * De onde vieram estes valores. É o que permite a quem audita — ou ao contabilista seguinte —
-     * saber contra o quê conferir, em vez de encontrar três números sem proveniência.
+     * Where these values came from. It lets an auditor, or the next accountant,
+     * know what to check against, instead of finding three numbers with no provenance.
      */
     @Column(name = "legal_basis", length = 500)
     private String legalBasis;
@@ -71,7 +71,7 @@ public class OvertimeRateConfig extends BaseEntity {
     @Column(name = "active", nullable = false)
     private boolean active = true;
 
-    /** Esta configuração vigora na data dada. */
+    /** This configuration is in force on the given date. */
     public boolean coversDate(LocalDate date) {
         return active
                 && date != null
@@ -79,7 +79,7 @@ public class OvertimeRateConfig extends BaseEntity {
                 && (effectiveTo == null || !date.isAfter(effectiveTo));
     }
 
-    /** Multiplicador do escalão. Fonte única — nem o serviço nem o painel escolhem o campo à mão. */
+    /** Multiplier of the tier. Single source: neither the service nor the dashboard picks the field by hand. */
     public BigDecimal multiplierFor(OvertimeTier tier) {
         return switch (tier) {
             case DIURNA -> dayMultiplier;

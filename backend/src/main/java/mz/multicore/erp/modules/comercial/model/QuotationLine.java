@@ -7,11 +7,11 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 /**
- * Linha da cotação — a fotografia do preço proposto. É esta linha, e não o catálogo de hoje, que a
- * encomenda gerada na conversão herda (docs/COTACAO_SPEC.md §3).
+ * Quotation line - the snapshot of the proposed price. It is this line, not today's catalogue, that the
+ * order generated at conversion inherits (docs/COTACAO_SPEC.md §3).
  *
- * <p>Sem lote nem número de série, ao contrário da linha da encomenda: uma proposta não promete
- * lote nenhum. O lote é decidido por FEFO quando o stock se mover, que é na faturação.
+ * <p>No batch or serial number, unlike the order line: a proposal promises no
+ * batch. The batch is decided by FEFO when stock moves, which is at invoicing.
  */
 @Entity
 @Table(name = "quotation_lines")

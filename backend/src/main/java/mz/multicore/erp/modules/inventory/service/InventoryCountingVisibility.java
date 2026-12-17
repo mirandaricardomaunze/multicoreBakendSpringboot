@@ -6,9 +6,9 @@ import mz.multicore.erp.modules.inventory.dto.InventorySessionDTO;
 import mz.multicore.erp.modules.inventory.dto.InventoryStatus;
 
 /**
- * Quem vê os valores do sistema numa contagem física (SPEC-ICF §4.2): ADMIN e MANAGER sempre; os
- * restantes perfis só depois de a sessão estar {@code CLOSED}. Até lá recebem esperado, diferença e
- * impacto vazios, e a sessão marcada como oculta. A coluna {@code blind_counting} já não decide.
+ * Who sees the system values in a physical count (SPEC-ICF §4.2): ADMIN and MANAGER always; other
+ * profiles only after the session is {@code CLOSED}. Until then they receive empty expected, difference and
+ * impact, and the session is flagged as hidden. The {@code blind_counting} column no longer decides.
  */
 final class InventoryCountingVisibility {
 

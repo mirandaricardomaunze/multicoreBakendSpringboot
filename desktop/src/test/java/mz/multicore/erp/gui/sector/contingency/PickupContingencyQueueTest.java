@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Talão de levantamento provisório sem ligação ({@code docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md} §3.2–§3.3). */
+/** Provisional pickup slip without a connection ({@code docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md} §3.2–§3.3). */
 class PickupContingencyQueueTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 11, 28);

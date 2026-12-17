@@ -22,15 +22,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 /**
- * PG-11 — a página do portal web do gestor (PORTAL_GESTOR_SPEC §3.5): ficheiros próprios em
- * {@code static/portal/}, sem CDN nem script/estilo inline (a CSP só permite {@code 'self'}), token em
- * {@code sessionStorage} (nunca {@code localStorage} nem cookie), texto da API só por {@code textContent},
- * e {@code manifest.webmanifest} com ícone para instalar no ecrã inicial.
+ * PG-11 — the manager web portal page (PORTAL_GESTOR_SPEC §3.5): own files in
+ * {@code static/portal/}, no CDN and no inline script/style (the CSP only allows {@code 'self'}), token in
+ * {@code sessionStorage} (never {@code localStorage} or a cookie), API text only via {@code textContent},
+ * and {@code manifest.webmanifest} with an icon for installing on the home screen.
  *
- * <p>PG-12 — layout móvel a partir de 360 px sem scroll horizontal, actualização sozinha a cada 5 minutos
- * com botão "Actualizar", e valores/datas no formato do sistema ({@code 1.460,00 MT}, {@code dd/mm/aaaa})
- * (SPEC §3.3, §3.5). Sem motor de JS no JDK, a garantia é estática: os formatadores próprios existem com os
- * separadores do {@code DisplayNumbers} e todo o valor/data mostrado passa por eles.</p>
+ * <p>PG-12 — mobile layout from 360 px with no horizontal scroll, automatic refresh every 5 minutes
+ * with an "Actualizar" button, and values/dates in the system format ({@code 1.460,00 MT}, {@code dd/mm/aaaa})
+ * (SPEC §3.3, §3.5). With no JS engine in the JDK, the guarantee is static: the dedicated formatters exist with the
+ * separators of {@code DisplayNumbers} and every value/date shown goes through them.</p>
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:portal-static;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc
@@ -58,7 +58,7 @@ class PortalStaticAssetsHarnessTest {
             String content = read(file);
             Matcher matcher = external.matcher(content);
             while (matcher.find()) {
-                // O namespace do SVG é um identificador XML, não um pedido de rede.
+                // The SVG namespace is an XML identifier, not a network request.
                 assertThat(matcher.group()).as(file).isEqualTo("http://www.w3.org");
             }
             assertThat(content).as(file).doesNotContainPattern("(?i)@import");
@@ -160,8 +160,8 @@ class PortalStaticAssetsHarnessTest {
     @DisplayName("PG-12: layout cabe em 360 px — nenhuma largura fixa acima disso, linhas quebram em vez de transbordar")
     void pg12LayoutFitsFrom360px() throws IOException {
         String css = read("portal.css");
-        // Larguras nas regras (não nas condições @media): nenhuma obriga a mais de 360 px.
-        // O max-width do <main> só centra no ecrã largo, não obriga.
+        // Widths in the rules (not in the @media conditions): none requires more than 360 px.
+        // The max-width of <main> only centres on a wide screen, it does not force a width.
         String rules = css.replaceAll("@media[^{]*\\{", "{");
         Matcher widths = Pattern.compile("(?i)(?<![a-z-])(min-width|width|flex-basis)\\s*:\\s*(\\d+)px").matcher(rules);
         while (widths.find()) {
@@ -189,7 +189,7 @@ class PortalStaticAssetsHarnessTest {
         assertThat(js).containsPattern("setInterval\\(function \\(\\) \\{[^}]*refresh\\(\\)[^}]*\\}, REFRESH_MS\\)");
         assertThat(js).contains("document.visibilityState === \"visible\"");
         assertThat(js).contains("el(\"refresh\").addEventListener(\"click\", refresh)");
-        // Ao voltar ao ecrã depois de mais de 5 minutos, actualiza logo em vez de esperar pelo próximo ciclo.
+        // When returning to the screen after more than 5 minutes, refreshes immediately instead of waiting for the next cycle.
         assertThat(js).contains("addEventListener(\"visibilitychange\"");
         // Ao sair, o ciclo pára.
         assertThat(js).containsPattern("function showLogin\\(\\) \\{\\s*stopRefresh\\(\\);");
@@ -200,15 +200,15 @@ class PortalStaticAssetsHarnessTest {
     void pg12SystemFormats() throws IOException {
         String js = read("portal.js");
 
-        // Separadores do DisplayNumbers: milhares '.', decimais ','; 2 casas no dinheiro, até 3 casas sem
-        // zeros inúteis na quantidade; data dd/mm/aaaa a partir do ISO da API.
+        // DisplayNumbers separators: thousands '.', decimals ','; 2 decimal places for money, up to 3 places without
+        // useless zeros for quantity; date dd/mm/aaaa from the API's ISO format.
         assertThat(js).contains("digits.replace(/\\B(?=(\\d{3})+(?!\\d))/g, \".\")");
         assertThat(js).contains("\",\" + parts[1] + \" MT\"");
         assertThat(js).contains("toFixed(3).replace(/0+$/, \"\")");
         assertThat(js).contains("match[3] + \"/\" + match[2] + \"/\" + match[1]");
-        // Nada de formatos do browser (dependem do idioma do telemóvel).
+        // No browser formats (they depend on the phone's language).
         assertThat(js).doesNotContain("toLocaleString", "toLocaleDateString", "toLocaleTimeString", "Intl.");
-        // toFixed só dentro dos formatadores.
+        // toFixed only inside the formatters.
         assertThat(count(js, "toFixed(")).isEqualTo(2);
 
         // Todo o valor, quantidade e data mostrados passam pelos formatadores.

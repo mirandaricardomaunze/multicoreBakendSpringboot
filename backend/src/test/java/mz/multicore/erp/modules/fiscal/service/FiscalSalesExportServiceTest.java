@@ -34,7 +34,7 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** Cobre SF-01..SF-14 do harness da exportação SAF-T de vendas. */
+/** Covers SF-01..SF-14 of the SAF-T sales export harness. */
 class FiscalSalesExportServiceTest {
 
     private static final Long COMPANY = 7L;
@@ -120,7 +120,7 @@ class FiscalSalesExportServiceTest {
         FiscalSalesExportDTO dto = service.exportSales(COMPANY, from, to);
         assertEquals(2, dto.numberOfInvoices());
         assertTrue(dto.xml().contains("<InvoiceStatus>CANCELLED</InvoiceStatus>"));
-        // Só a não-anulada conta para os totais.
+        // Only the non-voided one counts towards the totals.
         assertEquals(0, new BigDecimal("100.00").compareTo(dto.totalNet()));
         assertEquals(0, new BigDecimal("116.00").compareTo(dto.totalGross()));
     }

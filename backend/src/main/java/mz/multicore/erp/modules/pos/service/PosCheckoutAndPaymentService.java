@@ -58,7 +58,7 @@ public class PosCheckoutAndPaymentService {
     private final PosSessionAndShiftService sessionAndShiftService;
     private final PosReturnAndVoucherService returnAndVoucherService;
     private final PosPriceGuard priceGuard;
-    private final mz.multicore.erp.modules.comercial.service.SaleStockIssuer saleStockIssuer; // respeita reservas; nulo só no construtor legado
+    private final mz.multicore.erp.modules.comercial.service.SaleStockIssuer saleStockIssuer; // respects reservations; null only in the legacy constructor
 
     public PosCheckoutAndPaymentService(
             InvoiceLookup invoiceLookup, InvoiceCommandService invoiceCommands, ClientLookup clientLookup,

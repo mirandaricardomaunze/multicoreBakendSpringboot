@@ -13,12 +13,12 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 /**
- * Menu de contexto (botão direito) genérico para tabelas: <b>Ver detalhes · Copiar linha · Copiar célula ·
- * Ir para o topo · Ir para o fundo</b>. Ao abrir, selecciona a linha sob o cursor.
+ * Generic context menu (right click) for tables: <b>Ver detalhes · Copiar linha · Copiar célula ·
+ * Ir para o topo · Ir para o fundo</b>. When opened, it selects the row under the cursor.
  *
- * <p>Genérico de propósito: não depende do domínio (as acções específicas — Imprimir, Anular —
- * ficam nos botões de cada painel). Instalado centralmente por
- * {@link UIHelper#styleScrollPane(JScrollPane)}. Ver docs/UI_TABELAS_UX_SPEC.md.</p>
+ * <p>Generic on purpose: it does not depend on the domain (specific actions such as Imprimir, Anular
+ * live in each panel's buttons). Installed centrally by
+ * {@link UIHelper#styleScrollPane(JScrollPane)}. See docs/UI_TABELAS_UX_SPEC.md.</p>
  */
 public final class TableContextMenu {
 

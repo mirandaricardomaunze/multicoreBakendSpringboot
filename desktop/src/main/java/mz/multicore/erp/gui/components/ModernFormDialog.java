@@ -5,14 +5,14 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Modal de formulário reutilizável. Esqueleto: header com título + área de conteúdo
- * fornecida pelo caller + botões Cancelar/Gravar.
+ * Reusable form modal. Skeleton: header with title + content area
+ * supplied by the caller + Cancelar/Gravar buttons.
  *
- * Uso típico:
+ * Typical use:
  * <pre>
  *   ModernFormDialog dlg = new ModernFormDialog(parent, "Novo Fornecedor", buildForm());
  *   dlg.setOnSave(() -> {
- *       // valida + persiste; se lançar, o diálogo permanece aberto
+ *       // validate + persist; if it throws, the dialog stays open
  *       service.create(...);
  *   });
  *   if (dlg.showDialog()) {
@@ -40,15 +40,15 @@ public class ModernFormDialog {
     }
 
     /**
-     * Variante com ícone explícito no cabeçalho. {@code iconCode} é um código FontAwesome
-     * (ex.: {@code "fas-file-invoice"}); se {@code null}, é deduzido do título.
+     * Variant with an explicit header icon. {@code iconCode} is a FontAwesome code
+     * (e.g. {@code "fas-file-invoice"}); if {@code null}, it is inferred from the title.
      */
     public ModernFormDialog(Window parent, String title, String iconCode, JComponent content) {
         this(parent, title, iconCode, null, content);
     }
 
     /**
-     * Variante premium completa: ícone (ou deduzido do título) + subtítulo opcional no cabeçalho.
+     * Full premium variant: icon (or inferred from the title) + optional subtitle in the header.
      */
     public ModernFormDialog(Window parent, String title, String iconCode, String subtitle, JComponent content) {
         this.parent = parent;
@@ -65,7 +65,7 @@ public class ModernFormDialog {
         main.add(UIHelper.buildPremiumHeader(code, title, subtitle), BorderLayout.NORTH);
 
         // Content — sempre dentro de scroll vertical (modal responsivo: a tabela/campos
-        // nunca empurram o diálogo para fora do ecrã; aparece scroll quando necessário).
+        // never push the dialog off the screen; a scrollbar appears when needed).
         contentPanel = new JPanel(new BorderLayout(0, 10));
         contentPanel.setBackground(UIHelper.BG_DARK);
         feedbackPanel = new InlineFeedbackPanel();
@@ -101,8 +101,8 @@ public class ModernFormDialog {
 
         dialog.add(main);
         dialog.pack();
-        // Responsivo: nunca maior que a janela principal; o scroll trata o excesso. O modal é
-        // limitado e centrado dentro da janela principal — nunca "sai" para fora dela.
+        // Responsive: never larger than the main window; the scroll handles any excess. The modal is
+        // bounded and centred inside the main window, so it never "leaves" it.
         Dimension area = UIHelper.mainArea().getSize();
         int maxW = (int) (area.width * 0.94);
         int maxH = (int) (area.height * 0.94);
@@ -129,8 +129,8 @@ public class ModernFormDialog {
     }
 
     /**
-     * Grava fora do EDT. A fábrica corre no EDT para validar/capturar os campos; a tarefa devolvida
-     * faz apenas a chamada remota. Em erro o modal permanece aberto e os botões são reactivados.
+     * Saves off the EDT. The factory runs on the EDT to validate/capture the fields; the returned task
+     * only makes the remote call. On error the modal stays open and the buttons are re-enabled.
      */
     public ModernFormDialog setOnSaveAsync(
             java.util.function.Supplier<java.util.concurrent.Callable<?>> asyncSaveFactory) {
@@ -140,8 +140,8 @@ public class ModernFormDialog {
     }
 
     /**
-     * Converte o modal num **inspector só-leitura**: remove o botão "Gravar" e o "Cancelar" passa a
-     * ser o único botão "Fechar". Para visualizar detalhes sem acção de gravação.
+     * Turns the modal into a **read-only inspector**: removes the "Gravar" button and "Cancelar" becomes
+     * the single "Fechar" button. For viewing details without a save action.
      */
     public ModernFormDialog asReadOnly(String closeLabel) {
         buttonRow.remove(saveBtn);
@@ -154,9 +154,9 @@ public class ModernFormDialog {
     }
 
     /**
-     * Acrescenta um botão de acção extra ao rodapé (à esquerda de Cancelar/Gravar). O caller liga
-     * a acção e, se necessário, fecha o modal via {@link #close()}. Ex.: "Rejeitar" no modal de
-     * decisão de aprovações.
+     * Adds an extra action button to the footer (to the left of Cancelar/Gravar). The caller wires
+     * the action and, if needed, closes the modal via {@link #close()}. E.g. "Rejeitar" in the
+     * approval decision modal.
      */
     public ModernFormDialog addActionButton(ModernButton btn) {
         ButtonStyles.dialogExtra(btn);
@@ -181,12 +181,12 @@ public class ModernFormDialog {
         return this;
     }
 
-    /** Fecha o modal por código (para acções extra que terminam o diálogo). */
+    /** Closes the modal programmatically (for extra actions that end the dialog). */
     public void close() {
         dialog.dispose();
     }
 
-    /** Personaliza o botão de confirmação (texto + ícone). Útil quando "Gravar" não é a acção certa. */
+    /** Customises the confirm button (text + icon). Useful when "Gravar" is not the right action. */
     public ModernFormDialog setConfirmButton(String label, String iconCode) {
         saveBtn.setText(label);
         if (iconCode != null) {
@@ -232,7 +232,7 @@ public class ModernFormDialog {
         return dialog;
     }
 
-    /** Mostra o diálogo (bloqueia). Devolve true se Gravar foi acionado com sucesso. */
+    /** Shows the dialog (blocking). Returns true if Gravar was triggered successfully. */
     public boolean showDialog() {
         Component oldGlassPane = null;
         boolean oldGlassVisible = false;
@@ -295,7 +295,7 @@ public class ModernFormDialog {
         return false;
     }
 
-    /** Executa a confirmação do modal programaticamente (ex.: duplo clique ou Enter na tabela). */
+    /** Runs the modal's confirmation programmatically (e.g. double-click or Enter on the table). */
     public void submit() {
         if (saveBtn != null && saveBtn.isVisible() && saveBtn.isEnabled() && saveBtn.getParent() != null) {
             attemptSave();
