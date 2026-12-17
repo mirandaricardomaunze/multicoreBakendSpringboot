@@ -23,7 +23,15 @@ class DialogFitHarnessTest {
             big[0].setSize(5000, 5000); // like the Fecho de Caixa (720x760) on a 1366x720 screen, but on any screen
             big[0].setVisible(true);
         });
-        for (int i = 0; i < 5; i++) SwingUtilities.invokeAndWait(() -> {});
+        // WINDOW_OPENED comes from the window system, so on a virtual display (CI) it can arrive several
+        // event cycles after setVisible. Wait for it, up to 5 s, instead of a fixed number of cycles.
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        boolean[] fitted = new boolean[1];
+        do {
+            SwingUtilities.invokeAndWait(() -> fitted[0] =
+                    big[0].getHeight() <= UiThemeAndWindowSupport.maxModalSize(big[0]).height);
+            if (!fitted[0]) Thread.sleep(20);
+        } while (!fitted[0] && System.nanoTime() < deadline);
         try {
             SwingUtilities.invokeAndWait(() -> {
                 Dimension max = UiThemeAndWindowSupport.maxModalSize(big[0]);
