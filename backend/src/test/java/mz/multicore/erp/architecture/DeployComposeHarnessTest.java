@@ -85,4 +85,20 @@ class DeployComposeHarnessTest {
                     .forEach(line -> assertThat(line).as(workflow).contains("</dev/null"));
         }
     }
+
+    @Test
+    @DisplayName("DC-06: todo o workflow que liga ao VPS espera pelo SSH e o build tem uma cache Maven por job")
+    void ciSurvivesNetworkBlips() throws Exception {
+        // Port 22 on the VPS drops for minutes at a time, and Maven Central answers 429: one blip used to fail
+        // a deploy or the daily validation with nothing wrong in the code.
+        for (String workflow : List.of("build.yml", "validate-production.yml", "offsite-backup.yml",
+                "publish-installer.yml", "load-test.yml")) {
+            assertThat(Files.readString(Path.of("../.github/workflows/" + workflow))).as(workflow)
+                    .contains("ConnectTimeout 20", "ServerAliveInterval 15", "for attempt in $(seq 1 12)",
+                            "SSH ao VPS indisponível", "firewall ou fail2ban");
+        }
+        String build = Files.readString(Path.of("../.github/workflows/build.yml"));
+        assertThat(build).doesNotContain("key: maven-${{ runner.os }}-${{ hashFiles");
+        assertThat(build.split("key: maven-\\$\\{\\{ runner.os }}-\\$\\{\\{ github.job }}", -1)).hasSize(4);
+    }
 }

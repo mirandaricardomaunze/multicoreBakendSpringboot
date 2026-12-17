@@ -25,12 +25,15 @@ jobs:
     # Depois de um build falhado não houve deploy: nada a validar.
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Configure SSH
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          PRODUCTION_URL: ${{ secrets.PRODUCTION_URL }}
         run: |
           set -euo pipefail
           test -n "$VPS_SSH_KEY" || { echo 'VPS_SSH_KEY não está definido'; exit 1; }
@@ -39,6 +42,25 @@ jobs:
           printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/multicore_deploy"
           printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/multicore_deploy" "$HOME/.ssh/known_hosts"
+          # Shared options for every ssh/scp in this job: give up a dead connection after 20 s, and keep long
+          # deploys alive. Then wait for the VPS: port 22 has dropped for minutes at a time, and one timeout
+          # used to fail the whole run.
+          printf '%s\n' 'Host *' '  ConnectTimeout 20' '  ServerAliveInterval 15' '  ServerAliveCountMax 8' > "$HOME/.ssh/config"
+          chmod 600 "$HOME/.ssh/config"
+          for attempt in $(seq 1 12); do
+            if ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+                "$VPS_USER@$VPS_HOST" true; then
+              echo "SSH ao VPS disponível (tentativa $attempt)"; exit 0
+            fi
+            echo "SSH ao VPS indisponível (tentativa $attempt de 12); nova tentativa em 30 s"
+            sleep 30
+          done
+          if curl -fsS -m 15 "$PRODUCTION_URL/actuator/health" >/dev/null 2>&1; then
+            echo "::error::O site responde por HTTPS mas a porta 22 não: firewall ou fail2ban do VPS a bloquear o GitHub."
+          else
+            echo "::error::O VPS não responde por SSH nem por HTTPS: verificar no painel do fornecedor se está ligado."
+          fi
+          exit 1
 
       - name: Run validar-producao.sh on the VPS
         env:
