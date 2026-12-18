@@ -30,7 +30,6 @@ class SoundAlertHarnessTest {
 
     @org.junit.jupiter.api.BeforeAll
     static void setupHeadless() {
-        System.setProperty("java.awt.headless", "true");
         System.setProperty("multicore.test.headless", "true");
     }
 

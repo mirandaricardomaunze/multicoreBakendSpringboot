@@ -5,7 +5,6 @@ import mz.multicore.erp.desktop.client.FinanceApiClient;
 import mz.multicore.erp.gui.components.ActionMenuButton;
 import mz.multicore.erp.gui.components.ModernPanel;
 import mz.multicore.erp.gui.components.QuickPeekPanel;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,11 +26,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 class BankReconciliationUnifiedHarnessTest {
-
-    @BeforeAll
-    static void initHeadless() {
-        System.setProperty("java.awt.headless", "true");
-    }
 
     @Mock
     private BankReconciliationApiClient apiClient;

@@ -9,7 +9,6 @@ import mz.multicore.erp.modules.comercial.dto.ClientDTO;
 import mz.multicore.erp.modules.comercial.dto.CustomerStatementDTO;
 import mz.multicore.erp.modules.purchases.dto.SupplierDTO;
 import mz.multicore.erp.modules.purchases.dto.SupplierStatementDTO;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,11 +29,6 @@ import static org.mockito.Mockito.lenient;
 
 @ExtendWith(MockitoExtension.class)
 class AccountStatementPanelHarnessTest {
-
-    @BeforeAll
-    static void initHeadless() {
-        System.setProperty("java.awt.headless", "true");
-    }
 
     @Mock
     private AccountStatementApiClient statementApiClient;

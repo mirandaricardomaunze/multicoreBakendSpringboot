@@ -2,18 +2,12 @@ package mz.multicore.erp.gui;
 
 import mz.multicore.erp.desktop.client.*;
 import mz.multicore.erp.gui.accounting.AccountingPanel;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class DesktopInitializationTest {
-
-    @BeforeAll
-    static void setupHeadless() {
-        System.setProperty("java.awt.headless", "true");
-    }
 
     @Test
     void testPanelsInitialization() {
