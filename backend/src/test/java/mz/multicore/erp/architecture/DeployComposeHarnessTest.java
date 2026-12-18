@@ -94,7 +94,7 @@ class DeployComposeHarnessTest {
         for (String workflow : List.of("build.yml", "validate-production.yml", "offsite-backup.yml",
                 "publish-installer.yml", "load-test.yml")) {
             assertThat(Files.readString(Path.of("../.github/workflows/" + workflow))).as(workflow)
-                    .contains("ConnectTimeout 20", "ServerAliveInterval 15", "for attempt in $(seq 1 12)",
+                    .contains("ConnectTimeout 20", "ServerAliveInterval 15", "for attempt in $(seq 1 20)",
                             "SSH ao VPS indisponível", "firewall ou fail2ban");
         }
         String build = Files.readString(Path.of("../.github/workflows/build.yml"));
