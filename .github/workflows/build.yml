@@ -208,7 +208,7 @@ jobs:
           if curl -fsS -m 15 "$PRODUCTION_URL/actuator/health" >/dev/null 2>&1; then
             echo "::error::O site responde por HTTPS mas a porta 22 não: firewall ou fail2ban do VPS a bloquear o GitHub."
           else
-            echo "::error::O VPS não responde por SSH nem por HTTPS: verificar no painel do fornecedor se está ligado."
+            echo "::error::Sem SSH nem HTTPS a partir do GitHub: ou o VPS parou, ou a firewall/fail2ban baniu o IP do runner em todas as portas. Ver no painel do fornecedor se o VPS esteve ligado nesta hora."
           fi
           exit 1
 

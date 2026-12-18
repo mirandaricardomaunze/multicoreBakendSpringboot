@@ -58,7 +58,7 @@ jobs:
           if curl -fsS -m 15 "$PRODUCTION_URL/actuator/health" >/dev/null 2>&1; then
             echo "::error::O site responde por HTTPS mas a porta 22 não: firewall ou fail2ban do VPS a bloquear o GitHub."
           else
-            echo "::error::O VPS não responde por SSH nem por HTTPS: verificar no painel do fornecedor se está ligado."
+            echo "::error::Sem SSH nem HTTPS a partir do GitHub: ou o VPS parou, ou a firewall/fail2ban baniu o IP do runner em todas as portas. Ver no painel do fornecedor se o VPS esteve ligado nesta hora."
           fi
           exit 1
 
@@ -80,6 +80,23 @@ jobs:
           ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
             "$VPS_USER@$VPS_HOST" \
             "cd '$DEPLOY_PATH' && ./scripts/validar-producao.sh '$PRODUCTION_URL' '$EXPECTED'"
+
+      # Always: the VPS's own view of its health. When SSH drops it tells a reboot (boot time), an overloaded
+      # VPS (load, memory) and an active fail2ban apart, which the runner alone cannot see.
+      - name: VPS health snapshot
+        if: always()
+        continue-on-error: true
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" bash -s <<'REMOTE'
+          echo "== ligado desde =="; uptime -s; uptime
+          echo "== memória (MB) =="; free -m | head -2
+          echo "== fail2ban =="; systemctl is-active fail2ban 2>/dev/null || echo "não instalado ou parado"
+          echo "== contentores =="; docker ps --format '{{.Names}}: {{.Status}}' </dev/null
+          REMOTE
 
       # Só quando falha: o que o script não mostra (alterações na pasta, backups, últimas execuções).
       - name: Diagnose failures
