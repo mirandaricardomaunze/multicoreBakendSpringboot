@@ -1,7 +1,6 @@
 package mz.multicore.erp.gui;
 
 import mz.multicore.erp.gui.components.UIHelper;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -25,11 +24,6 @@ import static org.junit.jupiter.api.Assertions.*;
  * Double Click and Universal Keyboard Shortcuts on Document Tables.
  */
 public class DocumentTableInteractionHarnessTest {
-
-    @BeforeAll
-    static void initHeadless() {
-        System.setProperty("java.awt.headless", "true");
-    }
 
     private static Path resolvePath(String relativePath) {
         Path p = Path.of(relativePath);

@@ -8,7 +8,6 @@ import mz.multicore.erp.modules.financeira.dto.CashFlowForecastDTO;
 import mz.multicore.erp.modules.performance.dto.SalesGoalProgressDTO;
 import mz.multicore.erp.modules.performance.model.AlertLevel;
 import mz.multicore.erp.modules.performance.model.GoalScope;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -19,11 +18,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.*;
 
 class StrategicPulseWidgetTest {
-
-    @BeforeAll
-    static void initHeadless() {
-        System.setProperty("java.awt.headless", "true");
-    }
 
     @Test
     void testWidgetInstantiationAndFallback() {

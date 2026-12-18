@@ -20,7 +20,6 @@ class SidebarFavoritesHarnessTest {
 
     @BeforeAll
     static void setupHeadless() {
-        System.setProperty("java.awt.headless", "true");
         System.setProperty("multicore.test.headless", "true");
     }
 

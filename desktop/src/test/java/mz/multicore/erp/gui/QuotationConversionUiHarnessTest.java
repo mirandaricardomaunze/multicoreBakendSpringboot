@@ -3,7 +3,6 @@ package mz.multicore.erp.gui;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.gui.pos.PosCartItem;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -21,11 +20,6 @@ import static org.mockito.Mockito.mock;
  * As specified in docs/COTACAO_CONVERSAO_HARNESS.md (UI-CONV-01 to UI-CONV-04).
  */
 public class QuotationConversionUiHarnessTest {
-
-    @BeforeAll
-    static void initHeadless() {
-        System.setProperty("java.awt.headless", "true");
-    }
 
     private static Path resolveSourcePath(String relativePath) {
         Path p = Path.of(relativePath);
