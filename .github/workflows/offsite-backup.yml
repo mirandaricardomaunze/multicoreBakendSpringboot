@@ -66,16 +66,16 @@ jobs:
           printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/multicore_deploy" "$HOME/.ssh/known_hosts"
           # Shared options for every ssh/scp in this job: give up a dead connection after 20 s, and keep long
-          # deploys alive. Then wait for the VPS: port 22 has dropped for minutes at a time, and one timeout
-          # used to fail the whole run.
+          # deploys alive. Then wait for the VPS: fail2ban on the VPS has banned runner IPs on every port, and its
+          # ban lasts 10 min, so wait ~16 min (20 x 50 s) before giving up.
           printf '%s\n' 'Host *' '  ConnectTimeout 20' '  ServerAliveInterval 15' '  ServerAliveCountMax 8' > "$HOME/.ssh/config"
           chmod 600 "$HOME/.ssh/config"
-          for attempt in $(seq 1 12); do
+          for attempt in $(seq 1 20); do
             if ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
                 "$VPS_USER@$VPS_HOST" true; then
               echo "SSH ao VPS disponível (tentativa $attempt)"; exit 0
             fi
-            echo "SSH ao VPS indisponível (tentativa $attempt de 12); nova tentativa em 30 s"
+            echo "SSH ao VPS indisponível (tentativa $attempt de 20); nova tentativa em 30 s"
             sleep 30
           done
           if curl -fsS -m 15 "$PRODUCTION_URL/actuator/health" >/dev/null 2>&1; then
