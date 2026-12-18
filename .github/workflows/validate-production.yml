@@ -95,6 +95,15 @@ jobs:
           echo "== ligado desde =="; uptime -s; uptime
           echo "== memória (MB) =="; free -m | head -2
           echo "== fail2ban =="; systemctl is-active fail2ban 2>/dev/null || echo "não instalado ou parado"
+          # Bans of the last two days, when the deploy user may read them: a banned runner IP explains SSH and
+          # HTTPS dropping together while the VPS itself stays up.
+          if sudo -n true 2>/dev/null; then
+            sudo -n fail2ban-client status 2>&1 | tail -2
+            sudo -n fail2ban-client get sshd bantime 2>&1 | sed 's/^/bantime sshd: /'
+            sudo -n grep -h -E " (Ban|Found) " /var/log/fail2ban.log /var/log/fail2ban.log.1 2>/dev/null | tail -25
+          else
+            echo "sem sudo sem senha: o registo do fail2ban não é legível por este utilizador"
+          fi
           echo "== contentores =="; docker ps --format '{{.Names}}: {{.Status}}' </dev/null
           REMOTE
 
