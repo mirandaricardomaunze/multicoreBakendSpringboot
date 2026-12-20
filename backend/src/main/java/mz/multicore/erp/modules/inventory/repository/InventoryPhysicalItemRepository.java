@@ -15,4 +15,7 @@ public interface InventoryPhysicalItemRepository extends JpaRepository<Inventory
     Optional<InventoryPhysicalItem> findBySessionIdAndProductId(Long sessionId, Long productId);
 
     Optional<InventoryPhysicalItem> findBySessionIdAndBarcode(Long sessionId, String barcode);
+
+    /** The scanned code may be the product's SKU (the item's productCode) when it has no barcode. */
+    Optional<InventoryPhysicalItem> findFirstBySessionIdAndProductCodeIgnoreCase(Long sessionId, String productCode);
 }
