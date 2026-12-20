@@ -2,6 +2,13 @@
 #
 # Requer que {$DOMAIN} seja um domínio público a apontar (registo A) para o IP do VPS,
 # com as portas 80 e 443 abertas. O Caddy trata do certificado e da renovação sozinho.
+# O www.{$DOMAIN} também precisa de DNS (CNAME www -> {$DOMAIN}): sem ele o Caddy não obtém o certificado
+# do www e regista o erro, mas o domínio principal continua a funcionar.
+
+# www: só reencaminha para o domínio principal, para haver uma única origem (sessões e links iguais).
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
 
 {$DOMAIN} {
 	encode gzip

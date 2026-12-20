@@ -148,6 +148,16 @@ class DeployComposeHarnessTest {
     }
 
     @Test
+    @DisplayName("DC-09: o www do domínio reencaminha para o domínio principal")
+    void wwwRedirectsToTheMainDomain() throws Exception {
+        String caddy = Files.readString(Path.of("../deployment/Caddyfile"));
+        assertThat(caddy).contains("www.{$DOMAIN} {", "redir https://{$DOMAIN}{uri} permanent");
+        // The redirect block must not proxy anything: one origin only.
+        String www = caddy.substring(caddy.indexOf("www.{$DOMAIN} {"));
+        assertThat(www.substring(0, www.indexOf('}', www.indexOf("permanent")) + 1)).doesNotContain("reverse_proxy");
+    }
+
+    @Test
     @DisplayName("DC-08: cada serviço tem tecto de memória, o heap do Java é relativo a ele e os builds não correm em paralelo")
     @SuppressWarnings("unchecked")
     void everyServiceHasAMemoryCeiling() throws Exception {
