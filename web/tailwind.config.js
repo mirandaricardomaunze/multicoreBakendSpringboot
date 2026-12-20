@@ -20,6 +20,8 @@ export default {
         brand: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a' },
         // UIHelper.ACCENT (Violet-500) — linha de acento das abas e gradiente da marca
         accent: { DEFAULT: '#8b5cf6', hover: '#7c3aed', blue: '#3b82f6', cyan: '#06b6d4', orange: '#f97316', pink: '#ec4899', sky: '#0ea5e9' },
+        // Cores do logótipo (public/logo.svg): painel da marca no ecrã de entrada
+        logo: { navy: '#101a2e', ink: '#0a1120', orange: '#f47216' },
         // Tokens de tema (Theme.java / ThemeColors.java)
         app: v('bg'),
         surface: v('card'),
