@@ -23,7 +23,8 @@ public final class ReceiptPaymentDialog {
             return;
         }
         PaymentForm form = PaymentForm.create(accounts, invoiceTotal, false,
-                PaymentMethods.Method.CASH, PaymentMethods.Method.BANK_TRANSFER, PaymentMethods.Method.MPESA, PaymentMethods.Method.CARD);
+                PaymentMethods.Method.CASH, PaymentMethods.Method.BANK_TRANSFER, PaymentMethods.Method.MPESA,
+                PaymentMethods.Method.EMOLA, PaymentMethods.Method.CARD);
         JComponent summary = PaymentForm.summary("Fatura", invoiceNumber, "Total", PaymentForm.money(invoiceTotal));
         AtomicReference<BigDecimal> received = new AtomicReference<>();
 

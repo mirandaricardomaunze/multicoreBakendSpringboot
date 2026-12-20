@@ -36,7 +36,8 @@ public final class OutstandingPaymentDialog {
         }
         BigDecimal paid = invoice.amountPaid() == null ? BigDecimal.ZERO : invoice.amountPaid();
         BigDecimal outstanding = invoice.outstandingAmount();
-        PaymentForm form = PaymentForm.create(accounts, outstanding, true, Method.CASH, Method.CARD, Method.BANK_TRANSFER);
+        PaymentForm form = PaymentForm.create(accounts, outstanding, true,
+                Method.CASH, Method.MPESA, Method.EMOLA, Method.CARD, Method.BANK_TRANSFER);
         JComponent summary = PaymentForm.summary(
                 "Fatura", invoice.invoiceNumber(),
                 "Cliente", invoice.buyerName(),

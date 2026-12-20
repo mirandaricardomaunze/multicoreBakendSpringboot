@@ -23,9 +23,11 @@ O responsável achou o "Receber Pagamento" das Contas Correntes amador e sem DRY
 | PG-03 | A conta segue o método: numerário vai para uma conta de caixa, o resto para o banco. Cada conta mostra o saldo. |
 | PG-04 | O valor é validado no próprio campo com o diálogo aberto; o pedido corre fora da interface e, se falhar, o diálogo fica aberto com o erro (`setOnSaveAsync`). |
 | PG-05 | Os estados têm uma só tradução (`UiStatusLabels.humanStatus`); `UiFormComponentStyler` delega nela. |
+| PG-06 | Carteiras móveis (2026-12-20): o recebimento de uma factura e o filtro de recibos oferecem M-Pesa e e-Mola; o pagamento posterior de uma venda a crédito também. Sem operador ligado, a referência do SMS do cliente é obrigatória em M-Pesa e e-Mola onde o diálogo tem o campo Referência (a regra PP-05 do POS); nos outros métodos continua opcional. |
 
 ## Harness
 
 `PaymentsDryHarnessTest`: `pg01_oneWordPerMethodEverywhere`, `pg01_noHandWrittenPaymentCodesOutsideTheCatalogue`,
-`pg02_paymentDialogsShareTheForm`, `pg03_accountFollowsTheMethodAndAmountIsCheckedOnTheField`.
+`pg02_paymentDialogsShareTheForm`, `pg03_accountFollowsTheMethodAndAmountIsCheckedOnTheField`,
+`pg04_receiptsOfferBothMobileWallets`, `pg05_creditSaleCanBePaidByMobileWalletWithReference`.
 `TableStatusPtMzHarnessTest` passa a esperar "Numerário" para CASH.
