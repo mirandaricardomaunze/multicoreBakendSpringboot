@@ -27,7 +27,7 @@ public final class QuickGuidePanel extends JPanel {
                     "No fim do dia, conte o dinheiro da gaveta e carregue em «Fechar Caixa» (F12).")),
             new Section("2. Fazer uma venda", "fas-shopping-basket", UIHelper.ACCENT_BLUE, List.of(
                     "Leia o código de barras (F3) ou procure o artigo pelo nome (F2).",
-                    "Mude a quantidade com F6 ou com as teclas + e −; Delete tira a linha.",
+                    "Mude a quantidade com F6 ou com as teclas + e -; Delete tira a linha.",
                     "Cliente com NUIT na factura: F4. Sem cliente, fica «Consumidor Final».",
                     "F10 para pagar: escolha o método, confirme e o talão sai.")),
             new Section("3. Pagamentos M-Pesa e e-Mola", "fas-mobile-alt", UIHelper.PENDING_YELLOW, List.of(
