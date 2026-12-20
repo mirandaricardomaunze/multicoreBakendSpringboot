@@ -10,8 +10,8 @@ import javax.swing.*;
 import java.math.BigDecimal;
 
 /**
- * Campos e validação do formulário de cliente, separados do diálogo para serem testáveis.
- * O email é opcional (docs/IMPORTACAO_DADOS_SPEC.md §4.1): vazio é aceite e enviado como {@code null}.
+ * Fields and validation of the customer form, separated from the dialog so they are testable.
+ * Email is optional (docs/IMPORTACAO_DADOS_SPEC.md §4.1): empty is accepted and sent as {@code null}.
  */
 final class ClientFormFields {
 
@@ -60,7 +60,7 @@ final class ClientFormFields {
                 "", nameForm, "", taxForm, "", emailForm, "", addressForm, "", termsForm, "", creditForm);
     }
 
-    /** Valida todos os campos (sem curto-circuito, para assinalar todos os erros de uma vez). */
+    /** Validates all fields (no short-circuit, so all errors are flagged at once). */
     boolean validateAll() {
         return nameForm.validateMinLength(3, "Nome")
                 & taxForm.validateNuit()
@@ -75,7 +75,7 @@ final class ClientFormFields {
         return taxIdField.getText().trim();
     }
 
-    /** Email sem espaços, ou {@code null} quando o campo fica vazio. */
+    /** Email without spaces, or {@code null} when the field is empty. */
     String email() {
         String email = emailField.getText().trim();
         return email.isEmpty() ? null : email;

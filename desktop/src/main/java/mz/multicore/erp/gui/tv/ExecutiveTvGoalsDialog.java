@@ -26,8 +26,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Modal "Metas por módulo de negócio" do Painel Executivo, no tema em que o painel está.
- * A gravação continua no {@link BusinessUnitGoalManager}; aqui fica só o desenho.
+ * "Goals per business module" modal of the Executive Dashboard, in the theme the dashboard is in.
+ * Saving remains in {@link BusinessUnitGoalManager}; only the drawing lives here.
  */
 final class ExecutiveTvGoalsDialog {
 
@@ -136,7 +136,7 @@ final class ExecutiveTvGoalsDialog {
             try {
                 sum = sum.add(new BigDecimal(MoneyField.normalize(entry.getValue().getText().trim())));
             } catch (RuntimeException ignored) {
-                // Valor por preencher: não entra na soma; a gravação é que recusa valores inválidos.
+                // Value not yet filled in: it does not enter the sum; it is the save that rejects invalid values.
             }
         }
         return sum;

@@ -15,8 +15,8 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Regista o dinheiro que o fornecedor devolve depois de uma devolução de mercadoria já paga: entra na conta
- * escolhida e abate ao que o fornecedor deve.
+ * Records the money the supplier refunds after a return of goods already paid for: it enters the chosen
+ * account and reduces what is owed to the supplier.
  */
 final class SupplierRefundDialog {
 

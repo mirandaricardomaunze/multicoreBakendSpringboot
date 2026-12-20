@@ -10,9 +10,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Porta de leitura de quebras de stock para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
- * Registo e aprovação passam pelo {@link StockWasteService}. As entidades devolvidas servem só para uso
- * dentro do backend e nunca saem para um Controller.
+ * Stock breakage read port for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Registration and approval go through {@link StockWasteService}. The returned entities are for use
+ * inside the backend only and never leave for a Controller.
  */
 @Service
 @Transactional(readOnly = true)
@@ -24,22 +24,22 @@ public class StockWasteLookup {
         this.wasteRepository = wasteRepository;
     }
 
-    /** Quebras da empresa, das mais recentes para as mais antigas. */
+    /** Company breakages, from newest to oldest. */
     public List<StockWaste> listForCompany(Long companyId) {
         return wasteRepository.findByCompanyIdOrderByCreatedAtDesc(companyId);
     }
 
-    /** Quebras da empresa num estado, das mais recentes para as mais antigas. */
+    /** Company breakages in a given status, from newest to oldest. */
     public List<StockWaste> listForCompanyWithStatus(Long companyId, WasteStatus status) {
         return wasteRepository.findByCompanyIdAndStatusOrderByCreatedAtDesc(companyId, status);
     }
 
-    /** Quebras da empresa criadas no intervalo [from, to], das mais recentes para as mais antigas. */
+    /** Company breakages created in the interval [from, to], from newest to oldest. */
     public List<StockWaste> listForCompanyInPeriod(Long companyId, LocalDateTime from, LocalDateTime to) {
         return wasteRepository.findByCompanyIdAndPeriod(companyId, from, to);
     }
 
-    /** Todas as quebras de todas as empresas (auditoria forense global, sem empresa activa). */
+    /** All breakages of all companies (global forensic audit, without an active company). */
     public List<StockWaste> listAll() {
         return wasteRepository.findAll();
     }

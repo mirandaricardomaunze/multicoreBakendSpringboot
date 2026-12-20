@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Endpoints de plataforma para gerir empresas. Protegidos pelo caminho /api/platform/** (superadmin). */
+/** Platform endpoints for managing companies. Protected by the path /api/platform/** (superadmin). */
 @RestController
 @RequestMapping("/api/platform/companies")
 public class PlatformCompanyController {
@@ -53,7 +53,7 @@ public class PlatformCompanyController {
         return platformCompanyService.updateCompany(id, request);
     }
 
-    /** Logótipo da empresa (imagem já reduzida no cliente), para os cabeçalhos dos documentos. */
+    /** Company logo (image already reduced on the client), for document headers. */
     @PostMapping(value = "/{id}/logo", consumes = org.springframework.http.MediaType.APPLICATION_OCTET_STREAM_VALUE)
     public void uploadLogo(@PathVariable Long id, @RequestBody byte[] logo) {
         platformCompanyService.updateCompanyLogo(id, logo);

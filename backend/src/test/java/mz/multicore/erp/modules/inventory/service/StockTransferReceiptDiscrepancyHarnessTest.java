@@ -41,8 +41,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
- * Harness de {@code docs/STOCK_TRANSFER_RECEIPT_DISCREPANCY_SPEC.md}: na recepção, o recebido entra
- * no destino e a diferença volta à origem com o mesmo lote e validade; nada se perde.
+ * Harness of {@code docs/STOCK_TRANSFER_RECEIPT_DISCREPANCY_SPEC.md}: on receipt, what was received enters
+ * the destination and the difference returns to the source with the same batch and expiry; nothing is lost.
  */
 class StockTransferReceiptDiscrepancyHarnessTest {
 

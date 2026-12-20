@@ -11,7 +11,7 @@ import mz.multicore.erp.modules.comercial.dto.InvoiceDTO;
 import javax.swing.*;
 
 /**
- * Utilitário para fluxo de impressão térmica de recibos no POS.
+ * Utility for the POS receipt thermal-printing flow.
  */
 public final class PosReceiptPrinter {
     private PosReceiptPrinter() {}

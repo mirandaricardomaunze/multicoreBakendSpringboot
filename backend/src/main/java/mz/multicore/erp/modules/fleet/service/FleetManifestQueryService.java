@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-/** Consultas tenant-scoped, actualização de estado e projecção DTO de manifestos de carga. */
+/** Tenant-scoped queries, status updates and DTO projection of cargo manifests. */
 @Component
 public class FleetManifestQueryService {
 

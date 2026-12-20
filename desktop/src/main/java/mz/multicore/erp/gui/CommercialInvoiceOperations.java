@@ -20,8 +20,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Operações e ciclo de vida de faturas do módulo comercial:
- * listagem paginada, verificação de vias de impressão, liquidação, anulação e exportação.
+ * Operations and lifecycle of invoices in the commercial module:
+ * paginated listing, checking print copies, settlement, cancellation and export.
  */
 final class CommercialInvoiceOperations {
 

@@ -29,10 +29,10 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes da orquestração de sessões de contagem (IC-01..05): criar DRAFT com linha por artigo,
- * aplicar (só as linhas contadas geram ajuste e a sessão fecha), guardas de estado, cancelar.
- * Dependências mockadas; {@code InventoryService.adjustStock} é o já testado — aqui verifica-se a
- * orquestração, não o ajuste em si.
+ * Tests of count session orchestration (IC-01..05): create DRAFT with one line per item,
+ * apply (only counted lines generate an adjustment and the session closes), state guards, cancel.
+ * Dependencies mocked; {@code InventoryService.adjustStock} is already tested; here the
+ * orchestration is verified, not the adjustment itself.
  */
 class InventoryCountServiceTest {
 
@@ -113,8 +113,8 @@ class InventoryCountServiceTest {
 
     @Test
     void applySession_linhaContadaIgualAoSistema_naoGeraAjuste() {
-        // p1 contado 10 = sistema 10 (sem diferença → não chama adjustStock, que rejeitaria delta zero);
-        // p2 contado 3 ≠ sistema 5 → gera ajuste. Aplica na mesma (não faz rollback).
+        // p1 counted 10 = system 10 (no difference → does not call adjustStock, which would reject a zero delta);
+        // p2 counted 3 ≠ system 5 → generates an adjustment. Applies anyway (no rollback).
         InventoryCount count = draftWith(line(p1, new BigDecimal("10")), line(p2, new BigDecimal("3")));
         when(inventoryCountRepository.findByIdForUpdate(5L)).thenReturn(Optional.of(count));
         when(inventoryService.getStocksByWarehouse(WAREHOUSE_ID))

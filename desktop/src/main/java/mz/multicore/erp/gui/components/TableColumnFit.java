@@ -6,8 +6,8 @@ import java.awt.Component;
 import java.util.regex.Pattern;
 
 /**
- * Ajusta as colunas ao conteúdo. Valores, datas e estados nunca são cortados: um número sem os
- * últimos dígitos lê-se mal. O texto livre fica com o espaço que sobra e mostra reticências.
+ * Fits the columns to their content. Values, dates and statuses are never cut off: a number missing its
+ * last digits is misread. Free text gets the remaining space and shows an ellipsis.
  */
 final class TableColumnFit {
 
@@ -43,7 +43,7 @@ final class TableColumnFit {
         }
     }
 
-    /** Numa empresa sem unidades de negócio, a coluna só repetiria "—" em todas as linhas. */
+    /** In a company without business units, the column would only repeat "—" on every row. */
     private static boolean hideUnusedBusinessUnit(JTable table, TableColumn tableColumn, int column) {
         if (!BUSINESS_UNIT.equals(table.getColumnName(column))) return false;
         boolean unused = table.getRowCount() > 0;

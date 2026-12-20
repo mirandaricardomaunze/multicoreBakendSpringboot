@@ -10,9 +10,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Registo de retenção na fonte aplicada ao pagar a um fornecedor /
- * prestador de serviços. O sistema mantém o histórico para a declaração
- * mensal entregue à Autoridade Tributária.
+ * Record of withholding tax applied when paying a supplier /
+ * service provider. The system keeps the history for the monthly
+ * return submitted to the Tax Authority ("Autoridade Tributária").
  */
 @Entity
 @Table(name = "withholding_records")
@@ -59,5 +59,5 @@ public class WithholdingRecord extends BaseEntity {
     private String status = "PENDING";    // PENDING / DELIVERED / CANCELLED
 
     @Column(name = "delivered_at")
-    private LocalDate deliveredAt;        // Data em que foi entregue à AT
+    private LocalDate deliveredAt;        // Date on which it was remitted to the AT
 }

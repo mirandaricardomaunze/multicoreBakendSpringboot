@@ -3,9 +3,9 @@ package mz.multicore.erp.modules.dashboard.dto;
 import java.math.BigDecimal;
 
 /**
- * DTO consolidado do Pulso Operacional & Industrial 360° para o Dashboard.
- * Agrega métricas estratégicas em tempo real dos 4 módulos empresariais:
- * Manufatura, Frotas, Faturação Recorrente e Ativos Fixos.
+ * Consolidated DTO of the 360° Operational & Industrial Pulse for the Dashboard.
+ * Aggregates real-time strategic metrics from the 4 business modules:
+ * Manufacturing, Fleet, Recurring Billing and Fixed Assets.
  */
 public record OperationalPulseDTO(
         ManufacturingPulse manufacturing,

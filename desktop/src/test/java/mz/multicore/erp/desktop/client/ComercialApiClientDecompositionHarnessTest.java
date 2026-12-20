@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Harness de validação estrutural da decomposição de ComercialApiClient (Fase 93).
- * Valida limites estritos de linhas, ausência de JOptionPane e delegação canónica para os 6 clientes especializados.
+ * Structural validation harness for the decomposition of ComercialApiClient (Phase 93).
+ * Validates strict line limits, absence of JOptionPane and canonical delegation to the 6 specialised clients.
  */
 class ComercialApiClientDecompositionHarnessTest {
 

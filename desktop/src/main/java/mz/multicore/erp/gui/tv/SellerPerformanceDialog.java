@@ -20,8 +20,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Modal executivo de desempenho e ranking da força de vendas, a partir das faturas do período.
- * Abre na moldura e no tema actual do Painel Executivo ({@link ExecutiveTvDialog}).
+ * Executive modal of sales force performance and ranking, from the period's invoices.
+ * Opens in the frame and current theme of the Executive Dashboard ({@link ExecutiveTvDialog}).
  */
 public final class SellerPerformanceDialog {
 
@@ -36,7 +36,7 @@ public final class SellerPerformanceDialog {
                 .content(buildContent(invoices, period, lightMode)).closeOnly("Fechar").show(920, 620);
     }
 
-    /** Conteúdo do modal, no tema indicado (testável sem abrir a janela). */
+    /** Modal content, in the given theme (testable without opening the window). */
     static JPanel buildContent(List<InvoiceDTO> invoices, String period, boolean lightMode) {
         List<SellerStats> stats = rank(invoices);
         BigDecimal teamTotal = stats.stream().map(SellerStats::totalBilled).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -66,7 +66,7 @@ public final class SellerPerformanceDialog {
         return content;
     }
 
-    /** Vendas por operador do período, da maior para a menor. Sem operador conta como "Balcão / Geral". */
+    /** Sales per operator for the period, from largest to smallest. Without an operator counts as "Balcão / Geral". */
     static List<SellerStats> rank(List<InvoiceDTO> invoices) {
         Map<String, BigDecimal> revenue = new HashMap<>();
         Map<String, Integer> counts = new HashMap<>();

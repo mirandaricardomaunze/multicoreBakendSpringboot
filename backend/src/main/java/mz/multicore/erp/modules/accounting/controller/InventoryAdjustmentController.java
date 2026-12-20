@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Acerto das contas de existências ao stock físico (inventário inicial e desvios). Só HTTP. */
+/** Adjustment of the inventory accounts to physical stock (opening inventory and deviations). HTTP only. */
 @RestController
 @RequestMapping("/api/accounting")
 public class InventoryAdjustmentController {

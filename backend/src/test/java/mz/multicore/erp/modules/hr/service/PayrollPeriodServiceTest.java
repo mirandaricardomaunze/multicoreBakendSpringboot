@@ -25,7 +25,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** B8.6 do harness do RH (RHC-74): o mês da folha fecha. */
+/** B8.6 of the HR harness (RHC-74): the payroll month closes. */
 class PayrollPeriodServiceTest {
 
     private static final Long COMPANY = 7L;
@@ -57,7 +57,7 @@ class PayrollPeriodServiceTest {
 
     @Test
     void aPeriodWithNoRowIsOpen() {
-        // Não se exige um passo de abertura que ninguém sabe que existe — mesma decisão do TimeSheet.
+        // No opening step is required that nobody knows exists; same decision as TimeSheet.
         when(periodRepository.findByCompanyIdAndYearAndMonth(COMPANY, 2026, 8))
                 .thenReturn(Optional.empty());
 
@@ -89,7 +89,7 @@ class PayrollPeriodServiceTest {
 
     @Test
     void reopeningWithoutAReason_isRefused() {
-        // Um fecho que se desfaz em silêncio não protege nada.
+        // A close that is silently undone protects nothing.
         var ex = assertThrows(BusinessRuleException.class, () -> service.reopen(2026, 8, "  "));
 
         assertTrue(ex.getMessage().contains("motivo"));

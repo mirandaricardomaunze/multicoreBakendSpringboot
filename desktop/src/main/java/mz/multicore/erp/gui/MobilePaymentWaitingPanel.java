@@ -12,7 +12,7 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Painel visual de espera por autorização PIN (Push USSD) com contagem regressiva e progresso.
+ * Visual panel waiting for PIN authorisation (USSD Push) with countdown and progress.
  */
 public final class MobilePaymentWaitingPanel extends ModernPanel {
 

@@ -8,10 +8,10 @@ import java.nio.file.Path;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Harness estrutural da SPEC-EDITABLE-DOCUMENT-EDITORS-001.
+ * Structural harness for SPEC-EDITABLE-DOCUMENT-EDITORS-001.
  *
- * <p>As regras financeiras e de estado são exercitadas nos testes dos Services; este harness
- * protege a integração UI/HTTP e impede regressões para formulários modais nos fluxos activos.</p>
+ * <p>The financial and state rules are exercised in the Services tests; this harness
+ * protects the UI/HTTP integration and prevents regressions to modal forms in the active flows.</p>
  */
 class EditableDocumentEditorsHarnessTest {
 

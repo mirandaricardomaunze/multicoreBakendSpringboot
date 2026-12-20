@@ -62,8 +62,8 @@ public class ProcurementPostingHandler {
     }
 
     /**
-     * Débito 2201 pela baixa da dívida (câmbio do documento), crédito da tesouraria pelo que saiu (câmbio do
-     * pagamento) e a diferença a débito de 6601 (perda) ou a crédito de 7601 (ganho) — SPEC §3.4.
+     * Debit 2201 for the debt write-off (document exchange rate), credit the treasury for what went out (payment
+     * exchange rate) and the difference debited to 6601 (loss) or credited to 7601 (gain), SPEC §3.4.
      */
     public void postSupplierPayment(SupplierPaymentRegisteredEvent event) {
         if (!postingHelper.canPost(event.companyId())) return;
@@ -87,7 +87,7 @@ public class ProcurementPostingHandler {
         journalService.save(entry, event.companyId());
     }
 
-    /** Positiva: o pagamento custou mais do que a dívida baixou (perda); negativa: custou menos (ganho). */
+    /** Positive: the payment cost more than the debt written off (loss); negative: it cost less (gain). */
     private void addExchangeDifference(JournalEntry entry, Long companyId, BigDecimal difference) {
         if (difference.signum() > 0) {
             entry.addLine(JournalLine.debit(postingHelper.account(companyId, PgcNirfChart.EXCHANGE_LOSS),

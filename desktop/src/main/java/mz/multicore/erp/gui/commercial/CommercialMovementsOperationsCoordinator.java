@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Coordenador de operações visuais e de exportação para a consulta de movimentos comerciais.
+ * Coordinator of visual and export operations for the commercial movements query.
  */
 public final class CommercialMovementsOperationsCoordinator {
 
@@ -22,7 +22,7 @@ public final class CommercialMovementsOperationsCoordinator {
     }
 
     public static void populatePeek(QuickPeekPanel peek, JTable table, DefaultTableModel model, int mr) {
-        int row = mr; // o controlador já entrega a linha do modelo
+        int row = mr; // the controller already delivers the model row
         peek.setHeaderIcon("fas-exchange-alt", UIHelper.ACCENT_BLUE);
         peek.setTitle(String.valueOf(model.getValueAt(row, 0)) + " " + model.getValueAt(row, 1));
         peek.setSubtitle("Entidade: " + model.getValueAt(row, 2) + " • " + model.getValueAt(row, 6));

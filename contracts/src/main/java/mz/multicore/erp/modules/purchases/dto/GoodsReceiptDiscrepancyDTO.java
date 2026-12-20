@@ -5,7 +5,7 @@ import mz.multicore.erp.modules.purchases.model.DiscrepancyType;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** Uma ocorrência da conferência à chegada. */
+/** One discrepancy found in the goods-receipt check. */
 public record GoodsReceiptDiscrepancyDTO(
         Long id,
         String orderNumber,

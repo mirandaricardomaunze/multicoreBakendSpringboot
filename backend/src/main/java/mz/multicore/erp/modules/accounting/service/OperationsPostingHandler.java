@@ -17,8 +17,8 @@ import java.time.LocalDate;
 import static mz.multicore.erp.modules.accounting.service.PostingHelper.safe;
 
 /**
- * Escrituração contabilística de recursos humanos (salários e guias fiscais), produção industrial,
- * depreciação de activos e consumo de combustível da frota.
+ * Accounting entries for human resources (salaries and tax slips), industrial production,
+ * asset depreciation and fleet fuel consumption.
  */
 @Service
 public class OperationsPostingHandler {

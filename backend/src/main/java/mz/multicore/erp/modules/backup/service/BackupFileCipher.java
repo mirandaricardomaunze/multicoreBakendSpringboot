@@ -23,9 +23,9 @@ import java.util.Arrays;
 import java.util.Base64;
 
 /**
- * Cifra os backups físicos com AES-256-GCM, por blocos, para ficheiros grandes não ocuparem a memória.
- * Cada bloco autentica a sua posição e se é o último, por isso trocar ou cortar blocos é detectado.
- * Usa a chave dos anexos: sem ela, o backup não se restaura, por isso tem de existir cópia fora do servidor.
+ * Encrypts physical backups with AES-256-GCM, in blocks, so large files do not occupy memory.
+ * Each block authenticates its position and whether it is the last, so swapping or truncating blocks is detected.
+ * Uses the attachments key: without it, the backup cannot be restored, so a copy must exist outside the server.
  */
 @Component
 public class BackupFileCipher {
@@ -76,7 +76,7 @@ public class BackupFileCipher {
         }
     }
 
-    /** Para ficheiros pequenos que se lêem sem nunca passar para o disco em claro. */
+    /** For small files that are read without ever passing to disk in plain form. */
     public byte[] decryptToMemory(Path encrypted) {
         var out = new java.io.ByteArrayOutputStream();
         try (DataInputStream in = new DataInputStream(Files.newInputStream(encrypted))) {
@@ -87,7 +87,7 @@ public class BackupFileCipher {
         }
     }
 
-    /** Confirma que todos os blocos se lêem com a chave actual, sem escrever o conteúdo em disco. */
+    /** Confirms that all blocks read with the current key, without writing the content to disk. */
     public void verify(Path encrypted) {
         try (DataInputStream in = new DataInputStream(Files.newInputStream(encrypted))) {
             readAll(in, java.io.OutputStream.nullOutputStream());

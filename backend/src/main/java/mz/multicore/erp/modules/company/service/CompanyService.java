@@ -38,8 +38,8 @@ public class CompanyService {
     }
 
     /**
-     * Resolve a empresa do tenant activo para associações entre agregados.
-     * Mantém o acesso ao Repository dentro do domínio company.
+     * Resolves the active tenant's company for associations between aggregates.
+     * Keeps Repository access inside the company domain.
      */
     @Transactional(readOnly = true)
     public Company getCurrentCompanyReference(Long companyId) {
@@ -49,8 +49,8 @@ public class CompanyService {
     }
 
     /**
-     * Comando de escrita para os outros módulos (plataforma, armazéns, seeders): gravam a empresa por
-     * aqui, nunca pelo {@link CompanyRepository} (docs/MODULE_DECOUPLING_SPEC.md §2).
+     * Write command for the other modules (platform, warehouses, seeders): they save the company
+     * through here, never through {@link CompanyRepository} (docs/MODULE_DECOUPLING_SPEC.md §2).
      */
     @Transactional
     public Company saveCompany(Company company) {

@@ -16,14 +16,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Stock em trânsito: transferência em 2 passos (despacho na origem, recepção no destino).
- * Ver {@code docs/STOCK_IN_TRANSIT_SPEC.md} e
+ * In-transit stock: 2-step transfer (dispatch at the source, receipt at the destination).
+ * See {@code docs/STOCK_IN_TRANSIT_SPEC.md} and
  * {@code docs/STOCK_TRANSFER_TRANSIT_SERVICE_DECOMPOSITION_SPEC.md}.
  *
- * <p>Invariante: {@code saída da origem = entrada no destino + em trânsito}. O despacho só tira da
- * origem; a recepção só põe no destino. Colaborador separado de {@link StockTransferService}, que
- * apenas o invoca na aprovação de guias com {@code requiresReceipt}. Esta classe é uma fachada que
- * delega em {@link StockTransferDispatchService} e {@link StockTransferReceiptService}.
+ * <p>Invariant: {@code outflow from source = inflow at destination + in transit}. Dispatch only takes from the
+ * source; receipt only puts into the destination. Separate collaborator from {@link StockTransferService}, which
+ * only invokes it when approving notes with {@code requiresReceipt}. This class is a facade that
+ * delegates to {@link StockTransferDispatchService} and {@link StockTransferReceiptService}.
  */
 @Service
 public class StockTransferTransitService {
@@ -61,21 +61,21 @@ public class StockTransferTransitService {
     }
 
     /**
-     * Retira o stock da origem (FEFO) e põe a guia {@code IN_TRANSIT}. Não toca no destino.
-     * Chamado pela aprovação; a validação de papel e de estado é feita por quem chama.
+     * Removes stock from the source (FEFO) and sets the note to {@code IN_TRANSIT}. Does not touch the destination.
+     * Called by the approval; role and state validation is done by the caller.
      */
     @Transactional
     public void dispatch(StockTransfer transfer, String dispatcher) {
         dispatchService.dispatch(transfer, dispatcher);
     }
 
-    /** O armazém de destino confirma a recepção integral: só agora o stock entra no destino. */
+    /** The destination warehouse confirms full receipt; only now does the stock enter the destination. */
     @Transactional
     public StockTransferDTO receive(Long id, String notes) {
         return receive(id, notes, List.of());
     }
 
-    /** Recepção conferida no destino; linhas não indicadas são recebidas na íntegra. */
+    /** Verified receipt at the destination; lines not listed are received in full. */
     @Transactional
     public StockTransferDTO receive(Long id, String notes, List<ReceiveStockTransferRequest.ReceiveLine> receiptLines) {
         return receive(id, notes, receiptLines, null);

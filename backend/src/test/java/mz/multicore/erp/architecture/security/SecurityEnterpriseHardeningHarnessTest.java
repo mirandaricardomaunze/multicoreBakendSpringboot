@@ -233,7 +233,7 @@ class SecurityEnterpriseHardeningHarnessTest {
                 .extracting("authority")
                 .containsExactly("ROLE_ADMIN");
 
-        // Após conclusão do pedido, limpa tanto CurrentUserContext quanto SecurityContext
+        // After the request completes, clears both CurrentUserContext and SecurityContext
         securityInterceptor.afterCompletion(request, response, new Object(), null);
         assertNull(CurrentUserContext.findCurrentUser());
         assertEquals("", CurrentUserContext.getRole());

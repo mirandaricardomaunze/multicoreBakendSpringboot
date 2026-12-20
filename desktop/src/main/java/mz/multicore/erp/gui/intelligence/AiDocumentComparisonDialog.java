@@ -9,7 +9,7 @@ import java.awt.*;
 import java.util.Objects;
 
 /**
- * Diálogo modal para comparação lado a lado entre duas versões de documento de inteligência.
+ * Modal dialog for side-by-side comparison of two versions of an intelligence document.
  */
 public final class AiDocumentComparisonDialog {
 

@@ -30,13 +30,13 @@ class DialogChromeHarnessTest {
     private static final Path GUI = Path.of("src/main/java/mz/multicore/erp/gui");
 
     /**
-     * Fora da regra, de propósito: o Painel Executivo (tema próprio), a pesquisa global (paleta de comandos, sem
-     * cabeçalho nem rodapé), as fichas e mensagens que já desenham a mesma moldura, e ficheiros que só citam JDialog.
+     * Outside the rule, on purpose: the Painel Executivo (own theme), global search (command palette, with no
+     * header or footer), the detail sheets and messages that already draw the same frame, and files that only mention JDialog.
      */
     private static final Set<String> OWN_FRAME = Set.of("GlobalSearchDialog.java", "ModernFormDialog.java",
             "ModernMessageDialog.java", "UiAsyncTaskSupport.java", "StockProductDetailHeroBuilder.java");
 
-    /** Os botões do Pagamento Móvel estão nos painéis de cada passo (iniciar / à espera), não num rodapé. */
+    /** The Pagamento Móvel buttons are in each step's panels (start / waiting), not in a footer. */
     private static final Set<String> NO_FOOTER = Set.of("MobilePaymentModal.java");
 
     @Test

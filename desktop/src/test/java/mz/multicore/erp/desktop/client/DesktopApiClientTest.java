@@ -18,14 +18,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
- * Teste de contrato da camada HTTP partilhada por TODOS os clientes tipados do desktop
- * ({@link DesktopApiClient}). Não abre o Spring nem faz rede — o {@link HttpClient} é mockado.
- * Ver DESKTOP_THIN_CLIENT_HARNESS (TC-01..05).
+ * Contract test of the HTTP layer shared by ALL typed desktop clients
+ * ({@link DesktopApiClient}). It neither starts Spring nor uses the network — the {@link HttpClient} is mocked.
+ * See DESKTOP_THIN_CLIENT_HARNESS (TC-01..05).
  */
 class DesktopApiClientTest {
 
     private HttpClient httpClient;
-    private DesktopApiClient client;      // com sessão activa (token + empresa)
+    private DesktopApiClient client;      // with an active session (token + company)
     private DesktopApiClient anonymous;   // sem sessão (fluxo de login)
 
     @BeforeEach
@@ -56,7 +56,7 @@ class DesktopApiClientTest {
         return captor.getValue();
     }
 
-    // TC-01 — GET leva token + empresa nos cabeçalhos e parseia o corpo.
+    // TC-01 — GET carries token + company in the headers and parses the body.
     @Test
     void get_sendsAuthAndCompanyHeaders_andParsesBody() throws Exception {
         stubResponse(200, "{\"id\":1,\"name\":\"Ana\"}");
@@ -96,7 +96,7 @@ class DesktopApiClientTest {
         assertEquals("application/json", req.headers().firstValue("Content-Type").orElse(null));
     }
 
-    // TC-04 — resposta não-2xx vira ApiClientException com a mensagem do servidor.
+    // TC-04 — a non-2xx response becomes ApiClientException with the server's message.
     @Test
     void nonSuccess_throwsApiClientExceptionWithServerMessage() throws Exception {
         stubResponse(400, "{\"message\":\"Regra de negócio violada.\"}");
@@ -107,7 +107,7 @@ class DesktopApiClientTest {
         assertEquals(400, ex.getStatusCode());
     }
 
-    // TC-05 — sem sessão (login) não vai cabeçalho Authorization.
+    // TC-05 — without a session (login) no Authorization header is sent.
     @Test
     void noSession_omitsAuthorizationHeader() throws Exception {
         stubResponse(200, "{\"id\":1,\"name\":\"X\"}");
@@ -118,7 +118,7 @@ class DesktopApiClientTest {
         assertTrue(req.headers().firstValue("Authorization").isEmpty());
     }
 
-    // TC-06 — o pacote de produção precisa do módulo JSR-310 para interpretar a validade do login.
+    // TC-06 — the production bundle needs the JSR-310 module to interpret the login expiry.
     @Test
     void get_parsesJavaTimeInstant_usedByLoginResponse() throws Exception {
         stubResponse(200, "{\"expiresAt\":\"2026-08-29T03:34:43.054107300Z\"}");
@@ -161,7 +161,7 @@ class DesktopApiClientTest {
         assertTrue(req.headers().allValues("Accept").contains("application/pdf"));
     }
 
-    // SE-01/SE-02 — 401 com sessão: mensagem de sessão terminada e um só aviso por token.
+    // SE-01/SE-02 — 401 with a session: session-ended message and a single notice per token.
     @Test
     void unauthorizedWithSession_reportsExpiryOnce_andExplains() throws Exception {
         java.util.concurrent.atomic.AtomicInteger notices = new java.util.concurrent.atomic.AtomicInteger();
@@ -180,7 +180,7 @@ class DesktopApiClientTest {
         }
     }
 
-    // SE-03 — 401 sem sessão (login) mantém a mensagem do servidor e não força logout.
+    // SE-03 — 401 without a session (login) keeps the server's message and does not force logout.
     @Test
     void unauthorizedWithoutSession_keepsServerMessage() throws Exception {
         java.util.concurrent.atomic.AtomicInteger notices = new java.util.concurrent.atomic.AtomicInteger();

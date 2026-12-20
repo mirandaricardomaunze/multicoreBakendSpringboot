@@ -96,11 +96,11 @@ class SystemAlertHarnessTest {
         boolean first = emailService.sendCriticalAlert("Storage", "Tenant X", "Disco a 95%", "admin@multicore.co.mz");
         assertThat(first).isTrue();
 
-        // Segundo envio imediato deve ser suprimido pelo cooldown
+        // A second immediate send must be suppressed by the cooldown
         boolean second = emailService.sendCriticalAlert("Storage", "Tenant X", "Disco a 96%", "admin@multicore.co.mz");
         assertThat(second).isFalse();
 
-        // Envio para outro subsistema deve passar
+        // A send to another subsystem must go through
         boolean third = emailService.sendCriticalAlert("Memory", "Tenant X", "Heap a 92%", "admin@multicore.co.mz");
         assertThat(third).isTrue();
     }

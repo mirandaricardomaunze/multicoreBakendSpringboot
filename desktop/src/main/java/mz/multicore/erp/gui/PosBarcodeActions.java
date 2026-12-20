@@ -20,7 +20,7 @@ final class PosBarcodeActions {
         if (code.isEmpty()) return;
 
         // 1) Etiqueta de balança (código de barras de medida variável): resolve o artigo pelo PLU e
-        //    adiciona ao carrinho já com o peso lido. Se não for etiqueta de balança, segue o caminho normal.
+        //    adds to the cart already with the weight read. If it is not a scale label, the normal path follows.
         var scale = owner.scaleBarcodeParser.parse(code);
         if (scale.isPresent()) {
             handleScaleScan(scale.get());
@@ -44,9 +44,9 @@ final class PosBarcodeActions {
     }
 
     /**
-     * Trata uma etiqueta de balança já interpretada: resolve o artigo pelo PLU (guardado no campo
-     * "Código de barras" do produto pesado), calcula a quantidade em quilos — directamente do peso
-     * embutido, ou derivada do preço total quando a balança embute o preço — e adiciona ao carrinho.
+     * Handles an already-parsed scale label: resolves the item by PLU (stored in the weighed product's
+     * "Código de barras" field), calculates the quantity in kilos, either directly from the embedded
+     * weight or derived from the total price when the scale embeds the price, and adds it to the cart.
      */
     private void handleScaleScan(mz.multicore.erp.modules.pos.scale.ScaleBarcode scale) {
         UIHelper.loadAsync(owner, () -> resolveWeighedProduct(scale.itemCode()), item -> {
@@ -104,7 +104,7 @@ final class PosBarcodeActions {
         owner.barcodeField.requestFocusInWindow();
     }
 
-    /** Resolve o artigo pesado pelo PLU: tenta o código tal-e-qual e depois sem zeros à esquerda. */
+    /** Resolves the weighed item by PLU: tries the code as-is and then without leading zeros. */
     private mz.multicore.erp.modules.comercial.dto.POSCatalogItemDTO resolveWeighedProduct(String itemCode) {
         Long warehouseId = owner.getSelectedWarehouseId();
         var product = owner.comercialApiClient.findPOSCatalogItemByBarcode(itemCode, warehouseId);
@@ -118,9 +118,9 @@ final class PosBarcodeActions {
     }
 
     /**
-     * Adiciona um artigo <b>vendido ao peso</b> com a quantidade (kg) lida da balança. Faz merge com
-     * uma linha existente do mesmo artigo (soma o peso), aplica a melhor promoção para a quantidade e
-     * deixa o cálculo de dinheiro à engine (preço/kg × kg, IVA por unidade), como qualquer outra linha.
+     * Adds an item <b>sold by weight</b> with the quantity (kg) read from the scale. Merges with
+     * an existing line for the same item (adds the weight), applies the best promotion for the quantity and
+     * leaves the money calculation to the engine (price/kg × kg, VAT per unit), like any other line.
      */
     private void addWeighedProductToCart(ProductDTO product, BigDecimal qtyKg) {
         if (!owner.isProductSellable(product)) {
@@ -187,9 +187,9 @@ final class PosBarcodeActions {
     // ─── Form-layout helpers ────────────────────────────────────────────────────
 
     /**
-     * Painel para colocar dentro de um {@link JScrollPane} vertical: acompanha a largura do viewport
-     * (sem scroll horizontal) e só permite scroll vertical quando o conteúdo é mais alto que o viewport
-     * (caso contrário, estica para preencher a altura — a tabela usa o espaço disponível).
+     * Panel to place inside a vertical {@link JScrollPane}: follows the viewport width
+     * (no horizontal scroll) and only allows vertical scroll when the content is taller than the viewport
+     * (otherwise it stretches to fill the height, so the table uses the available space).
      */
     private static final class VScrollPanel extends JPanel implements Scrollable {
         VScrollPanel(LayoutManager lm) { super(lm); setOpaque(false); }

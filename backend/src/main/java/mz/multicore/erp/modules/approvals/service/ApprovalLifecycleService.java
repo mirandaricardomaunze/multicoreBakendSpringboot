@@ -17,8 +17,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Ciclo de vida transacional de pedidos de aprovação: submissão com alçada, aprovação com verificação
- * de perfil hierárquico, rejeição fundamentada, cancelamento automático e disparo de callbacks.
+ * Transactional lifecycle of approval requests: submission with threshold, approval with hierarchical-role
+ * check, reasoned rejection, automatic cancellation and callback dispatch.
  */
 @Service
 public class ApprovalLifecycleService {
@@ -103,7 +103,7 @@ public class ApprovalLifecycleService {
     public ApprovalRequestDTO approveRequest(Long requestId, String comments) {
         ApprovalRequest request = pendingForDecision(requestId, "");
         String userRole = CurrentUserContext.getRole();
-        // Segregação de funções: quem pediu não aprova. O ADMIN fica de fora para uma loja com um só responsável.
+        // Segregation of duties: whoever requested does not approve. ADMIN is exempt so a store with a single manager still works.
         if (!"ADMIN".equalsIgnoreCase(userRole) && request.getSubmitter() != null
                 && request.getSubmitter().equalsIgnoreCase(CurrentUserContext.getUsername())) {
             throw new BusinessRuleException("Não pode aprovar um pedido que submeteu. Peça a outro gerente ou a um administrador.");
@@ -153,14 +153,14 @@ public class ApprovalLifecycleService {
         return pendingFor(documentType, documentId).stream().map(ApprovalRequest::getId).findFirst();
     }
 
-    /** A aprovação mais recente foi de uma pessoa, e não da Green Lane (que grava o perfil "NONE"). */
+    /** The most recent approval was by a person, and not by the Green Lane (which stores the role "NONE"). */
     @Transactional(readOnly = true)
     public boolean wasApprovedByPerson(String documentType, Long documentId) {
         return requestRepository.findFirstByCompanyIdAndDocumentTypeAndDocumentIdAndStatusOrderByIdDesc(CurrentUserContext
                 .getCurrentCompanyId(), documentType, documentId, ApprovalStatus.APPROVED).map(r -> !"NONE".equalsIgnoreCase(r.getRequiredRole())).orElse(false);
     }
 
-    /** Pedido ainda pendente desta empresa, que o perfil actual pode decidir: ADMIN tudo, gerente o que pede gerente. */
+    /** Still-pending request of this company that the current role can decide: ADMIN everything, a manager what asks for a manager. */
     private ApprovalRequest pendingForDecision(Long requestId, String action) {
         ApprovalRequest request = requestRepository.findByIdAndCompanyId(requestId, CurrentUserContext.getCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Pedido de aprovação não encontrado."));

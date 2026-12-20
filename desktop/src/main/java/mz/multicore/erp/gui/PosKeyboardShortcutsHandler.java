@@ -23,7 +23,7 @@ public final class PosKeyboardShortcutsHandler {
     private PosKeyboardShortcutsHandler() {}
 
     /**
-     * Instala os atalhos de teclado no painel do POS e na tabela do carrinho.
+     * Installs the keyboard shortcuts on the POS panel and the cart table.
      */
     public static void install(POSPanel panel) {
         if (panel == null) return;
@@ -51,7 +51,7 @@ public final class PosKeyboardShortcutsHandler {
         bind(input, actions, "posSuspendSale", KeyStroke.getKeyStroke(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK), panel.suspendedSaleActions::suspendCurrentSale);
         bind(input, actions, "posResumeSale", KeyStroke.getKeyStroke(KeyEvent.VK_R, KeyEvent.CTRL_DOWN_MASK), panel.suspendedSaleActions::openResumeDialog);
 
-        // Atalhos restritos ao foco da tabela do carrinho (não interferem com campos de texto)
+        // Shortcuts restricted to focus on the cart table (they do not interfere with text fields)
         if (panel.cartTable != null) {
             InputMap tableInput = panel.cartTable.getInputMap(JComponent.WHEN_FOCUSED);
             ActionMap tableActions = panel.cartTable.getActionMap();
@@ -148,7 +148,7 @@ public final class PosKeyboardShortcutsHandler {
     }
 
     /**
-     * Aplica desconto ágil (%) na linha seleccionada ou no carrinho.
+     * Applies a quick discount (%) to the selected line or to the cart.
      */
     public static void applyDiscountPrompt(POSPanel panel) {
         if (panel.cartItems.isEmpty()) {
@@ -203,7 +203,7 @@ public final class PosKeyboardShortcutsHandler {
         }
     }
 
-    /** O servidor exige esta autorização na venda: fica a maior, porque vale para todo o carrinho. */
+    /** The server requires this authorization on the sale: the larger one is kept, because it applies to the whole cart. */
     private static boolean authorizeDiscount(POSPanel panel, BigDecimal percent) {
         return new ManagerPinDialog(panel, pin -> {
             var result = panel.posApiClient.authorizeDiscount(pin, percent);
@@ -215,12 +215,12 @@ public final class PosKeyboardShortcutsHandler {
         }, "Desconto de " + percent + "%").showDialog();
     }
 
-    /** O gerente autoriza com a própria sessão; o caixa precisa do PIN acima de 10%. */
+    /** The manager authorizes with their own session; the cashier needs the PIN above 10%. */
     static boolean needsManagerPin(BigDecimal percent, String role) {
         return percent.compareTo(BigDecimal.TEN) > 0 && !"MANAGER".equals(role) && !"ADMIN".equals(role);
     }
 
-    /** O desconto de linha é sempre uma percentagem: é assim que LineCalculator e o backend o lêem. */
+    /** A line discount is always a percentage: that is how LineCalculator and the backend read it. */
     static BigDecimal parseDiscountPercent(String rawText) {
         String text = rawText.trim().replace(',', '.').replace("%", "");
         BigDecimal percent;
@@ -252,7 +252,7 @@ public final class PosKeyboardShortcutsHandler {
         });
     }
 
-    /** Ponto testável e retrocompatível para validar o mapeamento de uma tecla para uma acção. */
+    /** Testable, backward-compatible entry point to validate the mapping of a key to an action. */
     static void bindShortcut(InputMap input, ActionMap actions, String name,
                              KeyStroke key, Runnable command) {
         bind(input, actions, name, key, command);

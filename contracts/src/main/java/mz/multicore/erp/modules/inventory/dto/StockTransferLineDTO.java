@@ -15,13 +15,13 @@ public record StockTransferLineDTO(
         Integer unitsPerPackage,
         BigDecimal unitPrice,
         BigDecimal taxRate,
-        /** Quantidade confirmada no destino; nulo enquanto a guia não foi recebida. */
+        /** Quantity confirmed at the destination; null until the guide has been received. */
         BigDecimal receivedQuantity,
-        /** Quantidade devolvida à origem por divergência na recepção. */
+        /** Quantity returned to the origin due to a discrepancy at receipt. */
         BigDecimal returnedQuantity,
         String discrepancyReason
 ) {
-    /** Construtor retrocompatível de 12 argumentos (anterior à recepção com divergências). */
+    /** Backward-compatible 12-argument constructor (from before receipt with discrepancies). */
     public StockTransferLineDTO(
             Long id,
             Long productId,
@@ -40,7 +40,7 @@ public record StockTransferLineDTO(
                 packagesPerBox, unitsPerPackage, unitPrice, taxRate, null, null, null);
     }
 
-    /** Verdadeiro quando parte da linha não entrou no destino: voltou à origem ou perdeu-se no transporte. */
+    /** True when part of the line did not enter the destination: it went back to the origin or was lost in transit. */
     public boolean hasDiscrepancy() {
         return (returnedQuantity != null && returnedQuantity.signum() > 0)
                 || (receivedQuantity != null && quantity != null && receivedQuantity.compareTo(quantity) < 0);

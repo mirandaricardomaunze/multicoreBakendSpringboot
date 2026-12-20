@@ -16,8 +16,8 @@ import java.awt.*;
 import java.time.LocalDate;
 
 /**
- * Diálogo modal para criação e edição de ficha de colaborador no RH.
- * Dados pessoais, upload/avatar de foto, vínculo laboral e dados de pagamento.
+ * Modal dialog for creating and editing an employee record in HR.
+ * Personal data, photo upload/avatar, employment relationship and payment data.
  */
 final class HREmployeeFormDialog {
 

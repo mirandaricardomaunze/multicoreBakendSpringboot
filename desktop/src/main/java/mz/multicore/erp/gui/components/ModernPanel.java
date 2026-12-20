@@ -20,14 +20,14 @@ public class ModernPanel extends JPanel {
         this.cornerRadius = radius;
     }
 
-    /** Fundo sólido — para painéis de conteúdo (não KPI). */
+    /** Solid background, for content panels (not KPI). */
     public ModernPanel(int radius, Color backgroundColor) {
         this(radius);
         setBackground(backgroundColor);
     }
 
     /**
-     * Construtor legado com dois pontos de cor — agora mapeado para cor sólida sem gradientes.
+     * Legacy constructor with two colour points; now mapped to a solid colour with no gradients.
      */
     public ModernPanel(int radius, Color start, Color end) {
         this(radius);
@@ -66,7 +66,7 @@ public class ModernPanel extends JPanel {
             g2.setClip(null);
         }
 
-        // Border — adapta ao tema ou propriedade personalizada do card
+        // Border: adapts to the theme or to the card's custom property
         Color customBorder = (Color) getClientProperty("card.border");
         Color borderColor = customBorder != null
                 ? customBorder

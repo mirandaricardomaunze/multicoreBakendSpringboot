@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.concurrent.Callable;
 
 /**
- * Coordenador operacional para pagamento, emissão de documentos sensíveis e Quick Peek de rescisões.
+ * Operational coordinator for payment, issuing of sensitive documents and Quick Peek of terminations.
  */
 public final class HRTerminationsOperationsCoordinator {
 

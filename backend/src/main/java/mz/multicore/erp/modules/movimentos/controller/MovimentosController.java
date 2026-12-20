@@ -13,8 +13,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Leitura agregada dos movimentos comerciais. Protegido pelo {@code SecurityInterceptor}
- * como todo o {@code /api/**} (401 sem token, 403 empresa sem acesso).
+ * Aggregated read of commercial movements. Protected by the {@code SecurityInterceptor}
+ * like all of {@code /api/**} (401 without a token, 403 company without access).
  */
 @RestController
 @RequestMapping("/api/movimentos")

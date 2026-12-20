@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Diálogo modal de configuração dos acréscimos de hora extra. */
+/** Modal dialog for configuring overtime premiums. */
 final class HrOvertimeRatesDialog {
     private HrOvertimeRatesDialog() {}
 

@@ -37,7 +37,7 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.*;
 
-/** Recepção no armazém da devolução na obra (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3, EN-07). */
+/** Reception at the warehouse of the on-site return (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3, EN-07). */
 class SiteReturnReceiptTest {
 
     private static final long COMPANY = 1L;

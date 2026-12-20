@@ -12,13 +12,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Devolve (e cria on-demand) o cliente genérico "Consumidor Final" usado em
- * vendas balcão / encomendas sem cliente identificado. Único por taxId.
+ * Returns (and creates on demand) the generic customer "Consumidor Final" used in
+ * counter sales / orders with no identified customer. Unique by taxId.
  *
- * <p>Normalmente já existe: {@link WalkInClientBootstrap} cria-o no arranque e quando nasce uma
- * empresa. Se ainda assim faltar, é criado numa transacção à parte. A carga de 2026-11-07 mostrou
- * porquê: numa base nova, cinco postos a vender ao mesmo tempo tentaram criá-lo os cinco, a chave
- * única recusou quatro, e quatro vendas falharam. Agora quem perde a corrida lê o que o outro gravou.
+ * <p>Normally it already exists: {@link WalkInClientBootstrap} creates it at startup and when a
+ * company is created. If it is missing anyway, it is created in a separate transaction. The load test of 2026-11-07 showed
+ * why: on a new database, five terminals selling at the same time each tried to create it, the unique
+ * key refused four, and four sales failed. Now whoever loses the race reads what the other saved.
  */
 @Component
 public class WalkInClientProvider {
@@ -50,9 +50,9 @@ public class WalkInClientProvider {
     }
 
     /**
-     * Garante o "Consumidor Final" ligado à empresa, numa transacção própria. Uma recusa da chave
-     * única quer dizer que outro posto o criou no mesmo instante, e isso é sucesso, não erro: a
-     * venda que pediu o cliente continua intacta porque a falha ficou na transacção à parte.
+     * Ensures the "Consumidor Final" linked to the company, in its own transaction. A unique-key
+     * refusal means another terminal created it at the same instant, and that is success, not an error: the
+     * sale that asked for the customer stays intact because the failure remained in the separate transaction.
      */
     public void ensureFor(Long companyId) {
         try {

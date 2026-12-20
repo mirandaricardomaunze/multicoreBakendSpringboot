@@ -10,11 +10,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Que versão está cada empresa a usar — a lista que se consulta <b>antes</b> de subir a versão
- * mínima. Subir sem olhar para aqui é decidir às cegas quem fica bloqueado.
+ * Which version each company is using — the list to consult <b>before</b> raising the minimum
+ * version. Raising it without looking here is deciding blindly who gets blocked.
  *
- * <p>Do dono da plataforma (superadmin): a decisão de compatibilidade é de quem opera o
- * servidor, não de cada empresa.
+ * <p>Owned by the platform owner (superadmin): the compatibility decision belongs to whoever operates
+ * the server, not to each company.
  */
 @RestController
 @RequestMapping("/api/platform/client-versions")
@@ -31,8 +31,8 @@ public class ClientVersionAdminController {
     }
 
     /**
-     * O nome da empresa é resolvido aqui, compondo os dois serviços — o registo de versões vive
-     * em {@code architecture} e não deve passar a conhecer o módulo das empresas.
+     * The company name is resolved here, composing the two services — the version registry lives
+     * in {@code architecture} and must not come to know the companies module.
      */
     @GetMapping
     public ResponseEntity<List<ClientVersionUsageDTO>> listUsage() {

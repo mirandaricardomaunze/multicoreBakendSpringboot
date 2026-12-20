@@ -3,8 +3,8 @@ package mz.multicore.erp.modules.dataimport.service;
 import java.util.List;
 
 /**
- * Ficheiro CSV de importação já lido (IMPORTACAO_DADOS_SPEC §3.2): cabeçalho reconhecido e linhas de
- * dados não vazias, cada uma com o seu número no ficheiro.
+ * Import CSV file already read (IMPORTACAO_DADOS_SPEC §3.2): recognised header and non-empty data
+ * lines, each with its number in the file.
  */
 public record CsvTable(CsvHeader header, List<Row> rows) {
 
@@ -12,7 +12,7 @@ public record CsvTable(CsvHeader header, List<Row> rows) {
         rows = List.copyOf(rows);
     }
 
-    /** Linha de dados com os campos já separados; o número conta o cabeçalho como linha 1. */
+    /** Data line with the fields already split; the number counts the header as line 1. */
     public record Row(int number, List<String> fields) {
 
         public Row {
@@ -20,7 +20,7 @@ public record CsvTable(CsvHeader header, List<Row> rows) {
         }
     }
 
-    /** Valor da coluna na linha, sem espaços nas pontas; vazio se a coluna ou o campo faltarem. */
+    /** Value of the column in the row, trimmed; empty if the column or the field is missing. */
     public String value(Row row, String column) {
         return header.value(row.fields(), column);
     }

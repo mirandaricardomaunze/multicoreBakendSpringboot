@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Cobre os cenários BR-01..BR-12 do harness — parsing, construção de comando e guardas.
- * A execução real de pg_dump/pg_restore é validada manualmente (BR-50..BR-54).
+ * Covers scenarios BR-01..BR-12 of the harness — parsing, command construction and guards.
+ * The real execution of pg_dump/pg_restore is validated manually (BR-50..BR-54).
  */
 class DatabaseBackupServiceTest {
 

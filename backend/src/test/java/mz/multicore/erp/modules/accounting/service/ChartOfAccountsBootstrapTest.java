@@ -22,7 +22,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Harness CD-08 e CD-09: nenhuma empresa fica sem plano de contas. */
+/** CD-08 and CD-09 harness: no company is left without a chart of accounts. */
 class ChartOfAccountsBootstrapTest {
 
     private CompanyRepository companyRepository;

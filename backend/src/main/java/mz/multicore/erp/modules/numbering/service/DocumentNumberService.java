@@ -16,26 +16,26 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.LocalDate;
 
 /**
- * Emite números de documento sequenciais, sem saltos (gapless) e seguros à
- * concorrência, por série e por ano — conforme exigido pela AT/SAF-T.
+ * Issues sequential, gapless and concurrency-safe document numbers,
+ * per series and per year — as required by the AT/SAF-T.
  *
- * O incremento corre na transação do chamador (Propagation.MANDATORY indiretamente
- * via REQUIRED) sob bloqueio pessimista; assim o número só fica "consumido" se a
- * operação de negócio confirmar (commit). Se a transação reverter, o contador
- * reverte com ela — evitando saltos.
+ * The increment runs in the caller's transaction (Propagation.MANDATORY indirectly
+ * via REQUIRED) under a pessimistic lock; this way the number is only "consumed" if the
+ * business operation commits. If the transaction rolls back, the counter
+ * rolls back with it — avoiding gaps.
  *
- * <p>A <b>criação</b> da linha da série é diferente: corre numa transacção à parte. A carga de
- * 2026-11-07 mostrou porquê: cinco postos a emitir a primeira fatura do ano ao mesmo tempo tentavam
- * criá-la os cinco; em PostgreSQL o INSERT recusado aborta a transacção do chamador e deixa a sessão
- * do Hibernate inutilizável, e quatro vendas saíam com erro 500. Criar à parte isola essa recusa, e
- * {@link DocumentSequenceBootstrap} cria as séries do ano e do seguinte no arranque, para que a
- * corrida quase nunca aconteça (incluindo na passagem de ano).
+ * <p>The <b>creation</b> of the series row is different: it runs in a separate transaction. The load test of
+ * 2026-11-07 showed why: five workstations issuing the first invoice of the year at the same time all tried to
+ * create it; in PostgreSQL the rejected INSERT aborts the caller's transaction and leaves the Hibernate session
+ * unusable, and four sales ended with a 500 error. Creating it separately isolates that rejection, and
+ * {@link DocumentSequenceBootstrap} creates the series for the current and the next year at startup, so that the
+ * race almost never happens (including at the year rollover).
  */
 @Service
 public class DocumentNumberService {
 
     private final DocumentSequenceRepository repository;
-    /** Nulo só no construtor dos testes antigos: aí a série é criada na própria transacção. */
+    /** Null only in the old tests' constructor: there the series is created in the same transaction. */
     private final TransactionTemplate ownTransaction;
 
     @Autowired
@@ -51,9 +51,9 @@ public class DocumentNumberService {
     }
 
     /**
-     * Devolve o próximo número da série indicada, <b>para a empresa activa</b> e o ano corrente,
-     * no formato {@code SERIE-ANO/N} (ex.: {@code FT-2026/1}). Cada empresa (NUIT) tem a sua própria
-     * sequência gapless — documentos de outras empresas não criam saltos.
+     * Returns the next number of the given series, <b>for the active company</b> and the current year,
+     * in the format {@code SERIE-ANO/N} (e.g. {@code FT-2026/1}). Each company (NUIT) has its own
+     * gapless sequence — documents from other companies do not create gaps.
      */
     @Transactional(propagation = Propagation.REQUIRED)
     public String next(String series) {
@@ -78,8 +78,8 @@ public class DocumentNumberService {
     }
 
     /**
-     * Garante que a série existe, a zero se for nova. Uma recusa da chave única quer dizer que
-     * outro posto a criou no mesmo instante, e isso serve: não é erro.
+     * Ensures the series exists, at zero if it is new. A rejection by the unique key means
+     * another workstation created it at the same instant, and that is fine: it is not an error.
      */
     public void ensureSequence(Long companyId, String series, int year) {
         if (ownTransaction == null) {

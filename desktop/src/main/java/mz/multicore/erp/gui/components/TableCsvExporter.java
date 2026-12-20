@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Utilitário canónico para exportação rápida de tabelas (JTable) para formato CSV / Excel.
+ * Canonical utility for quickly exporting tables (JTable) to CSV / Excel format.
  */
 public final class TableCsvExporter {
 

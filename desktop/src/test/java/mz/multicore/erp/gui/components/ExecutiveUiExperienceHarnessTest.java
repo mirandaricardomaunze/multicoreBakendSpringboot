@@ -105,7 +105,7 @@ class ExecutiveUiExperienceHarnessTest {
 
             assertEquals(BigDecimal.valueOf(10000), pieChart.getTotal());
 
-            // Pintura de teste para validação de renderização
+            // Test paint to validate rendering
             BufferedImage img = new BufferedImage(340, 220, BufferedImage.TYPE_INT_ARGB);
             Graphics2D g2 = img.createGraphics();
             assertDoesNotThrow(() -> pieChart.paintComponent(g2));
@@ -114,7 +114,7 @@ class ExecutiveUiExperienceHarnessTest {
             String fullFmt = SimplePieChart.formatFull(BigDecimal.valueOf(4000));
             assertThat(fullFmt).contains("4.000,00 MT");
 
-            // Ponto no interior do disco (fora do orifício do donut)
+            // Point inside the disc (outside the donut hole)
             int sliceIdx = pieChart.getSliceIndexAt(new Point(70, 70));
             assertThat(sliceIdx).isGreaterThanOrEqualTo(-1);
         });
@@ -157,7 +157,7 @@ class ExecutiveUiExperienceHarnessTest {
 
             assertNotNull(card);
 
-            // Verificar se o TrendBadge está embutido na hierarquia do card
+            // Check whether the TrendBadge is embedded in the card hierarchy
             KpiCard.TrendBadge foundBadge = findComponent(card, KpiCard.TrendBadge.class);
             assertNotNull(foundBadge, "O TrendBadge deve estar presente no cartão de KPI quando fornecido trendPercent");
             assertThat(foundBadge.getText()).isEqualTo("+12,4%");

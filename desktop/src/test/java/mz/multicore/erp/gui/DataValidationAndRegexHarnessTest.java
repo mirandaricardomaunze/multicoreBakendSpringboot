@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Harness de teste para validação de dados e expressões regulares (Frontend & Backend).
+ * Test harness for data validation and regular expressions (Frontend & Backend).
  */
 class DataValidationAndRegexHarnessTest {
 
@@ -73,7 +73,7 @@ class DataValidationAndRegexHarnessTest {
         assertTrue(ValidationPatterns.isValidPhone("861234567")); // Movitel
         assertTrue(ValidationPatterns.isValidPhone("871234567")); // Movitel
 
-        // Com código do país +258
+        // With country code +258
         assertTrue(ValidationPatterns.isValidPhone("+258841234567"));
         assertTrue(ValidationPatterns.isValidPhone("+258 84 123 4567"));
         assertTrue(ValidationPatterns.isValidPhone("258841234567"));
@@ -89,7 +89,7 @@ class DataValidationAndRegexHarnessTest {
         assertFalse(ValidationPatterns.isValidPhone("12345"));
         assertFalse(ValidationPatterns.isValidPhone("8412345678")); // dígitos a mais
 
-        // Teste do utilitário de limpeza
+        // Test of the cleaning utility
         assertEquals("841234567", ValidationPatterns.cleanPhoneMozambique("+258 84 123 4567"));
         assertEquals("841234567", ValidationPatterns.cleanPhoneMozambique("841234567"));
     }
@@ -160,14 +160,14 @@ class DataValidationAndRegexHarnessTest {
     @Test
     @DisplayName("DVR-06: UIHelper filtros reactivos de documento (digitação em tempo real)")
     void testUiHelperDocumentFilters() throws BadLocationException {
-        // Teste do filtro de apenas dígitos com limite de caracteres
+        // Test of the digits-only filter with a character limit
         JTextField digitsField = new JTextField();
         UIHelper.installDigitsOnlyFilter(digitsField, 9);
 
         digitsField.getDocument().insertString(0, "12a3b4c567890extra", null);
         assertEquals("123456789", digitsField.getText(), "Deve aceitar apenas algarismos e truncar em 9 dígitos");
 
-        // Teste do filtro de conversão para maiúsculas
+        // Test of the uppercase conversion filter
         JTextField upperField = new JTextField();
         UIHelper.installUppercaseFilter(upperField, 13);
 

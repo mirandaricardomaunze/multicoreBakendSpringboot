@@ -19,9 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Administração de contas na empresa activa: listagem, criação, nome, acessos multiempresa,
- * perfil, reposição de senha e activação. Garante sempre pelo menos um administrador activo e
- * revoga as sessões quando o perfil, a senha ou o estado mudam.
+ * Account administration in the active company: listing, creation, name, multi-company accesses,
+ * profile, password reset and activation. Always guarantees at least one active administrator and
+ * revokes sessions when the profile, password or status change.
  */
 @Service
 public class UserAccountAdministrationService {

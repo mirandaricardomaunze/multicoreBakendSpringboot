@@ -35,8 +35,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Diálogo de Pesquisa Global Rápida (Spotlight / Command Palette).
- * Permite navegar instantaneamente para qualquer módulo ou ação via teclado ou rato.
+ * Quick Global Search dialog (Spotlight / Command Palette).
+ * Lets the user jump instantly to any module or action via keyboard or mouse.
  */
 public class GlobalSearchDialog extends JDialog {
 
@@ -262,7 +262,7 @@ public class GlobalSearchDialog extends JDialog {
         }
     }
 
-    /** Renderer elegante para os itens da lista de pesquisa. */
+    /** Renderer for the items of the search list. */
     private static final class SearchItemRenderer extends DefaultListCellRenderer {
         @Override
         public Component getListCellRendererComponent(

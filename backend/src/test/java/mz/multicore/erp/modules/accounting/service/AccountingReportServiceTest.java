@@ -54,9 +54,9 @@ class AccountingReportServiceTest {
     }
 
     /**
-     * Conta com a natureza <b>do plano semeado</b>, não a da classe. IVA liquidado (2431) é
-     * classe 2 mas credora: derivar a natureza da classe daria saldos com o sinal trocado — é
-     * exactamente por isso que a natureza é gravada em cada conta.
+     * Account with the nature <b>from the seeded chart</b>, not the class one. Output VAT (2431) is
+     * class 2 but credit-natured: deriving the nature from the class would give balances with the sign swapped, which is
+     * exactly why the nature is stored on each account.
      */
     private Account account(String code) {
         return chart.computeIfAbsent(code, c -> {
@@ -157,7 +157,7 @@ class AccountingReportServiceTest {
 
         TrialBalanceDTO balance = service.getTrialBalance(dia, dia);
 
-        // Vendas e IVA são credoras: o saldo é positivo do lado do crédito.
+        // Sales and VAT are credit-natured: the balance is positive on the credit side.
         assertEquals(new BigDecimal("200.00"), lineOf(balance, PgcNirfChart.VENDAS).balance());
         assertEquals(new BigDecimal("32.00"), lineOf(balance, PgcNirfChart.IVA_LIQUIDADO).balance());
         assertEquals(AccountNature.CREDORA, lineOf(balance, PgcNirfChart.VENDAS).nature());

@@ -30,16 +30,16 @@ public class Warehouse extends BaseEntity {
     @Column(name = "capacity", precision = 12, scale = 3)
     private BigDecimal capacity;
 
-    /** Activo: um armazém inactivo não aparece nos fluxos operacionais (mas preserva histórico). */
+    /** Active: an inactive warehouse does not appear in operational flows (but keeps its history). */
     @Column(name = "active", nullable = false)
     private boolean active = true;
 
-    /** Tipo/função do armazém (Loja, Depósito, Central, Trânsito). */
+    /** Warehouse type/function (Store, Depot, Central, Transit). */
     @Enumerated(EnumType.STRING)
     @Column(name = "type", length = 20)
     private WarehouseType type = WarehouseType.STORE;
 
-    /** Se este local pode vender ao balcão (POS). Um depósito puro costuma ter isto a falso. */
+    /** Whether this location can sell at the counter (POS). A pure depot usually has this set to false. */
     @Column(name = "allows_sales", nullable = false)
     private boolean allowsSales = true;
 
@@ -56,8 +56,8 @@ public class Warehouse extends BaseEntity {
     private Company company;
 
     /**
-     * Armazém de venda: activo, permite vendas e não é de trânsito — onde a API pública mostra stock e onde os
-     * webhooks de stock olham (docs/API_PUBLICA_WEBHOOKS_SPEC.md §3.3.1, §4.2.1).
+     * Sales warehouse: active, allows sales and is not a transit warehouse. This is where the public API shows stock and where the
+     * stock webhooks look (docs/API_PUBLICA_WEBHOOKS_SPEC.md §3.3.1, §4.2.1).
      */
     public boolean isSalesWarehouse() {
         return active && allowsSales && type != WarehouseType.TRANSIT;

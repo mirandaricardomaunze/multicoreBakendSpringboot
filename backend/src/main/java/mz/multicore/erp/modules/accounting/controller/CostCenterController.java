@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * Centros de custo da empresa activa (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §3.1, CC-09). Só HTTP: as guardas de
- * perfil (ADMIN/MANAGER para gerir) e de empresa vivem no {@link CostCenterService}.
+ * Cost centers of the active company (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §3.1, CC-09). HTTP only: the
+ * profile (ADMIN/MANAGER to manage) and company guards live in {@link CostCenterService}.
  */
 @RestController
 @RequestMapping("/api/accounting/cost-centers")

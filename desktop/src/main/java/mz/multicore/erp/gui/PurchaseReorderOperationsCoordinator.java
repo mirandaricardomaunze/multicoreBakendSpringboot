@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Coordenador de operações do Quick Peek e geração de encomendas de reposição. */
+/** Coordinator of Quick Peek operations and generation of replenishment orders. */
 public final class PurchaseReorderOperationsCoordinator {
 
     private PurchaseReorderOperationsCoordinator() {}

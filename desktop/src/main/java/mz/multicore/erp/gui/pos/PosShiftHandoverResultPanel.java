@@ -11,7 +11,7 @@ import java.awt.*;
 import java.math.BigDecimal;
 
 /**
- * Painel de resultado da reconciliação de passagem de turno entre operadores.
+ * Result panel of the shift handover reconciliation between operators.
  */
 final class PosShiftHandoverResultPanel {
 

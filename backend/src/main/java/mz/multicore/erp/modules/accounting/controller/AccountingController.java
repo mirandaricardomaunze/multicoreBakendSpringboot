@@ -15,7 +15,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/** Contabilidade: plano de contas, diário, razão e balancete. Só HTTP. */
+/** Accounting: chart of accounts, journal, ledger and trial balance. HTTP only. */
 @RestController
 @RequestMapping("/api/accounting")
 public class AccountingController {
@@ -42,7 +42,7 @@ public class AccountingController {
         return ResponseEntity.ok(chartOfAccountsService.createAccount(request));
     }
 
-    /** Semeia o PGC-NIRF. Idempotente: devolve {@code created = 0} se já houver plano. */
+    /** Seeds the PGC-NIRF. Idempotent: returns {@code created = 0} if a chart already exists. */
     @PostMapping("/accounts/seed")
     public ResponseEntity<Map<String, Integer>> seedChart() {
         return ResponseEntity.ok(Map.of("created", chartOfAccountsService.seedDefaultChart()));

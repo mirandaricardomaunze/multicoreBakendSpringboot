@@ -6,8 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Comandos de escrita de recibos para os outros módulos (adiantamentos): gravam por aqui, nunca pelo
- * {@link ReceiptRepository} (docs/MODULE_DECOUPLING_SPEC.md §2). Leitura: {@link ReceiptLookup}.
+ * Write commands for receipts for the other modules (advances): they save through here, never through
+ * {@link ReceiptRepository} (docs/MODULE_DECOUPLING_SPEC.md §2). Reading: {@link ReceiptLookup}.
  */
 @Service
 @Transactional

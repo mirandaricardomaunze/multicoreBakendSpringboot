@@ -17,13 +17,13 @@ import java.awt.Font;
 import java.awt.Rectangle;
 
 /**
- * Estado vazio das tabelas: quando o modelo não tem linhas, mostra um painel composto centrado
- * com ícone + título + subtítulo. Texto por omissão "Sem registos."; personalizável por tabela
- * via {@code table.putClientProperty("emptyText", "Sem encomendas.")} e
+ * Empty state of tables: when the model has no rows, shows a centred composite panel
+ * with icon + title + subtitle. Default text "Sem registos."; customisable per table
+ * via {@code table.putClientProperty("emptyText", "Sem encomendas.")} and
  * {@code table.putClientProperty("emptySubtext", "Crie a primeira encomenda para começar.")}.
  *
- * <p>Instalado centralmente por {@link UIHelper#styleScrollPane(JScrollPane)}. O painel é um
- * overlay centrado sobre o viewport, só visível quando a tabela está vazia (não tapa dados). Ver
+ * <p>Installed centrally by {@link UIHelper#styleScrollPane(JScrollPane)}. The panel is a
+ * centred overlay over the viewport, visible only when the table is empty (it does not cover data). See
  * docs/UI_TABELAS_UX_SPEC.md.</p>
  */
 public final class TableEmptyState {
@@ -62,7 +62,7 @@ public final class TableEmptyState {
             boolean empty = table.getRowCount() == 0;
             if (empty) updateOverlayText(overlay, table, TableLoadingState.isLoading(table));
             // Aplicar sempre o estado calculado. Evita que um overlay visível de um estado
-            // anterior sobreviva a actualizações consecutivas do modelo/sorter.
+            // previous one survives consecutive model/sorter updates.
             overlay.setVisible(empty);
             scroll.revalidate();
             scroll.repaint();
@@ -70,7 +70,7 @@ public final class TableEmptyState {
         Runnable refreshAfterSwingUpdate = () -> {
             refresh.run();
             // JTable/TableRowSorter também escutam o modelo. A segunda passagem ocorre depois
-            // desses listeners e confirma a contagem que está efectivamente visível.
+            // of those listeners and confirms the count that is actually visible.
             SwingUtilities.invokeLater(refresh);
         };
         table.getModel().addTableModelListener(e -> refreshAfterSwingUpdate.run());
@@ -143,7 +143,7 @@ public final class TableEmptyState {
         subLbl.setBorder(javax.swing.BorderFactory.createEmptyBorder(Spacing.XS, 0, 0, 0));
         panel.add(subLbl);
 
-        // Acção: a principal do ecrã quando não há dados, ou "Limpar filtros" quando os filtros escondem tudo
+        // Action: the screen's main one when there is no data, or "Limpar filtros" when filters hide everything
         ModernButton actionBtn = UIHelper.createSuccessButton(" ");
         actionBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         actionBtn.setVisible(false);
@@ -155,7 +155,7 @@ public final class TableEmptyState {
         actionRow.add(actionBtn);
         panel.add(actionRow);
 
-        // Guardar referências para actualização posterior
+        // Keep references for later updates
         panel.putClientProperty("iconLabel", iconLbl);
         panel.putClientProperty("busyRow", busyRow);
         panel.putClientProperty("busyBar", busyBar);
@@ -165,7 +165,7 @@ public final class TableEmptyState {
         return panel;
     }
 
-    /** Actualiza os textos do painel quando o estado vazio muda de tabela/filtro. */
+    /** Updates the panel texts when the empty state changes table/filter. */
     private static void updateOverlayText(JPanel overlay, JTable table, boolean loading) {
         Object titleRef = overlay.getClientProperty("titleLabel");
         Object subRef   = overlay.getClientProperty("subLabel");
@@ -245,7 +245,7 @@ public final class TableEmptyState {
         }
     }
 
-    /** Título do estado vazio: client-property {@code emptyText} da tabela, ou "Sem registos.". */
+    /** Empty-state title: the table's {@code emptyText} client property, or "Sem registos.". */
     static String resolveText(JTable table) {
         if (table.getModel().getRowCount() > 0) return FILTERED_TEXT; // rows exist, the filters hide them all
         Object v = table.getClientProperty(EMPTY_TEXT);
@@ -253,8 +253,8 @@ public final class TableEmptyState {
     }
 
     /**
-     * Subtítulo do estado vazio: client-property {@code emptySubtext}, ou dica contextual quando
-     * um filtro esconde todas as linhas, ou string vazia.
+     * Empty-state subtitle: the {@code emptySubtext} client property, or a contextual hint when
+     * a filter hides all rows, or an empty string.
      */
     static String resolveSubtext(JTable table) {
         Object v = table.getClientProperty(EMPTY_SUBTEXT);
@@ -263,7 +263,7 @@ public final class TableEmptyState {
         return "";
     }
 
-    /** {@link ScrollPaneLayout} que, além do normal, centra um overlay sobre o viewport. */
+    /** {@link ScrollPaneLayout} that, besides the normal behaviour, centres an overlay over the viewport. */
     private static final class OverlayScrollLayout extends ScrollPaneLayout {
         private final Component overlay;
 
@@ -273,7 +273,7 @@ public final class TableEmptyState {
 
         @Override
         public void addLayoutComponent(String name, Component comp) {
-            if (name == null) return; // o overlay é posicionado à mão
+            if (name == null) return; // the overlay is positioned by hand
             super.addLayoutComponent(name, comp);
         }
 
@@ -290,7 +290,7 @@ public final class TableEmptyState {
             JViewport vp = getViewport();
             if (vp == null) return;
             // Última barreira defensiva: nunca deixar o overlay ocupar a área de uma tabela
-            // que já tem linhas, mesmo que uma notificação Swing chegue fora de ordem.
+            // that already has rows, even if a Swing notification arrives out of order.
             if (vp.getView() instanceof JTable table && table.getRowCount() > 0) {
                 overlay.setVisible(false);
                 overlay.setBounds(0, 0, 0, 0);

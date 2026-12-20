@@ -10,9 +10,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Harness COMM-OP-01..03:
- * Valida a conformidade canónica dos Documentos Comerciais Operacionais:
- * - Cotações, Recibos e Guias usam TableFilter.bar, ensureHeadersFit e TableQuickPeekController.
- * - Faturas e Pedidos contêm calibração ensureHeadersFit.
+ * Validates canonical compliance of the Operational Commercial Documents:
+ * - Quotations, Receipts and Guides use TableFilter.bar, ensureHeadersFit and TableQuickPeekController.
+ * - Invoices and Orders contain ensureHeadersFit calibration.
  */
 class CommercialOperacionalUnifiedHarnessTest {
 

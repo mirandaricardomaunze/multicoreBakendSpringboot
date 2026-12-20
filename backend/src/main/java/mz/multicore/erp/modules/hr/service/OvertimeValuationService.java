@@ -16,13 +16,13 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 /**
- * Transforma horas extra apuradas em valor a pagar. Ver docs/RH_COMPLETO_SPEC.md §B2.
+ * Turns computed overtime hours into an amount payable. See docs/RH_COMPLETO_SPEC.md §B2.
  *
- * <p>Serviço próprio porque são duas responsabilidades distintas: o {@code TimeSheetService} conta
- * horas, este atribui-lhes preço. Contar não depende de legislação nenhuma; valorizar depende toda.
+ * <p>A separate service because these are two distinct responsibilities: {@code TimeSheetService} counts
+ * hours, this one prices them. Counting depends on no legislation; valuing depends entirely on it.
  *
- * <p><b>Sem configuração de acréscimos, recusa-se a valorizar</b> — e diz porquê. A alternativa era
- * multiplicar por um número inventado, que parece certo e paga mal.
+ * <p><b>Without surcharge configuration, it refuses to value</b> and says why. The alternative was to
+ * multiply by an invented number, which looks right and pays wrongly.
  */
 @Service
 public class OvertimeValuationService {
@@ -37,8 +37,8 @@ public class OvertimeValuationService {
     }
 
     /**
-     * Valor das horas extra de um colaborador num mês, a partir da folha de ponto.
-     * Devolve vazio quando não há folha para o colaborador nesse mês.
+     * Value of an employee's overtime hours in a month, from the time sheet.
+     * Returns empty when there is no sheet for the employee in that month.
      */
     @Transactional(readOnly = true)
     public Optional<OvertimeValuationDTO> valueFor(Long employeeId, int year, int month, BigDecimal baseSalary) {
@@ -70,9 +70,9 @@ public class OvertimeValuationService {
     }
 
     /**
-     * O valor/hora normal. Sai do salário acordado a dividir pelas horas <b>previstas nesse mês</b>,
-     * e não por um divisor fixo: um mês de 22 dias úteis e outro de 20 não valem a hora ao mesmo
-     * preço, e é o horário que já diz quantas horas o mês tinha.
+     * The normal hourly rate. Derived from the agreed salary divided by the hours <b>scheduled in that month</b>,
+     * and not by a fixed divisor: a month of 22 working days and one of 20 do not value the hour at the same
+     * price, and the schedule already says how many hours the month had.
      */
     private BigDecimal hourlyRate(BigDecimal baseSalary, BigDecimal expectedHours) {
         if (baseSalary == null || baseSalary.signum() <= 0) {
@@ -95,8 +95,8 @@ public class OvertimeValuationService {
     }
 
     /**
-     * A configuração que vigora na data. Não existir é um erro que se diz em voz alta: os
-     * multiplicadores legais têm de ser confirmados com o contabilista, e o sistema não os adivinha.
+     * The configuration in force on the date. Its absence is an error that is stated loudly: the
+     * statutory multipliers must be confirmed with the accountant, and the system does not guess them.
      */
     private OvertimeRateConfig activeConfig(LocalDate date) {
         return configRepository

@@ -10,7 +10,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record CreateInvoiceRequest(
-    /** Opcional. Se nulo, a fatura é emitida para Consumidor Final usando walk-in client. */
+    /** Optional. If null, the invoice is issued to Consumidor Final using the walk-in client. */
     @Positive Long clientId,
 
     @NotNull(message = "O ID da empresa é obrigatório.")
@@ -23,13 +23,13 @@ public record CreateInvoiceRequest(
     @Valid
     List<CreateInvoiceLineRequest> lines,
 
-    /** Vencimento escolhido pelo operador. Vazio = prazo de pagamento do cliente. */
+    /** Due date chosen by the operator. Empty = the client's payment term. */
     LocalDate dueDate,
 
     /** Linha de negócio exclusiva (opcional). Se nula, aceita produtos mistos. */
     @Positive Long businessUnitId,
 
-    /** Nome do comprador a mostrar no documento quando emitido para Consumidor Final ou cliente avulso. */
+    /** Buyer name to show on the document when issued to Consumidor Final or a walk-in client. */
     @Size(max = 160) String customerName
 ) {
 
@@ -43,7 +43,7 @@ public record CreateInvoiceRequest(
         this(clientId, companyId, warehouseId, lines, dueDate, null, null);
     }
 
-    /** Retrocompatível: sem vencimento explícito, manda o prazo acordado com o cliente. */
+    /** Backward compatible: without an explicit due date, the term agreed with the client applies. */
     public CreateInvoiceRequest(Long clientId, Long companyId, Long warehouseId,
                                 List<CreateInvoiceLineRequest> lines) {
         this(clientId, companyId, warehouseId, lines, null, null, null);

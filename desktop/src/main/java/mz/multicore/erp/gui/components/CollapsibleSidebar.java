@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Barra lateral retrátil executiva (Collapsible Sidebar).
- * Suporta modo expandido (240px) e modo recolhido/rail (64px), integra badges,
- * mini-card de perfil com avatar e indicador online, e adapta-se aos temas claro e escuro.
+ * Executive collapsible sidebar.
+ * Supports an expanded mode (240px) and a collapsed/rail mode (64px), integrates badges,
+ * a profile mini-card with avatar and online indicator, and adapts to light and dark themes.
  */
 public class CollapsibleSidebar extends JPanel {
 

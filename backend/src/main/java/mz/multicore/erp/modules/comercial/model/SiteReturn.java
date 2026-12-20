@@ -10,8 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Devolução na obra de uma guia entregue: o motorista regista o que voltou; nasce "A caminho do armazém" e não
- * mexe no stock; o stock volta quando a gestão a recebe no armazém (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3).
+ * On-site return of a delivered guide: the driver records what came back; it starts as "A caminho do armazém" and does not
+ * touch stock; stock returns when management receives it at the warehouse (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3).
  */
 @Entity
 @Table(name = "site_returns")
@@ -55,14 +55,14 @@ public class SiteReturn extends BaseEntity {
     @Column(name = "cancelled_by", length = 80)
     private String cancelledBy;
 
-    /** Nota de crédito proposta na recepção, quando a guia já estava faturada (§3.3). */
+    /** Credit note proposed at reception, when the guide had already been invoiced (§3.3). */
     @Column(name = "credit_note_id")
     private Long creditNoteId;
 
     @Column(name = "credit_note_number", length = 255)
     private String creditNoteNumber;
 
-    /** Porque a nota de crédito não pôde ser criada: a gestão trata-a à mão (aviso no sino, §3.3). */
+    /** Why the credit note could not be created: management handles it by hand (bell notice, §3.3). */
     @Column(name = "credit_note_issue", length = 500)
     private String creditNoteIssue;
 

@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Porta de leitura dos contratos de facturação recorrente para os outros módulos
+ * Read port for recurring billing contracts for the other modules
  * (docs/MODULE_DECOUPLING_SPEC.md §2).
  */
 @Service
@@ -21,7 +21,7 @@ public class RecurringContractLookup {
         this.contractRepository = contractRepository;
     }
 
-    /** Contratos da empresa com o cliente já carregado. */
+    /** The company's contracts with the client already loaded. */
     public List<RecurringContract> listForCompanyWithClient(Long companyId) {
         if (companyId == null) {
             return List.of();

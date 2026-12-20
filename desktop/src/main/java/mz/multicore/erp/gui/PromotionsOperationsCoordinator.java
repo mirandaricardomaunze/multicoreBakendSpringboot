@@ -6,7 +6,7 @@ import mz.multicore.erp.modules.promotions.dto.PromotionDTO;
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
-/** Coordenador de operações visuais e benefícios de promoções. */
+/** Coordinator of visual operations and benefits of promotions. */
 final class PromotionsOperationsCoordinator {
 
     private PromotionsOperationsCoordinator() {}

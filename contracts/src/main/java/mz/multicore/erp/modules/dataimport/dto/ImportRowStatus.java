@@ -1,7 +1,7 @@
 package mz.multicore.erp.modules.dataimport.dto;
 
 /**
- * Estado de uma linha na pré-visualização de uma importação (IMPORTACAO_DADOS_SPEC §3.1).
+ * Status of a row in the preview of an import (IMPORTACAO_DADOS_SPEC §3.1).
  */
 public enum ImportRowStatus {
     NOVO("NOVO"),
@@ -15,7 +15,7 @@ public enum ImportRowStatus {
         this.label = label;
     }
 
-    /** Texto mostrado ao utilizador (PT-MZ). */
+    /** Text shown to the user (PT-MZ). */
     public String label() {
         return label;
     }

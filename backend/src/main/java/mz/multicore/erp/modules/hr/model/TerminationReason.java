@@ -1,10 +1,10 @@
 package mz.multicore.erp.modules.hr.model;
 
 /**
- * Porque é que o colaborador sai. Ver docs/RH_COMPLETO_SPEC.md §B3.
+ * Why the employee is leaving. See docs/RH_COMPLETO_SPEC.md §B3.
  *
- * <p>O motivo não é decoração: é ele que decide se o <b>aviso prévio não cumprido</b> se desconta.
- * Descontar aviso prévio a quem foi despedido seria cobrar-lhe a decisão da empresa.
+ * <p>The reason is not decoration: it decides whether the <b>unserved notice period</b> is deducted.
+ * Deducting notice from someone who was dismissed would charge them for the company's decision.
  */
 public enum TerminationReason {
 
@@ -26,7 +26,7 @@ public enum TerminationReason {
         return label;
     }
 
-    /** O aviso prévio era devido <b>pelo trabalhador</b> — logo, não o cumprir desconta-lhe. */
+    /** The notice was owed <b>by the worker</b>, so not serving it results in a deduction. */
     public boolean isNoticeOwedByEmployee() {
         return noticeOwedByEmployee;
     }

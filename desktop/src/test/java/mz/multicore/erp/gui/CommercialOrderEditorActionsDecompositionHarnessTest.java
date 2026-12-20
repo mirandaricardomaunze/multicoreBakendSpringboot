@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Teste de homologação estrutural da decomposição de CommercialOrderEditorActions (Fase 81).
- * Valida limites estritos de linhas, ausência de JOptionPane, integridade do contrato estático e delegações canónicas.
+ * Structural acceptance test of the decomposition of CommercialOrderEditorActions (Phase 81).
+ * Validates strict line limits, absence of JOptionPane, static contract integrity and canonical delegations.
  */
 class CommercialOrderEditorActionsDecompositionHarnessTest {
 

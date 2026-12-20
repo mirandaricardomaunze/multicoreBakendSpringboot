@@ -4,12 +4,12 @@ import java.awt.Color;
 
 import static mz.multicore.erp.gui.components.KpiCard.KpiPalette;
 
-/** Gestor e resolvedor espectral de paletas de cores coordenadas para cartões de KPI. */
+/** Manager and resolver of coordinated colour palettes for KPI cards. */
 public final class KpiCardPalette {
 
     private KpiCardPalette() {}
 
-    /** Fundo do tema e texto normal: a cor da métrica fica só na faixa e no ícone. */
+    /** Theme background and normal text: the metric colour stays only on the strip and the icon. */
     private static KpiPalette card(Color accent) {
         return new KpiPalette(UIHelper.BG_CARD, UIHelper.BORDER, UIHelper.TEXT_MUTED,
                 UIHelper.TEXT_LIGHT, UIHelper.TEXT_MUTED, accent);

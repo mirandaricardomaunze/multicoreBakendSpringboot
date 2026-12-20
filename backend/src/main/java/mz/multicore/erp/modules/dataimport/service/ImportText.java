@@ -4,8 +4,8 @@ import java.text.Normalizer;
 import java.util.Locale;
 
 /**
- * Comparação tolerante de nomes vindos do ficheiro (IMPORTACAO_DADOS_SPEC §3.2, §4.3): sem espaços nas
- * pontas, sem acentos e sem distinguir maiúsculas. Usada nos nomes das colunas e nos nomes de categoria.
+ * Tolerant comparison of names coming from the file (IMPORTACAO_DADOS_SPEC §3.2, §4.3): trimmed,
+ * accent-insensitive and case-insensitive. Used for column names and category names.
  */
 final class ImportText {
 

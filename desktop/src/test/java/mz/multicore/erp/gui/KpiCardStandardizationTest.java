@@ -3,7 +3,6 @@ package mz.multicore.erp.gui;
 import mz.multicore.erp.gui.components.KpiCard;
 import mz.multicore.erp.gui.components.ModernPanel;
 import mz.multicore.erp.gui.components.UIHelper;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.JLabel;
@@ -11,11 +10,6 @@ import javax.swing.JLabel;
 import static org.junit.jupiter.api.Assertions.*;
 
 class KpiCardStandardizationTest {
-
-    @BeforeAll
-    static void initHeadless() {
-        System.setProperty("java.awt.headless", "true");
-    }
 
     @Test
     void testKpiCardMetricCardCreationWithLabel() {

@@ -15,13 +15,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Configuração dos acréscimos de hora extra. Molde do {@code PayrollTaxConfigService}.
- * Ver docs/RH_COMPLETO_SPEC.md §B2 e §6.
+ * Configuration of overtime surcharges. Modelled on {@code PayrollTaxConfigService}.
+ * See docs/RH_COMPLETO_SPEC.md §B2 and §6.
  *
- * <p>Os valores são <b>da empresa</b>, não do sistema: a lei laboral moçambicana tem acréscimos
- * distintos por tipo de hora e cabe ao contabilista confirmar quais se aplicam. O que o sistema
- * garante é que ficam registados com base legal e vigência, e que ninguém paga sobre um número
- * que não foi escolhido por alguém.
+ * <p>The values belong <b>to the company</b>, not to the system: Mozambican labour law has different
+ * surcharges per type of hour and it is up to the accountant to confirm which apply. What the system
+ * guarantees is that they are recorded with legal basis and validity, and that nobody pays on a number
+ * that was not chosen by someone.
  */
 @Service
 public class OvertimeRateConfigService {

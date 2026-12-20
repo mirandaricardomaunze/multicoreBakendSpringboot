@@ -43,7 +43,7 @@ public final class CompanyHeaderRenderer {
                 new float[]{companyWidth, documentWidth}, DocumentTemplateDTO.defaults());
     }
 
-    /** Cabeçalho com o modelo da empresa: posição do logótipo e cor de destaque nos títulos (DT-04). */
+    /** Header using the company template: logo position and accent colour in the titles (DT-04). */
     public static PdfPTable build(Company company, String documentTitle, String documentNumber,
                                   String copyLabel, String statusLabel, DocumentTemplateDTO template) {
         return build(company, documentTitle, documentNumber, copyLabel, statusLabel, new float[]{55f, 45f}, template);

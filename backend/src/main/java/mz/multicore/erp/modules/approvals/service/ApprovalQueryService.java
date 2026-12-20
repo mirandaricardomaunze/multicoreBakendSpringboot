@@ -17,8 +17,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Consultas analíticas e sincronização de documentos pendentes de aprovação ainda não indexados
- * (transferências de stock e quebras de inventário).
+ * Analytical queries and synchronisation of documents pending approval that are not yet indexed
+ * (stock transfers and inventory write-offs).
  */
 @Service
 public class ApprovalQueryService {

@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Resumo executivo dos indicadores globais de risco de crédito da carteira.
+ * Executive summary of the portfolio's global credit-risk indicators.
  */
 public record CreditRiskSummaryDTO(
         LocalDate referenceDate,

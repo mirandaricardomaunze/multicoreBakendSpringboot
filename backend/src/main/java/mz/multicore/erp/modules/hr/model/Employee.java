@@ -39,7 +39,7 @@ public class Employee extends BaseEntity {
     @Column(name = "phone", length = 40)
     private String phone;
 
-    /** Fotografia reduzida do colaborador, usada na ficha e identificação visual. */
+    /** Reduced photo of the employee, used on the record and for visual identification. */
     @Column(name = "photo", length = 16_777_216)
     private byte[] photo;
 
@@ -71,9 +71,9 @@ public class Employee extends BaseEntity {
     private String status = "ACTIVE"; // ACTIVE, SUSPENDED, TERMINATED
 
     /**
-     * Banco e conta para o ficheiro de pagamento da folha (§B8.7). Nulos são o caso normal de quem
-     * recebe em numerário — e quem os tiver em branco fica <b>listado à parte</b> no ficheiro, em
-     * vez de desaparecer dele em silêncio.
+     * Bank and account for the payroll payment file (§B8.7). Nulls are the normal case for someone
+     * paid in cash, and anyone with them blank is <b>listed separately</b> in the file instead of
+     * silently disappearing from it.
      */
     @Column(name = "bank_name", length = 120)
     private String bankName;
@@ -82,29 +82,29 @@ public class Employee extends BaseEntity {
     private String bankAccount;
 
     /**
-     * Conta de utilizador deste colaborador, quando tem uma. É o que torna "o próprio" identificável:
-     * sem ela, submeter férias ou despesa em nome de um colega é indistinguível de o fazer em nome
-     * próprio. Nulo é o caso normal numa loja — quem não tem conta não faz self-service.
+     * User account of this employee, when they have one. It is what makes "oneself" identifiable:
+     * without it, submitting vacation or expenses on behalf of a colleague is indistinguishable from doing it on
+     * one's own behalf. Null is the normal case in a shop; whoever has no account does no self-service.
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "app_user_id")
     private AppUser appUser;
 
     /**
-     * O vínculo esteve vivo em <b>algum dia</b> do mês de referência? (§B8.3)
+     * Was the employment relationship alive on <b>any day</b> of the reference month? (§B8.3)
      *
-     * <p>É a pergunta que a folha tinha de fazer e não fazia. O {@code status} diz o que a pessoa é
-     * <b>hoje</b>; um recibo é sempre de um mês do passado. Perguntar só pelo estado deixa passar
-     * duas coisas: o contrato a prazo que chegou ao fim sem ninguém correr a cessação — fica
-     * {@code ACTIVE} com {@code contractEndDate} para trás — e o recibo de um mês <b>anterior à
-     * admissão</b>, que nada travava.
+     * <p>This is the question payroll had to ask and did not. {@code status} says what the person is
+     * <b>today</b>; a payslip is always for a past month. Asking only about the status lets two
+     * things through: the fixed-term contract that ended with nobody running the termination (it stays
+     * {@code ACTIVE} with {@code contractEndDate} in the past), and the payslip for a month <b>before
+     * hiring</b>, which nothing prevented.
      *
-     * <p><b>O mês da saída conta como trabalhado, e é de propósito:</b> quem sai a 20 trabalhou 20
-     * dias e tem direito ao recibo desse mês. A guarda é contra a <b>data</b>, não contra o facto de
-     * a pessoa já ter saído — senão o último recibo de toda a gente passava a ser impossível.
+     * <p><b>The month of departure counts as worked, deliberately:</b> someone leaving on the 20th worked 20
+     * days and is entitled to that month's payslip. The guard is against the <b>date</b>, not against the fact that
+     * the person has already left; otherwise everyone's last payslip would become impossible.
      *
-     * <p>Datas a nulo não impõem restrição: quem não tem admissão nem fim registados continua
-     * exactamente como antes.
+     * <p>Null dates impose no restriction: someone with no hire or end date registered continues
+     * exactly as before.
      */
     public boolean wasEmployedDuring(int year, int month) {
         LocalDate monthStart = LocalDate.of(year, month, 1);

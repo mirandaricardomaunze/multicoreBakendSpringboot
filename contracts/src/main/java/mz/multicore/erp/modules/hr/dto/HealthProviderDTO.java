@@ -1,10 +1,10 @@
 package mz.multicore.erp.modules.hr.dto;
 
 /**
- * Prestador de saúde disponível para atribuir a um exame.
+ * Health provider available to assign to an exam.
  *
- * <p>É uma leitura do <b>cadastro de fornecedores</b> — uma clínica é quem passa factura à empresa,
- * e criar-lhe um segundo cadastro só para o RH duplicaria NUIT, contacto e o histórico de
- * pagamentos. O que o RH mostra é a lista filtrada, não uma cópia dela.
+ * <p>It is a read of the <b>supplier register</b> — a clinic is someone who invoices the company,
+ * and creating a second register for it just for HR would duplicate NUIT, contact and payment
+ * history. What HR shows is the filtered list, not a copy of it.
  */
 public record HealthProviderDTO(Long id, String name, String taxId) {}

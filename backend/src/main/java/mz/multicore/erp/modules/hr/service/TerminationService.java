@@ -18,9 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Orquestrador de Cessação de Vínculo e Acerto Final (Fase 110).
- * Decomposto em colaboradores especializados para conformidade estrita com SOLID/SRP.
- * Ver docs/TERMINATION_SERVICE_DECOMPOSITION_SPEC.md.
+ * Orchestrator of Employment Termination and Final Settlement (Phase 110).
+ * Decomposed into specialised collaborators for strict SOLID/SRP compliance.
+ * See docs/TERMINATION_SERVICE_DECOMPOSITION_SPEC.md.
  */
 @Service
 public class TerminationService {
@@ -39,7 +39,7 @@ public class TerminationService {
     }
 
     /**
-     * Construtor retrocompatível preservado para compatibilidade integral com testes legados.
+     * Backward-compatible constructor kept for full compatibility with legacy tests.
      */
     public TerminationService(TerminationRepository terminationRepository,
                               EmployeeRepository employeeRepository,

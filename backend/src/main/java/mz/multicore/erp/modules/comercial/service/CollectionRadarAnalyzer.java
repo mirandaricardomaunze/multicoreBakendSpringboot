@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Analisa facturas em aberto e classifica-as nas faixas do Radar Preventivo de Cobranças. */
+/** Analyses open invoices and classifies them into the bands of the Preventive Collections Radar. */
 @Component
 public class CollectionRadarAnalyzer {
 

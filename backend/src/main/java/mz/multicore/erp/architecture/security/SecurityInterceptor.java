@@ -44,7 +44,7 @@ public class SecurityInterceptor implements HandlerInterceptor {
     private boolean authorizeRequest(HttpServletRequest request, HttpServletResponse response) throws Exception {
         String authorization = request.getHeader("Authorization");
 
-        // Endpoints de plataforma são geridos pelo superadmin: token obrigatório, mas sem empresa.
+        // Platform endpoints are managed by the superadmin: token required, but no company.
         String uri = request.getRequestURI();
         if (uri != null && uri.startsWith("/api/platform/")) {
             return handlePlatform(request, response, authorization);
@@ -62,7 +62,7 @@ public class SecurityInterceptor implements HandlerInterceptor {
             var session = usableSession(authorization);
             String companyId = request.getHeader("X-Company-Id");
             if (companyId == null || companyId.isBlank()) {
-                // Sessão válida: o problema é só a empresa em falta, não a identidade (não é 401).
+                // Valid session: the only problem is the missing company, not the identity (so not a 401).
                 JsonErrorResponses.write(response, HttpServletResponse.SC_BAD_REQUEST, COMPANY_REQUIRED_CODE,
                         COMPANY_REQUIRED_MESSAGE);
                 return false;

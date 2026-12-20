@@ -60,8 +60,8 @@ public class CreditNoteCreationService {
         return create(request, false);
     }
 
-    /** Devolução cujo stock já voltou (devolução na obra, ENTREGAS_AGENDA_PROVA_SPEC §3.3): aprovada, não mexe no stock.
-     *  Uma regra que a recuse não anula a transacção de quem a pede: quem chama trata o aviso. */
+    /** Return whose stock has already come back (on-site return, ENTREGAS_AGENDA_PROVA_SPEC §3.3): approved, does not touch stock.
+     *  A rule that refuses it does not void the requester's transaction: the caller handles the warning. */
     @Transactional(noRollbackFor = BusinessRuleException.class)
     public CreditNoteDTO createWithStockAlreadyReturned(CreateCreditNoteRequest request) {
         return create(request, true);
@@ -157,7 +157,7 @@ public class CreditNoteCreationService {
         note.setTotalAmount(totalBefore.add(totalTax).setScale(2, RoundingMode.HALF_UP));
 
         validateNotExceedsInvoiceValue(invoice, note);
-        // Numerar só depois de todas as regras: uma nota recusada não deixa buraco na série.
+        // Number only after all the rules: a refused note leaves no gap in the series.
         note.setNoteNumber(documentNumberService.next(DocumentSeries.CREDIT_NOTE));
 
         return queryService.toDTO(creditNoteRepository.save(note));

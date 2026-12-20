@@ -68,9 +68,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * IMPORTACAO_DADOS_HARNESS — IMP-SI-03: o "Saldo Inicial" importado não é documento fiscal. Fica fora do ficheiro
- * SAF-T de vendas, do apuramento/declaração de IVA e dos relatórios de vendas e receita (painel da loja, relatório
- * diário, metas comerciais), mesmo emitido e no mesmo período que uma venda; a dívida continua por cobrar
+ * IMPORTACAO_DADOS_HARNESS — IMP-SI-03: the imported "Saldo Inicial" is not a fiscal document. It stays out of the sales
+ * SAF-T file, of the IVA assessment/declaration and of the sales and revenue reports (store dashboard, daily
+ * report, commercial targets), even if issued in the same period as a sale; the debt remains receivable
  * (SPEC §5.2).
  */
 class OpeningReceivableFiscalExclusionTest {
@@ -127,7 +127,7 @@ class OpeningReceivableFiscalExclusionTest {
         return invoice;
     }
 
-    /** Responde às consultas como a base responderia, sem fixar qual o serviço usa. */
+    /** Answers queries as the database would, without fixing which service uses them. */
     private void stubInvoices(List<Invoice> all) {
         when(invoiceRepository.findByCompanyId(COMPANY_ID)).thenReturn(all);
         when(invoiceRepository.findByCompanyIdAndCreatedAtBetween(eq(COMPANY_ID), any(), any()))

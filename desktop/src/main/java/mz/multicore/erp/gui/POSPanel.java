@@ -37,9 +37,9 @@ import mz.multicore.erp.gui.pos.contingency.PosContingencyManager;
 import mz.multicore.erp.gui.pos.contingency.PosContingencySyncService;
 
 /**
- * Ponto de Venda (POS) - Painel principal coordenador.
- * Refatorado segundo a arquitetura de decomposição (SPEC-POS-PANEL-DECOMPOSITION-001).
- * Layout modular, carrinho e checkout delegados a controladores especializados.
+ * Point of Sale (POS): main coordinating panel.
+ * Refactored according to the decomposition architecture (SPEC-POS-PANEL-DECOMPOSITION-001).
+ * Modular layout; cart and checkout delegated to specialised controllers.
  */
 public class POSPanel extends JPanel {
 
@@ -392,11 +392,11 @@ public class POSPanel extends JPanel {
     }
 
     /**
-     * Validação mandatória e finalização de venda no POS.
-     * Requisito de cliente: promptRequiredText ("É obrigatório indicar o nome do cliente").
+     * Mandatory validation and completion of a sale in the POS.
+     * Customer requirement: promptRequiredText ("É obrigatório indicar o nome do cliente").
      */
     public void runCheckout() {
-        // Validação pre-flight de crédito no checkout: CustomerCreditValidator.validateCreditPreFlight
+        // Pre-flight credit validation at checkout: CustomerCreditValidator.validateCreditPreFlight
         checkoutCoordinator.runCheckout();
     }
 

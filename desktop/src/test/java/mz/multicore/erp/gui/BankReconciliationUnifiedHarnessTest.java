@@ -5,7 +5,6 @@ import mz.multicore.erp.desktop.client.FinanceApiClient;
 import mz.multicore.erp.gui.components.ActionMenuButton;
 import mz.multicore.erp.gui.components.ModernPanel;
 import mz.multicore.erp.gui.components.QuickPeekPanel;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,11 +26,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 class BankReconciliationUnifiedHarnessTest {
-
-    @BeforeAll
-    static void initHeadless() {
-        System.setProperty("java.awt.headless", "true");
-    }
 
     @Mock
     private BankReconciliationApiClient apiClient;
@@ -58,7 +52,7 @@ class BankReconciliationUnifiedHarnessTest {
         assertTrue(isDescendant(card, panel.operationsMenu),
                 "O menu de operações deve estar contido dentro do card da tabela");
 
-        // Verifica que o conteúdo principal não possui barras flutuantes exteriores soltas
+        // Checks that the main content has no loose outer floating bars
         JScrollPane scrollPane = findComponent(panel, JScrollPane.class);
         assertNotNull(scrollPane, "Scroll pane do painel principal deve existir");
         Container viewContainer = (Container) scrollPane.getViewport().getView();
@@ -103,13 +97,13 @@ class BankReconciliationUnifiedHarnessTest {
         assertNotNull(quickPeek, "QuickPeekPanel drawer deve existir dentro do card da tabela");
         assertFalse(quickPeek.isVisible(), "QuickPeekPanel deve iniciar silencioso/fechado");
 
-        // Adiciona uma linha de teste para que a tabela tenha conteúdo inspecionável
+        // Adds a test row so the table has inspectable content
         SwingUtilities.invokeAndWait(() -> {
             DefaultTableModel model = (DefaultTableModel) panel.itemsTable.getModel();
             model.addRow(new Object[]{"04/10/2026", "Depósito BIM", "REF-001", BigDecimal.valueOf(5000), "PENDENTE", "—"});
         });
 
-        // Simula pressão da tecla SPACE na tabela
+        // Simulates pressing the SPACE key on the table
         boolean[] spaceConsumed = {false};
         SwingUtilities.invokeAndWait(() -> {
             for (KeyListener kl : panel.itemsTable.getKeyListeners()) {
@@ -154,7 +148,7 @@ class BankReconciliationUnifiedHarnessTest {
         panel.statusFilter.setSelectedItem("Todos os estados");
         assertEquals("Todos os estados", panel.statusFilter.getSelectedItem());
 
-        // Clicar em Movimentos Pendentes deve filtrar para "PENDENTE"
+        // Clicking Pending Movements must filter to "PENDENTE"
         for (MouseListener ml : cardPending.getMouseListeners()) {
             ml.mouseClicked(new MouseEvent(cardPending, MouseEvent.MOUSE_CLICKED,
                     System.currentTimeMillis(), 0, 10, 10, 1, false, MouseEvent.BUTTON1));
@@ -162,7 +156,7 @@ class BankReconciliationUnifiedHarnessTest {
         assertEquals("PENDENTE", panel.statusFilter.getSelectedItem(),
                 "Clicar no KPI 'Movimentos Pendentes' deve activar filtro PENDENTE");
 
-        // Clicar em Saldo no Extracto deve redefinir filtro para 'Todos os estados'
+        // Clicking Statement Balance must reset the filter to 'Todos os estados'
         for (MouseListener ml : cardBank.getMouseListeners()) {
             ml.mouseClicked(new MouseEvent(cardBank, MouseEvent.MOUSE_CLICKED,
                     System.currentTimeMillis(), 0, 10, 10, 1, false, MouseEvent.BUTTON1));

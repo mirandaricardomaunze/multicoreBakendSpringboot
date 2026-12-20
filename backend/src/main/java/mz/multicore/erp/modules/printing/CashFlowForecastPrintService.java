@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Fachada para emissão PDF A4 do Mapa Previsional de Fluxo de Caixa. */
+/** Facade for issuing the Cash Flow Forecast Schedule as an A4 PDF. */
 @Service
 public class CashFlowForecastPrintService {
 
@@ -26,7 +26,7 @@ public class CashFlowForecastPrintService {
         this.documentRenderer = documentRenderer;
     }
 
-    /** Construtor retrocompatível preservado para testes e integrações existentes. */
+    /** Backward-compatible constructor kept for existing tests and integrations. */
     public CashFlowForecastPrintService(CashFlowForecastService forecastService,
                                         CompanyService companyService) {
         this(forecastService, companyService, new CashFlowForecastDocumentRenderer());

@@ -29,12 +29,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Valida ponta-a-ponta, pela API HTTP, as três camadas de segurança da spec §9:
- * token obrigatório (401), empresa validada por acesso (403) e role no Service para
- * operações sensíveis (faturar exige MANAGER/ADMIN). Fecha o item "login, tenant e
- * roles testados por API" do harness.
+ * Validates end to end, through the HTTP API, the three security layers of spec §9:
+ * token required (401), company validated by access (403) and role in the Service for
+ * sensitive operations (invoicing requires MANAGER/ADMIN). Closes the harness item "login, tenant and
+ * roles tested through the API".
  *
- * Utilizadores semeados (DataLoader): maria=EMPLOYEE (só PT), joao=MANAGER (PT),
+ * Seeded users (DataLoader): maria=EMPLOYEE (PT only), joao=MANAGER (PT),
  * ana=ADMIN (PT+MZ). Password "password".
  */
 @SpringBootTest(properties = {
@@ -115,7 +115,7 @@ class SecurityApiIntegrationTest {
 
     @Test
     void empresaSemAcesso_retorna403() throws Exception {
-        String token = login("maria"); // maria só tem acesso à empresa PT
+        String token = login("maria"); // maria only has access to the PT company
         mockMvc.perform(get("/api/comercial/clients")
                         .header("Authorization", "Bearer " + token)
                         .header("X-Company-Id", companyId(MZ_TAX_ID)))
@@ -173,7 +173,7 @@ class SecurityApiIntegrationTest {
     @Test
     void admin_aoFaturar_passaAPermissao() throws Exception {
         String token = login("ana"); // ADMIN — passa a guarda de role
-        // Dados inexistentes: falha mais à frente ("Cliente não encontrado"), NÃO por permissão.
+        // Nonexistent data: fails further on ("Cliente não encontrado"), NOT because of permission.
         mockMvc.perform(post("/api/comercial/invoices")
                         .header("Authorization", "Bearer " + token)
                         .header("X-Company-Id", companyId(PT_TAX_ID))

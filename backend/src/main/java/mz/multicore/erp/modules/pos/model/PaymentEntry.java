@@ -10,8 +10,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Uma entrada de pagamento associada a uma Invoice. Cada venda pode ter
- * várias entradas (pagamento dividido: dinheiro + cartão, etc.).
+ * A payment entry associated with an Invoice. Each sale can have
+ * several entries (split payment: cash + card, etc.).
  */
 @Entity
 @Table(name = "payment_entries")
@@ -34,7 +34,7 @@ public class PaymentEntry extends BaseEntity {
     @Column(name = "amount", nullable = false, precision = 14, scale = 2)
     private BigDecimal amount = BigDecimal.ZERO;
 
-    /** Valor entregue pelo cliente (para CASH; outros = amount). */
+    /** Amount handed over by the customer (for CASH; others = amount). */
     @Column(name = "tendered_amount", precision = 14, scale = 2)
     private BigDecimal tenderedAmount;
 

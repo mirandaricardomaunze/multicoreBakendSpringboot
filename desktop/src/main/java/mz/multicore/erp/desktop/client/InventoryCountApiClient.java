@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
-/** Cliente HTTP para sessões de contagem de inventário ({@code /api/inventory/counts}). */
+/** HTTP client for inventory count sessions ({@code /api/inventory/counts}). */
 @Component
 @Profile("desktop")
 public class InventoryCountApiClient {

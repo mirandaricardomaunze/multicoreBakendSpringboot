@@ -5,8 +5,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * O push USSD não está ligado a nenhum operador: só existe simulação, que confirma pagamentos sem
- * dinheiro real. Por isso fica desligada por omissão. Ver docs/POS_PRE_PILOTO_SPEC.md.
+ * USSD push is not connected to any operator: only a simulation exists, which confirms payments without
+ * real money. It is therefore off by default. See docs/POS_PRE_PILOTO_SPEC.md.
  */
 @Component
 public class MobilePaymentSimulationPolicy {

@@ -2,7 +2,7 @@ package mz.multicore.erp.modules.inventory.dto;
 
 import java.math.BigDecimal;
 
-/** Linha de uma sessão de contagem: artigo + contagem + (após aplicar) quantidade do sistema. */
+/** Line of a count session: item + count + (after applying) system quantity. */
 public record InventoryCountLineDTO(
         Long lineId,
         Long productId,
@@ -11,7 +11,7 @@ public record InventoryCountLineDTO(
         BigDecimal countedQuantity,
         BigDecimal systemQuantity
 ) {
-    /** Diferença contado − sistema (só disponível depois de aplicar); null caso contrário. */
+    /** Difference counted − system (only available after applying); null otherwise. */
     public BigDecimal difference() {
         if (countedQuantity == null || systemQuantity == null) return null;
         return countedQuantity.subtract(systemQuantity);

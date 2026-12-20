@@ -15,11 +15,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Antes de a mercadoria de uma encomenda sair, confirma que não sai stock prometido a outro pedido.
+ * Before an order's goods leave, confirms that stock promised to another request does not leave.
  *
- * <p>Disponível = físico (com bloqueio da linha de stock) − reservas activas no armazém + a reserva
- * da própria encomenda, que é ela que a vai consumir. Sem isto, uma encomenda A4 (que não reserva)
- * levava o stock já separado para um pedido de separação, e o armazém só o descobria ao conferir.
+ * <p>Available = physical (with the stock row locked) - active reservations in the warehouse + the order's own
+ * reservation, which is the one that will consume it. Without this, an A4 order (which does not reserve)
+ * took stock already picked for a picking request, and the warehouse only found out at verification.
  */
 final class OrderStockAvailability {
 
@@ -29,7 +29,7 @@ final class OrderStockAvailability {
     private OrderStockAvailability() {
     }
 
-    /** @param order encomenda de origem, ou {@code null} quando a saída não vem de nenhuma (guia avulsa) */
+    /** @param order source order, or {@code null} when the stock-out does not come from one (standalone guide) */
     static void require(Order order, Warehouse warehouse, List<Outgoing> outgoing,
                         InventoryService inventoryService, OrderLineRepository orderLineRepository) {
         Map<Long, BigDecimal> ownReservation = new HashMap<>();
@@ -62,8 +62,8 @@ final class OrderStockAvailability {
     }
 
     /**
-     * Confirma o stock livre de todas as linhas no armazém da encomenda (somado por artigo) e reserva-o:
-     * cada linha fica com a sua quantidade reservada e a reserva activa. Pedidos de separação e encomendas da API.
+     * Confirms the free stock of all lines in the order's warehouse (summed per item) and reserves it:
+     * each line gets its reserved quantity and the active reservation. Picking requests and API orders.
      */
     static void requireAndReserve(Order order, InventoryService inventoryService, OrderLineRepository orderLineRepository) {
         require(order, order.getWarehouse(), order.getLines().stream()

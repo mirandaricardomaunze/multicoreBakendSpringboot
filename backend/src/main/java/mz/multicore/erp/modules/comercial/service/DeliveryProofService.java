@@ -20,9 +20,9 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Prova de entrega das guias de remessa agendadas (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.2): nome de quem recebeu
- * obrigatório, documento, assinatura e foto opcionais; quem registou e quando. A prova é imutável e não mexe no
- * stock (ele saiu na aprovação da guia).
+ * Proof of delivery for scheduled delivery guides (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.2): name of the recipient
+ * is mandatory; document, signature and photo are optional; who recorded it and when. The proof is immutable and does not touch
+ * stock (it left on approval of the guide).
  */
 @Service
 public class DeliveryProofService {
@@ -45,7 +45,7 @@ public class DeliveryProofService {
         this.auditLogService = auditLogService;
     }
 
-    /** Regista a entrega de uma guia agendada; a data/hora é a do registo. */
+    /** Records the delivery of a scheduled guide; the date/time is that of the registration. */
     @Transactional
     public DeliveryProofDTO confirm(Long guideId, ConfirmDeliveryRequest request) {
         String receiverName = receiverName(request);
@@ -88,7 +88,7 @@ public class DeliveryProofService {
         return toDTO(saved);
     }
 
-    /** Prova de entrega da guia (da empresa activa), se já foi registada. */
+    /** Proof of delivery of the guide (in the active company), if already recorded. */
     @Transactional(readOnly = true)
     public Optional<DeliveryProofDTO> find(Long guideId) {
         DeliveryGuide guide = queryService.load(guideId);
@@ -96,8 +96,8 @@ public class DeliveryProofService {
     }
 
     /**
-     * Prova da guia para o PDF (com a assinatura), só da empresa activa. Quem imprime já carregou a guia; aqui
-     * não se volta a carregá-la.
+     * Proof for the guide PDF (with the signature), only for the active company. The caller printing has already loaded the guide; here
+     * it is not loaded again.
      */
     @Transactional(readOnly = true)
     public Optional<DeliveryProofPrint> findForPrint(Long guideId) {

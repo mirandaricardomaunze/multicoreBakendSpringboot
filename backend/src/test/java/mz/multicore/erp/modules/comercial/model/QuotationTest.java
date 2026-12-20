@@ -8,8 +8,8 @@ import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Regras de validade da cotação — domínio puro, sem Spring nem base de dados.
- * Ver docs/COTACAO_HARNESS.md (CT-01..CT-07).
+ * Quotation validity rules - pure domain, no Spring or database.
+ * See docs/COTACAO_HARNESS.md (CT-01..CT-07).
  */
 class QuotationTest {
 
@@ -46,7 +46,7 @@ class QuotationTest {
     void isExpired_noUltimoDiaDeValidade_aindaEValida() { // CT-04
         Quotation q = new Quotation();
         q.assignValidity(TODAY, 10);
-        // Quem recebe uma proposta "válida até dia 29" espera poder aceitá-la no dia 29.
+        // Whoever receives a proposal "valid until the 29th" expects to be able to accept it on the 29th.
         assertFalse(q.isExpired(TODAY.plusDays(10)));
     }
 
@@ -81,7 +81,7 @@ class QuotationTest {
         // Caducada: aberta mas fora de prazo.
         assertFalse(q.isConvertible(TODAY.plusDays(11)));
 
-        // Fechada: dentro do prazo mas sem nada a converter.
+        // Closed: within term but with nothing to convert.
         q.setStatus(QuotationStatus.CONVERTED);
         assertFalse(q.isConvertible(TODAY));
         q.setStatus(QuotationStatus.REJECTED);

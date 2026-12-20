@@ -2,7 +2,7 @@ package mz.multicore.erp.modules.crm.dto;
 
 import jakarta.validation.constraints.Size;
 
-/** Atribuição de um pedido de assistência: quem o trata e com que urgência. */
+/** Assignment of a support request: who handles it and with what urgency. */
 public record UpdateTicketRequest(
     /** Nome do enum {@code TicketPriority}. Nulo = mantém a prioridade actual. */
     String priority,

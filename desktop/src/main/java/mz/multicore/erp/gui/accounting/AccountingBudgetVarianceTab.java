@@ -21,9 +21,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Aba "Real vs Orçado" (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4.4, OR-UI-02): por conta × centro, o orçado, o real, o
- * desvio e o desvio % do mês ou acumulado, com o sentido favorável/desfavorável colorido pelo {@link StatusTone}.
- * Cliente-fino: o backend calcula tudo; aqui só se escolhe o período e se mostra.
+ * "Real vs Orçado" tab (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4.4, OR-UI-02): per account × center, the budgeted, actual,
+ * variance and variance % for the month or year to date, with the favorable/unfavorable direction coloured by {@link StatusTone}.
+ * Thin client: the backend calculates everything; here the period is only chosen and displayed.
  */
 public final class AccountingBudgetVarianceTab extends JPanel {
 
@@ -82,7 +82,7 @@ public final class AccountingBudgetVarianceTab extends JPanel {
         add(AccountingUiHelper.wrapTabCard(card), BorderLayout.CENTER);
     }
 
-    /** Só ADMIN/MANAGER consultam o real vs orçado (SPEC §4.1): sem perfil não há pedido nem erro a mostrar. */
+    /** Only ADMIN/MANAGER can view actual vs budget (SPEC §4.1): without the profile there is no request and no error to show. */
     public void onPanelSelected() {
         calculate.setEnabled(SignedInUser.isManagerOrAdmin());
         if (!calculate.isEnabled()) return;
@@ -117,7 +117,7 @@ public final class AccountingBudgetVarianceTab extends JPanel {
         }
     }
 
-    /** Mostra o relatório do backend: uma linha por conta × centro, desvios coloridos pelo sentido. */
+    /** Shows the backend report: one row per account × center, variances coloured by direction. */
     void applyReport(BudgetVarianceDTO report) {
         if (report == null) return;
         model.setRowCount(0);

@@ -28,11 +28,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 /**
- * Harness de UI da moeda estrangeira (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.5).
- * FX-UI-03: Configurações têm a tabela de câmbios (data, moeda, câmbio) e a moeda base da empresa,
- * só de leitura depois de haver movimentos.
- * FX-UI-01: moeda e câmbio nos formulários de encomenda e de compra; contas a pagar com a moeda.
- * FX-UI-02: pagamento a fornecedor com câmbio do pagamento e a diferença cambial mostrada antes de confirmar.
+ * Foreign currency UI harness (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.5).
+ * FX-UI-03: Settings has the exchange rate table (date, currency, rate) and the company's base currency,
+ * read-only once there are movements.
+ * FX-UI-01: currency and exchange rate in the order and purchase forms; accounts payable with the currency.
+ * FX-UI-02: supplier payment with the payment exchange rate and the exchange difference shown before confirming.
  */
 class ForeignCurrencyUiHarnessTest {
 

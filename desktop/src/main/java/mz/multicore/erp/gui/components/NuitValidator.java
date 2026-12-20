@@ -1,12 +1,12 @@
 package mz.multicore.erp.gui.components;
 
 /**
- * Validador canónico de NUIT (Número Único de Identificação Tributária) de Moçambique.
- * Regras da Autoridade Tributária (AT):
- * - Exatamente 9 dígitos numéricos.
- * - Rejeita sequências repetidas (ex.: 000000000, 111111111).
- * - Suporta 999999999 como Consumidor Final genérico.
- * - Verificação de dígito de controlo por Módulo 11 nos primeiros 8 dígitos.
+ * Canonical validator for Mozambican NUIT (Número Único de Identificação Tributária).
+ * Tax Authority (AT) rules:
+ * - Exactly 9 numeric digits.
+ * - Rejects repeated sequences (e.g. 000000000, 111111111).
+ * - Supports 999999999 as the generic Consumidor Final (final consumer).
+ * - Check-digit verification by Modulo 11 on the first 8 digits.
  */
 public final class NuitValidator {
 
@@ -15,10 +15,10 @@ public final class NuitValidator {
     private NuitValidator() {}
 
     /**
-     * Valida se a string representa um NUIT moçambicano válido.
+     * Validates whether the string represents a valid Mozambican NUIT.
      *
-     * @param rawNUIT número do NUIT com ou sem espaços
-     * @return true se válido; false caso contrário
+     * @param rawNUIT NUIT number, with or without spaces
+     * @return true if valid; false otherwise
      */
     public static boolean isValid(String rawNUIT) {
         if (rawNUIT == null) return false;

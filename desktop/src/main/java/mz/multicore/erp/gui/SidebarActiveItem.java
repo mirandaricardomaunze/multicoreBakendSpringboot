@@ -1,8 +1,8 @@
 package mz.multicore.erp.gui;
 
 /**
- * Qual o item da sidebar que representa o ecrã aberto. O título do ecrã nem sempre é o nome do item:
- * Vendas abre-se por Pedidos e Movimentos, e o menu do vendedor tem nomes próprios.
+ * Which sidebar item represents the open screen. The screen title is not always the item name:
+ * Sales opens through Pedidos e Movimentos, and the salesperson's menu has its own names.
  */
 final class SidebarActiveItem {
 

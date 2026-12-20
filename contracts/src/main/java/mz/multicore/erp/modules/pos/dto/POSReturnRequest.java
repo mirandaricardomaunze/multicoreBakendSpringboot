@@ -26,7 +26,7 @@ public record POSReturnRequest(
         idempotencyKey = idempotencyKey == null || idempotencyKey.isBlank() ? null : idempotencyKey.trim();
     }
 
-    /** Construtor retrocompatível anterior à protecção de devoluções contra replay. */
+    /** Backward-compatible constructor predating the protection of returns against replay. */
     public POSReturnRequest(String operator, Long companyId, Long invoiceId, Long warehouseId,
                             String reason, String refundMethod, Long treasuryAccountId,
                             List<CreateCreditNoteLineRequest> lines) {

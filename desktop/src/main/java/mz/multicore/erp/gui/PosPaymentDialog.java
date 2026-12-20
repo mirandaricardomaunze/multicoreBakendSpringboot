@@ -15,10 +15,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Diálogo executivo de pagamento do checkout POS (Quick Tender).
- * Inclui botões temáticos para notas de Meticais (MT), comutação de métodos de pagamento
+ * Executive payment dialog of the POS checkout (Quick Tender).
+ * Includes themed buttons for Metical (MT) banknotes, switching of payment methods
  * (Numerário, Cartão, Vale de Compras / Store Credit, M-Pesa, e-Mola, Transferência),
- * consulta reativa de saldos de vales e visor de troco de alto contraste.
+ * reactive lookup of voucher balances and a high-contrast change display.
  */
 final class PosPaymentDialog {
 
@@ -256,7 +256,7 @@ final class PosPaymentDialog {
         methodCombo.addActionListener(e -> recompute.run());
         UIHelper.onTextChange(tenderedField, recompute);
         recompute.run();
-        // Assíncrono: sem resposta do servidor, a simulação continua oculta.
+        // Asynchronous: without a server response, the simulation stays hidden.
         if (apiClient != null) {
             UIHelper.loadAsync(pushUssdBtn, apiClient::getMobilePaymentAvailability, availability -> {
                 simulationEnabled[0] = availability != null && availability.simulationEnabled();
@@ -348,7 +348,7 @@ final class PosPaymentDialog {
         parent.add(button);
     }
 
-    /** Sem operador ligado, a referência é a única prova do pagamento móvel. */
+    /** With no connected operator, the reference is the only proof of the mobile payment. */
     static void requireMobileReference(String method, String reference) {
         boolean mobile = "MPESA".equals(method) || "EMOLA".equals(method);
         if (mobile && (reference == null || reference.isBlank())) {

@@ -14,9 +14,9 @@ import java.awt.*;
 import java.math.BigDecimal;
 
 /**
- * Modal Executivo de Decisão de Aprovação Corporativa.
- * Permite aos Diretores e Gestores inspecionar detalhadamente cada documento
- * antes de emitir a decisão final de Aprovar ou Rejeitar.
+ * Executive modal for Corporate Approval Decisions.
+ * Lets Directors and Managers inspect each document in detail
+ * before issuing the final decision to Approve or Reject.
  */
 public final class ApprovalDetailsDialog extends JDialog {
 

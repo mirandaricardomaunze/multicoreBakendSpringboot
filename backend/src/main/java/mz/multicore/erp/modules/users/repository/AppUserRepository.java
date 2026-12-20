@@ -16,7 +16,7 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
     List<AppUser> findDistinctByCompanyAccessesCompanyIdOrderByName(Long companyId);
 
-    /** Atómico: entre dois logins com o mesmo código, só um actualiza a linha. */
+    /** Atomic: between two logins with the same code, only one updates the row. */
     @Modifying
     @Query("update AppUser u set u.lastTotpStep = :step "
             + "where u.id = :id and (u.lastTotpStep is null or u.lastTotpStep < :step)")

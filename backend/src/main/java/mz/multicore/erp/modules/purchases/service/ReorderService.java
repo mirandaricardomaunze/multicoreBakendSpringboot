@@ -13,10 +13,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Reposição automática e inteligente de stock:
- * Calcula a velocidade diária de vendas (últimos 30 dias), previsão de dias até à rutura,
- * status de criticidade (ESGOTADO, CRÍTICO, BAIXO), fornecedor habitual e custo estimado
- * arredondado a caixas inteiras.
+ * Automatic and smart stock replenishment:
+ * Computes daily sales velocity (last 30 days), forecast days to stock-out,
+ * criticality status (ESGOTADO, CRÍTICO, BAIXO), usual supplier and estimated cost
+ * rounded to whole boxes.
  */
 @Service
 public class ReorderService {

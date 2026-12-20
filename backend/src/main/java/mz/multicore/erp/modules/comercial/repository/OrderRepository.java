@@ -18,9 +18,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             @org.springframework.data.repository.query.Param("companyId") Long companyId,
             org.springframework.data.domain.Pageable pageable);
 
-    /** Encomendas que ainda não foram faturadas — usado pelo diálogo "Faturar Encomenda". */
+    /** Orders not yet invoiced - used by the "Faturar Encomenda" dialog. */
     List<Order> findByCompanyIdAndStatusAndInvoiceIdIsNull(Long companyId, String status);
-    /** Encomendas por faturar nos estados indicados, filtradas por número ou nome do cliente ({@code term} em minúsculas; vazio = todas). */
+    /** Orders still to invoice in the given statuses, filtered by number or customer name ({@code term} in lower case; empty = all). */
     @org.springframework.data.jpa.repository.Query("SELECT o FROM Order o LEFT JOIN o.client c WHERE o.company.id = :companyId"
             + " AND o.status IN :statuses AND o.invoiceId IS NULL AND (:term = ''"
             + " OR LOWER(o.orderNumber) LIKE CONCAT('%', :term, '%') OR LOWER(c.name) LIKE CONCAT('%', :term, '%'))"
@@ -29,12 +29,12 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
                            @org.springframework.data.repository.query.Param("statuses") java.util.Collection<String> statuses,
                            @org.springframework.data.repository.query.Param("term") String term);
 
-    /** Encomendas da origem indicada, nos estados indicados, criadas antes do instante dado (cancelamento automático). */
+    /** Orders from the given origin, in the given statuses, created before the given instant (automatic cancellation). */
     List<Order> findByCompanyIdAndOriginAndStatusInAndCreatedAtBefore(Long companyId,
             mz.multicore.erp.modules.comercial.model.OrderOrigin origin, java.util.Collection<String> statuses,
             java.time.LocalDateTime createdBefore);
 
-    /** Encomendas da origem indicada fora dos estados indicados e sem fatura, da mais recente (alerta da loja online). */
+    /** Orders from the given origin outside the given statuses and without an invoice, most recent first (online store alert). */
     List<Order> findByCompanyIdAndOriginAndStatusNotInAndInvoiceIdIsNullOrderByCreatedAtDesc(Long companyId,
             mz.multicore.erp.modules.comercial.model.OrderOrigin origin, java.util.Collection<String> statuses);
 

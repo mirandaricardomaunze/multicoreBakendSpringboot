@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Coordenador de operações, ciclo de vida e impressão de propostas e cotações.
+ * Coordinator of operations, lifecycle and printing of proposals and quotations.
  */
 final class QuotationOperationsCoordinator {
 

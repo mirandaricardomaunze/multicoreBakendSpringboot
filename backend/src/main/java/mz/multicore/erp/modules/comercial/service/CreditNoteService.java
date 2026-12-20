@@ -19,10 +19,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Orquestrador transacional do ciclo de vida das notas de crédito.
- * Stock é devolvido ao armazém quando aprovada com motivo RETURN.
- * Delega emissão a {@link CreditNoteCreationService}, transições de estado a {@link CreditNoteLifecycleService}
- * e consultas a {@link CreditNoteQueryService}.
+ * Transactional orchestrator of the credit note lifecycle.
+ * Stock is returned to the warehouse when approved with reason RETURN.
+ * Delegates issuance to {@link CreditNoteCreationService}, state transitions to {@link CreditNoteLifecycleService}
+ * and queries to {@link CreditNoteQueryService}.
  */
 @Service
 public class CreditNoteService {

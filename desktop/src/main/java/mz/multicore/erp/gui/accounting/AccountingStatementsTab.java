@@ -12,7 +12,7 @@ import java.awt.*;
 import java.time.LocalDate;
 
 /**
- * Aba das Demonstrações Financeiras (Demonstração de Resultados e Balanço Patrimonial).
+ * Financial Statements tab (Income Statement and Balance Sheet).
  */
 public final class AccountingStatementsTab extends JPanel {
 

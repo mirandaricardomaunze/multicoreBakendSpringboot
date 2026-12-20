@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Harness de validação estrutural do fluxo de conversão entre documentos:
- * Cotação -> Encomenda -> Guia de Remessa / Fatura.
+ * Structural validation harness for the document conversion flow:
+ * Quotation -> Order -> Delivery Guide / Invoice.
  */
 class DocumentConversionWorkflowHarnessTest {
 

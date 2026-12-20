@@ -22,8 +22,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 /**
- * Liquidação de fatura pela tesouraria (RP-20..RP-23, docs/RECEBIMENTOS_SALDO_HARNESS.md). Desde 2026-11-12 passa
- * sempre por recibo (RC): antes punha a fatura paga sem documento e sem lançamento na contabilidade.
+ * Settlement of an invoice through treasury (RP-20..RP-23, docs/RECEBIMENTOS_SALDO_HARNESS.md). Since 2026-11-12 it
+ * always goes through a receipt (RC): before, it marked the invoice paid with no document and no accounting entry.
  */
 class FinanceServiceTest {
 
@@ -74,7 +74,7 @@ class FinanceServiceTest {
 
     @Test // RP-22
     void payInvoice_faturaParcialmentePaga_recebeSoOSaldoEmDivida() {
-        // 1000 de total com 400 já recebidos por recibo: só faltam 600, e por banco é transferência.
+        // 1000 total with 400 already received by receipt: only 600 remains, and by bank it is a transfer.
         when(financeService.accountType(ACCOUNT_ID)).thenReturn(TreasuryAccountType.BANK);
         when(invoiceRepository.lockByIdAndCompanyId(INVOICE_ID, COMPANY_ID))
                 .thenReturn(Optional.of(invoice(InvoiceStatus.PARTIALLY_PAID, "1000", "400")));

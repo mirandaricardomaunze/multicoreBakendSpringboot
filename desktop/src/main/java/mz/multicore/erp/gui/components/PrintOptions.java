@@ -6,11 +6,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 
 /**
- * Escolhas do operador no modal de impressão — impressora, cópias, intervalo de páginas,
- * orientação ("posição do documento" no papel), ajuste e cor.
+ * Operator's choices in the print modal: printer, copies, page range,
+ * orientation (the "document position" on the paper), fit and colour.
  *
- * <p>Valor imutável e sem dependências de Swing: pode ser lido, guardado ({@link PrintOptionsStore})
- * e testado sem abrir janela nenhuma. A validação vive aqui — o diálogo só apresenta a mensagem.</p>
+ * <p>Immutable value with no Swing dependencies: it can be read, stored ({@link PrintOptionsStore})
+ * and tested without opening any window. Validation lives here; the dialog only presents the message.</p>
  */
 public record PrintOptions(
         String printerName,
@@ -23,7 +23,7 @@ public record PrintOptions(
 
     public static final int MAX_COPIES = 99;
 
-    /** Posição do documento no papel. {@link #AUTO} segue a forma de cada página. */
+    /** Position of the document on the paper. {@link #AUTO} follows the shape of each page. */
     public enum Orientation {
         AUTO("Automática"),
         PORTRAIT("Retrato"),
@@ -70,7 +70,7 @@ public record PrintOptions(
         }
     }
 
-    /** Normaliza no construtor: cópias dentro dos limites e intervalo sem espaços. */
+    /** Normalises in the constructor: copies within limits and the range without spaces. */
     public PrintOptions {
         copies = Math.max(1, Math.min(MAX_COPIES, copies));
         orientation = orientation == null ? Orientation.AUTO : orientation;
@@ -78,7 +78,7 @@ public record PrintOptions(
         pageRange = pageRange == null ? "" : pageRange.trim();
     }
 
-    /** Uma cópia, orientação automática, ajustado à página, todas as páginas, a cores. */
+    /** One copy, automatic orientation, fitted to the page, all pages, in colour. */
     public static PrintOptions defaults(String printerName) {
         return new PrintOptions(printerName, 1, Orientation.AUTO, Fit.SHRINK_TO_FIT, "", false);
     }
@@ -93,11 +93,11 @@ public record PrintOptions(
     }
 
     /**
-     * Traduz o intervalo escrito pelo operador ({@code "1,3-5"}, base 1) para índices de página
-     * base 0, ordenados e sem repetições. Intervalo vazio devolve o documento inteiro.
+     * Translates the range typed by the operator ({@code "1,3-5"}, 1-based) into 0-based page
+     * indices, sorted and without repetitions. An empty range returns the whole document.
      *
-     * @throws IllegalArgumentException com mensagem pronta a mostrar, se o intervalo não fizer
-     *                                  sentido para um documento de {@code pageCount} páginas.
+     * @throws IllegalArgumentException with a ready-to-display message, if the range makes no
+     *                                  sense for a document of {@code pageCount} pages.
      */
     public List<Integer> resolvePages(int pageCount) {
         if (pageCount <= 0) {
@@ -149,7 +149,7 @@ public record PrintOptions(
         return value;
     }
 
-    /** Resumo curto para a barra do modal (ex.: {@code "3 páginas · 2 cópias · Retrato"}). */
+    /** Short summary for the modal bar (e.g. {@code "3 páginas · 2 cópias · Retrato"}). */
     public String summary(int pagesToPrint) {
         String pages = pagesToPrint == 1 ? "1 página" : pagesToPrint + " páginas";
         String copiesText = copies == 1 ? "1 cópia" : copies + " cópias";

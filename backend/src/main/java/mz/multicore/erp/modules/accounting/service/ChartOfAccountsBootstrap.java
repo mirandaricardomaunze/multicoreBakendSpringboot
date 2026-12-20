@@ -15,8 +15,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Garante que nenhuma empresa fica sem plano de contas: sem ele, os lançamentos automáticos são
- * ignorados e as vendas ficam fora da contabilidade sem qualquer erro.
+ * Ensures that no company is left without a chart of accounts: without one, automatic entries are
+ * ignored and sales stay out of the accounting without any error.
  */
 @Component
 @Order(Ordered.LOWEST_PRECEDENCE)

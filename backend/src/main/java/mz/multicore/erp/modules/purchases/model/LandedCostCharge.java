@@ -6,12 +6,12 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * Uma linha de custo de importação (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.1, §4.2): tipo, moeda e câmbio,
- * valor sem IVA na moeda da linha e, quando o serviço tem IVA, a taxa em percentagem.
+ * One import cost line (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.1, §4.2): type, currency and rate,
+ * amount excluding VAT in the line currency and, when the service carries VAT, the rate as a percentage.
  *
- * <p>Divide o valor entre o que entra no custo dos artigos e o que vai a IVA dedutível: os tipos capitalizáveis
- * levam o valor sem IVA ao custo e o IVA do serviço a dedutível; no {@code IVA_ADUANEIRO} o valor todo é imposto e
- * a taxa não se aplica. Tudo em moeda base com 2 casas HALF_UP.
+ * <p>Splits the amount between what enters the item cost and what goes to deductible VAT: capitalizable types
+ * put the amount excluding VAT into cost and the service VAT into deductible; for {@code IVA_ADUANEIRO} the whole
+ * amount is tax and the rate does not apply. Everything in base currency with 2 decimals HALF_UP.
  */
 public record LandedCostCharge(LandedCostType type, DocumentCurrency currency, BigDecimal amount,
                                BigDecimal vatRatePercent) {
@@ -30,19 +30,19 @@ public record LandedCostCharge(LandedCostType type, DocumentCurrency currency, B
         }
     }
 
-    /** IVA na moeda da linha: o valor todo no IVA aduaneiro, valor × taxa nos serviços com IVA. */
+    /** VAT in the line currency: the whole amount for customs VAT, amount × rate for services with VAT. */
     public BigDecimal documentVatAmount() {
         if (!type.capitalizable()) return money(amount);
         if (vatRatePercent == null || vatRatePercent.signum() == 0) return BigDecimal.ZERO.setScale(MONEY_SCALE);
         return money(amount.multiply(vatRatePercent).divide(HUNDRED, MONEY_SCALE, RoundingMode.HALF_UP));
     }
 
-    /** Dívida ao fornecedor na moeda da linha: valor sem IVA mais IVA do serviço (o IVA aduaneiro é o próprio valor). */
+    /** Debt to the supplier in the line currency: amount excluding VAT plus service VAT (customs VAT is the amount itself). */
     public BigDecimal documentTotalAmount() {
         return type.capitalizable() ? money(amount).add(documentVatAmount()) : money(amount);
     }
 
-    /** Parte que entra no custo dos artigos, em moeda base (zero no IVA aduaneiro). */
+    /** Part that enters the item cost, in base currency (zero for customs VAT). */
     public BigDecimal baseCostAmount() {
         return type.capitalizable() ? money(currency.toBaseAmount(amount)) : BigDecimal.ZERO.setScale(MONEY_SCALE);
     }

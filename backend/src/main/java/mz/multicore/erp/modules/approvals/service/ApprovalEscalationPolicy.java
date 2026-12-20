@@ -5,9 +5,9 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 
 /**
- * Política corporativa de escalonamento e alçadas de aprovação.
- * Avalia limites financeiros e menções descritivas ("Green Lane", "Requer ADMIN", "Requer MANAGER").
- * Ver {@code docs/APPROVAL_SERVICE_DECOMPOSITION_SPEC.md}.
+ * Corporate escalation policy and approval thresholds.
+ * Evaluates financial limits and descriptive mentions ("Green Lane", "Requer ADMIN", "Requer MANAGER").
+ * See {@code docs/APPROVAL_SERVICE_DECOMPOSITION_SPEC.md}.
  */
 @Component
 public class ApprovalEscalationPolicy {

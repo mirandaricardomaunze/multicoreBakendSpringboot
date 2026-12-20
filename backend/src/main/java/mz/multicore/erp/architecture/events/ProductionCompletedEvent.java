@@ -4,11 +4,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Evento disparado quando uma ordem de produção industrial é concluída.
- * Comunica à contabilidade a valorização de produtos acabados (CIP) e a variação de produção.
+ * Event fired when an industrial production order is completed.
+ * Tells accounting about the valuation of finished goods (CIP) and the production variance.
  *
- * @param warehouseId armazém onde o produto acabado entrou — a variação de produção fica no seu centro de custo
- *                    (CC-05); {@code null} usa o centro por omissão
+ * @param warehouseId warehouse where the finished product entered; the production variance lands in its cost centre
+ *                    (CC-05); {@code null} uses the default centre
  */
 public record ProductionCompletedEvent(
         Long companyId,

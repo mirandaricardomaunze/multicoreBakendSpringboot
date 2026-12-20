@@ -10,8 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Liquidação de prémios pedida pela emissão de recibos do RH, sem lhe expor o
- * {@link SalesGoalBonusRepository} (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Settlement of bonuses requested by the issuing of HR payslips, without exposing the
+ * {@link SalesGoalBonusRepository} to it (docs/MODULE_DECOUPLING_SPEC.md §2).
  */
 @Service
 public class SalesGoalBonusCommandService {
@@ -22,7 +22,7 @@ public class SalesGoalBonusCommandService {
         this.bonusRepository = bonusRepository;
     }
 
-    /** Associa os prémios ao recibo emitido e marca-os como pagos. */
+    /** Links the bonuses to the issued payslip and marks them as paid. */
     @Transactional
     public void settleOnPayslip(List<SalesGoalBonus> bonuses, Payslip payslip) {
         for (SalesGoalBonus bonus : bonuses) {

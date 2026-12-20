@@ -18,9 +18,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * O balcão do Material por Levantar sem ligação (SA-C20 §3.1–§3.3), sem Swing: lê os saldos guardados, mostra-os
- * já descontados dos talões provisórios por sincronizar, emite o talão provisório e diz quantos esperam. O ecrã
- * desenha; as regras ficam em {@link PickupContingencyRules} e a fila em {@link PickupContingencyQueue}.
+ * The Material to Pick Up counter without a connection (SA-C20 §3.1–§3.3), without Swing: reads the stored balances, shows them
+ * already reduced by provisional slips pending synchronization, issues the provisional slip and reports how many are waiting. The screen
+ * draws; the rules live in {@link PickupContingencyRules} and the queue in {@link PickupContingencyQueue}.
  */
 public class PickupOfflineDesk {
 
@@ -44,17 +44,17 @@ public class PickupOfflineDesk {
         return cache.find(companyId);
     }
 
-    /** Aviso do ecrã sem ligação: "Sem ligação — saldos de {data/hora}". */
+    /** Offline screen notice: "Sem ligação — saldos de {data/hora}". */
     public static String bannerText(LocalDateTime savedAt) {
         return "Sem ligação — saldos de " + (savedAt == null ? "data desconhecida" : SAVED_AT.format(savedAt));
     }
 
-    /** Texto do indicador de talões provisórios por sincronizar. */
+    /** Text of the indicator for provisional slips pending synchronization. */
     public static String indicatorText(int pending) {
         return "Sem ligação (" + pending + ")";
     }
 
-    /** As contas guardadas como linhas da lista do ecrã. */
+    /** The stored accounts as rows of the screen list. */
     public List<PickupAccountSummaryDTO> summaries(PickupOfflineSnapshot snapshot) {
         LocalDate today = LocalDate.now(clock);
         List<PickupAccountSummaryDTO> rows = new ArrayList<>();
@@ -70,8 +70,8 @@ public class PickupOfflineDesk {
     }
 
     /**
-     * A conta para o detalhe e o diálogo de entrega, com o "por levantar" de cada linha já limitado ao que se pode
-     * entregar sem ligação (saldo guardado menos os talões provisórios por sincronizar).
+     * The account for the detail and the delivery dialog, with each line's "por levantar" already limited to what can be
+     * delivered without a connection (stored balance minus provisional slips pending synchronization).
      */
     public PickupAccountDTO withOfflineLimits(Long companyId, PickupOfflineAccount account) {
         Map<Long, BigDecimal> available = PickupContingencyRules.available(account,

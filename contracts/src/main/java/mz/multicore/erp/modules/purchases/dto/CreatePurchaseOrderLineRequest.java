@@ -16,12 +16,12 @@ public record CreatePurchaseOrderLineRequest(
         String batchNumber,
         LocalDate expirationDate,
         String serialNumber,
-        /** Taxa de IVA acordada com o fornecedor. Vazio ⇒ taxa do artigo. */
+        /** VAT rate agreed with the supplier. Empty means the item's rate. */
         @DecimalMin(value = "0.00", message = "Taxa de IVA não pode ser negativa.")
         @DecimalMax(value = "1.00", message = "Taxa de IVA é uma fracção (ex.: 0.16 para 16%).")
         BigDecimal taxRate
 ) {
-    /** Retrocompatível: chamadas antigas sem taxa caem na taxa do artigo. */
+    /** Backward compatible: old calls without a rate fall back to the item's rate. */
     public CreatePurchaseOrderLineRequest(Long productId, BigDecimal quantity, BigDecimal unitPrice,
                                           String batchNumber, LocalDate expirationDate, String serialNumber) {
         this(productId, quantity, unitPrice, batchNumber, expirationDate, serialNumber, null);

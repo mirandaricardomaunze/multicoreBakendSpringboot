@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Teste de homologação estrutural da decomposição de MobilePaymentModal (Fase 77).
- * Valida limites estritos de linhas, ausência de JOptionPane e delegações canónicas.
+ * Structural acceptance test of the decomposition of MobilePaymentModal (Phase 77).
+ * Validates strict line limits, absence of JOptionPane and canonical delegations.
  */
 class MobilePaymentModalDecompositionHarnessTest {
 

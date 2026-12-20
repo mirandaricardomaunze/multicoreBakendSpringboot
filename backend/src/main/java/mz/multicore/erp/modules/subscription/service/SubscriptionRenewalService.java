@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Renovação self-service de assinaturas com descontos progressivos e pagamentos móveis (M-Pesa / e-Mola).
+ * Self-service subscription renewal with progressive discounts and mobile payments (M-Pesa / e-Mola).
  */
 @Service
 public class SubscriptionRenewalService {

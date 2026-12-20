@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Utilitário de configuração e renderização da tabela de contagem física.
+ * Utility for configuring and rendering the physical count table.
  */
 public final class PhysicalInventoryTableHelper {
 

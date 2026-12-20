@@ -37,10 +37,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 /**
- * Auditoria de todos os ecrãs (docs/ECRA_CAMINHO_E_MENU_SPEC.md, ECR-11): constrói cada módulo com clientes
- * simulados, percorre todos os separadores (também os interiores) a 1270 px (menu recolhido num ecrã de
- * 1366) e a 1100 px (menu aberto) e mede cada cabeçalho de tabela: título e botões na linha dos campos,
- * filtros sem esmagar, nada sobreposto nem cortado.
+ * Audit of all screens (docs/ECRA_CAMINHO_E_MENU_SPEC.md, ECR-11): builds each module with mock
+ * clients, walks through all tabs (including inner ones) at 1270 px (menu collapsed on a
+ * 1366 screen) and at 1100 px (menu open) and measures each table header: title and buttons on the
+ * fields line, filters not squashed, nothing overlapping or clipped.
  */
 class AllScreensHeaderAuditTest {
 
@@ -234,7 +234,7 @@ class AllScreensHeaderAuditTest {
             g.dispose();
             ImageIO.write(image, "png", Path.of("target", "audit-" + name + ".png").toFile());
         } catch (Exception ignored) {
-            // A imagem é só para inspecção visual; a auditoria não depende dela.
+            // The image is only for visual inspection; the audit does not depend on it.
         }
     }
 }

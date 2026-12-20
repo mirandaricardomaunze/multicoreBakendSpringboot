@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Harness de validação estrutural da decomposição de MainFrame (Fase 91).
- * Valida limites estritos de linhas, ausência de JOptionPane, e delegação para helpers especializados.
+ * Structural validation harness for the decomposition of MainFrame (Phase 91).
+ * Validates strict line limits, absence of JOptionPane, and delegation to specialised helpers.
  */
 class MainFrameDecompositionHarnessTest {
 

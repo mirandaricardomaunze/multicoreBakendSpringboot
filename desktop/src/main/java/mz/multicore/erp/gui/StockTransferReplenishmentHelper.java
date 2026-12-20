@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Auxiliar para cálculo e sugestão inteligente de reposição de stock entre armazéns.
+ * Helper for calculating and smartly suggesting stock replenishment between warehouses.
  */
 final class StockTransferReplenishmentHelper {
 

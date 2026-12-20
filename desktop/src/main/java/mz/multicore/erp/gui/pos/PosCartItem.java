@@ -7,8 +7,8 @@ import mz.multicore.erp.modules.comercial.dto.ProductDTO;
 import java.math.BigDecimal;
 
 /**
- * Item do carrinho do ponto de venda com cálculo dinâmico de impostos e totais.
- * Suporta preço unitário personalizado/cotado quando originado de cotação ou tabela especial.
+ * Point-of-sale cart item with dynamic tax and total calculation.
+ * Supports a custom/quoted unit price when originating from a quotation or special price list.
  */
 public class PosCartItem {
     public ProductDTO product;

@@ -33,12 +33,12 @@ public final class TotalsBlockRenderer {
         return build(subtotal, tax, total, breakdowns, "TOTAL A PAGAR");
     }
 
-    /** @param totalLabel o que o total significa neste documento: nem tudo é um valor a pagar */
+    /** @param totalLabel what the total means in this document: not everything is an amount to pay */
     public static PdfPTable build(BigDecimal subtotal, BigDecimal tax, BigDecimal total, String totalLabel) {
         return build(subtotal, tax, total, null, totalLabel);
     }
 
-    /** Totais com o IVA discriminado por taxa e o significado do total neste documento. */
+    /** Totals with VAT itemised by rate and the meaning of the total in this document. */
     public static PdfPTable build(BigDecimal subtotal, BigDecimal tax, BigDecimal total,
                                   List<TaxBreakdown> breakdowns, String totalLabel) {
         PdfPTable wrapper = new PdfPTable(new float[]{55f, 45f});
@@ -70,10 +70,10 @@ public final class TotalsBlockRenderer {
     }
 
     /**
-     * Bloco de totais corporativo canónico:
-     * Total ilíquido · Desconto comercial · Subtotal (sem IVA) · IVA por taxa e base · TOTAL A PAGAR
+     * Canonical corporate totals block:
+     * Gross total · Trade discount · Subtotal (excl. VAT) · VAT by rate and base · TOTAL TO PAY
      *
-     * @param subtotal valor já líquido de desconto
+     * @param subtotal amount already net of discount
      */
     public static PdfPTable buildModelTotals(BigDecimal subtotal, BigDecimal discount, BigDecimal tax, BigDecimal total, List<TaxBreakdown> breakdowns) {
         PdfPTable wrapper = new PdfPTable(new float[]{50f, 50f});

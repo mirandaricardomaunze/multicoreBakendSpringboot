@@ -5,8 +5,8 @@ import mz.multicore.erp.modules.purchases.model.LandedCostType;
 import java.math.BigDecimal;
 
 /**
- * Linha de custo de um documento CI: valores na moeda da linha (valor sem IVA, IVA, total devido), a parte que entra
- * no custo e o IVA dedutível em moeda base, e a dívida criada ao fornecedor (§4.1, §4.2).
+ * Cost line of a CI document: amounts in the line's currency (amount excl. VAT, VAT, total due), the part that enters
+ * the cost and the deductible VAT in base currency, and the debt created to the supplier (§4.1, §4.2).
  */
 public record LandedCostChargeDTO(
         LandedCostType type,

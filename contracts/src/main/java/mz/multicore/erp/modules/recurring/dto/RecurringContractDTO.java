@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Representação imutável de um contrato de facturação recorrente.
+ * Immutable representation of a recurring billing contract.
  */
 public record RecurringContractDTO(
         Long id,

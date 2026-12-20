@@ -19,12 +19,12 @@ import mz.multicore.erp.modules.company.model.Company;
 import java.time.LocalDateTime;
 
 /**
- * O mês de ponto de uma empresa: aberto enquanto se marca, fechado quando se apura.
- * Ver docs/RH_COMPLETO_SPEC.md §B2.
+ * A company's time-tracking month: open while entries are recorded, closed once computed.
+ * See docs/RH_COMPLETO_SPEC.md §B2.
  *
- * <p>Guarda o <b>estado do período</b>, não os totais: as horas apuram-se sempre das marcações, que
- * são a origem. Gravar os totais criaria uma segunda verdade que se desactualiza à primeira
- * correcção — o mesmo erro que a caducidade gravada do contrato evita.
+ * <p>Stores the <b>state of the period</b>, not the totals: hours are always computed from the entries, which
+ * are the source. Storing the totals would create a second truth that goes stale at the first
+ * correction, the same mistake that the contract's non-stored expiry avoids.
  */
 @Entity
 @Table(name = "time_sheets")
@@ -56,7 +56,7 @@ public class TimeSheet extends BaseEntity {
     @Column(name = "closed_at")
     private LocalDateTime closedAt;
 
-    /** Porque foi reaberto. Um fecho que se desfaz sem explicação não é um fecho. */
+    /** Why it was reopened. A close that is undone without explanation is not a close. */
     @Column(name = "reopen_reason", length = 300)
     private String reopenReason;
 

@@ -19,7 +19,7 @@ import java.awt.Window;
 import java.math.BigDecimal;
 
 /**
- * Diálogo canónico para registo de Sangrias e Suprimentos de Caixa no POS.
+ * Canonical dialog for recording Cash Drops and Cash Additions at the POS.
  */
 public class PosCashMovementDialog {
 

@@ -194,7 +194,7 @@ class ProductionServiceTest {
         ProductionOrderDTO started = service.startProduction(1L, 500L);
         assertEquals(ProductionOrderStatus.IN_PROGRESS, started.status());
 
-        // 3. Concluir Ordem (com movimentação de stock e evento)
+        // 3. Complete the order (with stock movement and event)
         Stock rawStock = new Stock();
         rawStock.setProduct(rawMaterial);
         rawStock.setWarehouse(rawWh);

@@ -1,6 +1,6 @@
 package mz.multicore.erp.gui;
 
-/** Título mostrado na barra de topo e nos recentes para cada ecrã do {@link MainFrame}. */
+/** Title shown in the top bar and in the recents for each screen of the {@link MainFrame}. */
 final class MainFrameModuleTitles {
 
     private MainFrameModuleTitles() {}

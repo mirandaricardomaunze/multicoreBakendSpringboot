@@ -5,9 +5,9 @@ import mz.multicore.erp.modules.comercial.model.AgingBucket;
 import java.math.BigDecimal;
 
 /**
- * Total em dívida num escalão de antiguidade.
+ * Total owed in an aging bucket.
  *
- * @param label rótulo em PT-MZ, resolvido no servidor para a UI não repetir a tradução
+ * @param label PT-MZ label, resolved on the server so the UI does not repeat the translation
  */
 public record AgingBucketTotalDTO(
         AgingBucket bucket,

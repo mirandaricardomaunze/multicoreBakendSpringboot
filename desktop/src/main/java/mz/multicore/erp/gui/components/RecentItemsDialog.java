@@ -34,8 +34,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Diálogo modal executivo de Histórico de Itens Recentes & Quick-Recall (Ctrl+H).
- * Permite filtrar por texto e reabrir registos ou módulos com um só clique ou Enter.
+ * Executive modal dialog for Recent Items History & Quick-Recall (Ctrl+H).
+ * Lets the user filter by text and reopen records or modules with a single click or Enter.
  */
 public class RecentItemsDialog extends JDialog {
 
@@ -207,7 +207,7 @@ public class RecentItemsDialog extends JDialog {
     }
 
     /**
-     * Renderizador visual dos itens recentes na lista.
+     * Visual renderer for the recent items in the list.
      */
     private static class RecentItemCellRenderer extends DefaultListCellRenderer {
         @Override

@@ -12,26 +12,26 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * <b>A verificação de perfil do RH tem uma implementação, não treze.</b>
+ * <b>The HR role check has one implementation, not thirteen.</b>
  *
- * <p>Até esta guarda existir, treze serviços do módulo RH tinham cada um a sua cópia privada de
- * {@code !"ADMIN".equalsIgnoreCase(role) && !"MANAGER".equalsIgnoreCase(role)}, enquanto o projecto
- * já tinha um {@code PermissionGuard.requireManagerOrAdmin} canónico. A mecânica era idêntica em
- * todas; só a mensagem mudava.
+ * <p>Until this guard existed, thirteen services in the HR module each had their own private copy of
+ * {@code !"ADMIN".equalsIgnoreCase(role) && !"MANAGER".equalsIgnoreCase(role)}, while the project
+ * already had a canonical {@code PermissionGuard.requireManagerOrAdmin}. The mechanics were identical in
+ * all; only the message changed.
  *
- * <p>O perigo de treze cópias de uma regra de autorização não é a repetição — é a divergência.
- * Bastava a décima quarta ser escrita com {@code equals} em vez de {@code equalsIgnoreCase}, ou
- * esquecer o {@code ADMIN}, para abrir uma porta que <b>não se vê a correr o programa</b>: os
- * testes do serviço passam, o ecrã comporta-se na perfeição, e a única prova está num operador de
- * comparação. É o mesmo argumento do {@code HrDoesNotKnowAccountingTest} — a diferença entre as
- * duas soluções só se vê no código-fonte, por isso é no código-fonte que se mede.
+ * <p>The danger of thirteen copies of an authorisation rule is not the repetition — it is divergence.
+ * It would take only a fourteenth being written with {@code equals} instead of {@code equalsIgnoreCase}, or
+ * forgetting {@code ADMIN}, to open a door that <b>cannot be seen by running the program</b>: the
+ * service tests pass, the screen behaves perfectly, and the only evidence is in a comparison
+ * operator. It is the same argument as {@code HrDoesNotKnowAccountingTest} — the difference between the
+ * two solutions is only visible in the source code, so the source code is where it is measured.
  */
 class HrRoleChecksAreCentralisedTest {
 
     private static final Path HR = Path.of("src", "main", "java", "mz", "multicore", "erp",
             "modules", "hr");
 
-    /** A comparação de papéis à mão, em qualquer das formas em que apareceu. */
+    /** Hand-written role comparison, in any of the forms in which it appeared. */
     private static final Pattern HAND_ROLLED = Pattern.compile(
             "\"(ADMIN|MANAGER)\"\\s*\\.\\s*equals(IgnoreCase)?\\s*\\(\\s*role");
 
@@ -52,7 +52,7 @@ class HrRoleChecksAreCentralisedTest {
                 .isEmpty();
     }
 
-    /** E o guard do RH não pode voltar a ter regra própria: delega no canónico. */
+    /** And the HR guard must not go back to having its own rule: it delegates to the canonical one. */
     @Test
     void hrAccessGuardDelegatesToTheCanonicalPermissionGuard() throws IOException {
         String guard = Files.readString(HR.resolve(Path.of("service", "HrAccessGuard.java")));
@@ -75,8 +75,8 @@ class HrRoleChecksAreCentralisedTest {
     }
 
     /**
-     * Um comentário não é código. Esta guarda tem de deixar documentar o padrão antigo — é
-     * precisamente onde se explica porque é que ele saiu.
+     * A comment is not code. This guard must allow documenting the old pattern — it is
+     * precisely where it is explained why it was removed.
      */
     private static String withoutComments(String source) {
         return source.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)//.*$", "");

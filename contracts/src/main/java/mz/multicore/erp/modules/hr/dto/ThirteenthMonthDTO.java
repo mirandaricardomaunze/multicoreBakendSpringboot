@@ -3,7 +3,7 @@ package mz.multicore.erp.modules.hr.dto;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Apuramento do 13.º mês (subsídio de Natal) proporcional ao tempo de serviço no ano. */
+/** Calculation of the 13th month (Christmas allowance) proportional to the time of service in the year. */
 public record ThirteenthMonthDTO(
         int year,
         BigDecimal total,

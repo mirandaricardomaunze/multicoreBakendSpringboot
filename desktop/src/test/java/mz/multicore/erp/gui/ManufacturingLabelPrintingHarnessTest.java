@@ -25,7 +25,7 @@ class ManufacturingLabelPrintingHarnessTest {
                     "Farinha produzida em linha", null, BigDecimal.ONE, BigDecimal.ONE
             );
 
-            // Testa com Lote da Ordem de Produção e Validade
+            // Tests with the Production Order Lot and Expiry
             JPanel card = ShelfLabelsDialog.createSingleLabelCard(
                     p,
                     ShelfLabelsDialog.PackagingLevel.UNIT,

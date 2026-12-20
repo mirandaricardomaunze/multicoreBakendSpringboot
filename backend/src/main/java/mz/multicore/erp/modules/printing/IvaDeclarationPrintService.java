@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
-/** Declaração mensal de IVA (Modelo simplificado, para entrega à AT). */
+/** Monthly VAT return (simplified form, for submission to the tax authority). */
 @Service
 public class IvaDeclarationPrintService {
 

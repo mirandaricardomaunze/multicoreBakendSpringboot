@@ -46,8 +46,12 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.m2/repository
-          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
-          restore-keys: maven-${{ runner.os }}-
+          # One cache per job: with a shared key the first job to save won, and the others then downloaded the
+          # plugins it never used from Maven Central, which answered 429 and failed the build.
+          key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ github.job }}-
+            maven-${{ runner.os }}-
 
       - name: Compile
         run: mvn -B -ntp clean compile
@@ -101,8 +105,12 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.m2/repository
-          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
-          restore-keys: maven-${{ runner.os }}-
+          # One cache per job: with a shared key the first job to save won, and the others then downloaded the
+          # plugins it never used from Maven Central, which answered 429 and failed the build.
+          key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ github.job }}-
+            maven-${{ runner.os }}-
 
       - name: Check dependencies against OSV
         run: python3 scripts/check-vulnerabilities.py
@@ -128,8 +136,12 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.m2/repository
-          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
-          restore-keys: maven-${{ runner.os }}-
+          # One cache per job: with a shared key the first job to save won, and the others then downloaded the
+          # plugins it never used from Maven Central, which answered 429 and failed the build.
+          key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ github.job }}-
+            maven-${{ runner.os }}-
 
       - name: Install PostgreSQL binaries
         # O índice do apt às vezes chega incompleto ("Unable to locate package"): tentar até 3 vezes.
@@ -160,7 +172,7 @@ jobs:
     needs: [build, dependency-vulnerabilities, postgres-parity]
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     permissions:
       contents: read
     steps:
@@ -169,6 +181,9 @@ jobs:
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          PRODUCTION_URL: ${{ secrets.PRODUCTION_URL }}
         run: |
           set -euo pipefail
           test -n "$VPS_SSH_KEY" || { echo 'VPS_SSH_KEY não está definido'; exit 1; }
@@ -177,6 +192,25 @@ jobs:
           printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/multicore_deploy"
           printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/multicore_deploy" "$HOME/.ssh/known_hosts"
+          # Shared options for every ssh/scp in this job: give up a dead connection after 20 s, and keep long
+          # deploys alive. Then wait for the VPS: fail2ban on the VPS has banned runner IPs on every port, and its
+          # ban lasts 10 min, so wait ~16 min (20 x 50 s) before giving up.
+          printf '%s\n' 'Host *' '  ConnectTimeout 20' '  ServerAliveInterval 15' '  ServerAliveCountMax 8' > "$HOME/.ssh/config"
+          chmod 600 "$HOME/.ssh/config"
+          for attempt in $(seq 1 20); do
+            if ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+                "$VPS_USER@$VPS_HOST" true; then
+              echo "SSH ao VPS disponível (tentativa $attempt)"; exit 0
+            fi
+            echo "SSH ao VPS indisponível (tentativa $attempt de 20); nova tentativa em 30 s"
+            sleep 30
+          done
+          if curl -fsS -m 15 "$PRODUCTION_URL/actuator/health" >/dev/null 2>&1; then
+            echo "::error::O site responde por HTTPS mas a porta 22 não: firewall ou fail2ban do VPS a bloquear o GitHub."
+          else
+            echo "::error::Sem SSH nem HTTPS a partir do GitHub: ou o VPS parou, ou a firewall/fail2ban baniu o IP do runner em todas as portas. Ver no painel do fornecedor se o VPS esteve ligado nesta hora."
+          fi
+          exit 1
 
       - name: Write SMTP settings to the VPS .env
         shell: bash

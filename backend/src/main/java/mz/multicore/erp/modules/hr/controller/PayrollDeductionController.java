@@ -37,7 +37,7 @@ public class PayrollDeductionController {
         return ResponseEntity.ok(deductionService.listForEmployee(employeeId));
     }
 
-    /** O que o colaborador ainda deve — é o que entra no acerto final (B3). */
+    /** What the employee still owes; this is what goes into the final settlement (B3). */
     @GetMapping("/employee/{employeeId}/outstanding")
     public ResponseEntity<List<PayrollDeductionDTO>> outstanding(@PathVariable Long employeeId) {
         return ResponseEntity.ok(deductionService.outstandingFor(employeeId));

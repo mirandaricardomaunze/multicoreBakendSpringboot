@@ -1,6 +1,6 @@
 package mz.multicore.erp.modules.crm.model;
 
-/** Urgência de um pedido de assistência — decide a ordem por que a equipa técnica pega no trabalho. */
+/** Urgency of a support request: decides the order in which the technical team picks up work. */
 public enum TicketPriority {
     LOW("Baixa"),
     NORMAL("Normal"),

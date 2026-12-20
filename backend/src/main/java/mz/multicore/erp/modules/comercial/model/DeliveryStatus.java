@@ -1,7 +1,7 @@
 package mz.multicore.erp.modules.comercial.model;
 
 /**
- * Estado da entrega de uma guia de remessa, separado do estado da guia
+ * Delivery status of a delivery guide, separate from the guide's own status
  * (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.1).
  */
 public enum DeliveryStatus {

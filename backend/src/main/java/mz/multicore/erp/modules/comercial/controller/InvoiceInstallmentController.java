@@ -29,7 +29,7 @@ public class InvoiceInstallmentController {
             @PathVariable Long invoiceId,
             @RequestBody @Valid CreateInstallmentPlanRequest request) {
         Long companyId = CurrentUserContext.getCurrentCompanyId();
-        // Garante que o invoiceId do path coincide com a requisição
+        // Ensures the invoiceId in the path matches the request
         CreateInstallmentPlanRequest effective = new CreateInstallmentPlanRequest(
                 invoiceId,
                 request.numberOfInstallments(),

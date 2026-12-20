@@ -15,7 +15,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** Assinatura de uma empresa na plataforma (1:1 com a empresa). */
+/** A company's subscription on the platform (1:1 with the company). */
 @Entity
 @Table(name = "subscriptions")
 @Getter
@@ -47,8 +47,8 @@ public class Subscription extends BaseEntity {
     private BigDecimal monthlyPrice = BigDecimal.ZERO;
 
     /**
-     * Estado efectivo: uma assinatura ACTIVE/TRIAL cuja validade já passou conta como EXPIRED,
-     * sem precisar de um job a mudar o campo. SUSPENDED prevalece (suspensão manual).
+     * Effective status: an ACTIVE/TRIAL subscription whose validity has passed counts as EXPIRED,
+     * with no need for a job to change the field. SUSPENDED prevails (manual suspension).
      */
     public SubscriptionStatus effectiveStatus() {
         if (status == SubscriptionStatus.SUSPENDED) {

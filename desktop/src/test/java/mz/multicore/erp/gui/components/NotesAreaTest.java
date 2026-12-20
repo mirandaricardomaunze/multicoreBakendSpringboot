@@ -33,8 +33,8 @@ class NotesAreaTest {
     }
 
     /**
-     * Ecrãs só de leitura (contratos, dossiês, respostas da IA, histórico de tickets) que mostram texto longo a
-     * encher o espaço; não são campos de observações. Um campo novo de escrita usa {@link NotesArea}.
+     * Read-only screens (contracts, dossiers, AI answers, ticket history) that show long text filling
+     * the space; they are not notes fields. A new writable field uses {@link NotesArea}.
      */
     private static final Set<String> READ_ONLY_TEXT = Set.of(
             "AboutDialogTabBuilder.java", "AiAnalysisView.java", "AiDocumentComparisonDialog.java",

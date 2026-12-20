@@ -49,7 +49,7 @@ public class AppUser extends BaseEntity {
     @Column(name = "email")
     private String email;
 
-    /** Papel de plataforma (superadmin), ortogonal aos papéis por-empresa. Gere todas as empresas. */
+    /** Platform role (superadmin), orthogonal to the per-company roles. Manages all companies. */
     @Column(name = "platform_admin", nullable = false)
     private boolean platformAdmin = false;
 
@@ -57,11 +57,11 @@ public class AppUser extends BaseEntity {
     @Column(name = "password_change_required", nullable = false, columnDefinition = "boolean default false not null")
     private boolean passwordChangeRequired = false;
 
-    /** Segredo TOTP cifrado; nulo enquanto a dupla autenticação não estiver configurada. */
+    /** Encrypted TOTP secret; null while two-factor authentication is not configured. */
     @Column(name = "totp_secret", length = 255)
     private String totpSecret;
 
-    /** Último intervalo TOTP aceite. Só muda pela actualização atómica do repositório. */
+    /** Last accepted TOTP time step. Only changes through the repository's atomic update. */
     @Column(name = "last_totp_step", updatable = false)
     private Long lastTotpStep;
 
@@ -91,7 +91,7 @@ public class AppUser extends BaseEntity {
                 );
     }
 
-    /** Remove o acesso a uma empresa (orphanRemoval trata da eliminação). Devolve se removeu algo. */
+    /** Removes access to a company (orphanRemoval handles the deletion). Returns whether anything was removed. */
     public boolean revokeCompany(Long companyId) {
         return companyAccesses.removeIf(access -> companyId != null
                 && companyId.equals(access.getCompany().getId()));

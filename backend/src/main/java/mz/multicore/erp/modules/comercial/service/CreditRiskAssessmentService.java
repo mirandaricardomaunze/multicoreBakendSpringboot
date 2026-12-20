@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Avaliação e apuração de risco de crédito, faixas de maturidade (aging) e resumo executivo.
+ * Credit risk assessment and calculation, maturity bands (aging) and executive summary.
  */
 @Service
 public class CreditRiskAssessmentService {

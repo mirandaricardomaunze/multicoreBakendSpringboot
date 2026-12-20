@@ -10,10 +10,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Harness COMM-01..03:
- * Valida a conformidade canónica da Gestão Comercial, CRM & Histórico POS:
- * - Filtros em linha única horizontal via TableFilter.bar (sem GridBagLayout em 2 linhas)
- * - Calibração de larguras de coluna com UIHelper.ensureHeadersFit
- * - Instalação de Quick Peek silencioso com tecla Espaço
+ * Validates the canonical conformity of Commercial Management, CRM & POS History:
+ * - Single-row horizontal filters via TableFilter.bar (no two-row GridBagLayout)
+ * - Column width calibration with UIHelper.ensureHeadersFit
+ * - Installation of a silent Quick Peek with the Space key
  */
 class CommercialCrmUnifiedHarnessTest {
 

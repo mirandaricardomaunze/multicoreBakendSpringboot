@@ -46,9 +46,9 @@ class PermissionGuardTest {
     }
 
     /**
-     * CF-07 — sem contexto a guarda recusa. Antes o {@code CurrentUserContext} inventava o papel
-     * "ADMIN", o que tornava esta guarda — a única verificação de papel do sistema — um no-op em
-     * qualquer thread sem sessão.
+     * CF-07 — with no context the guard refuses. Previously {@code CurrentUserContext} invented the role
+     * "ADMIN", which made this guard — the only role check in the system — a no-op on
+     * any thread without a session.
      */
     @Test
     void requireAdmin_semContexto_lancaBusinessRuleException() {
@@ -56,7 +56,7 @@ class PermissionGuardTest {
                 () -> PermissionGuard.requireAdmin("gerar cópia de segurança"));
     }
 
-    /** CF-08 — o mesmo pela via booleana, usada para esconder/mostrar acções. */
+    /** CF-08 — the same through the boolean path, used to hide/show actions. */
     @Test
     void isManagerOrAdmin_semContexto_devolveFalse() {
         assertFalse(PermissionGuard.isManagerOrAdmin());

@@ -1,12 +1,12 @@
 package mz.multicore.erp.modules.comercial.model;
 
 /**
- * Estados da cotação. Repare-se no que <b>não</b> está aqui: {@code EXPIRED}.
+ * Quotation statuses. Note what is <b>not</b> here: {@code EXPIRED}.
  *
- * <p>A caducidade não é um estado gravado — é derivada de {@code validUntil} contra a data de hoje
- * ({@link Quotation#isExpired}). Gravá-la obrigaria a um agendador a passear pela tabela todas as
- * noites, deixaria linhas desactualizadas entre passagens, e estender a validade exigiria uma
- * dança de estados para voltar atrás. Ver docs/COTACAO_SPEC.md §4.
+ * <p>Expiry is not a stored status - it is derived from {@code validUntil} against today's date
+ * ({@link Quotation#isExpired}). Storing it would require a scheduler to walk the table every
+ * night, would leave rows out of date between runs, and extending the validity would require a
+ * dance of statuses to go back. See docs/COTACAO_SPEC.md §4.
  */
 public enum QuotationStatus {
 
@@ -29,14 +29,14 @@ public enum QuotationStatus {
     }
 
     /**
-     * A proposta ainda está viva — pode ser trabalhada e, se não tiver caducado, convertida.
-     * <b>Fonte única</b> desta pergunta: nem o painel nem o controller enumeram estados.
+     * The proposal is still alive - it can be worked on and, if not expired, converted.
+     * <b>Single source</b> of this question: neither the panel nor the controller enumerates statuses.
      */
     public boolean isOpen() {
         return this == DRAFT || this == SENT || this == ACCEPTED;
     }
 
-    /** Nada mais acontece a esta cotação. */
+    /** Nothing else happens to this quotation. */
     public boolean isTerminal() {
         return !isOpen();
     }

@@ -22,7 +22,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-/** Coordenador de recolha e agregação de dados assíncronos do Dashboard. */
+/** Coordinator of collection and aggregation of the Dashboard's asynchronous data. */
 final class DashboardDataCoordinator {
 
     static final int EXPIRY_ALERT_DAYS = 30;

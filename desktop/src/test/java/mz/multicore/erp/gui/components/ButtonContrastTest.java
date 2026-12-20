@@ -7,10 +7,10 @@ import java.awt.Color;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Regressão do botão invisível: no tema <b>claro</b>, o estado inactivo de um segmented
- * control (ex.: <i>Venda POS | Histórico de Vendas</i>) usa {@code BG_CARD}, que é branco
- * puro. Como o {@code ModernButton} pintava sempre o texto a branco, o botão desaparecia
- * até o rato lhe passar por cima. No tema escuro o problema não existia — daí ter passado.
+ * Regression for the invisible button: in the <b>light</b> theme, the inactive state of a segmented
+ * control (e.g. <i>Venda POS | Histórico de Vendas</i>) uses {@code BG_CARD}, which is pure
+ * white. Since {@code ModernButton} always painted the text white, the button disappeared
+ * until the mouse hovered over it. In the dark theme the problem did not exist, which is why it went unnoticed.
  */
 class ButtonContrastTest {
 
@@ -40,8 +40,8 @@ class ButtonContrastTest {
 
     @Test // BC-03
     void fundosDeAccaoContinuamComTextoBranco() {
-        // Não-regressão de design: sobre o azul o texto preto até contrastaria mais, mas o
-        // sistema quer branco nos botões de acção. A regra é por limiar, não por máximo.
+        // Design non-regression: on blue, black text would even contrast more, but the
+        // system wants white on action buttons. The rule is threshold-based, not maximum-based.
         for (Color background : new Color[]{
                 new Color(59, 130, 246),   // azul   — acção primária
                 new Color(22, 163, 74),    // verde  — Abrir Caixa
@@ -80,7 +80,7 @@ class ButtonContrastTest {
             mz.multicore.erp.gui.DashboardPanel panel = new mz.multicore.erp.gui.DashboardPanel(null, null, null, null, null, null);
             for (mz.multicore.erp.gui.DashboardPanel.PeriodFilter period : mz.multicore.erp.gui.DashboardPanel.PeriodFilter.values()) {
                 panel.selectPeriod(period);
-                // Percorre todos os botões do bar de períodos
+                // Goes through all the buttons of the period bar
                 for (java.awt.Component comp : panel.getComponents()) {
                     assertNoWhiteOnWhiteButtons(comp);
                 }

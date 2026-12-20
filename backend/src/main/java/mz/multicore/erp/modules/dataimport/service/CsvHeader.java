@@ -4,10 +4,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Cabeçalho reconhecido de um CSV de importação (IMPORTACAO_DADOS_SPEC §3.2).
+ * Recognised header of an import CSV (IMPORTACAO_DADOS_SPEC §3.2).
  *
- * @param columnIndex  coluna do modelo (nome canónico) → posição no ficheiro
- * @param extraColumns colunas do ficheiro que o modelo não conhece; ignoradas e anunciadas
+ * @param columnIndex  template column (canonical name) → position in the file
+ * @param extraColumns file columns the template does not know; ignored and reported
  */
 public record CsvHeader(Map<String, Integer> columnIndex, List<String> extraColumns) {
 
@@ -20,7 +20,7 @@ public record CsvHeader(Map<String, Integer> columnIndex, List<String> extraColu
         return columnIndex.containsKey(column);
     }
 
-    /** Valor da coluna na linha, sem espaços nas pontas; vazio se a coluna ou o campo faltarem. */
+    /** Value of the column in the row, trimmed; empty if the column or the field is missing. */
     public String value(List<String> fields, String column) {
         Integer index = columnIndex.get(column);
         if (index == null || index >= fields.size()) {

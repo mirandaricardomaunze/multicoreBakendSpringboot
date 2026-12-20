@@ -6,12 +6,12 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Estados da encomenda num só enum — ver docs/COMERCIAL_DOCUMENTOS_AUDITORIA_SPEC.md (EN-*). */
+/** Order statuses in a single enum - see docs/COMERCIAL_DOCUMENTOS_AUDITORIA_SPEC.md (EN-*). */
 class OrderStatusTest {
 
     @Test // EN-01
     void faturadaPeloCircuitoDeSeparacao_naoFicaEmAtraso() {
-        // INVOICED faltava na lista escrita à mão: pedidos de separação faturados apareciam em atraso.
+        // INVOICED was missing from the hand-written list: invoiced picking requests showed up as overdue.
         for (String closed : new String[]{"BILLED", "INVOICED", "GUIDED", "TRANSFERRED", "CANCELLED"}) {
             Order order = new Order();
             order.setStatus(closed);

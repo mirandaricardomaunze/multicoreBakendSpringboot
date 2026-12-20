@@ -7,8 +7,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Pedido de criação de promoção. As regras dependentes do tipo (percentagem vs leve-X-pague-Y,
- * alcance produto vs categoria) são validadas no PromotionService com {@code BusinessRuleException}.
+ * Promotion creation request. Type-dependent rules (percentage vs buy-X-pay-Y,
+ * product vs category scope) are validated in PromotionService with {@code BusinessRuleException}.
  */
 public record CreatePromotionRequest(
         @NotNull(message = "Empresa é obrigatória.") Long companyId,

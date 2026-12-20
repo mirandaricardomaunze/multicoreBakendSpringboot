@@ -13,9 +13,9 @@ import java.math.BigDecimal;
 import static mz.multicore.erp.modules.accounting.service.PostingHelper.safe;
 
 /**
- * Lançamento do documento "Custos de Importação" (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.4), em moeda base:
- * débito 3201 pela parte do stock, 6101 pela parte já vendida e 2432 pelo IVA; crédito 2201 pela dívida de cada
- * linha ao seu fornecedor.
+ * Entry for the "Custos de Importação" document (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.4), in base currency:
+ * debit 3201 for the stock portion, 6101 for the already sold portion and 2432 for VAT; credit 2201 for each
+ * line's debt to its supplier.
  */
 @Service
 public class LandedCostPostingService {
@@ -54,8 +54,8 @@ public class LandedCostPostingService {
     }
 
     /**
-     * Parte já vendida a débito de 6101 (CC-05): uma partida por armazém das compras, no centro desse armazém; sem
-     * repartição, uma só partida que a gravação põe no centro por omissão.
+     * Already sold portion debited to 6101 (CC-05): one line per purchase warehouse, on that warehouse's center; without a
+     * breakdown, a single line that the save puts on the default center.
      */
     private void addSoldCost(JournalEntry entry, LandedCostConfirmedEvent event) {
         String description = "Custos de importação da parte já vendida";

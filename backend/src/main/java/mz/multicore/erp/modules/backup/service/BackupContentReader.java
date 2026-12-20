@@ -10,7 +10,7 @@ import java.io.IOException;
 import java.util.Locale;
 import java.util.Map;
 
-/** Lê um backup lógico, em claro ou cifrado, sem escrever o conteúdo decifrado em disco. */
+/** Reads a logical backup, plain or encrypted, without writing the decrypted content to disk. */
 @Component
 public class BackupContentReader {
 

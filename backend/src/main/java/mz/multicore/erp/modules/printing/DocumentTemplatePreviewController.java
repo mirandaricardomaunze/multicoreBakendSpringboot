@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Pré-visualização do modelo de documento antes de gravar (MODELOS_DOCUMENTO_SPEC §3.4). Vive no módulo de
- * impressão porque é este que depende de {@code documents}, nunca o contrário.
+ * Preview of the document template before saving (MODELOS_DOCUMENTO_SPEC §3.4). It lives in the printing
+ * module because this is the one that depends on {@code documents}, never the other way round.
  */
 @RestController
 public class DocumentTemplatePreviewController {

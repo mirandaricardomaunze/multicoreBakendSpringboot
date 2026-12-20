@@ -14,9 +14,9 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Orquestrador canónico de acções sobre colaboradores de Recursos Humanos.
- * Delega histórico salarial para {@link HREmployeeSalaryDialog}, documentos para
- * {@link HREmployeeDocumentsDialog} e saúde ocupacional para {@link HREmployeeOccupationalHealthDialog}.
+ * Canonical orchestrator of actions on Human Resources employees.
+ * Delegates salary history to {@link HREmployeeSalaryDialog}, documents to
+ * {@link HREmployeeDocumentsDialog} and occupational health to {@link HREmployeeOccupationalHealthDialog}.
  */
 final class HREmployeeActions {
 

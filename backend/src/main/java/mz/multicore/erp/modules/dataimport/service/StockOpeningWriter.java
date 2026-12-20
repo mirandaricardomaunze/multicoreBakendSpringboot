@@ -7,11 +7,11 @@ import mz.multicore.erp.modules.inventory.service.StockMovementService;
 import org.springframework.stereotype.Component;
 
 /**
- * Grava o stock inicial classificado pelo {@link StockOpeningImportService} (IMPORTACAO_DADOS_SPEC §5.1). Tudo ou
- * nada: com algum {@code ERRO} não grava nenhuma linha. Cada linha entra pelo ledger do inventário como um movimento
- * {@code ENTRY} com lote e validade, que sobe o saldo e o lote como a entrada manual; antes disso o custo médio do
- * artigo passa a contar com a quantidade ao custo unitário do ficheiro. {@code ENTRY} não gera lançamento
- * contabilístico. A transacção é a da confirmação que chama este escritor.
+ * Saves the opening stock classified by {@link StockOpeningImportService} (IMPORTACAO_DADOS_SPEC §5.1). All or
+ * nothing: with any {@code ERRO} it saves no rows. Each row enters through the inventory ledger as an
+ * {@code ENTRY} movement with batch and expiry, which raises the balance and the batch like a manual entry; before that, the product's
+ * average cost takes into account the quantity at the unit cost from the file. {@code ENTRY} does not generate an
+ * accounting entry. The transaction is that of the confirmation that calls this writer.
  */
 @Component
 public class StockOpeningWriter {
@@ -26,7 +26,7 @@ public class StockOpeningWriter {
         this.averageCost = averageCost;
     }
 
-    /** Recusa o ficheiro com erros e grava as linhas pela ordem do ficheiro; devolve a classificação gravada. */
+    /** Rejects the file if it has errors and saves the rows in file order; returns the classification that was saved. */
     ImportPreviewDTO write(ImportPlan<StockOpeningImportService.StockOpeningLine> plan) {
         plan.requireNoErrors().toWrite().forEach(this::write);
         return plan.preview();

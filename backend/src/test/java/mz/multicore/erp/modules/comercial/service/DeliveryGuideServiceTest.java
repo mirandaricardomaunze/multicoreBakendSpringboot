@@ -36,9 +36,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
- * Máquina de estados da Guia de Remessa ao cliente (Mockito puro — não levanta o Spring).
- * Foco: o stock (SALE) só sai na APROVAÇÃO; só MANAGER/ADMIN aprovam/rejeitam; a encomenda é
- * travada ao gerar a guia e libertada ao rejeitar/cancelar. Ver
+ * State machine of the customer Delivery Guide (pure Mockito - does not start Spring).
+ * Focus: stock (SALE) only leaves on APPROVAL; only MANAGER/ADMIN approve/reject; the order is
+ * locked when the guide is generated and released on reject/cancel. See
  * docs/GUIA_REMESSA_ENCOMENDA_HARNESS.md (GR-01..GR-10).
  */
 class DeliveryGuideServiceTest {
@@ -104,7 +104,7 @@ class DeliveryGuideServiceTest {
         // A encomenda deixa de ser faturável (caminhos separados).
         assertEquals("GUIDE_PENDING", order.getStatus());
         assertEquals(1L, order.getDeliveryGuideId());
-        // Nada de stock na criação.
+        // No stock on creation.
         verify(inventoryService, never()).registerMovement(any(), any(), any(), any(), any(), any(), any());
         verify(documentNumberService).next(any());
     }
@@ -158,7 +158,7 @@ class DeliveryGuideServiceTest {
 
         assertEquals(DeliveryGuideStatus.APPROVED.name(), dto.status());
         assertEquals("joao", dto.approvedBy());
-        // Uma saída SALE por linha, quantidade negativa, no armazém da guia.
+        // One SALE stock-out per line, negative quantity, in the guide's warehouse.
         verify(inventoryService).registerMovement(eq(product), eq(warehouse),
                 eq(new BigDecimal("5").negate()), eq("SALE"), any(), any(), any());
         assertEquals("GUIDED", order.getStatus());

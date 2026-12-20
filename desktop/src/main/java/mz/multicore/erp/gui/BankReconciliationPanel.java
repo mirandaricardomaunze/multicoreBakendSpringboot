@@ -17,8 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Painel moderno para o Centro de Reconciliação Bancária.
- * Orquestrador desacoplado alinhado com o Design System Multicore e rastreabilidade total.
+ * Modern panel for the Bank Reconciliation Center.
+ * Decoupled orchestrator aligned with the Multicore Design System and full traceability.
  */
 public class BankReconciliationPanel extends JPanel {
 

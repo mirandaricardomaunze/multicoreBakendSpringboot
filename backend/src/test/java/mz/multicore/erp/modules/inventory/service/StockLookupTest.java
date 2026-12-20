@@ -27,7 +27,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * MD-I02 — porta de leitura de stock para os outros módulos e escrita alheia só pelo serviço de movimentos
+ * MD-I02: stock read port for the other modules, with external writes only through the movement service
  * (docs/MODULE_DECOUPLING_SPEC.md §2).
  */
 class StockLookupTest {
@@ -101,7 +101,7 @@ class StockLookupTest {
         assertThat(tx.propagation()).isEqualTo(Propagation.MANDATORY);
     }
 
-    /** MD-I03 — nenhum módulo fora do inventário lê saldos pelo StockRepository; lê pelo StockLookup. */
+    /** MD-I03: no module outside inventory reads balances through StockRepository; they read through StockLookup. */
     @Test
     void leitoresDeStockForaDoInventario_usamOStockLookup() throws IOException {
         Path main = moduleRoot().resolve("src/main/java/mz/multicore/erp");

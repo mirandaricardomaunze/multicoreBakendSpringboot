@@ -1,6 +1,6 @@
 package mz.multicore.erp.modules.comercial.model;
 
-/** Estado de uma devolução na obra (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3). */
+/** Status of an on-site return (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3). */
 public enum SiteReturnStatus {
 
     PENDING_RECEIPT("A caminho do armazém"),

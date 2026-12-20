@@ -6,7 +6,7 @@ import javax.swing.ListCellRenderer;
 import java.awt.Component;
 import java.util.Locale;
 
-/** Tradução central de códigos técnicos (estados, perfis) para rótulos em pt-MZ. */
+/** Central translation of technical codes (statuses, profiles) into pt-MZ labels. */
 final class UiStatusLabels {
 
     private UiStatusLabels() {}
@@ -115,7 +115,7 @@ final class UiStatusLabels {
         };
     }
 
-    /** Tipo de imposto em linguagem corrente; {@code null} quando não é um tipo fiscal. */
+    /** Tax type in plain language; {@code null} when it is not a tax type. */
     static String taxType(String type) {
         return switch (type == null ? "" : type) {
             case "IVA_STANDARD" -> "IVA normal";

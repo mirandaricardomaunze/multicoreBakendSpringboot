@@ -7,7 +7,7 @@ import mz.multicore.erp.modules.hr.dto.ExpenseClaimDTO;
 import java.util.List;
 
 /**
- * Coordenador de apresentação, renderização e Quick Peek para notas de despesas.
+ * Coordinator for presentation, rendering and Quick Peek of expense reports.
  */
 public final class HrExpensesViewCoordinator {
 

@@ -19,8 +19,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Contratos de trabalho. Controller próprio — o ciclo de vida do contrato é um assunto inteiro, e o
- * {@code HRController} já carrega colaboradores, recibos, faltas, férias, despesas e impostos.
+ * Employment contracts. Dedicated controller: the contract lifecycle is a full subject on its own, and
+ * {@code HRController} already carries employees, payslips, absences, vacations, expenses and taxes.
  */
 @RestController
 @RequestMapping("/api/hr/contracts")

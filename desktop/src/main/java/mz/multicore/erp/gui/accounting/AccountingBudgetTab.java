@@ -13,8 +13,8 @@ import java.math.BigDecimal;
 import java.time.Year;
 
 /**
- * Aba "Orçamento" (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4.4, OR-UI-01): grelha anual conta × centro × 12 meses,
- * copiar do ano anterior e gravar o ano inteiro. Cliente-fino: as regras do orçamento vivem no backend.
+ * "Orçamento" tab (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §4.4, OR-UI-01): annual grid of account × center × 12 months,
+ * copy from the previous year and save the whole year. Thin client: the budget rules live in the backend.
  */
 public final class AccountingBudgetTab extends JPanel {
 
@@ -62,7 +62,7 @@ public final class AccountingBudgetTab extends JPanel {
         refreshActions();
     }
 
-    /** Só ADMIN/MANAGER consultam o orçamento (SPEC §4.1): sem perfil não há pedido nem erro a mostrar. */
+    /** Only ADMIN/MANAGER can view the budget (SPEC §4.1): without the profile there is no request and no error to show. */
     public void onPanelSelected() {
         if (SignedInUser.isManagerOrAdmin()) loadBudget();
     }

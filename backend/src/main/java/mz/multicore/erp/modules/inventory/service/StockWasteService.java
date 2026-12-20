@@ -21,8 +21,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Orquestrador executivo para registo, aprovação e monitorização analítica de quebras de stock.
- * Delega o ciclo de vida para colaboradores especializados respeitando os limites físicos de linhas.
+ * Executive orchestrator for registration, approval and analytical monitoring of stock breakages.
+ * Delegates the lifecycle to specialised collaborators while respecting the physical line limits.
  */
 @Service
 public class StockWasteService {

@@ -8,8 +8,8 @@ import java.awt.Insets;
 import java.util.function.Consumer;
 
 /**
- * Campo de leitura rápida e contínua para leitor de código de barras ou SKU (Bipador).
- * Suporta Look&Feel nativo e FlatLaf, com ícone vetorial de código de barras e atalho F2.
+ * Fast, continuous input field for a barcode reader or SKU (scanner).
+ * Supports the native Look&Feel and FlatLaf, with a vector barcode icon and the F2 shortcut.
  */
 public class BarcodeScanField extends JTextField {
 

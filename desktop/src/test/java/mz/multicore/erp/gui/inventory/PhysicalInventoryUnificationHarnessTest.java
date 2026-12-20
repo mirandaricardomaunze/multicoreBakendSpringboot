@@ -18,7 +18,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** ICF-UI-01 (SPEC-ICF §4.1): um só "Inventário Físico" no Stock; a folha de contagem vive no separador. */
+/** ICF-UI-01 (SPEC-ICF §4.1): a single "Inventário Físico" in Stock; the count sheet lives in the tab. */
 class PhysicalInventoryUnificationHarnessTest {
 
     private static final Path GUI = Path.of("src", "main", "java", "mz", "multicore", "erp", "gui");

@@ -7,7 +7,7 @@ import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Harness que impede duplo fecho e duplo depósito concorrente de uma sessão POS. */
+/** Harness that prevents a concurrent double close and double deposit of a POS session. */
 class PosSessionConcurrencyHarnessTest {
 
     private static final Path ROOT = Files.isDirectory(Path.of("backend"))

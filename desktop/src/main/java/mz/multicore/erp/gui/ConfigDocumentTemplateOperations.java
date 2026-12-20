@@ -18,8 +18,8 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Formulário, conversão para DTO e chamadas assíncronas do modelo de documento
- * (MODELOS_DOCUMENTO_SPEC §3.1, §3.4). A validação de contraste e limites é do backend.
+ * Form, DTO conversion and asynchronous calls of the document template
+ * (MODELOS_DOCUMENTO_SPEC §3.1, §3.4). Contrast and limits validation is done by the backend.
  */
 public final class ConfigDocumentTemplateOperations {
 
@@ -59,7 +59,7 @@ public final class ConfigDocumentTemplateOperations {
         };
     }
 
-    /** Cor da amostra, ou {@code null} se o texto não for {@code #RRGGBB}. */
+    /** Colour of the sample, or {@code null} if the text is not {@code #RRGGBB}. */
     public static Color swatchColor(String hex) {
         if (hex == null || !HEX.matcher(hex.trim()).matches()) return null;
         return Color.decode(hex.trim());

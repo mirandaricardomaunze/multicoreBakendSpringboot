@@ -7,8 +7,8 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 /**
- * Linha da Guia de Remessa — cópia da linha da encomenda (o dinheiro é meramente informativo na
- * guia; o movimento fiscal fica para uma eventual fatura, que é caminho separado).
+ * Delivery Guide line - a copy of the order line (the monetary amounts are purely informational on the
+ * guide; the fiscal movement is left to an eventual invoice, which is a separate path).
  */
 @Entity
 @Table(name = "delivery_guide_lines")

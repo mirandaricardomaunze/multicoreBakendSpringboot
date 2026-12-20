@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 
 /**
- * Utilitário e resolução de contas PGC-NIRF para lançamentos automáticos.
+ * Utility and resolution of PGC-NIRF accounts for automatic entries.
  */
 @Component
 public class PostingHelper {

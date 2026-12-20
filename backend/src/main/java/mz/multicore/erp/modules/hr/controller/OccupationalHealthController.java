@@ -32,13 +32,13 @@ public class OccupationalHealthController {
         return ResponseEntity.ok(service.expiring());
     }
 
-    /** Trabalhadores no activo sem exame de aptidão nenhum. */
+    /** Active workers with no fitness exam at all. */
     @GetMapping("/missing")
     public ResponseEntity<List<MissingHealthExamDTO>> missing() {
         return ResponseEntity.ok(service.missingExams());
     }
 
-    /** Prestadores activos do cadastro, filtrados para o ecrã de saúde ocupacional. */
+    /** Active providers from the registry, filtered for the occupational health screen. */
     @GetMapping("/providers")
     public ResponseEntity<List<HealthProviderDTO>> providers() {
         return ResponseEntity.ok(service.providers());
@@ -51,7 +51,7 @@ public class OccupationalHealthController {
         return ResponseEntity.ok(service.costReport(from, to));
     }
 
-    /** Comprovativo digitalizado, decifrado. Só gestor/admin, e cada abertura fica auditada. */
+    /** Scanned proof of the exam, decrypted. Manager/admin only, and every access is audited. */
     @GetMapping("/exam/{id}/attachment")
     public ResponseEntity<OccupationalHealthAttachmentDTO> attachment(@PathVariable Long id) {
         return ResponseEntity.ok(service.attachment(id));

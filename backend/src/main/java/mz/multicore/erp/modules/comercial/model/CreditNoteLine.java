@@ -24,8 +24,8 @@ public class CreditNoteLine {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    /** Linha da fatura que está a ser devolvida. Garante que produto, lote, preço e IVA
-     *  ficam amarrados ao que efectivamente saiu, em vez de poderem ser inventados pelo operador. */
+    /** Invoice line being returned. Ensures product, batch, price and VAT
+     *  stay tied to what actually left, instead of being something the operator can invent. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "invoice_line_id")
     private InvoiceLine invoiceLine;
@@ -39,7 +39,7 @@ public class CreditNoteLine {
     @Column(name = "tax_rate", nullable = false, precision = 5, scale = 4)
     private BigDecimal taxRate = BigDecimal.ZERO;
 
-    /** Desconto da linha da fatura: a nota credita o que o cliente pagou, não o preço de tabela. */
+    /** Invoice line discount: the note credits what the customer paid, not the list price. */
     @Column(name = "discount_percentage", nullable = false, precision = 5, scale = 2,
             columnDefinition = "numeric(5,2) default 0 not null")
     private BigDecimal discountPercentage = BigDecimal.ZERO;

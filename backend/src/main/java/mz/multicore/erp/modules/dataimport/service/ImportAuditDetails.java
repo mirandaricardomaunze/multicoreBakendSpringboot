@@ -3,12 +3,12 @@ package mz.multicore.erp.modules.dataimport.service;
 import mz.multicore.erp.modules.dataimport.dto.ImportCommitResultDTO;
 
 /**
- * Texto do registo de auditoria {@code DATA_IMPORT} (IMPORTACAO_DADOS_SPEC §3.1 passo 4): entidade, nome do
- * ficheiro e totais. Classe pura, sem Spring.
+ * Text of the {@code DATA_IMPORT} audit record (IMPORTACAO_DADOS_SPEC §3.1 step 4): entity, file
+ * name and totals. Pure class, no Spring.
  */
 public final class ImportAuditDetails {
 
-    /** Acção gravada na auditoria por cada confirmação. */
+    /** Action recorded in the audit trail for each confirmation. */
     public static final String ACTION = "DATA_IMPORT";
 
     static final int MAX_FILE_NAME = 200;
@@ -17,7 +17,7 @@ public final class ImportAuditDetails {
     private ImportAuditDetails() {
     }
 
-    /** Ex.: {@code Importação de clientes do ficheiro "clientes.csv": 2 novos, 0 associados, 1 já existente.} */
+    /** E.g. {@code Importação de clientes do ficheiro "clientes.csv": 2 novos, 0 associados, 1 já existente.} */
     public static String describe(ImportEntity entity, String fileName, ImportCommitResultDTO result) {
         return "Importação de " + entity.label() + " do ficheiro \"" + fileName(fileName) + "\": "
                 + count(result.created(), "novo", "novos") + ", "

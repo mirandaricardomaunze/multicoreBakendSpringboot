@@ -22,7 +22,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** Coordenador de operações de aprovação, rejeição e impressão sensível de notas comerciais. */
+/** Coordinator of approval, rejection and sensitive printing operations of commercial notes. */
 public final class CommercialNotesOperationsCoordinator {
 
     private CommercialNotesOperationsCoordinator() {}

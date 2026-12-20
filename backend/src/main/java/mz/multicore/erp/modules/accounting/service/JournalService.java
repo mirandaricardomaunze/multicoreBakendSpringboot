@@ -34,11 +34,11 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
- * Diário — onde os lançamentos nascem, manuais ou automáticos.
+ * Journal: where entries are born, manual or automatic.
  *
- * <p>Uma só porta de gravação ({@link #save}): venha o lançamento do contabilista ou de uma
- * fatura, passa pela mesma validação de partida dobrada. Um lançamento desequilibrado gravado é
- * um balancete que nunca mais fecha e ninguém consegue dizer quando começou.
+ * <p>A single save gate ({@link #save}): whether the entry comes from the accountant or from an
+ * invoice, it goes through the same double-entry validation. An unbalanced entry that gets saved is
+ * a trial balance that never closes again and nobody can say when it started.
  */
 @Service
 public class JournalService {
@@ -100,10 +100,10 @@ public class JournalService {
     }
 
     /**
-     * Grava um lançamento já montado (usado pelos lançamentos automáticos).
+     * Saves an already assembled entry (used by automatic entries).
      *
-     * <p>Não faz guarda de papel: quem regista uma venda não tem de ser contabilista. A guarda
-     * está na operação de origem (emitir fatura já exige MANAGER/ADMIN).
+     * <p>Does no role guard: whoever records a sale does not have to be an accountant. The guard
+     * is in the source operation (issuing an invoice already requires MANAGER/ADMIN).
      */
     @Transactional
     public JournalEntry save(JournalEntry entry, Long companyId) {
@@ -125,7 +125,7 @@ public class JournalService {
         return saved;
     }
 
-    /** Avisa os alertas de orçamento (§4.3) dos centros com custos (classe 6) neste lançamento. */
+    /** Notifies the budget alerts (§4.3) of the centers with costs (class 6) in this entry. */
     private void publishCostCenters(JournalEntry entry, Long companyId) {
         Set<Long> costCenterIds = entry.getLines().stream()
                 .filter(line -> line.getCostCenter() != null)
@@ -138,9 +138,9 @@ public class JournalService {
     }
 
     /**
-     * Centro pedido explicitamente para uma partida (lançamento manual, despesa — §3.2): tem de existir, ser da
-     * empresa e estar activo. {@code null} deixa a partida sem centro; se for de classe 6/7, {@link #save} completa-a
-     * com o centro por omissão.
+     * Center explicitly requested for a line (manual entry, expense, §3.2): must exist, belong to the
+     * company and be active. {@code null} leaves the line without a center; if it is class 6/7, {@link #save} completes it
+     * with the default center.
      */
     @Transactional(readOnly = true)
     public CostCenter costCenterOrNull(Long companyId, Long costCenterId) {
@@ -148,21 +148,21 @@ public class JournalService {
     }
 
     /**
-     * Lançamento automático de um documento com armazém (CC-05, §3.2), antes de {@link #save}: as partidas 6/7 sem
-     * centro ficam no centro do armazém de origem; sem armazém (ou sem centro activo do armazém), no centro por omissão.
+     * Automatic entry for a document with a warehouse (CC-05, §3.2), before {@link #save}: class 6/7 lines without a
+     * center go to the source warehouse's center; without a warehouse (or without an active warehouse center), to the default center.
      */
     @Transactional
     public void assignWarehouseCostCenter(JournalEntry entry, Long companyId, Long warehouseId) {
         fillMissingCostCenters(entry, () -> costCenterService.postingCenterOf(companyId, warehouseId));
     }
 
-    /** Centro de uma partida automática que é de um armazém concreto (ex.: parte vendida dos custos de importação). */
+    /** Center of an automatic line that belongs to a specific warehouse (e.g. the sold part of import costs). */
     @Transactional
     public CostCenter costCenterOfWarehouse(Long companyId, Long warehouseId) {
         return costCenterService.postingCenterOf(companyId, warehouseId);
     }
 
-    /** Partidas das classes 6/7 sem centro recebem o centro dado (só é procurado se houver alguma). */
+    /** Class 6/7 lines without a center receive the given center (only looked up if there is any). */
     private static void fillMissingCostCenters(JournalEntry entry, Supplier<CostCenter> center) {
         if (!entry.hasLinesMissingCostCenter()) {
             return;
@@ -174,15 +174,15 @@ public class JournalService {
     }
 
     /**
-     * Lançamento já existente para um documento — a trava contra lançar a mesma venda duas
-     * vezes quando o pedido HTTP é repetido.
+     * Entry that already exists for a document: the guard against posting the same sale twice
+     * when the HTTP request is repeated.
      */
     @Transactional(readOnly = true)
     public Optional<JournalEntry> findByDocument(Long companyId, JournalSource source, Long documentId) {
         return journalEntryRepository.findByCompanyIdAndSourceAndSourceDocumentId(companyId, source, documentId);
     }
 
-    /** Página do diário, do lançamento mais recente para o mais antigo. */
+    /** Page of the journal, from the newest entry to the oldest. */
     @Transactional(readOnly = true)
     public PageResponse<JournalEntryDTO> getJournalPage(Integer page, Integer size) {
         Long companyId = CurrentUserContext.getCurrentCompanyId();
@@ -191,7 +191,7 @@ public class JournalService {
                 JournalService::toDTO);
     }
 
-    /** Lançamentos de um período (base do razão e do balancete). */
+    /** Entries of a period (base of the ledger and trial balance). */
     @Transactional(readOnly = true)
     public List<JournalEntry> findEntriesBetween(Long companyId, LocalDate from, LocalDate to) {
         if (from == null || to == null) {

@@ -4,8 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Evento disparado quando um abastecimento de combustível de frota é registado.
- * Comunica à contabilidade o gasto de FST (Combustíveis) e a saída de tesouraria.
+ * Event fired when a fleet fuel refill is recorded.
+ * Tells accounting about the FST (Fuel) expense and the treasury outflow.
  */
 public record FleetFuelLoggedEvent(
         Long companyId,

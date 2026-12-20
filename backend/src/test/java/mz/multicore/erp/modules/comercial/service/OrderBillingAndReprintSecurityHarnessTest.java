@@ -37,11 +37,11 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Harness test rigoroso para validação das regras corporativas de segurança:
- * 1. A mesma encomenda NÃO pode ser faturada de novo (bloqueio atómico e validação de estado/invoiceId).
- * 2. Bloqueio de primeira via para documentos já impressos.
- * 3. Segregação estrita na reimpressão: o mesmo operador NÃO pode autorizar a própria reimpressão.
- * 4. Reimpressão autorizada exclusivamente por segundo utilizador com perfil MANAGER/ADMIN.
+ * Rigorous harness test for validating the corporate security rules:
+ * 1. The same order CANNOT be invoiced again (atomic lock and status/invoiceId validation).
+ * 2. First-copy lock for documents already printed.
+ * 3. Strict segregation on reprint: the same operator CANNOT authorise their own reprint.
+ * 4. Reprint authorised exclusively by a second user with the MANAGER/ADMIN role.
  */
 class OrderBillingAndReprintSecurityHarnessTest {
 
@@ -246,7 +246,7 @@ class OrderBillingAndReprintSecurityHarnessTest {
     }
 
     // ─────────────────────────────────────────────────────────────────────────────
-    // 3. SEGREGAÇÃO DE FUNÇÕES NA REIMPRESSÃO (MESMA PESSOA NÃO PODE REIMPRIMIR)
+    // 3. SEGREGATION OF DUTIES ON REPRINT (THE SAME PERSON CANNOT REPRINT)
     // ─────────────────────────────────────────────────────────────────────────────
 
     @Test
@@ -272,7 +272,7 @@ class OrderBillingAndReprintSecurityHarnessTest {
     void reimpressao_quandoSegundoUtilizadorNaoEGerenteNemAdmin_bloqueia() {
         CurrentUserContext.setCurrentUser("operador.caixa", "SELLER");
 
-        // Outro operador mas apenas com papel SELLER (sem alçada gerencial)
+        // Another operator but with only the SELLER role (no managerial authority)
         AppUser approverUser = new AppUser();
         approverUser.setUsername("outro.colega");
         approverUser.grantCompany(company, "SELLER");

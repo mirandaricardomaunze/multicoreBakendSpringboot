@@ -25,11 +25,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 /**
- * Avisa a empresa cliente, por email, do plano que o superadmin acabou de definir.
+ * Notifies the client company, by email, of the plan the superadmin has just set.
  *
- * <p>Destinatário: o email do registo da empresa; se estiver vazio ou inválido, o do primeiro
- * administrador activo da empresa com email. Sem nenhum, não envia e diz porquê. Uma falha no envio
- * nunca desfaz o plano: o plano é gravado antes, noutro pedido.
+ * <p>Recipient: the email on the company's record; if empty or invalid, that of the first active
+ * administrator of the company with an email. With none, it does not send and says why. A sending failure
+ * never undoes the plan: the plan is saved beforehand, in another request.
  */
 @Service
 public class SubscriptionNoticeService {

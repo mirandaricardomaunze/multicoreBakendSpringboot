@@ -11,15 +11,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * O campo de data tem de <b>ler</b> o que a aplicação lhe <b>escreve</b>.
+ * The date field must <b>read</b> what the application <b>writes</b> to it.
  *
- * <p>Não lia. O Balancete e o Razão da Contabilidade pré-preenchiam os campos em dd/MM/yyyy e o
- * {@code value()} só aceita ISO — por contrato. Resultado: "Calcular" falhava <b>à primeira</b>,
- * com o ecrã acabado de abrir e o utilizador sem ter tocado em nada. O defeito era o painel, não
- * o campo.
+ * <p>It did not. The Balancete and the Razão in Contabilidade pre-filled the fields in dd/MM/yyyy and
+ * {@code value()} only accepts ISO, by contract. Result: "Calcular" failed <b>the first time</b>,
+ * with the screen just opened and the user having touched nothing. The defect was the panel, not
+ * the field.
  *
- * <p>Só se descobriu depois de corrigir a largura do campo: enquanto ele tinha 20 px, ninguém via
- * que data lá estava. Um defeito escondia o outro.
+ * <p>It was only discovered after fixing the field width: while it was 20 px wide, nobody could see
+ * which date was in it. One defect hid the other.
  */
 class DateFieldTest {
 
@@ -32,9 +32,9 @@ class DateFieldTest {
     }
 
     /**
-     * O formato humano continua a ser RECUSADO — é contrato, e o {@code CanonicalFormFieldsTest}
-     * já o carregava. Quase o mudei ao corrigir o Balancete; o teste dele apanhou-me. O defeito
-     * era o painel escrever no formato errado, não o campo ser exigente.
+     * The human format is still REJECTED. It is a contract, and {@code CanonicalFormFieldsTest}
+     * already carried it. Changing it was nearly done while fixing the Balancete; its test caught it. The defect
+     * was the panel writing in the wrong format, not the field being strict.
      */
     @Test
     void rejectsTheHumanFormatBecauseTheContractIsIso() {
@@ -44,7 +44,7 @@ class DateFieldTest {
         assertThrows(IllegalArgumentException.class, field::value);
     }
 
-    /** Largura medida antes de haver texto era o defeito irmão: o campo nascia do tamanho do vazio. */
+    /** Width measured before there was any text was the sibling defect: the field was born the size of emptiness. */
     @Test
     void isWideEnoughForADateEvenWhenBuiltEmpty() {
         Assumptions.assumeFalse(GraphicsEnvironment.isHeadless(), "precisa de ambiente gráfico");

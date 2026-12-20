@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
 
-/** Lista e fluxo de aprovação das guias de remessa. */
+/** List and approval flow of delivery guides. */
 public final class DeliveryGuidesPanel extends JPanel {
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private final ComercialApiClient apiClient;

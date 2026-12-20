@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Consultas e projecção dos compromissos salariais. */
+/** Queries and projection of salary commitments. */
 @Service
 public class PayrollDeductionQueryService {
     private final PayrollDeductionRepository repository;

@@ -4,8 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Evento disparado quando uma quota de depreciação de activo fixo é processada.
- * Comunica à contabilidade o gasto do exercício e o aumento das amortizações acumuladas.
+ * Event fired when a fixed-asset depreciation instalment is processed.
+ * Tells accounting about the period's expense and the increase in accumulated depreciation.
  */
 public record AssetDepreciatedEvent(
         Long companyId,

@@ -24,16 +24,16 @@ public record PurchaseDTO(
         BigDecimal returnedAmount,
         /** Moeda do documento; os valores acima estão nesta moeda. */
         String currency,
-        /** Câmbio gravado no documento (unidades da moeda base por 1 unidade da moeda). */
+        /** Exchange rate saved on the document (units of base currency per 1 unit of the currency). */
         BigDecimal exchangeRate,
         /** Total em moeda base = total × câmbio, 2 casas (gravado no documento). */
         BigDecimal baseTotalAmount,
-        /** Número e data da factura do fornecedor e vencimento (V182). */
+        /** Supplier invoice number and date, and due date (V182). */
         String supplierInvoiceNumber,
         LocalDate supplierInvoiceDate,
         LocalDate dueDate
 ) {
-    /** Anterior à factura do fornecedor. */
+    /** Predates the supplier invoice. */
     public PurchaseDTO(Long id, String purchaseNumber, Long supplierId, String supplierName, Long warehouseId,
                        Long companyId, BigDecimal totalAmount, BigDecimal taxAmount, BigDecimal amountPaid,
                        String status, LocalDateTime purchaseDate, List<PurchaseLineDTO> lines, Long businessUnitId,
@@ -44,7 +44,7 @@ public record PurchaseDTO(
                 baseTotalAmount, null, null, null);
     }
 
-    /** Construtor retrocompatível, anterior à moeda estrangeira: moeda base com câmbio 1. */
+    /** Backward-compatible constructor, predating foreign currency: base currency with exchange rate 1. */
     public PurchaseDTO(Long id, String purchaseNumber, Long supplierId, String supplierName, Long warehouseId,
                        Long companyId, BigDecimal totalAmount, BigDecimal taxAmount, BigDecimal amountPaid,
                        String status, LocalDateTime purchaseDate, List<PurchaseLineDTO> lines, Long businessUnitId,
@@ -54,7 +54,7 @@ public record PurchaseDTO(
                 totalAmount);
     }
 
-    /** Construtor retrocompatível, anterior às devoluções ao fornecedor. */
+    /** Backward-compatible constructor, predating supplier returns. */
     public PurchaseDTO(Long id, String purchaseNumber, Long supplierId, String supplierName, Long warehouseId,
                        Long companyId, BigDecimal totalAmount, BigDecimal taxAmount, BigDecimal amountPaid,
                        String status, LocalDateTime purchaseDate, List<PurchaseLineDTO> lines, Long businessUnitId,
@@ -63,7 +63,7 @@ public record PurchaseDTO(
                 status, purchaseDate, lines, businessUnitId, businessUnitName, BigDecimal.ZERO);
     }
 
-    /** O que o fornecedor deve devolver: pago acima do valor que ficou depois das devoluções. */
+    /** What the supplier must refund: amount paid above the value left after returns. */
     public BigDecimal supplierOwes() {
         BigDecimal kept = (totalAmount == null ? BigDecimal.ZERO : totalAmount)
                 .subtract(returnedAmount == null ? BigDecimal.ZERO : returnedAmount);

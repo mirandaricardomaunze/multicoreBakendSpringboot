@@ -3,9 +3,9 @@ package mz.multicore.erp.modules.purchases.dto;
 import java.math.BigDecimal;
 
 /**
- * Sugestão analítica de reposição inteligente de stock.
- * Indica produtos em rutura ou abaixo do stock mínimo, velocidade de saída diária,
- * dias de stock restantes, fornecedor habitual e custo estimado de reabastecimento.
+ * Analytical suggestion for smart stock replenishment.
+ * Indicates products out of stock or below minimum stock, daily rate of sale,
+ * remaining days of stock, usual supplier and estimated replenishment cost.
  */
 public record ReorderSuggestionDTO(
         Long productId,
@@ -26,7 +26,7 @@ public record ReorderSuggestionDTO(
         Long businessUnitId,
         String businessUnitName
 ) {
-    /** Construtor de compatibilidade para código que utiliza 15 argumentos (sem unidade de negócio). */
+    /** Compatibility constructor for code that uses 15 arguments (without business unit). */
     public ReorderSuggestionDTO(
             Long productId, String sku, String name, BigDecimal currentStock, BigDecimal minStock,
             int unitsPerBox, BigDecimal suggestedBoxes, BigDecimal suggestedUnits,
@@ -38,7 +38,7 @@ public record ReorderSuggestionDTO(
                 dailySalesRate, daysRemaining, urgencyStatus, supplierId, supplierName,
                 estimatedUnitPrice, estimatedTotalCost, null, null);
     }
-    /** Construtor de compatibilidade para código ou testes que utilizam assinatura simplificada. */
+    /** Compatibility constructor for code or tests that use a simplified signature. */
     public ReorderSuggestionDTO(
             Long productId,
             String sku,

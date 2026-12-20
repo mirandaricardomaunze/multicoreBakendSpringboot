@@ -12,10 +12,10 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Resolve a coluna {@code iva} de um artigo importado (IMPORTACAO_DADOS_SPEC §4.3): o código de uma taxa
- * de IVA da empresa (sem distinguir maiúsculas) ou a sua percentagem ({@code 16}, {@code 16,00}, {@code 16%}).
- * Taxa inexistente, ou percentagem partilhada por duas taxas, é erro da linha — nunca se cria nem se adivinha
- * uma taxa. Classe pura: recebe as taxas activas da empresa já lidas pela porta do módulo fiscal.
+ * Resolves the {@code iva} column of an imported product (IMPORTACAO_DADOS_SPEC §4.3): the code of a company
+ * IVA rate (case-insensitive) or its percentage ({@code 16}, {@code 16,00}, {@code 16%}).
+ * A non-existent rate, or a percentage shared by two rates, is a row error — a rate is never created nor
+ * guessed. Pure class: receives the company's active rates already read through the fiscal module's port.
  */
 final class ImportVatRateResolver {
 
@@ -31,7 +31,7 @@ final class ImportVatRateResolver {
         this.vatRates = companyRates.stream().filter(rate -> VAT_TYPES.contains(rate.getType())).toList();
     }
 
-    /** Taxa de IVA da empresa indicada na célula; {@link ImportValueException} se não houver uma só. */
+    /** Company IVA rate given in the cell; {@link ImportValueException} if there is not exactly one. */
     TaxRate resolve(String raw, int lineNumber, String column) {
         String value = parser.parseText(raw);
         if (value == null) {

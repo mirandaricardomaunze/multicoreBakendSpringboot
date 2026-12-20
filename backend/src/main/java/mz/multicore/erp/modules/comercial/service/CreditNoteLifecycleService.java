@@ -23,7 +23,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Gestor transacional do ciclo de vida das notas de crédito (aprovação com retorno de stock, rejeição e cancelamento).
+ * Transactional manager of the credit note lifecycle (approval with stock return, rejection and cancellation).
  */
 @Service
 public class CreditNoteLifecycleService {
@@ -66,7 +66,7 @@ public class CreditNoteLifecycleService {
         }
         CommercialNoteRules.requireValidInvoice(note.getInvoice());
 
-        // Nota proposta pela recepção de uma devolução na obra: o stock já voltou (ENTREGAS_AGENDA_PROVA_SPEC §3.3).
+        // Note proposed by the reception of an on-site return: the stock has already come back (ENTREGAS_AGENDA_PROVA_SPEC §3.3).
         if (note.getReason() == CreditNoteReason.RETURN && !note.isStockAlreadyReturned()) {
             returnStockForApprovedNote(note);
         }

@@ -14,7 +14,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Ver docs/PRODUTO_PERECIVEL_VALIDADE_SPEC.md: rever na lista de stock que produtos exigem validade. */
+/** See docs/PRODUTO_PERECIVEL_VALIDADE_SPEC.md: review in the stock list which products require an expiry date. */
 class StockPerishableFilterTest {
 
     @Test

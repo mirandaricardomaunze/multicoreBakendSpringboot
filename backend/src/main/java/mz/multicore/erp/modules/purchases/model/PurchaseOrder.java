@@ -13,9 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Encomenda a fornecedor (purchase order). Pedido formal antes da entrega física.
- * Não move stock na criação — só a recepção ({@code RECEIVED}) gera entradas de stock.
- * Ciclo: {@code ORDERED → RECEIVED} / {@code CANCELLED}.
+ * Supplier purchase order. Formal request before physical delivery.
+ * Does not move stock on creation — only receipt ({@code RECEIVED}) generates stock entries.
+ * Lifecycle: {@code ORDERED → RECEIVED} / {@code CANCELLED}.
  */
 @Entity
 @Table(name = "purchase_orders", uniqueConstraints = @UniqueConstraint(

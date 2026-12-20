@@ -17,7 +17,7 @@ import mz.multicore.erp.modules.numbering.service.DocumentSeries;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-/** Criação e edição optimista dos rascunhos de transferência. */
+/** Creation and optimistic editing of transfer drafts. */
 public class StockTransferDraftService {
     private final StockTransferRepository transfers;
     private final WarehouseRepository warehouses;

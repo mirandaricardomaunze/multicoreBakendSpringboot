@@ -8,8 +8,8 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 /**
- * Correcção de uma folha de obra ainda <b>por faturar</b>. Não muda o pedido associado: se a folha
- * foi lançada no pedido errado, anula-se e regista-se outra.
+ * Correction of a work sheet that is still <b>unbilled</b>. It does not change the associated request: if the sheet
+ * was logged on the wrong request, it is cancelled and another is registered.
  */
 public record UpdateWorkSheetRequest(
     @NotBlank(message = "O nome do técnico é obrigatório.")

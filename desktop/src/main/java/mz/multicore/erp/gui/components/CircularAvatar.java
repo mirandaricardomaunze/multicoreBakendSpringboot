@@ -24,7 +24,7 @@ public final class CircularAvatar extends JComponent {
         setToolTipText("Fotografia do trabalhador");
     }
 
-    /** Extrai até duas iniciais para o fallback consistente em qualquer perfil. */
+    /** Extracts up to two initials for a consistent fallback on any profile. */
     public static String initials(String name) {
         if (name == null || name.isBlank()) return "?";
         String[] words = name.trim().split("\\s+");

@@ -37,7 +37,7 @@ public record CreateStockWasteRequest(
         idempotencyKey = idempotencyKey == null || idempotencyKey.isBlank() ? null : idempotencyKey.trim();
     }
 
-    /** Construtor retrocompatível anterior à protecção contra replay. */
+    /** Backward-compatible constructor from before replay protection. */
     public CreateStockWasteRequest(Long companyId, Long warehouseId, Long productId, Long batchId,
                                    BigDecimal quantity, WasteReason reason, String notes) {
         this(companyId, warehouseId, productId, batchId, quantity, reason, notes, null);

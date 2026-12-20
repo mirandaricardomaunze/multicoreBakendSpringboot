@@ -12,7 +12,7 @@ import mz.multicore.erp.modules.inventory.model.WarehouseType;
 import javax.swing.*;
 import java.math.BigDecimal;
 
-/** Diálogo modal para criação e edição de armazéns e centros de distribuição. */
+/** Modal dialog for creating and editing warehouses and distribution centres. */
 final class WarehouseFormDialog {
 
     private WarehouseFormDialog() {}

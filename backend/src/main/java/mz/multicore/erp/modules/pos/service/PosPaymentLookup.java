@@ -15,10 +15,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Porta de leitura dos pagamentos de vendas POS para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2):
- * linhas de pagamento, e — por serem do agregado mais próximo — vales de compras e pagamentos móveis.
- * Checkout, devoluções e cobranças móveis passam pelos serviços do POS. As entidades devolvidas servem
- * só para uso dentro do backend.
+ * Read port for POS sale payments for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2):
+ * payment lines and, as they belong to the closest aggregate, store vouchers and mobile payments.
+ * Checkout, returns and mobile charges go through the POS services. The returned entities are for
+ * use inside the backend only.
  */
 @Service
 @Transactional(readOnly = true)
@@ -44,18 +44,18 @@ public class PosPaymentLookup {
         return paymentEntryRepository.findByInvoiceIdOrderByPaidAtAsc(invoiceId);
     }
 
-    /** Pagamentos de facturas da empresa pagos no intervalo [from, to]. */
+    /** Company invoice payments made in the interval [from, to]. */
     public List<PaymentEntry> listPaidForCompanyBetween(Long companyId, LocalDateTime from, LocalDateTime to) {
         return paymentEntryRepository.findByInvoiceCompanyIdAndPaidAtBetween(companyId, from, to);
     }
 
-    /** Vale de compras pelo id; "Vale de compras não encontrado." se não existir. */
+    /** Store voucher by id; "Vale de compras não encontrado." if it does not exist. */
     public StoreVoucher requireVoucher(Long voucherId) {
         Optional<StoreVoucher> voucher = voucherId == null ? Optional.empty() : storeVoucherRepository.findById(voucherId);
         return voucher.orElseThrow(() -> new BusinessRuleException("Vale de compras não encontrado."));
     }
 
-    /** Vale de compras pelo código (sem filtro de empresa: o chamador valida o tenant). */
+    /** Store voucher by code (no company filter: the caller validates the tenant). */
     public Optional<StoreVoucher> findVoucherByCode(String code) {
         if (code == null) {
             return Optional.empty();
@@ -63,7 +63,7 @@ public class PosPaymentLookup {
         return storeVoucherRepository.findByCode(code);
     }
 
-    /** Transacção de pagamento móvel da empresa pelo id da transacção do operador. */
+    /** Company mobile payment transaction by the operator's transaction id. */
     public Optional<MobilePaymentTransaction> findMobilePaymentForCompany(String transactionId, Long companyId) {
         if (transactionId == null) {
             return Optional.empty();

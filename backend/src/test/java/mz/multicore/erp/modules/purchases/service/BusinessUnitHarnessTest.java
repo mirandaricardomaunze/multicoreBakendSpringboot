@@ -44,12 +44,12 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Harness test rigoroso para validação das regras de Gestão de Negócios (Business Units / Linhas de Distribuição):
- * 1. Criação e código único por empresa.
- * 2. Associação opcional a fornecedor fabricante principal.
- * 3. Faturação em modo misto (sucesso com produtos de negócios variados).
- * 4. Faturação restrita por negócio (bloqueio estrito se contiver produto de outro negócio).
- * 5. Faturação restrita por negócio (sucesso quando todos os produtos pertencem ao mesmo negócio).
+ * Rigorous harness test validating the Business Management rules (Business Units / Distribution Lines):
+ * 1. Creation and code unique per company.
+ * 2. Optional association with a main manufacturer supplier.
+ * 3. Invoicing in mixed mode (success with products from varied businesses).
+ * 4. Invoicing restricted per business (strict block if it contains a product from another business).
+ * 5. Invoicing restricted per business (success when all products belong to the same business).
  */
 class BusinessUnitHarnessTest {
 
@@ -156,7 +156,7 @@ class BusinessUnitHarnessTest {
         invoiceRepository = mock(InvoiceRepository.class);
         warehouseRepository = mock(WarehouseRepository.class);
         inventoryService = mock(InventoryService.class);
-        // Stock folgado: estes testes são sobre unidades de negócio, não sobre disponibilidade.
+        // Ample stock: these tests are about business units, not about availability.
         when(inventoryService.lockAndGetPhysicalQuantity(anyLong(), anyLong())).thenReturn(new java.math.BigDecimal("1000"));
         documentNumberService = mock(DocumentNumberService.class);
         receivablesService = mock(ReceivablesService.class);
@@ -245,7 +245,7 @@ class BusinessUnitHarnessTest {
     }
 
     // ─────────────────────────────────────────────────────────────────────────────
-    // 2. FATURAÇÃO EM MODO MISTO (SEM RESTRIÇÃO)
+    // 2. INVOICING IN MIXED MODE (NO RESTRICTION)
     // ─────────────────────────────────────────────────────────────────────────────
 
     @Test
@@ -261,7 +261,7 @@ class BusinessUnitHarnessTest {
                         new CreateInvoiceLineRequest(502L, new BigDecimal("5"), BigDecimal.ZERO, BigDecimal.ZERO, null, null)  // BAT
                 ),
                 null,
-                null // sem restrição de negócio
+                null // no business restriction
         );
 
         InvoiceDTO invoice = comercialService.createInvoice(req);

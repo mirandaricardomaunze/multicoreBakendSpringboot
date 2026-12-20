@@ -13,7 +13,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Cliente HTTP Desktop para o módulo de Contratos & Facturação Recorrente (/api/recurring/contracts).
+ * Desktop HTTP client for the Contracts & Recurring Billing module (/api/recurring/contracts).
  */
 @Component
 @Profile("desktop")
@@ -49,7 +49,7 @@ public class RecurringContractApiClient {
         return clientFactory.authenticatedClient().post(url, null, BatchBillingResultDTO.class);
     }
 
-    /** Facturação automática diária da empresa activa. */
+    /** Daily automatic billing of the active company. */
     public RecurringAutoBillingDTO getAutoBilling() {
         return clientFactory.authenticatedClient().get("/api/recurring/contracts/auto-billing", RecurringAutoBillingDTO.class);
     }

@@ -17,11 +17,11 @@ final class CustomerOrderFulfillmentActions {
     private CustomerOrderFulfillmentActions() {}
 
     /**
-     * Imprime a encomenda seleccionada no documento da sua via.
+     * Prints the selected order on the document of its route.
      *
-     * <p>A escolha é da <b>via</b>, não do estado. Antes, quem não estivesse num dos dois estados
-     * de separação caía no A4 por omissão — incluindo estados que ainda não existem. Um estado
-     * novo no circuito fazia sair o documento errado sem ninguém dar por isso.
+     * <p>The choice is by <b>route</b>, not by status. Previously, anything not in one of the two
+     * picking statuses fell back to A4 by default — including statuses that do not exist yet. A new
+     * status in the flow made the wrong document come out without anyone noticing.
      */
     static void printSelected(ComercialPanel owner, ComercialApiClient api) {
         int row = TableFilter.selectedModelRow(owner.ordersTable);
@@ -92,7 +92,7 @@ final class CustomerOrderFulfillmentActions {
                 () -> api.renderOrder(id), owner::loadOrdersTable);
     }
 
-    /** A via da linha seleccionada. Encomendas antigas sem via declarada contam como A4. */
+    /** The route of the selected row. Old orders with no declared route count as A4. */
     private static OrderKind kindOf(ComercialPanel owner, int row) {
         Object value = owner.ordersTableModel.getValueAt(row, ComercialPanel.ORDERS_COL_KIND);
         return value instanceof OrderKind kind ? kind : OrderKind.FORMAL_ORDER;
@@ -128,7 +128,7 @@ final class CustomerOrderFulfillmentActions {
     }
 
     /**
-     * Porque é que esta encomenda não pode ser marcada como separada — ou {@code null} se puder.
+     * Why this order cannot be marked as picked — or {@code null} if it can.
      */
     private static String whyCannotSeparate(OrderKind kind, String status) {
         return switch (status) {

@@ -29,9 +29,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Cobre o harness MU-01..MU-07 da vista unificada de movimentos: agregação dos quatro tipos,
- * ordenação por data desc, filtros por nº/cliente e período, e guarda multi-tenant.
- * Repositórios mockados (mesmo padrão de {@code InventoryServiceTest}).
+ * Covers harness MU-01..MU-07 of the unified movements view: aggregation of the four types,
+ * ordering by date desc, filters by number/customer and period, and the multi-tenant guard.
+ * Mocked repositories (same pattern as {@code InventoryServiceTest}).
  */
 class MovimentosServiceTest {
 
@@ -117,7 +117,7 @@ class MovimentosServiceTest {
     void listar_filtraPorCliente_incluiWalkIn() {
         stubOneOfEach();
         List<MovimentoDTO> r = service.listar(COMPANY_ID, "ana", null, null);
-        assertEquals(2, r.size()); // fatura + nota de débito da Ana
+        assertEquals(2, r.size()); // Ana's invoice + debit note
         assertTrue(r.stream().allMatch(m -> "Ana".equals(m.cliente())));
 
         List<MovimentoDTO> walkIn = service.listar(COMPANY_ID, "balcão", null, null);
@@ -131,7 +131,7 @@ class MovimentosServiceTest {
         LocalDate from = LocalDate.now().plusDays(2);
         LocalDate to = LocalDate.now().plusDays(3);
         List<MovimentoDTO> r = service.listar(COMPANY_ID, null, from, to);
-        assertEquals(2, r.size()); // encomenda (days2) + fatura (days3), inclusivo nas pontas
+        assertEquals(2, r.size()); // order (days2) + invoice (days3), inclusive at the ends
         assertTrue(r.stream().noneMatch(m -> m.tipo() == MovimentoTipo.NOTA_DEBITO)); // days4 fora
         assertTrue(r.stream().noneMatch(m -> m.tipo() == MovimentoTipo.NOTA_CREDITO)); // days1 fora
     }

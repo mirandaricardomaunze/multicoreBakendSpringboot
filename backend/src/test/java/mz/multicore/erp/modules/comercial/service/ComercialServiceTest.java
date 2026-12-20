@@ -50,10 +50,10 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes do ComercialService. Foco na nova regra de faturação: emitir fatura é operação
- * directa de quem tem perfil MANAGER/ADMIN (não passa pela Engine de Aprovações); o stock
- * baixa no acto; só o desconto sensível (>10%) volta a exigir aprovação. Cobre também
- * faturação de encomenda e anulação com reposição de stock. Dependências mockadas.
+ * ComercialService tests. Focus on the new invoicing rule: issuing an invoice is a direct
+ * operation for whoever has the MANAGER/ADMIN role (it does not go through the Approvals Engine); stock
+ * is deducted immediately; only the sensitive discount (>10%) again requires approval. Also covers
+ * order invoicing and cancellation with stock restoration. Dependencies mocked.
  */
 class ComercialServiceTest {
 
@@ -129,7 +129,7 @@ class ComercialServiceTest {
         CurrentUserContext.setCurrentUser("gerente", "MANAGER");
         when(orderRepository.findForUpdate(anyLong(), anyLong()))
                 .thenAnswer(inv -> orderRepository.findById(inv.getArgument(0)));
-        // Stock físico folgado e sem reservas: os testes de faturação não são sobre disponibilidade.
+        // Ample physical stock and no reservations: the invoicing tests are not about availability.
         when(inventoryService.lockAndGetPhysicalQuantity(anyLong(), anyLong())).thenReturn(new BigDecimal("1000"));
         when(orderLineRepository.sumActiveReservations(anyLong(), anyLong())).thenReturn(BigDecimal.ZERO);
     }
@@ -179,7 +179,7 @@ class ComercialServiceTest {
         verify(inventoryService).registerMovement(
                 eq(product), eq(warehouse), eq(new BigDecimal("2").negate()), eq("SALE"),
                 any(), any(), any());
-        // NÃO passa pela Engine de Aprovações.
+        // Does NOT go through the Approvals Engine.
         verify(approvalService, never()).submitRequest(any(), any(), any(), any());
         verify(auditLogService).logCurrent(eq("INVOICE_ISSUE"), any());
     }
@@ -191,7 +191,7 @@ class ComercialServiceTest {
         InvoiceDTO dto = service.createInvoice(invoiceRequest(new BigDecimal("2"), new BigDecimal("15")));
 
         assertEquals(InvoiceStatus.PENDING_DISCOUNT_APPROVAL, dto.status());
-        // Stock só baixa na aprovação (callback) — aqui não há movimento.
+        // Stock is only deducted on approval (callback) - there is no movement here.
         verify(inventoryService, never()).registerMovement(any(), any(), any(), any(), any(), any(), any());
         verify(approvalService).submitRequest(
                 eq("INVOICE"), any(), any(), any(), eq("MANAGER"), eq(false));
@@ -280,7 +280,7 @@ class ComercialServiceTest {
 
         service.createInvoice(invoiceRequest(new BigDecimal("2"), null));
 
-        // 2 × 100 + 16% = 232,00 — uma fatura nasce por receber, logo a dívida nova é o total.
+        // 2 × 100 + 16% = 232.00 - an invoice is born receivable, so the new debt is the total.
         verify(receivablesService).assertCreditAvailable(client, new BigDecimal("232.00"));
     }
 
@@ -325,8 +325,8 @@ class ComercialServiceTest {
 
         OrderDTO dto = service.createOrder(invoiceRequest(new BigDecimal("2"), null));
 
-        // A encomenda nasce à espera de aprovação e é submetida à Engine — só assim chega
-        // à área de aprovação (regressão do bug "encomenda não chega à aprovação").
+        // The order is born awaiting approval and is submitted to the Engine - only then does it reach
+        // the approval area (regression of the bug "order does not reach approval").
         assertEquals("PENDING_APPROVAL", dto.status());
         verify(approvalService).submitRequest(eq("ORDER"), any(), any(), any());
         // Criar encomenda não baixa stock.
@@ -349,7 +349,7 @@ class ComercialServiceTest {
 
     @Test // CR-01
     void billOrder_encomendaA4AprovadaPorGerenteComExcessoDeCredito_fatura() {
-        // O gerente aprovou sabendo do excesso (alçadas do OrderRiskEvaluator): a fatura não o desfaz.
+        // The manager approved knowing about the excess (OrderRiskEvaluator authority limits): the invoice does not undo it.
         Order order = pendingOrder(new BigDecimal("3"));
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(invoiceRepository.save(any(Invoice.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -402,9 +402,9 @@ class ComercialServiceTest {
         verify(inventoryService, never()).registerMovement(any(), any(), any(), any(), any(), any(), any());
     }
 
-    // ─────────────────── IVA: a taxa é do artigo, não do pedido ───────────────────
-    // Regressão do bug fiscal: o painel enviava 16% fixo e o serviço aceitava, pelo que o mesmo
-    // artigo isento saía a 0% no POS e a 16% na fatura. Ver docs/IVA_TAXA_CANONICA_SPEC.md.
+    // ─────────────────── VAT: the rate belongs to the item, not to the request ───────────────────
+    // Regression of the fiscal bug: the panel sent a fixed 16% and the service accepted it, so the same
+    // exempt item came out at 0% at the POS and 16% on the invoice. See docs/IVA_TAXA_CANONICA_SPEC.md.
 
     @Test // IV-01
     void createInvoice_artigoIsento_ignoraTaxaDoPedido_eNaoCobraIva() {
@@ -426,7 +426,7 @@ class ComercialServiceTest {
 
         InvoiceDTO dto = service.createInvoice(invoiceRequest(new BigDecimal("2"), null));
 
-        // 200 líquido a 5% = 10,00 de IVA (e não os 32,00 que os 16% do pedido dariam).
+        // 200 net at 5% = 10.00 VAT (and not the 32.00 that the request's 16% would give).
         assertEquals(0, dto.taxAmount().compareTo(new BigDecimal("10.00")));
         assertEquals(0, dto.totalAmount().compareTo(new BigDecimal("210.00")));
     }
@@ -443,7 +443,7 @@ class ComercialServiceTest {
 
         OrderDTO dto = service.createOrder(invoiceRequest(new BigDecimal("2"), null));
 
-        // Importa porque a fatura herda esta linha em billOrder — divergir aqui contaminava a fatura.
+        // Matters because the invoice inherits this line in billOrder - diverging here contaminated the invoice.
         assertEquals(0, dto.taxAmount().compareTo(BigDecimal.ZERO));
     }
 
@@ -520,7 +520,7 @@ class ComercialServiceTest {
         verify(approvalService, never()).submitRequest(any(), any(), any(), any());
     }
 
-    // ── Alteração depois de entrar em separação (ORDER_EDITOR_SPEC §Alteração em separação) ──
+    // ── Change after entering picking (ORDER_EDITOR_SPEC §"Alteração em separação") ──
 
     private Order separatedOrder(String status, BigDecimal ordered, BigDecimal separated) {
         Order order = pendingOrder(ordered);
@@ -644,9 +644,9 @@ class ComercialServiceTest {
 
     @Test // RI-09 💰 — a trava que impede o stock de sair duas vezes
     void billOrder_reposicaoInterna_recusa_eNaoMoveStock() {
-        // Uma reposição interna termina em transferência entre armazéns. Se também pudesse ser
-        // facturada, a mercadoria saía na aprovação da transferência e outra vez aqui — a segunda
-        // de um armazém de onde já tinha partido. Ver docs/REPOSICAO_INTERNA_SPEC.md §2.
+        // An internal replenishment ends in a transfer between warehouses. If it could also be
+        // invoiced, the goods left on approval of the transfer and again here - the second
+        // from a warehouse the goods had already left. See docs/REPOSICAO_INTERNA_SPEC.md §2.
         Order order = pendingOrder(new BigDecimal("3"));
         order.setKind(mz.multicore.erp.modules.comercial.model.OrderKind.INTERNAL_REPLENISHMENT);
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
@@ -674,8 +674,8 @@ class ComercialServiceTest {
 
     @Test
     void billOrder_pedidoDeSeparacaoSeparado_recusaFaturacaoDirecta() {
-        // Pela rota directa saltava o perfil de gerente do circuito, ficava BILLED em vez de
-        // INVOICED e não deixava evento no histórico do pedido.
+        // Via the direct route the circuit's manager role was skipped, it ended up BILLED instead of
+        // INVOICED and left no event in the request's history.
         Order order = pendingOrder(new BigDecimal("3"));
         order.setKind(mz.multicore.erp.modules.comercial.model.OrderKind.PICKING_REQUEST);
         order.setStatus("SEPARATED");
@@ -775,7 +775,7 @@ class ComercialServiceTest {
 
         assertEquals(1, service.searchCancellableOrders("  Padaria ").size());
 
-        // A filtragem é feita na base; o que se prova aqui é que só pede os estados canceláveis.
+        // Filtering is done in the database; what is proven here is that it only requests the cancellable statuses.
         org.mockito.ArgumentCaptor<java.util.Collection<String>> statuses = org.mockito.ArgumentCaptor.forClass(java.util.Collection.class);
         verify(orderRepository).searchOpen(eq(COMPANY_ID), statuses.capture(), eq("padaria"));
         assertTrue(statuses.getValue().containsAll(List.of("PENDING_APPROVAL", "PENDING", "AWAITING_SEPARATION", "IN_SEPARATION", "SEPARATED")));
@@ -834,10 +834,10 @@ class ComercialServiceTest {
         assertThrows(BusinessRuleException.class, () -> service.cancelInvoice(1L, "  "));
     }
 
-    // ─────────────── Recibo: pagamento parcial não pode liquidar a fatura ───────────────
+    // ─────────────── Receipt: a partial payment cannot settle the invoice ───────────────
     // Regressão do bug de recebimentos: createReceipt marcava PAID por qualquer valor e nunca
-    // acumulava amountPaid, pelo que o saldo em dívida desaparecia das contas correntes. O POS
-    // já fazia certo (settleCredit) — a mesma regra em duas portas, como no bug do IVA.
+    // accumulated amountPaid, so the outstanding balance disappeared from the current accounts. The POS
+    // already did it right (settleCredit) - the same rule at two entry points, as in the VAT bug.
     // Ver docs/RECEBIMENTOS_SALDO_SPEC.md.
 
     @Test // RP-01
@@ -859,7 +859,7 @@ class ComercialServiceTest {
         stubReceiptLookups(invoice);
 
         service.createReceipt(1L, TREASURY_ID, "CASH", new BigDecimal("100"));
-        // Antes do fix a fatura já estava PAID e este 2.º recibo era recusado — o cliente
+        // Before the fix the invoice was already PAID and this 2nd receipt was refused - the customer
         // ficava sem forma de pagar o resto.
         service.createReceipt(1L, TREASURY_ID, "CASH", new BigDecimal("132"));
 
@@ -874,7 +874,7 @@ class ComercialServiceTest {
 
         assertThrows(BusinessRuleException.class,
                 () -> service.createReceipt(1L, TREASURY_ID, "CASH", new BigDecimal("500")));
-        // Não pode entrar dinheiro a mais na tesouraria por causa de um recibo mal preenchido.
+        // Extra money must not enter the treasury because of a badly filled-in receipt.
         verify(financeService, never()).registerTransaction(any(), any(), any(), any());
     }
 
@@ -904,7 +904,7 @@ class ComercialServiceTest {
     void cancelReceipt_deReciboParcial_devolveOValor_eVoltaAoEstadoCerto() {
         Invoice invoice = approvedInvoice(new BigDecimal("2")); // total 232
         stubReceiptLookups(invoice);
-        // Dois recibos: 100 + 132 → fatura paga. O service devolve DTO, por isso apanha-se a
+        // Two receipts: 100 + 132 -> invoice paid. The service returns a DTO, so the
         // entidade gravada para poder anulá-la.
         service.createReceipt(1L, TREASURY_ID, "CASH", new BigDecimal("100"));
         service.createReceipt(1L, TREASURY_ID, "CASH", new BigDecimal("132"));

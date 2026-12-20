@@ -52,7 +52,7 @@ public final class LineItemsTableRenderer {
 
     private LineItemsTableRenderer() {}
 
-    /** Uma coluna da tabela: largura, cabeçalho, alinhamento e como formatar a célula a partir da linha. */
+    /** One table column: width, header, alignment and how to format the cell from the row. */
     private record Column(float width, String header, int align, Function<Row, String> cell) {}
 
     public static PdfPTable build(List<Row> rows) {
@@ -60,9 +60,9 @@ public final class LineItemsTableRenderer {
     }
 
     /**
-     * Monta a tabela apenas com as colunas activas em {@code cols}, mantendo por coluna a largura,
-     * o alinhamento e a formatação canónicos. Se nenhuma coluna estiver activa, mostra só Descrição
-     * (fallback defensivo). A matemática (subtotal = {@code LineCalculator.net}) fica intacta.
+     * Builds the table with only the columns active in {@code cols}, keeping the canonical width,
+     * alignment and formatting per column. If no column is active, shows only Description
+     * (defensive fallback). The maths (subtotal = {@code LineCalculator.net}) is left untouched.
      */
     public static PdfPTable build(List<Row> rows, DocumentColumnsDTO cols) {
         return table(rows, activeColumns(cols));
@@ -94,9 +94,9 @@ public final class LineItemsTableRenderer {
     }
 
     /**
-     * Tabela de linhas do modelo corporativo canónico:
-     * Referência · Código de Barras · Designação · Qtd. · Emb. · Cx. · Valor unit. · Desc. · IVA · Total (s/ IVA)
-     * Emb., Cx. e Desc. só aparecem quando alguma linha os usa.
+     * Line table of the canonical corporate template:
+     * Reference · Barcode · Description · Qty. · Pack · Box · Unit price · Disc. · VAT · Total (excl. VAT)
+     * Pack, Box and Disc. only appear when some line uses them.
      */
     public static PdfPTable buildModelTable(List<Row> rows) {
         List<Column> columns = new ArrayList<>(List.of(
@@ -133,8 +133,8 @@ public final class LineItemsTableRenderer {
     }
 
     /**
-     * Tabela dos documentos operacionais: respeita a configuração da empresa, mas esconde as colunas
-     * que nenhuma linha usa e mostra o desconto, para cada linha bater certo com o seu subtotal.
+     * Table for operational documents: respects the company configuration, but hides the columns
+     * that no line uses and shows the discount, so each line adds up to its subtotal.
      */
     public static PdfPTable buildCompact(List<Row> rows, DocumentColumnsDTO cols) {
         boolean packaging = rows.stream().anyMatch(LineItemsTableRenderer::hasMultiLevelPackaging);
@@ -190,8 +190,8 @@ public final class LineItemsTableRenderer {
     }
 
     /**
-     * Quantidade em caixas equivalentes com suporte a fração/percentagem decimal (ex.: 0.75 para 3 de 4 embalagens).
-     * Se não tiver caixa configurada, exibe "0.00" em vez de travessão.
+     * Quantity in equivalent boxes, supporting decimal fractions/percentages (e.g. 0.75 for 3 of 4 packs).
+     * If no box is configured, shows "0.00" instead of a dash.
      */
     static String formatModelBoxes(Row row) {
         if (!hasMultiLevelPackaging(row)) return "0,00";
@@ -302,7 +302,7 @@ public final class LineItemsTableRenderer {
         return columns;
     }
 
-    /** Subtotal líquido da linha (antes de IVA), coerente com a matemática de negócio. */
+    /** Net subtotal of the line (before VAT), consistent with the business maths. */
     static BigDecimal subtotal(Row row) {
         return LineCalculator.compute(row.unitPrice(), row.quantity(), row.discountPercentage(), row.taxRate())
                 .net().setScale(2, RoundingMode.HALF_UP);
@@ -359,7 +359,7 @@ public final class LineItemsTableRenderer {
         return decimal(quantity);
     }
 
-    /** Quantidade da linha expressa em embalagens equivalentes, incluindo fracções de embalagem. */
+    /** Line quantity expressed in equivalent packs, including pack fractions. */
     static String formatPackages(Row row) {
         if (!hasPackaging(row)) return "—";
         BigDecimal packages = safeQuantity(row.quantity())
@@ -367,7 +367,7 @@ public final class LineItemsTableRenderer {
         return MoneyFormat.formatQty(packages);
     }
 
-    /** Quantidade da linha expressa em caixas equivalentes, incluindo fracções de caixa. */
+    /** Line quantity expressed in equivalent boxes, including box fractions. */
     static String formatBoxes(Row row) {
         if (!hasPackaging(row)) return "—";
         long unitsPerBox = (long) row.packagesPerBox() * row.unitsPerPackage();

@@ -34,8 +34,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * MD-R04 — sessões de caixa, movimentos, pagamentos, vales e pagamentos móveis do POS lidos fora do
- * módulo só pelos Lookups do POS (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * MD-R04: POS cash sessions, movements, payments, vouchers and mobile payments read outside the
+ * module only through the POS Lookups (docs/MODULE_DECOUPLING_SPEC.md §2).
  */
 class PosLookupsTest {
 
@@ -128,7 +128,7 @@ class PosLookupsTest {
         }
     }
 
-    /** Nenhum módulo fora do POS importa um repositório do POS. */
+    /** No module outside the POS imports a POS repository. */
     @Test
     void foraDoPos_naoHaRepositoriosDoPos() throws IOException {
         Path main = moduleRoot().resolve("src/main/java/mz/multicore/erp");

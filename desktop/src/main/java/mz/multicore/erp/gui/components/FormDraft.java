@@ -5,8 +5,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Representa um rascunho de formulário persistido localmente.
- * Imutável e com suporte a cálculo de tempo decorrido para exibição em banners de recuperação.
+ * Represents a form draft persisted locally.
+ * Immutable and supports elapsed-time calculation for display in recovery banners.
  */
 public record FormDraft(
         String formKey,

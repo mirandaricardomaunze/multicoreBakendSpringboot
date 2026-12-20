@@ -59,7 +59,7 @@ public class SupplierPaymentService {
                 .toList();
     }
 
-    /** Dívida na moeda do documento e o equivalente em moeda base, ao câmbio do documento (SPEC §3.3). */
+    /** Debt in the document currency and its equivalent in base currency, at the document rate (SPEC §3.3). */
     private static PayableDTO toPayable(Purchase p) {
         PurchaseBusinessUnit unit = PurchaseBusinessUnit.of(p);
         return new PayableDTO(p.getId(), p.getPurchaseNumber(), p.getSupplier().getId(), p.getSupplier().getName(),
@@ -74,9 +74,9 @@ public class SupplierPaymentService {
     }
 
     /**
-     * Paga {@code amount} na moeda do documento. Numa compra em moeda estrangeira, {@code paymentRate} é o câmbio do
-     * pagamento (vazio = o proposto pela tabela para a data do pagamento): a tesouraria, sempre em moeda base, sai
-     * valor × câmbio do pagamento, e a dívida baixa ao câmbio do documento (SPEC §3.4). Na moeda base o câmbio é 1.
+     * Pays {@code amount} in the document currency. On a foreign-currency purchase, {@code paymentRate} is the payment
+     * rate (empty = the one proposed by the table for the payment date): treasury, always in base currency, pays out
+     * amount × payment rate, and the debt decreases at the document rate (SPEC §3.4). In base currency the rate is 1.
      */
     @Transactional
     public PurchaseDTO registerSupplierPayment(Long purchaseId, BigDecimal amount, Long financeAccountId,
@@ -123,7 +123,7 @@ public class SupplierPaymentService {
         return directPurchaseService.toDTO(purchase);
     }
 
-    /** "MT" para meticais, como no resto da aplicação; o código ISO nas outras moedas. */
+    /** "MT" for meticais, as in the rest of the application; the ISO code for other currencies. */
     private static String currencyLabel(String currency) {
         return currency == null || CurrencyCode.DEFAULT_CODE.equals(currency) ? "MT" : currency;
     }

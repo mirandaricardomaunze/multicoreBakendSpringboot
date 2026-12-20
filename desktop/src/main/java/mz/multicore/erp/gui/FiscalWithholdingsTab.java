@@ -16,7 +16,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Aba de registo e controlo de retenções na fonte. */
+/** Tab for recording and controlling withholding taxes. */
 final class FiscalWithholdingsTab {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -70,7 +70,7 @@ final class FiscalWithholdingsTab {
         UIHelper.styleScrollPane(scroll);
 
         TableQuickPeekController.install(withholdingsTable, card, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             peek.setHeaderIcon("fas-hand-holding-usd", UIHelper.ACCENT_BLUE);
             peek.setTitle(String.valueOf(withholdingsModel.getValueAt(row, 1)));
             peek.setSubtitle("NUIT: " + withholdingsModel.getValueAt(row, 2) + " • " + withholdingsModel.getValueAt(row, 4));

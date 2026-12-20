@@ -36,7 +36,7 @@ public class PromotionController {
         return ResponseEntity.ok(promotionService.setActive(id, active));
     }
 
-    /** Melhor promoção aplicável a uma linha (produto/categoria/quantidade). Corpo {@code null} se nenhuma. */
+    /** Best promotion applicable to a line (product/category/quantity). {@code null} body if none. */
     @GetMapping("/best")
     public ResponseEntity<AppliedPromotionDTO> best(
             @RequestParam Long companyId,

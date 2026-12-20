@@ -124,10 +124,10 @@ class TableQuickPeekHarnessTest {
             assertEquals("FT 2026/001", controller.getPeekPanel().getTitleLabel().getText());
             assertEquals("PAGO", controller.getPeekPanel().getStatusBadge().getText());
 
-            // Simula descida de linha com a seta (mudança de seleção)
+            // Simulates moving down a row with the arrow key (selection change)
             table.setRowSelectionInterval(2, 2);
 
-            // O conteúdo do Quick Peek deve ter sido atualizado reativamente para Gama Trading
+            // The Quick Peek content must have been updated reactively to Gama Trading
             assertEquals("FT 2026/003", controller.getPeekPanel().getTitleLabel().getText());
             assertEquals("CANCELADO", controller.getPeekPanel().getStatusBadge().getText());
         });
@@ -183,7 +183,7 @@ class TableQuickPeekHarnessTest {
 
             assertFalse(controller.isOpen());
 
-            // Encontra e clica no botão adicionado na barra
+            // Finds and clicks the button added to the bar
             JButton peekBtn = findButtonWithTooltip(filterBar, "Espreitar");
             assertThat(peekBtn).isNotNull();
 

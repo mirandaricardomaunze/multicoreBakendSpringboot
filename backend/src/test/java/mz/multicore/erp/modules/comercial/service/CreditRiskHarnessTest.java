@@ -246,7 +246,7 @@ class CreditRiskHarnessTest {
         assertEquals(40, notice.maxDaysOverdue());
         assertEquals(2, notice.overdueInvoices().size());
 
-        // Testar renderização do PDF oficial em OpenPDF
+        // Test rendering of the official PDF in OpenPDF
         byte[] pdfBytes = printService.render(COMPANY_ID, 7L, HOJE);
         assertNotNull(pdfBytes);
         assertTrue(pdfBytes.length > 500, "PDF deve ter conteúdo renderizado");

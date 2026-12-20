@@ -43,8 +43,8 @@ public class AverageCostUpdater {
     }
 
     /**
-     * Sobe o custo médio com um custo acrescentado ao stock que já existe, sem entrada de quantidade (custos de
-     * importação, MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC §4.4).
+     * Raises the average cost with a cost added to stock that already exists, without a quantity inflow (import
+     * costs, MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC §4.4).
      */
     public void absorbCost(Product product, Warehouse warehouse, BigDecimal addedCost) {
         if (addedCost == null || addedCost.signum() <= 0) return;
@@ -52,7 +52,7 @@ public class AverageCostUpdater {
         productCommands.saveProduct(product);
     }
 
-    /** O médio que {@link #absorbCost} daria a partir de {@code currentCost}, sem gravar nada (pré-visualização). */
+    /** The average that {@link #absorbCost} would give from {@code currentCost}, without saving anything (preview). */
     public BigDecimal costAfterAbsorbing(Product product, Warehouse warehouse, BigDecimal currentCost,
                                          BigDecimal addedCost) {
         return WeightedAverageCost.absorbedCost(stockRepository, product, warehouse, currentCost, addedCost);

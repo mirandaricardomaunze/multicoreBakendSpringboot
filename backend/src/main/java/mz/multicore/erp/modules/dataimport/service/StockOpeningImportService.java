@@ -21,11 +21,11 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Importação do stock inicial por CSV (IMPORTACAO_DADOS_SPEC §5.1). Cada linha indica um artigo (pelo SKU)
- * e um armazém (pelo código ou nome) da empresa activa, a quantidade (&gt; 0), o custo unitário (&ge; 0) e,
- * opcionalmente, o lote e a validade, com as regras da entrada manual: artigo perecível exige validade e
- * lote já vencido não entra. A chave é SKU + armazém + lote: repetida no ficheiro é {@code ERRO} em ambas.
- * Artigo que já tem movimentos no armazém é {@code ERRO} ("use um ajuste"): reimportar nunca duplica stock.
+ * CSV import of opening stock (IMPORTACAO_DADOS_SPEC §5.1). Each row names a product (by SKU)
+ * and a warehouse (by code or name) of the active company, the quantity (&gt; 0), the unit cost (&ge; 0) and,
+ * optionally, the batch and expiry, with the manual-entry rules: a perishable product requires an expiry date and
+ * an already expired batch is not accepted. The key is SKU + warehouse + batch: repeated in the file is {@code ERRO} on both.
+ * A product that already has movements in the warehouse is {@code ERRO} ("use um ajuste"): re-importing never duplicates stock.
  */
 @Service
 public class StockOpeningImportService {
@@ -54,12 +54,12 @@ public class StockOpeningImportService {
         this.movementLookup = movementLookup;
     }
 
-    /** Lê o ficheiro e classifica cada linha na empresa activa, sem gravar nada (§3.1 passo 2). */
+    /** Reads the file and classifies each row in the active company without saving anything (§3.1 step 2). */
     public ImportPreviewDTO preview(byte[] content) {
         return plan(content).preview();
     }
 
-    /** Classificação com a entrada de cada linha válida; base da pré-visualização e da confirmação. */
+    /** Classification with the entry for each valid row; basis for the preview and the confirmation. */
     ImportPlan<StockOpeningLine> plan(byte[] content) {
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
         CsvTable table = reader.read(content, REQUIRED_COLUMNS, OPTIONAL_COLUMNS);
@@ -84,7 +84,7 @@ public class StockOpeningImportService {
                 .orElse(line);
     }
 
-    /** Valores pela ordem das colunas do modelo: o primeiro problema da linha é o que se reporta. */
+    /** Values in template column order: the first problem in the row is the one reported. */
     private ImportPlan.Line<StockOpeningLine> convert(FileContext context, CsvTable.Row row) {
         try {
             StockOpeningLine line = toLine(context, row);
@@ -123,8 +123,8 @@ public class StockOpeningImportService {
     }
 
     /**
-     * Stock inicial só entra onde o artigo ainda não tem movimentos; assim reimportar o mesmo ficheiro nunca
-     * duplica stock (§5.1). Consulta o ledger uma vez por armazém do ficheiro.
+     * Opening stock only enters where the product has no movements yet; this way re-importing the same file never
+     * duplicates stock (§5.1). Queries the ledger once per warehouse in the file.
      */
     private void requireNoMovements(FileContext context, Product product, Warehouse warehouse, int line) {
         Set<Long> productsWithMovements = context.productsWithMovementsByWarehouse().computeIfAbsent(
@@ -135,7 +135,7 @@ public class StockOpeningImportService {
         }
     }
 
-    /** Regras da entrada manual: perecível exige validade; lote já vencido não entra (§5.1). */
+    /** Manual-entry rules: perishable requires an expiry date; an already expired batch is not accepted (§5.1). */
     private static void requireValidExpiry(Product product, LocalDate expiry, int line) {
         if (expiry == null && product.isTracksExpiry()) {
             throw new ImportValueException(line, EXPIRY, "o artigo «" + product.getName()
@@ -148,22 +148,22 @@ public class StockOpeningImportService {
     }
 
     /**
-     * Entrada de stock inicial de uma linha válida. As entidades servem só para a escrita pela porta do
-     * inventário e nunca saem deste módulo.
+     * Opening stock entry for a valid row. The entities serve only for writing through the inventory
+     * port and never leave this module.
      */
     record StockOpeningLine(Product product, Warehouse warehouse, BigDecimal quantity, BigDecimal unitCost,
                             String batchNumber, LocalDate expirationDate) {
 
         /**
-         * Chave SKU + armazém + lote (§5.1). O lote compara-se tal como fica gravado; lote vazio conta como o
-         * mesmo lote por omissão.
+         * Key SKU + warehouse + batch (§5.1). The batch is compared as it is stored; an empty batch counts as the
+         * same default batch.
          */
         String key() {
             return product.getId() + "|" + warehouse.getId() + "|" + (batchNumber == null ? "" : batchNumber);
         }
     }
 
-    /** O que a classificação de cada linha precisa de saber sobre o ficheiro inteiro e a empresa activa. */
+    /** What the classification of each row needs to know about the whole file and the active company. */
     private record FileContext(CsvTable table, Long companyId, ImportWarehouseResolver warehouses,
                                Map<String, Optional<Product>> productsBySku,
                                Map<Long, Set<Long>> productsWithMovementsByWarehouse) {

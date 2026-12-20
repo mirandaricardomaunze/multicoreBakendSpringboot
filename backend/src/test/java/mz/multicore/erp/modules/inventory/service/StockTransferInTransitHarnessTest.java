@@ -38,8 +38,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
- * Harness de {@code docs/STOCK_IN_TRANSIT_SPEC.md}: o despacho só tira da origem, a recepção só põe
- * no destino, e {@code requiresReceipt=false} mantém o fluxo de 1 passo.
+ * Harness of {@code docs/STOCK_IN_TRANSIT_SPEC.md}: dispatch only takes from the source, receipt only puts
+ * into the destination, and {@code requiresReceipt=false} keeps the 1-step flow.
  */
 class StockTransferInTransitHarnessTest {
 
@@ -106,7 +106,7 @@ class StockTransferInTransitHarnessTest {
         assertTrue(dto.requiresReceipt());
         assertNotNull(dto.dispatchedAt());
         verify(productBatchService).consumeFEFO(product, origin, new BigDecimal("5"));
-        // O destino não é tocado: nem lote, nem stock.
+        // The destination is not touched: neither batch nor stock.
         verify(productBatchService, never()).addToBatch(any(), eq(destination), any(), any(), any());
         ArgumentCaptor<StockMovement> mv = ArgumentCaptor.forClass(StockMovement.class);
         verify(stockMovementRepository, times(1)).save(mv.capture());

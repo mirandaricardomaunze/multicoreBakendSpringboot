@@ -88,9 +88,9 @@ public class MulticoreServicesTest {
     private StockRepository stockRepository;
 
     /**
-     * Estes testes chamam os Services directamente (não são pedidos HTTP), por isso não há
-     * {@code SecurityInterceptor} a popular o contexto — têm de o declarar. Antes funcionavam por
-     * acidente: o {@code CurrentUserContext} inventava ADMIN e a empresa 1. Ver
+     * These tests call the Services directly (they are not HTTP requests), so there is no
+     * {@code SecurityInterceptor} to populate the context; they must declare it. They used to work by
+     * accident: {@code CurrentUserContext} invented ADMIN and company 1. See
      * {@code docs/CONTEXTO_FAIL_CLOSED_SPEC.md}.
      */
     @BeforeEach
@@ -194,11 +194,11 @@ public class MulticoreServicesTest {
                 .findFirst()
                 .orElseThrow();
 
-        // Garante stock disponível — a faturação directa baixa stock no acto.
+        // Ensures stock is available: direct invoicing deducts stock on the spot.
         inventoryService.registerMovement(product, warehouse, new BigDecimal("10"),
                 "ENTRY", "LOTE-DISC", "SERIE-DISC", "Stock para teste de desconto");
 
-        // 1. Discount = 5% (<= 10%): faturação directa → APPROVED (sem Engine de Aprovações).
+        // 1. Discount = 5% (<= 10%): direct invoicing → APPROVED (without the Approvals Engine).
         CreateInvoiceLineRequest lineNormal = new CreateInvoiceLineRequest(
                 product.getId(),
                 1,
@@ -276,7 +276,7 @@ public class MulticoreServicesTest {
                 .map(Stock::getQuantity).orElse(BigDecimal.ZERO);
         assertEquals(stockBefore.subtract(new BigDecimal("5.000")), stockAfterCheckout);
 
-        // A venda de balcão desfaz-se pela devolução no POS, a única que repõe também a caixa.
+        // A counter sale is undone through a return at the POS, the only one that also restores the cash.
         assertThrows(mz.multicore.erp.architecture.exception.BusinessRuleException.class,
                 () -> comercialService.cancelInvoice(invoice.getId(), "Cliente desistiu"));
 
@@ -317,7 +317,7 @@ public class MulticoreServicesTest {
 
         var order = comercialService.createOrder(request);
         assertNotNull(order);
-        // Encomenda de baixo risco entra na Green Lane (até 50 000 MT) e fica faturável.
+        // A low-risk order enters the Green Lane (up to 50,000 MT) and becomes invoiceable.
         assertEquals("PENDING", order.status());
         assertTrue(order.orderNumber().startsWith("EC-2026/"));
 
@@ -331,7 +331,7 @@ public class MulticoreServicesTest {
         assertNotNull(invoice);
         assertEquals(InvoiceStatus.APPROVED, invoice.status());
         
-        // 5. Cada série é numerada de forma independente e gapless (AT/SAF-T):
+        // 5. Each series is numbered independently and gapless (AT/SAF-T):
         //    a encomenda mantém a série EC; a fatura recebe o seu próprio número FT.
         assertTrue(order.orderNumber().startsWith("EC-2026/"));
         assertTrue(invoice.invoiceNumber().startsWith("FT-2026/"));

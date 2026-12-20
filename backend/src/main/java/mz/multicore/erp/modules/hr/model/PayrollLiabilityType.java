@@ -1,11 +1,11 @@
 package mz.multicore.erp.modules.hr.model;
 
 /**
- * O que é que a empresa reteve e ainda não entregou. Ver docs/RH_COMPLETO_SPEC.md §B5.
+ * What the company has withheld and not yet remitted. See docs/RH_COMPLETO_SPEC.md §B5.
  *
- * <p>O INSS patronal está aqui apesar de <b>não ser retenção</b>: é custo da empresa, não desconto
- * ao trabalhador. Mas é dinheiro que sai pela mesma porta, no mesmo prazo e para a mesma entidade,
- * e tê-lo fora desta lista era exactamente como ele desaparecia até agora.
+ * <p>Employer INSS is here even though it is <b>not a withholding</b>: it is a company cost, not a deduction
+ * from the worker. But it is money that leaves through the same door, by the same deadline and to the same entity,
+ * and keeping it off this list is exactly how it used to disappear.
  */
 public enum PayrollLiabilityType {
 
@@ -25,12 +25,12 @@ public enum PayrollLiabilityType {
         return label;
     }
 
-    /** Foi descontado ao trabalhador (contra: é encargo da empresa). */
+    /** Was deducted from the worker (as opposed to: it is a company charge). */
     public boolean isWithheldFromEmployee() {
         return withheldFromEmployee;
     }
 
-    /** As duas quotas do INSS entregam-se juntas, e é por isso que partilham o prazo. */
+    /** The two INSS contributions are remitted together, which is why they share the deadline. */
     public boolean isSocialSecurity() {
         return this != IRPS;
     }

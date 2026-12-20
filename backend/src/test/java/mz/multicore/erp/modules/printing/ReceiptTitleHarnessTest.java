@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Harness CD-10 e CD-11: só uma venda POS se chama recibo. */
+/** Harness CD-10 and CD-11: only a POS sale is called a receipt. */
 class ReceiptTitleHarnessTest {
 
     private Invoice invoice(SalesChannel channel) {

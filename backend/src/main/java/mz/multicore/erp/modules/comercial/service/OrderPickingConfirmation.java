@@ -13,15 +13,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Regras puras da conferência de separação: em que estado se pode conferir e como as quantidades
- * conferidas passam para as linhas. Sem IO — quem chama grava e regista o evento.
+ * Pure rules of picking verification: in which status verification is allowed and how the verified
+ * quantities pass to the lines. No IO - the caller saves and records the event.
  */
 final class OrderPickingConfirmation {
 
     private OrderPickingConfirmation() {
     }
 
-    /** Só se confere o que aguarda ou está em separação. {@code PENDING} é um pedido criado sem reserva. */
+    /** Only what is awaiting or in picking is verified. {@code PENDING} is a request created without a reservation. */
     static void requireConfirmable(Order order) {
         String status = order.getStatus();
         if (!OrderStatus.is(status, OrderStatus.PENDING, OrderStatus.AWAITING_SEPARATION, OrderStatus.IN_SEPARATION)) {
@@ -31,9 +31,9 @@ final class OrderPickingConfirmation {
     }
 
     /**
-     * Sem linhas, tudo saiu completo. Com linhas, a conferência tem de dizer quanto saiu de <b>cada</b>
-     * linha: uma linha esquecida não pode virar "separado zero" em silêncio, nem uma linha de outra
-     * encomenda ser ignorada sem aviso.
+     * With no lines, everything left complete. With lines, the verification must state how much left for <b>each</b>
+     * line: a forgotten line cannot silently become "picked zero", nor can a line from another
+     * order be ignored without warning.
      */
     static void apply(Order order, List<OrderPickingConfirmationLineRequest> confirmations) {
         if (confirmations == null || confirmations.isEmpty()) {
@@ -59,7 +59,7 @@ final class OrderPickingConfirmation {
             }
             line.setSeparatedQuantity(confirmed);
             if (order.isReservationActive()) {
-                // O que não saiu da prateleira deixa de estar prometido: fica livre para outras vendas.
+                // What did not leave the shelf is no longer promised: it becomes free for other sales.
                 line.setReservedQuantity(confirmed);
             }
             if (confirmation.batchNumber() != null && !confirmation.batchNumber().isBlank()) {

@@ -24,28 +24,28 @@ import java.lang.reflect.Method;
 import java.nio.file.Path;
 
 /**
- * Fotografa <b>qualquer</b> painel da aplicação, por nome, contra um backend a sério.
+ * Screenshots <b>any</b> panel of the application, by name, against a real backend.
  *
- * <p>Generaliza o {@link HRPanelScreenshotDriver}, que só sabia montar o RH. Os painéis recebem
- * clientes de API no construtor e esses clientes são beans — pelo que o driver resolve os
- * argumentos a partir do contexto do Spring, por tipo, e monta o painel sem precisar de saber nada
- * sobre ele. Um parâmetro sem bean (os opcionais, como o atalho de transferências) entra a
- * {@code null}, que é o que a própria aplicação faz quando o desliga.
+ * <p>Generalises {@link HRPanelScreenshotDriver}, which only knew how to mount HR. Panels receive
+ * API clients in the constructor and those clients are beans, so the driver resolves the
+ * arguments from the Spring context, by type, and mounts the panel without needing to know anything
+ * about it. A parameter with no bean (optional ones, such as the transfers shortcut) is passed as
+ * {@code null}, which is what the application itself does when it turns it off.
  *
- * <p><b>Porquê generalizar:</b> o defeito do selector de "Por página" — que truncava o valor em
- * todas as tabelas paginadas do sistema — foi encontrado no RH por acaso, porque foi o único módulo
- * que alguém abriu. Os defeitos de apresentação não respeitam fronteiras de módulo; a ferramenta
- * para os ver também não devia.
+ * <p><b>Why generalise:</b> the defect in the "Por página" selector, which truncated the value in
+ * every paginated table in the system, was found in HR by chance, because that was the only module
+ * anyone had opened. Presentation defects do not respect module boundaries; the tool
+ * for seeing them should not either.
  *
  * <pre>
- * java -cp ... PanelScreenshotDriver &lt;pasta&gt; &lt;empresa&gt; ComercialPanel POSPanel ComprasPanel
+ * java -cp ... PanelScreenshotDriver &lt;folder&gt; &lt;company&gt; ComercialPanel POSPanel ComprasPanel
  * </pre>
  *
- * <p><b>O que este driver não monta, e porque não precisa:</b> os sub-painéis de Stock e Compras
- * ({@code StockAlertsPanel}, {@code PurchaseOrdersPanel}, …) recebem o painel-pai no construtor e
- * não existem sozinhos — aparecem como separadores dentro do {@code StockPanel} e do
- * {@code ComprasPanel}, que o driver monta. Fotografá-los isolados seria fotografar duas vezes o
- * mesmo ecrã. Montar o pai chega, e é o que o utilizador vê.
+ * <p><b>What this driver does not mount, and why it does not need to:</b> the Stock and Purchases sub-panels
+ * ({@code StockAlertsPanel}, {@code PurchaseOrdersPanel}, ...) receive the parent panel in the constructor and
+ * do not exist on their own: they appear as tabs inside {@code StockPanel} and
+ * {@code ComprasPanel}, which the driver mounts. Photographing them in isolation would be photographing the
+ * same screen twice. Mounting the parent is enough, and it is what the user sees.
  */
 public final class PanelScreenshotDriver {
 
@@ -86,7 +86,7 @@ public final class PanelScreenshotDriver {
                                    String simpleName, DesktopSession session,
                                    DesktopSession.CompanyAccess company) {
         try {
-            // Aceita nome simples (mz.multicore.erp.gui.X) ou qualificado, para os painéis que
+            // Accepts a simple name (mz.multicore.erp.gui.X) or a qualified one, for the panels that
             // vivem em sub-pacotes — a contabilidade está em gui.accounting.
             Class<?> type = Class.forName(simpleName.contains(".")
                     ? simpleName : "mz.multicore.erp.gui." + simpleName);
@@ -97,7 +97,7 @@ public final class PanelScreenshotDriver {
                 try {
                     argsForCtor[i] = context.getBean(param);
                 } catch (RuntimeException noBean) {
-                    // Opcional: a aplicação também o desliga assim.
+                    // Optional: the application also turns it off this way.
                     argsForCtor[i] = null;
                 }
             }
@@ -106,11 +106,11 @@ public final class PanelScreenshotDriver {
             SwingUtilities.invokeAndWait(() -> {
                 try {
                     UIHelper.loadAndApplySavedTheme();
-                    // Tem de ser DENTRO da EDT: o CurrentUserContext é um ThreadLocal, e é nesta
-                    // thread que o painel se constrói. Populá-lo na thread principal não chega —
-                    // painéis que perguntam pela empresa activa ao construir (o Comercial e o POS)
-                    // rebentavam com "Selecione uma empresa antes de continuar", e parecia defeito
-                    // do painel. É a mesma razão por que o UIHelper recopia o contexto para dentro
+                    // It must be INSIDE the EDT: CurrentUserContext is a ThreadLocal, and it is on this
+                    // thread that the panel is built. Populating it on the main thread is not enough:
+                    // panels that ask for the active company when constructed (Comercial and POS)
+                    // blew up with "Selecione uma empresa antes de continuar", and it looked like a panel defect.
+                    // It is the same reason UIHelper copies the context over into
                     // de cada worker de fundo.
                     CurrentUserContext.setCurrentUser(session.username(), company.role());
                     CurrentUserContext.setCurrentCompanyId(company.id());
@@ -122,7 +122,7 @@ public final class PanelScreenshotDriver {
                     window[0].setVisible(true);
                     selectIfPossible(panel[0]);
                 } catch (Exception ex) {
-                    // A causa é o que interessa; o InvocationTargetException por si não diz nada.
+                    // The cause is what matters; the InvocationTargetException on its own says nothing.
                     Throwable cause = ex.getCause() == null ? ex : ex.getCause();
                     System.out.println("[driver] FALHOU a montar " + simpleName + ": " + cause);
                     for (StackTraceElement line : cause.getStackTrace()) {
@@ -136,12 +136,12 @@ public final class PanelScreenshotDriver {
             if (panel[0] == null) {
                 return;
             }
-            // O carregamento é assíncrono: fotografar já dava tabelas vazias e um falso "está bem".
+            // Loading is asynchronous: taking the screenshot straight away gave empty tables and a false "all fine".
             Thread.sleep(7000);
 
             SwingUtilities.invokeAndWait(() -> {
-                // A janela criada acima, não Frame.getFrames()[0]: a partir do segundo painel esse
-                // aponta para uma janela já fechada e o driver fotografava a anterior, ou nada.
+                // The window created above, not Frame.getFrames()[0]: from the second panel onwards that one
+                // points to an already closed window and the driver would photograph the previous one, or nothing.
                 JFrame frame = window[0];
                 JTabbedPane tabs = findTabs(frame.getContentPane());
                 if (tabs == null) {
@@ -165,10 +165,10 @@ public final class PanelScreenshotDriver {
     }
 
     /**
-     * Os construtores <b>declarados</b>, não só os públicos: os sub-painéis (Stock*, Purchase*)
-     * são criados pelos painéis-pai e o seu construtor é de pacote. Com {@code getConstructors()}
-     * o driver rebentava com {@code ArrayIndexOutOfBoundsException} em dez painéis e parecia que
-     * eles não montavam — quando o que não montava era o driver.
+     * The <b>declared</b> constructors, not just the public ones: the sub-panels (Stock*, Purchase*)
+     * are created by the parent panels and their constructor is package-private. With {@code getConstructors()}
+     * the driver blew up with {@code ArrayIndexOutOfBoundsException} on ten panels and it looked as if
+     * they would not mount, when the thing that would not mount was the driver.
      */
     private static Constructor<?> widestConstructor(Class<?> type) {
         Constructor<?>[] all = type.getDeclaredConstructors();
@@ -186,11 +186,11 @@ public final class PanelScreenshotDriver {
     }
 
     /**
-     * Nem tudo o que se chama {@code ...Panel} <b>é</b> um painel.
+     * Not everything called {@code ...Panel} <b>is</b> a panel.
      *
-     * <p>Metade dos ecrãs de Stock e Compras são <i>construtores</i> de painel — classes de pacote
-     * com {@code buildPanel()} — e não subclasses de {@code JPanel}. O driver aceita as duas
-     * formas; sem isto, dez ecrãs davam {@code ClassCastException} e parecia que não montavam.
+     * <p>Half of the Stock and Purchases screens are panel <i>builders</i>: package-private classes
+     * with {@code buildPanel()}, not subclasses of {@code JPanel}. The driver accepts both
+     * forms; without this, ten screens gave {@code ClassCastException} and it looked as if they would not mount.
      */
     private static JPanel asPanel(Object instance) throws Exception {
         if (instance instanceof JPanel ready) {
@@ -212,7 +212,7 @@ public final class PanelScreenshotDriver {
                 + " não é JPanel nem tem método que o construa");
     }
 
-    /** Os painéis carregam quando são seleccionados; sem isto fotografava-se tudo vazio. */
+    /** Panels load when they are selected; without this everything was photographed empty. */
     private static void selectIfPossible(JPanel panel) {
         for (String name : new String[]{"onPanelSelected", "refresh", "reload"}) {
             try {
@@ -220,7 +220,7 @@ public final class PanelScreenshotDriver {
                 method.invoke(panel);
                 return;
             } catch (Exception ignored) {
-                // o painel não tem esse gancho; segue para o próximo
+                // the panel has no such hook; move on to the next one
             }
         }
     }
@@ -233,7 +233,7 @@ public final class PanelScreenshotDriver {
             ImageIO.write(image, "png", out.resolve(safe + ".png").toFile());
             System.out.println("[driver] " + panel + " · " + title + " → " + safe + ".png");
         } catch (Exception ex) {
-            // Falhar aqui é o resultado que interessa: o separador não pinta.
+            // Failing here is the result that matters: the tab does not paint.
             System.out.println("[driver] FALHOU a fotografar " + panel + "/" + title + ": " + ex);
             ex.printStackTrace(System.out);
         }

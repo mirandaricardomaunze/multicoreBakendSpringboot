@@ -4,10 +4,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Nota de débito aprovada, pronta para reconhecer o acréscimo ao cliente.
+ * Approved debit note, ready to recognise the increase charged to the customer.
  *
- * @param warehouseId armazém da fatura corrigida — o proveito fica no seu centro de custo (CC-05); {@code null} usa o
- *                    centro por omissão
+ * @param warehouseId warehouse of the corrected invoice; the income lands in its cost centre (CC-05); {@code null} uses the
+ *                    default centre
  */
 public record DebitNoteApprovedEvent(
         Long companyId,

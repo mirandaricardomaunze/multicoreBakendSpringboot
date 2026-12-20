@@ -36,8 +36,8 @@ public class Invoice extends BaseEntity {
     @JoinColumn(name = "client_id", nullable = false)
     private Client client;
 
-    /** Nome do comprador a mostrar no recibo. Para vendas de balcão (walk-in) guarda o nome
-     *  escrito pelo operador; quando nulo, o recibo usa o nome do cliente registado. */
+    /** Buyer name to show on the receipt. For walk-in counter sales it stores the name
+     *  typed by the operator; when null, the receipt uses the registered customer's name. */
     @Column(name = "customer_name", length = 120)
     private String customerName;
 
@@ -68,7 +68,7 @@ public class Invoice extends BaseEntity {
     @Column(name = "amount_paid", nullable = false, precision = 14, scale = 2)
     private BigDecimal amountPaid = BigDecimal.ZERO;
 
-    /** Guia que expediu a mercadoria. Com ela, o stock já saiu e a fatura não o volta a mover. */
+    /** Guide that shipped the goods. With it, stock has already left and the invoice does not move it again. */
     @Column(name = "delivery_guide_id")
     private Long deliveryGuideId;
 
@@ -83,8 +83,8 @@ public class Invoice extends BaseEntity {
     private BigDecimal noteAdjustment = BigDecimal.ZERO;
 
     /**
-     * Data-limite de pagamento. Sem ela não se sabe o que está <b>em atraso</b> — só o que está
-     * por receber. Nula nos documentos anteriores à V35: {@link #effectiveDueDate()} trata disso.
+     * Payment due date. Without it there is no way to know what is <b>overdue</b> - only what is
+     * outstanding. Null on documents prior to V35: {@link #effectiveDueDate()} handles that.
      */
     @Column(name = "due_date")
     private LocalDate dueDate;
@@ -97,24 +97,24 @@ public class Invoice extends BaseEntity {
     @Column(name = "sales_channel", nullable = false)
     private SalesChannel salesChannel = SalesChannel.MANUAL;
 
-    /** Venda ou "Saldo Inicial" importado (IMPORTACAO_DADOS_SPEC §5.2). */
+    /** Sale or imported "Saldo Inicial" (opening balance) (IMPORTACAO_DADOS_SPEC §5.2). */
     @Enumerated(EnumType.STRING)
     @Column(name = "document_kind", nullable = false, length = 20,
             columnDefinition = "varchar(20) default 'SALE' not null")
     private InvoiceDocumentKind documentKind = InvoiceDocumentKind.SALE;
 
-    /** Número da factura no sistema antigo; só no Saldo Inicial, onde com o cliente forma a chave da importação. */
+    /** Invoice number in the old system; only on the Saldo Inicial, where together with the customer it forms the import key. */
     @Column(name = "original_number", length = 60)
     private String originalNumber;
 
     /**
-     * Data do documento quando não é a do registo: no Saldo Inicial é a data da factura antiga. Nula nas vendas, que
-     * são datadas pela emissão ({@link #issueDate()}).
+     * Document date when it is not the registration date: on the Saldo Inicial it is the date of the old invoice. Null on sales, which
+     * are dated by issuance ({@link #issueDate()}).
      */
     @Column(name = "document_date")
     private LocalDate documentDate;
 
-    /** Descrição livre do Saldo Inicial, trazida do ficheiro importado. */
+    /** Free-text description of the Saldo Inicial, taken from the imported file. */
     @Column(name = "description", length = 300)
     private String description;
 
@@ -128,8 +128,8 @@ public class Invoice extends BaseEntity {
     @Column(name = "contingency_reference", length = 60)
     private String contingencyReference;
 
-    /** SHA-256 do pedido POS associado à chave de idempotência. Impede reutilizar a mesma chave
-     * com linhas, pagamentos ou contexto diferentes. */
+    /** SHA-256 of the POS request associated with the idempotency key. Prevents reusing the same key
+     * with different lines, payments or context. */
     @Column(name = "pos_request_fingerprint", length = 64)
     private String posRequestFingerprint;
 
@@ -139,8 +139,8 @@ public class Invoice extends BaseEntity {
     }
 
     /**
-     * Saldo por liquidar (valor a pagar − recebido), nunca negativo.
-     * É este o valor que o cliente ainda deve — não o total da fatura.
+     * Balance still to be settled (amount payable - received), never negative.
+     * This is the amount the customer still owes - not the invoice total.
      */
     /**
      * New debt this invoice adds against the client's credit limit. An advance invoice is paid on the spot by its
@@ -179,12 +179,12 @@ public class Invoice extends BaseEntity {
         return this;
     }
 
-    /** Total da fatura corrigido pelas notas de crédito e de débito aprovadas. */
+    /** Invoice total adjusted by approved credit and debit notes. */
     public BigDecimal payableTotal() {
         return safeTotal().add(noteAdjustment == null ? BigDecimal.ZERO : noteAdjustment);
     }
 
-    /** Regista o efeito de uma nota aprovada e recalcula o estado de uma venda realizada. */
+    /** Records the effect of an approved note and recalculates the status of a completed sale. */
     public void applyNoteAdjustment(BigDecimal delta) {
         BigDecimal current = noteAdjustment == null ? BigDecimal.ZERO : noteAdjustment;
         noteAdjustment = current.add(delta).setScale(2, java.math.RoundingMode.HALF_UP);
@@ -192,37 +192,37 @@ public class Invoice extends BaseEntity {
     }
 
     /**
-     * É uma venda: tudo menos o "Saldo Inicial" importado, que não é documento fiscal e fica fora do SAF-T, do IVA e
-     * dos relatórios de vendas e receita (IMPORTACAO_DADOS_SPEC §5.2). Continua a ser cobrado como uma factura.
+     * Is a sale: everything except the imported "Saldo Inicial", which is not a fiscal document and stays out of SAF-T, VAT and
+     * the sales and revenue reports (IMPORTACAO_DADOS_SPEC §5.2). It is still collected like an invoice.
      */
     public boolean isSale() {
         return documentKind != InvoiceDocumentKind.OPENING_BALANCE;
     }
 
-    /** Venda realizada que conta nas vendas, na receita e no IVA: é venda e o estado é de venda realizada. */
+    /** Completed sale that counts toward sales, revenue and VAT: it is a sale and its status is that of a completed sale. */
     public boolean countsAsSale() {
         return isSale() && status != null && status.isRealisedSale();
     }
 
     /**
-     * Como o documento se identifica num recebimento: "Fatura FT-…" ou, no Saldo Inicial, "Saldo Inicial SI-… (nº
-     * original)" — não é factura fiscal e o cliente reconhece-o pelo número do sistema antigo (SPEC §5.2).
+     * How the document identifies itself in a receipt: "Fatura FT-…" or, for the Saldo Inicial, "Saldo Inicial SI-… (nº
+     * original)" - it is not a fiscal invoice and the customer recognises it by the old system's number (SPEC §5.2).
      */
     public String collectionLabel() {
         if (isSale()) return "Fatura " + invoiceNumber;
         return "Saldo Inicial " + invoiceNumber + (originalNumber == null ? "" : " (" + originalNumber + ")");
     }
 
-    /** Data do documento: a {@code documentDate} quando existe (Saldo Inicial), senão a data civil do {@code createdAt}. */
+    /** Document date: {@code documentDate} when present (Saldo Inicial), otherwise the civil date of {@code createdAt}. */
     public LocalDate issueDate() {
         if (documentDate != null) return documentDate;
         return getCreatedAt() == null ? null : getCreatedAt().toLocalDate();
     }
 
     /**
-     * <b>Fonte única</b> do vencimento: prazo acordado com o cliente contado a partir da emissão.
-     * Prazo zero (pronto pagamento) vence no próprio dia. Documentos anteriores à V35 não têm
-     * {@code dueDate} gravada — caem no vencimento imediato, que é a leitura conservadora.
+     * <b>Single source</b> of the due date: term agreed with the customer counted from issuance.
+     * A zero term (payment on the spot) falls due on the same day. Documents prior to V35 have no
+     * stored {@code dueDate} - they fall back to immediate due, which is the conservative reading.
      */
     public LocalDate effectiveDueDate() {
         if (dueDate != null) return dueDate;
@@ -230,11 +230,11 @@ public class Invoice extends BaseEntity {
     }
 
     /**
-     * Define o vencimento na emissão. Chamada pelas três portas que criam faturas (POS, faturação
-     * e encomenda facturada) para que o prazo do cliente não seja reimplementado em cada uma.
+     * Sets the due date at issuance. Called by the three entry points that create invoices (POS, invoicing
+     * and invoiced order) so the customer's term is not reimplemented in each one.
      *
-     * @param issueDate data de emissão
-     * @param explicit  vencimento escolhido pelo operador; {@code null} usa o prazo do cliente
+     * @param issueDate issue date
+     * @param explicit  due date chosen by the operator; {@code null} uses the customer's term
      */
     public void assignDueDate(LocalDate issueDate, LocalDate explicit) {
         if (issueDate == null) throw new BusinessRuleException("Data de emissão obrigatória para calcular o vencimento.");
@@ -250,8 +250,8 @@ public class Invoice extends BaseEntity {
     }
 
     /**
-     * Dias de atraso à data indicada. Zero quando não há nada a receber (paga, anulada, ainda por
-     * aprovar) ou quando ainda está dentro do prazo — só conta atraso o que é <b>cobrável</b>.
+     * Days overdue at the given date. Zero when there is nothing to collect (paid, cancelled, still awaiting
+     * approval) or when it is still within term - only what is <b>collectible</b> counts as overdue.
      */
     public int daysOverdue(LocalDate today) {
         if (today == null || !status.isCollectable()) return 0;
@@ -267,12 +267,12 @@ public class Invoice extends BaseEntity {
     }
 
     /**
-     * <b>Fonte única</b> do estado de pagamento de uma fatura já emitida — a mesma regra no
-     * POS, na emissão de recibo e na tesouraria (mesmo padrão de
+     * <b>Single source</b> of the payment status of an already issued invoice - the same rule in the
+     * POS, receipt issuance and treasury (same pattern as
      * {@code Product.effectiveTaxRate()}).
      *
-     * <p>Chamar só depois de actualizar {@code amountPaid}, e só sobre faturas emitidas:
-     * um documento anulado, rejeitado ou à espera de aprovação mantém o seu estado.
+     * <p>Call only after updating {@code amountPaid}, and only on issued invoices:
+     * a cancelled, rejected or awaiting-approval document keeps its status.
      */
     public InvoiceStatus deriveStatusFromPayments() {
         BigDecimal paid = safePaid();

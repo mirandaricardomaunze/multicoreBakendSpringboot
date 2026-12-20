@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Ver FORMATO_NUMERICO_SPEC: os valores do desktop não dependem do idioma do Windows. */
+/** See FORMATO_NUMERICO_SPEC: desktop values do not depend on the Windows language. */
 class DesktopNumberLocaleHarnessTest {
     private static final String MAIN_SOURCES = "src/main/java/mz/multicore/erp";
 

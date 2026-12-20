@@ -10,35 +10,35 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * Resumo de carga partilhado pelos documentos que <b>movimentam mercadoria</b>: guia de remessa
- * ao cliente e guia de transferência entre armazéns.
+ * Load summary shared by the documents that <b>move goods</b>: the customer delivery note
+ * and the warehouse transfer note.
  *
- * <p>Existe para a regra viver num sítio só. O cálculo já estava dentro do
- * {@code DeliveryGuidePrintService}; copiá-lo para a transferência era pôr a mesma conta em duas
- * portas — o padrão de erro que este projecto já fechou várias vezes (IVA, saldo em dívida,
- * "isto conta como venda").
+ * <p>It exists so the rule lives in one place. The calculation was already inside
+ * {@code DeliveryGuidePrintService}; copying it into the transfer would put the same sum behind two
+ * doors, the error pattern this project has already closed several times (VAT, outstanding balance,
+ * "this counts as a sale").
  *
- * <p>Usa o <b>peso bruto</b>: o que conta para transportar é o que se levanta, embalagem
- * incluída.
+ * <p>Uses the <b>gross weight</b>: what matters for transport is what gets lifted, packaging
+ * included.
  */
 public final class LoadSummaryRenderer {
 
     private LoadSummaryRenderer() {}
 
     /**
-     * Uma linha do documento, reduzida ao que a carga precisa de saber.
+     * One document line, reduced to what the load needs to know.
      *
-     * @param grossUnitWeightKg peso bruto por unidade; {@code null} quando o produto não o tem
+     * @param grossUnitWeightKg gross weight per unit; {@code null} when the product has none
      */
     public record Item(String productName, BigDecimal quantity, BigDecimal grossUnitWeightKg, int unitsPerBox) {}
 
     /**
-     * Parágrafo com a carga total e a repartição por artigo, ou <b>{@code null}</b> quando não há
-     * peso nenhum registado.
+     * Paragraph with the total load and the breakdown per item, or <b>{@code null}</b> when no
+     * weight is recorded.
      *
-     * <p>Devolver {@code null} em vez de "Carga total: 0,000 kg" é deliberado: numa empresa que
-     * ainda não preencheu pesos no cadastro, um zero grande no documento diz que a carga não pesa
-     * nada — o que é pior do que não dizer nada.
+     * <p>Returning {@code null} instead of "Carga total: 0,000 kg" is deliberate: in a company that
+     * has not yet filled in weights in the product catalogue, a big zero on the document says the load weighs
+     * nothing, which is worse than saying nothing.
      */
     public static Paragraph build(List<Item> items) {
         if (items == null || items.isEmpty()) return null;

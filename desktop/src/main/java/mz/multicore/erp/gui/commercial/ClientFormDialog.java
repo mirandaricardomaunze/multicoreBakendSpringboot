@@ -8,7 +8,7 @@ import java.awt.*;
 import java.math.BigDecimal;
 
 /**
- * Diálogo modal para criação e edição de clientes comerciais.
+ * Modal dialog for creating and editing commercial customers.
  */
 public final class ClientFormDialog {
 

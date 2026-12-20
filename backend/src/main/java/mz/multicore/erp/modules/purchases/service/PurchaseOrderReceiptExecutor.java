@@ -22,8 +22,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Executor transacional de recepções de encomendas a fornecedor com idempotência SHA-256,
- * separação analítica de divergências (danificados vs em falta), entrada em stock e dívida ao fornecedor.
+ * Transactional executor of supplier purchase order receipts with SHA-256 idempotency,
+ * analytical separation of discrepancies (damaged vs missing), stock entry and debt to the supplier.
  */
 @Service
 public class PurchaseOrderReceiptExecutor {

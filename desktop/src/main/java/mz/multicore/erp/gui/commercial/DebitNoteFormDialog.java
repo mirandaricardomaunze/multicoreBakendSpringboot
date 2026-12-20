@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Diálogo modal para emissão de Notas de Débito sobre fatura. */
+/** Modal dialog for issuing Debit Notes against an invoice. */
 public final class DebitNoteFormDialog {
 
     private static final String[] DEBIT_REASONS = {"FREIGHT", "SURCHARGE", "CORRECTION", "OTHER"};

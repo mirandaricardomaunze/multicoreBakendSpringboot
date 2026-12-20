@@ -47,12 +47,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Harness FX-09 (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.4): o pagamento de uma compra em moeda estrangeira
- * indica o valor na moeda do documento e o câmbio do pagamento (proposto pela tabela para a data, editável); a
- * tesouraria (sempre em moeda base) sai valor × câmbio do pagamento; a dívida baixa ao câmbio do documento,
- * proporcional nos parciais, e o pagamento que liquida baixa exactamente o saldo em moeda base que restava.
- * Harness FX-10: o lançamento debita 2201 pela baixa da dívida, credita a tesouraria pelo que saiu e lança a
- * diferença a débito de 6601 (perda) ou a crédito de 7601 (ganho), sempre equilibrado.
+ * Harness FX-09 (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.4): payment of a foreign-currency purchase
+ * states the amount in the document currency and the payment rate (proposed by the table for the date, editable);
+ * treasury (always in base currency) pays out amount × payment rate; the debt decreases at the document rate,
+ * proportionally on partial payments, and the payment that settles the debt reduces exactly the base-currency balance that remained.
+ * Harness FX-10: the posting debits 2201 for the debt reduction, credits treasury for what went out and posts the
+ * difference as a debit to 6601 (loss) or a credit to 7601 (gain), always balanced.
  */
 class ExchangeDifferenceTest {
 
@@ -109,7 +109,7 @@ class ExchangeDifferenceTest {
         payments.registerSupplierPayment(PURCHASE_ID, new BigDecimal("40.00"), ACCOUNT_ID, null,
                 new BigDecimal("65.0000"));
 
-        // 40 × 63,9055 = 2556,22 baixa na dívida, não 40 × 65 = 2600
+        // 40 × 63.9055 = 2556.22 reduction of the debt, not 40 × 65 = 2600
         assertThat(purchase.getBaseOutstanding()).isEqualByComparingTo("3834.33");
         assertThat(publishedEvents().get(0).supplierAmount()).as("baixa na dívida em moeda base")
                 .isEqualByComparingTo("2556.22");
@@ -144,7 +144,7 @@ class ExchangeDifferenceTest {
 
     @Test
     void fx09_liquidacaoBaixaExactamenteOSaldoEmMoedaBaseSemResiduos() {
-        // 3 × 63,9055 = 191,7165 -> 191,72; três pagamentos de 1 USD (63,91 cada se arredondados um a um = 191,73)
+        // 3 × 63.9055 = 191.7165 -> 191.72; three payments of 1 USD (63.91 each if rounded one by one = 191.73)
         Purchase purchase = usdPurchase("3.00", "63.9055");
         for (int i = 0; i < 3; i++) {
             payments.registerSupplierPayment(PURCHASE_ID, BigDecimal.ONE, ACCOUNT_ID, null, new BigDecimal("64.0000"));
@@ -184,7 +184,7 @@ class ExchangeDifferenceTest {
         assertThat(purchase.getOutstanding()).isEqualByComparingTo("50.00");
     }
 
-    // ─── FX-10: lançamento do pagamento com diferença cambial (SPEC §3.4) ────────────────────────────────────────
+    // ─── FX-10: posting of the payment with exchange difference (SPEC §3.4) ────────────────────────────────────────
 
     @Test
     void fx10_pagamentoMaisCaroDebitaAPerdaEm6601() {

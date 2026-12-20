@@ -10,11 +10,11 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Trava de segurança activa contra força bruta na verificação de PIN de gerente/supervisor (4 dígitos).
+ * Active security guard against brute force on manager/supervisor PIN verification (4 digits).
  *
- * <p>Após {@code maxAttempts} (padrão: 3) tentativas falhadas consecutivas para uma empresa/origem,
- * bloqueia novas tentativas durante {@code lockoutMinutes} (padrão: 5 minutos).
- * Um PIN correto limpa imediatamente o contador de falhas.
+ * <p>After {@code maxAttempts} (default: 3) consecutive failed attempts for a company/origin,
+ * blocks further attempts for {@code lockoutMinutes} (default: 5 minutes).
+ * A correct PIN immediately clears the failure counter.
  */
 @Component
 public class ManagerPinRateLimiter {
@@ -39,8 +39,8 @@ public class ManagerPinRateLimiter {
     }
 
     /**
-     * Verifica se o contexto de empresa e origem IP está atualmente bloqueado.
-     * Retorna os minutos restantes de bloqueio ou 0 se permitido.
+     * Checks whether the company and source IP context is currently locked out.
+     * Returns the remaining lockout minutes, or 0 if allowed.
      */
     public long getRemainingLockMinutes(Long companyId, String clientIp) {
         PinAttempt attempt = attempts.get(buildKey(companyId, clientIp));
@@ -61,7 +61,7 @@ public class ManagerPinRateLimiter {
     }
 
     /**
-     * Regista uma tentativa de PIN falhada. Ao atingir o limite, ativa o bloqueio.
+     * Records a failed PIN attempt. When the limit is reached, activates the lockout.
      */
     public void recordFailure(Long companyId, String clientIp) {
         attempts.compute(buildKey(companyId, clientIp), (k, attempt) -> {

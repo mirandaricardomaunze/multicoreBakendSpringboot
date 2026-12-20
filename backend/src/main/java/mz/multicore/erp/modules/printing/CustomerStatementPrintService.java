@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 
-/** Fachada para emissão PDF A4 do Extrato Canónico de Conta Corrente de Clientes, com o modelo da empresa (§3.5). */
+/** Facade for issuing the Canonical Customer Current Account Statement as an A4 PDF, using the company template (§3.5). */
 @Service
 public class CustomerStatementPrintService {
 
@@ -34,7 +34,7 @@ public class CustomerStatementPrintService {
         this.documentRenderer = documentRenderer;
     }
 
-    /** Construtor retrocompatível preservado para testes e integrações existentes. */
+    /** Backward-compatible constructor kept for existing tests and integrations. */
     public CustomerStatementPrintService(CustomerStatementService statementService,
                                          CompanyService companyService,
                                          DocumentConfigService documentConfigService) {

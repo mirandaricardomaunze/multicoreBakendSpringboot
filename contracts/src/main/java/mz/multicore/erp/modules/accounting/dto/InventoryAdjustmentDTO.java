@@ -3,8 +3,8 @@ package mz.multicore.erp.modules.accounting.dto;
 import java.math.BigDecimal;
 
 /**
- * Resultado do acerto de existências: valor do stock ao custo e saldo contabilístico, antes do acerto, das contas
- * Mercadorias (3201) e Produtos acabados (3401). {@code posted} é falso quando já estavam certas.
+ * Result of the stock adjustment: stock value at cost and ledger balance, before the adjustment, of the
+ * Merchandise (3201) and Finished products (3401) accounts. {@code posted} is false when they were already correct.
  */
 public record InventoryAdjustmentDTO(
         BigDecimal goodsStockValue,

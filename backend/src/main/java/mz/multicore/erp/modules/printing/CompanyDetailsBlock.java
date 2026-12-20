@@ -20,7 +20,7 @@ final class CompanyDetailsBlock {
         addTo(cell, company, DocumentTemplateDTO.defaults());
     }
 
-    /** Bloco do emitente com o modelo da empresa: logótipo só quando à esquerda, nome na cor de destaque. */
+    /** Issuer block using the company template: logo only when on the left, name in the accent colour. */
     static void addTo(PdfPCell cell, Company company, DocumentTemplateDTO template) {
         DocumentTemplateBlocks.addLogoIfAt(cell, DocumentLogoPosition.LEFT, company, template, DocumentTemplateBlocks.LogoSize.COMPACT);
         Paragraph name = new Paragraph(CompanyIdentityText.displayName(company, "Empresa").toUpperCase(),

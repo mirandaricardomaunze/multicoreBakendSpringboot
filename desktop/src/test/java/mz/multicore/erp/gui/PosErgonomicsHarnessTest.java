@@ -12,7 +12,7 @@ import java.awt.event.KeyEvent;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Harness automatizado para validação ergonómica e visual do POS (POS-01 a POS-04).
+ * Automated harness for the ergonomic and visual validation of the POS (POS-01 to POS-04).
  */
 public class PosErgonomicsHarnessTest {
 

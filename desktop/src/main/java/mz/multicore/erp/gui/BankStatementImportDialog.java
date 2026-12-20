@@ -25,8 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Diálogo modal para importação de extractos bancários oficiais.
- * Suporta BIM, BCI, Standard Bank e Moza via CSV delimitado com conversão tolerante.
+ * Modal dialog for importing official bank statements.
+ * Supports BIM, BCI, Standard Bank and Moza via delimited CSV with tolerant conversion.
  */
 final class BankStatementImportDialog {
 

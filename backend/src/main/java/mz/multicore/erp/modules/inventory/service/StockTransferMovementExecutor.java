@@ -11,8 +11,8 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Executor especializado na movimentação física atómica de stock entre armazéns,
- * alocação FEFO de lotes e persistência do histórico em StockMovement.
+ * Executor specialised in the atomic physical movement of stock between warehouses,
+ * FEFO batch allocation and persisting the history in StockMovement.
  */
 @Component
 public class StockTransferMovementExecutor {

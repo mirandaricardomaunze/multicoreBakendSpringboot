@@ -16,7 +16,7 @@ import java.util.Map;
  */
 public class ProfitEngine {
 
-    /** Custo padrão estimado caso o produto não tenha preço de custo definido (65% do preço de venda). */
+    /** Estimated standard cost when the product has no cost price defined (65% of the sale price). */
     public static final BigDecimal DEFAULT_COST_RATIO = new BigDecimal("0.65");
 
     public record ProfitMetrics(

@@ -7,9 +7,9 @@ import mz.multicore.erp.architecture.BaseEntity;
 import mz.multicore.erp.modules.company.model.Company;
 
 /**
- * Centro de custo de uma empresa (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §3.1): cada armazém/loja tem o seu
- * ({@link CostCenterType#WAREHOUSE}, acompanha o armazém) e o gestor cria centros manuais. As linhas de lançamento das
- * classes 6 e 7 ficam marcadas com o centro que as gerou.
+ * Cost center of a company (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §3.1): each warehouse/store has its own
+ * ({@link CostCenterType#WAREHOUSE}, follows the warehouse) and the manager creates manual centers. Posting lines of
+ * classes 6 and 7 are tagged with the center that generated them.
  */
 @Entity
 @Table(name = "cost_centers", uniqueConstraints = @UniqueConstraint(
@@ -26,7 +26,7 @@ public class CostCenter extends BaseEntity {
     @JoinColumn(name = "company_id", nullable = false)
     private Company company;
 
-    /** Único na empresa; num centro de armazém é o código do armazém. */
+    /** Unique within the company; for a warehouse center it is the warehouse code. */
     @Column(name = "code", nullable = false, length = 20)
     private String code;
 
@@ -45,7 +45,7 @@ public class CostCenter extends BaseEntity {
     @Column(name = "active", nullable = false)
     private boolean active = true;
 
-    /** Centro por omissão da empresa (um por empresa; nasce como {@code ADM}); usado quando o lançamento não tem armazém. */
+    /** Company default center (one per company; created as {@code ADM}); used when the posting has no warehouse. */
     @Column(name = "default_center", nullable = false)
     private boolean defaultCenter;
 

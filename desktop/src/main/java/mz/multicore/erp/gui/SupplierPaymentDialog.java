@@ -12,8 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Diálogo modal ergonómico para liquidação de faturas de compras a crédito. Compra em moeda estrangeira pede o
- * câmbio do pagamento e mostra a diferença cambial antes de confirmar (SPEC FX §3.4, §4.5).
+ * Ergonomic modal dialog for settling credit purchase invoices. A foreign-currency purchase asks for the
+ * payment exchange rate and shows the exchange difference before confirming (SPEC FX §3.4, §4.5).
  */
 public final class SupplierPaymentDialog {
 

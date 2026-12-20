@@ -14,7 +14,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Harness de teste para validação da decomposição modular do POSPanel
+ * Test harness validating the modular decomposition of POSPanel
  * (HARNESS-POS-PANEL-DECOMPOSITION-001 / SPEC-POS-PANEL-DECOMPOSITION-001).
  */
 public class PosPanelDecompositionHarnessTest {

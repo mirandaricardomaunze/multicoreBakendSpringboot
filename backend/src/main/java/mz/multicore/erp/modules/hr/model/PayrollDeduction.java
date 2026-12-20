@@ -20,16 +20,16 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Um compromisso de desconto sobre o salário: adiantamento, empréstimo ou desconto recorrente.
- * Ver docs/RH_COMPLETO_SPEC.md §B6.
+ * A commitment to deduct from salary: advance, loan or recurring deduction.
+ * See docs/RH_COMPLETO_SPEC.md §B6.
  *
- * <p><b>O defeito que fecha:</b> um adiantamento saía da caixa e <b>nunca voltava</b>, porque nada
- * o ligava ao recibo do período. E o recibo mostrava um único {@code otherDeductions} anónimo — a
- * origem clássica da reclamação do trabalhador, que vê o líquido descer sem saber porquê.
+ * <p><b>The defect it closes:</b> an advance left the cash register and <b>never came back</b>, because nothing
+ * linked it to the period's payslip. And the payslip showed a single anonymous {@code otherDeductions}, the
+ * classic source of employee complaints, who sees the net pay drop without knowing why.
  *
- * <p><b>O saldo em dívida não vive aqui.</b> Apura-se das linhas efectivamente aplicadas aos
- * recibos ({@code PayslipDeductionLine}), pela mesma razão que os totais do ponto não são gravados:
- * um saldo gravado é uma segunda verdade e desactualiza-se à primeira anulação de recibo.
+ * <p><b>The outstanding balance does not live here.</b> It is computed from the lines actually applied to
+ * payslips ({@code PayslipDeductionLine}), for the same reason payroll time totals are not stored:
+ * a stored balance is a second truth and goes stale at the first payslip cancellation.
  */
 @Entity
 @Table(name = "payroll_deductions")
@@ -53,11 +53,11 @@ public class PayrollDeduction extends BaseEntity {
     @Column(name = "kind", nullable = false, length = 20)
     private PayrollDeductionKind kind;
 
-    /** O que aparece na linha do recibo. Um desconto sem nome volta a ser um número anónimo. */
+    /** What appears on the payslip line. A deduction with no name goes back to being an anonymous number. */
     @Column(name = "description", nullable = false, length = 200)
     private String description;
 
-    /** Capital em dívida no início. Nulo num recorrente sem fim — esse tem vigência, não capital. */
+    /** Outstanding principal at the start. Null for a recurring deduction with no end; that one has a validity period, not principal. */
     @Column(name = "principal_amount", precision = 19, scale = 2)
     private BigDecimal principalAmount;
 
@@ -74,7 +74,7 @@ public class PayrollDeduction extends BaseEntity {
     @Column(name = "end_date")
     private LocalDate endDate;
 
-    /** O dinheiro já saiu da tesouraria (adiantamento e empréstimo saem; recorrente não). */
+    /** The money has already left the treasury (advance and loan do; recurring does not). */
     @Column(name = "paid_out", nullable = false)
     private boolean paidOut = false;
 
@@ -84,7 +84,7 @@ public class PayrollDeduction extends BaseEntity {
     @Column(name = "notes", length = 500)
     private String notes;
 
-    /** Este desconto aplica-se a um período que termina nesta data. */
+    /** This deduction applies to a period ending on this date. */
     public boolean appliesOn(LocalDate periodEnd) {
         return active
                 && periodEnd != null
@@ -93,8 +93,8 @@ public class PayrollDeduction extends BaseEntity {
     }
 
     /**
-     * Quanto falta descontar, dado o que já foi aplicado. Um recorrente sem capital nunca fica
-     * saldado — devolve sempre a prestação, e é a vigência que o pára.
+     * How much is left to deduct, given what has already been applied. A recurring deduction with no principal is never
+     * settled: it always returns the instalment, and it is the validity period that stops it.
      */
     public BigDecimal outstanding(BigDecimal alreadyApplied) {
         if (principalAmount == null) {
@@ -105,7 +105,7 @@ public class PayrollDeduction extends BaseEntity {
         return remaining.max(BigDecimal.ZERO);
     }
 
-    /** Já não há nada a descontar — o capital foi todo devolvido. */
+    /** There is nothing left to deduct; the principal has been fully repaid. */
     public boolean isSettled(BigDecimal alreadyApplied) {
         return principalAmount != null && outstanding(alreadyApplied).signum() <= 0;
     }

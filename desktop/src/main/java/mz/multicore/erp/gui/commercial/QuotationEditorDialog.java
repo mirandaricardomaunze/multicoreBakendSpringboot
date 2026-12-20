@@ -29,12 +29,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Formulário de emissão de cotação: cabeçalho (cliente, armazém, validade, condições) e construtor
- * de linhas.
+ * Quotation issuing form: header (customer, warehouse, validity, terms) and line
+ * builder.
  *
- * <p>O rascunho mostra preços apenas como <b>pré-visualização</b>. Quem aprecia é o servidor, a
- * partir do artigo — e o pedido enviado ({@link CreateQuotationLineRequest}) nem sequer tem campo
- * de preço ou de IVA por onde este ecrã pudesse discordar. Ver docs/COTACAO_SPEC.md §3.
+ * <p>The draft shows prices only as a <b>preview</b>. The server prices from the
+ * item — and the request sent ({@link CreateQuotationLineRequest}) does not even have a price
+ * or VAT field through which this screen could disagree. See docs/COTACAO_SPEC.md §3.
  */
 public final class QuotationEditorDialog {
 
@@ -73,7 +73,7 @@ public final class QuotationEditorDialog {
         this.warehouses = warehouses;
     }
 
-    /** Abre o formulário. Devolve a cotação criada, ou {@code null} se o operador desistiu. */
+    /** Opens the form. Returns the created quotation, or {@code null} if the operator gave up. */
     public QuotationDTO open() {
         if (warehouses.isEmpty()) {
             showNotice(FeedbackType.WARNING, "Sem armazém disponível", "Registe ou active um armazém antes de emitir a cotação.");
@@ -132,8 +132,8 @@ public final class QuotationEditorDialog {
         UIHelper.styleTextField(deliveryTermsField);
         deliveryTermsField.putClientProperty("JTextField.placeholderText", "Ex.: 5 dias úteis após confirmação");
 
-        // Os dias são o que o sistema calcula (data de entrega da encomenda, na conversão); o texto
-        // acima é o que o cliente lê. Ver docs/ENCOMENDA_PROFISSIONAL_SPEC.md §P3.
+        // The days are what the system calculates (the order's delivery date, on conversion); the text
+        // above is what the customer reads. See docs/ENCOMENDA_PROFISSIONAL_SPEC.md §P3.
         deliveryDaysField = new JTextField();
         UIHelper.styleTextField(deliveryDaysField);
         deliveryDaysField.putClientProperty("JTextField.placeholderText",
@@ -241,7 +241,7 @@ public final class QuotationEditorDialog {
 
         draftLines.add(new CreateQuotationLineRequest(product.id(), qty, discount));
 
-        // Pré-visualização apenas: a conta que vale é a do servidor (LineCalculator sobre o preço
+        // Preview only: the calculation that counts is the server's (LineCalculator on the price
         // efectivo e a taxa do artigo).
         BigDecimal unitPrice = product.unitPrice();
         BigDecimal net = unitPrice.multiply(qty);
@@ -282,13 +282,13 @@ public final class QuotationEditorDialog {
             try {
                 draftTotal = draftTotal.add(new BigDecimal(cell));
             } catch (NumberFormatException ignored) {
-                // célula manipulada não pode derrubar o rascunho — o total real vem do servidor
+                // a tampered cell must not bring down the draft — the real total comes from the server
             }
         }
         totalLabel.setText(String.format("Total Rascunho: %,.2f MT (incl. IVA)", draftTotal));
     }
 
-    /** Valida no EDT e monta o pedido. Lança {@link RuntimeException} para manter o modal aberto. */
+    /** Validates on the EDT and builds the request. Throws {@link RuntimeException} to keep the modal open. */
     private CreateQuotationRequest buildRequest() {
         if (draftLines.isEmpty()) {
             throw new RuntimeException("Adicione pelo menos uma linha à cotação.");
@@ -305,12 +305,12 @@ public final class QuotationEditorDialog {
             throw new RuntimeException("A validade deve ser um número inteiro de dias superior a zero.");
         }
 
-        // Índice 0 do combo é "Consumidor Final" — sem cliente registado.
+        // Combo index 0 is "Consumidor Final" — no registered customer.
         int clientIdx = clientCombo.getSelectedIndex();
         Long clientId = clientIdx > 0 ? clients.get(clientIdx - 1).id() : null;
 
-        // Vazio é legítimo: cotação sem data de entrega prometida. Só o que estiver lá é que tem
-        // de ser um número — um "aproximadamente 5" não pode virar silenciosamente uma promessa.
+        // Empty is legitimate: a quotation with no promised delivery date. Only what is there has
+        // to be a number — an "approximately 5" cannot silently become a promise.
         Integer deliveryDays = null;
         String rawDays = deliveryDaysField.getText();
         if (rawDays != null && !rawDays.isBlank()) {

@@ -32,17 +32,17 @@ public record SaveClientRequest(
         @Max(value = 365, message = "O prazo de pagamento não pode exceder 365 dias.")
         Integer paymentTermsDays,
 
-        /** Tecto de dívida. Nulo = sem limite; zero = não vende fiado. */
+        /** Debt ceiling. Null = no limit; zero = no credit sales. */
         @DecimalMin(value = "0.00", message = "O limite de crédito não pode ser negativo.")
         BigDecimal creditLimit
 ) {
 
-    /** Email sem espaços à volta; vazio ou só espaços é "sem email" ({@code null}). */
+    /** Email without surrounding spaces; empty or whitespace-only means "no email" ({@code null}). */
     public SaveClientRequest {
         email = email == null || email.isBlank() ? null : email.strip();
     }
 
-    /** Retrocompatível: sem prazo indicado, pronto pagamento; sem limite de crédito. */
+    /** Backward compatible: with no term given, cash payment; no credit limit. */
     public SaveClientRequest(String name, String taxId, String email, String address) {
         this(name, taxId, email, address, 0, null);
     }

@@ -384,7 +384,7 @@ class CommercialPerformanceHarnessTest {
         List<EmployeeRankingDTO> ranking = employeeRankingService.getRanking(1L, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31));
 
         assertThat(ranking).hasSize(1);
-        // O valor deve ser apenas 5.000 da fatura PAID, nunca os 999.999 da fatura DRAFT
+        // The value must be only the 5,000 of the PAID invoice, never the 999,999 of the DRAFT invoice
         assertThat(ranking.get(0).revenue()).isEqualByComparingTo("5000.00");
     }
 }

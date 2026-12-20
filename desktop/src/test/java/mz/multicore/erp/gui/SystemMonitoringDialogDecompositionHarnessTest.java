@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 /**
- * Harness de validação física e funcional da decomposição do SystemMonitoringDialog (Fase 88).
+ * Physical and functional validation harness for the decomposition of SystemMonitoringDialog (Phase 88).
  */
 class SystemMonitoringDialogDecompositionHarnessTest {
 
@@ -75,8 +75,8 @@ class SystemMonitoringDialogDecompositionHarnessTest {
         assertThat(dialog.getTitle()).isEqualTo("Observabilidade & Diagnóstico do Sistema");
         assertThat(dialog.getContentPane()).isNotNull();
 
-        // Verificar presença do JTabbedPane com as abas canónicas
-        // Os separadores ficam dentro do corpo da moldura comum dos diálogos (DialogChrome).
+        // Verify the presence of the JTabbedPane with the canonical tabs
+        // The tabs sit inside the body of the common dialog frame (DialogChrome).
         JTabbedPane tabbedPane = findTabs(dialog.getContentPane());
 
         assertThat(tabbedPane).isNotNull();

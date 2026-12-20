@@ -3,13 +3,13 @@ package mz.multicore.erp.architecture.events;
 import java.time.OffsetDateTime;
 
 /**
- * Uma encomenda de cliente mudou de estado (docs/API_PUBLICA_WEBHOOKS_SPEC.md §4.2.1, WH-02). Só se publica quando
- * o estado muda de facto; a criação da encomenda não é mudança de estado. Leva só números e textos, nunca entidades,
- * para que os webhooks não fiquem presos ao modelo do módulo comercial (mesmo padrão do {@link SaleRegisteredEvent}).
+ * A customer order changed status (docs/API_PUBLICA_WEBHOOKS_SPEC.md §4.2.1, WH-02). It is only published when
+ * the status actually changes; creating the order is not a status change. It carries only numbers and text, never entities,
+ * so webhooks are not tied to the commercial module's model (same pattern as {@link SaleRegisteredEvent}).
  *
- * @param previousStatus nome do {@code OrderStatus} anterior (ex.: {@code PENDING})
- * @param status         nome do {@code OrderStatus} novo (ex.: {@code BILLED})
- * @param occurredAt     instante da mudança
+ * @param previousStatus name of the previous {@code OrderStatus} (e.g. {@code PENDING})
+ * @param status         name of the new {@code OrderStatus} (e.g. {@code BILLED})
+ * @param occurredAt     instant of the change
  */
 public record OrderStatusChangedEvent(
         Long companyId,
@@ -19,7 +19,7 @@ public record OrderStatusChangedEvent(
         String status,
         OffsetDateTime occurredAt
 ) {
-    /** {@code true} quando os dois estados são iguais — nesse caso não há evento a avisar. */
+    /** {@code true} when the two statuses are equal; in that case there is no event to announce. */
     public boolean unchanged() {
         return previousStatus != null && previousStatus.equals(status);
     }

@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Coordenador de operações visuais e transições de estado para linhas de negócio. */
+/** Coordinator of visual operations and state transitions for business lines. */
 final class PurchaseBusinessUnitsOperationsCoordinator {
 
     private PurchaseBusinessUnitsOperationsCoordinator() {}

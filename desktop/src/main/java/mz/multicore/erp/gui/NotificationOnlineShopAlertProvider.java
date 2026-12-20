@@ -9,9 +9,9 @@ import mz.multicore.erp.modules.onlineshop.dto.OnlineShopUnbilledOrderDTO;
 import java.util.List;
 
 /**
- * Encomendas da loja online no sino (docs/LOJA_ONLINE_SPEC.md §3.5, LO-UI-03): uma linha por encomenda
- * {@code LOJA_ONLINE} ainda por facturar e não cancelada, que abre o card das encomendas. Só os perfis de vendas
- * ({@link SignedInUser#isSellerOrAbove()}) as vêem; os outros não fazem pedido.
+ * Online shop orders in the notification bell (docs/LOJA_ONLINE_SPEC.md §3.5, LO-UI-03): one line per
+ * {@code LOJA_ONLINE} order not yet invoiced and not cancelled, which opens the orders card. Only sales roles
+ * ({@link SignedInUser#isSellerOrAbove()}) see them; the others do not make requests.
  */
 final class NotificationOnlineShopAlertProvider {
 
@@ -35,7 +35,7 @@ final class NotificationOnlineShopAlertProvider {
         }
     }
 
-    /** "{número} — {cliente} · {fulfilmentLabel}", sem as partes que faltarem. */
+    /** "{número} — {cliente} · {fulfilmentLabel}", without the parts that are missing. */
     static String detail(OnlineShopUnbilledOrderDTO order) {
         StringBuilder text = new StringBuilder(order.number() == null ? "" : order.number());
         if (order.customerName() != null && !order.customerName().isBlank()) {

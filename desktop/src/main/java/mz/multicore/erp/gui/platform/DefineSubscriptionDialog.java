@@ -14,7 +14,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
 /**
- * Diálogo especializado para definição de plano, preço mensal e validade de assinatura.
+ * Specialised dialog for defining the plan, monthly price and validity of a subscription.
  */
 public class DefineSubscriptionDialog {
 

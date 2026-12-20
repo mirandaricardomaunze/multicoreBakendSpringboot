@@ -14,7 +14,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Cliente HTTP especializado para cotações e propostas comerciais.
+ * Specialised HTTP client for quotations and commercial proposals.
  */
 @Component
 @Profile("desktop")

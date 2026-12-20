@@ -38,7 +38,7 @@ public class OnlineShopStorefrontService {
     public OnlineShopStorefrontDTO storefront(String publicCode) {
         OnlineShopSettings shop = OpenOnlineShops.require(settingsRepository, publicCode);
         Long companyId = shop.getCompany().getId();
-        // Página pública: sem utilizador; lê os armazéns como a própria loja, na empresa da loja (como o checkout).
+        // Public page: no user; reads the warehouses as the shop itself, in the shop's company (like the checkout).
         Map<Long, Warehouse> sales = CurrentUserContext.runAs(OnlineShopOrderService.actorName(shop),
                         OnlineShopOrderService.ACTOR_ROLE, companyId,
                         () -> warehouseService.getSalesWarehousesByCompany(companyId)).stream()

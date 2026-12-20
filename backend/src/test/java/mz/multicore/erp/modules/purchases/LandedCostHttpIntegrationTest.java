@@ -21,10 +21,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Harness LC-08 (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.3, §4.4): a pré-visualização mostra por artigo o custo
- * unitário original, o custo acrescentado e o custo unitário final sem gravar nada; a confirmação grava o CI, as
- * dívidas e o novo custo médio numa só transacção; sempre na empresa activa e só para os perfis que registam compras.
- * Utilizadores semeados: ana=ADMIN (PT+MZ), joao=MANAGER (PT), maria=EMPLOYEE (PT). Password "password".
+ * Harness LC-08 (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.3, §4.4): the preview shows per item the original unit
+ * cost, the added cost and the final unit cost without saving anything; the confirmation saves the CI, the
+ * debts and the new average cost in a single transaction; always on the active company and only for the roles that register purchases.
+ * Seeded users: ana=ADMIN (PT+MZ), joao=MANAGER (PT), maria=EMPLOYEE (PT). Password "password".
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:landed-cost-http;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc

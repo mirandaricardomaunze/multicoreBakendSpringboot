@@ -25,9 +25,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Harness CC-09 (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §3): os endpoints de centros de custo e do relatório de
- * resultados por centro; gerir só ADMIN/MANAGER, sempre na empresa activa.
- * Utilizadores semeados: ana=ADMIN (PT+MZ), joao=MANAGER (PT), maria=EMPLOYEE (PT). Password "password".
+ * CC-09 harness (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §3): the cost center endpoints and the results-by-center
+ * report; managing is ADMIN/MANAGER only, always on the active company.
+ * Seeded users: ana=ADMIN (PT+MZ), joao=MANAGER (PT), maria=EMPLOYEE (PT). Password "password".
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:cost-center-http;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc

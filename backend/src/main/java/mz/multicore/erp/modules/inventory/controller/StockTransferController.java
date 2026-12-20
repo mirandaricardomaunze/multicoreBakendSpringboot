@@ -29,7 +29,7 @@ public class StockTransferController {
         this.transitService = transitService;
     }
 
-    /** Guias despachadas e ainda por confirmar no destino. */
+    /** Transfer notes that have been dispatched and are still awaiting confirmation at the destination. */
     @GetMapping("/in-transit")
     public ResponseEntity<List<StockTransferDTO>> inTransit(
             @RequestParam Long companyId,
@@ -37,7 +37,7 @@ public class StockTransferController {
         return ResponseEntity.ok(transitService.findInTransit(companyId, destinationWarehouseId));
     }
 
-    /** O armazém de destino confirma a recepção; só agora o stock entra no destino. */
+    /** The destination warehouse confirms receipt; only now does the stock enter the destination. */
     @PostMapping("/{id}/receive")
     public ResponseEntity<StockTransferDTO> receive(
             @PathVariable Long id,
@@ -91,8 +91,8 @@ public class StockTransferController {
     }
 
     /**
-     * Regista a encomenda de reposição em falta a partir desta transferência.
-     * Não move stock — a mercadoria já mudou de armazém. Ver REPOSICAO_INTERNA_SPEC §5.
+     * Records the missing-replenishment order from this transfer.
+     * Does not move stock; the goods have already changed warehouse. See REPOSICAO_INTERNA_SPEC §5.
      */
     @PostMapping("/{id}/order")
     public ResponseEntity<mz.multicore.erp.modules.comercial.dto.OrderDTO> recordOrder(@PathVariable Long id) {

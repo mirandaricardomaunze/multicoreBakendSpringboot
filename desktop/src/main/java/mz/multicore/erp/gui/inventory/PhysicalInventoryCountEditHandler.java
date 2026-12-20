@@ -16,10 +16,10 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Grava o contado escrito na coluna "Contado" da tabela (SPEC-ICF §4.3): valor inválido mostra aviso,
- * repõe o valor anterior na célula e não é enviado ao servidor; valor aceite mostra logo a antevisão
- * ({@link PhysicalInventoryCountPreview}), que a resposta do servidor confirma ou, em erro, desfaz; o resultado
- * aparece em {@link PhysicalInventorySaveFeedback} ("Guardado" / "Não guardado", §4.4).
+ * Saves the count typed in the table's "Contado" column (SPEC-ICF §4.3): an invalid value shows a warning,
+ * restores the previous value in the cell and is not sent to the server; an accepted value immediately shows the preview
+ * ({@link PhysicalInventoryCountPreview}), which the server's response confirms or, on error, undoes; the result
+ * appears in {@link PhysicalInventorySaveFeedback} ("Guardado" / "Não guardado", §4.4).
  */
 final class PhysicalInventoryCountEditHandler {
 
@@ -71,7 +71,7 @@ final class PhysicalInventoryCountEditHandler {
             revert(row, item);
             return;
         }
-        // Antevisão já (diferença, impacto, KPIs); fora do evento em curso para não reconstruir a tabela dentro dele.
+        // Preview right away (difference, impact, KPIs); outside the current event so the table is not rebuilt inside it.
         InventorySessionDTO preview = PhysicalInventoryCountPreview.withCount(session, item.id(), count);
         SwingUtilities.invokeLater(() -> publish(preview));
         UpdateInventoryItemCountRequest req = new UpdateInventoryItemCountRequest(item.id(), count, null, false, null);

@@ -46,7 +46,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 
 /**
- * LC2-UI-xx — ecrã Material por Levantar sem ligação e ecrã de incidentes da gestão
+ * LC2-UI-xx: offline Material to Pick Up screen and the management incidents screen
  * ({@code docs/LEVANTAMENTO_CONTINGENCIA_SPEC.md} §3.1–§3.4).
  */
 class PickupContingencyUiHarnessTest {
@@ -328,7 +328,7 @@ class PickupContingencyUiHarnessTest {
         }
     };
 
-    /** Monta o ecrã numa volta da thread da interface; a ordenação da tabela só fica pronta na volta seguinte. */
+    /** Builds the screen in one UI-thread turn; the table sorting is only ready on the next turn. */
     private static JComponent built(java.util.function.Supplier<JComponent> factory) {
         JComponent[] holder = new JComponent[1];
         onEdt(() -> holder[0] = factory.get());
@@ -352,7 +352,7 @@ class PickupContingencyUiHarnessTest {
                 null, false, status, status, 1, 1, null);
     }
 
-    /** Servidor fingido: um talão "Para rever" que sai da lista quando é resolvido. */
+    /** Fake server: a "Para rever" slip that leaves the list when resolved. */
     private static final class FakeIncidents implements PickupIncidentsDialog.Source {
         final List<ResolvePickupIncidentRequest> requests = new ArrayList<>();
         final List<Long> resolvedIds = new ArrayList<>();
@@ -400,7 +400,7 @@ class PickupContingencyUiHarnessTest {
         }
     }
 
-    /** Os componentes Swing actualizam-se na thread da interface: o teste corre lá, como o ecrã. */
+    /** Swing components update on the UI thread: the test runs there, like the screen. */
     private static void onEdt(Runnable body) {
         Throwable[] failure = new Throwable[1];
         try {

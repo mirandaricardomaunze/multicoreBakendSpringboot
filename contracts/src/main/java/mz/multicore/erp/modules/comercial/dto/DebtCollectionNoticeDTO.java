@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Dados estruturados para a emissão formal de carta/notificação de cobrança e regularização de dívida.
+ * Structured data for formally issuing a collection letter/notice and debt regularisation.
  */
 public record DebtCollectionNoticeDTO(
         Long clientId,

@@ -51,13 +51,13 @@ class MultiModuleArchitectureHarnessTest {
     }
 
     /**
-     * <b>A autorização não viaja no artefacto que se instala nas máquinas dos clientes.</b>
+     * <b>Authorisation does not travel in the artefact installed on customers' machines.</b>
      *
-     * <p>O {@code PermissionGuard} chegou a viver em {@code contracts}, e compilava: 30 ficheiros do
-     * backend usavam-no para <i>impor</i> e 3 do desktop para decidir se desenhavam um botão. A
-     * mesma classe com dois níveis de confiança convida ao erro que não se vê — "verificar a
-     * permissão" no cliente e acreditar que se fez alguma coisa. O cliente decide o que desenha
-     * ({@code SignedInUser}); o servidor decide o que é permitido.
+     * <p>{@code PermissionGuard} once lived in {@code contracts}, and it compiled: 30 backend files
+     * used it to <i>enforce</i> and 3 desktop files to decide whether to draw a button. The
+     * same class with two levels of trust invites an error you cannot see: "checking the
+     * permission" on the client and believing something was done. The client decides what it draws
+     * ({@code SignedInUser}); the server decides what is allowed.
      */
     @Test
     void authorisationGuardLivesOnlyInTheBackend() throws Exception {
@@ -88,15 +88,15 @@ class MultiModuleArchitectureHarnessTest {
     }
 
     /**
-     * <b>Quem desenha um documento é o servidor.</b>
+     * <b>The server is the one that draws a document.</b>
      *
-     * <p>O desktop chegou a ter uma cópia própria do {@code TablePdfExporter} e a exportar
-     * listagens sozinho. Saíam folhas <b>sem nome de empresa, sem NUIT e sem morada</b> — a
-     * empresa vive na base de dados, e o cliente fino não a conhece. Duas cópias do mesmo
-     * desenho também divergem: corrigir o cabeçalho num sítio deixava o outro por corrigir.</p>
+     * <p>The desktop once had its own copy of {@code TablePdfExporter} and exported
+     * listings on its own. The sheets came out <b>without company name, NUIT or address</b>, because the
+     * company lives in the database and the thin client does not know it. Two copies of the same
+     * design also diverge: fixing the header in one place left the other unfixed.</p>
      *
-     * <p>O desktop <i>lê</i> e <i>imprime</i> PDF (PDFBox); não o compõe. Se o OpenPDF voltar ao
-     * código de produção do cliente, isto parte.</p>
+     * <p>The desktop <i>reads</i> and <i>prints</i> PDF (PDFBox); it does not compose it. If OpenPDF returns to the
+     * client's production code, this breaks.</p>
      */
     @Test
     void desktopDoesNotDrawPdfDocuments() throws Exception {

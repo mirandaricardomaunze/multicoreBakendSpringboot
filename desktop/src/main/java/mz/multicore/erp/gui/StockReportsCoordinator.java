@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Coordenador de relatórios e diálogos de ajuste/contagem de inventário no {@link StockPanel}.
+ * Coordinator of reports and inventory adjustment/count dialogs in {@link StockPanel}.
  */
 final class StockReportsCoordinator {
 

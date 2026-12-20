@@ -56,7 +56,7 @@ public class InventoryPhysicalItem extends BaseEntity {
     @Column(name = "notes", columnDefinition = "TEXT")
     private String notes;
 
-    /** Marca "contado" (SPEC-ICF §5.1): só as linhas marcadas geram acerto no fecho; 0 é contagem válida. */
+    /** "Counted" flag (SPEC-ICF §5.1): only flagged lines generate an adjustment at close; 0 is a valid count. */
     @Column(name = "counted", nullable = false, columnDefinition = "boolean default false not null")
     private boolean counted = false;
 
@@ -66,7 +66,7 @@ public class InventoryPhysicalItem extends BaseEntity {
     @Column(name = "counted_by", length = 100)
     private String countedBy;
 
-    /** Regista uma contagem: fixa o contado e marca a linha como contada por quem e quando. */
+    /** Records a count: sets the counted quantity and marks the line as counted, with who and when. */
     public void markCounted(BigDecimal quantity, String countedBy, LocalDateTime countedAt) {
         this.countedQuantity = quantity;
         this.counted = true;
@@ -75,7 +75,7 @@ public class InventoryPhysicalItem extends BaseEntity {
         recalculate();
     }
 
-    /** Diferença a acertar no fecho: só as linhas contadas mexem no stock. */
+    /** Difference to adjust at close: only counted lines affect stock. */
     public BigDecimal adjustmentQuantity() {
         return counted ? difference : BigDecimal.ZERO;
     }

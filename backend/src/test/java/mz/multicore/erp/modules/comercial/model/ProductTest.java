@@ -9,9 +9,9 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Regras puras de domínio do artigo. {@code effectiveTaxRate} é a <b>fonte única</b> da taxa de IVA
- * para POS, fatura e encomenda — se divergir, o mesmo artigo passa a ser tributado de forma
- * diferente conforme o ecrã que o vende. Cenários IV-04..IV-06 de
+ * Pure domain rules of the item. {@code effectiveTaxRate} is the <b>single source</b> of the VAT rate
+ * for POS, invoice and order - if it diverges, the same item ends up taxed
+ * differently depending on the screen selling it. Scenarios IV-04..IV-06 of
  * docs/IVA_TAXA_CANONICA_SPEC.md.
  */
 class ProductTest {
@@ -37,7 +37,7 @@ class ProductTest {
 
     @Test // IV-05
     void comTaxaIsenta_devolveZero_eNaoAPadrao() {
-        // O caso que causava o bug: isento não pode cair no fallback de 16%.
+        // The case that caused the bug: exempt cannot fall back to 16%.
         assertEquals(0, productWith(rate("0.00")).effectiveTaxRate().compareTo(BigDecimal.ZERO));
     }
 

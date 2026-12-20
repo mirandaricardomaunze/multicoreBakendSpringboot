@@ -32,7 +32,7 @@ public class AttachmentEncryptionMigrator implements ApplicationRunner {
         if (!attachmentCrypto.isEnabled()) return;
         int encrypted = 0;
         for (Long id : examRepository.findIdsWithAttachment()) {
-            // Um anexo por transacção, para não carregar todos os ficheiros para a memória.
+            // One attachment per transaction, so as not to load all files into memory.
             Boolean changed = transactions.execute(status -> examRepository.findById(id).map(exam -> {
                 if (AttachmentCrypto.isEncrypted(exam.getAttachmentData())) return false;
                 exam.setAttachmentData(attachmentCrypto.protect(exam.getAttachmentData()));

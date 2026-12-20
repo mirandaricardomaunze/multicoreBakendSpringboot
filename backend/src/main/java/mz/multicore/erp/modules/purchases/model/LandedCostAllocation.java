@@ -16,10 +16,10 @@ import mz.multicore.erp.architecture.BaseEntity;
 import java.math.BigDecimal;
 
 /**
- * Efeito de um documento CI numa linha de compra (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.4), em moeda base:
- * quota repartida {@code C}, quantidade recebida {@code Q}, stock do artigo no armazém {@code S} no momento da
- * confirmação, parte que subiu o custo médio, parte já vendida que foi a CMV (6101) e o custo médio do artigo antes e
- * depois. Fotografia: não muda quando o stock ou o custo mudam depois.
+ * Effect of a CI document on a purchase line (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.4), in base currency:
+ * allocated share {@code C}, received quantity {@code Q}, item stock in the warehouse {@code S} at the time of
+ * confirmation, the part that raised the average cost, the already-sold part that went to COGS (6101), and the
+ * item's average cost before and after. Snapshot: it does not change when stock or cost change later.
  */
 @Entity
 @Table(name = "landed_cost_allocations")

@@ -9,9 +9,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * @param dueDate      data-limite de pagamento
- * @param daysOverdue  dias de atraso à data do servidor (0 = dentro do prazo ou nada a receber)
- * @param agingBucket  escalão de antiguidade calculado no servidor, para a UI não repetir a regra
+ * @param dueDate      payment deadline
+ * @param daysOverdue  days overdue at the server date (0 = within term or nothing to collect)
+ * @param agingBucket  aging bucket computed on the server, so the UI does not repeat the rule
  */
 public record InvoiceDTO(
     Long id,
@@ -72,15 +72,15 @@ public record InvoiceDTO(
     }
 
     /**
-     * Nome a mostrar como comprador. Numa venda a cliente não cadastrado, {@code clientName} é o registo
-     * genérico ("Consumidor Final") e o nome real está em {@code customerName}.
+     * Name to show as buyer. In a sale to an unregistered client, {@code clientName} is the generic
+     * record ("Consumidor Final") and the real name is in {@code customerName}.
      */
     public String buyerName() {
         if (customerName != null && !customerName.isBlank()) return customerName;
         return clientName;
     }
 
-    /** Saldo por liquidar — espelha {@code Invoice.outstandingAmount()} para a UI não o recalcular. */
+    /** Balance still to be settled — mirrors {@code Invoice.outstandingAmount()} so the UI does not recompute it. */
     public BigDecimal outstandingAmount() {
         BigDecimal total = totalAmount == null ? BigDecimal.ZERO : totalAmount;
         BigDecimal adjustment = noteAdjustment == null ? BigDecimal.ZERO : noteAdjustment;

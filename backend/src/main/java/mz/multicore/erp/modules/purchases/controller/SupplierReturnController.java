@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/** Devoluções de mercadoria ao fornecedor (notas DF). */
+/** Returns of goods to the supplier (DF notes). */
 @RestController
 @RequestMapping("/api/purchases")
 public class SupplierReturnController {

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Harness de teste para navegação fluida por células estilo Excel/PHC na grelha documental.
+ * Test harness for fluid Excel/PHC-style cell navigation in the document grid.
  */
 class GridCellNavigationHarnessTest {
 

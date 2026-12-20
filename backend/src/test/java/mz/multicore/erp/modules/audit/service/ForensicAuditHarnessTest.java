@@ -84,7 +84,7 @@ class ForensicAuditHarnessTest {
         CurrentUserContext.clear();
     }
 
-    // AFF-01: Faturas canceladas > 5.000 MT ou sem motivo -> CRITICAL, caso contrário -> SUSPICIOUS
+    // AFF-01: Cancelled invoices > 5,000 MT or with no reason -> CRITICAL, otherwise -> SUSPICIOUS
     @Test
     void aff01_invoiceCancellationSeverityClassification() {
         Invoice highValueCancelled = new Invoice();
@@ -260,14 +260,14 @@ class ForensicAuditHarnessTest {
         assertThat(summary.suspiciousCount()).isEqualTo(1);
         assertThat(summary.infoCount()).isEqualTo(1);
 
-        // AFF-04: Soma de CRITICAL (8000) + SUSPICIOUS (4000) = 12.000 MT (INFO não soma no risco financeiro)
+        // AFF-04: Sum of CRITICAL (8000) + SUSPICIOUS (4000) = 12,000 MT (INFO does not count towards financial risk)
         assertThat(summary.totalFinancialRisk()).isEqualByComparingTo("12000.00");
 
-        // AFF-05: 12.000 MT fica na faixa de 10.000 a 50.000 MT -> 68%
+        // AFF-05: 12,000 MT falls in the 10,000 to 50,000 MT band -> 68%
         assertThat(summary.complianceScore()).contains("68%");
     }
 
-    // AFF-06: Geração de PDF do Dossiê Forense
+    // AFF-06: Forensic Dossier PDF generation
     @Test
     void aff06_generatePdfForensicDossier() {
         Invoice inv = new Invoice();

@@ -6,7 +6,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
-/** Quantidade devolvida de uma linha da guia (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3). */
+/** Quantity returned from a guide line (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3). */
 @Entity
 @Table(name = "site_return_lines")
 @Getter

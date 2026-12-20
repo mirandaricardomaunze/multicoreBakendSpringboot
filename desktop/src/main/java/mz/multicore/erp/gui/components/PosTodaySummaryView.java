@@ -14,8 +14,8 @@ import java.time.LocalDate;
 import java.util.function.Consumer;
 
 /**
- * Cartões de resumo KPI de vendas diárias do ponto de venda (POS).
- * Apresenta quantidade, total monetário e variação percentual vs o dia anterior.
+ * KPI summary cards for the point of sale's (POS) daily sales.
+ * Shows quantity, monetary total and percentage change vs the previous day.
  */
 public class PosTodaySummaryView {
 

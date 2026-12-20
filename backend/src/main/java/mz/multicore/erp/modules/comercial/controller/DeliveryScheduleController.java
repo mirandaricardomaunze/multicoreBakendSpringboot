@@ -30,9 +30,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * HTTP da agenda de entregas, prova de entrega e devolução na obra das guias de remessa
- * (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.4). Só delega: regras, empresa activa, perfis e auditoria vivem nos
- * serviços; a área {@code /api/comercial/delivery-guides} é da gestão em {@code ApiRolePolicy}.
+ * HTTP layer for the delivery schedule, proof of delivery and on-site return of delivery guides
+ * (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.4). Only delegates: rules, active company, roles and auditing live in the
+ * services; the {@code /api/comercial/delivery-guides} area belongs to management in {@code ApiRolePolicy}.
  */
 @RestController
 @RequestMapping("/api/comercial/delivery-guides")
@@ -57,7 +57,7 @@ public class DeliveryScheduleController {
         this.siteReturnQueryService = siteReturnQueryService;
     }
 
-    /** Agenda do dia (amanhã por omissão), opcionalmente de um só camião. */
+    /** Schedule for the day (tomorrow by default), optionally for a single truck. */
     @GetMapping("/agenda")
     public ResponseEntity<DeliveryAgendaDTO> agenda(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate day,
@@ -83,7 +83,7 @@ public class DeliveryScheduleController {
         return ResponseEntity.ok(proofService.confirm(id, request));
     }
 
-    /** Prova de entrega da guia; 204 enquanto não foi registada. */
+    /** Proof of delivery for the guide; 204 until it has been recorded. */
     @GetMapping("/{id}/proof")
     public ResponseEntity<DeliveryProofDTO> proof(@PathVariable Long id) {
         return proofService.find(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());
@@ -111,7 +111,7 @@ public class DeliveryScheduleController {
         return ResponseEntity.ok(siteReturnService.cancel(returnId, body == null ? null : body.reason()));
     }
 
-    /** Devoluções recebidas com a nota de crédito por tratar (sino da gestão). */
+    /** Returns received whose credit note is still pending (management bell). */
     @GetMapping("/site-returns/credit-note-issues")
     public ResponseEntity<List<SiteReturnDTO>> creditNoteIssues() {
         return ResponseEntity.ok(siteReturnQueryService.creditNoteIssues());

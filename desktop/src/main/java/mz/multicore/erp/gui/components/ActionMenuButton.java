@@ -6,7 +6,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.border.EmptyBorder;
 import java.awt.Font;
 
-/** Botão canónico para agrupar poucas acções secundárias relacionadas. */
+/** Canonical button that groups a few related secondary actions. */
 public class ActionMenuButton extends ModernButton {
 
     private static final int MAX_ACTIONS = 5;

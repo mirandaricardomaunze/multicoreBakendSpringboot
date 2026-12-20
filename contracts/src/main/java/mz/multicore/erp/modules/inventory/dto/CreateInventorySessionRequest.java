@@ -3,11 +3,11 @@ package mz.multicore.erp.modules.inventory.dto;
 import jakarta.validation.constraints.Size;
 
 /**
- * Pedido de abertura de sessão de inventário físico.
+ * Request to open a physical inventory session.
  * <p>
- * {@code blindCounting} mantém-se só para compatibilidade com desktops antigos e é ignorado pelo servidor:
- * quem vê os valores do sistema decide-se pelo perfil (SPEC-ICF §4.2). Os clientes novos enviam {@code false}.
- * {@code warehouseId} é obrigatório: cada inventário é de um armazém activo da empresa (SPEC-ICF §5.2).
+ * {@code blindCounting} is kept only for compatibility with old desktops and is ignored by the server:
+ * who sees the system values is decided by profile (SPEC-ICF §4.2). New clients send {@code false}.
+ * {@code warehouseId} is mandatory: each inventory belongs to an active warehouse of the company (SPEC-ICF §5.2).
  */
 public record CreateInventorySessionRequest(
         @Size(max = 255, message = "A descrição não pode exceder 255 caracteres.")
@@ -20,7 +20,7 @@ public record CreateInventorySessionRequest(
 
         Long warehouseId
 ) {
-    /** Pedidos sem armazém (desktops antigos): o servidor recusa-os com mensagem em PT-MZ. */
+    /** Requests without a warehouse (old desktops): the server refuses them with a PT-MZ message. */
     public CreateInventorySessionRequest(String description, boolean blindCounting, String categoryFilter) {
         this(description, blindCounting, categoryFilter, null);
     }

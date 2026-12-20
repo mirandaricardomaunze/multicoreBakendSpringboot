@@ -17,8 +17,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Visão consolidada do painel de TV: resumo da empresa, cartões por unidade de negócio,
- * participação nas vendas e ranking de artigos.
+ * Consolidated view of the TV dashboard: company summary, cards per business unit,
+ * share of sales and item ranking.
  */
 public final class ExecutiveTvConsolidatedViewBuilder {
 

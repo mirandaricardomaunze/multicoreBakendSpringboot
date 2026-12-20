@@ -11,8 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Copia para o computador as contas que o ecrã Material por Levantar acabou de carregar com ligação: estado e
- * prazo de todas, saldo por linha das abertas (SA-C20 §3.1). Faz chamadas HTTP: correr fora da thread da interface.
+ * Copies to the computer the accounts that the Material to Pick Up screen has just loaded with a connection: status and
+ * deadline of all, balance per line of the open ones (SA-C20 §3.1). Makes HTTP calls: run off the UI thread.
  */
 public class PickupOfflineSnapshotter {
 
@@ -47,7 +47,7 @@ public class PickupOfflineSnapshotter {
                 s.deadline(), s.status(), detail.invoiceActive(), lines);
     }
 
-    /** Conta já levantada ou anulada: basta o estado para recusar talões sem ligação. */
+    /** Account already picked up or cancelled: the status alone is enough to refuse offline slips. */
     private static PickupOfflineAccount withoutLines(PickupAccountSummaryDTO s) {
         return new PickupOfflineAccount(s.id(), s.invoiceId(), s.invoiceNumber(), s.clientId(), s.clientName(),
                 s.deadline(), s.status(), true, List.of());

@@ -8,9 +8,9 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Barra de estado no rodapé da janela principal — padrão de ERP profissional (Multicore, Primavera, Sage).
- * Mostra só o que não está noutro sítio do ecrã: produto, aviso de versão e hora.
- * Actualiza a hora a cada minuto via {@link javax.swing.Timer} interno.
+ * Status bar at the bottom of the main window, a professional ERP standard (Multicore, Primavera, Sage).
+ * Shows only what is not elsewhere on the screen: product, version notice and time.
+ * Updates the time every minute via an internal {@link javax.swing.Timer}.
  */
 public class StatusBar extends JPanel {
 
@@ -18,7 +18,7 @@ public class StatusBar extends JPanel {
     private static final int BAR_HEIGHT = 24;
 
     private final JLabel clockLabel    = slimLabel(LocalTime.now().format(TIME_FMT));
-    /** Aviso de versão nova. Fica invisível enquanto não houver nada a dizer. */
+    /** New-version notice. Stays invisible while there is nothing to say. */
     private final JLabel updateLabel   = slimLabel("");
     private final JLabel updateIcon    = iconLabel("fas-arrow-circle-up", UIHelper.ACCENT);
     private Runnable onUpdateClick;
@@ -48,7 +48,7 @@ public class StatusBar extends JPanel {
         right.add(clockLabel);
         add(right, BorderLayout.EAST);
 
-        // Centro — Identificação institucional do produto com atalho para Sobre o Sistema
+        // Centre: institutional product identification with a shortcut to About the System
         JPanel center = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
         center.setOpaque(false);
         JLabel aboutIcon = iconLabel("fas-info-circle", UIHelper.ACCENT_CYAN);
@@ -77,7 +77,7 @@ public class StatusBar extends JPanel {
         center.add(brandLabel);
         add(center, BorderLayout.CENTER);
 
-        // Timer de hora — dispara a cada minuto no EDT
+        // Time timer: fires every minute on the EDT
         new javax.swing.Timer(60_000, e -> {
             clockLabel.setText(LocalTime.now().format(TIME_FMT));
             setBackground(barBg());  // acompanha troca de tema em runtime
@@ -87,13 +87,13 @@ public class StatusBar extends JPanel {
     }
 
     /**
-     * Aviso discreto de que existe versão nova no servidor.
+     * Discreet notice that a new version exists on the server.
      *
-     * <p>Fica no rodapé e <b>não interrompe ninguém</b>: é isto que faz as lojas actualizarem,
-     * não o bloqueio. Um diálogo a meio de uma venda seria fechado sem ler; um aviso permanente
-     * é visto no fecho do dia, que é quando dá jeito actualizar.
+     * <p>It sits in the footer and <b>interrupts no one</b>: this is what makes stores update,
+     * not blocking. A dialog in the middle of a sale would be closed unread; a permanent notice
+     * is seen at end of day, which is when updating is convenient.
      *
-     * @param newVersion versão disponível no servidor; {@code null} esconde o aviso
+     * @param newVersion version available on the server; {@code null} hides the notice
      */
     public void setUpdateAvailable(String newVersion) {
         if (updateScheduled) return;

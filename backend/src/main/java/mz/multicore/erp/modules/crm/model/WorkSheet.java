@@ -37,9 +37,9 @@ public class WorkSheet extends BaseEntity {
     private BigDecimal partsCost = BigDecimal.ZERO;
 
     /**
-     * Preço/hora praticado nesta folha, gravado no momento do registo. Antes a tarifa era uma
-     * constante no código e o total da folha não explicava como lá chegou — agora sai impresso na
-     * folha e no PDF, e o técnico consegue justificá-lo ao cliente.
+     * Hourly rate applied on this sheet, stored at the time of registration. Previously the rate was a
+     * constant in the code and the sheet total did not explain how it was reached; now it is printed on the
+     * sheet and in the PDF, and the technician can justify it to the customer.
      */
     @Column(name = "hourly_rate", nullable = false)
     private BigDecimal hourlyRate = BigDecimal.ZERO;
@@ -51,9 +51,9 @@ public class WorkSheet extends BaseEntity {
     private Boolean isBilled = false;
 
     /**
-     * Folha anulada. Anular não apaga — uma folha errada tem de continuar visível com o motivo,
-     * senão o cliente pergunta pelo trabalho registado na semana passada e não há rasto nenhum.
-     * Só folhas <b>por faturar</b> podem ser anuladas.
+     * Cancelled sheet. Cancelling does not delete: a wrong sheet must stay visible with the reason,
+     * otherwise the customer asks about work recorded last week and there is no trace.
+     * Only sheets <b>not yet invoiced</b> can be cancelled.
      */
     @Column(name = "voided", nullable = false)
     private boolean voided = false;

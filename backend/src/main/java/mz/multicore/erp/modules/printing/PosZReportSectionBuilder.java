@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** Constrói secções complementares do Fecho de Caixa Z (turnos, notas/moedas e observações). */
+/** Builds the complementary sections of the Z Cash Closing (shifts, notes/coins and remarks). */
 @Component
 public class PosZReportSectionBuilder {
 

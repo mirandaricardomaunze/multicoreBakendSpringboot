@@ -21,17 +21,17 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Uma retenção da folha que ainda não foi entregue ao Estado.
- * Ver docs/RH_COMPLETO_SPEC.md §B5.
+ * A payroll withholding not yet remitted to the State.
+ * See docs/RH_COMPLETO_SPEC.md §B5.
  *
- * <p><b>O que esta tabela existe para impedir:</b> até aqui o IRPS retido e o INSS eram calculados,
- * impressos no mapa fiscal e nunca mais tocados. O dinheiro ficava na conta da empresa sem estar
- * marcado como dívida — indistinguível de dinheiro próprio. Quem o gasta não descobre o buraco no
- * mês em que o gasta; descobre no dia da entrega.
+ * <p><b>What this table exists to prevent:</b> until now the withheld IRPS and INSS were computed,
+ * printed on the tax map and never touched again. The money stayed in the company account without being
+ * marked as a debt, indistinguishable from own money. Whoever spends it does not discover the hole in
+ * the month they spend it; they discover it on the remittance day.
  *
- * <p>A obrigação é <b>por período e por tipo</b>, porque é assim que se entrega. Nasce quando a
- * folha é <b>paga</b> (é no pagamento que a retenção acontece) e fecha quando alguém a entrega,
- * com saída de tesouraria pela mesma porta do recibo.
+ * <p>The obligation is <b>per period and per type</b>, because that is how it is remitted. It arises when the
+ * payroll is <b>paid</b> (the withholding happens at payment) and closes when someone remits it,
+ * with a treasury outflow through the same door as the payslip.
  */
 @Entity
 @Table(name = "payroll_liabilities", uniqueConstraints = @UniqueConstraint(
@@ -63,8 +63,8 @@ public class PayrollLiability extends BaseEntity {
     private BigDecimal amount = BigDecimal.ZERO;
 
     /**
-     * Nulo enquanto o prazo legal não estiver configurado (§6). A obrigação nasce na mesma: não
-     * saber o prazo nunca foi razão para perder o rasto do dinheiro.
+     * Null while the legal deadline is not configured (§6). The obligation is created anyway: not
+     * knowing the deadline was never a reason to lose track of the money.
      */
     @Column(name = "due_date")
     private LocalDate dueDate;
@@ -87,14 +87,14 @@ public class PayrollLiability extends BaseEntity {
     }
 
     /**
-     * Já passou do prazo. Derivado da data contra "hoje", nunca gravado — mesma lição da caducidade
-     * da cotação e do contrato: sem agendador nocturno e sem linhas desactualizadas entre passagens.
+     * Past the deadline. Derived from the date against "today", never stored; same lesson as the expiry
+     * of the quotation and the contract: no nightly scheduler and no stale rows between runs.
      */
     public boolean isOverdue(LocalDate today) {
         return isPending() && dueDate != null && today != null && today.isAfter(dueDate);
     }
 
-    /** Dias até ao prazo; nulo quando o prazo não está configurado. */
+    /** Days until the deadline; null when the deadline is not configured. */
     public Long daysUntilDue(LocalDate today) {
         if (dueDate == null || today == null) {
             return null;

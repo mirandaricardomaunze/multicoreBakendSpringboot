@@ -17,13 +17,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Orquestrador tenant-scoped das retenções da folha salarial (IRPS e INSS).
- * Ver docs/RH_COMPLETO_SPEC.md §B5.
+ * Tenant-scoped orchestrator of payroll withholdings (IRPS and INSS).
+ * See docs/RH_COMPLETO_SPEC.md §B5.
  */
 @Service
 public class PayrollLiabilityService {
 
-    /** Antecedência com que um prazo de entrega passa a ser avisado. */
+    /** Lead time with which a remittance deadline starts to be flagged. */
     public static final int DUE_ALERT_DAYS = 7;
 
     private final PayrollLiabilityLifecycleService lifecycleService;
@@ -36,7 +36,7 @@ public class PayrollLiabilityService {
         this.queryService = queryService;
     }
 
-    /** Construtor retrocompatível preservado para testes e integrações existentes. */
+    /** Backward-compatible constructor kept for existing tests and integrations. */
     public PayrollLiabilityService(PayrollLiabilityRepository liabilityRepository,
                                    PayslipRepository payslipRepository,
                                    CompanyLookup companyLookup,

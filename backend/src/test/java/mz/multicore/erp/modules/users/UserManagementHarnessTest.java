@@ -79,7 +79,7 @@ class UserManagementHarnessTest {
         assertEquals(1, users.size());
         assertEquals("vendedor", users.get(0).getUsername());
 
-        // Com utilizador não admin lança exceção
+        // With a non-admin user it throws an exception
         CurrentUserContext.setCurrentUser("vendedor", "SELLER");
         assertThrows(BusinessRuleException.class, () -> appUserService.getAllUsers());
     }

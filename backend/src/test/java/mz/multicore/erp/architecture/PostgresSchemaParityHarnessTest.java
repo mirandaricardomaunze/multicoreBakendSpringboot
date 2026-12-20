@@ -22,14 +22,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Compara o schema nascido das migrações com o que as entidades exigem, em PostgreSQL real.
- * Corre através de scripts/verify-backup-restore.ps1. Ver POSTGRES_SCHEMA_PARITY_SPEC.
+ * Compares the schema produced by the migrations with what the entities require, on a real PostgreSQL.
+ * Runs through scripts/verify-backup-restore.ps1. See POSTGRES_SCHEMA_PARITY_SPEC.
  */
 @EnabledIfEnvironmentVariable(named = "MULTICORE_RESTORE_TEST_PORT", matches = "[0-9]+")
 class PostgresSchemaParityHarnessTest {
     private static final String MIGRATED = "multicore_parity_migrated";
     private static final String ENTITIES = "multicore_parity_entities";
-    /** NOT NULL só na BD: os serviços preenchem sempre estes campos. Ver SPEC §4. */
+    /** NOT NULL only in the DB: the services always fill in these fields. See SPEC §4. */
     private static final Set<String> NOT_NULL_ALLOWED = Set.of(
             "store_vouchers.created_by", "subscriptions.monthly_price");
     private static final Pattern CHECK_COLUMN = Pattern.compile("\\(+(\\w+)\\)::text");
@@ -41,7 +41,7 @@ class PostgresSchemaParityHarnessTest {
 
     @Test
     void pg02a05_migracoesCorrespondemAsEntidades() throws Exception {
-        // Recusa uma instancia que nao seja exactamente a criada pelo guiao de validacao.
+        // Refuses an instance that is not exactly the one created by the validation script.
         try (var connection = connect("postgres"); var statement = connection.createStatement()) {
             try (var result = statement.executeQuery("SHOW data_directory")) {
                 assertTrue(result.next());

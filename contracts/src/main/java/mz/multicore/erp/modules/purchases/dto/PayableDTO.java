@@ -6,9 +6,9 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
 /**
- * Conta a pagar a fornecedor: fatura de compra com saldo em dívida. Total, pago e dívida estão na moeda do
- * documento; {@code baseTotalAmount} e {@code baseOutstanding} são o equivalente em moeda base, ao câmbio do
- * documento (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.3).
+ * Supplier account payable: purchase invoice with an outstanding balance. Total, paid and debt are in the
+ * document's currency; {@code baseTotalAmount} and {@code baseOutstanding} are the base-currency equivalent, at the
+ * document's exchange rate (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.3).
  */
 public record PayableDTO(
         Long purchaseId,
@@ -29,7 +29,7 @@ public record PayableDTO(
         String supplierInvoiceNumber,
         LocalDate dueDate
 ) {
-    /** Anterior à factura do fornecedor. */
+    /** Predates the supplier invoice. */
     public PayableDTO(Long purchaseId, String purchaseNumber, Long supplierId, String supplierName,
                       BigDecimal totalAmount, BigDecimal amountPaid, BigDecimal outstanding, LocalDateTime purchaseDate,
                       Long businessUnitId, String businessUnitName, String currency, BigDecimal exchangeRate,
@@ -38,7 +38,7 @@ public record PayableDTO(
                 businessUnitId, businessUnitName, currency, exchangeRate, baseTotalAmount, baseOutstanding, null, null);
     }
 
-    /** Dias depois do vencimento (0 se ainda dentro do prazo ou sem vencimento). */
+    /** Days past the due date (0 if still within the term or with no due date). */
     public int daysOverdue(LocalDate reference) {
         return dueDate == null || !reference.isAfter(dueDate) ? 0 : (int) ChronoUnit.DAYS.between(dueDate, reference);
     }

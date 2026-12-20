@@ -1,7 +1,6 @@
 package mz.multicore.erp.gui;
 
 import mz.multicore.erp.gui.components.UIHelper;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -21,15 +20,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Teste de Homologação e Harness para SPEC-DTI-001:
- * Duplo Clique e Atalhos de Teclado Universais nas Tabelas de Documentos.
+ * Acceptance Test and Harness for SPEC-DTI-001:
+ * Double Click and Universal Keyboard Shortcuts on Document Tables.
  */
 public class DocumentTableInteractionHarnessTest {
-
-    @BeforeAll
-    static void initHeadless() {
-        System.setProperty("java.awt.headless", "true");
-    }
 
     private static Path resolvePath(String relativePath) {
         Path p = Path.of(relativePath);
@@ -140,7 +134,7 @@ public class DocumentTableInteractionHarnessTest {
         saveAction.actionPerformed(new ActionEvent(table, ActionEvent.ACTION_PERFORMED, "save"));
         assertEquals(1, saveCount.get(), "Gravar documento deve ter sido chamado 1 vez");
 
-        // 4. Disparar acção de Remover quando NÃO está a editar célula
+        // 4. Trigger the Remove action when NOT editing a cell
         Action removeAction = am.get("gridRemoveLine");
         assertNotNull(removeAction);
         removeAction.actionPerformed(new ActionEvent(table, ActionEvent.ACTION_PERFORMED, "remove"));
@@ -163,7 +157,7 @@ public class DocumentTableInteractionHarnessTest {
         var listeners = table.getMouseListeners();
         var listener = listeners[listeners.length - 1];
 
-        // Disparar clique simples — NÃO deve disparar
+        // Trigger a single click: it must NOT fire
         MouseEvent singleClick = new MouseEvent(table, MouseEvent.MOUSE_CLICKED, System.currentTimeMillis(),
                 0, 10, 10, 1, false, MouseEvent.BUTTON1);
         listener.mouseClicked(singleClick);

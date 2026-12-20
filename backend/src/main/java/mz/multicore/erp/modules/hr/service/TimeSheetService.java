@@ -24,7 +24,7 @@ import java.util.Optional;
 @Service
 public class TimeSheetService {
 
-    /** Falta nascida do ponto e ainda por explicar. Não desconta — só as UNJUSTIFIED descontam. */
+    /** Absence created from time tracking and not yet explained. Not deducted; only UNJUSTIFIED ones are. */
     public static final String PENDING_JUSTIFICATION = "PENDING_JUSTIFICATION";
 
     private final TimeEntryRegistrationService registrationService;
@@ -40,7 +40,7 @@ public class TimeSheetService {
         this.periodCoordinator = periodCoordinator;
     }
 
-    /** Construtor para retrocompatibilidade com testes legados. */
+    /** Constructor for backward compatibility with legacy tests. */
     public TimeSheetService(TimeEntryRepository timeEntryRepository,
                             TimeSheetRepository timeSheetRepository,
                             WorkScheduleRepository workScheduleRepository,

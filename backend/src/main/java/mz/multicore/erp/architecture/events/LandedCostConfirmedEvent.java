@@ -5,15 +5,15 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Documento "Custos de Importação" confirmado, com os valores do lançamento já em moeda base
+ * Confirmed "Custos de Importação" document, with the entry amounts already in base currency
  * (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.4).
  *
- * @param stockAmount parte do custo que subiu o custo médio do stock existente (débito 3201)
- * @param soldAmount  parte do custo já vendida (débito 6101)
- * @param vatAmount   IVA aduaneiro e IVA dos serviços (débito 2432)
- * @param payables    dívida de cada linha ao seu fornecedor, em moeda base (crédito 2201)
- * @param soldByWarehouse parte vendida repartida pelo armazém de cada compra (CC-05): cada parte vai a 6101 no centro
- *                    desse armazém; vazia lança {@code soldAmount} inteiro no centro por omissão
+ * @param stockAmount part of the cost that raised the average cost of existing stock (debit 3201)
+ * @param soldAmount  part of the cost already sold (debit 6101)
+ * @param vatAmount   customs VAT and VAT on services (debit 2432)
+ * @param payables    debt of each line to its supplier, in base currency (credit 2201)
+ * @param soldByWarehouse sold part split by the warehouse of each purchase (CC-05): each part goes to 6101 in the cost centre
+ *                    of that warehouse; empty books the whole {@code soldAmount} in the default centre
  */
 public record LandedCostConfirmedEvent(
         Long companyId,
@@ -31,16 +31,16 @@ public record LandedCostConfirmedEvent(
         soldByWarehouse = soldByWarehouse == null ? List.of() : List.copyOf(soldByWarehouse);
     }
 
-    /** Documento sem repartição por armazém (parte vendida no centro por omissão). */
+    /** Document without a split by warehouse (sold part goes to the default centre). */
     public LandedCostConfirmedEvent(Long companyId, Long documentId, String documentNumber, LocalDate date,
                                     BigDecimal stockAmount, BigDecimal soldAmount, BigDecimal vatAmount,
                                     List<Payable> payables) {
         this(companyId, documentId, documentNumber, date, stockAmount, soldAmount, vatAmount, payables, List.of());
     }
 
-    /** Parte de um valor que pertence a um armazém ({@code warehouseId} pode ser {@code null}: centro por omissão). */
+    /** Part of an amount that belongs to a warehouse ({@code warehouseId} may be {@code null}: default centre). */
     public record WarehouseShare(Long warehouseId, BigDecimal amount) {}
 
-    /** Dívida de uma linha de custo: número {@code <CI>-n}, fornecedor e total com IVA em moeda base. */
+    /** Debt of a cost line: number {@code <CI>-n}, supplier and total including VAT in base currency. */
     public record Payable(String number, String supplierName, BigDecimal amount) {}
 }

@@ -20,7 +20,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
-/** Cliente HTTP para o ponto de venda ({@code /api/pos}) + recibo/fecho-Z em PDF. */
+/** HTTP client for the point of sale ({@code /api/pos}) + receipt/Z-close as PDF. */
 @Component
 @Profile("desktop")
 public class POSApiClient {
@@ -31,7 +31,7 @@ public class POSApiClient {
         this.clientFactory = clientFactory;
     }
 
-    /** Sessão de caixa aberta do operador, ou vazio se não houver (204 do servidor). */
+    /** The operator's open cash session, or empty if there is none (server 204). */
     public Optional<TillSessionDTO> getActiveSession(String operator, Long companyId) {
         return Optional.ofNullable(clientFactory.authenticatedClient().get(
                 "/api/pos/sessions/active?operator=" + enc(operator) + "&companyId=" + companyId,
@@ -57,7 +57,7 @@ public class POSApiClient {
                 new CashMovementRequest(type, amount, description), TillMovementDTO.class);
     }
 
-    /** Finaliza a venda e devolve o documento emitido (id, número e total para recibo/mensagem). */
+    /** Finalises the sale and returns the issued document (id, number and total for receipt/message). */
     public InvoiceDTO checkout(POSCheckoutRequest request) {
         return clientFactory.authenticatedClient().post("/api/pos/checkout", request, InvoiceDTO.class);
     }
@@ -88,12 +88,12 @@ public class POSApiClient {
         return clientFactory.authenticatedClient().getBytes("/api/print/pos-voucher/code/" + enc(code.trim().toUpperCase()));
     }
 
-    /** Pagamento posterior (fiado) de uma fatura em dívida. */
+    /** Later payment (on credit) of an invoice in debt. */
     public void registerLatePayment(Long invoiceId, PosPaymentRequest request) {
         clientFactory.authenticatedClient().post("/api/pos/invoices/" + invoiceId + "/late-payment", request);
     }
 
-    /** Valor entregue e troco gravados em cada venda indicada. */
+    /** Amount tendered and change saved on each given sale. */
     public java.util.List<mz.multicore.erp.modules.pos.dto.PosSalePaymentSummaryDTO> getSalePaymentSummaries(
             java.util.List<Long> invoiceIds) {
         if (invoiceIds == null || invoiceIds.isEmpty()) return java.util.List.of();
@@ -102,7 +102,7 @@ public class POSApiClient {
                 mz.multicore.erp.modules.pos.dto.PosSalePaymentSummaryDTO.class);
     }
 
-    /** Recibo da venda em PDF ({@code /api/print/receipt/{invoiceId}}). */
+    /** Sale receipt as PDF ({@code /api/print/receipt/{invoiceId}}). */
     public byte[] renderReceipt(Long invoiceId) {
         return clientFactory.authenticatedClient().getBytes("/api/print/receipt/" + invoiceId);
     }
@@ -112,13 +112,13 @@ public class POSApiClient {
         return clientFactory.authenticatedClient().getBytes("/api/print/pos-z-report/" + sessionId);
     }
 
-    /** Dados calculados do Relatório Z de uma sessão. */
+    /** Calculated data of a session's Z Report. */
     public mz.multicore.erp.modules.pos.dto.PosZReportDTO getZReport(Long sessionId) {
         return clientFactory.authenticatedClient().get("/api/pos/sessions/" + sessionId + "/z-report",
                 mz.multicore.erp.modules.pos.dto.PosZReportDTO.class);
     }
 
-    /** Histórico de sessões de caixa da empresa. */
+    /** History of the company's cash sessions. */
     public java.util.List<mz.multicore.erp.modules.pos.dto.PosSessionSummaryDTO> getSessionsHistory(Long companyId) {
         mz.multicore.erp.modules.pos.dto.PosSessionSummaryDTO[] arr = clientFactory.authenticatedClient().get(
                 "/api/pos/sessions/history?companyId=" + companyId,
@@ -126,7 +126,7 @@ public class POSApiClient {
         return arr != null ? java.util.Arrays.asList(arr) : java.util.Collections.emptyList();
     }
 
-    /** Inicia solicitação de pagamento móvel Push USSD (M-Pesa ou e-Mola). */
+    /** Starts a Push USSD mobile payment request (M-Pesa or e-Mola). */
     public mz.multicore.erp.modules.pos.dto.MobilePaymentResponse initiateMobilePayment(
             mz.multicore.erp.modules.pos.dto.InitiateMobilePaymentRequest request) {
         return clientFactory.authenticatedClient().post("/api/pos/mobile-payment/initiate",
@@ -141,7 +141,7 @@ public class POSApiClient {
         return clientFactory.authenticatedClient().get(url, mz.multicore.erp.modules.pos.dto.MobilePaymentStatusResponse.class);
     }
 
-    /** Troca o PIN de um gerente por uma autorização de desconto para a venda em curso. */
+    /** Exchanges a manager's PIN for a discount authorisation for the sale in progress. */
     public mz.multicore.erp.modules.pos.dto.DiscountAuthorizationDTOs.Response authorizeDiscount(String pin, BigDecimal percent) {
         return clientFactory.authenticatedClient().post("/api/pos/discount-authorization",
                 new mz.multicore.erp.modules.pos.dto.DiscountAuthorizationDTOs.Request(pin, percent),
@@ -154,7 +154,7 @@ public class POSApiClient {
                 mz.multicore.erp.modules.pos.dto.MobilePaymentAvailabilityDTO.class);
     }
 
-    /** Força conclusão para modo de demonstração e testes. */
+    /** Forces completion for demonstration and test mode. */
     public mz.multicore.erp.modules.pos.dto.MobilePaymentStatusResponse simulateCompleteMobilePayment(
             String transactionId, Long companyId, boolean approve) {
         String url = "/api/pos/mobile-payment/" + enc(transactionId) + "/simulate-complete?approve=" + approve
@@ -172,7 +172,7 @@ public class POSApiClient {
                 request, mz.multicore.erp.modules.pos.dto.ShiftReconciliationDTO.class);
     }
 
-    /** Lista reconciliações de passagem de turno de uma sessão. */
+    /** Lists the shift-handover reconciliations of a session. */
     public java.util.List<mz.multicore.erp.modules.pos.dto.ShiftReconciliationDTO> getShiftReconciliations(Long sessionId) {
         mz.multicore.erp.modules.pos.dto.ShiftReconciliationDTO[] arr = clientFactory.authenticatedClient().get(
                 "/api/pos/sessions/" + sessionId + "/shift-reconciliations",

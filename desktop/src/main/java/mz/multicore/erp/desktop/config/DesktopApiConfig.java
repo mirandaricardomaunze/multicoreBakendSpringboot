@@ -10,15 +10,15 @@ public record DesktopApiConfig(String baseUrl) {
         baseUrl = normalize(baseUrl);
     }
 
-    /** Nome fixo com que o instalador é publicado em {@code <servidor>/downloads/}. */
+    /** Fixed name under which the installer is published in {@code <servidor>/downloads/}. */
     public static final String INSTALLER_FILE = "Multicore-instalador.exe";
 
-    /** Onde os postos descarregam a versão nova: o próprio servidor, a pasta servida pelo Caddy. */
+    /** Where the workstations download the new version: the server itself, the folder served by Caddy. */
     public String installerUrl() {
         return baseUrl + "/downloads/" + INSTALLER_FILE;
     }
 
-    /** Nome fixo do manifesto (versão, SHA-256, tamanho) publicado ao lado do instalador. */
+    /** Fixed name of the manifest (version, SHA-256, size) published next to the installer. */
     public static final String MANIFEST_FILE = "Multicore-instalador.json";
 
     public String manifestUrl() {

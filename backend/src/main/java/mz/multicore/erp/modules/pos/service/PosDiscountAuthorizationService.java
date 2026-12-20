@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Autorizações de desconto dadas por PIN: valem uma venda, nesta empresa e até à percentagem aprovada. */
+/** Discount authorizations given by PIN: valid for one sale, in this company and up to the approved percentage. */
 @Service
 public class PosDiscountAuthorizationService {
 
@@ -24,7 +24,7 @@ public class PosDiscountAuthorizationService {
         return token;
     }
 
-    /** Gasta a autorização e devolve quem a deu. */
+    /** Consumes the authorization and returns who gave it. */
     public String consume(String token, Long companyId, BigDecimal percent) {
         Grant grant = token == null ? null : grants.remove(token);
         if (grant == null || !grant.companyId().equals(companyId) || grant.expiresAt().isBefore(Instant.now())

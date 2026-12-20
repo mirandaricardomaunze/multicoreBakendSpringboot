@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
-/** Fotografia completa editável de uma transferência ainda em rascunho. */
+/** Full editable snapshot of a transfer that is still a draft. */
 public record UpdateStockTransferRequest(
         @NotNull Long version,
         @NotNull Long originWarehouseId,
@@ -23,7 +23,7 @@ public record UpdateStockTransferRequest(
         String driverName,
         @Size(max = 30, message = "A matrícula do veículo deve ter no máximo 30 caracteres.")
         String vehiclePlate,
-        /** Exige confirmação de recepção no destino. Nulo = mantém falso (fluxo de 1 passo). */
+        /** Requires receipt confirmation at the destination. Null = stays false (1-step flow). */
         Boolean requiresReceipt
 ) {
     public UpdateStockTransferRequest {

@@ -9,7 +9,7 @@ import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
-/** Construtores de layout puros do formulário POS. */
+/** Pure layout builders for the POS form. */
 final class PosLayout {
     static final int CART_COMFORTABLE_WIDTH = 620;
     static final int ROOT_VERTICAL_MARGIN = 14;
@@ -45,7 +45,7 @@ final class PosLayout {
         return Math.max(2, (viewportWidth + CATALOG_GRID_GAP) / (CATALOG_CARD_MIN_WIDTH + CATALOG_GRID_GAP));
     }
 
-    /** Grelha que acompanha a largura visível, para o catálogo nunca precisar de deslocação horizontal. */
+    /** Grid that follows the visible width, so the catalogue never needs horizontal scrolling. */
     static JPanel catalogGrid() {
         return new CatalogGrid();
     }
@@ -59,13 +59,13 @@ final class PosLayout {
         return noTaxId ? name : name + " (" + taxId + ")";
     }
 
-    /** O login só é trocado pelo nome quando a sessão é do próprio utilizador. */
+    /** The login is only swapped for the name when the session belongs to the user themselves. */
     static String operatorLabel(String operator, String username, String displayName) {
         boolean own = operator != null && operator.equals(username);
         return own && displayName != null && !displayName.isBlank() ? displayName : operator;
     }
 
-    /** O texto cortado de um selector fica disponível por inteiro na dica. */
+    /** The truncated text of a selector is available in full in the tooltip. */
     static void showSelectionInTooltip(JComboBox<String> combo) {
         combo.addItemListener(e -> combo.setToolTipText((String) combo.getSelectedItem()));
     }
@@ -112,15 +112,15 @@ final class PosLayout {
         return p;
     }
 
-    /** Campo de pesquisa com ícone de lupa vectorial **dentro** do input (caixa única, aspecto profissional). */
+    /** Search field with a vector magnifier icon **inside** the input (single box, professional look). */
     static JPanel searchRow(JTextField field) {
         return iconInputBox("fas-search", 13, UIHelper.TEXT_MUTED, field);
     }
 
     /**
-     * Campo de texto de altura única ({@code FORM_CONTROL_HEIGHT}) com um ícone vectorial **dentro**
-     * do input, à esquerda. Base de {@link #searchRow} (lupa) e do campo de código de barras
-     * (`fas-barcode`), para todos alinharem com os combos do cabeçalho.
+     * Single-height text field ({@code FORM_CONTROL_HEIGHT}) with a vector icon **inside**
+     * the input, on the left. Basis for {@link #searchRow} (magnifier) and the barcode field
+     * (`fas-barcode`), so they all align with the header combos.
      */
     static JPanel iconInputBox(String iconCode, int iconSize, Color iconColor, JTextField field) {
         JPanel box = new JPanel(new BorderLayout(8, 0)) {
@@ -140,8 +140,8 @@ final class PosLayout {
         JLabel icon = new JLabel(UIHelper.icon(iconCode, iconSize, iconColor));
         box.add(icon, BorderLayout.WEST);
 
-        // O campo herda o aspecto da caixa: sem borda/fundo próprios para o ícone parecer dentro do
-        // input. O realce de foco vive na CAIXA (o campo opta por não desenhar a sua borda de foco).
+        // The field inherits the box's look: no border/background of its own so the icon looks inside the
+        // input. The focus highlight lives on the BOX (the field opts out of drawing its own focus border).
         field.putClientProperty("noFocusBorder", Boolean.TRUE);
         field.setBorder(new EmptyBorder(Spacing.XS, Spacing.SM, Spacing.XS, 0));
         field.setOpaque(false);

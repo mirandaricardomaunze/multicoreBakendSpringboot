@@ -188,7 +188,7 @@ public class HRPanel extends JPanel {
         UIHelper.styleScrollPane(scroll);
 
         TableQuickPeekController peekController = TableQuickPeekController.install(employeesTable, card, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             peek.setHeaderIcon("fas-user-tie", UIHelper.ACCENT_BLUE);
             peek.setTitle(String.valueOf(employeesModel.getValueAt(row, 1)));
             peek.setSubtitle("Nº " + employeesModel.getValueAt(row, 0) + " • " + employeesModel.getValueAt(row, 5));

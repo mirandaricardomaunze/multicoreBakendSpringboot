@@ -9,9 +9,9 @@ import java.math.BigDecimal;
 import java.util.function.Function;
 
 /**
- * Fachada estável dos helpers de formulário usados por {@link UIHelper}.
- * A composição visual vive em {@link UiFormComponentStyler} e a recolha/filtragem
- * de texto em {@link UiTextInputSupport}.
+ * Stable facade of the form helpers used by {@link UIHelper}.
+ * The visual composition lives in {@link UiFormComponentStyler} and the collection/filtering
+ * of text in {@link UiTextInputSupport}.
  */
 final class UiFormControlAndFormatSupport {
     private UiFormControlAndFormatSupport() {}

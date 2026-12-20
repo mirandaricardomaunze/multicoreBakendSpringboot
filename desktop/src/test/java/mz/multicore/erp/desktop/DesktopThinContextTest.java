@@ -13,9 +13,9 @@ import javax.sql.DataSource;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Prova a arquitetura de <b>cliente-fino</b>: o contexto Spring do desktop arranca
- * <b>sem base de dados</b> e <b>sem os serviços/repositórios de backend</b> — só a UI
- * e os clientes HTTP. É esta propriedade que permite fechar o PostgreSQL ao exterior.
+ * Proves the <b>thin-client</b> architecture: the desktop Spring context starts
+ * <b>without a database</b> and <b>without the backend services/repositories</b>, only the UI
+ * and the HTTP clients. This property is what allows PostgreSQL to be closed off from the outside.
  */
 @SpringBootTest(classes = DesktopApplication.class, webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("desktop")
@@ -26,16 +26,17 @@ class DesktopThinContextTest {
 
     @Test
     void desktopContextLoadsWithoutDatabaseOrBackendServices() {
-        // 1. Nenhum DataSource — o desktop não liga à base de dados.
+        // 1. No DataSource: the desktop does not connect to the database.
         assertThat(context.getBeanNamesForType(DataSource.class))
                 .as("o desktop cliente-fino não deve ter DataSource")
                 .isEmpty();
 
-        // 2. Os clientes HTTP existem — a UI consegue falar com o backend.
-        assertThat(context.getBeansOfType(ComercialApiClient.class)).isNotEmpty();
-        assertThat(context.getBeansOfType(POSApiClient.class)).isNotEmpty();
+        // 2. The HTTP clients exist, so the UI can talk to the backend. Bean names (String[]) instead of
+        // getBeansOfType: assertThat(Map<String, X>) made javac's overload inference fail intermittently.
+        assertThat(context.getBeanNamesForType(ComercialApiClient.class)).isNotEmpty();
+        assertThat(context.getBeanNamesForType(POSApiClient.class)).isNotEmpty();
 
-        // 3. Nenhum serviço/repositório de backend foi carregado no contexto do desktop.
+        // 3. No backend service/repository was loaded into the desktop context.
         assertThat(context.containsBean("comercialService")).isFalse();
         assertThat(context.containsBean("inventoryService")).isFalse();
         assertThat(context.containsBean("POSService")).isFalse();

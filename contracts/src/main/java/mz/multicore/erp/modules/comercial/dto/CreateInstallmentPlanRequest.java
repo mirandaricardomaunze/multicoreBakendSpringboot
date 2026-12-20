@@ -11,7 +11,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Pedido de criação ou reestruturação de plano de vencimentos fracionados.
+ * Request to create or restructure an instalment plan.
  */
 public record CreateInstallmentPlanRequest(
         @NotNull @Positive Long invoiceId,

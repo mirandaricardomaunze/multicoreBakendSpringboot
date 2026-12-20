@@ -14,8 +14,8 @@ import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.SourceDataLine;
 
 /**
- * Motor Singleton de feedback sonoro sintetizado em tempo real para o POS.
- * Gera tons sintetizados em memória PCM sem depender de ficheiros externos.
+ * Singleton engine of real-time synthesized sound feedback for the POS.
+ * Generates tones synthesized in PCM memory without depending on external files.
  */
 public class PosAudioFeedbackEngine {
 

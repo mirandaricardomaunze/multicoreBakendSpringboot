@@ -12,7 +12,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Painel de histórico e auditoria de aprovações com filtros semânticos e Quick Peek. */
+/** Approval history and audit panel with semantic filters and Quick Peek. */
 public class ApprovalsHistoryView extends JPanel {
 
     private final DefaultTableModel historyModel;
@@ -42,7 +42,7 @@ public class ApprovalsHistoryView extends JPanel {
         UIHelper.styleScrollPane(historyScroll);
 
         TableQuickPeekController.install(historyTable, historyCard, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             peek.setHeaderIcon("fas-history", UIHelper.ACCENT_BLUE);
             peek.setTitle(String.valueOf(historyModel.getValueAt(row, 1)));
             peek.setSubtitle("Data: " + historyModel.getValueAt(row, 0));

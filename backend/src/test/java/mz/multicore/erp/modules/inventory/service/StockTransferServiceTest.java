@@ -42,9 +42,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes da máquina de estados da guia de transferência. Foco: o stock só sai na APROVAÇÃO,
- * só MANAGER/ADMIN aprovam/rejeitam, e rejeitar/cancelar nunca movem stock. Repositórios e
- * FEFO mockados — não levanta o Spring.
+ * Tests of the transfer note state machine. Focus: stock only leaves on APPROVAL,
+ * only MANAGER/ADMIN approve/reject, and rejecting/cancelling never moves stock. Repositories and
+ * FEFO mocked; does not start Spring.
  */
 class StockTransferServiceTest {
 
@@ -77,7 +77,7 @@ class StockTransferServiceTest {
         documentNumberService = mock(DocumentNumberService.class);
         auditLogService = mock(AuditLogService.class);
 
-        // A transferência anuncia o desfecho por evento, para o inventário não passar a conhecer o
+        // The transfer announces the outcome through an event, so that inventory does not come to know the
         // comercial (ver StockTransferResolvedEvent). Aqui basta um publicador mudo.
         eventPublisher = mock(org.springframework.context.ApplicationEventPublisher.class);
 
@@ -137,7 +137,7 @@ class StockTransferServiceTest {
         StockTransferDTO dto = service.create(request(new BigDecimal("5")));
 
         assertEquals(TransferStatus.DRAFT.name(), dto.status());
-        // O stock NÃO se move na criação.
+        // Stock does NOT move on creation.
         verify(productBatchService, never()).consumeFEFO(any(), any(), any());
         verify(stockMovementRepository, never()).save(any());
     }
@@ -211,9 +211,9 @@ class StockTransferServiceTest {
         when(documentNumberService.next(any())).thenReturn("TRF-2026/1");
         when(transferRepository.save(any(StockTransfer.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        // Instalação anterior aos lotes (e a base de demonstração): stocks preenchido, lotes vazios.
-        // Os lotes são materializados preguiçosamente na primeira saída, por isso perguntar só a
-        // eles dava zero em stock que existe — e a guia era recusada por falta do que lá estava.
+        // Installation predating batches (and the demo database): stocks populated, batches empty.
+        // Batches are materialized lazily on the first outflow, so asking only
+        // them gave zero for stock that exists, and the note was refused for lack of what was actually there.
         when(productBatchService.sumQuantity(100L, 10L)).thenReturn(BigDecimal.ZERO);
         Stock legacy = new Stock();
         legacy.setQuantity(new BigDecimal("85"));
@@ -352,7 +352,7 @@ class StockTransferServiceTest {
         assertEquals("joao", dto.approvedBy());
         verify(productBatchService).consumeFEFO(product, origin, new BigDecimal("5"));
         verify(productBatchService).addToBatch(eq(product), eq(destination), eq("LOTE-A"), any(), eq(new BigDecimal("5")));
-        // Dois movimentos TRANSFER por lote: saída na origem + entrada no destino.
+        // Two TRANSFER movements per batch: outflow at the source + inflow at the destination.
         verify(stockMovementRepository, times(2)).save(any());
     }
 

@@ -15,8 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Diálogo para visualização, rastreio e reimpressão de Manifestos de Carga.
- * Ver {@code docs/MANIFESTO_CARGA_ROTAS_SPEC.md}.
+ * Dialog for viewing, tracking and reprinting Cargo Manifests.
+ * See {@code docs/MANIFESTO_CARGA_ROTAS_SPEC.md}.
  */
 public class FleetManifestsViewDialog {
 

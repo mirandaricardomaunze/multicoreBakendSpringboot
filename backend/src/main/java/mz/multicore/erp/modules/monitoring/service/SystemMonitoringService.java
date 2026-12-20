@@ -18,8 +18,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Serviço de observabilidade e diagnóstico em tempo real do Multicore ERP.
- * Orquestrador desacoplado delegando a recolha de telemetria e geração de relatórios.
+ * Real-time observability and diagnostics service of Multicore ERP.
+ * Decoupled orchestrator delegating telemetry collection and report generation.
  */
 @Service
 public class SystemMonitoringService {
@@ -43,7 +43,7 @@ public class SystemMonitoringService {
         this.serverVersion = serverVersion;
     }
 
-    /** Construtor retrocompatível para testes legados e configurações manuais. */
+    /** Backward-compatible constructor for legacy tests and manual configurations. */
     public SystemMonitoringService(
             DataSource dataSource,
             ScheduledBackupService scheduledBackupService,

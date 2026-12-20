@@ -9,7 +9,7 @@ import java.awt.*;
 import java.lang.reflect.InvocationTargetException;
 import java.util.function.Supplier;
 
-/** Janelas do login reforçado. O login corre em segundo plano, por isso cada uma volta ao EDT. */
+/** Windows of the hardened login. Login runs in the background, so each one returns to the EDT. */
 final class LoginSecurityPrompts implements AuthApiClient.SecurityPrompts {
 
     private final Window owner;

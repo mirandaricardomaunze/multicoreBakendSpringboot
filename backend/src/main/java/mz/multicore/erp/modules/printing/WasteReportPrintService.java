@@ -15,7 +15,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Fachada para emissão PDF A4 do Relatório de Quebras e Perdas de Stock. */
+/** Facade for issuing the Stock Breakage and Loss Report as an A4 PDF. */
 @Service
 public class WasteReportPrintService {
 
@@ -35,7 +35,7 @@ public class WasteReportPrintService {
         this.documentRenderer = documentRenderer;
     }
 
-    /** Construtor retrocompatível preservado para testes e integrações existentes. */
+    /** Backward-compatible constructor kept for existing tests and integrations. */
     public WasteReportPrintService(StockWasteLookup wasteLookup,
                                    StockWasteService wasteService,
                                    CompanyService companyService) {

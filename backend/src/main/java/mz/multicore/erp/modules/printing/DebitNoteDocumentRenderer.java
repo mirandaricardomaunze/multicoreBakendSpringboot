@@ -22,18 +22,18 @@ public class DebitNoteDocumentRenderer {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private final DocumentConfigService documentConfigService;
 
-    /** {@code documentConfigService} nulo (testes sem Spring) imprime com o modelo por omissão. */
+    /** A null {@code documentConfigService} (tests without Spring) prints with the default template. */
     public DebitNoteDocumentRenderer(DocumentConfigService documentConfigService) {
         this.documentConfigService = documentConfigService;
     }
 
-    /** Usa o modelo actual da empresa, também nas 2.ª vias de notas antigas (SPEC §3.3). */
+    /** Uses the company's current template, also on 2nd copies of old notes (SPEC §3.3). */
     public byte[] render(DebitNote note, List<String> copies) {
         return render(note, copies, documentConfigService == null ? null
                 : documentConfigService.getTemplate(note.getCompany().getId(), DocumentType.COMMERCIAL));
     }
 
-    /** Vias A4 com o modelo actual da empresa (DT-04). */
+    /** A4 copies using the company's current template (DT-04). */
     public byte[] render(DebitNote note, List<String> copies, DocumentTemplateDTO template) {
         return PdfDocumentBuilder.buildA4(doc -> {
             for (int i = 0; i < copies.size(); i++) {

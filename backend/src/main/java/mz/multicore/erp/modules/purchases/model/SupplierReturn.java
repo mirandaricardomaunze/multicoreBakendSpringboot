@@ -10,8 +10,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Devolução de mercadoria ao fornecedor (série interna DF). As quantidades devolvidas ficam nas linhas da compra
- * ({@link PurchaseLine#getReturnedQuantity()}); este documento guarda os totais para a dívida, a contabilidade e o IVA.
+ * Return of goods to the supplier (internal series DF). Returned quantities are kept on the purchase lines
+ * ({@link PurchaseLine#getReturnedQuantity()}); this document stores the totals for the debt, accounting and VAT.
  */
 @Entity
 @Table(name = "supplier_returns", uniqueConstraints = @UniqueConstraint(

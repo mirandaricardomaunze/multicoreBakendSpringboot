@@ -11,11 +11,11 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 /**
- * Painel analítico de Reposição Inteligente de Stock:
- * Apresenta previsão de rutura em dias, velocidade de rotação diária (últimos 30 dias),
- * fornecedor habitual, custo estimado e geração de encomendas a fornecedor em 1 clique.
- * Segue o padrão canónico do sistema: KPIs {@link KpiCard} interactivos, card único
- * {@link ModernPanel}(16) com título, acções e filtros no topo, e «Quick Peek» por Espaço.
+ * Analytical Smart Stock Replenishment panel:
+ * Shows stock-out forecast in days, daily turnover speed (last 30 days),
+ * usual supplier, estimated cost and one-click generation of supplier orders.
+ * Follows the system's canonical pattern: interactive {@link KpiCard} KPIs, a single
+ * {@link ModernPanel}(16) card with title, actions and filters on top, and "Quick Peek" via Space.
  */
 final class PurchaseReorderPanel {
 

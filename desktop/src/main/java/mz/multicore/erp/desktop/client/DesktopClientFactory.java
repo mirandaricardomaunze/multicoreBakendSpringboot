@@ -31,9 +31,9 @@ public class DesktopClientFactory {
     }
 
     /**
-     * Cliente sem sessão, para os poucos caminhos públicos ({@code /api/version}).
-     * Existe para se poder perguntar a versão <b>antes</b> do login — e sem rebentar com o
-     * {@code requireSession()}, que lança quando ainda não há sessão nenhuma.
+     * Client without a session, for the few public paths ({@code /api/version}).
+     * It exists so the version can be asked <b>before</b> login — without blowing up on
+     * {@code requireSession()}, which throws when there is no session yet.
      */
     public DesktopApiClient anonymousClient() {
         return new DesktopApiClient(config, null);

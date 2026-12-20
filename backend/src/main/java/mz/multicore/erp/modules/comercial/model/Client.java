@@ -38,15 +38,15 @@ public class Client extends BaseEntity {
     private String address;
 
     /**
-     * Prazo de pagamento acordado, em dias. Zero (o default) é pronto pagamento — o
-     * comportamento de toda a base anterior à V35, pelo que nada muda para quem não o definir.
+     * Agreed payment term, in days. Zero (the default) means payment on the spot - the
+     * behaviour of the whole base prior to V35, so nothing changes for anyone who does not set it.
      */
     @Column(name = "payment_terms_days", nullable = false)
     private Integer paymentTermsDays = 0;
 
     /**
-     * Tecto de dívida em aberto. <b>Nulo = sem limite</b> (crédito livre, o comportamento de
-     * toda a base anterior à V36). Zero é diferente de nulo: significa "não vende fiado".
+     * Ceiling on outstanding debt. <b>Null = no limit</b> (free credit, the behaviour of
+     * the whole base prior to V36). Zero is different from null: it means "no credit sales".
      */
     @Column(name = "credit_limit", precision = 14, scale = 2)
     private BigDecimal creditLimit;
@@ -69,14 +69,14 @@ public class Client extends BaseEntity {
         return paymentTermsDays == null || paymentTermsDays < 0 ? 0 : paymentTermsDays;
     }
 
-    /** Tem tecto de dívida definido. Sem tecto, o crédito é livre — não é o mesmo que tecto zero. */
+    /** Has a debt ceiling defined. Without a ceiling, credit is free - which is not the same as a zero ceiling. */
     public boolean hasCreditLimit() {
         return creditLimit != null;
     }
 
     /**
-     * Quanto ainda pode levar fiado, dada a dívida actual. {@code null} quando não há limite
-     * definido (crédito livre). Nunca negativo: quem já estourou o limite tem zero disponível.
+     * How much more can be sold on credit, given the current debt. {@code null} when no limit
+     * is defined (free credit). Never negative: a customer who has already exceeded the limit has zero available.
      */
     public BigDecimal creditAvailable(BigDecimal currentDebt) {
         if (!hasCreditLimit()) return null;
@@ -86,16 +86,16 @@ public class Client extends BaseEntity {
     }
 
     /**
-     * <b>Fonte única</b> da decisão "esta venda a fiado cabe no limite?".
+     * <b>Single source</b> of the decision "does this credit sale fit within the limit?".
      *
-     * @param currentDebt dívida já em aberto do cliente
-     * @param newDebt     valor que esta venda vai acrescentar à dívida
+     * @param currentDebt customer's debt already outstanding
+     * @param newDebt     amount this sale will add to the debt
      */
     public boolean exceedsCreditLimit(BigDecimal currentDebt, BigDecimal newDebt) {
         if (!hasCreditLimit()) return false;
         BigDecimal debt = currentDebt == null ? BigDecimal.ZERO : currentDebt;
         BigDecimal addition = newDebt == null ? BigDecimal.ZERO : newDebt;
-        if (addition.signum() <= 0) return false; // venda paga na hora não consome crédito
+        if (addition.signum() <= 0) return false; // a sale paid on the spot does not consume credit
         return debt.add(addition).compareTo(creditLimit) > 0;
     }
 }

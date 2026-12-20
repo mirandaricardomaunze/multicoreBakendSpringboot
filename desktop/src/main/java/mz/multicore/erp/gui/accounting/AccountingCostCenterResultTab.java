@@ -12,9 +12,9 @@ import java.awt.*;
 import java.time.LocalDate;
 
 /**
- * Aba "Resultados por centro" (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §3.3): proveitos, custos e resultado de cada
- * centro de custo no período, mais a linha Total, igual à demonstração de resultados. Só mostra o que o backend
- * calcula; exporta pelos meios normais de tabela (PDF, Excel e CSV no menu de contexto).
+ * "Resultados por centro" tab (docs/CENTROS_CUSTO_ORCAMENTO_SPEC.md §3.3): revenue, costs and result of each
+ * cost center in the period, plus the Total row, equal to the income statement. Only shows what the backend
+ * calculates; exports through the normal table means (PDF, Excel and CSV in the context menu).
  */
 public final class AccountingCostCenterResultTab extends JPanel {
 
@@ -40,7 +40,7 @@ public final class AccountingCostCenterResultTab extends JPanel {
         from.setText(today.withDayOfMonth(1).toString());
         to.setText(today.toString());
 
-        table.setAutoCreateRowSorter(false); // a linha Total fica sempre no fim
+        table.setAutoCreateRowSorter(false); // the Total row always stays at the end
         AccountingUiHelper.applyMoneyRenderers(table, 2, 3, 4);
         ModernPanel card = AccountingUiHelper.createTableCard(table);
 
@@ -70,7 +70,7 @@ public final class AccountingCostCenterResultTab extends JPanel {
                         error.getMessage(), null, null));
     }
 
-    /** Mostra o relatório calculado pelo backend: uma linha por centro e a linha Total. */
+    /** Shows the report calculated by the backend: one row per center and the Total row. */
     void applyResult(CostCenterResultDTO result) {
         resultModel.setRowCount(0);
         for (CostCenterResultLineDTO line : result.centers()) {

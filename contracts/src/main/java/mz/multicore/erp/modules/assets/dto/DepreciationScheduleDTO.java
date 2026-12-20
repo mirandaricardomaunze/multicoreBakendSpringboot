@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Parcela do mapa de depreciações de um activo fixo.
+ * Instalment of a fixed asset's depreciation schedule.
  */
 public record DepreciationScheduleDTO(
         Long assetId,

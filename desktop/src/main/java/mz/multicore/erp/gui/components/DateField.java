@@ -14,7 +14,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
 /**
- * Input canónico de data ISO usado pelos contratos HTTP (`yyyy-MM-dd`) com seletor de calendário interativo.
+ * Canonical ISO date input used by the HTTP contracts (`yyyy-MM-dd`) with an interactive calendar picker.
  */
 public class DateField extends JTextField {
 
@@ -43,7 +43,7 @@ public class DateField extends JTextField {
 
         putClientProperty(FlatClientProperties.TEXT_FIELD_TRAILING_COMPONENT, calendarButton);
 
-        // Atalhos de teclado: F4 e Alt+Down para abrir o calendário
+        // Keyboard shortcuts: F4 and Alt+Down open the calendar
         getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_F4, 0), "openCalendar");
         getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_DOWN, KeyEvent.ALT_DOWN_MASK), "openCalendar");
         getActionMap().put("openCalendar", new AbstractAction() {
@@ -76,7 +76,7 @@ public class DateField extends JTextField {
     }
 
     /**
-     * Retorna a data preenchida como {@link LocalDate} ou {@code null} se o campo estiver vazio ou inválido.
+     * Returns the entered date as a {@link LocalDate}, or {@code null} if the field is empty or invalid.
      */
     public LocalDate getDate() {
         String txt = getText();
@@ -97,11 +97,11 @@ public class DateField extends JTextField {
     }
 
     /**
-     * Só ISO, de propósito — e o {@code CanonicalFormFieldsTest} carrega essa decisão.
+     * ISO only, on purpose; {@code CanonicalFormFieldsTest} carries this decision.
      *
-     * <p>Aceitar também dd/MM/yyyy parece simpático e é uma armadilha: o formato humano é ambíguo
-     * entre dia e mês para quem integra, e o campo existe para alimentar contratos HTTP que são
-     * ISO. Quem mostra datas ao utilizador formata-as; quem as recebe exige o formato canónico.
+     * <p>Also accepting dd/MM/yyyy looks friendly and is a trap: the human format is ambiguous
+     * between day and month for integrators, and the field exists to feed HTTP contracts that are
+     * ISO. Whoever shows dates to the user formats them; whoever receives them demands the canonical format.
      */
     public LocalDate value() {
         try {

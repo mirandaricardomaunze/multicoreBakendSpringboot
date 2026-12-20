@@ -1,11 +1,11 @@
 package mz.multicore.erp.modules.hr.model;
 
 /**
- * Porque mudou o salário. Ver docs/RH_COMPLETO_SPEC.md §B4.
+ * Why the salary changed. See docs/RH_COMPLETO_SPEC.md §B4.
  *
- * <p>O motivo é obrigatório porque é a única coisa que distingue um aumento de uma correcção de
- * erro — e daqui a dois anos, quando alguém perguntar porque é que o ordenado subiu em Junho, é
- * isto que responde.
+ * <p>The reason is mandatory because it is the only thing that distinguishes a raise from an error
+ * correction, and two years from now, when someone asks why the pay went up in June, this
+ * is what answers.
  */
 public enum SalaryChangeReason {
 
@@ -14,7 +14,7 @@ public enum SalaryChangeReason {
     REVISAO_ANUAL("Revisão anual"),
     ACORDO("Acordo"),
     CORRECCAO("Correcção"),
-    /** Nasceu da activação de um contrato — o salário acordado passou a ser o vigente. */
+    /** Arose from the activation of a contract; the agreed salary became the one in force. */
     CONTRATO("Contrato");
 
     private final String label;

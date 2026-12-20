@@ -9,9 +9,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Registo de reconciliação parcial (passagem de turno) entre dois operadores
- * dentro da mesma sessão de caixa. Permite rastrear quem entregou a gaveta,
- * o saldo esperado vs contado, e a divergência no momento do handover.
+ * Partial reconciliation record (shift handover) between two operators
+ * within the same cash session. Allows tracing who handed over the drawer,
+ * the expected vs counted balance, and the discrepancy at the moment of handover.
  */
 @Entity
 @Table(name = "shift_reconciliations")

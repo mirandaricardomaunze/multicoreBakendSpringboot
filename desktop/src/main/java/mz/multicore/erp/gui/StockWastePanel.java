@@ -25,8 +25,8 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Centro de Gestão de Quebras, Perdas e Prevenção de Desperdício (Waste & Shrinkage Management).
- * Orquestrador desacoplado alinhado com o Design System Multicore e fluxo de aprovação por alçada.
+ * Breakage, Loss and Waste Prevention Management Centre (Waste & Shrinkage Management).
+ * Decoupled orchestrator aligned with the Multicore Design System and an approval flow by authority level.
  */
 public class StockWastePanel extends JPanel {
 
@@ -55,7 +55,7 @@ public class StockWastePanel extends JPanel {
     private final StockWasteRadarView radarView;
     private final StockWasteMetricsView metricsView;
 
-    // Campos de compatibilidade para testes de integração
+    // Compatibility fields for integration tests
     DefaultTableModel radarTableModel;
     JTable radarTable;
     JComboBox<String> urgencyFilterCombo;

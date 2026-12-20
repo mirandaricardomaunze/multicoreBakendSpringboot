@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Controller REST para o assistente de devoluções no backoffice com reintegração FEFO.
+ * REST controller for the back-office returns wizard with FEFO restocking.
  */
 @RestController
 @RequestMapping("/api/comercial/invoices")

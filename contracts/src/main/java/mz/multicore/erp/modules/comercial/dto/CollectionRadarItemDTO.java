@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Item individual no Radar de Cobranças representando uma fatura em aberto com cálculo de horizonte temporal.
+ * Individual item in the Collections Radar representing an open invoice with a time-horizon calculation.
  */
 public record CollectionRadarItemDTO(
         Long invoiceId,

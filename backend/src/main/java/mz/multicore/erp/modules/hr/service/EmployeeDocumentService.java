@@ -18,16 +18,16 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Documentos do colaborador com data de validade. Ver docs/RH_COMPLETO_SPEC.md §B8.8.
+ * Employee documents with an expiry date. See docs/RH_COMPLETO_SPEC.md §B8.8.
  *
- * <p><b>O DIRE de um trabalhador estrangeiro caducar sem aviso é multa</b> — e essa data não
- * existia em sítio nenhum do sistema. Não é um arquivo digital (não guarda ficheiros): é o que
- * torna a <b>data</b> conhecida, que é a parte que custa dinheiro quando falha.
+ * <p><b>A foreign worker's DIRE expiring without warning means a fine</b>, and that date did not
+ * exist anywhere in the system. This is not a digital archive (it stores no files): it is what
+ * makes the <b>date</b> known, which is the part that costs money when it fails.
  */
 @Service
 public class EmployeeDocumentService {
 
-    /** Antecedência com que um documento a caducar passa a ser avisado. */
+    /** Lead time with which an expiring document starts to be flagged. */
     public static final int EXPIRY_ALERT_DAYS = 45;
 
     private final EmployeeDocumentRepository documentRepository;
@@ -57,7 +57,7 @@ public class EmployeeDocumentService {
                 .map(EmployeeDocumentService::toDTO).toList();
     }
 
-    /** Os que caducam nos próximos {@value #EXPIRY_ALERT_DAYS} dias <b>e os que já caducaram</b>. */
+    /** Those expiring in the next {@value #EXPIRY_ALERT_DAYS} days <b>and those already expired</b>. */
     @Transactional(readOnly = true)
     public List<EmployeeDocumentDTO> expiringSoon() {
         return documentRepository

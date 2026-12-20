@@ -143,7 +143,7 @@ class StockWasteHarnessTest {
         assertNull(result.approvedBy());
         assertNull(result.approvedAt());
 
-        // Stock não pode ser deduzido enquanto pendente
+        // Stock cannot be deducted while pending
         verify(inventoryService, never()).registerMovement(any(), any(), any(), any(), any(), any(), any(), any());
     }
 
@@ -151,7 +151,7 @@ class StockWasteHarnessTest {
     void highValueWaste_byManager_autoApprovesAndDeductsStock() {
         CurrentUserContext.setCurrentUser("gerente", "MANAGER");
 
-        // 50 unidades * 100 MZN = 5.000 MZN (> 2.500 MZN, mas é gerente)
+        // 50 units * 100 MZN = 5,000 MZN (> 2,500 MZN, but the user is a manager)
         CreateStockWasteRequest req = new CreateStockWasteRequest(
                 1L, 10L, 100L, null, new BigDecimal("50"), WasteReason.COLD_CHAIN_FAILURE, "Falha no frigorífico central"
         );

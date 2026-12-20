@@ -78,7 +78,7 @@ class DataImportHttpIntegrationTest {
         assertThat(body).contains("Entidade de importação desconhecida");
     }
 
-    // ---- IMP-06: pré-visualizar não grava; confirmar revalida, tudo ou nada, uma transacção ----------
+    // ---- IMP-06: preview does not save; confirm revalidates, all or nothing, one transaction ----------
 
     private static final String CLIENT_HEADER = "nome;nuit;email;morada;prazo_pagamento_dias;limite_credito";
     private static final String PRODUCT_HEADER = "sku;nome;preco_venda;iva;categoria;codigo_barras";
@@ -177,7 +177,7 @@ class DataImportHttpIntegrationTest {
     @DisplayName("IMP-06: falha a meio da escrita desfaz tudo o que a confirmação já tinha gravado")
     void failureDuringWriteRollsBackEverything() throws Exception {
         Ctx c = admin();
-        // A categoria "Doces Importados" é criada primeiro; a seguinte colide no código com uma categoria da empresa.
+        // The category "Doces Importados" is created first; the next one collides on code with a company category.
         mockMvc.perform(auth(post("/api/product-categories"), c).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"IMPCOLIDE\",\"name\":\"Outra Categoria\"}"))
                 .andExpect(status().isOk());
@@ -192,7 +192,7 @@ class DataImportHttpIntegrationTest {
         assertThat(categories).doesNotContain("Doces Importados");
     }
 
-    // ---- IMP-07: tudo na empresa activa; a outra empresa não vê nem é alterada (§3.3) ----------------
+    // ---- IMP-07: everything in the active company; the other company neither sees nor is changed (§3.3) ----------------
 
     @Test
     @DisplayName("IMP-07: clientes, fornecedores, artigos e categorias importados ficam só na empresa activa")
@@ -237,7 +237,7 @@ class DataImportHttpIntegrationTest {
         assertThat(clientTaxIds(active)).contains("416000051");
     }
 
-    // ---- IMP-08: cada confirmação gera um DATA_IMPORT na auditoria (§3.1 passo 4) ----------------------
+    // ---- IMP-08: each confirmation generates a DATA_IMPORT audit entry (§3.1 step 4) ----------------------
 
     @Test
     @DisplayName("IMP-08: confirmar gera um único DATA_IMPORT com entidade, nome do ficheiro e totais")
@@ -276,7 +276,7 @@ class DataImportHttpIntegrationTest {
         assertThat(auditEntries(c, "clientes-com-erro-imp08.csv")).isEmpty();
     }
 
-    // ---- IMP-10: rotas de importação só para ADMIN (§3.3) ---------------------------------------------
+    // ---- IMP-10: import routes are ADMIN only (§3.3) ---------------------------------------------
 
     @Test
     @DisplayName("IMP-10: gestor e vendedor recebem 403 no modelo, na pré-visualização e na confirmação, sem gravar")
@@ -294,7 +294,7 @@ class DataImportHttpIntegrationTest {
         assertThat(clientTaxIds(admin)).doesNotContain("416000071");
     }
 
-    /** Utilizador com o perfil dado na empresa activa do {@code admin}, criado para o teste. */
+    /** User with the given role in the active company of {@code admin}, created for the test. */
     private Ctx userWithRole(Ctx admin, String role) throws Exception {
         String username = "importacao-" + role.toLowerCase(java.util.Locale.ROOT);
         new TransactionTemplate(transactionManager).executeWithoutResult(tx -> {
@@ -384,8 +384,8 @@ class DataImportHttpIntegrationTest {
     }
 
     /**
-     * A Ana é ADMIN nas duas empresas do arranque; {@code index} escolhe a empresa activa pela ordem do id
-     * (o login devolve as empresas sem ordem garantida, por isso não se usa a posição na resposta).
+     * Ana is ADMIN in both startup companies; {@code index} picks the active company by id order
+     * (login returns the companies in no guaranteed order, so the position in the response is not used).
      */
     private Ctx adminIn(int index) throws Exception {
         JsonNode login = om.readTree(mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)

@@ -3,11 +3,11 @@ package mz.multicore.erp.modules.hr.dto;
 import java.time.LocalDate;
 
 /**
- * Um documento do colaborador e a sua validade. Ver docs/RH_COMPLETO_SPEC.md §B8.8.
+ * A document of the employee and its validity. See docs/RH_COMPLETO_SPEC.md §B8.8.
  *
- * @param expiryDate      nulo = não caduca (NUIT, BI vitalício)
- * @param daysUntilExpiry negativo quando já caducou; nulo quando não caduca
- * @param expired         derivado da data contra hoje, nunca gravado
+ * @param expiryDate      null = does not expire (NUIT, lifetime BI)
+ * @param daysUntilExpiry negative when already expired; null when it does not expire
+ * @param expired         derived from the date against today, never stored
  */
 public record EmployeeDocumentDTO(
         Long id,

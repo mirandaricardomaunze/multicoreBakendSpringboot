@@ -1,6 +1,6 @@
 package mz.multicore.erp.modules.comercial.dto;
 
-/** Uma entrega na agenda do dia: guia, cliente, morada, contacto e estado da entrega. */
+/** One delivery in the day's agenda: guide, client, address, contact and delivery status. */
 public record DeliveryAgendaEntryDTO(
         Long guideId,
         String guideNumber,

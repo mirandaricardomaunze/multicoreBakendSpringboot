@@ -32,9 +32,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes do alerta de validade ({@link InventoryService#findExpiringBatches}). Garante que o
- * horizonte é convertido para data de corte (hoje + dias), que a empresa activa é exigida e que
- * a consulta é delegada no {@link ProductBatchService}. Dependências mockadas.
+ * Tests of the expiry alert ({@link InventoryService#findExpiringBatches}). Ensures that the
+ * horizon is converted to a cutoff date (today + days), that the active company is required and that
+ * the query is delegated to {@link ProductBatchService}. Dependencies mocked.
  */
 class InventoryServiceTest {
 
@@ -124,7 +124,7 @@ class InventoryServiceTest {
                 stock(1L, new BigDecimal("5")),    // disponível
                 stock(2L, BigDecimal.ZERO),        // esgotado
                 stock(3L, new BigDecimal("-1"))));  // negativo → esgotado
-        // O depósito (não vende) não deve sequer ser consultado.
+        // The depot (does not sell) must not even be queried.
 
         java.util.Set<Long> ids = service.getInStockProductIdsForSale(COMPANY_ID);
 
@@ -139,7 +139,7 @@ class InventoryServiceTest {
                 stock(1L, new BigDecimal("5")),
                 stock(4L, new BigDecimal("2")),
                 stock(4L, new BigDecimal("-3"))));
-        // Catálogo: 1 (com stock), 2 (sem stock → esgotado), 3 (serviço, ignorado), 4 (saldo −1 → esgotado).
+        // Catalog: 1 (in stock), 2 (no stock → sold out), 3 (service, ignored), 4 (balance −1 → sold out).
         when(productRepository.findDistinctByCompaniesIdOrderByName(COMPANY_ID)).thenReturn(List.of(
                 product(1L, "SKU1", "Arroz", true),
                 product(2L, "SKU2", "Feijão", true),

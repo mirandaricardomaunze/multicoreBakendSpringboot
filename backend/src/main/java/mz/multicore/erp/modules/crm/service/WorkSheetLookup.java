@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Porta de leitura das folhas de obra para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Read port for work sheets for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
  */
 @Service
 @Transactional(readOnly = true)
@@ -21,7 +21,7 @@ public class WorkSheetLookup {
         this.workSheetRepository = workSheetRepository;
     }
 
-    /** Folha de obra cujo pedido de suporte pertence à empresa. */
+    /** Work sheet whose support request belongs to the company. */
     public WorkSheet requireForCompany(Long workSheetId, Long companyId) {
         if (workSheetId == null || companyId == null) {
             throw new BusinessRuleException(NOT_FOUND);

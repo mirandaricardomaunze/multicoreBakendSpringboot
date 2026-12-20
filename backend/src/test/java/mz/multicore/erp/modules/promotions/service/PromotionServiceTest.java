@@ -25,9 +25,9 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes do motor de promoções: tradução em desconto percentual efectivo (percentagem e
- * "leve X, pague Y"), escolha da melhor promoção activa e validações de criação. Mocks nas
- * dependências.
+ * Promotions engine tests: translation into an effective percentage discount (percentage and
+ * "buy X, pay for Y"), choice of the best active promotion and creation validations. Dependencies
+ * are mocked.
  */
 class PromotionServiceTest {
 
@@ -117,7 +117,7 @@ class PromotionServiceTest {
                 COMPANY_ID, "Promo", "PERCENT", PRODUCT_ID, null,
                 new BigDecimal("150"), null, null,
                 LocalDate.now(), LocalDate.now().plusDays(10));
-        // Falha na validação antes de tocar nos repositórios de empresa/produto.
+        // Validation fails before touching the company/product repositories.
         assertThrows(BusinessRuleException.class, () -> service.createPromotion(req));
     }
 

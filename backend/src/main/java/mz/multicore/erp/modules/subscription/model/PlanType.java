@@ -1,6 +1,6 @@
 package mz.multicore.erp.modules.subscription.model;
 
-/** Plano de assinatura de uma empresa na plataforma. */
+/** A company's subscription plan on the platform. */
 public enum PlanType {
     TRIAL("Avaliação"),
     BASIC("Básico"),

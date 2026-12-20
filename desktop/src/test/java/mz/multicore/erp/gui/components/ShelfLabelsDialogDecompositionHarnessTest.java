@@ -11,8 +11,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Teste de homologação estrutural da decomposição de ShelfLabelsDialog (Fase 79).
- * Valida limites estritos de linhas, ausência de JOptionPane, integridade do contrato público e delegações canónicas.
+ * Structural acceptance test for the decomposition of ShelfLabelsDialog (Phase 79).
+ * Validates strict line limits, absence of JOptionPane, integrity of the public contract and canonical delegations.
  */
 class ShelfLabelsDialogDecompositionHarnessTest {
 

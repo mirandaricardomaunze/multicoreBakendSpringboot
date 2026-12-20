@@ -7,7 +7,7 @@ import mz.multicore.erp.gui.components.UIHelper;
 
 import javax.swing.JComponent;
 
-/** Repõe a dupla autenticação de quem perdeu o telemóvel. */
+/** Resets the two-factor authentication of someone who lost their phone. */
 final class PlatformTwoFactorAction {
 
     private PlatformTwoFactorAction() {}

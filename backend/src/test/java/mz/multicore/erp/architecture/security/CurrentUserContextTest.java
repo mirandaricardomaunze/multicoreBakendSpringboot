@@ -10,11 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * CF-01..CF-06 do {@code docs/CONTEXTO_FAIL_CLOSED_HARNESS.md}.
+ * CF-01..CF-06 of {@code docs/CONTEXTO_FAIL_CLOSED_HARNESS.md}.
  *
- * <p>O contexto é {@code ThreadLocal} e a suite corre numa JVM partilhada
- * ({@code forkCount=1}/{@code reuseForks=true}), por isso limpa-se antes <b>e</b> depois de cada teste
- * para não contaminar as classes seguintes.
+ * <p>The context is a {@code ThreadLocal} and the suite runs in a shared JVM
+ * ({@code forkCount=1}/{@code reuseForks=true}), so it is cleared before <b>and</b> after each test
+ * so as not to contaminate the following classes.
  */
 class CurrentUserContextTest {
 
@@ -24,19 +24,19 @@ class CurrentUserContextTest {
         CurrentUserContext.clear();
     }
 
-    /** CF-01 — sem contexto não há papel. Antes devolvia "ADMIN" e abria o PermissionGuard todo. */
+    /** CF-01 — with no context there is no role. It used to return "ADMIN" and open up the whole PermissionGuard. */
     @Test
     void getRole_semContexto_naoDevolvePapelPrivilegiado() {
         assertEquals("", CurrentUserContext.getRole());
     }
 
-    /** CF-02 — o nome mantém-se como etiqueta de auditoria; é o papel que era perigoso. */
+    /** CF-02 — the name is kept as an audit label; it was the role that was dangerous. */
     @Test
     void getUsername_semContexto_continuaSystem() {
         assertEquals("SYSTEM", CurrentUserContext.getUsername());
     }
 
-    /** CF-03 — sem contexto não há empresa. Antes devolvia 1L e lia o tenant errado em silêncio. */
+    /** CF-03 — with no context there is no company. It used to return 1L and silently read the wrong tenant. */
     @Test
     void getCurrentCompanyId_semContexto_lanca() {
         BusinessRuleException ex = assertThrows(BusinessRuleException.class,
@@ -45,7 +45,7 @@ class CurrentUserContextTest {
         assertEquals("Seleccione uma empresa antes de continuar.", ex.getMessage());
     }
 
-    /** CF-04 — as variantes find* são para infra que legitimamente corre sem tenant: nunca lançam. */
+    /** CF-04 — the find* variants are for infrastructure that legitimately runs without a tenant: they never throw. */
     @Test
     void findCurrentUserEFindCurrentCompanyId_semContexto_devolvemNull() {
         assertNull(CurrentUserContext.findCurrentUser());
@@ -66,7 +66,7 @@ class CurrentUserContextTest {
         assertEquals(7L, CurrentUserContext.getCurrentCompanyId());
     }
 
-    /** CF-05b — a variante com empresa liga o tenant explicitamente, em vez de o deixar adivinhar. */
+    /** CF-05b — the variant with a company binds the tenant explicitly, instead of letting it be guessed. */
     @Test
     void runAsSystem_comEmpresa_ligaTenantExplicitoELimpaNoFim() {
         Long empresaDentro = CurrentUserContext.runAsSystem(3L, CurrentUserContext::getCurrentCompanyId);
@@ -89,7 +89,7 @@ class CurrentUserContextTest {
         assertEquals(7L, CurrentUserContext.getCurrentCompanyId());
     }
 
-    /** CF-06 — uma tarefa que rebenta não pode deixar o contexto elevado para trás. */
+    /** CF-06 — a task that blows up must not leave the elevated context behind. */
     @Test
     void runAsSystem_comExcepcao_propagaMasRepoeContexto() {
         CurrentUserContext.setCurrentUser("gerente", "MANAGER");

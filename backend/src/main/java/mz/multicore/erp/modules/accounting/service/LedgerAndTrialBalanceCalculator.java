@@ -41,7 +41,7 @@ public class LedgerAndTrialBalanceCalculator {
         return getTrialBalance(from, to, null);
     }
 
-    /** Balancete; com {@code costCenterId} só conta as partidas desse centro (CC-08), vazio dá o completo. */
+    /** Trial balance; with {@code costCenterId} only counts the lines of that center (CC-08), empty gives the full one. */
     public TrialBalanceDTO getTrialBalance(LocalDate from, LocalDate to, Long costCenterId) {
         List<TrialBalanceLineDTO> lines = totalsBetween(from, to, costCenterId).values().stream()
                 .sorted(Comparator.comparing(totals -> totals.account().getCode()))
@@ -56,7 +56,7 @@ public class LedgerAndTrialBalanceCalculator {
         return new TrialBalanceDTO(from, to, lines, totalDebit, totalCredit, totalDebit.compareTo(totalCredit) == 0);
     }
 
-    /** Razão da conta; com {@code costCenterId} só as partidas desse centro, também no saldo inicial (CC-08). */
+    /** Ledger of the account; with {@code costCenterId} only the lines of that center, also in the opening balance (CC-08). */
     public LedgerDTO getLedger(String accountCode, LocalDate from, LocalDate to, Long costCenterId) {
         Long companyId = CurrentUserContext.getCurrentCompanyId();
         Account account = accountRepository.findByCompanyIdAndCode(companyId, accountCode)
@@ -104,7 +104,7 @@ public class LedgerAndTrialBalanceCalculator {
         return totals;
     }
 
-    /** Sem filtro ({@code null}) todas as partidas contam; com filtro, só as marcadas com esse centro. */
+    /** Without a filter ({@code null}) all lines count; with a filter, only those tagged with that center. */
     private static boolean inCenter(JournalLine line, Long costCenterId) {
         return costCenterId == null
                 || (line.getCostCenter() != null && costCenterId.equals(line.getCostCenter().getId()));

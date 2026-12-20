@@ -31,7 +31,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** B8.8 do harness do RH (RHC-76): o DIRE caducar sem aviso é multa. */
+/** B8.8 of the HR harness (RHC-76): a DIRE expiring without warning means a fine. */
 class EmployeeDocumentServiceTest {
 
     private static final Long COMPANY = 7L;
@@ -78,7 +78,7 @@ class EmployeeDocumentServiceTest {
 
     @Test
     void aDocumentWithoutExpiry_doesNotExpire() {
-        // Nulo significa "não caduca" (NUIT, BI vitalício), e não "ainda não preenchi" — avisar
+        // Null means "does not expire" (NUIT, lifetime BI), not "not filled in yet"; warning
         // sobre ele seria ruído que ensina a ignorar o sino.
         var dto = service.save(new SaveEmployeeDocumentRequest(5L, "NUIT", "123456789",
                 null, null, null));
@@ -98,8 +98,8 @@ class EmployeeDocumentServiceTest {
 
     @Test
     void alreadyExpiredDocuments_stayInTheAlertList() { // RHC-76
-        // Sair da janela não pode ser a forma de o alerta desaparecer: um DIRE vencido há duas
-        // semanas é mais urgente do que um que vence daqui a cinco dias.
+        // Leaving the window cannot be how the alert disappears: a DIRE expired two
+        // weeks ago is more urgent than one expiring in five days.
         when(documentRepository.findExpiringUntil(eq(COMPANY), any()))
                 .thenReturn(List.of(document(LocalDate.now().minusDays(14))));
 

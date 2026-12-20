@@ -1,8 +1,8 @@
 package mz.multicore.erp.modules.dataimport.dto;
 
 /**
- * Modelo CSV descarregável de uma entidade (IMPORTACAO_DADOS_SPEC §3.1 passo 1): o nome do ficheiro e
- * os bytes (UTF-8 com BOM, separador {@code ;}, só a linha de cabeçalho).
+ * Downloadable CSV template for an entity (IMPORTACAO_DADOS_SPEC §3.1 step 1): the file name and
+ * the bytes (UTF-8 with BOM, {@code ;} separator, header row only).
  */
 public record ImportTemplateDTO(String fileName, byte[] content) {
 

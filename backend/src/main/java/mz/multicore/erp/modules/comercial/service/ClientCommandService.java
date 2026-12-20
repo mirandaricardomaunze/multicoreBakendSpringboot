@@ -6,8 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Comandos de escrita de clientes para os outros módulos (seeders): gravam por aqui, nunca pelo
- * {@link ClientRepository} (docs/MODULE_DECOUPLING_SPEC.md §2). Leitura: {@link ClientLookup}.
+ * Customer write commands for the other modules (seeders): they save through here, never through
+ * {@link ClientRepository} (docs/MODULE_DECOUPLING_SPEC.md §2). Reading: {@link ClientLookup}.
  */
 @Service
 @Transactional

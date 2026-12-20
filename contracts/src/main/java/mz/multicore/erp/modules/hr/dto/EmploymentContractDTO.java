@@ -4,8 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Contrato para fora da fronteira. {@code expired} e {@code daysUntilEnd} vêm <b>derivados</b> da
- * entidade contra a data de hoje — não são colunas. Ver {@code ContractStatus}.
+ * Contract across the boundary. {@code expired} and {@code daysUntilEnd} are <b>derived</b> from the
+ * entity against today's date — they are not columns. See {@code ContractStatus}.
  */
 public record EmploymentContractDTO(
         Long id,

@@ -29,7 +29,7 @@ public class ForensicAuditService {
         this.summaryEvaluator = summaryEvaluator;
     }
 
-    /** Construtor retrocompatível preservado para testes e integrações existentes. */
+    /** Backward-compatible constructor kept for existing tests and integrations. */
     public ForensicAuditService(InvoiceLookup invoiceLookup,
                                 StockWasteLookup stockWasteLookup,
                                 AuditLogRepository auditLogRepository) {

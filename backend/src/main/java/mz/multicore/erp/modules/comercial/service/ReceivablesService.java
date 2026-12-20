@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Contas a receber: quem deve, quanto e <b>há quanto tempo</b>.
+ * Accounts receivable: who owes, how much and <b>for how long</b>.
  */
 @Service
 public class ReceivablesService {

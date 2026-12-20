@@ -27,9 +27,9 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes analíticos do motor inteligente de reposição automática:
- * Valida velocidade de vendas, dias restantes, status de urgência (ESGOTADO, CRÍTICO, BAIXO),
- * fornecedor habitual e custos estimados.
+ * Analytical tests of the smart automatic replenishment engine:
+ * Validates sales velocity, remaining days, urgency status (ESGOTADO, CRÍTICO, BAIXO),
+ * usual supplier and estimated costs.
  */
 class ReorderServiceSmartHarnessTest {
 
@@ -117,7 +117,7 @@ class ReorderServiceSmartHarnessTest {
         // Défice = 60 - 10 = 50 -> 50/12 = 4.16 -> 5 caixas (60 unidades)
         assertEquals(new BigDecimal("5"), s2.suggestedBoxes());
         assertEquals(new BigDecimal("60"), s2.suggestedUnits());
-        assertNull(s2.supplierName()); // sem compra prévia -> fallback para preço do produto (80.00)
+        assertNull(s2.supplierName()); // no previous purchase -> fallback to the product price (80.00)
         assertEquals(new BigDecimal("80.00"), s2.estimatedUnitPrice());
         assertEquals(new BigDecimal("4800.00"), s2.estimatedTotalCost()); // 60 * 80.00
 

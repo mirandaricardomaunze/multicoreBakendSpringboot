@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Consultas de retenções da folha, alertas de prazo e apuramento do custo total do trabalhador. */
+/** Payroll withholding queries, deadline alerts and computation of the worker's total cost. */
 @Component
 public class PayrollLiabilityQueryService {
 

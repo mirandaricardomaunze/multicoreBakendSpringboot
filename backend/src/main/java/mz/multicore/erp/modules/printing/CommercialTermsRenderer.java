@@ -8,14 +8,14 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Bloco "Condições" partilhado pela Cotação e pela Encomenda A4 — pagamento, prazo de entrega,
- * data prevista e observações.
+ * "Terms" block shared by the A4 Quotation and Order: payment, delivery lead time,
+ * expected date and notes.
  *
- * <p>São o mesmo bloco porque são o mesmo acordo: a encomenda herda da cotação exactamente estas
- * condições. Escrevê-lo duas vezes era garantir que um dia divergiam.
+ * <p>It is the same block because it is the same agreement: the order inherits exactly these
+ * terms from the quotation. Writing it twice would guarantee they diverge one day.
  *
- * <p>Só sai o que estiver preenchido — condições em branco não ocupam espaço no documento, que é o
- * que mantém limpo o A4 de quem cria encomendas à mão, sem acordo prévio.
+ * <p>Only filled-in items are printed. Blank terms take no space in the document, which
+ * keeps the A4 clean for those who create orders by hand, without a prior agreement.
  */
 public final class CommercialTermsRenderer {
 
@@ -24,8 +24,8 @@ public final class CommercialTermsRenderer {
     private CommercialTermsRenderer() {}
 
     /**
-     * @return o bloco, ou {@code null} quando não há nada para mostrar — o chamador não adiciona
-     *         nada nesse caso (uma tabela vazia deixaria um espaço morto no documento).
+     * @return the block, or {@code null} when there is nothing to show; the caller adds
+     *         nothing in that case (an empty table would leave dead space in the document).
      */
     public static PdfPTable build(String paymentTerms, String deliveryTerms,
                                    LocalDate expectedDeliveryDate, String notes) {

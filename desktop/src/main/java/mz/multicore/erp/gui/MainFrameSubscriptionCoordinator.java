@@ -19,7 +19,7 @@ import java.awt.Component;
 import java.awt.Font;
 
 /**
- * Coordenador do ciclo de vida e monitorização de assinaturas empresariais no {@link MainFrame}.
+ * Coordinator for the lifecycle and monitoring of company subscriptions in the {@link MainFrame}.
  */
 final class MainFrameSubscriptionCoordinator {
 

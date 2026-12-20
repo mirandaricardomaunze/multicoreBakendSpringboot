@@ -16,15 +16,15 @@ import java.awt.Color;
 import java.util.List;
 
 /**
- * Peças do modelo de documento da empresa (MODELOS_DOCUMENTO_SPEC §3.3, DT-04), partilhadas por todos os
- * documentos fiscais: cor de destaque, posição do logótipo, notas livres e bloco de dados bancários nos A4;
- * só logótipo, notas e rodapé nos talões térmicos. Nunca toca em conteúdo fiscal — só no aspecto.
+ * Company document template pieces (MODELOS_DOCUMENTO_SPEC §3.3, DT-04), shared by all
+ * fiscal documents: accent colour, logo position, free-text notes and bank details block on A4;
+ * only logo, notes and footer on thermal receipts. Never touches fiscal content, only appearance.
  */
 final class DocumentTemplateBlocks {
 
     private DocumentTemplateBlocks() {}
 
-    /** Caixa máxima do logótipo, em pontos PDF: cabeçalho normal ou cabeçalho compacto da factura A4. */
+    /** Maximum logo box, in PDF points: normal header or compact A4 invoice header. */
     enum LogoSize {
         HEADER(150, 50),
         COMPACT(140, 45);
@@ -38,12 +38,12 @@ final class DocumentTemplateBlocks {
         }
     }
 
-    /** Modelo efectivo: sem configuração (ou serviço simulado sem resposta) vale o modelo por omissão. */
+    /** Effective template: with no configuration (or a mock service with no response) the default template applies. */
     static DocumentTemplateDTO orDefault(DocumentTemplateDTO template) {
         return template == null ? DocumentTemplateDTO.defaults() : template;
     }
 
-    /** Cor de destaque do modelo; sem cor própria, a cor actual do {@link PdfTheme}. */
+    /** Template accent colour; with no colour of its own, the current {@link PdfTheme} colour. */
     static Color accent(DocumentTemplateDTO template) {
         return PdfTheme.accentOrDefault(orDefault(template).accentColor());
     }
@@ -54,8 +54,8 @@ final class DocumentTemplateBlocks {
     }
 
     /**
-     * Linha do logótipo centrado, a toda a largura do cabeçalho de {@code columns} colunas; só quando o
-     * modelo pede {@code CENTER} e a empresa tem logótipo legível.
+     * Centred logo row, spanning the full width of a header with {@code columns} columns; only when the
+     * template asks for {@code CENTER} and the company has a readable logo.
      */
     static void addCenteredLogoRow(PdfPTable header, int columns, Company company, DocumentTemplateDTO template,
                                    LogoSize size) {
@@ -70,7 +70,7 @@ final class DocumentTemplateBlocks {
         header.addCell(cell);
     }
 
-    /** Logótipo dentro da célula da empresa ({@code LEFT}) ou da célula do documento ({@code RIGHT}). */
+    /** Logo inside the company cell ({@code LEFT}) or the document cell ({@code RIGHT}). */
     static void addLogoIfAt(PdfPCell cell, DocumentLogoPosition wanted, Company company, DocumentTemplateDTO template,
                             LogoSize size) {
         if (logoPosition(template) != wanted) return;
@@ -79,7 +79,7 @@ final class DocumentTemplateBlocks {
         if (logo != null) cell.addElement(logo);
     }
 
-    /** Logótipo escalado; sem logótipo ou com bytes ilegíveis devolve {@code null} e o documento sai na mesma. */
+    /** Scaled logo; with no logo or unreadable bytes it returns {@code null} and the document is still produced. */
     static Image logo(Company company, LogoSize size, int alignment) {
         if (company == null || company.getLogo() == null || company.getLogo().length == 0) return null;
         try {
@@ -93,7 +93,7 @@ final class DocumentTemplateBlocks {
         }
     }
 
-    /** Notas livres do modelo, impressas antes do rodapé; {@code null} quando não há notas. */
+    /** Free-text notes from the template, printed before the footer; {@code null} when there are no notes. */
     static Paragraph notes(DocumentTemplateDTO template) {
         String notes = orDefault(template).notes();
         if (notes == null || notes.isBlank()) return null;
@@ -103,7 +103,7 @@ final class DocumentTemplateBlocks {
         return paragraph;
     }
 
-    /** Bloco "DADOS BANCÁRIOS" com as contas do modelo; {@code null} quando o modelo não tem contas. */
+    /** "DADOS BANCÁRIOS" block with the template's accounts; {@code null} when the template has no accounts. */
     static PdfPTable bankAccounts(DocumentTemplateDTO template) {
         List<String> lines = bankAccountLines(template);
         if (lines.isEmpty()) return null;
@@ -121,7 +121,7 @@ final class DocumentTemplateBlocks {
         return table;
     }
 
-    /** Fecho dos A4 que não têm bloco de pagamento próprio: notas do modelo e depois o bloco bancário. */
+    /** Closing of A4 documents that have no payment block of their own: template notes followed by the bank block. */
     static void addA4Closing(Document doc, DocumentTemplateDTO template) {
         Paragraph notes = notes(template);
         if (notes != null) doc.add(notes);
@@ -129,12 +129,12 @@ final class DocumentTemplateBlocks {
         if (banks != null) doc.add(banks);
     }
 
-    /** Uma linha por conta do modelo: banco, titular e NIB/IBAN. */
+    /** One row per template account: bank, holder and NIB/IBAN. */
     static List<String> bankAccountLines(DocumentTemplateDTO template) {
         return orDefault(template).bankAccounts().stream().map(DocumentTemplateBlocks::bankLine).toList();
     }
 
-    /** Notas do modelo num talão térmico (sem cor nem dados bancários — SPEC §3.3). */
+    /** Template notes on a thermal receipt (no colour or bank details, SPEC §3.3). */
     static void thermalNotes(Document doc, DocumentTemplateDTO template) {
         String notes = orDefault(template).notes();
         if (notes == null || notes.isBlank()) return;

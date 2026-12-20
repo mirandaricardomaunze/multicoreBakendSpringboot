@@ -18,9 +18,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes do fecho de pedidos de aprovação por cancelamento do documento de origem
- * (ex.: cancelar uma encomenda em PENDING_APPROVAL). Só o pedido do documento indicado
- * é fechado; os restantes ficam intactos.
+ * Tests for closing approval requests when the source document is cancelled
+ * (e.g. cancelling an order in PENDING_APPROVAL). Only the request of the indicated document
+ * is closed; the others stay intact.
  */
 class ApprovalServiceTest {
 
@@ -49,7 +49,7 @@ class ApprovalServiceTest {
         ApprovalRequest target = req("ORDER", 5L);
         ApprovalRequest otherType = req("INVOICE", 5L);
         ApprovalRequest otherDoc = req("ORDER", 9L);
-        // A filtragem por documento é feita na base: só o pedido do documento chega ao serviço.
+        // Filtering by document is done in the database: only the document's request reaches the service.
         when(requestRepository.findByCompanyIdAndDocumentTypeAndDocumentIdAndStatus(1L, "ORDER", 5L, ApprovalStatus.PENDING))
                 .thenReturn(List.of(target));
         when(requestRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
@@ -63,7 +63,7 @@ class ApprovalServiceTest {
         verify(historyRepository, times(1)).save(any());
     }
 
-    // ─── Segregação de funções: quem pede não aprova ─────────────────────────
+    // ─── Segregation of duties: whoever requests does not approve ─────────────────────────
 
     private ApprovalRequest submittedBy(String submitter) {
         ApprovalRequest r = req("ORDER", 5L);
@@ -98,7 +98,7 @@ class ApprovalServiceTest {
 
     @Test
     void approveRequest_adminAprovaOProprioPedido_permitido() {
-        // Loja com um só responsável: o ADMIN não fica bloqueado pelas próprias encomendas.
+        // Store with a single manager: ADMIN is not blocked by their own orders.
         CurrentUserContext.setCurrentUser("dono", "ADMIN");
         ApprovalRequest r = submittedBy("dono");
 

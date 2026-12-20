@@ -9,7 +9,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-/** Cliente HTTP para os registos de auditoria ({@code /api/audit}). Empresa vem do X-Company-Id. */
+/** HTTP client for audit records ({@code /api/audit}). The company comes from X-Company-Id. */
 @Component
 @Profile("desktop")
 public class AuditApiClient {
@@ -20,7 +20,7 @@ public class AuditApiClient {
         this.clientFactory = clientFactory;
     }
 
-    /** {@code companyId} é ignorado — o servidor deriva-o do X-Company-Id. Mantido para o call site. */
+    /** {@code companyId} is ignored — the server derives it from X-Company-Id. Kept for the call site. */
     public List<AuditLogDTO> getLogsByCompany(Long companyId) {
         return clientFactory.authenticatedClient().getList("/api/audit/logs", AuditLogDTO.class);
     }
@@ -31,7 +31,7 @@ public class AuditApiClient {
         return clientFactory.authenticatedClient().getList("/api/audit/logs/reference?ref=" + ref, AuditLogDTO.class);
     }
 
-    /** Uma página do registo, mais recente primeiro; {@code search} procura em todo o histórico. */
+    /** One page of the log, most recent first; {@code search} searches the entire history. */
     @SuppressWarnings("unchecked")
     public PageResponse<AuditLogDTO> getLogPage(int page, int size, String search) {
         String q = search == null || search.isBlank() ? "" : "&q=" + URLEncoder.encode(search.trim(), StandardCharsets.UTF_8);

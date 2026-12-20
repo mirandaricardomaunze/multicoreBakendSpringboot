@@ -16,7 +16,7 @@ public interface VacationRepository extends JpaRepository<Vacation, Long> {
 
     java.util.Optional<Vacation> findByIdAndEmployeeCompanyId(Long id, Long companyId);
 
-    /** Dias já reservados (aprovados ou pendentes) por colaborador e ano de referência. */
+    /** Days already reserved (approved or pending) per employee and reference year. */
     @Query("SELECT COALESCE(SUM(v.totalDays), 0) FROM Vacation v "
             + "WHERE v.employee.id = :employeeId AND v.yearReference = :year "
             + "AND v.status IN ('APPROVED', 'PENDING')")

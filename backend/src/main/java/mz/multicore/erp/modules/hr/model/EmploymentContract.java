@@ -21,13 +21,13 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 /**
- * Contrato de trabalho de um colaborador. Um colaborador tem N contratos ao longo do tempo —
- * renovações, mudanças de função — mas <b>um só vigente</b> numa data.
+ * An employee's employment contract. An employee has N contracts over time (renewals, role
+ * changes) but <b>only one in force</b> on a given date.
  *
- * <p>A regra que carrega o bloco: <b>o contrato manda na folha</b>. Antes disto, a folha mensal
- * filtrava só por {@code status == ACTIVE} na ficha, pelo que um colaborador cujo contrato terminou
- * a 31 de Julho continuava a receber recibo em Agosto — em silêncio, com saída de tesouraria e
- * tudo. Ver docs/RH_COMPLETO_SPEC.md §B1.
+ * <p>The rule this block carries: <b>the contract drives payroll</b>. Before this, the monthly payroll
+ * filtered only by {@code status == ACTIVE} on the employee record, so an employee whose contract ended
+ * on 31 July kept receiving a payslip in August, silently, with the treasury outflow and
+ * everything. See docs/RH_COMPLETO_SPEC.md §B1.
  */
 @Entity
 @Table(name = "employment_contracts")
@@ -39,7 +39,7 @@ public class EmploymentContract extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Número da série própria (gapless, por empresa) — molde do {@code DocumentSeries.PAYSLIP}. */
+    /** Number from its own series (gapless, per company), modelled on {@code DocumentSeries.PAYSLIP}. */
     @Column(name = "contract_number", nullable = false, length = 40)
     private String contractNumber;
 
@@ -47,7 +47,7 @@ public class EmploymentContract extends BaseEntity {
     @JoinColumn(name = "employee_id", nullable = false)
     private Employee employee;
 
-    /** Redundante com {@code employee.company}, mas é por aqui que se filtra a empresa activa. */
+    /** Redundant with {@code employee.company}, but this is what the active company is filtered by. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "company_id", nullable = false)
     private Company company;
@@ -67,11 +67,11 @@ public class EmploymentContract extends BaseEntity {
     @Column(name = "end_date")
     private LocalDate endDate;
 
-    /** Fim do período experimental. Nulo quando não há período experimental acordado. */
+    /** End of the probation period. Null when no probation period was agreed. */
     @Column(name = "probation_end_date")
     private LocalDate probationEndDate;
 
-    /** Salário acordado. É <b>este</b> que a folha usa, não o da ficha do colaborador. */
+    /** Agreed salary. It is <b>this</b> that payroll uses, not the one on the employee record. */
     @Column(name = "agreed_salary", nullable = false, precision = 19, scale = 2)
     private BigDecimal agreedSalary;
 
@@ -84,16 +84,16 @@ public class EmploymentContract extends BaseEntity {
     @Column(name = "work_location", length = 200)
     private String workLocation;
 
-    /** Justificação do termo. Obrigatório em contrato a termo — exigência da lei laboral. */
+    /** Justification for the term. Mandatory on a fixed-term contract, as required by labour law. */
     @Column(name = "term_reason", length = 500)
     private String termReason;
 
-    /** Contrato de que este é renovação. O histórico do que foi acordado é imutável. */
+    /** Contract this one renews. The history of what was agreed is immutable. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "renewed_from_id")
     private EmploymentContract renewedFrom;
 
-    /** Data em que cessou, e porquê. Preenchidas na cessação. */
+    /** Date on which it ended, and why. Filled in on termination. */
     @Column(name = "termination_date")
     private LocalDate terminationDate;
 
@@ -101,18 +101,18 @@ public class EmploymentContract extends BaseEntity {
     private String terminationReason;
 
     /**
-     * O prazo passou. <b>Fonte única</b> da pergunta — nem o painel nem o serviço comparam datas à
-     * mão. O último dia de contrato ainda conta como trabalhado: quem tem contrato "até 31/07"
-     * trabalha no dia 31.
+     * The term has passed. <b>Single source</b> of the question: neither the dashboard nor the service compares dates
+     * by hand. The last day of the contract still counts as worked: someone with a contract "until 31/07"
+     * works on the 31st.
      */
     public boolean isExpired(LocalDate today) {
         return today != null && endDate != null && today.isAfter(endDate);
     }
 
     /**
-     * Este contrato cobre a data dada — vigente, já começado e ainda não caducado. É o que a folha
-     * mensal pergunta antes de gerar um recibo, e o que garante que ninguém recebe por um mês que
-     * já não trabalhou.
+     * This contract covers the given date: in force, already started and not yet expired. It is what monthly
+     * payroll asks before generating a payslip, and what guarantees nobody is paid for a month in which they
+     * no longer worked.
      */
     public boolean coversDate(LocalDate date) {
         return status == ContractStatus.VIGENTE
@@ -121,13 +121,13 @@ public class EmploymentContract extends BaseEntity {
                 && !isExpired(date);
     }
 
-    /** Dias até ao fim; zero no último dia, negativo depois. Nulo quando não tem termo. */
+    /** Days until the end; zero on the last day, negative afterwards. Null when there is no term. */
     public Long daysUntilEnd(LocalDate today) {
         if (today == null || endDate == null) return null;
         return ChronoUnit.DAYS.between(today, endDate);
     }
 
-    /** Ainda dentro do período experimental na data dada. */
+    /** Still within the probation period on the given date. */
     public boolean isInProbation(LocalDate today) {
         return today != null && probationEndDate != null && !today.isAfter(probationEndDate);
     }

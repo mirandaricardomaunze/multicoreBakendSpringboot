@@ -1,9 +1,9 @@
 package mz.multicore.erp.modules.pos.scale;
 
 /**
- * Resultado da leitura sintáctica de uma etiqueta de balança (código de barras de medida
- * variável): o <b>código do artigo</b> (PLU, tal como impresso pela balança) e a <b>medida</b>
- * embutida em bruto ({@code measure}) — gramas ou cêntimos, conforme a configuração. A conversão
- * para quilos/meticais é feita pelo {@link ScaleBarcodeParser}.
+ * Result of the syntactic reading of a scale label (variable-measure barcode):
+ * the <b>item code</b> (PLU, as printed by the scale) and the raw embedded <b>measure</b>
+ * ({@code measure}), in grams or cents depending on the configuration. Conversion
+ * to kilos/meticais is done by the {@link ScaleBarcodeParser}.
  */
 public record ScaleBarcode(String itemCode, long measure) {}

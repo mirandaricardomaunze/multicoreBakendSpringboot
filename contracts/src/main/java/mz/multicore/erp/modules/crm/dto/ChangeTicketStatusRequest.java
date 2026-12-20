@@ -4,14 +4,14 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Mudança de estado de um pedido de assistência — assumir, resolver ao telefone, anular ou reabrir.
- * O caminho antigo obrigava a registar folha de obra só para fechar um pedido.
+ * Status change of a support request: take ownership, resolve by phone, cancel or reopen.
+ * The old path forced registering a work sheet just to close a request.
  */
 public record ChangeTicketStatusRequest(
     @NotBlank(message = "O novo estado é obrigatório.")
     String status,
 
-    /** Nota de fecho ou motivo da anulação. Obrigatória para anular (regra no CRMService). */
+    /** Closing note or reason for cancellation. Mandatory for cancelling (rule in CRMService). */
     @Size(max = 500, message = "A nota não pode exceder 500 caracteres.")
     String note
 ) {}

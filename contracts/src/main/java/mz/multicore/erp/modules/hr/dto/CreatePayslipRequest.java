@@ -18,9 +18,9 @@ public record CreatePayslipRequest(
         @PositiveOrZero BigDecimal otherDeductions,
         String notes,
         /**
-         * Justificação para usar horas extra diferentes das apuradas na folha de ponto fechada.
-         * Sem ponto fechado é ignorada; com ponto fechado, é o que torna a excepção declarada em
-         * vez de silenciosa. Molde do {@code taxRate} manual do {@code CreateInvoiceLineRequest}.
+         * Justification for using overtime hours different from those computed on the closed timesheet.
+         * Without a closed timesheet it is ignored; with a closed timesheet, it is what makes the exception declared
+         * instead of silent. Modelled on the manual {@code taxRate} of {@code CreateInvoiceLineRequest}.
          */
         String overtimeOverrideReason
 ) {}

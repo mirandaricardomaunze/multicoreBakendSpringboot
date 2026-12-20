@@ -4,8 +4,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Agenda de entregas de um dia, por camião (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.1).
- * {@code vehicleId} é o filtro aplicado (nulo = todos os camiões).
+ * One day's delivery agenda, per truck (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.1).
+ * {@code vehicleId} is the filter applied (null = all trucks).
  */
 public record DeliveryAgendaDTO(
         LocalDate day,

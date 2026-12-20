@@ -25,17 +25,17 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Regressão do bug multi-tenant de numeração, cobrindo TODOS os tipos de documento de uma vez.
+ * Regression for the multi-tenant numbering bug, covering ALL document types at once.
  *
- * <p>O número de cada documento é gerado <b>por empresa</b> (ver {@code DocumentNumberService}). A
- * unicidade na BD tem, portanto, de ser {@code UNIQUE(company_id, número)} — e <b>não</b>
- * {@code UNIQUE(número)} global, que fazia duas empresas colidir (fix nas migrações V31/V32).
+ * <p>Each document's number is generated <b>per company</b> (see {@code DocumentNumberService}). Uniqueness
+ * in the DB must therefore be {@code UNIQUE(company_id, number)}, and <b>not</b> a global
+ * {@code UNIQUE(number)}, which made two companies collide (fix in migrations V31/V32).
  *
- * <p>Este teste verifica por reflexão a <b>invariante</b> em cada entidade: (1) o {@code @Table} declara
- * uma {@code @UniqueConstraint} sobre {@code (company_id, coluna_do_número)}; (2) a coluna do número
- * <b>não</b> tem {@code unique = true} (que reintroduziria a unicidade global). Guarda contra reverter
- * acidentalmente qualquer uma. A <i>aplicação</i> em runtime (H2) está coberta, por amostragem, pelos
- * testes de comportamento {@code InvoiceNumberUniquenessPerCompanyTest} e
+ * <p>This test verifies by reflection the <b>invariant</b> on each entity: (1) the {@code @Table} declares
+ * a {@code @UniqueConstraint} on {@code (company_id, number_column)}; (2) the number column
+ * does <b>not</b> have {@code unique = true} (which would reintroduce global uniqueness). Guards against accidentally
+ * reverting either one. The runtime <i>enforcement</i> (H2) is covered, by sampling, by the behaviour
+ * tests {@code InvoiceNumberUniquenessPerCompanyTest} and
  * {@code PayslipNumberUniquenessPerCompanyTest}.
  */
 class DocumentNumberPerCompanyConstraintTest {

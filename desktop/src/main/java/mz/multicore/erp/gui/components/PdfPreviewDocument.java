@@ -13,16 +13,16 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * O PDF já gerado, aberto apenas para <b>ser visto</b>: número de páginas, forma de cada página e
- * imagem de uma página a uma largura pedida.
+ * The already-generated PDF, opened only <b>to be viewed</b>: page count, shape of each page and
+ * an image of a page at a requested width.
  *
- * <p>Não imprime (isso é do {@link PdfPrinter}) e não sabe desenhar janelas (isso é do
- * {@link PrintPreviewDialog}). Guarda em cache as últimas páginas desenhadas para que folhear o
- * documento não volte a pagar o custo do render.</p>
+ * <p>It does not print (that is {@link PdfPrinter}'s job) and does not know how to draw windows (that is
+ * {@link PrintPreviewDialog}'s job). It caches the most recently rendered pages so that flipping through the
+ * document does not pay the render cost again.</p>
  *
- * <p><b>Uma thread de cada vez.</b> O {@code PDDocument} do PDFBox não é seguro para acesso
- * concorrente; o diálogo desenha sempre a partir de um único worker de fundo, e a impressão usa a
- * sua própria cópia do documento.</p>
+ * <p><b>One thread at a time.</b> PDFBox's {@code PDDocument} is not safe for concurrent
+ * access; the dialog always renders from a single background worker, and printing uses its
+ * own copy of the document.</p>
  */
 public final class PdfPreviewDocument implements AutoCloseable {
 
@@ -43,7 +43,7 @@ public final class PdfPreviewDocument implements AutoCloseable {
         this.renderer = new PDFRenderer(document);
     }
 
-    /** Abre os bytes de um PDF. Lança {@link IllegalArgumentException} se não for um PDF legível. */
+    /** Opens the bytes of a PDF. Throws {@link IllegalArgumentException} if it is not a readable PDF. */
     public static PdfPreviewDocument open(byte[] pdf) {
         if (pdf == null || pdf.length == 0) {
             throw new IllegalArgumentException("O documento veio vazio — nada para imprimir.");
@@ -59,7 +59,7 @@ public final class PdfPreviewDocument implements AutoCloseable {
         return document.getNumberOfPages();
     }
 
-    /** Dimensão da página em pontos, já com a rotação declarada no PDF aplicada. */
+    /** Page size in points, with the rotation declared in the PDF already applied. */
     public Dimension2D sizeInPoints(int pageIndex) {
         PDPage page = document.getPage(clamp(pageIndex));
         PDRectangle box = page.getCropBox();
@@ -69,7 +69,7 @@ public final class PdfPreviewDocument implements AutoCloseable {
         return new Size(width, height);
     }
 
-    /** Proporção largura/altura da página, já rodada. */
+    /** Width/height ratio of the page, already rotated. */
     public double aspect(int pageIndex) {
         Dimension2D size = sizeInPoints(pageIndex);
         return size.getHeight() <= 0 ? PaperLayout.A4_ASPECT : size.getWidth() / size.getHeight();
@@ -104,7 +104,7 @@ public final class PdfPreviewDocument implements AutoCloseable {
         try {
             document.close();
         } catch (IOException ignored) {
-            // Fechar a pré-visualização nunca pode rebentar a UI.
+            // Closing the preview must never blow up the UI.
         }
     }
 

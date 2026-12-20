@@ -8,18 +8,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * O vocabulário de período olha para <b>trás</b> — e é preciso que se saiba.
+ * The period vocabulary looks <b>backwards</b>, and that must be known.
  *
- * <p>{@code periodCombo()} serve colunas de datas passadas: emissão, pagamento, movimento. Aplicá-lo
- * a uma coluna de <b>validade</b> seria pior do que não ter filtro: "Últimos 30 dias" mostraria o
- * que <i>já</i> venceu no mês passado e esconderia exactamente o que quem gere lotes procura.
+ * <p>{@code periodCombo()} serves past-date columns: issue, payment, movement. Applying it
+ * to an <b>expiry</b> column would be worse than having no filter: "Últimos 30 dias" would show
+ * what <i>already</i> expired last month and would hide exactly what whoever manages batches is looking for.
  *
- * <p>É por isso que o separador <i>Lotes &amp; Validades</i> tem filtro próprio, com vocabulário
- * para a frente ({@code Vence em ≤ 30 dias}, {@code Válidos (> 90 dias)}) — ver
+ * <p>That is why the <i>Lotes &amp; Validades</i> tab has its own filter, with forward-looking
+ * vocabulary ({@code Vence em ≤ 30 dias}, {@code Válidos (> 90 dias)}); see
  * docs/FILTRO_DATA_TABELAS_SPEC.md §4.
  *
- * <p>A lógica é pura, por isso testa-se sem abrir um ecrã. É onde um engano custa caro: uma linha
- * que devia aparecer e não aparece não dá erro nenhum.
+ * <p>The logic is pure, so it is tested without opening a screen. It is where a mistake is costly: a row
+ * that should appear and does not raises no error at all.
  */
 class PeriodFilterVocabularyTest {
 
@@ -32,7 +32,7 @@ class PeriodFilterVocabularyTest {
         assertFalse(TableFilter.matchesPeriod(HOJE.minusDays(7), "Últimos 7 dias", HOJE));
     }
 
-    /** Um documento pós-datado não pode aparecer como recente. */
+    /** A post-dated document must not appear as recent. */
     @Test
     void futureDatesDoNotBelongToPastRanges() {
         assertFalse(TableFilter.matchesPeriod(HOJE.plusDays(1), "Últimos 7 dias", HOJE));
@@ -48,22 +48,22 @@ class PeriodFilterVocabularyTest {
                 "31 de Julho está dentro dos últimos 30 dias, mas não é 'este mês'");
     }
 
-    /** "Todo o período" não filtra nada — nem sequer linhas com data ilegível. */
+    /** "Todo o período" filters nothing, not even rows with an unreadable date. */
     @Test
     void everythingPassesWhenNoPeriodIsChosen() {
         assertTrue(TableFilter.matchesPeriod(null, "Todo o período", HOJE));
         assertTrue(TableFilter.matchesPeriod(HOJE.minusYears(5), "Todo o período", HOJE));
     }
 
-    /** Mas com período escolhido, uma data que não se leu não pode passar por engano. */
+    /** But with a period chosen, a date that could not be read must not slip through by mistake. */
     @Test
     void unreadableDateIsExcludedWhenAPeriodIsChosen() {
         assertFalse(TableFilter.matchesPeriod(null, "Hoje", HOJE));
     }
 
     /**
-     * A razão de o separador de lotes não usar este vocabulário: um lote a vencer daqui a uma
-     * semana <b>desapareceria</b> da lista.
+     * The reason the batches tab does not use this vocabulary: a batch expiring in a
+     * week would <b>disappear</b> from the list.
      */
     @Test
     void theBackwardVocabularyWouldHideABatchAboutToExpire() {

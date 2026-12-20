@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 /**
- * Pedido completo de devolução assistida de uma fatura para geração de Nota de Crédito.
+ * Complete request for an assisted return of an invoice, to generate a Credit Note.
  */
 public record SalesReturnWizardRequest(
         @NotNull @Positive Long invoiceId,

@@ -14,7 +14,7 @@ import java.nio.file.Files;
 import java.security.GeneralSecurityException;
 import java.util.Locale;
 
-/** Cifra os backups que ficaram em claro: os anteriores à cifra e os de uma cifra que falhou. */
+/** Encrypts backups that stayed in plain form: those from before encryption and those from a failed encryption. */
 @Component
 public class BackupPlainFileSealer {
 
@@ -37,7 +37,7 @@ public class BackupPlainFileSealer {
         sealPlainFiles(System.currentTimeMillis());
     }
 
-    /** Um ficheiro alterado há menos de uma hora pode ainda estar a ser escrito. */
+    /** A file modified less than an hour ago may still be being written. */
     int sealPlainFiles(long nowMs) {
         File[] files = new File(backupDir).listFiles();
         if (!cipher.isEnabled() || files == null) return 0;
@@ -57,7 +57,7 @@ public class BackupPlainFileSealer {
         return sealed;
     }
 
-    /** A cópia cifrada guarda a data original, para a retenção não lhe dar um novo prazo. */
+    /** The encrypted copy keeps the original date, so retention does not give it a new lifetime. */
     private void seal(File plain) throws IOException, GeneralSecurityException {
         File encrypted = new File(plain.getPath() + BackupFileCipher.ENCRYPTED_SUFFIX);
         if (!Files.exists(encrypted.toPath())) {

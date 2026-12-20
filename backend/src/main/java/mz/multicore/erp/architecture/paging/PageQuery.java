@@ -4,18 +4,18 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 /**
- * Normalização dos parâmetros de paginação vindos do HTTP.
+ * Normalisation of pagination parameters coming from HTTP.
  *
- * <p><b>Fonte única</b> dos limites: um cliente que peça {@code size=1000000} não pode obrigar o
- * servidor a materializar a tabela inteira — era exactamente o problema que a paginação veio
- * resolver. Página negativa vale 0; tamanho fora de gama é encaixado em [1, {@value #MAX_SIZE}].
+ * <p><b>Single source</b> of the limits: a client asking for {@code size=1000000} must not force the
+ * server to materialise the whole table — that was exactly the problem pagination came to
+ * solve. A negative page is 0; an out-of-range size is clamped to [1, {@value #MAX_SIZE}].
  */
 public final class PageQuery {
 
-    /** Tamanho por omissão — uma página de tabela no desktop. */
+    /** Default size — one table page on the desktop. */
     public static final int DEFAULT_SIZE = 50;
 
-    /** Tecto rígido. Acima disto o pedido é encaixado, não recusado. */
+    /** Hard ceiling. Above this the request is clamped, not refused. */
     public static final int MAX_SIZE = 200;
 
     private PageQuery() {}

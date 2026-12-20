@@ -10,18 +10,18 @@ public enum StockMovementType {
     ENTRY,
     /** Saída por venda. */
     SALE,
-    /** Transferência entre armazéns (gera saída na origem e entrada no destino). */
+    /** Transfer between warehouses (generates an outflow at the source and an inflow at the destination). */
     TRANSFER,
-    /** Acerto manual de inventário (positivo ou negativo). */
+    /** Manual inventory adjustment (positive or negative). */
     ADJUSTMENT,
     /** Entrada por devolução de cliente (nota de crédito). */
     RETURN,
-    /** Estorno de uma venda anulada (reposição de stock). */
+    /** Reversal of a voided sale (stock replenishment). */
     REVERSAL,
     /** Saída por quebra, perda ou desperdício de stock. */
     WASTE,
-    /** Saída da matéria-prima e entrada dos produtos obtidos numa desmancha ou produção. */
+    /** Outflow of the raw material and inflow of the resulting products in a breakdown or production. */
     PRODUCTION,
-    /** Saída por devolução a fornecedor (documento DF), do lote da compra devolvida. */
+    /** Outflow for a return to supplier (DF document), from the batch of the returned purchase. */
     SUPPLIER_RETURN
 }

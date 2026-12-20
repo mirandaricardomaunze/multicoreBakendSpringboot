@@ -12,8 +12,8 @@ import java.awt.event.WindowEvent;
 import java.net.URI;
 
 /**
- * Quando o servidor recusa esta versão do programa (426), oferece a actualização de um clique no programa
- * instalado, ou a descarga pelo navegador quando corre a partir do jar.
+ * When the server refuses this version of the program (426), offers a one-click update in the installed
+ * program, or a download through the browser when running from the jar.
  */
 final class ClientUpdatePrompt {
 

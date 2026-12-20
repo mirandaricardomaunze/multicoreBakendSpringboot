@@ -1,9 +1,9 @@
 package mz.multicore.erp.modules.pos.model;
 
 /**
- * Métodos de pagamento aceites no POS.
- * Os métodos eletrónicos (CARD, BANK_TRANSFER, MPESA, EMOLA) entram diretamente na tesouraria
- * (não na gaveta de numerário) e guardam a referência da transação.
+ * Payment methods accepted at the POS.
+ * Electronic methods (CARD, BANK_TRANSFER, MPESA, EMOLA) go directly to the treasury
+ * (not the cash drawer) and store the transaction reference.
  */
 public enum PaymentMethod {
     CASH,            // Dinheiro

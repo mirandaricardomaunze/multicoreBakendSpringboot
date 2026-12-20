@@ -7,9 +7,9 @@ import javax.swing.ScrollPaneConstants;
 import java.awt.Dimension;
 
 /**
- * Campo de observações (texto em várias linhas) igual em todos os formulários: estilo e borda de foco dos outros
- * campos, quebra de linha por palavra, e uma altura fixa de linhas que não encolhe quando o diálogo é apertado
- * (num GridBagLayout um JScrollPane sem mínimo ficava reduzido a uma barra fina).
+ * Notes field (multi-line text) identical across all forms: the style and focus border of the other
+ * fields, word wrapping, and a fixed row height that does not shrink when the dialog is squeezed
+ * (in a GridBagLayout a JScrollPane without a minimum size ended up reduced to a thin bar).
  */
 public final class NotesArea {
 
@@ -17,7 +17,7 @@ public final class NotesArea {
 
     private NotesArea() {}
 
-    /** Observações com {@value #DEFAULT_ROWS} linhas visíveis. */
+    /** Notes with {@value #DEFAULT_ROWS} visible rows. */
     public static JScrollPane wrap(JTextArea area) {
         return wrap(area, DEFAULT_ROWS);
     }

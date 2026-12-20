@@ -24,7 +24,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Gestor transacional do ciclo de vida das ordens de produção e cálculo do Custo Industrial de Produção (CIP).
+ * Transactional manager of the production order lifecycle and calculation of the Industrial Production Cost (CIP).
  */
 @Service
 public class ProductionOrderLifecycleService {

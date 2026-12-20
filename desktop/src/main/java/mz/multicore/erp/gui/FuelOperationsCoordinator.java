@@ -15,7 +15,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Coordenador das operações de abastecimento e consulta de histórico de combustível.
+ * Coordinator for refuelling operations and fuel history queries.
  */
 public final class FuelOperationsCoordinator {
 

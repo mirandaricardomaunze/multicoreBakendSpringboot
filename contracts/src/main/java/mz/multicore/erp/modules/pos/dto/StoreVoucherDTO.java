@@ -5,8 +5,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * Representação imutável de um Vale de Compras (Store Credit / Voucher) emitido no POS
- * em devoluções ou crédito em loja.
+ * Immutable representation of a Shopping Voucher (Store Credit / Voucher) issued at the POS
+ * on returns or store credit.
  */
 public record StoreVoucherDTO(
         Long id,

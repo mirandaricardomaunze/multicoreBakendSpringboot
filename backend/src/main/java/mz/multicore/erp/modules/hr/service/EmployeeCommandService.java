@@ -8,8 +8,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Escrita de colaboradores e recibos pedida por outros módulos (seeders, prémios de metas de vendas), sem
- * expor os repositórios do RH (docs/MODULE_DECOUPLING_SPEC.md §2). Leituras passam por {@link EmployeeLookup}.
+ * Writes of employees and payslips requested by other modules (seeders, sales-goal bonuses), without
+ * exposing the HR repositories (docs/MODULE_DECOUPLING_SPEC.md §2). Reads go through {@link EmployeeLookup}.
  */
 @Service
 @Transactional

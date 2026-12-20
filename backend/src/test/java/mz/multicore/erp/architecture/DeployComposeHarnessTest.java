@@ -11,7 +11,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** O docker-compose.yml tem de ser YAML válido: um erro de sintaxe só aparecia no VPS. */
+/** docker-compose.yml must be valid YAML: a syntax error only showed up on the VPS. */
 class DeployComposeHarnessTest {
 
     @Test
@@ -46,7 +46,7 @@ class DeployComposeHarnessTest {
     void webPagesAreRoutedAndCaddyfileIsApplied() throws Exception {
         String caddy = Files.readString(Path.of("../deployment/Caddyfile"));
         assertThat(caddy).contains("@webPages path /portal /portal/* /loja /loja/*", "handle @webPages");
-        // Sem prefixo solto: /portalx e /lojax ficam no 404.
+        // No loose prefix: /portalx and /lojax stay at 404.
         assertThat(caddy).doesNotContain("/portal*", "/loja*");
 
         String build = Files.readString(Path.of("../.github/workflows/build.yml"));
@@ -84,5 +84,21 @@ class DeployComposeHarnessTest {
                     .filter(line -> line.contains("compose exec -T"))
                     .forEach(line -> assertThat(line).as(workflow).contains("</dev/null"));
         }
+    }
+
+    @Test
+    @DisplayName("DC-06: todo o workflow que liga ao VPS espera pelo SSH e o build tem uma cache Maven por job")
+    void ciSurvivesNetworkBlips() throws Exception {
+        // Port 22 on the VPS drops for minutes at a time, and Maven Central answers 429: one blip used to fail
+        // a deploy or the daily validation with nothing wrong in the code.
+        for (String workflow : List.of("build.yml", "validate-production.yml", "offsite-backup.yml",
+                "publish-installer.yml", "load-test.yml")) {
+            assertThat(Files.readString(Path.of("../.github/workflows/" + workflow))).as(workflow)
+                    .contains("ConnectTimeout 20", "ServerAliveInterval 15", "for attempt in $(seq 1 20)",
+                            "SSH ao VPS indisponível", "firewall ou fail2ban");
+        }
+        String build = Files.readString(Path.of("../.github/workflows/build.yml"));
+        assertThat(build).doesNotContain("key: maven-${{ runner.os }}-${{ hashFiles");
+        assertThat(build.split("key: maven-\\$\\{\\{ runner.os }}-\\$\\{\\{ github.job }}", -1)).hasSize(4);
     }
 }

@@ -4,9 +4,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Visão da assinatura de uma empresa para o superadmin. {@code plan}/{@code status} são os nomes
- * dos enums (para pré-selecção na edição); os {@code *Label} são para apresentação. Empresa sem
- * assinatura tem {@code hasSubscription=false} e campos a null.
+ * View of a company's subscription for the superadmin. {@code plan}/{@code status} are the enum
+ * names (to preselect when editing); the {@code *Label} fields are for display. A company without a
+ * subscription has {@code hasSubscription=false} and null fields.
  */
 public record SubscriptionDTO(
         Long companyId,

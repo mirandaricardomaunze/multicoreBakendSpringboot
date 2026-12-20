@@ -27,8 +27,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * PG-03 — o token de portal expira 12 h depois do login ou 30 min depois do último pedido, o que vier primeiro;
- * logout invalida-o; as sessões do desktop não mudam (PORTAL_GESTOR_SPEC §3.1).
+ * PG-03 — the portal token expires 12 h after login or 30 min after the last request, whichever comes first;
+ * logout invalidates it; desktop sessions do not change (PORTAL_GESTOR_SPEC §3.1).
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:portal-session;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc
@@ -141,7 +141,7 @@ class PortalSessionTest {
         return user;
     }
 
-    /** Relógio que o teste avança à mão. */
+    /** Clock that the test advances by hand. */
     private static final class MutableClock extends Clock {
         private Instant now = Instant.now();
 

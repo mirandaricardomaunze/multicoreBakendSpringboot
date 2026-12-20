@@ -67,7 +67,7 @@ public class TableQuickFilterHarnessTest {
         filterBar.setFilterText("comercial 2026");
         assertEquals(2, filterBar.getFilteredCount(), "Deve encontrar 'Maputo Comercial 2026' e 'Nampula Comercial 2026'");
 
-        // Termo que não coexiste na mesma linha
+        // Term that does not co-occur in the same row
         filterBar.setFilterText("comercial 2025");
         assertEquals(0, filterBar.getFilteredCount(), "Não deve encontrar nenhuma linha que combine 'comercial' e '2025'");
     }

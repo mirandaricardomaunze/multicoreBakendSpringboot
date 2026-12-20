@@ -10,8 +10,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Testes da regra pura da guarda de alterações do {@link DocumentEditorHost}. A construção do
- * componente (conteúdo/toolbar) valida-se por compilação + verificação manual (DE-50..55). DE-01/02.
+ * Tests of the pure unsaved-changes guard rule of {@link DocumentEditorHost}. Construction of the
+ * component (content/toolbar) is validated by compilation + manual verification (DE-50..55). DE-01/02.
  */
 class DocumentEditorHostTest {
 

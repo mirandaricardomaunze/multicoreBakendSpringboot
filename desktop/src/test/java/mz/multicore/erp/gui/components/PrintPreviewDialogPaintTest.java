@@ -17,20 +17,20 @@ import java.io.ByteArrayOutputStream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Parte visual do harness de {@code docs/IMPRESSAO_MODAL_SPEC.md} (IM-20 a IM-22).
+ * Visual part of the {@code docs/IMPRESSAO_MODAL_SPEC.md} harness (IM-20 to IM-22).
  *
- * <p>Prova o que só se descobre ao construir e pintar a janela: que os códigos de ícone existem —
- * {@code UIHelper.icon} rebenta com um código errado e o modal nem chegaria a abrir —, que o
- * esqueleto monta, e que a folha aparece <b>como folha</b>: um rectângulo branco, com a proporção
- * de um A4, recortado contra o fundo da área de pré-visualização. Em tema claro também, onde o
- * cartão por baixo é igualmente branco.</p>
+ * <p>Proves what is only discovered by building and painting the window: that the icon codes exist,
+ * since {@code UIHelper.icon} blows up on a wrong code and the modal would not even open; that the
+ * skeleton assembles; and that the sheet appears <b>as a sheet</b>: a white rectangle with the proportions
+ * of an A4, cut out against the background of the preview area. Also in the light theme, where the
+ * card underneath is equally white.</p>
  */
 class PrintPreviewDialogPaintTest {
 
     private static final int WIDTH = 1000;
     private static final int HEIGHT = 660;
-    /** Linhas de leitura candidatas: o troço branco mais largo de todas é a folha. Assim a
-     *  medição não depende de onde caem o texto de espera ou as linhas do documento. */
+    /** Candidate reading lines: the widest white stretch among all of them is the sheet. This way the
+     *  measurement does not depend on where the waiting text or the document's lines fall. */
     private static final double[] SCAN_ROWS = {0.30, 0.36, 0.42, 0.48, 0.54, 0.60, 0.66, 0.72};
 
     @Test // IM-20
@@ -71,8 +71,8 @@ class PrintPreviewDialogPaintTest {
         assertThat(paper.width).as("largura da folha").isGreaterThan(150);
         assertThat(paper.height).as("altura da folha").isGreaterThan(200);
         assertThat(paper.x).as("a folha não encosta à esquerda — há fundo à volta").isPositive();
-        // A branco medido começa dentro do contorno: à esquerda vem a linha da folha e, a seguir,
-        // o fundo da área de pré-visualização. É isso que faz a folha parecer uma folha.
+        // The measured white starts inside the outline: to the left comes the sheet's line and, next,
+        // the background of the preview area. That is what makes the sheet look like a sheet.
         assertThat(painted.getRGB(paper.x - 1, measurement.row()))
                 .as("a folha é contornada")
                 .isEqualTo(UIHelper.BORDER.getRGB());
@@ -85,11 +85,11 @@ class PrintPreviewDialogPaintTest {
                 .isCloseTo(PaperLayout.A4_ASPECT, org.assertj.core.data.Offset.offset(0.06));
     }
 
-    /** A folha medida na imagem e a linha em que foi encontrada. */
+    /** The sheet measured in the image and the line where it was found. */
     private record Measurement(Rectangle paper, int row) {
     }
 
-    /** Mede a folha na imagem: o maior troço branco das linhas de leitura, e a sua altura. */
+    /** Measures the sheet in the image: the widest white stretch of the reading lines, and its height. */
     private static Measurement measurePaper(BufferedImage image) {
         int paper = UIHelper.PAPER.getRGB();
         int limit = (int) (WIDTH * 0.62); // metade esquerda: a área de pré-visualização
@@ -120,7 +120,7 @@ class PrintPreviewDialogPaintTest {
             throw new AssertionError("Nenhuma folha branca encontrada na pré-visualização.");
         }
 
-        int column = bestStart + 8; // junto à margem esquerda da folha: sem texto pelo meio
+        int column = bestStart + 8; // next to the sheet's left margin: no text in between
         int top = bestRow;
         while (top > 0 && image.getRGB(column, top - 1) == paper) {
             top--;
@@ -151,7 +151,7 @@ class PrintPreviewDialogPaintTest {
         }
     }
 
-    /** Sem janela visível, o Swing não distribui o espaço: força-se a disposição em cascata. */
+    /** Without a visible window, Swing does not distribute the space: the layout is forced cascade-style. */
     private static void layoutTree(Container container) {
         container.doLayout();
         for (java.awt.Component child : container.getComponents()) {

@@ -15,8 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Painel Executivo da Central de Governança, Alçadas e Aprovações Documentais.
- * Gestão de pedidos pendentes com validação e histórico de auditoria administrativa.
+ * Executive Panel of the Governance, Thresholds and Document Approvals Centre.
+ * Management of pending requests with validation and administrative audit history.
  */
 public class ApprovalsPanel extends JPanel {
 
@@ -137,7 +137,7 @@ public class ApprovalsPanel extends JPanel {
         UIHelper.styleScrollPane(pendingScroll);
 
         TableQuickPeekController.install(pendingTable, pendingCard, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             peek.setHeaderIcon("fas-gavel", UIHelper.PENDING_YELLOW);
             peek.setTitle(String.valueOf(pendingModel.getValueAt(row, 1)));
             peek.setSubtitle("ID #" + pendingModel.getValueAt(row, 0) + " • Submetido por " + (pendingModel.getValueAt(row, 2) == null ? "—" : pendingModel.getValueAt(row, 2)));

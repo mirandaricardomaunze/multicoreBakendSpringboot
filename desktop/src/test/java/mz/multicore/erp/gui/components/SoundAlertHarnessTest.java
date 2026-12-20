@@ -17,7 +17,7 @@ class SoundAlertHarnessTest {
         assertThat(pcmBytes).isNotNull();
         assertThat(pcmBytes.length).isGreaterThan(100);
 
-        // Verifica que não são apenas zeros e estão dentro dos limites de 8-bit assinado
+        // Checks that they are not just zeros and are within the signed 8-bit limits
         boolean hasNonZero = false;
         for (byte b : pcmBytes) {
             if (b != 0) {
@@ -30,7 +30,6 @@ class SoundAlertHarnessTest {
 
     @org.junit.jupiter.api.BeforeAll
     static void setupHeadless() {
-        System.setProperty("java.awt.headless", "true");
         System.setProperty("multicore.test.headless", "true");
     }
 
@@ -40,7 +39,7 @@ class SoundAlertHarnessTest {
         SoundAlertManager manager = SoundAlertManager.getInstance();
         assertThat(manager.isHeadless()).isTrue();
 
-        // Executar chamadas em headless não deve lançar nenhuma excepção
+        // Running calls headless must not throw any exception
         manager.playAlertAsync();
         manager.playTestAlertAsync();
     }

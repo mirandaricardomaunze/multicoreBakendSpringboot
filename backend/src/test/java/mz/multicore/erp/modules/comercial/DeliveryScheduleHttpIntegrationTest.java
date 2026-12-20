@@ -23,8 +23,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * EN-10 (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.4): a agenda, a entrega, a não entrega, a devolução na obra e a
- * recepção no armazém pelo HTTP, com os perfis da gestão e sempre na empresa activa.
+ * EN-10 (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.4): schedule, delivery, non-delivery, on-site return and
+ * warehouse reception over HTTP, with management roles and always in the active company.
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:delivery-schedule-http;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc
@@ -51,7 +51,7 @@ class DeliveryScheduleHttpIntegrationTest {
         long lineId = guide.get("lines").get(0).get("id").asLong();
         LocalDate tomorrow = LocalDate.now().plusDays(1);
 
-        // Agendar: dia no passado recusado; agendada aparece na agenda de amanhã (por omissão) do camião.
+        // Scheduling: a past day is refused; a scheduled one appears in tomorrow's schedule (default) for the truck.
         send(post(BASE + "/" + guideId + "/schedule"), manager, schedule(LocalDate.now().minusDays(1), vehicleId))
                 .andExpect(status().isBadRequest());
         JsonNode scheduled = json(send(post(BASE + "/" + guideId + "/schedule"), manager, schedule(tomorrow, vehicleId)));
@@ -70,7 +70,7 @@ class DeliveryScheduleHttpIntegrationTest {
         assertThat(json(send(post(BASE + "/" + guideId + "/schedule"), manager, schedule(tomorrow, vehicleId)))
                 .get("deliveryStatus").asText()).isEqualTo("SCHEDULED");
 
-        // Prova de entrega: 204 antes; nome obrigatório; depois fica Entregue com quem recebeu.
+        // Proof of delivery: 204 before; name is required; afterwards it becomes Entregue with who received it.
         mockMvc.perform(auth(get(BASE + "/" + guideId + "/proof"), manager)).andExpect(status().isNoContent());
         send(post(BASE + "/" + guideId + "/deliver"), manager, "{\"receiverName\":\"\"}")
                 .andExpect(status().isBadRequest());
@@ -80,7 +80,7 @@ class DeliveryScheduleHttpIntegrationTest {
         assertThat(getJson(BASE + "/" + guideId + "/proof", manager).get("receiverName").asText())
                 .isEqualTo("Carlos Mondlane");
 
-        // Devolução na obra: nasce a caminho sem mexer no stock; a gestão cancela com motivo e regista outra.
+        // On-site return: starts on its way without touching stock; management cancels with a reason and records another.
         BigDecimal afterApproval = stock(admin, productId, warehouseId);
         JsonNode firstReturn = json(send(post(BASE + "/" + guideId + "/site-returns"), manager, siteReturn(lineId, "2")));
         assertThat(firstReturn.get("status").asText()).isEqualTo("PENDING_RECEIPT");
@@ -95,14 +95,14 @@ class DeliveryScheduleHttpIntegrationTest {
         assertThat(guideReturns).hasSize(2);
         assertThat(guideReturns.get(0).get("id").asLong()).isEqualTo(returnId);
 
-        // Perfis: quem não é da gestão não chega às rotas das guias.
+        // Roles: whoever is not in management does not reach the guide routes.
         Ctx employee = login("maria", manager.companyId());
         mockMvc.perform(auth(get(BASE + "/agenda"), employee)).andExpect(status().isForbidden());
         send(post(BASE + "/site-returns/" + returnId + "/receive"), employee, "{}").andExpect(status().isForbidden());
         send(post(BASE + "/" + guideId + "/schedule"), employee, schedule(tomorrow, vehicleId))
                 .andExpect(status().isForbidden());
 
-        // Empresa activa: a guia e a devolução de outra empresa não se encontram.
+        // Active company: the guide and the return of another company are not found.
         String otherCompany = otherCompanyOf("ana", manager.companyId());
         if (otherCompany != null) {
             Ctx elsewhere = login("ana", otherCompany);
@@ -113,14 +113,14 @@ class DeliveryScheduleHttpIntegrationTest {
             assertThat(agendaHas(getJson(BASE + "/agenda?day=" + tomorrow, elsewhere), guideId)).isFalse();
         }
 
-        // Recepção no armazém pela gestão: o stock volta; receber duas vezes é recusado.
+        // Reception at the warehouse by management: stock comes back; receiving twice is refused.
         JsonNode received = json(send(post(BASE + "/site-returns/" + returnId + "/receive"), manager, "{}"));
         assertThat(received.get("status").asText()).isEqualTo("RECEIVED");
         assertThat(received.get("receivedBy").asText()).isEqualTo("joao");
         assertThat(stock(admin, productId, warehouseId)).isEqualByComparingTo(afterApproval.add(new BigDecimal("3")));
         send(post(BASE + "/site-returns/" + returnId + "/receive"), manager, "{}").andExpect(status().isBadRequest());
 
-        // Sino da gestão: guia por faturar, logo esta devolução não tem aviso de nota de crédito.
+        // Management bell: guide still to be invoiced, so this return has no credit note notice.
         JsonNode issues = getJson(BASE + "/site-returns/credit-note-issues", manager);
         assertThat(issues.isArray()).isTrue();
         issues.forEach(i -> assertThat(i.get("id").asLong()).isNotEqualTo(returnId));

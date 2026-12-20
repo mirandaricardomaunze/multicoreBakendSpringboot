@@ -8,9 +8,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Porta de leitura de transferências entre armazéns para os outros módulos
- * (docs/MODULE_DECOUPLING_SPEC.md §2). O ciclo de vida da transferência passa pelo
- * {@link StockTransferService}. As entidades devolvidas nunca saem para um Controller.
+ * Read port for transfers between warehouses for the other modules
+ * (docs/MODULE_DECOUPLING_SPEC.md §2). The transfer lifecycle goes through
+ * {@link StockTransferService}. The returned entities never leave for a Controller.
  */
 @Service
 @Transactional(readOnly = true)
@@ -22,7 +22,7 @@ public class StockTransferLookup {
         this.transferRepository = transferRepository;
     }
 
-    /** Transferências da empresa, das mais recentes para as mais antigas. */
+    /** Company transfers, from newest to oldest. */
     public List<StockTransfer> listForCompany(Long companyId) {
         return transferRepository.findByCompanyId(companyId);
     }

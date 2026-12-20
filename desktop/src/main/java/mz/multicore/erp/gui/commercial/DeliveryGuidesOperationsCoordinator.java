@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Coordenador de operações assíncronas, fluxo de aprovação e visualização de embalagens para guias de remessa.
+ * Coordinator of asynchronous operations, approval flow and packaging view for delivery guides.
  */
 public final class DeliveryGuidesOperationsCoordinator {
 

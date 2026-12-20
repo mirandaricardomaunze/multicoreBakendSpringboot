@@ -10,7 +10,7 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-/** Passos de cifra à volta do pg_dump e do pg_restore. Sem chave, o backup fica como foi gerado. */
+/** Encryption steps around pg_dump and pg_restore. Without a key, the backup stays as generated. */
 @Component
 public class BackupEncryption {
 
@@ -26,8 +26,8 @@ public class BackupEncryption {
     }
 
     /**
-     * Antes de apagar a versão em claro, prova que o dump é legível e que a cópia cifrada abre.
-     * Se algo falhar, a versão em claro fica: {@link BackupPlainFileSealer} cifra-a mais tarde.
+     * Before deleting the plain version, proves that the dump is readable and that the encrypted copy opens.
+     * If anything fails, the plain version stays: {@link BackupPlainFileSealer} encrypts it later.
      */
     File seal(File plain) {
         if (!cipher.isEnabled()) return plain;

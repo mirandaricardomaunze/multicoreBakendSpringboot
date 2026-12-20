@@ -44,10 +44,10 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes do {@link CRMService}. Cobrem sobretudo a facturação da folha de obra, que estava partida
- * de três maneiras ao mesmo tempo — serviço tratado como mercadoria com stock, horas truncadas para
- * inteiro, e o preço do produto partilhado de peças reescrito a cada factura — e o ciclo de vida do
- * pedido, que antes só sabia fechar registando folha de obra.
+ * Tests of {@link CRMService}. They mainly cover work sheet invoicing, which was broken
+ * in three ways at once: a service treated as stocked merchandise, hours truncated to an
+ * integer, and the shared parts product price rewritten on every invoice; and the request
+ * lifecycle, which previously could only close by recording a work sheet.
  */
 class CRMServiceTest {
 
@@ -107,7 +107,7 @@ class CRMServiceTest {
         CurrentUserContext.clear();
     }
 
-    // ─── Facturação da folha de obra ───────────────────────────────────────────────────────────
+    // ─── Work sheet invoicing ──────────────────────────────────────────────────────────────────
 
     @Test
     void billWorkSheet_naoTruncaHoras() {
@@ -275,7 +275,7 @@ class CRMServiceTest {
         assertEquals(0, new BigDecimal("290.00").compareTo(dto.totalValue()), "2 × 120 + 50");
     }
 
-    // ─── Correcção e anulação de folhas ────────────────────────────────────────────────────────
+    // ─── Correction and cancellation of sheets ─────────────────────────────────────────────────
 
     @Test
     void updateWorkSheet_jaFaturada_recusa() {

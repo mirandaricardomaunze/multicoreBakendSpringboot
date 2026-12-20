@@ -16,10 +16,10 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Importação das dívidas de clientes por CSV (IMPORTACAO_DADOS_SPEC §5.2): cada linha é uma factura em aberto do
- * sistema antigo, que a confirmação grava como um documento "Saldo Inicial" (série SI). O cliente é o do NUIT na
- * empresa activa. A chave é cliente + {@code numero_original}: já importada → {@code JÁ EXISTE}; repetida no ficheiro
- * → {@code ERRO} em ambas (§3.3). Datas e valor pelas regras comuns de {@link OpeningDebtColumns}.
+ * CSV import of client debts (IMPORTACAO_DADOS_SPEC §5.2): each row is an open invoice from the
+ * old system, which the confirmation saves as a "Saldo Inicial" document (series SI). The client is the one with that NUIT in the
+ * active company. The key is client + {@code numero_original}: already imported → {@code JÁ EXISTE}; repeated in the file
+ * → {@code ERRO} on both (§3.3). Dates and amount per the common rules of {@link OpeningDebtColumns}.
  */
 @Service
 public class OpeningReceivableImportService {
@@ -39,12 +39,12 @@ public class OpeningReceivableImportService {
         this.invoiceLookup = invoiceLookup;
     }
 
-    /** Lê o ficheiro e classifica cada linha na empresa activa, sem gravar nada (§3.1 passo 2). */
+    /** Reads the file and classifies each row in the active company without saving anything (§3.1 step 2). */
     public ImportPreviewDTO preview(byte[] content) {
         return plan(content).preview();
     }
 
-    /** Classificação com o pedido de cada linha válida; base da pré-visualização e da confirmação. */
+    /** Classification with the request for each valid row; basis for the preview and the confirmation. */
     ImportPlan<CreateOpeningReceivableRequest> plan(byte[] content) {
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
         CsvTable table = reader.read(content, REQUIRED_COLUMNS, OpeningDebtColumns.OPTIONAL_COLUMNS);
@@ -91,7 +91,7 @@ public class OpeningReceivableImportService {
         }
     }
 
-    /** O cliente primeiro (primeira coluna do modelo), depois as colunas comuns pela sua ordem. */
+    /** The client first (first template column), then the common columns in their order. */
     private CreateOpeningReceivableRequest toRequest(CsvTable table, CsvTable.Row row, Long companyId,
                                                      Map<String, Optional<Client>> clientsByTaxId) {
         int line = row.number();

@@ -4,7 +4,6 @@ import mz.multicore.erp.desktop.client.*;
 import mz.multicore.erp.gui.components.ClientTablePagination;
 import mz.multicore.erp.gui.components.TablePager;
 import mz.multicore.erp.gui.components.UIHelper;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -19,11 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class UniversalTablePaginationHarnessTest {
-
-    @BeforeAll
-    static void setupHeadless() {
-        System.setProperty("java.awt.headless", "true");
-    }
 
     @Test
     @DisplayName("UPAG-01: Estilo de tabela instala paginação automaticamente quando adicionada a card BorderLayout")
@@ -85,7 +79,7 @@ public class UniversalTablePaginationHarnessTest {
             JScrollPane sp = new JScrollPane(table);
             card.add(sp, BorderLayout.CENTER);
 
-            // Simula adição tardia de rodapé como ocorre em vários painéis
+            // Simulates late addition of a footer, as happens in several panels
             JPanel actionFooter = new JPanel();
             card.add(actionFooter, BorderLayout.SOUTH);
 

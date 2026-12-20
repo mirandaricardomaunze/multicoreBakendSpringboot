@@ -5,7 +5,7 @@ import mz.multicore.erp.modules.comercial.model.Invoice;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Dá aos testes de outros pacotes acesso ao renderizador da fatura, que é interno a este. */
+/** Gives tests in other packages access to the invoice renderer, which is internal to this one. */
 public final class InvoicePdfProbe {
 
     private final LineRowMapper mapper;

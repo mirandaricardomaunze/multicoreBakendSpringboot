@@ -9,7 +9,7 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Diálogos modais ergonómicos para abertura de novo pedido de assistência e conversação/resposta.
+ * Ergonomic modal dialogs for opening a new support request and conversation/reply.
  */
 public final class ConfigSupportTicketDialog {
     private static final String[] TICKET_PRIORITIES = {"LOW", "NORMAL", "HIGH", "URGENT"};

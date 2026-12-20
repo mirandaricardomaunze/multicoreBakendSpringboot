@@ -115,7 +115,7 @@ public class PosShiftHandoverHarnessTest {
         assertEquals(0, BigDecimal.valueOf(1000).compareTo(result.countedCash()));
         assertEquals(0, BigDecimal.ZERO.compareTo(result.difference()));
 
-        // Verificar que a sessão permanece OPEN e o operador actual é operadorB
+        // Verify that the session remains OPEN and the current operator is operatorB
         TillSession updated = tillSessionRepository.findById(session.getId()).orElseThrow();
         assertEquals("OPEN", updated.getStatus());
         assertEquals(op("operadorA"), updated.getOperator());
@@ -126,7 +126,7 @@ public class PosShiftHandoverHarnessTest {
         assertTrue(activeForB.isPresent());
         assertEquals(session.getId(), activeForB.get().getId());
 
-        // Operador A já não tem a sessão activa como operador actual
+        // Operator A no longer has the session active as the current operator
         Optional<TillSession> activeForA = posService.getActiveSession(op("operadorA"), testCompany.getId());
         assertFalse(activeForA.isPresent());
 

@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Reposição interna: a encomenda de uma loja ao armazém que a abastece, e a transferência que a
- * cumpre. Ver {@code docs/REPOSICAO_INTERNA_SPEC.md}.
+ * Internal replenishment: a store's order to the warehouse that supplies it, and the transfer that
+ * fulfils it. See {@code docs/REPOSICAO_INTERNA_SPEC.md}.
  */
 @Service
 public class InternalReplenishmentService {

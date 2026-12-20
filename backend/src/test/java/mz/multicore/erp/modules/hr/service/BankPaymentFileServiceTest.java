@@ -23,7 +23,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** B8.7 do harness do RH (RHC-75): numa folha de 30 pessoas, pagava-se uma a uma. */
+/** B8.7 of the HR harness (RHC-75): on a payroll of 30 people, each was paid one by one. */
 class BankPaymentFileServiceTest {
 
     private static final Long COMPANY = 7L;
@@ -64,7 +64,7 @@ class BankPaymentFileServiceTest {
     @Test
     void alreadyPaidPayslips_areNotInTheFile() {
         // Incluí-los pagaria a mesma pessoa duas vezes — o erro que um pagamento em lote torna
-        // fácil e caro. E um rascunho ainda pode mudar de valor.
+        // easy and costly. And a draft can still change value.
         when(payslipRepository.findByCompanyIdAndYearAndMonth(COMPANY, 2026, 8)).thenReturn(List.of(
                 payslip("APPROVED", "Maria", "BIM", "1234567", "26100.00"),
                 payslip("PAID", "João", "Millennium", "7654321", "18500.00"),
@@ -78,7 +78,7 @@ class BankPaymentFileServiceTest {
 
     @Test
     void employeesWithoutAnAccount_areListedInsteadOfDisappearing() { // RHC-75
-        // Um pagamento que falta é a coisa que menos pode desaparecer sem aviso.
+        // A missing payment is the thing that must least disappear without warning.
         when(payslipRepository.findByCompanyIdAndYearAndMonth(COMPANY, 2026, 8)).thenReturn(List.of(
                 payslip("APPROVED", "Maria", "BIM", "1234567", "26100.00"),
                 payslip("APPROVED", "Carlos", null, null, "9000.00")));

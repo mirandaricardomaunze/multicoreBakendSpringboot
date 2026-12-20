@@ -6,8 +6,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Lógica pura da página de notificações — a linha da tabela e o resumo. Cenários NL-06/NL-07
- * (a interação Swing fica nos manuais NL-55..57).
+ * Pure logic of the notifications page — the table row and the summary. Scenarios NL-06/NL-07
+ * (Swing interaction is covered by manual tests NL-55..57).
  */
 class NotificationsPanelTest {
 

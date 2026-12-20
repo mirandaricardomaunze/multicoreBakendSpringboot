@@ -10,7 +10,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/** Cliente HTTP da contabilidade. Só HTTP/DTO — nenhuma regra vive aqui. */
+/** HTTP client for accounting. HTTP/DTO only — no business rule lives here. */
 @Component
 @Profile("desktop")
 public class AccountingApiClient {
@@ -70,19 +70,19 @@ public class AccountingApiClient {
                 IncomeStatementDTO.class);
     }
 
-    /** "Resultados por centro de custo" do período; o total é igual à demonstração de resultados (SPEC §3.3). */
+    /** "Resultados por centro de custo" for the period; the total equals the income statement (SPEC §3.3). */
     public CostCenterResultDTO getCostCenterResult(LocalDate from, LocalDate to) {
         return clientFactory.authenticatedClient().get(
                 "/api/accounting/cost-center-result?from=" + from + "&to=" + to, CostCenterResultDTO.class);
     }
 
-    /** Acerta 3201 e 3401 ao stock físico ao custo. */
+    /** Adjusts 3201 and 3401 to the physical stock at cost. */
     public mz.multicore.erp.modules.accounting.dto.InventoryAdjustmentDTO adjustInventory() {
         return clientFactory.authenticatedClient().post("/api/accounting/inventory-adjustment", null,
                 mz.multicore.erp.modules.accounting.dto.InventoryAdjustmentDTO.class);
     }
 
-    /** Centros de custo da empresa activa; traz sempre o centro por omissão (SPEC §3.1). */
+    /** Cost centres of the active company; always includes the default centre (SPEC §3.1). */
     public List<CostCenterDTO> listCostCenters() {
         return clientFactory.authenticatedClient().getList(COST_CENTERS, CostCenterDTO.class);
     }
@@ -103,7 +103,7 @@ public class AccountingApiClient {
         clientFactory.authenticatedClient().delete(COST_CENTERS + "/" + id);
     }
 
-    /** Orçamento anual da empresa activa; ano sem orçamento devolve grelha vazia (SPEC §4.1). */
+    /** Annual budget of the active company; a year without a budget returns an empty grid (SPEC §4.1). */
     public BudgetDTO getBudget(int year) {
         return clientFactory.authenticatedClient().get(BUDGETS + "?year=" + year, BudgetDTO.class);
     }
@@ -113,19 +113,19 @@ public class AccountingApiClient {
         return clientFactory.authenticatedClient().put(BUDGETS, request, BudgetDTO.class);
     }
 
-    /** Preenche as células vazias com o real do ano anterior (com ajuste %) e devolve o orçamento gravado. */
+    /** Fills empty cells with the previous year's actuals (with % adjustment) and returns the saved budget. */
     public BudgetDTO copyBudgetFromPreviousYear(CopyBudgetRequest request) {
         return clientFactory.authenticatedClient().post(BUDGETS + "/copy-previous-year", request, BudgetDTO.class);
     }
 
-    /** Real vs orçado do mês (ou acumulado de janeiro até ao mês), opcionalmente de um só centro (SPEC §4.2). */
+    /** Actual vs budget for the month (or cumulative from January to the month), optionally for a single centre (SPEC §4.2). */
     public BudgetVarianceDTO getBudgetVariance(int year, int month, boolean cumulative, Long costCenterId) {
         String query = BUDGETS + "/variance?year=" + year + "&month=" + month + "&cumulative=" + cumulative
                 + (costCenterId == null ? "" : "&costCenterId=" + costCenterId);
         return clientFactory.authenticatedClient().get(query, BudgetVarianceDTO.class);
     }
 
-    /** Alertas 90%/100% do orçamento no ano, para o sino (SPEC §4.3). */
+    /** 90%/100% budget alerts for the year, for the notification bell (SPEC §4.3). */
     public List<BudgetAlertDTO> getBudgetAlerts(int year) {
         return clientFactory.authenticatedClient().getList(BUDGETS + "/alerts?year=" + year, BudgetAlertDTO.class);
     }

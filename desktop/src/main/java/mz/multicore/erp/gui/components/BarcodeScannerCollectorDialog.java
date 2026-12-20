@@ -15,8 +15,8 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Diálogo interativo para leitura ágil via scanner de código de barras / leitor óptico USB ou Bluetooth.
- * Opera nos modos CHÃO DE FÁBRICA (apontamento e ordem rápida) e ARMAZÉM (auditoria e conferência física).
+ * Interactive dialog for fast reading via a barcode scanner / USB or Bluetooth optical reader.
+ * Works in SHOP FLOOR mode (job reporting and quick order) and WAREHOUSE mode (audit and physical count).
  */
 public class BarcodeScannerCollectorDialog {
 

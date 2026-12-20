@@ -17,8 +17,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Diálogo modal para visualização e reestruturação de plano de prestações de uma fatura.
- * Ver {@code docs/VENCIMENTOS_FRACIONADOS_PRESTACOES_SPEC.md}.
+ * Modal dialog for viewing and restructuring an invoice's installment plan.
+ * See {@code docs/VENCIMENTOS_FRACIONADOS_PRESTACOES_SPEC.md}.
  */
 public class InvoiceInstallmentsDialog {
 

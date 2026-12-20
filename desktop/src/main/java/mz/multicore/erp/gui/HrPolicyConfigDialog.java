@@ -10,7 +10,7 @@ import javax.swing.*;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Diálogo modal para configuração dos valores legais e prazos fiscais de RH. */
+/** Modal dialog for configuring the legal values and tax deadlines of HR. */
 final class HrPolicyConfigDialog {
 
     private HrPolicyConfigDialog() {}

@@ -14,12 +14,12 @@ import javax.swing.*;
 import java.util.List;
 
 /**
- * Converter a reposição interna na transferência entre armazéns que a cumpre.
+ * Convert the internal replenishment into the warehouse transfer that fulfils it.
  *
- * <p>A via é lida da célula (que guarda o {@link OrderKind}), não de texto traduzido — a mesma
- * razão pela qual a coluna guarda o enum. E a decisão de deixar converter é do servidor: aqui só
- * se evita o percurso óbvio de erro, para o operador não descobrir pelo 400 que escolheu a linha
- * errada. Ver docs/REPOSICAO_INTERNA_SPEC.md §4.
+ * <p>The path is read from the cell (which holds the {@link OrderKind}), not from translated text — the same
+ * reason the column stores the enum. And the decision to allow conversion is the server's: here we only
+ * avoid the obvious error path, so the operator does not find out through a 400 that they picked the wrong
+ * row. See docs/REPOSICAO_INTERNA_SPEC.md §4.
  */
 final class OrderToTransferAction {
     private OrderToTransferAction() {}

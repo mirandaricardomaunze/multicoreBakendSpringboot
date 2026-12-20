@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes da reposição automática: sugere só produtos abaixo do mínimo, arredonda a caixas
- * inteiras e ignora produtos sem controlo de stock ou sem mínimo definido.
+ * Tests of automatic replenishment: suggests only products below the minimum, rounds to whole
+ * boxes and ignores products without stock control or without a defined minimum.
  */
 class ReorderServiceTest {
 

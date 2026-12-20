@@ -32,8 +32,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * B4 do harness do RH (RHC-45..47). O caso que carrega a classe é o {@code salaryOn}: é dele que
- * depende o recibo de Março pagar ao valor de Março.
+ * B4 of the HR harness (RHC-45..47). The case that carries the class is {@code salaryOn}: the March
+ * payslip paying at the March value depends on it.
  */
 class SalaryHistoryServiceTest {
 
@@ -70,7 +70,7 @@ class SalaryHistoryServiceTest {
 
     @Test
     void registerChange_preservesThePreviousSalary() { // RHC-45
-        // O defeito que este bloco fecha: o valor anterior não ficava em lado nenhum.
+        // The defect this block closes: the previous value was not kept anywhere.
         var dto = service.registerChange(request(new BigDecimal("35000"), LocalDate.of(2026, 6, 1)));
 
         assertEquals(0, new BigDecimal("30000").compareTo(dto.previousSalary()));
@@ -98,7 +98,7 @@ class SalaryHistoryServiceTest {
 
     @Test
     void salaryOn_withoutAnyHistory_isEmpty() {
-        // Colaborador anterior a este bloco: quem chama fica com o valor da ficha, como sempre.
+        // Employee prior to this block: the caller gets the value from the record, as always.
         when(salaryChangeRepository.findEffectiveOn(eq(5L), eq(COMPANY), any())).thenReturn(List.of());
 
         assertTrue(service.salaryOn(5L, LocalDate.of(2026, 3, 31)).isEmpty());
@@ -106,8 +106,8 @@ class SalaryHistoryServiceTest {
 
     @Test
     void futureChange_doesNotTouchTheEmployeeCardYet() {
-        // Uma alteração com data futura é um compromisso, não um facto: a ficha só muda quando lá
-        // chegar, e é a data de efeito que manda no recibo até lá.
+        // A change with a future date is a commitment, not a fact: the record only changes when that date
+        // arrives, and until then the effective date is what governs the payslip.
         service.registerChange(request(new BigDecimal("40000"), LocalDate.now().plusMonths(2)));
 
         verify(employeeRepository, never()).save(any(Employee.class));
@@ -129,7 +129,7 @@ class SalaryHistoryServiceTest {
 
     @Test
     void twoChangesOnTheSameEffectiveDate_areBlocked() {
-        // Duas no mesmo dia tornariam ambígua a única pergunta que esta tabela existe para responder.
+        // Two on the same day would make ambiguous the only question this table exists to answer.
         when(salaryChangeRepository.existsByCompanyIdAndEmployeeIdAndEffectiveDate(
                 COMPANY, 5L, LocalDate.of(2026, 6, 1))).thenReturn(true);
 

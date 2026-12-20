@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Coordenador de apresentação e mapeamento dos alertas de stock e lotes a expirar.
+ * Presentation and mapping coordinator for stock alerts and expiring batches.
  */
 public final class StockAlertsViewCoordinator {
 

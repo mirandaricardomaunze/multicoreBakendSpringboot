@@ -2,6 +2,6 @@ package mz.multicore.erp.modules.comercial.dto;
 
 import java.math.BigDecimal;
 
-/** Quantidade devolvida de uma linha da guia (0 ≤ quantidade ≤ quantidade da linha). */
+/** Quantity returned from a guide line (0 ≤ quantity ≤ line quantity). */
 public record SiteReturnLineRequest(Long guideLineId, BigDecimal quantity) {
 }

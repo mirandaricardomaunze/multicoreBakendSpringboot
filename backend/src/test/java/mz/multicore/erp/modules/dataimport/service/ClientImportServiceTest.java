@@ -24,10 +24,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * IMPORTACAO_DADOS_HARNESS — IMP-CL-01: cliente com NUIT obrigatório e válido, email opcional;
- * linha inválida é {@code ERRO} com coluna e mensagem PT-MZ (SPEC §4.1, §3.3).
- * IMP-CL-02: NUIT da empresa → {@code JÁ EXISTE}; NUIT de outra empresa → {@code ASSOCIADO};
- * NUIT repetido no ficheiro → {@code ERRO} em ambas as linhas.
+ * IMPORTACAO_DADOS_HARNESS — IMP-CL-01: client with required and valid NUIT, optional email;
+ * an invalid row is {@code ERRO} with column and PT-MZ message (SPEC §4.1, §3.3).
+ * IMP-CL-02: NUIT in the company → {@code JÁ EXISTE}; NUIT of another company → {@code ASSOCIADO};
+ * NUIT repeated in the file → {@code ERRO} on both rows.
  */
 class ClientImportServiceTest {
 

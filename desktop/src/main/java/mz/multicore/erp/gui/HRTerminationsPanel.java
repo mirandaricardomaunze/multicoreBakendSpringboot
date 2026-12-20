@@ -11,7 +11,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Separador das cessações e acertos finais. Ver docs/RH_COMPLETO_SPEC.md §B3.
+ * Tab for terminations and final settlements. See docs/RH_COMPLETO_SPEC.md §B3.
  */
 final class HRTerminationsPanel {
 
@@ -66,7 +66,7 @@ final class HRTerminationsPanel {
         UIHelper.styleScrollPane(scroll);
 
         TableQuickPeekController.install(table, card, (peek, mr) -> {
-            int row = mr; // o controlador já entrega a linha do modelo
+            int row = mr; // the controller already delivers the model row
             HRTerminationsOperationsCoordinator.populatePeek(peek, model, row);
         });
 

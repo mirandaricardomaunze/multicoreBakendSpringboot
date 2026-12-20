@@ -1,9 +1,9 @@
 package mz.multicore.erp.gui.dataimport;
 
 /**
- * Entidades que o ecrã "Importar dados" oferece (IMPORTACAO_DADOS_SPEC §3.4, §4, §5): o caminho na API
- * ({@code /api/data-import/{path}}), o nome mostrado, o nome sugerido para o modelo descarregado e as frases
- * PT-MZ. Os cadastros vêm primeiro; os saldos iniciais dependem deles (artigos, clientes, fornecedores).
+ * Entities that the "Importar dados" screen offers (IMPORTACAO_DADOS_SPEC §3.4, §4, §5): the API path
+ * ({@code /api/data-import/{path}}), the displayed name, the suggested name for the downloaded template and the
+ * PT-MZ phrases. Master data comes first; opening balances depend on it (items, customers, suppliers).
  */
 public enum ImportEntityOption {
     CLIENTS("clients", "Clientes", "clientes", "clientes", "os clientes"),
@@ -33,17 +33,17 @@ public enum ImportEntityOption {
         return path;
     }
 
-    /** Nome do modelo, igual ao que o servidor anuncia no {@code Content-Disposition}. */
+    /** Template name, equal to what the server announces in {@code Content-Disposition}. */
     public String templateFileName() {
         return "modelo-" + fileSlug + ".csv";
     }
 
-    /** Nome em minúsculas para as frases ("Importação de dívidas de clientes concluída"). */
+    /** Lowercase name for the phrases ("Importação de dívidas de clientes concluída"). */
     String lowerLabel() {
         return lowerLabel;
     }
 
-    /** Complemento directo com artigo, para "Gravar o stock inicial do ficheiro …". */
+    /** Direct object with article, for "Gravar o stock inicial do ficheiro …". */
     public String objectPhrase() {
         return objectPhrase;
     }

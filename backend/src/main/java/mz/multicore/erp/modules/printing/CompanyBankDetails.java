@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-/** Contas bancárias que a empresa indica para pagamento, sem dados fixos nos documentos. */
+/** Bank accounts the company designates for payment, with no fixed data in the documents. */
 @Component
 public class CompanyBankDetails {
 

@@ -13,10 +13,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
 /**
- * A guia de transferência entre armazéns existia e estava completa, mas vivia no Stock — e quem
- * precisa dela vai procurá-la ao pé das Guias de Remessa, no Comercial. O atalho fecha essa
- * distância sem mudar o documento de sítio: a transferência move mercadoria entre armazéns da
- * mesma empresa, pelo que pertence mesmo ao Stock.
+ * The warehouse transfer guide existed and was complete, but lived in Stock — and whoever
+ * needs it goes looking next to the Delivery Guides, in Commercial. The shortcut closes that
+ * distance without moving the document: the transfer moves goods between warehouses of the
+ * same company, so it truly belongs in Stock.
  */
 class DeliveryGuidesShortcutTest {
 
@@ -29,7 +29,7 @@ class DeliveryGuidesShortcutTest {
         AbstractButton shortcut = findButton(panel, "Transferências entre Armazéns");
         assertNotNull(shortcut, "o atalho tem de estar visível no cabeçalho das Guias de Remessa");
 
-        // O tooltip diz a diferença entre os dois documentos — é o que evita a escolha errada.
+        // The tooltip states the difference between the two documents — that is what prevents the wrong choice.
         String tooltip = ((JComponent) shortcut).getToolTipText();
         assertNotNull(tooltip);
         assertTrue(tooltip.contains("cliente"), tooltip);
@@ -41,7 +41,7 @@ class DeliveryGuidesShortcutTest {
 
     @Test
     void semAtalhoLigadoOPainelContinuaAFuncionar() {
-        // O construtor antigo (dois argumentos) continua a servir quem não quer o atalho.
+        // The old constructor (two arguments) still serves whoever does not want the shortcut.
         DeliveryGuidesPanel panel = new DeliveryGuidesPanel(mock(ComercialApiClient.class), () -> {});
 
         assertNull(findButton(panel, "Transferências entre Armazéns"));

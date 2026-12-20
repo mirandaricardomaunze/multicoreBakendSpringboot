@@ -23,11 +23,11 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Importação de artigos por CSV (IMPORTACAO_DADOS_SPEC §4.3). Cada linha é convertida no mesmo
- * {@link CreateProductRequest} do registo manual e validada pelas mesmas regras; o {@code iva} tem de
- * ser uma taxa de IVA já existente na empresa activa, pela percentagem ou pelo código; a {@code categoria}
- * reconhece-se pelo nome e, se não existir, é anunciada em "categorias a criar" (criada só na confirmação).
- * SKU já existente no sistema é {@code JÁ EXISTE}; código de barras ou referência de outro artigo é {@code ERRO}.
+ * CSV import of products (IMPORTACAO_DADOS_SPEC §4.3). Each row is converted into the same
+ * {@link CreateProductRequest} as manual registration and validated by the same rules; {@code iva} must
+ * be an IVA rate that already exists in the active company, by percentage or by code; the {@code categoria}
+ * is matched by name and, if it does not exist, is announced under "categorias a criar" (created only on confirmation).
+ * A SKU already in the system is {@code JÁ EXISTE}; a barcode or reference of another product is {@code ERRO}.
  */
 @Service
 public class ProductImportService {
@@ -60,12 +60,12 @@ public class ProductImportService {
         this.productLookup = productLookup;
     }
 
-    /** Lê o ficheiro e classifica cada linha na empresa activa, sem gravar nada (§3.1 passo 2). */
+    /** Reads the file and classifies each row in the active company without saving anything (§3.1 step 2). */
     public ImportPreviewDTO preview(byte[] content) {
         return plan(content).preview();
     }
 
-    /** Classificação com o artigo de cada linha válida; base da pré-visualização e da confirmação. */
+    /** Classification with the product of each valid row; basis for the preview and the confirmation. */
     ImportPlan<ProductLine> plan(byte[] content) {
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
         CsvTable table = reader.read(content, REQUIRED_COLUMNS, OPTIONAL_COLUMNS);
@@ -85,8 +85,8 @@ public class ProductImportService {
     }
 
     /**
-     * Ordem: valores, regras do registo manual, chaves repetidas no ficheiro, chaves de outro artigo e, por
-     * fim, o estado. Só a categoria de uma linha {@code NOVO} entra em "categorias a criar"; nada é gravado.
+     * Order: values, manual-registration rules, keys repeated in the file, keys of another product and, finally,
+     * the status. Only the category of a {@code NOVO} row goes into "categorias a criar"; nothing is saved.
      */
     private ImportPlan.Line<ProductLine> classify(FileContext context, CsvTable.Row row) {
         ProductLine product;
@@ -116,7 +116,7 @@ public class ProductImportService {
                 });
     }
 
-    /** Valores pela ordem das colunas do modelo: o primeiro problema da linha é o que se reporta. */
+    /** Values in template column order: the first problem in the row is the one reported. */
     private ProductLine toProductLine(FileContext context, CsvTable.Row row) {
         CsvTable table = context.table();
         int line = row.number();
@@ -134,7 +134,7 @@ public class ProductImportService {
                 name,
                 salePrice,
                 null, null, 1, null, null,
-                categoryId, // null: categoria nova, criada só na confirmação
+                categoryId, // null: new category, created only on confirmation
                 null, true,
                 vatRate.getId(),
                 parser.parseText(table.value(row, DESCRIPTION)),
@@ -143,12 +143,12 @@ public class ProductImportService {
     }
 
     /**
-     * Linha convertida: o pedido do registo manual e o nome da categoria como veio no ficheiro. Com categoria
-     * nova o {@code categoryId} do pedido é {@code null} até a confirmação a criar.
+     * Converted row: the manual-registration request and the category name as it came in the file. With a new
+     * category the request's {@code categoryId} is {@code null} until the confirmation creates it.
      */
     record ProductLine(String category, CreateProductRequest request) {
 
-        /** O mesmo pedido com a categoria criada na confirmação. */
+        /** The same request with the category created on confirmation. */
         CreateProductRequest withCategory(Long categoryId) {
             CreateProductRequest r = request;
             return new CreateProductRequest(r.sku(), r.reference(), r.barcode(), r.name(), r.unitPrice(),
@@ -159,7 +159,7 @@ public class ProductImportService {
         }
     }
 
-    /** O que a classificação de cada linha precisa de saber sobre o ficheiro inteiro e a empresa activa. */
+    /** What the classification of each row needs to know about the whole file and the active company. */
     private record FileContext(CsvTable table, ImportVatRateResolver vatRates, ImportCategoryPlan categories,
                                ImportProductKeys existing, DuplicateKeys skus, DuplicateKeys barcodes,
                                DuplicateKeys references) {
@@ -194,6 +194,6 @@ public class ProductImportService {
         columns.put("reference", REFERENCE);
         columns.put("wholesalePrice", WHOLESALE_PRICE);
         columns.put("description", DESCRIPTION);
-        return Collections.unmodifiableMap(columns); // mantém a ordem das colunas do modelo
+        return Collections.unmodifiableMap(columns); // keeps the template's column order
     }
 }

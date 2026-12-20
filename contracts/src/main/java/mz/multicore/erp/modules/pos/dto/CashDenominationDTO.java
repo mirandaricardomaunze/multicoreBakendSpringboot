@@ -3,7 +3,7 @@ package mz.multicore.erp.modules.pos.dto;
 import java.math.BigDecimal;
 
 /**
- * Representa a contagem física de uma denominação de moeda (cédula ou moeda metálica).
+ * Represents the physical count of a currency denomination (banknote or coin).
  */
 public record CashDenominationDTO(
         BigDecimal denomination,

@@ -2,7 +2,7 @@ package mz.multicore.erp.modules.support.dto;
 
 import jakarta.validation.constraints.NotBlank;
 
-/** Abertura de um pedido de assistência pela empresa. */
+/** Opening of a support request by the company. */
 public record CreateTicketRequest(
         @NotBlank String subject,
         String description,

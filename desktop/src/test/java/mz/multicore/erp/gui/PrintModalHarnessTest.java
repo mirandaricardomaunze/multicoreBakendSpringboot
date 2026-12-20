@@ -24,17 +24,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Harness permanente do SPEC {@code docs/IMPRESSAO_MODAL_SPEC.md}.
+ * Permanent harness of the SPEC {@code docs/IMPRESSAO_MODAL_SPEC.md}.
  *
- * <p>A regra que este harness protege é uma só: <b>nenhum documento sai do ERP sem passar pelo
- * modal de impressão</b>. O resto — intervalos, cópias, posição no papel — é validado nas classes
- * que não precisam de janela para serem testadas.</p>
+ * <p>The rule this harness protects is one only: <b>no document leaves the ERP without going through the
+ * print modal</b>. The rest — ranges, copies, position on the paper — is validated in the classes
+ * that do not need a window to be tested.</p>
  */
 class PrintModalHarnessTest {
 
     private static final Path GUI = Path.of("src", "main", "java", "mz", "multicore", "erp", "gui");
 
-    /** Ecrãs que imprimem. Cada um tem de chamar o modal — se um deixar de o fazer, isto parte. */
+    /** Screens that print. Each must call the modal — if one stops doing so, this breaks. */
     private static final List<String> PRINTING_SCREENS = List.of(
             "ComercialPanel.java",
             "commercial/CommercialNotesPanel.java",
@@ -56,7 +56,7 @@ class PrintModalHarnessTest {
             "StockReportsCoordinator.java",
             "StockTransferActions.java");
 
-    // ── IM-01 / IM-02: o modal é o único caminho para o papel ─────────────────────────────────
+    // ── IM-01 / IM-02: the modal is the only path to paper ─────────────────────────────────
 
     @Test
     void nenhumEcraGravaOPdfDirectamenteSemPassarPeloModal() throws IOException {
@@ -79,9 +79,9 @@ class PrintModalHarnessTest {
             Path path = GUI.resolve(screen.replace("/", java.io.File.separator));
             assertThat(path).as("ecrã de impressão %s", screen).exists();
             String source = Files.readString(path);
-            // Ou o ecrã abre o modal, ou delega numa peça que o abre. A exportação de listagens
-            // vive toda no TableExportAction — que também passa pelo modal, e que o CE-05 prende —,
-            // e um ecrã que só exporta listagens não tem de repetir a chamada.
+            // Either the screen opens the modal, or it delegates to a piece that opens it. Exporting listings
+            // all lives in TableExportAction — which also goes through the modal, and which CE-05 pins down —,
+            // and a screen that only exports listings does not have to repeat the call.
             assertThat(source.contains("PrintPreviewDialog.show(")
                     || source.contains("TableExportAction.export(")
                     || source.contains("PosReceiptPrinter.printReceiptIfConfirmed(")
@@ -162,7 +162,7 @@ class PrintModalHarnessTest {
         assertThat(PrintOptions.defaults("HP").summary(1)).isEqualTo("1 página · 1 cópia · Automática");
     }
 
-    // ── IM-04: posição do documento no papel ──────────────────────────────────────────────────
+    // ── IM-04: position of the document on the paper ──────────────────────────────────────────────────
 
     @Test
     void aPosicaoViraAFolhaDoProprioDocumentoEmVezDeAForcarA4() {

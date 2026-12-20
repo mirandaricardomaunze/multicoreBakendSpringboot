@@ -27,7 +27,7 @@ public class PayslipPrintService {
         this.documentRenderer = documentRenderer;
     }
 
-    /** Preserva a construção usada pelas integrações e testes anteriores à decomposição. */
+    /** Preserves the construction used by integrations and tests that predate the decomposition. */
     public PayslipPrintService(HRService hrService, PayrollDeductionService deductionService) {
         this(hrService, new PayslipDocumentRenderer(new PayslipCompensationTableRenderer(deductionService)));
     }

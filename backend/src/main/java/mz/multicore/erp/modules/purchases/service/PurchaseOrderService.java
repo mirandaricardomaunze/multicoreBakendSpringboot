@@ -29,9 +29,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Orquestrador principal do ciclo de vida das encomendas a fornecedor.
- * Delega o ciclo comercial em {@link PurchaseOrderLifecycleService} e as recepções físicas
- * em {@link PurchaseOrderReceiptExecutor}.
+ * Main orchestrator of the supplier purchase order lifecycle.
+ * Delegates the commercial lifecycle to {@link PurchaseOrderLifecycleService} and physical receipts
+ * to {@link PurchaseOrderReceiptExecutor}.
  */
 @Service
 public class PurchaseOrderService {

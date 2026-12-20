@@ -15,8 +15,8 @@ import java.time.LocalDate;
 import java.util.function.Function;
 
 /**
- * Fábrica e utilitário centralizado de controlos visuais (Inputs e Selects) para o Centro de Desempenho Comercial.
- * Garante reusabilidade, altura unificada (38px), tipografia consistente e renderização profissional em PT-MZ.
+ * Centralised factory and utility for visual controls (Inputs and Selects) for the Commercial Performance Centre.
+ * Ensures reusability, uniform height (38px), consistent typography and professional rendering in PT-MZ.
  */
 public final class PerformanceControls {
 
@@ -72,7 +72,7 @@ public final class PerformanceControls {
         return createDateField(initialDate, DEFAULT_INPUT_WIDTH);
     }
 
-    /** Cria um MoneyField reutilizável com altura uniforme de 38px e formatação monetária. */
+    /** Creates a reusable MoneyField with a uniform 38px height and monetary formatting. */
     public static MoneyField createMoneyField(String initialValue, int preferredWidth) {
         MoneyField field = new MoneyField(initialValue != null ? initialValue : "");
         unifyControlSize(field, preferredWidth);

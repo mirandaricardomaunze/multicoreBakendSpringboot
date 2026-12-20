@@ -9,9 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Configuração (por empresa) de que colunas aparecem na tabela de linhas dos documentos comerciais
- * (fatura, encomenda, nota de crédito, guia — que partilham o {@code LineItemsTableRenderer}).
- * Uma linha por empresa; ausência = todas visíveis (default).
+ * Configuration (per company) of which columns appear in the line table of commercial documents
+ * (invoice, order, credit note, guide — which share the {@code LineItemsTableRenderer}).
+ * One row per company; absence = all visible (default).
  */
 @Entity
 @Table(name = "document_column_config",
@@ -28,7 +28,7 @@ public class DocumentColumnConfig extends BaseEntity {
     @Column(name = "company_id", nullable = false)
     private Long companyId;
 
-    /** Tipo de documento a que esta configuração se aplica (comercial vs recibo POS). */
+    /** Document type this configuration applies to (commercial vs POS receipt). */
     @Enumerated(EnumType.STRING)
     @Column(name = "document_type", nullable = false, length = 20)
     private DocumentType documentType = DocumentType.COMMERCIAL;
@@ -48,15 +48,15 @@ public class DocumentColumnConfig extends BaseEntity {
     @Column(name = "show_quantity", nullable = false)
     private boolean showQuantity = true;
 
-    /** Quantidade da linha convertida para embalagens comerciais equivalentes. */
+    /** Line quantity converted to equivalent commercial packages. */
     @Column(name = "show_packages", nullable = false)
     private boolean showPackages = true;
 
-    /** Quantidade da linha convertida para caixas completas ou fraccionadas. */
+    /** Line quantity converted to full or partial boxes. */
     @Column(name = "show_boxes", nullable = false)
     private boolean showBoxes = true;
 
-    /** Percentagem de uma caixa completa representada pela quantidade da linha. */
+    /** Percentage of a full box represented by the line quantity. */
     @Column(name = "show_box_percentage", nullable = false)
     private boolean showBoxPercentage = true;
 
@@ -69,20 +69,20 @@ public class DocumentColumnConfig extends BaseEntity {
     @Column(name = "show_subtotal", nullable = false)
     private boolean showSubtotal = true;
 
-    /** Comentário/rodapé personalizado (aplica-se ao recibo POS). Vazio = texto padrão. */
+    /** Custom comment/footer (applies to the POS receipt). Empty = default text. */
     @Column(name = "footer_comment", length = 255)
     private String footerComment;
 
-    /** Cor de destaque {@code #RRGGBB} do modelo (DT-01). Nula = cor do {@code PdfTheme}. */
+    /** Template accent colour {@code #RRGGBB} (DT-01). Null = {@code PdfTheme} colour. */
     @Column(name = "accent_color", length = 7)
     private String accentColor;
 
-    /** Posição do logótipo no cabeçalho; sem logótipo da empresa, nada aparece. */
+    /** Logo position in the header; without a company logo, nothing appears. */
     @Enumerated(EnumType.STRING)
     @Column(name = "logo_position", nullable = false, length = 10)
     private DocumentLogoPosition logoPosition = DocumentLogoPosition.LEFT;
 
-    /** Notas livres impressas antes do rodapé (até 500 caracteres). */
+    /** Free-form notes printed before the footer (up to 500 characters). */
     @Column(name = "template_notes", length = 500)
     private String templateNotes;
 
@@ -90,7 +90,7 @@ public class DocumentColumnConfig extends BaseEntity {
     @Column(name = "show_qr_code", nullable = false)
     private boolean showQrCode = true;
 
-    /** Contas bancárias impressas no bloco de dados bancários (até 3, pela ordem escolhida). */
+    /** Bank accounts printed in the bank details block (up to 3, in the chosen order). */
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "document_template_bank_accounts",
             joinColumns = @JoinColumn(name = "config_id"))

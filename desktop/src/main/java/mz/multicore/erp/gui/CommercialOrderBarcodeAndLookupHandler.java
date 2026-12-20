@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Gestor de leitura rápida por código de barras / SKU e aplicação de artigos da pesquisa em lote.
+ * Handler for fast barcode / SKU scanning and applying products from the bulk search.
  */
 final class CommercialOrderBarcodeAndLookupHandler {
 

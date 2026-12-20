@@ -62,12 +62,12 @@ class SecurityPermissionGuardCoverageTest {
         // Sem contexto
         assertThrows(BusinessRuleException.class, () -> forensicAuditService.getForensicSummaryForCompany(1L, null, null, null, null, null));
 
-        // Como utilizador comum SELLER
+        // As an ordinary SELLER user
         CurrentUserContext.setCurrentUser("operador_pos", "SELLER");
         CurrentUserContext.setCurrentCompanyId(1L);
         assertThrows(BusinessRuleException.class, () -> forensicAuditService.getForensicSummaryForCompany(1L, null, null, null, null, null));
 
-        // Como MANAGER é permitido
+        // As MANAGER it is allowed
         CurrentUserContext.setCurrentUser("gerente", "MANAGER");
         assertDoesNotThrow(() -> forensicAuditService.getForensicSummaryForCompany(1L, null, null, null, null, null));
     }
@@ -78,12 +78,12 @@ class SecurityPermissionGuardCoverageTest {
         // Sem contexto
         assertThrows(BusinessRuleException.class, () -> systemMonitoringService.getSystemHealth());
 
-        // Como MANAGER (não é admin)
+        // As MANAGER (not admin)
         CurrentUserContext.setCurrentUser("gerente", "MANAGER");
         CurrentUserContext.setCurrentCompanyId(1L);
         assertThrows(BusinessRuleException.class, () -> systemMonitoringService.getSystemHealth());
 
-        // Como ADMIN é permitido
+        // As ADMIN it is allowed
         CurrentUserContext.setCurrentUser("admin", "ADMIN");
         assertDoesNotThrow(() -> systemMonitoringService.getSystemHealth());
     }
@@ -99,7 +99,7 @@ class SecurityPermissionGuardCoverageTest {
         CurrentUserContext.setCurrentCompanyId(1L);
         assertThrows(BusinessRuleException.class, () -> cashFlowForecastService.generateForecastForCompany(1L, null));
 
-        // Como MANAGER é permitido
+        // As MANAGER it is allowed
         CurrentUserContext.setCurrentUser("gerente", "MANAGER");
         assertDoesNotThrow(() -> cashFlowForecastService.generateForecastForCompany(1L, null));
     }

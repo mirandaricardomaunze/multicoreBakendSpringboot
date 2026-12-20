@@ -33,7 +33,7 @@ public class InventoryPhysicalSession extends BaseEntity {
     @Column(name = "status", nullable = false, length = 30)
     private InventoryStatus status = InventoryStatus.DRAFT;
 
-    /** Legado: fica na base de dados mas já não decide nem é gravado (SPEC-ICF §4.2, perfil decide). */
+    /** Legacy: kept in the database but no longer decides anything nor is written (SPEC-ICF §4.2, the user profile decides). */
     @Column(name = "blind_counting", nullable = false)
     private boolean blindCounting = false;
 
@@ -46,7 +46,7 @@ public class InventoryPhysicalSession extends BaseEntity {
     @Column(name = "company_id", nullable = false)
     private Long companyId;
 
-    /** Armazém contado: o esperado e os acertos são só deste armazém. Vazio só em sessões antigas (SPEC-ICF §5.2). */
+    /** Counted warehouse: the expected quantity and adjustments apply to this warehouse only. Empty only in old sessions (SPEC-ICF §5.2). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "warehouse_id")
     private Warehouse warehouse;

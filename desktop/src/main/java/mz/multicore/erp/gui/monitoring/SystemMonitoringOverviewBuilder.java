@@ -12,7 +12,7 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Montador do cabeçalho executivo e dos cartões de métricas em tempo real (JVM, Disco, DB, Threads).
+ * Builder of the executive header and the real-time metric cards (JVM, Disk, DB, Threads).
  */
 public class SystemMonitoringOverviewBuilder {
 

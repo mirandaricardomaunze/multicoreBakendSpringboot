@@ -16,7 +16,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Diálogo modal ergonómico para criação de novas metas comerciais no CDC.
+ * Ergonomic modal dialog for creating new commercial goals in the CDC.
  */
 public final class GoalCreateDialog {
 

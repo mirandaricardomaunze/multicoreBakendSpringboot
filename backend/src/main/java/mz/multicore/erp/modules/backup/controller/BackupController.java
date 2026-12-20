@@ -25,9 +25,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Backup <b>server-side</b> (cliente-fino): as cópias correm onde está a base de dados — no servidor.
- * Os endpoints executam/listam/verificam ficheiros no directório de backup do servidor e registam a
- * auditoria aqui (o desktop já não chama {@code logEvent}). Só ADMIN.
+ * <b>Server-side</b> backup (thin client): copies run where the database is — on the server.
+ * The endpoints run/list/verify files in the server's backup directory and record the
+ * audit here (the desktop no longer calls {@code logEvent}). ADMIN only.
  */
 @RestController
 @RequestMapping("/api/backup")
@@ -107,9 +107,9 @@ public class BackupController {
     }
 
     /**
-     * O nome do ficheiro vem do cliente. Concatená-lo ao directório deixava um ADMIN (ou um token
-     * roubado) apontar a {@code ..\..\qualquer-coisa} e fazer o servidor lê-lo. Rejeita-se — em vez
-     * de sanear — porque sanear verificaria em silêncio um ficheiro diferente do pedido.
+     * The file name comes from the client. Concatenating it to the directory would let an ADMIN (or a stolen
+     * token) point to {@code ..\..\anything} and make the server read it. It is rejected — rather
+     * than sanitized — because sanitizing would silently verify a different file from the one requested.
      */
     private Path resolveInsideBackupDir(String fileName) {
         if (fileName == null || fileName.isBlank()

@@ -13,9 +13,9 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Gestor thread-safe do Histórico de Itens Recentes e Quick-Recall do Multicore ERP.
- * Mantém uma lista ordenada (MRU no topo, LRU na cauda) com capacidade máxima configurável
- * e persistência atómica local em JSON.
+ * Thread-safe manager of the Recent Items History and Quick-Recall of the Multicore ERP.
+ * Keeps an ordered list (MRU at the top, LRU at the tail) with a configurable maximum capacity
+ * and atomic local persistence in JSON.
  */
 public class RecentItemsHistoryManager {
 
@@ -53,7 +53,7 @@ public class RecentItemsHistoryManager {
     }
 
     /**
-     * Regista uma entrada rápida no histórico recente.
+     * Records a quick entry in the recent history.
      */
     public void record(String category, Long recordId, String title, String subtitle, String targetView, String iconCode) {
         String id = (category != null ? category.toUpperCase() : "ITEM") + ":" +
@@ -63,7 +63,7 @@ public class RecentItemsHistoryManager {
     }
 
     /**
-     * Insere ou promove um item ao topo da lista (MRU).
+     * Inserts an item or promotes it to the top of the list (MRU).
      */
     public synchronized void record(RecentItem item) {
         if (item == null) {

@@ -8,7 +8,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
 
-/** Coordenador de apresentação, renderização tabular, toolbar e KPIs de inventário físico. */
+/** Coordinator for presentation, table rendering, toolbar and KPIs of the physical inventory. */
 public final class PhysicalInventoryViewCoordinator {
 
     private PhysicalInventoryViewCoordinator() {}
@@ -50,7 +50,7 @@ public final class PhysicalInventoryViewCoordinator {
             JTextField searchField, JTextField barcodeField,
             JTextField manualQty, ModernButton recordBtn, ModernButton peekBtn
     ) {
-        // Uma só linha, como nos outros ecrãs: sem espaço, a pesquisa e o selector encolhem em vez de sair da janela.
+        // A single row, as on the other screens: without room, the search and the selector shrink instead of leaving the window.
         return TableFilter.bar(
                 TableFilter.label("Sessão:", "fas-clipboard-list"), sessionCombo, statusLabel, countModeLabel,
                 searchField, TableFilter.label("Bipar:", "fas-barcode"), barcodeField,
@@ -89,7 +89,7 @@ public final class PhysicalInventoryViewCoordinator {
         enableControls(inProgress, barcodeField, manualQty, recordBtn);
     }
 
-    /** Quem conta nunca vê esperado, diferença nem impacto antes do fecho, mesmo que cheguem preenchidos (SPEC-ICF §4.2). */
+    /** The counter never sees expected, difference or impact before closing, even if they arrive filled in (SPEC-ICF §4.2). */
     static boolean hidesSystemValues(InventorySessionDTO session) {
         return session.blindCounting() && session.status() != InventoryStatus.CLOSED;
     }

@@ -7,11 +7,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Versão do servidor e política de versões do cliente.
+ * Server version and client version policy.
  *
- * <p>Público de propósito (como o {@code /actuator/health}): o desktop tem de o poder consultar
- * <b>antes</b> do login — é no arranque que faz sentido avisar que há versão nova, não depois de
- * o operador já estar a meio de uma venda.
+ * <p>Public on purpose (like {@code /actuator/health}): the desktop must be able to query it
+ * <b>before</b> login — startup is when it makes sense to warn that there is a new version, not after
+ * the operator is already in the middle of a sale.
  */
 @RestController
 @RequestMapping("/api/version")

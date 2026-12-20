@@ -11,7 +11,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.time.LocalDate;
 
-/** Painel executivo de consulta de Conta Corrente de Fornecedores com Saldo Progressivo e Reconciliação. */
+/** Executive panel for viewing the Supplier Current Account with Running Balance and Reconciliation. */
 public class SupplierStatementPanel extends JPanel {
 
     private final AccountStatementApiClient statementApiClient;

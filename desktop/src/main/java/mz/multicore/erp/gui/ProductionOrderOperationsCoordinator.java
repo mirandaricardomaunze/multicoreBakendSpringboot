@@ -20,7 +20,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Coordenador de operações do ciclo de vida de Ordens de Produção (OPs).
+ * Coordinator of lifecycle operations for Production Orders (POs).
  */
 public final class ProductionOrderOperationsCoordinator {
 

@@ -62,7 +62,7 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.*;
 
-/** Devolução na obra das guias entregues (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3). */
+/** On-site return of delivered guides (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3). */
 class SiteReturnTest {
 
     private static final long COMPANY = 1L;
@@ -345,7 +345,7 @@ class SiteReturnTest {
         assertTrue(ex.getMessage().contains("não encontrada"), ex.getMessage());
     }
 
-    // ─── EN-08: guia faturada → nota de crédito pendente sem segunda devolução de stock ─────────
+    // ─── EN-08: invoiced guide -> pending credit note without a second stock return ─────────
 
     private InvoiceRepository invoices;
     private CreditNoteRepository notes;
@@ -537,13 +537,13 @@ class SiteReturnTest {
     @Test
     void en08_regraDaNotaRecusa_recepcaoValidaComAvisoParaAGestao() {
         billedGuide();
-        // Já se creditou todo o cimento vendido: a nota não pode ser criada.
+        // All the cement sold has already been credited: the note cannot be created.
         when(notes.sumNonVoidedReturnedByInvoiceLineId(42L)).thenReturn(new BigDecimal("10"));
 
         assertDoesNotThrow(() -> proposer.proposeIfBilled(siteReturn));
 
         verify(notes, never()).save(any());
-        verify(numbers, never()).next(any()); // uma nota recusada não gasta número da série
+        verify(numbers, never()).next(any()); // a refused note does not use up a series number
         assertNull(siteReturn.getCreditNoteId());
         assertEquals(SiteReturnStatus.RECEIVED, siteReturn.getStatus());
         String issue = siteReturn.getCreditNoteIssue();
@@ -606,7 +606,7 @@ class SiteReturnTest {
         order.verify(returns).save(siteReturn);
     }
 
-    // ─── EN-09: guia por faturar fatura só o líquido entregue ───────────────
+    // ─── EN-09: guide still to be invoiced invoices only the net delivered ───────────────
 
     private DeliveryGuideBillingService billing;
     private InvoiceRepository billedInvoices;

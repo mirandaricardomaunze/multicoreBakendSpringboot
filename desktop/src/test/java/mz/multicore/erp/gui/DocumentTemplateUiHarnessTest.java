@@ -15,7 +15,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** DT-UI-01 — Configurações › Documentos com cor, logótipo, notas, bancos, QR e pré-visualização (MODELOS_DOCUMENTO_SPEC §3.4). */
+/** DT-UI-01: Configurações › Documentos with colour, logo, notes, banks, QR and preview (MODELOS_DOCUMENTO_SPEC §3.4). */
 @DisplayName("DT-UI-01: ecrã Configurações › Documentos com o modelo de documento")
 class DocumentTemplateUiHarnessTest {
 

@@ -38,13 +38,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Harness de UI das integrações (docs/API_PUBLICA_WEBHOOKS_SPEC.md §4.4, §4.4.1, §4.4.2).
- * API-UI-01: Configurações › Integrações (último separador) com as chaves de API da empresa activa: tabela com
- * identificação, permissões PT-MZ, último uso e estado; "Nova chave" com nome e pelo menos uma permissão; segredo
- * mostrado uma vez com "Copiar"; "Revogar" só de uma chave activa, com confirmação; gerir só ADMIN.
- * WH-UI-01: secção "Webhooks" no mesmo separador: tabela com eventos e estados PT-MZ; "Novo webhook" com URL e pelo
- * menos um evento; segredo {@code whsec_} mostrado uma vez; Activar/Desactivar pela selecção; registo de entregas com
- * filtro de estado; "Reenviar" só {@code FAILED}; aviso no sino só para o ADMIN; gerir só ADMIN.
+ * UI harness for integrations (docs/API_PUBLICA_WEBHOOKS_SPEC.md §4.4, §4.4.1, §4.4.2).
+ * API-UI-01: Configurações › Integrações (last tab) with the active company's API keys: table with
+ * identification, PT-MZ permissions, last use and status; "Nova chave" with a name and at least one permission; secret
+ * shown once with "Copiar"; "Revogar" only for an active key, with confirmation; manage ADMIN only.
+ * WH-UI-01: "Webhooks" section in the same tab: table with events and PT-MZ statuses; "Novo webhook" with URL and at
+ * least one event; {@code whsec_} secret shown once; Activate/Deactivate via the selection; delivery log with
+ * status filter; "Reenviar" only {@code FAILED}; bell warning only for ADMIN; manage ADMIN only.
  */
 class IntegrationsUiHarnessTest {
 
@@ -232,6 +232,28 @@ class IntegrationsUiHarnessTest {
             assertThat(webhooks).as("secção Webhooks no separador Integrações").isNotNull();
             assertThat(sections.indexOfComponent(webhooks)).as("por baixo das chaves de API").isGreaterThan(sections.indexOfComponent(keys));
         });
+    }
+
+    @Test
+    @DisplayName("WH-UI-01: Num ecrã de 720 px as duas tabelas mantêm altura e o separador faz scroll")
+    void whUi01_tabelasNaoFicamEsmagadas() throws Exception {
+        WebhooksPanel panel = loadedWebhooks(mock(WebhookApiClient.class), "ADMIN");
+        onEdt(() -> {
+            panel.setSize(1280, 520);
+            layoutTree(panel);
+            for (JTable table : List.of(panel.subscriptionsTable(), panel.deliveriesTable())) {
+                JViewport viewport = (JViewport) SwingUtilities.getAncestorOfClass(JViewport.class, table);
+                assertThat(viewport.getHeight()).as("altura visível de %s", table.getColumnName(0))
+                        .isGreaterThanOrEqualTo(table.getRowHeight() * WebhooksPanel.MIN_VISIBLE_ROWS);
+            }
+        });
+    }
+
+    private static void layoutTree(Container container) {
+        container.doLayout();
+        for (Component child : container.getComponents()) {
+            if (child instanceof Container nested) layoutTree(nested);
+        }
     }
 
     @Test

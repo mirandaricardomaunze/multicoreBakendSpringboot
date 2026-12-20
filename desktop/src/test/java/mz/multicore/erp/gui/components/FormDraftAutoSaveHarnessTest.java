@@ -19,8 +19,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Harness automatizado de validação do Auto-Salvamento e Recuperação de Rascunhos (HARNESS-DFRT-001).
- * Valida o ciclo de vida dos rascunhos, persistência local em JSON, comportamento do banner e limites de arquitetura.
+ * Automated harness validating Auto-Save and Draft Recovery (HARNESS-DFRT-001).
+ * Validates the draft lifecycle, local JSON persistence, banner behaviour and architecture limits.
  */
 class FormDraftAutoSaveHarnessTest {
 
@@ -98,7 +98,7 @@ class FormDraftAutoSaveHarnessTest {
         assertFalse(manager.hasDraft("PURCHASE_ORDER"));
         assertNull(manager.getDraft("PURCHASE_ORDER"));
 
-        // O ficheiro correspondente também deve ter sido removido do disco
+        // The corresponding file must also have been removed from disk
         File targetFile = new File(tempDraftsFolder, "PURCHASE_ORDER.json");
         assertFalse(targetFile.exists(), "Ficheiro JSON de rascunho deve ter sido apagado após clearDraft");
     }

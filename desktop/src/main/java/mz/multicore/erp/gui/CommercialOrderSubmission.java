@@ -21,10 +21,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Emissão de uma encomenda a partir do editor: valida o rascunho e envia-o pela porta da sua via.
+ * Issuing an order from the editor: validates the draft and sends it through the door of its flow.
  *
- * <p>As duas vias saem daqui por caminhos diferentes — o pedido de separação reserva stock e segue
- * para o armazém; a encomenda A4 vai para o motor de aprovações. Ver
+ * <p>The two flows leave from here by different paths — the picking request reserves stock and goes
+ * to the warehouse; the A4 order goes to the approvals engine. See
  * {@code docs/ENCOMENDA_DUAS_VIAS_SPEC.md}.
  */
 final class CommercialOrderSubmission {
@@ -104,7 +104,7 @@ final class CommercialOrderSubmission {
         return totals;
     }
 
-    /** A encomenda já estava com o armazém: a folha de ajuste diz o que separar a mais e o que devolver. */
+    /** The order was already with the warehouse: the adjustment sheet says what extra to pick and what to return. */
     private static void offerAdjustmentSheet(ComercialPanel owner, OrderDTO updated) {
         if (!ModernMessageDialog.confirm(SwingUtilities.getWindowAncestor(owner), FeedbackType.INFO,
                 "Folha de ajuste de separação",
@@ -153,7 +153,7 @@ final class CommercialOrderSubmission {
                 warehouse.id(), destinationId, new ArrayList<>(owner.draftOrderLines), updateNotes, paymentTerms);
     }
 
-    /** Validação do rascunho. Lança {@link RuntimeException} em erro para manter o editor aberto. */
+    /** Draft validation. Throws {@link RuntimeException} on error to keep the editor open. */
     private static CreateOrderRequest buildRequest(ComercialPanel owner) {
         if (owner.warehousesList.isEmpty()) {
             throw new RuntimeException("Nenhum armazém disponível para a empresa actual.");
@@ -168,7 +168,7 @@ final class CommercialOrderSubmission {
             throw new RuntimeException("Seleccione o armazém.");
         }
 
-        // O índice 0 do combo é "Consumidor Final"; índices >0 mapeiam para clientsList[idx-1].
+        // Combo index 0 is "Consumidor Final"; indices >0 map to clientsList[idx-1].
         Long clientId = null;
         String walkInName = null;
         String typedCreate = owner.orderClientWalkInField == null ? "" : owner.orderClientWalkInField.getText().trim();
@@ -198,7 +198,7 @@ final class CommercialOrderSubmission {
                 paymentTerms, OrderEditorExtras.deliveryTerms(owner), OrderEditorExtras.deliveryDays(owner), null, createNotes);
     }
 
-    /** A loja que recebe. Validado aqui só para o operador não ir ao servidor descobrir o óbvio. */
+    /** The receiving store. Validated here only so the operator does not have to go to the server to discover the obvious. */
     private static Long destinationWarehouseId(ComercialPanel owner, WarehouseDTO origin) {
         int index = owner.orderDestinationCombo == null ? -1 : owner.orderDestinationCombo.getSelectedIndex();
         if (index < 0 || index >= owner.warehousesList.size()) {
@@ -239,7 +239,7 @@ final class CommercialOrderSubmission {
         }
     }
 
-    /** Via escolhida no editor. Sem escolha feita, o pedido de separação — o uso diário do balcão. */
+    /** Flow chosen in the editor. With no choice made, the picking request — the everyday counter use. */
     static OrderKind selectedKind(ComercialPanel owner) {
         Object selected = owner.orderKindCombo == null ? null : owner.orderKindCombo.getSelectedItem();
         return selected instanceof OrderKind kind ? kind : OrderKind.PICKING_REQUEST;

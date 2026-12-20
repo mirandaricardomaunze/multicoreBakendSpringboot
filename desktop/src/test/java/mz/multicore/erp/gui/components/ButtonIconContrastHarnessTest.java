@@ -10,7 +10,7 @@ import java.awt.Color;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Harness automatizado para validação de contraste de botões e ícones (BIC-01 a BIC-05).
+ * Automated harness for validating button and icon contrast (BIC-01 to BIC-05).
  */
 public class ButtonIconContrastHarnessTest {
 
@@ -32,7 +32,7 @@ public class ButtonIconContrastHarnessTest {
         ModernButton btn = new ModernButton("Venda POS", UIHelper.ACCENT_BLUE, UIHelper.ACCENT_BLUE_HOVER);
         btn.setIcon(UIHelper.icon("fas-cash-register", 14));
 
-        // Transição para inactivo com fundo branco (Theme.LIGHT.card)
+        // Transition to inactive with a white background (Theme.LIGHT.card)
         btn.setColors(Theme.LIGHT.card, Theme.LIGHT.border);
 
         assertNotEquals(Color.WHITE, btn.getForeground(), "Texto sobre fundo claro deve ser escuro");
@@ -41,7 +41,7 @@ public class ButtonIconContrastHarnessTest {
         assertEquals(UIHelper.ACCENT_BLUE, ((FontIcon) icon).getIconColor(),
                 "Ícone branco por defeito, ilegível sobre fundo claro, passa à cor da acção (azul)");
 
-        // Transição de volta para activo
+        // Transition back to active
         btn.setColors(UIHelper.ACCENT_BLUE, UIHelper.ACCENT_BLUE_HOVER);
         assertEquals(Color.WHITE, btn.getForeground(), "Texto sobre azul deve voltar a branco");
         assertEquals(Color.WHITE, ((FontIcon) btn.getIcon()).getIconColor(), "Ícone sobre azul deve voltar a branco");

@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Representação imutável de uma prestação / parcela fracionada de fatura.
+ * Immutable representation of an instalment / partial payment of an invoice.
  */
 public record InvoiceInstallmentDTO(
         Long id,

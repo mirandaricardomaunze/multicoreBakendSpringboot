@@ -12,8 +12,8 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
 /**
- * Componente visual em formato de pílula (Pill Badge) para exibição elegante de estados,
- * níveis e categorias em tabelas, cabeçalhos e cartões.
+ * Pill-shaped visual component (Pill Badge) for elegantly displaying statuses,
+ * levels and categories in tables, headers and cards.
  */
 public class StatusBadge extends JLabel {
 
@@ -29,7 +29,7 @@ public class StatusBadge extends JLabel {
         super(text != null ? text.toUpperCase() : "");
         this.badgeColor = color != null ? color : UIHelper.TEXT_MUTED;
 
-        // Fundo semitransparente na cor de base para efeito "frosted glass / pill"
+        // Semi-transparent background in the base colour for a "frosted glass / pill" effect
         boolean isDarkTheme = !UIHelper.isLight();
         int alpha = isDarkTheme ? 45 : 30;
         int borderAlpha = isDarkTheme ? 90 : 65;
@@ -40,7 +40,7 @@ public class StatusBadge extends JLabel {
         setHorizontalAlignment(SwingConstants.CENTER);
         setBorder(new EmptyBorder(Spacing.XXS, Spacing.SM, Spacing.XXS, Spacing.SM));
 
-        // Cor do texto com alto contraste garantido
+        // Text colour with guaranteed high contrast
         Color fg = isDarkTheme ? this.badgeColor.brighter() : this.badgeColor.darker();
         if (UIHelper.contrastRatio(this.badgeBg, fg) < 3.5) {
             fg = UIHelper.readableTextOn(this.badgeBg);

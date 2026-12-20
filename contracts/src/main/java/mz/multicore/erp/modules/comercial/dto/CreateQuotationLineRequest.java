@@ -7,11 +7,11 @@ import jakarta.validation.constraints.PositiveOrZero;
 import java.math.BigDecimal;
 
 /**
- * Linha pedida numa cotação. <b>Não tem preço unitário nem taxa de IVA</b>, e isso é deliberado:
- * o preço é apreçado pelo servidor a partir do artigo ({@code Product.effectiveUnitPrice} +
- * {@code effectiveTaxRate}), pelo que não existe campo por onde um cliente HTTP pudesse ditar
- * quanto custa — que foi o que o campo {@code taxRate} do {@code CreateInvoiceLineRequest} permitiu
- * até 2026-08-06. Sem campo, não há porta a fechar. Ver docs/COTACAO_SPEC.md §3.
+ * Line requested in a quotation. <b>It has no unit price or VAT rate</b>, and that is deliberate:
+ * the price is set by the server from the item ({@code Product.effectiveUnitPrice} +
+ * {@code effectiveTaxRate}), so there is no field through which an HTTP client could dictate
+ * the cost — which is what the {@code taxRate} field of {@code CreateInvoiceLineRequest} allowed
+ * until 2026-08-06. With no field, there is no door to close. See docs/COTACAO_SPEC.md §3.
  */
 public record CreateQuotationLineRequest(
         @NotNull(message = "O ID do produto é obrigatório.")

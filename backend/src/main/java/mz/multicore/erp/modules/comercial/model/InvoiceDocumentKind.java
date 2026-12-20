@@ -1,9 +1,9 @@
 package mz.multicore.erp.modules.comercial.model;
 
 /**
- * Natureza do documento guardado em {@code invoices}. Todas as vendas são {@link #SALE}; {@link #OPENING_BALANCE} é o
- * "Saldo Inicial" (série SI) de uma factura em aberto trazida de outro ERP (IMPORTACAO_DADOS_SPEC §5.2): não é
- * documento fiscal nem venda, mas cobra-se e liquida-se como uma factura.
+ * Nature of the document stored in {@code invoices}. All sales are {@link #SALE}; {@link #OPENING_BALANCE} is the
+ * "Saldo Inicial" (series SI) of an open invoice brought from another ERP (IMPORTACAO_DADOS_SPEC §5.2): it is not a
+ * fiscal document or a sale, but is collected and settled like an invoice.
  */
 public enum InvoiceDocumentKind {
     SALE,

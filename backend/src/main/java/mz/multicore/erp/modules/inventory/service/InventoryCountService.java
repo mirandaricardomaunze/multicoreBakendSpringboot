@@ -15,9 +15,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Sessões de contagem de inventário: criar (com uma linha por artigo do armazém), guardar contagens
- * (rascunho retomável), aplicar (gera os ajustes de stock via {@link InventoryService} e fecha a
- * sessão) e listar/consultar/cancelar. MANAGER/ADMIN + auditoria + isolamento por empresa.
+ * Inventory count sessions: create (with one line per warehouse item), save counts
+ * (resumable draft), apply (generates the stock adjustments via {@link InventoryService} and closes the
+ * session) and list/query/cancel. MANAGER/ADMIN + auditing + per-company isolation.
  */
 @Service
 public class InventoryCountService {

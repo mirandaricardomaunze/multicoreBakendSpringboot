@@ -29,10 +29,10 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
- * Reposição interna — RI-12, RI-15..30 (Mockito puro, sem levantar o Spring).
+ * Internal replenishment - RI-12, RI-15..30 (pure Mockito, without starting Spring).
  *
- * <p>Ver docs/REPOSICAO_INTERNA_HARNESS.md. O foco é o que <b>não</b> acontece: nada de stock se
- * move aqui. A mercadoria muda de armazém uma só vez, na aprovação da transferência.
+ * <p>See docs/REPOSICAO_INTERNA_HARNESS.md. The focus is on what does <b>not</b> happen: no stock
+ * moves here. The goods change warehouse only once, on approval of the transfer.
  */
 class InternalReplenishmentServiceTest {
 
@@ -109,7 +109,7 @@ class InternalReplenishmentServiceTest {
 
         service.convertToTransfer(7L, null);
 
-        // A transferência nasce por aprovar; o stock só se move quando alguém a aprova.
+        // The transfer is born pending approval; stock only moves when someone approves it.
         verify(stockTransferService, never()).approve(any());
     }
 
@@ -189,7 +189,7 @@ class InternalReplenishmentServiceTest {
                 7L, StockTransferResolvedEvent.Outcome.REJECTED));
 
         // Rejeitar não moveu stock: o pedido continua por cumprir e tem de poder ser convertido
-        // outra vez, senão ficava preso sem nunca ter acontecido nada.
+        // again, otherwise it would stay stuck without anything ever having happened.
         assertEquals("PENDING", order.getStatus());
         assertNull(order.getStockTransferId());
         assertNull(order.getTransferNumber());
@@ -235,7 +235,7 @@ class InternalReplenishmentServiceTest {
         BusinessRuleException error = assertThrows(BusinessRuleException.class,
                 () -> service.recordOrderFromTransfer(55L));
 
-        // Registar o pedido de uma transferência por aprovar inventaria um facto que não aconteceu.
+        // Recording the request for a transfer pending approval would invent a fact that did not happen.
         assertTrue(error.getMessage().contains("não moveu mercadoria"), error.getMessage());
         verify(comercialService, never()).createReplenishmentRecord(any());
     }
@@ -250,7 +250,7 @@ class InternalReplenishmentServiceTest {
 
         verify(comercialService).createReplenishmentRecord(any());
         verify(stockTransferService).linkToOrder(55L, 7L, "EC-2026/7");
-        // O registo é escrituração: nada de novo se move nem se cria como transferência.
+        // The record is bookkeeping: nothing new moves or is created as a transfer.
         verify(stockTransferService, never()).create(any());
         verify(stockTransferService, never()).approve(any());
     }

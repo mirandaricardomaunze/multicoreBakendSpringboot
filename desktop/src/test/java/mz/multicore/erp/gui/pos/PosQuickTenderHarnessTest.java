@@ -78,7 +78,7 @@ class PosQuickTenderHarnessTest {
         btn.setShortcut("F9");
         assertEquals("F9", btn.getShortcut());
 
-        // Margem direita deve expandir para acomodar o badge [F9] sem sobrepor o texto
+        // The right margin must expand to fit the [F9] badge without overlapping the text
         int badgeWidth = btn.calculateShortcutBadgeWidth();
         assertTrue(badgeWidth > 0, "Largura do badge deve ser positiva");
         assertTrue(btn.getInsets().right >= initialRightInset + badgeWidth + 8,

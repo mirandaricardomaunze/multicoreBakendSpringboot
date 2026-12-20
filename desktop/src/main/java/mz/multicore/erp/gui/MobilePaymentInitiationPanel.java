@@ -13,7 +13,7 @@ import java.awt.*;
 import java.math.BigDecimal;
 
 /**
- * Painel de configuração e validação de pagamento móvel (operador e telemóvel).
+ * Mobile payment configuration and validation panel (operator and phone).
  */
 public final class MobilePaymentInitiationPanel extends JPanel {
 

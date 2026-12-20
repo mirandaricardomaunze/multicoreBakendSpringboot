@@ -11,6 +11,6 @@ public interface ClientVersionSightingRepository extends JpaRepository<ClientVer
 
     Optional<ClientVersionSighting> findByCompanyIdAndClientVersion(Long companyId, String clientVersion);
 
-    /** Tudo o que se viu, do mais recente para o mais antigo — a lista que se olha antes de decidir. */
+    /** Everything that was seen, from most recent to oldest — the list to look at before deciding. */
     List<ClientVersionSighting> findAllByOrderByLastSeenAtDesc();
 }

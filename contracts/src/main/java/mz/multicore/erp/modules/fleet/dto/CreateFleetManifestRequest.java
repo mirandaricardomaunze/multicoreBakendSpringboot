@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 /**
- * Pedido de criação de Manifesto de Carga a partir de Guias de Remessa ou Encomendas.
+ * Request to create a Cargo Manifest from Delivery Guides or Orders.
  */
 public record CreateFleetManifestRequest(
         @NotNull @Positive Long vehicleId,

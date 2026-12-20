@@ -7,9 +7,9 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * Tickets de assistência empresa→plataforma. Nome com prefixo {@code Platform} para não colidir
- * (nome de bean) com {@code crm.repository.SupportTicketRepository}, que é outra coisa (suporte ao
- * cliente da empresa).
+ * Support tickets company→platform. Name with the {@code Platform} prefix so as not to collide
+ * (bean name) with {@code crm.repository.SupportTicketRepository}, which is something else (support for the
+ * company's customers).
  */
 @Repository
 public interface PlatformSupportTicketRepository extends JpaRepository<SupportTicket, Long> {

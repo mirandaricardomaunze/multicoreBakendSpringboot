@@ -40,11 +40,11 @@ public class SimplePieChart extends JPanel {
     private int hoveredSliceIndex = -1;
 
     private static final Color[] DEFAULT_PALETTE = {
-            new Color(0, 174, 239),   // Cyan / Sky Blue (como na fatia de 40%)
-            new Color(255, 165, 0),   // Laranja / Amber (como na fatia de 10%)
-            new Color(43, 124, 211),  // Azul Médio (como na fatia de 30%)
-            new Color(124, 179, 5),   // Verde Lima (como na fatia de 7%)
-            new Color(100, 116, 139), // Cinzento Ardósia (como na fatia de 13%)
+            new Color(0, 174, 239),   // Cyan / Sky Blue (like the 40% slice)
+            new Color(255, 165, 0),   // Orange / Amber (like the 10% slice)
+            new Color(43, 124, 211),  // Medium Blue (like the 30% slice)
+            new Color(124, 179, 5),   // Lime Green (like the 7% slice)
+            new Color(100, 116, 139), // Slate Grey (like the 13% slice)
             new Color(139, 92, 246),  // Violeta
             new Color(236, 72, 153)   // Rosa
     };

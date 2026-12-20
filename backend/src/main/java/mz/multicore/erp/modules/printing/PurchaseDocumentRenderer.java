@@ -49,7 +49,7 @@ public class PurchaseDocumentRenderer {
         return table;
     }
 
-    /** "Moeda: USD · Câmbio: 63,9055" em moeda estrangeira; só "Moeda: MZN" na moeda base. */
+    /** "Moeda: USD · Câmbio: 63,9055" for a foreign currency; only "Moeda: MZN" for the base currency. */
     static String currencyLabel(PurchaseDocumentPrintDTO d) {
         String label = "Moeda: " + d.currency();
         return d.foreignCurrency() ? label + " · Câmbio: " + DisplayNumbers.rate(d.exchangeRate()) : label;

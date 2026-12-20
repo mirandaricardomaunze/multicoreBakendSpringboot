@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Painel central de configurações corporativas, auditoria e preferências do sistema.
+ * Central panel for corporate settings, auditing and system preferences.
  */
 public class ConfigPanel extends JPanel {
 
@@ -193,9 +193,9 @@ public class ConfigPanel extends JPanel {
         if (activityPanel != null) {
             tabbedPane.addTab("Perfil de Actividade", UIHelper.icon("fas-industry", 16, UIHelper.ACCENT_ORANGE), activityPanel);
             tabbedPane.addTab("Balança deste Posto", UIHelper.icon("fas-balance-scale", 16, UIHelper.ACCENT_BLUE),
-                    new mz.multicore.erp.gui.pos.scale.ScaleSettingsPanel());
+                    VerticalScroll.of(new mz.multicore.erp.gui.pos.scale.ScaleSettingsPanel()));
             tabbedPane.addTab("Gaveta deste Posto", UIHelper.icon("fas-cash-register", 16, UIHelper.APPROVED_GREEN),
-                    new mz.multicore.erp.gui.pos.drawer.DrawerSettingsPanel());
+                    VerticalScroll.of(new mz.multicore.erp.gui.pos.drawer.DrawerSettingsPanel()));
         }
         if (dataImportApiClient != null) {
             tabbedPane.addTab("Importar dados", UIHelper.icon("fas-file-import", 16, UIHelper.ACCENT_BLUE),

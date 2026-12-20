@@ -66,11 +66,11 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * IMPORTACAO_DADOS_HARNESS — IMP-SIF-01 e IMP-SIF-02: cada dívida a fornecedor importada é um documento "Saldo Inicial Fornecedor"
- * numerado na série própria {@code SIF-aaaa/n} da empresa activa, com as mesmas regras do SI (SPEC §5.3 → §5.2):
- * chave fornecedor + {@code numero_original} ({@code JÁ EXISTE} / repetida no ficheiro → {@code ERRO}), valor &gt; 0,
- * vencimento ≥ data, data não futura, fornecedor existente na empresa. O SIF aparece nas contas a pagar e paga-se com
- * o pagamento normal a fornecedor, total ou parcialmente; não é documento fiscal (fora do IVA dedutível).
+ * IMPORTACAO_DADOS_HARNESS — IMP-SIF-01 and IMP-SIF-02: each imported supplier debt is a "Saldo Inicial Fornecedor" document
+ * numbered in the active company's own series {@code SIF-aaaa/n}, with the same rules as SI (SPEC §5.3 → §5.2):
+ * key supplier + {@code numero_original} ({@code JÁ EXISTE} / repeated in the file → {@code ERRO}), amount &gt; 0,
+ * due date ≥ date, date not in the future, supplier existing in the company. The SIF appears in accounts payable and is paid with
+ * the normal supplier payment, in full or partially; it is not a fiscal document (outside deductible IVA).
  */
 class OpeningPayableTest {
 

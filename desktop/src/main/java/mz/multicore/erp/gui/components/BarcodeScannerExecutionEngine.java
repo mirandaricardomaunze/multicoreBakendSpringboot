@@ -15,8 +15,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Motor de execução de leitura por código de barras, busca de artigos,
- * verificação de fichas técnicas (BOM) e lançamento assíncrono de ordens de fabrico.
+ * Execution engine for barcode reading, item lookup,
+ * bill-of-materials (BOM) verification and asynchronous release of production orders.
  */
 public final class BarcodeScannerExecutionEngine {
 

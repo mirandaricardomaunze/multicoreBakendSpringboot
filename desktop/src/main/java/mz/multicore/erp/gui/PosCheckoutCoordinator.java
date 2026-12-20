@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Coordenador do fluxo de finalização de venda (checkout) no POS.
+ * Coordinator of the sale completion (checkout) flow at the POS.
  */
 public class PosCheckoutCoordinator {
 

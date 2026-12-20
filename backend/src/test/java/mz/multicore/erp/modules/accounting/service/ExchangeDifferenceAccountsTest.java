@@ -31,8 +31,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Harness FX-11 (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.4): o plano de contas tem 66/6601 e
- * 76/7601 para a diferença cambial, nas empresas novas e nas que já têm plano, sem duplicar contas.
+ * FX-11 harness (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §3.4): the chart of accounts has 66/6601 and
+ * 76/7601 for exchange differences, in new companies and in those that already have a chart, without duplicating accounts.
  */
 class ExchangeDifferenceAccountsTest {
 

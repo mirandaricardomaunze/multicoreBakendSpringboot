@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Diálogo modal para emissão individual e processamento mensal de recibos de salário.
+ * Modal dialog for individual issuance and monthly processing of payslips.
  */
 final class HRPayslipFormDialog {
 

@@ -17,7 +17,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-/** Cliente HTTP para o inventário ({@code /api/inventory}) + impressões de stock. */
+/** HTTP client for inventory ({@code /api/inventory}) + stock printouts. */
 @Component
 @Profile("desktop")
 public class InventoryApiClient {
@@ -50,7 +50,7 @@ public class InventoryApiClient {
                 .getList("/api/inventory/warehouses/all?companyId=" + companyId, WarehouseDTO.class);
     }
 
-    /** Armazéns que permitem vendas ao balcão (POS). */
+    /** Warehouses that allow counter sales (POS). */
     public List<WarehouseDTO> getSalesWarehousesByCompany(Long companyId) {
         return clientFactory.authenticatedClient()
                 .getList("/api/inventory/warehouses/sales?companyId=" + companyId, WarehouseDTO.class);

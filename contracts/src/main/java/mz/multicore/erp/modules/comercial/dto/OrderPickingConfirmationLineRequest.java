@@ -8,8 +8,8 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 /**
- * Quantidade conferida de uma linha. Zero é válido: o artigo esgotou e não saiu — a conferência
- * tem de o dizer em vez de omitir a linha.
+ * Quantity checked for a line. Zero is valid: the item sold out and did not leave — the check
+ * must say so instead of omitting the line.
  */
 public record OrderPickingConfirmationLineRequest(
     @NotNull @Positive Long lineId,

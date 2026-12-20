@@ -20,7 +20,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Suíte de testes automatizados para conformidade visual e de ergonomia do fluxo de Vales de Compras no POS.
+ * Automated test suite for visual and ergonomic conformance of the Shopping Voucher flow in the POS.
  */
 public class PosVoucherUiHarnessTest {
 

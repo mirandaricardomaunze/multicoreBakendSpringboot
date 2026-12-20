@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * Cliente HTTP especializado para catálogo de artigos, preços, IVA e produtos no POS.
+ * Specialised HTTP client for the product catalogue, prices, IVA and POS products.
  */
 @Component
 @Profile("desktop")

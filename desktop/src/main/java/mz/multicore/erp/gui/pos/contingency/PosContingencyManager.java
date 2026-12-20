@@ -25,8 +25,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 /**
- * Gestor da fila local de contingência para vendas offline/resilientes do POS.
- * Persiste atomicamente em disco local garantindo tolerância a falhas.
+ * Manager of the local contingency queue for offline/resilient POS sales.
+ * Persists atomically to local disk to tolerate failures.
  */
 @Component
 @Profile("desktop")
@@ -94,14 +94,14 @@ public class PosContingencyManager {
     }
 
     /**
-     * Identifica se a falha é de conectividade ou indisponibilidade de servidor (candidata a contingência).
+     * Identifies whether the failure is a connectivity or server unavailability one (a candidate for contingency).
      */
     public boolean isConnectivityError(Throwable t) {
         return ConnectivityErrors.isConnectivityError(t);
     }
 
     /**
-     * Regista uma venda na fila local de contingência e emite o talão provisório de imediato.
+     * Records a sale in the local contingency queue and immediately issues the provisional receipt.
      */
     public PosContingencySale enqueue(POSCheckoutRequest request, BigDecimal cartTotal) {
         String suffix = UUID.randomUUID().toString().substring(0, 4).toUpperCase();
@@ -141,7 +141,7 @@ public class PosContingencyManager {
     }
 
     /**
-     * Auxiliar que confirma com o operador e executa a transição para contingência se for falha de rede.
+     * Helper that confirms with the operator and performs the switch to contingency if it is a network failure.
      */
     public boolean handleContingencyCheckout(java.awt.Component parent, POSCheckoutRequest request,
                                             BigDecimal cartTotal, Throwable ex, Runnable onEnqueued) {
@@ -165,8 +165,8 @@ public class PosContingencyManager {
     }
 
     /**
-     * Sincroniza todas as vendas pendentes com o backend.
-     * Devolve o total de vendas sincronizadas com sucesso nesta tentativa.
+     * Synchronizes all pending sales with the backend.
+     * Returns the total number of sales successfully synchronized in this attempt.
      */
     public synchronized int syncPendingSales(POSApiClient posApiClient) {
         int syncedCount = 0;
@@ -193,7 +193,7 @@ public class PosContingencyManager {
             } catch (Exception ex) {
                 if (isConnectivityError(ex)) {
                     log.warn("Servidor ainda indisponível ao tentar sincronizar contingência: {}", ex.getMessage());
-                    break; // Interrompe até à próxima tentativa
+                    break; // Stop until the next attempt
                 } else {
                     log.error("Erro semântico na sincronização da venda {}: {}", sale.contingencyReference(), ex.getMessage());
                     PosContingencySale updated = sale.withStatus(

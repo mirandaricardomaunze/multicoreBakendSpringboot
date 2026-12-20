@@ -9,7 +9,7 @@ import mz.multicore.erp.gui.components.ToastManager;
 import java.awt.Component;
 
 /**
- * Motor de impressão direta/silenciosa de talões térmicos no POS.
+ * Direct/silent printing engine for thermal receipts in the POS.
  */
 public class PosDirectPrintEngine {
 
@@ -24,8 +24,8 @@ public class PosDirectPrintEngine {
     }
 
     /**
-     * Envia o PDF para a impressora padrão do sistema sem exibir diálogo modal prévio.
-     * Se falhar ou se não houver impressora, faz fallback seguro informando o operador.
+     * Sends the PDF to the system's default printer without showing a prior modal dialog.
+     * If it fails or there is no printer, it falls back safely and informs the operator.
      */
     public static boolean printReceiptSilent(byte[] pdfBytes, String jobName, Component parent) {
         if (pdfBytes == null || pdfBytes.length == 0) {

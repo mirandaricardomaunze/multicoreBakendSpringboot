@@ -13,8 +13,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Verifica um backup físico (.dump ou .dump.enc): o pg_restore só lista o conteúdo de um dump legível.
- * O dump cobre a base inteira, por isso o resultado não tem empresa.
+ * Verifies a physical backup (.dump or .dump.enc): pg_restore only lists the contents of a readable dump.
+ * The dump covers the whole database, so the result has no company.
  */
 @Component
 public class PhysicalBackupVerifier {

@@ -103,12 +103,12 @@ class OrderPaymentTermsCreditRestrictionHarnessTest {
         assertFalse(eligibility.creditAllowed());
         assertEquals(0, eligibility.defaultPaymentTermsDays());
 
-        // Deve falhar com 15 dias
+        // Must fail with 15 days
         BusinessRuleException ex = assertThrows(BusinessRuleException.class, () ->
                 comercialService.validatePaymentTermsForClient(client, "15 dias", COMPANY_ID));
         assertTrue(ex.getMessage().toLowerCase().contains("restri") || ex.getMessage().contains("Pronto Pagamento"));
 
-        // Deve passar com Pronto Pagamento
+        // Must pass with Pronto Pagamento (payment on the spot)
         assertDoesNotThrow(() -> comercialService.validatePaymentTermsForClient(client, "Pronto Pagamento", COMPANY_ID));
     }
 

@@ -13,9 +13,9 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 /**
- * Comandos de escrita de encomendas e cotações para os outros módulos (encomendas personalizadas, POS):
- * gravam por aqui, nunca pelo Repository do comercial (docs/MODULE_DECOUPLING_SPEC.md §2).
- * Leitura: {@link OrderLookup}.
+ * Write commands for orders and quotations for the other modules (custom orders, POS):
+ * they save through here, never through the commercial Repository (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Reading: {@link OrderLookup}.
  */
 @Service
 @Transactional
@@ -34,8 +34,8 @@ public class OrderCommandService {
     }
 
     /**
-     * Marca como convertida a cotação aberta da empresa que deu origem à venda POS {@code invoice}.
-     * Devolve a cotação convertida, ou vazio se não existir ou já não estiver aberta (nada é gravado).
+     * Marks as converted the company's open quotation that gave rise to the POS sale {@code invoice}.
+     * Returns the converted quotation, or empty if it does not exist or is no longer open (nothing is saved).
      */
     public Optional<Quotation> markQuotationConvertedByPos(Long quotationId, Long companyId, Invoice invoice) {
         return quotationRepository.findByIdAndCompanyId(quotationId, companyId)

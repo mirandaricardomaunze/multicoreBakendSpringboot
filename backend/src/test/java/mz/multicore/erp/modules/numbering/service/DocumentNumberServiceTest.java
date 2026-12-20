@@ -18,9 +18,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes do emissor de números sequenciais. Foco: numeração gapless <b>por empresa</b>, série e ano,
- * formato {@code SERIE-ANO/N}, criação da sequência na primeira emissão e resolução de corrida na
- * criação concorrente. Repositório mockado — não levanta o Spring.
+ * Tests of the sequential number issuer. Focus: gapless numbering <b>per company</b>, series and year,
+ * the {@code SERIE-ANO/N} format, creation of the sequence on first issue and resolution of a race on
+ * concurrent creation. Mocked repository — does not start Spring.
  */
 class DocumentNumberServiceTest {
 
@@ -46,7 +46,7 @@ class DocumentNumberServiceTest {
 
     @Test
     void next_primeiraEmissao_criaSequencia_eDevolveUm() {
-        // Não existe -> criada à parte (que confirma que falta) -> relida já com bloqueio.
+        // Does not exist -> created separately (which confirms it is missing) -> re-read, now with the lock.
         when(repository.lockByCompanyAndSeriesAndYear(COMPANY_ID, DocumentSeries.INVOICE, year))
                 .thenReturn(Optional.empty(), Optional.empty(), Optional.of(sequence(DocumentSeries.INVOICE, 0)));
         when(repository.saveAndFlush(any(DocumentSequence.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -95,15 +95,15 @@ class DocumentNumberServiceTest {
 
     @Test
     void next_empresaSemContexto_lanca() {
-        CurrentUserContext.clear(); // sem empresa activa
+        CurrentUserContext.clear(); // no active company
         assertThrows(RuntimeException.class, () -> service.next(DocumentSeries.INVOICE));
     }
 
     @Test
     void next_criacaoConcorrente_releComBloqueio_eContinua() {
         DocumentSequence concurrent = sequence(DocumentSeries.RECEIPT, 3);
-        // Não existe -> a criação à parte bate na unique constraint (outro posto criou-a) ->
-        // a releitura com bloqueio encontra a linha do outro, e a venda continua.
+        // Does not exist -> the separate creation hits the unique constraint (another workstation created it) ->
+        // the re-read with the lock finds the other's row, and the sale goes on.
         when(repository.lockByCompanyAndSeriesAndYear(COMPANY_ID, DocumentSeries.RECEIPT, year))
                 .thenReturn(Optional.empty(), Optional.empty(), Optional.of(concurrent));
         when(repository.saveAndFlush(any(DocumentSequence.class)))

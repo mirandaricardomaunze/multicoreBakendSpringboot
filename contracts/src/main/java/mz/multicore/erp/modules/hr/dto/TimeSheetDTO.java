@@ -4,8 +4,8 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Folha de ponto de um mês: o estado do período e uma linha por colaborador.
- * Ver docs/RH_COMPLETO_SPEC.md §B2.
+ * Timesheet for a month: the period status and one line per employee.
+ * See docs/RH_COMPLETO_SPEC.md §B2.
  */
 public record TimeSheetDTO(
         int year,
@@ -17,21 +17,21 @@ public record TimeSheetDTO(
         List<TimeSheetLineDTO> lines
 ) {
     /**
-     * O apuramento de um colaborador no mês. As horas extra vêm <b>separadas por escalão</b> porque
-     * a lei as trata de maneira diferente — juntá-las num total só perderia a informação que decide
-     * quanto se paga.
+     * An employee's tally for the month. Overtime hours come <b>separated by tier</b> because
+     * the law treats them differently — adding them into a single total would lose the information that decides
+     * how much is paid.
      */
     public record TimeSheetLineDTO(
             Long employeeId,
             String employeeName,
             int expectedDays,
             int workedDays,
-            /** Dias previstos sem qualquer marcação — candidatos a falta. */
+            /** Scheduled days without any clocking — candidates for absence. */
             int missingDays,
             BigDecimal expectedHours,
             BigDecimal workedHours,
             BigDecimal normalHours,
-            /** Extra em dia normal, dentro do horário diurno. */
+            /** Overtime on a normal day, within daytime hours. */
             BigDecimal overtimeDayHours,
             /** Extra em dia normal, dentro da janela nocturna. */
             BigDecimal overtimeNightHours,

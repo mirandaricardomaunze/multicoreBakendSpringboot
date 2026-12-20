@@ -11,7 +11,7 @@ import java.awt.*;
 import java.util.List;
 
 /**
- * Diálogo modal corporativo para liquidação de faturas aprovadas em contas de tesouraria.
+ * Corporate modal dialog for settling approved invoices into treasury accounts.
  */
 public final class TreasuryReceiptDialog {
 

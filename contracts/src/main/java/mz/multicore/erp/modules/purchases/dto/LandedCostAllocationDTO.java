@@ -3,9 +3,9 @@ package mz.multicore.erp.modules.purchases.dto;
 import java.math.BigDecimal;
 
 /**
- * Efeito de um documento CI numa linha de compra, em moeda base (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.4):
- * quota repartida, quantidade recebida, stock no armazém, parte que subiu o custo médio, parte já vendida (CMV) e o
- * custo médio do artigo antes e depois.
+ * Effect of a CI document on a purchase line, in base currency (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.4):
+ * allocated share, quantity received, stock in the warehouse, the part that raised the average cost, the part already sold (COGS) and the
+ * item's average cost before and after.
  */
 public record LandedCostAllocationDTO(
         Long purchaseLineId,

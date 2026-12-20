@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Coordenador de operações operacionais e diálogos da gestão de clientes.
+ * Coordinator of operational actions and dialogs of customer management.
  */
 public class ClientesOperationsCoordinator {
 

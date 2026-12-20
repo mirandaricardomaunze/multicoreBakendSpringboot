@@ -13,7 +13,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Pesquisa de encomendas abertas feita na base (EN-07): estados, número, cliente e empresa. */
+/** Search of open orders done in the database (EN-07): statuses, number, customer and company. */
 @DataJpaTest(showSql = false, properties = {
         "spring.flyway.enabled=false",
         "spring.jpa.hibernate.ddl-auto=create-drop",

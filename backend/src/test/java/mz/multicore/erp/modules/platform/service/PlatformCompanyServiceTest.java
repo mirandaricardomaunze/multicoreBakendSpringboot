@@ -22,8 +22,8 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Testes do {@link PlatformCompanyService}: exige papel SUPERADMIN, muda estado com auditoria,
- * lista com contagem de utilizadores e rejeita NUIT repetido. Dependências mockadas.
+ * Tests for {@link PlatformCompanyService}: requires the SUPERADMIN role, changes status with audit,
+ * lists with user counts and rejects a duplicate NUIT. Dependencies mocked.
  */
 class PlatformCompanyServiceTest {
 

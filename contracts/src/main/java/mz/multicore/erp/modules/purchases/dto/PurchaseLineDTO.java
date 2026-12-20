@@ -15,10 +15,10 @@ public record PurchaseLineDTO(
         String batchNumber,
         LocalDate expirationDate,
         String serialNumber,
-        /** Quantidade já devolvida ao fornecedor. */
+        /** Quantity already returned to the supplier. */
         BigDecimal returnedQuantity
 ) {
-    /** Construtor retrocompatível, anterior às devoluções ao fornecedor. */
+    /** Backward-compatible constructor, predating supplier returns. */
     public PurchaseLineDTO(Long id, Long productId, String productName, String sku, BigDecimal quantity,
                            BigDecimal unitPrice, BigDecimal taxRate, BigDecimal lineTotal, String batchNumber,
                            LocalDate expirationDate, String serialNumber) {

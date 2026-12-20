@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
-/** Coordenador de apresentação, formatação de validade e Quick Peek de Cotações. */
+/** Coordinator of presentation, validity formatting and Quick Peek for Quotations. */
 public final class QuotationViewCoordinator {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");

@@ -44,8 +44,8 @@ public class StockTransfer extends BaseEntity {
     private Warehouse destinationWarehouse;
 
     /**
-     * Ciclo de vida da guia. Nasce DRAFT — o stock só sai do armazém de origem
-     * quando um MANAGER/ADMIN aprova (status APPROVED). REJECTED/CANCELLED nunca movem stock.
+     * Transfer note lifecycle. Starts as DRAFT; stock only leaves the source warehouse
+     * when a MANAGER/ADMIN approves (status APPROVED). REJECTED/CANCELLED never move stock.
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 30)
@@ -67,8 +67,8 @@ public class StockTransfer extends BaseEntity {
     private String notes;
 
     /**
-     * Encomenda de reposição que originou esta transferência, ou que foi registada a partir dela.
-     * Nulo numa transferência feita directamente. Ver {@code docs/REPOSICAO_INTERNA_SPEC.md}.
+     * Replenishment order that originated this transfer, or that was registered from it.
+     * Null for a transfer made directly. See {@code docs/REPOSICAO_INTERNA_SPEC.md}.
      */
     @Column(name = "order_id")
     private Long orderId;
@@ -80,15 +80,15 @@ public class StockTransfer extends BaseEntity {
     @Column(name = "approved_by")
     private String approvedBy;
 
-    /** Momento da decisão de aprovação/rejeição. Null enquanto pendente. */
+    /** Moment of the approval/rejection decision. Null while pending. */
     @Column(name = "approved_at")
     private LocalDateTime approvedAt;
 
-    /** Motivo da rejeição, quando status = REJECTED. */
+    /** Rejection reason, when status = REJECTED. */
     @Column(name = "rejection_reason", length = 500)
     private String rejectionReason;
 
-    /** Opt-in: o stock só entra no destino quando a recepção for confirmada. */
+    /** Opt-in: stock only enters the destination once receipt is confirmed. */
     @Column(name = "requires_receipt", nullable = false, columnDefinition = "boolean default false")
     private boolean requiresReceipt = false;
 

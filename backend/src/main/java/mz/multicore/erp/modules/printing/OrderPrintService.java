@@ -20,7 +20,7 @@ public class OrderPrintService {
         this.a4Renderer = a4Renderer;
     }
 
-    /** Preserva a construção usada antes da decomposição. */
+    /** Preserves the construction used before the decomposition. */
     public OrderPrintService(OrderLookup orderLookup, LineRowMapper lineRowMapper,
                              DocumentConfigService documentConfigService) {
         this(orderLookup, new OrderA4Renderer(lineRowMapper, documentConfigService));

@@ -12,7 +12,7 @@ import java.awt.Component;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
 
-/** Coordenador de operações de faturação periódica e gestão de estados de contratos recorrentes. */
+/** Coordinator of periodic invoicing operations and management of recurring contract statuses. */
 public final class RecurringContractsOperationsCoordinator {
 
     private RecurringContractsOperationsCoordinator() {}

@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Diálogo modal para registo de novas viaturas na frota.
+ * Modal dialog for registering new vehicles in the fleet.
  */
 public final class VehicleFormDialog {
 

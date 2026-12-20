@@ -20,7 +20,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
- * Gestor do cabeçalho de cotação comercial (cliente, armazém, validade e prazos).
+ * Manager of the commercial quotation header (customer, warehouse, validity and terms).
  */
 final class QuotationEditorHeaderForm {
 

@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * Cliente HTTP especializado para despesas, histórico salarial, horas extras, políticas, deduções e cessações.
+ * Specialised HTTP client for expenses, salary history, overtime, policies, deductions and terminations.
  */
 @Component
 @Profile("desktop")

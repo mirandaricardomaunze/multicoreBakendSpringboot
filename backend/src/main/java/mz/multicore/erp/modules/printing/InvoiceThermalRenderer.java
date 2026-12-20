@@ -24,7 +24,7 @@ public class InvoiceThermalRenderer {
         return render(invoice, null, null);
     }
 
-    /** Talão com notas e rodapé do modelo da empresa; o logótipo sai sempre centrado no cabeçalho. */
+    /** Receipt with the company template's notes and footer; the logo is always centred in the header. */
     byte[] render(Invoice invoice, DocumentTemplateDTO template, String footer) {
         return PdfDocumentBuilder.buildReceipt(doc -> {
             ThermalReceiptRenderer.companyHeader(doc, invoice.getCompany());

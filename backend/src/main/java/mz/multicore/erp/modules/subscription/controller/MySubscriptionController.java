@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * Endpoints de gestão e renovação da própria assinatura da empresa (tenant-scoped).
+ * Endpoints for managing and renewing the company's own subscription (tenant-scoped).
  */
 @RestController
 @RequestMapping("/api/subscription")

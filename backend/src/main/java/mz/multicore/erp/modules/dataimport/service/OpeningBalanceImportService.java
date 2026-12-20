@@ -4,9 +4,9 @@ import mz.multicore.erp.modules.dataimport.dto.ImportPreviewDTO;
 import org.springframework.stereotype.Service;
 
 /**
- * Pré-visualizar e gravar os saldos iniciais (IMPORTACAO_DADOS_SPEC §5): stock inicial, dívidas de clientes (SI) e
- * dívidas a fornecedores (SIF). Cada entidade é classificada pelo seu serviço de importação e gravada pelo seu escritor,
- * que recusa o ficheiro com qualquer {@code ERRO}. A transacção e a auditoria são as do {@link DataImportService}.
+ * Preview and save the opening balances (IMPORTACAO_DADOS_SPEC §5): opening stock, client debts (SI) and
+ * supplier debts (SIF). Each entity is classified by its import service and saved by its writer,
+ * which rejects the file on any {@code ERRO}. The transaction and the audit trail are those of {@link DataImportService}.
  */
 @Service
 public class OpeningBalanceImportService {
@@ -30,7 +30,7 @@ public class OpeningBalanceImportService {
         this.payableWriter = payableWriter;
     }
 
-    /** §3.1 passo 2: classifica cada linha, sem gravar nada. */
+    /** §3.1 step 2: classifies each row without saving anything. */
     ImportPreviewDTO preview(ImportEntity entity, byte[] content) {
         return switch (entity) {
             case OPENING_STOCK -> stockImport.preview(content);
@@ -40,7 +40,7 @@ public class OpeningBalanceImportService {
         };
     }
 
-    /** §3.1 passo 3: volta a classificar o ficheiro do zero e grava tudo ou nada; devolve a classificação gravada. */
+    /** §3.1 step 3: classifies the file again from scratch and saves all or nothing; returns the classification that was saved. */
     ImportPreviewDTO commit(ImportEntity entity, byte[] content) {
         return switch (entity) {
             case OPENING_STOCK -> stockWriter.write(stockImport.plan(content));

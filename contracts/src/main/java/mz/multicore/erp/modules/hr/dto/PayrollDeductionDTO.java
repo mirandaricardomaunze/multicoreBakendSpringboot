@@ -4,12 +4,12 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Um compromisso de desconto e o seu <b>saldo em dívida</b>.
- * Ver docs/RH_COMPLETO_SPEC.md §B6.
+ * A deduction commitment and its <b>outstanding balance</b>.
+ * See docs/RH_COMPLETO_SPEC.md §B6.
  *
- * @param appliedAmount     quanto já foi descontado em recibos
- * @param outstandingAmount quanto falta — apurado das linhas, nunca gravado
- * @param settled           já não há nada a descontar
+ * @param appliedAmount     how much has already been deducted on payslips
+ * @param outstandingAmount how much remains — computed from the lines, never stored
+ * @param settled           there is nothing left to deduct
  */
 public record PayrollDeductionDTO(
         Long id,

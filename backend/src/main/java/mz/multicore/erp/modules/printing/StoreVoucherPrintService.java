@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Serviço de renderização em PDF do Vale de Compras / Store Credit (formato térmico 80mm).
+ * PDF rendering service for the Shopping Voucher / Store Credit (80mm thermal format).
  */
 @Service
 public class StoreVoucherPrintService {
@@ -65,7 +65,7 @@ public class StoreVoucherPrintService {
             addCentered(doc, "CRÉDITO DE LOJA (STORE CREDIT)", PdfTheme.smallFont());
             doc.add(PdfDocumentBuilder.spacer(4f));
 
-            // Caixa do Código do Vale em Destaque
+            // Highlighted voucher code box
             PdfPTable codeBox = new PdfPTable(1);
             codeBox.setWidthPercentage(100f);
             PdfPCell cell = new PdfPCell(new Paragraph(voucher.getCode(), PdfTheme.boldFont()));

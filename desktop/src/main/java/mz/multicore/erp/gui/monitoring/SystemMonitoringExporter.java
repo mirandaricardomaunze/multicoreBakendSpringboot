@@ -15,7 +15,7 @@ import java.io.File;
 import java.nio.file.Files;
 
 /**
- * Operações de exportação de diagnósticos, cópia para área de transferência e prova de e-mail de alerta.
+ * Operations for exporting diagnostics, copying to the clipboard and the alert email test.
  */
 public final class SystemMonitoringExporter {
 

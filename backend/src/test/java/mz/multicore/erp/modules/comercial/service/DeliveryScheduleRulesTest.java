@@ -212,7 +212,7 @@ class DeliveryScheduleRulesTest {
         verify(guides, never()).save(any());
     }
 
-    // ─── EN-02: não entregue, reagendar, sem stock ─────────────────────────
+    // ─── EN-02: not delivered, reschedule, no stock ─────────────────────────
 
     private void scheduleTomorrow() {
         service.schedule(7L, request(LocalDate.now().plusDays(1), "MORNING", 30L));
@@ -299,7 +299,7 @@ class DeliveryScheduleRulesTest {
 
     @Test
     void en02_agendarENaoEntregue_naoMexemNoStock() {
-        // O serviço da agenda não depende de nada do inventário: o stock já saiu na aprovação da guia.
+        // The schedule service does not depend on anything from inventory: stock already left on approval of the guide.
         for (Class<?> type : DeliveryScheduleService.class.getDeclaredConstructors()[0].getParameterTypes()) {
             assertFalse(type.getPackageName().startsWith("mz.multicore.erp.modules.inventory"),
                     "DeliveryScheduleService não pode depender do inventário: " + type.getName());

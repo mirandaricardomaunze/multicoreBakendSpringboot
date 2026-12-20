@@ -6,9 +6,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Dados do fecho de caixa (Z) — reconciliação da gaveta e desagregação por meio de pagamento.
- * {@code countedCash} e {@code difference} vêm null enquanto a sessão está aberta (pré-visualização).
- * {@code counterReceipts}: numerário de recibos emitidos ao balcão durante a sessão (sinal, vasilhame, dívidas).
+ * Cash closing (Z) data: drawer reconciliation and breakdown by payment method.
+ * {@code countedCash} and {@code difference} are null while the session is open (preview).
+ * {@code counterReceipts}: cash from receipts issued at the counter during the session (deposit, returnable packaging, debts).
  */
 public record PosZReportDTO(
         Long sessionId,
@@ -46,7 +46,7 @@ public record PosZReportDTO(
         }
     }
 
-    /** Construtor para compatibilidade com versões sem recebimentos ao balcão. */
+    /** Constructor for compatibility with versions without counter receipts. */
     public PosZReportDTO(Long sessionId, String operator, String currentOperator, LocalDateTime openDate,
                          LocalDateTime closeDate, String status, BigDecimal openingBalance, BigDecimal cashSales,
                          BigDecimal cardSales, BigDecimal mpesaSales, BigDecimal chequeSales, BigDecimal creditSales,
@@ -60,7 +60,7 @@ public record PosZReportDTO(
                 shiftReconciliations, BigDecimal.ZERO);
     }
 
-    /** Construtor para compatibilidade com versões que não tinham currentOperator nem shiftReconciliations. */
+    /** Constructor for compatibility with versions that had no currentOperator or shiftReconciliations. */
     public PosZReportDTO(
             Long sessionId,
             String operator,
@@ -114,7 +114,7 @@ public record PosZReportDTO(
         );
     }
 
-    /** Construtor para compatibilidade com versões que não tinham closingNotes e cashBreakdownJson. */
+    /** Constructor for compatibility with versions that had no closingNotes and cashBreakdownJson. */
     public PosZReportDTO(
             Long sessionId,
             String operator,
@@ -163,7 +163,7 @@ public record PosZReportDTO(
         );
     }
 
-    /** Construtor de compatibilidade para código legado que omitia desagregações por meio de pagamento. */
+    /** Compatibility constructor for legacy code that omitted the breakdown by payment method. */
     public PosZReportDTO(
             Long sessionId,
             String operator,

@@ -48,7 +48,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Harness de validação do Modo de Contingência / Offline-First do POS (PCR-01 a PCR-04).
+ * Validation harness for the POS Contingency / Offline-First Mode (PCR-01 to PCR-04).
  */
 class PosContingencyHarnessTest {
 
@@ -242,7 +242,7 @@ class PosContingencyHarnessTest {
 
         assertSame(existingInvoice, result);
         assertEquals("FT 2026/0088", result.getInvoiceNumber());
-        // Garante que não gerou novo número nem salvou nova fatura nem chamou sessão
+        // Ensures it did not generate a new number nor save a new invoice nor call a session
         verify(documentNumberService, never()).next(any());
         verify(invoiceRepository, never()).save(any());
         verify(tillMovementRepository, never()).save(any());

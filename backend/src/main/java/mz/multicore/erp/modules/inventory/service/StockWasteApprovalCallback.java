@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
 /**
- * Callback do workflow central de aprovações para quebras e desperdícios de stock.
+ * Callback of the central approvals workflow for stock breakage and waste.
  */
 @Component
 public class StockWasteApprovalCallback implements ApprovalCallback {

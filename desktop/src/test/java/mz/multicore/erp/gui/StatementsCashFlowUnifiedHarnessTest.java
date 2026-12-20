@@ -10,11 +10,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Harness STMT-01..03:
- * Valida a conformidade canónica de Contas Correntes e Cash Flow Previsional:
- * - Card único ModernPanel(16) e ausência de ModernPanel(12) / ModernPanel(10) nos cartões
- * - Integração de seletores e filtros via UIHelper.tableCardTop
- * - Instalação de Quick Peek silencioso com tecla Espaço
- * - Calibração de larguras de coluna com UIHelper.ensureHeadersFit
+ * Validates the canonical conformity of Current Accounts and Cash Flow Forecast:
+ * - Single ModernPanel(16) card and absence of ModernPanel(12) / ModernPanel(10) in the cards
+ * - Integration of selectors and filters via UIHelper.tableCardTop
+ * - Installation of silent Quick Peek with the Space key
+ * - Column width calibration with UIHelper.ensureHeadersFit
  */
 class StatementsCashFlowUnifiedHarnessTest {
 

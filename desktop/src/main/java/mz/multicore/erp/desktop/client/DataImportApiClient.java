@@ -9,8 +9,8 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Cliente HTTP da importação de cadastros por CSV ({@code /api/data-import}, IMPORTACAO_DADOS_SPEC §3.1).
- * {@code entity} é {@code clients}, {@code suppliers} ou {@code products}.
+ * HTTP client for CSV import of master data ({@code /api/data-import}, IMPORTACAO_DADOS_SPEC §3.1).
+ * {@code entity} is {@code clients}, {@code suppliers} or {@code products}.
  */
 @Component
 @Profile("desktop")
@@ -24,17 +24,17 @@ public class DataImportApiClient {
         this.clientFactory = clientFactory;
     }
 
-    /** Modelo CSV da entidade (UTF-8 com BOM, {@code ;}, só cabeçalho). */
+    /** CSV template of the entity (UTF-8 with BOM, {@code ;}, header only). */
     public byte[] template(String entity) {
         return clientFactory.authenticatedClient().getBytes(BASE + entity + "/template", "text/csv");
     }
 
-    /** Classifica cada linha do ficheiro sem gravar nada. */
+    /** Classifies each row of the file without saving anything. */
     public ImportPreviewDTO preview(String entity, byte[] content) {
         return clientFactory.authenticatedClient().postBytes(BASE + entity + "/preview", content, ImportPreviewDTO.class);
     }
 
-    /** Revalida e grava tudo numa transacção; com qualquer erro o servidor recusa e nada é gravado. */
+    /** Revalidates and saves everything in one transaction; on any error the server refuses and nothing is saved. */
     public ImportCommitResultDTO commit(String entity, String fileName, byte[] content) {
         String query = fileName == null ? "" : "?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
         return clientFactory.authenticatedClient()

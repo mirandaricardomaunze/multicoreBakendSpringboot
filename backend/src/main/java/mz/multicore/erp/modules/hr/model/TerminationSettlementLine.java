@@ -15,7 +15,7 @@ import mz.multicore.erp.architecture.BaseEntity;
 
 import java.math.BigDecimal;
 
-/** Uma linha do acerto final: um ganho a pagar ou um desconto a abater. §B3. */
+/** A line of the final settlement: an earning to pay or a deduction to offset. §B3. */
 @Entity
 @Table(name = "termination_settlement_lines")
 @Getter
@@ -30,7 +30,7 @@ public class TerminationSettlementLine extends BaseEntity {
     @JoinColumn(name = "termination_id", nullable = false)
     private Termination termination;
 
-    /** Diz de onde veio o número. Um acerto com linhas anónimas não se confere contra nada. */
+    /** Says where the number came from. A settlement with anonymous lines cannot be checked against anything. */
     @Column(name = "description", nullable = false, length = 200)
     private String description;
 

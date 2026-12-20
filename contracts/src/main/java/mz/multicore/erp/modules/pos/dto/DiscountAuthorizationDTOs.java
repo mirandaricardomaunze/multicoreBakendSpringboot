@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 
-/** Autorização de gerente para um desconto no POS. */
+/** Manager authorisation for a POS discount. */
 public final class DiscountAuthorizationDTOs {
 
     private DiscountAuthorizationDTOs() {}

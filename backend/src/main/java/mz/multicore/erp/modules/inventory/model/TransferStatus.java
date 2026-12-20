@@ -1,9 +1,9 @@
 package mz.multicore.erp.modules.inventory.model;
 
 /**
- * Ciclo de vida de uma guia de transferência. A guia nasce {@link #DRAFT};
- * o stock só sai do armazém de origem quando passa a {@link #APPROVED}. {@link #REJECTED}
- * e {@link #CANCELLED} encerram a guia sem qualquer movimento de stock.
+ * Lifecycle of a transfer note. The note starts as {@link #DRAFT};
+ * stock only leaves the source warehouse once it becomes {@link #APPROVED}. {@link #REJECTED}
+ * and {@link #CANCELLED} close the note without any stock movement.
  */
 public enum TransferStatus {
     DRAFT("Rascunho"),
@@ -14,11 +14,11 @@ public enum TransferStatus {
     APPROVED("Aprovada"),
     REJECTED("Rejeitada"),
     CANCELLED("Cancelada"),
-    /** Saiu da origem e ainda não foi confirmada no destino (só com {@code requiresReceipt}). */
+    /** Left the source and has not yet been confirmed at the destination (only with {@code requiresReceipt}). */
     IN_TRANSIT("Em Trânsito"),
-    /** Recepção confirmada pelo armazém de destino; stock creditado. */
+    /** Receipt confirmed by the destination warehouse; stock credited. */
     RECEIVED("Recebida"),
-    /** Recebida com faltas: o recebido entrou no destino e a diferença voltou à origem. */
+    /** Received with shortages: what was received entered the destination and the difference went back to the source. */
     RECEIVED_WITH_DISCREPANCY("Recebida c/ Divergência");
 
     private final String label;
@@ -27,7 +27,7 @@ public enum TransferStatus {
         this.label = label;
     }
 
-    /** Rótulo legível (PT-MZ) para apresentação em UI/PDF. */
+    /** Human-readable label (PT-MZ) for display in the UI/PDF. */
     public String getLabel() {
         return label;
     }
@@ -40,7 +40,7 @@ public enum TransferStatus {
         return this == SEPARATED || this == PENDING_APPROVAL;
     }
 
-    /** Recepção confirmada no destino, integral ou com divergência. */
+    /** Receipt confirmed at the destination, in full or with a discrepancy. */
     public boolean isReceived() {
         return this == RECEIVED || this == RECEIVED_WITH_DISCREPANCY;
     }

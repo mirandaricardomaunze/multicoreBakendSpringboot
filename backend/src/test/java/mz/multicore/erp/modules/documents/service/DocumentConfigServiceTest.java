@@ -24,8 +24,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Testes do DocumentConfigService (colunas configuráveis por tipo de documento).
- * Cobre DC-01..DC-05 e DC-07 (independência entre tipos) do harness. Dependências mockadas.
+ * Tests of DocumentConfigService (columns configurable per document type).
+ * Covers DC-01..DC-05 and DC-07 (independence between types) of the harness. Dependencies mocked.
  */
 class DocumentConfigServiceTest {
 
@@ -112,7 +112,7 @@ class DocumentConfigServiceTest {
                 () -> service.save(other, DocumentType.COMMERCIAL, DocumentColumnsDTO.all()));
     }
 
-    // DC-07 — os tipos são independentes: guardar POS_RECEIPT não afecta COMMERCIAL.
+    // DC-07 — the types are independent: saving POS_RECEIPT does not affect COMMERCIAL.
     @Test
     void save_posReceipt_naoAfecta_comercial() {
         when(repository.findByCompanyIdAndDocumentType(COMPANY_ID, DocumentType.POS_RECEIPT))
@@ -126,7 +126,7 @@ class DocumentConfigServiceTest {
                 new DocumentColumnsDTO(false, false, true, false, true, false, false, false,
                         false, false, true, "Volte sempre"));
 
-        // A leitura da config COMMERCIAL continua a devolver tudo visível (independente do POS).
+        // Reading the COMMERCIAL config still returns everything visible (independent of POS).
         DocumentColumnsDTO commercial = service.getColumns(COMPANY_ID, DocumentType.COMMERCIAL);
         assertTrue(commercial.barcode());
         assertTrue(commercial.unitPrice());

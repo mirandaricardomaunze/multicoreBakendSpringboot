@@ -11,8 +11,8 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Painel principal de Gestão Fiscal e Tributária de Moçambique.
- * Orquestrador desacoplado das abas de IVA, taxas, retenções na fonte, salários e declarações.
+ * Main panel for Fiscal and Tax Management in Mozambique.
+ * Decoupled orchestrator of the VAT, rates, withholding, salaries and returns tabs.
  */
 public class FiscalPanel extends JPanel {
 

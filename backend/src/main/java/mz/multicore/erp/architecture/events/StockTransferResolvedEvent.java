@@ -1,26 +1,26 @@
 package mz.multicore.erp.architecture.events;
 
 /**
- * Uma transferência entre armazéns foi decidida — aprovada, rejeitada ou cancelada.
+ * A transfer between warehouses was decided: approved, rejected or cancelled.
  *
- * <p><b>Porquê um evento e não uma chamada directa:</b> o inventário não pode passar a conhecer o
- * comercial só para lhe dizer que a transferência avançou. A dependência já existe no outro
- * sentido (o comercial chama o inventário para mover stock); invertê-la também aqui fecharia um
- * ciclo entre os dois módulos. Mesmo padrão do {@link SaleRegisteredEvent} com a contabilidade.
+ * <p><b>Why an event and not a direct call:</b> inventory must not come to know the
+ * commercial module just to tell it the transfer moved on. The dependency already exists in the other
+ * direction (commercial calls inventory to move stock); inverting it here too would close a
+ * cycle between the two modules. Same pattern as {@link SaleRegisteredEvent} with accounting.
  *
- * <p>Só é emitido quando a transferência veio de uma encomenda de reposição
- * ({@code orderId != null}) — quem transfere directamente não tem encomenda a actualizar.
+ * <p>It is only emitted when the transfer came from a replenishment order
+ * ({@code orderId != null}); whoever transfers directly has no order to update.
  *
- * <p>Os {@code @EventListener} do Spring correm de forma síncrona e na <b>mesma transacção</b>: se
- * a actualização da encomenda falhar, o stock não fica movido com a encomenda por actualizar.
+ * <p>Spring's {@code @EventListener}s run synchronously and in the <b>same transaction</b>: if
+ * updating the order fails, the stock is not left moved with the order not updated.
  *
- * @param orderId encomenda de reposição que originou a transferência
- * @param outcome o que foi decidido
+ * @param orderId replenishment order that originated the transfer
+ * @param outcome what was decided
  */
 public record StockTransferResolvedEvent(Long orderId, Outcome outcome) {
 
     public enum Outcome {
-        /** Stock movido: a encomenda cumpriu-se e fica terminal. */
+        /** Stock moved: the order was fulfilled and becomes terminal. */
         APPROVED,
         /** Não moveu nada: a encomenda volta a poder ser corrigida e convertida de novo. */
         REJECTED,

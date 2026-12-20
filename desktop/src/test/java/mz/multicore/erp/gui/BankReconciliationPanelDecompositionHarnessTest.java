@@ -17,8 +17,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Suite de testes automatizados para conformidade com HARNESS-BANK-RECONCILIATION-PANEL-DECOMPOSITION-001.
- * Valida limites de linhas, desacoplamento em colaboradores, ausência de JOptionPane e instanciação de componentes.
+ * Automated test suite for compliance with HARNESS-BANK-RECONCILIATION-PANEL-DECOMPOSITION-001.
+ * Validates line limits, decoupling into collaborators, absence of JOptionPane and component instantiation.
  */
 public class BankReconciliationPanelDecompositionHarnessTest {
 

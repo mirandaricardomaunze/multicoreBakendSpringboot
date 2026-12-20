@@ -17,7 +17,7 @@ public interface HrPolicyConfigRepository extends JpaRepository<HrPolicyConfig, 
 
     Optional<HrPolicyConfig> findByIdAndCompanyId(Long id, Long companyId);
 
-    /** As configurações em vigor numa data, da mais recente para a mais antiga. A primeira manda. */
+    /** The configurations in force on a date, from most recent to oldest. The first one wins. */
     @Query("SELECT c FROM HrPolicyConfig c WHERE c.company.id = :companyId AND c.active = true "
             + "AND c.effectiveFrom <= :date AND (c.effectiveTo IS NULL OR c.effectiveTo >= :date) "
             + "ORDER BY c.effectiveFrom DESC, c.id DESC")

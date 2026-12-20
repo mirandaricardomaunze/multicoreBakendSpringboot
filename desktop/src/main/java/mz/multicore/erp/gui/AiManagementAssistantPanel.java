@@ -15,8 +15,8 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
- * Assistente somente de leitura para gestores, alimentado exclusivamente por agregados do backend.
- * Orquestrador canónico de abas: análise executiva, rascunhos operacionais, elaboração de documentos e histórico.
+ * Read-only assistant for managers, fed exclusively by backend aggregates.
+ * Canonical tab orchestrator: executive analysis, operational drafts, document drafting and history.
  */
 public class AiManagementAssistantPanel extends JPanel {
 

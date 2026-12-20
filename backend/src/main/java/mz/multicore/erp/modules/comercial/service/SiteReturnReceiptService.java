@@ -20,10 +20,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 
 /**
- * Recepção no armazém da devolução na obra (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3): quando o camião chega,
- * a gestão recebe a devolução e o stock volta com um movimento {@code RETURN} por linha, no armazém da guia e
- * com o lote da linha. Separado do registo para que só a recepção dependa do inventário. Se a guia já estava
- * faturada, propõe a nota de crédito pendente ({@link SiteReturnCreditNoteProposer}).
+ * Reception at the warehouse of the on-site return (docs/ENTREGAS_AGENDA_PROVA_SPEC.md §3.3): when the truck arrives,
+ * management receives the return and stock comes back with one {@code RETURN} movement per line, in the guide's warehouse and
+ * with the line's batch. Separate from registration so that only reception depends on inventory. If the guide had already been
+ * invoiced, it proposes the pending credit note ({@link SiteReturnCreditNoteProposer}).
  */
 @Service
 public class SiteReturnReceiptService {
@@ -46,7 +46,7 @@ public class SiteReturnReceiptService {
         this.creditNoteProposer = creditNoteProposer;
     }
 
-    /** A gestão recebe no armazém uma devolução a caminho; repõe o stock. Receber duas vezes é recusado. */
+    /** Management receives at the warehouse a return that is on its way; restores the stock. Receiving twice is refused. */
     @Transactional
     public SiteReturnDTO receive(Long returnId) {
         PermissionGuard.requireManagerOrAdmin("receber devoluções na obra no armazém");

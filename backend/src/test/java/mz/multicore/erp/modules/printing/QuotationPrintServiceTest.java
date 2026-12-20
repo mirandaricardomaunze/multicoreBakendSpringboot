@@ -74,7 +74,7 @@ class QuotationPrintServiceTest {
         client.setId(3L);
         client.setName("Cliente Alpha");
         client.setTaxId("123456789");
-        client.setAddress("—"); // Traço sentinela não deve sair impresso
+        client.setAddress("—"); // The sentinel dash must not be printed
 
         Product product = new Product();
         product.setId(10L);

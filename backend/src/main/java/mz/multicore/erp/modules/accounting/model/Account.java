@@ -7,11 +7,11 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Conta do plano de contas (PGC-NIRF), por empresa.
+ * Account in the chart of accounts (PGC-NIRF), per company.
  *
- * <p>O plano é hierárquico pelo código: {@code 2} → {@code 21} → {@code 2101}. Só as folhas
- * ({@link #postable}) aceitam lançamentos; as contas-mãe existem para somar. Lançar numa
- * conta-mãe é o erro clássico que faz o balancete deixar de fechar por classes.
+ * <p>The chart is hierarchical by code: {@code 2} → {@code 21} → {@code 2101}. Only the leaves
+ * ({@link #postable}) accept postings; parent accounts exist for summing. Posting to a
+ * parent account is the classic error that makes the trial balance stop closing by class.
  */
 @Entity
 @Table(name = "accounts", uniqueConstraints = @UniqueConstraint(
@@ -24,7 +24,7 @@ public class Account extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Código PGC-NIRF, ex.: {@code "1101"}. Único por empresa (numeração é por tenant, V31). */
+    /** PGC-NIRF code, e.g. {@code "1101"}. Unique per company (numbering is per tenant, V31). */
     @Column(name = "code", nullable = false, length = 20)
     private String code;
 
@@ -40,26 +40,26 @@ public class Account extends BaseEntity {
     private AccountClass accountClass;
 
     /**
-     * Natureza do saldo. <b>Gravada na conta</b>, não derivada da classe: Clientes e
-     * Fornecedores são ambos classe 2 e têm naturezas opostas.
+     * Nature of the balance. <b>Stored on the account</b>, not derived from the class: Customers and
+     * Suppliers are both class 2 and have opposite natures.
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "nature", nullable = false, length = 10)
     private AccountNature nature;
 
-    /** Aceita lançamentos (conta folha). Contas-mãe são só agregadoras. */
+    /** Accepts postings (leaf account). Parent accounts only aggregate. */
     @Column(name = "postable", nullable = false)
     private boolean postable = true;
 
     @Column(name = "active", nullable = false)
     private boolean active = true;
 
-    /** Código da conta-mãe, ou {@code null} na raiz da classe. Derivado do próprio código. */
+    /** Code of the parent account, or {@code null} at the class root. Derived from the code itself. */
     @Column(name = "parent_code", length = 20)
     private String parentCode;
 
     /**
-     * Código da conta-mãe segundo a convenção do plano: menos um dígito.
+     * Code of the parent account according to the chart convention: one digit fewer.
      * {@code "2101"} → {@code "210"}; {@code "2"} → {@code null}.
      */
     public static String parentCodeOf(String code) {

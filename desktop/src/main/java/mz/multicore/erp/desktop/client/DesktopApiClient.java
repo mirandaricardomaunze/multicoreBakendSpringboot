@@ -15,7 +15,7 @@ import java.util.List;
 
 public class DesktopApiClient {
 
-    /** Sem o endereço do servidor: quem está ao balcão não precisa de o ver, e não deve ficar exposto. */
+    /** Without the server address: whoever is at the counter does not need to see it, and it should not be exposed. */
     public static final String UNREACHABLE_MESSAGE =
             "Não foi possível ligar ao servidor. Verifique a ligação à internet e tente novamente.";
 
@@ -52,9 +52,9 @@ public class DesktopApiClient {
     }
 
     /**
-     * GET de uma resposta genérica com um parâmetro de tipo — o caso da
-     * {@code PageResponse<XxxDTO>}, que o {@code Class<T>} não consegue exprimir (apagamento
-     * de tipos: o Jackson desserializaria os elementos para {@code LinkedHashMap}).
+     * GET of a generic response with a type parameter — the case of
+     * {@code PageResponse<XxxDTO>}, which {@code Class<T>} cannot express (type erasure:
+     * Jackson would deserialise the elements into {@code LinkedHashMap}).
      */
     public <T> T getGeneric(String path, Class<?> rawType, Class<?> elementType) {
         try {
@@ -131,7 +131,7 @@ public class DesktopApiClient {
         return getBytes(path, "application/pdf");
     }
 
-    /** GET que devolve bytes do tipo indicado em {@code accept} (ex.: {@code text/csv}). */
+    /** GET that returns bytes of the type given in {@code accept} (e.g. {@code text/csv}). */
     public byte[] getBytes(String path, String accept) {
         HttpRequest httpRequest = request(path).header("Accept", accept).GET().build();
         try {
@@ -178,8 +178,8 @@ public class DesktopApiClient {
                 .uri(URI.create(config.baseUrl() + normalizePath(path)))
                 .timeout(Duration.ofSeconds(30))
                 .header("Accept", "application/json")
-                // Identifica-se em TODOS os pedidos: é o que permite ao servidor dizer
-                // "actualize o programa" em vez de devolver um erro que ninguém explica.
+                // It identifies itself on ALL requests: that is what lets the server say
+                // "update the program" instead of returning an error nobody can explain.
                 .header("X-Client-Version",
                         mz.multicore.erp.architecture.version.ClientVersion.current());
         if (session != null && session.token() != null) {
@@ -207,8 +207,8 @@ public class DesktopApiClient {
         try {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() == 426) {
-                // O servidor recusou por esta versão do programa ser antiga de mais. Vale a pena
-                // ter uma mensagem própria: sem ela o operador via um erro técnico e ninguém
+                // The server refused because this version of the program is too old. It is worth
+                // having its own message: without it the operator saw a technical error and nobody
                 // percebia que bastava actualizar.
                 throw new ApiClientException(426, upgradeMessage(response.body()));
             }
@@ -261,9 +261,9 @@ public class DesktopApiClient {
     }
 
     /**
-     * Mensagem de versão desactualizada. Usa o que o servidor explicou (que sabe qual é a versão
-     * mínima) e só inventa texto quando o servidor não disse nada — mas diz sempre <b>qual</b> é
-     * a versão instalada, porque é a primeira pergunta de quem for dar apoio à loja.
+     * Outdated-version message. Uses what the server explained (it knows the minimum
+     * version) and only invents text when the server said nothing — but it always states <b>which</b> is
+     * the installed version, because that is the first question from whoever gives support to the store.
      */
     private String upgradeMessage(String body) {
         String fromServer = errorMessage(body);

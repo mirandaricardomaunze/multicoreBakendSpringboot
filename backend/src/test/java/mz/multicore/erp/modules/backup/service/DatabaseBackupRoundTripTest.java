@@ -30,7 +30,7 @@ class DatabaseBackupRoundTripTest {
 
     @Test
     void backupRestore_postgresIsolado_preservaDadosSchemaSequenciasELogin() throws Exception {
-        // Recusa uma instancia que nao seja exactamente a criada pelo guiao de validacao.
+        // Refuses an instance that is not exactly the one created by the validation script.
         try (var connection = connect("postgres"); var statement = connection.createStatement()) {
             try (var result = statement.executeQuery("SHOW data_directory")) {
                 assertTrue(result.next());

@@ -53,9 +53,9 @@ public final class WeightedAverageCost {
     }
 
     /**
-     * Custo acrescentado ao stock que já existe, sem entrada de quantidade (custos de importação,
-     * MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC §4.4): o valor do stock da empresa sobe {@code addedCost} e o médio passa a
-     * {@code (stock × médio + custo) / stock}, 4 casas HALF_UP. Sem stock ou sem custo, nada muda.
+     * Cost added to stock that already exists, without a quantity inflow (import costs,
+     * MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC §4.4): the company's stock value rises by {@code addedCost} and the average becomes
+     * {@code (stock × average + cost) / stock}, 4 decimal places HALF_UP. With no stock or no cost, nothing changes.
      */
     public static void absorb(StockRepository stockRepository, Product product, Warehouse warehouse,
                               BigDecimal addedCost) {
@@ -65,8 +65,8 @@ public final class WeightedAverageCost {
     }
 
     /**
-     * O médio que {@link #absorb} daria a partir de {@code currentCost}, sem alterar o artigo (pré-visualização dos
-     * custos de importação). Sem stock ou sem custo devolve {@code currentCost} tal como veio.
+     * The average that {@link #absorb} would give from {@code currentCost}, without changing the item (preview of the
+     * import costs). With no stock or no cost it returns {@code currentCost} as given.
      */
     public static BigDecimal absorbedCost(StockRepository stockRepository, Product product, Warehouse warehouse,
                                           BigDecimal currentCost, BigDecimal addedCost) {
@@ -76,7 +76,7 @@ public final class WeightedAverageCost {
         return onHand.multiply(currentCost).add(addedCost).divide(onHand, SCALE, RoundingMode.HALF_UP);
     }
 
-    /** Stock do artigo em todos os armazéns da empresa do armazém indicado (nunca negativo). */
+    /** Stock of the item across all warehouses of the company of the given warehouse (never negative). */
     private static BigDecimal companyOnHand(StockRepository stockRepository, Product product, Warehouse warehouse) {
         Long companyId = warehouse == null || warehouse.getCompany() == null ? null : warehouse.getCompany().getId();
         return stockRepository.findByProductId(product.getId()).stream()

@@ -17,8 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Assistente de Devolução de Faturação no Backoffice com Reintegração FEFO e Emissão de NC.
- * Ver {@code docs/DEVOLUCOES_BACKOFFICE_FEFO_SPEC.md}.
+ * Back-office Billing Return wizard with FEFO Reinstatement and Credit Note issuance.
+ * See {@code docs/DEVOLUCOES_BACKOFFICE_FEFO_SPEC.md}.
  */
 public class SalesReturnDialog {
 

@@ -10,8 +10,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Visão focada numa unidade de negócio: o mesmo resumo da visão consolidada, aplicado à unidade,
- * com o ranking de artigos e as últimas faturas dessa linha.
+ * View focused on one business unit: the same summary as the consolidated view, applied to the unit,
+ * with the item ranking and the latest invoices of that line.
  */
 public final class ExecutiveTvUnitViewBuilder {
 

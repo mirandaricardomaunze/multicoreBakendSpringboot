@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Harness dos atalhos, do estado vazio com acção e do tema escuro (docs/TABELAS_CONSISTENCIA_SPEC.md). */
+/** Harness for shortcuts, the empty state with action and the dark theme (docs/TABELAS_CONSISTENCIA_SPEC.md). */
 class TableShortcutsAndEmptyStateHarnessTest {
 
     @Test

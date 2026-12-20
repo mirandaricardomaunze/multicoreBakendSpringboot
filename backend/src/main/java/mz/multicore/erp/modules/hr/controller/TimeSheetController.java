@@ -28,7 +28,7 @@ public class TimeSheetController {
         this.timeSheetService = timeSheetService;
     }
 
-    /** Folha de ponto apurada do mês: uma linha por colaborador, extra por escalão. */
+    /** Computed monthly time sheet: one row per employee, overtime by tier. */
     @GetMapping("/{year}/{month}")
     public ResponseEntity<TimeSheetDTO> monthlySheet(@PathVariable int year, @PathVariable int month) {
         return ResponseEntity.ok(timeSheetService.getMonthlySheet(year, month));

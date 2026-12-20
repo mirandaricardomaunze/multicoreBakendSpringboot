@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
-/** Actualização integral de uma cotação ainda em rascunho. */
+/** Full update of a quotation that is still a draft. */
 public record UpdateQuotationRequest(
         @NotNull(message = "A versão da cotação é obrigatória.") Long version,
         Long clientId,

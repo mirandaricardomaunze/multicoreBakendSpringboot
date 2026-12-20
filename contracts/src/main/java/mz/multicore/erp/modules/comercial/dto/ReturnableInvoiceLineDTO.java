@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Linha de fatura disponível para devolução com dados de embalagem e saldo devolvível.
+ * Invoice line available for return, with packaging data and returnable balance.
  */
 public record ReturnableInvoiceLineDTO(
         Long invoiceLineId,

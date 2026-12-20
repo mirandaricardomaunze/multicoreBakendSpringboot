@@ -42,7 +42,7 @@ final class CommercialInvoicesView {
 
         owner.productCombo = new ProductSearchComboBox();
 
-        // Editores reutilizados apenas pelas células da grelha.
+        // Editors reused only by the grid cells.
         owner.discountField = new DecimalField("0", 2, false);
         owner.serialField = new JTextField();
         UIHelper.styleTextField(owner.serialField);
@@ -53,7 +53,7 @@ final class CommercialInvoicesView {
         removeLineBtn.setIcon(UIHelper.icon("fas-trash", 14));
         removeLineBtn.addActionListener(e -> owner.removeSelectedInvoiceDraftLine());
 
-        // Linhas do rascunho: a acção pertence ao topo do card da tabela.
+        // Draft lines: the action belongs at the top of the table card.
         String[] lineCols = {"Produto", "Qtd", "Emb.", "Cx.", "% Cx.", "Preço Unit.", "IVA",
                 "Desc. %", "Série", "Total"};
         owner.linesTableModel = new DefaultTableModel(lineCols, 0) {
@@ -96,7 +96,7 @@ final class CommercialInvoicesView {
         UIHelper.styleEmbeddedTableScrollPane(linesScroll, owner.linesTable, 4);
         // Draft table is placed in its own card below the input form.
 
-        // Row 7: Total summary (a emissão é feita pelo botão Gravar do modal)
+        // Row 7: Total summary (issuing is done by the modal's Gravar button)
         owner.totalLabel = new JLabel("Total Rascunho: 0,00 MT (incl. IVA)");
         owner.totalLabel.setFont(Typography.EMPHASIS_BOLD);
         owner.totalLabel.setForeground(Color.WHITE);
@@ -137,7 +137,7 @@ final class CommercialInvoicesView {
         }, KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F2, 0), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
         owner.invoiceFormContent = formContent;
 
-        // TAB: uma única unidade visual, com acções, filtros, tabela e paginação no mesmo card.
+        // TAB: a single visual unit, with actions, filters, table and pagination in the same card.
         ModernButton refreshBtn = UIHelper.createRefreshButton(owner::loadInvoicesTable);
 
         ModernPanel listCard = new ModernPanel(16);
@@ -207,11 +207,11 @@ final class CommercialInvoicesView {
                 TableFilter.label("Período:", "fas-calendar-alt"), invPeriodo);
         listCard.add(UIHelper.tableCardTop("Faturas Recentes", invFilters, refreshBtn, moreBtn, issueBtn), BorderLayout.NORTH);
 
-        // A tabela vem paginada do servidor; o rodapé fica reservado exclusivamente à paginação.
+        // The table comes paginated from the server; the footer is reserved exclusively for pagination.
         owner.invoicesPager = new TablePager(owner::loadInvoicesPage);
         listCard.add(owner.invoicesPager, BorderLayout.SOUTH);
 
-        // Lista de faturas ocupa a tab inteira; o formulário vive no modal.
+        // The invoice list takes up the whole tab; the form lives in the modal.
         panel.add(listCard, BorderLayout.CENTER);
 
         // LISTENERS

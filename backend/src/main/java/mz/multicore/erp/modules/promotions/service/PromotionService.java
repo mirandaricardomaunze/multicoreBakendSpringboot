@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Motor de promoções de loja: gere promoções e traduz promoções aplicáveis em desconto percentual efectivo.
+ * Store promotions engine: manages promotions and translates applicable promotions into an effective percentage discount.
  */
 @Service
 public class PromotionService {
@@ -80,6 +80,6 @@ public class PromotionService {
         return discountCalculator.effectiveDiscountPercent(promotion, quantity);
     }
 
-    /** Promoção aplicada a uma linha: nome (para mostrar/recibo) e desconto percentual efectivo. */
+    /** Promotion applied to a line: name (to show/on the receipt) and effective percentage discount. */
     public record AppliedPromotion(String name, BigDecimal discountPercent) {}
 }

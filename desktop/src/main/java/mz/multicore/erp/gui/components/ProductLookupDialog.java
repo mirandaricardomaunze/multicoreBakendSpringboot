@@ -9,21 +9,21 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Diálogo modal corporativo para pesquisa e selecção de produtos com suporte duplo:
+ * Corporate modal dialog for searching and selecting products, with dual support:
  * <ul>
- *   <li>Paginação local em memória para catálogos já descarregados;</li>
- *   <li>Paginação remota de servidor (server-side) assíncrona para catálogos volumosos.</li>
+ *   <li>Local in-memory pagination for catalogues already downloaded;</li>
+ *   <li>Asynchronous remote (server-side) pagination for large catalogues.</li>
  * </ul>
  */
 public final class ProductLookupDialog {
 
-    /** Provedor assíncrono para pesquisa e paginação de artigos no servidor. */
+    /** Asynchronous provider for searching and paginating items on the server. */
     @FunctionalInterface
     public interface ProductPageProvider {
         PageResponse<ProductDTO> fetchPage(String query, Long categoryId, int page, int size) throws Exception;
     }
 
-    /** Opção de categoria para o selector de filtros remotos. */
+    /** Category option for the remote filter selector. */
     public record CategoryOption(Long id, String name) {
         @Override
         public String toString() {
@@ -37,18 +37,18 @@ public final class ProductLookupDialog {
     // MÉTODOS LOCAIS (IN-MEMORY)
     // ==========================================
 
-    /** Exibe o diálogo para selecção de um único produto a partir de lista em memória. */
+    /** Shows the dialog to select a single product from an in-memory list. */
     public static ProductDTO show(Component parent, List<ProductDTO> products) {
         List<ProductDTO> selected = ProductLookupLocalDialog.show(parent, products, false);
         return selected.isEmpty() ? null : selected.get(0);
     }
 
-    /** Exibe o diálogo para selecção de múltiplos produtos a partir de lista em memória. */
+    /** Shows the dialog to select multiple products from an in-memory list. */
     public static List<ProductDTO> showMulti(Component parent, List<ProductDTO> products) {
         return ProductLookupLocalDialog.show(parent, products, true);
     }
 
-    /** Exibe o diálogo para selecção e repassa os produtos seleccionados a um consumidor. */
+    /** Shows the dialog for selection and passes the selected products to a consumer. */
     public static void show(Component parent, List<ProductDTO> products, Consumer<List<ProductDTO>> onSelected) {
         List<ProductDTO> selected = showMulti(parent, products);
         if (selected != null && !selected.isEmpty() && onSelected != null) {
@@ -60,33 +60,33 @@ public final class ProductLookupDialog {
     // MÉTODOS REMOTOS (SERVER-SIDE PAGINATION)
     // ==========================================
 
-    /** Exibe o diálogo com pesquisa e paginação remota no servidor (selecção única). */
+    /** Shows the dialog with remote server-side search and pagination (single selection). */
     public static ProductDTO showRemote(Component parent, ProductPageProvider provider) {
         return showRemote(parent, provider, (List<CategoryOption>) null);
     }
 
-    /** Exibe o diálogo com pesquisa e paginação remota no servidor (selecção única com categorias). */
+    /** Shows the dialog with remote server-side search and pagination (single selection with categories). */
     public static ProductDTO showRemote(Component parent, ProductPageProvider provider, List<CategoryOption> categories) {
         List<ProductDTO> selected = ProductLookupRemoteDialog.show(parent, provider, categories, false);
         return selected.isEmpty() ? null : selected.get(0);
     }
 
-    /** Exibe o diálogo com pesquisa e paginação remota no servidor (selecção única com ProductCategoryDTO). */
+    /** Shows the dialog with remote server-side search and pagination (single selection with ProductCategoryDTO). */
     public static ProductDTO showRemoteCategories(Component parent, ProductPageProvider provider, List<ProductCategoryDTO> categories) {
         return showRemote(parent, provider, ProductLookupTableHelper.toOptions(categories));
     }
 
-    /** Exibe o diálogo com pesquisa e paginação remota no servidor (múltipla selecção). */
+    /** Shows the dialog with remote server-side search and pagination (multiple selection). */
     public static List<ProductDTO> showMultiRemote(Component parent, ProductPageProvider provider) {
         return showMultiRemote(parent, provider, (List<CategoryOption>) null);
     }
 
-    /** Exibe o diálogo com pesquisa e paginação remota no servidor (múltipla selecção com categorias). */
+    /** Shows the dialog with remote server-side search and pagination (multiple selection with categories). */
     public static List<ProductDTO> showMultiRemote(Component parent, ProductPageProvider provider, List<CategoryOption> categories) {
         return ProductLookupRemoteDialog.show(parent, provider, categories, true);
     }
 
-    /** Exibe o diálogo com pesquisa e paginação remota no servidor (múltipla selecção com ProductCategoryDTO). */
+    /** Shows the dialog with remote server-side search and pagination (multiple selection with ProductCategoryDTO). */
     public static List<ProductDTO> showMultiRemoteCategories(Component parent, ProductPageProvider provider, List<ProductCategoryDTO> categories) {
         return showMultiRemote(parent, provider, ProductLookupTableHelper.toOptions(categories));
     }

@@ -10,8 +10,8 @@ import java.util.*;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
 /**
- * Gestor em memória de incidentes e alarmes técnicos do Multicore ERP.
- * Mantém o histórico dos últimos 50 incidentes operacionais de forma thread-safe.
+ * In-memory manager of technical incidents and alarms of Multicore ERP.
+ * Keeps the history of the last 50 operational incidents in a thread-safe way.
  */
 @Service
 public class SystemIncidentManager {

@@ -1,8 +1,8 @@
 package mz.multicore.erp.gui.components;
 
 /**
- * Níveis canónicos de densidade e escala da interface gráfica.
- * Modula a altura de linhas de tabelas, campos de input e proporção de elementos visuais.
+ * Canonical levels of density and scale of the graphical interface.
+ * Modulates table row height, input field height and the proportion of visual elements.
  */
 public enum UiDensity {
 

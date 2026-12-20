@@ -37,17 +37,17 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Harness de UI da loja online no desktop (docs/LOJA_ONLINE_SPEC.md §3.5).
- * LO-UI-01: Configurações › Integrações ganha, depois de "Webhooks", a secção "Loja online" (card, ícone pelo
- * {@code UIHelper.icon}) com "Loja activa", "Código público" e a pré-visualização {@code /loja/{código}}, uma caixa
- * por armazém de venda em "Lojas de levantamento", tabela "Zonas de entrega" (Nome, Taxa em MT) com "Adicionar zona" e
- * "Remover zona", "Telefone de contacto" e "Prazo de cancelamento (dias)" com 7 por omissão; lê e grava por
- * {@code GET}/{@code PUT /api/online-shop/settings}; outro perfil não pede nada e vê o aviso.
- * LO-UI-02: a ficha do artigo tem a caixa "Publicar na loja online", desligada por omissão e sempre desligada no
- * artigo novo até ser gravado; o estado vem do servidor e só se grava por
- * {@code PUT /api/online-shop/products/{id}/published} quando a caixa mudou.
- * LO-UI-03: a lista de encomendas marca "Loja online" na coluna "Origem" e o detalhe mostra contacto, entrega e morada;
- * o sino dos perfis de vendas tem uma linha por encomenda online por facturar ({@code GET /api/online-shop/orders/unbilled}).
+ * UI harness for the online shop on the desktop (docs/LOJA_ONLINE_SPEC.md §3.5).
+ * LO-UI-01: Configurações › Integrações gains, after "Webhooks", the "Loja online" section (card, icon via
+ * {@code UIHelper.icon}) with "Loja activa", "Código público" and the {@code /loja/{código}} preview, one checkbox
+ * per sales warehouse under "Lojas de levantamento", "Zonas de entrega" table (Nome, Taxa em MT) with "Adicionar zona" and
+ * "Remover zona", "Telefone de contacto" and "Prazo de cancelamento (dias)" with 7 by default; reads and saves via
+ * {@code GET}/{@code PUT /api/online-shop/settings}; another role requests nothing and sees the notice.
+ * LO-UI-02: the product form has the "Publicar na loja online" checkbox, off by default and always off on a
+ * new product until it is saved; the state comes from the server and is only saved via
+ * {@code PUT /api/online-shop/products/{id}/published} when the checkbox changed.
+ * LO-UI-03: the orders list marks "Loja online" in the "Origem" column and the detail shows contact, delivery and address;
+ * the bell for sales roles has one line per online order not yet invoiced ({@code GET /api/online-shop/orders/unbilled}).
  */
 class OnlineShopUiHarnessTest {
 

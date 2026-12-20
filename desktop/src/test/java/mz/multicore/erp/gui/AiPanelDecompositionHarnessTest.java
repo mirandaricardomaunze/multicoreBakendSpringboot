@@ -67,7 +67,7 @@ class AiPanelDecompositionHarnessTest {
         assertNotNull(panel.getDocumentsView(), "AiDocumentCreationView deve estar inicializada.");
         assertNotNull(panel.getHistoryView(), "AiDocumentHistoryView deve estar inicializada.");
 
-        // Confirma existência do JTabbedPane com 4 abas
+        // Confirms the JTabbedPane exists with 4 tabs
         JTabbedPane tabs = null;
         for (java.awt.Component comp : panel.getComponents()) {
             if (comp instanceof JTabbedPane tp) {

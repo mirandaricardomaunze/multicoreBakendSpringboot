@@ -23,8 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Operações do rascunho de faturação (linhas, grelha, códigos de barra, totais e emissão)
- * no {@link ComercialPanel}.
+ * Billing draft operations (lines, grid, barcodes, totals and issuance)
+ * in {@link ComercialPanel}.
  */
 final class CommercialInvoiceDraftActions {
 

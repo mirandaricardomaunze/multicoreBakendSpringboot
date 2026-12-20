@@ -11,13 +11,13 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Contabilidade: plano de contas, diário, razão, balancete, orçamento, real vs orçado, demonstrações financeiras e
- * resultados por centro.
+ * Accounting: chart of accounts, journal, ledger, trial balance, budget, actual vs budget, financial statements and
+ * results by center.
  *
- * <p>Cliente-fino: tudo por HTTP, nenhuma regra aqui. As cinco abas são leituras do que o
- * backend calcula — a partida dobrada, a natureza dos saldos e os totais vivem lá.
+ * <p>Thin client: everything over HTTP, no rules here. The five tabs are reads of what the
+ * backend calculates; double entry, balance natures and totals live there.
  *
- * <p>Estrutura canónica de tabelas e topos de card migrada via {@code UIHelper.tableCardTop(} e {@code UIHelper.ensureHeadersFit(table)}.
+ * <p>Canonical table and card-header structure migrated via {@code UIHelper.tableCardTop(} and {@code UIHelper.ensureHeadersFit(table)}.
  */
 public final class AccountingPanel extends JPanel {
 
@@ -38,7 +38,7 @@ public final class AccountingPanel extends JPanel {
         this(accountingApiClient, null);
     }
 
-    /** @param printApiClient PDF da listagem de resultados por centro; {@code null} deixa só Excel/CSV. */
+    /** @param printApiClient PDF of the results-by-center listing; {@code null} leaves only Excel/CSV. */
     public AccountingPanel(AccountingApiClient accountingApiClient, PrintApiClient printApiClient) {
         this.accountingApiClient = accountingApiClient;
         setLayout(new BorderLayout(0, 15));
@@ -73,7 +73,7 @@ public final class AccountingPanel extends JPanel {
         add(tabs, BorderLayout.CENTER);
     }
 
-    /** Carregamento preguiçoso: só busca quando o painel é aberto (sem HTTP no construtor). */
+    /** Lazy loading: only fetches when the panel is opened (no HTTP in the constructor). */
     public void onPanelSelected() {
         chartTab.onPanelSelected();
         journalTab.onPanelSelected();
@@ -85,7 +85,7 @@ public final class AccountingPanel extends JPanel {
     }
 
     /**
-     * Helper de estilização para tabelas de contabilidade, garantindo cabeçalhos ajustados.
+     * Styling helper for accounting tables, ensuring the headers fit.
      */
     public static void styleTable(JTable table) {
         UIHelper.styleTable(table);

@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Registo imutável de uma venda efectuada em regime de contingência local no POS.
+ * Immutable record of a sale made under local contingency at the POS.
  */
 public record PosContingencySale(
         String contingencyReference,

@@ -6,16 +6,16 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Todos os estados da encomenda num só sítio, com as perguntas de negócio que se fazem sobre eles.
+ * All order statuses in one place, with the business questions asked about them.
  *
- * <p>A coluna {@code customer_orders.status} continua a ser texto com exactamente estes nomes:
- * mudar o tipo da coluna obrigava a migrar dados e o desktop, sem ganho para o operador. O que se
- * proíbe é comparar com literais soltos no código — {@code "BILLED"} escrito à mão em cinco sítios
- * foi o que deixou {@code INVOICED} de fora do "em atraso".
+ * <p>The {@code customer_orders.status} column remains text with exactly these names:
+ * changing the column type would require migrating data and the desktop, with no gain for the operator. What is
+ * forbidden is comparing against loose literals in the code — {@code "BILLED"} typed by hand in five places
+ * is what left {@code INVOICED} out of "overdue".
  *
- * <p>{@code BILLED} (faturação directa) e {@code INVOICED} (fim do circuito de separação) significam
- * o mesmo para o negócio — {@link #isBilled(String)} trata os dois. Os dois nomes ficam porque já
- * existem em dados gravados e no histórico de eventos.
+ * <p>{@code BILLED} (direct invoicing) and {@code INVOICED} (end of the picking circuit) mean
+ * the same to the business — {@link #isBilled(String)} handles both. Both names remain because they already
+ * exist in stored data and in the event history.
  */
 public enum OrderStatus {
     PENDING_APPROVAL,
@@ -32,23 +32,23 @@ public enum OrderStatus {
     CANCELLED;
 
     private static final Set<OrderStatus> BILLED_STATES = EnumSet.of(BILLED, INVOICED);
-    /** Encomenda feita ou desistida: já não há entrega pendente nem nada a alterar. */
+    /** Order fulfilled or abandoned: there is no pending delivery and nothing left to change. */
     private static final Set<OrderStatus> CLOSED_STATES = EnumSet.of(BILLED, INVOICED, GUIDED, TRANSFERRED, CANCELLED);
-    /** Antes de haver guia, transferência ou fatura — cancelar não deixa documento órfão. */
+    /** Before there is a guide, transfer or invoice — cancelling leaves no orphan document. */
     private static final Set<OrderStatus> CANCELLABLE_STATES =
             EnumSet.of(PENDING_APPROVAL, PENDING, AWAITING_SEPARATION, IN_SEPARATION, SEPARATED);
     private static final Set<OrderStatus> EDITABLE_STATES = EnumSet.of(PENDING_APPROVAL, PENDING, AWAITING_SEPARATION);
-    /** Já com o armazém mas ainda sem fatura nem guia: só gestor altera, e sai uma folha de ajuste. */
+    /** Already with the warehouse but still with no invoice or guide: only a manager can change it, and an adjustment sheet is issued. */
     private static final Set<OrderStatus> AMENDABLE_IN_SEPARATION_STATES = EnumSet.of(IN_SEPARATION, SEPARATED);
 
-    /** Estado gravado convertido; {@code null} se vazio ou desconhecido (nunca rebenta). */
+    /** Stored status converted; {@code null} if empty or unknown (never blows up). */
     public static OrderStatus parse(String value) {
         if (value == null || value.isBlank()) return null;
         String normalized = value.trim().toUpperCase(Locale.ROOT);
         return Arrays.stream(values()).filter(s -> s.name().equals(normalized)).findFirst().orElse(null);
     }
 
-    /** O estado gravado é um dos indicados. */
+    /** The stored status is one of those given. */
     public static boolean is(String value, OrderStatus... any) {
         OrderStatus status = parse(value);
         return status != null && Arrays.asList(any).contains(status);
@@ -70,7 +70,7 @@ public enum OrderStatus {
         return EDITABLE_STATES.contains(parse(value));
     }
 
-    /** Em separação ou separada: alterável por gestor/administrador, com folha de ajuste para o armazém. */
+    /** In picking or picked: changeable by a manager/administrator, with an adjustment sheet for the warehouse. */
     public static boolean isAmendableInSeparation(String value) {
         return AMENDABLE_IN_SEPARATION_STATES.contains(parse(value));
     }

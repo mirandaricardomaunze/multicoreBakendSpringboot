@@ -15,7 +15,7 @@ import java.awt.Dimension;
 import java.util.List;
 
 /**
- * Seletor corporativo de empresas e contextualização da sessão no {@link MainFrame}.
+ * Corporate company selector and session contextualisation in the {@link MainFrame}.
  */
 final class MainFrameCompanySelector {
 

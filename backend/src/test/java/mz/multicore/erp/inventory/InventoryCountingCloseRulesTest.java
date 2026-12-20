@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * GOAL-021 · SPEC-ICF §5: o fecho do inventário só acerta o que foi contado.
+ * GOAL-021 · SPEC-ICF §5: the inventory close only adjusts what was counted.
  */
 @SpringBootTest
 @ActiveProfiles("test")

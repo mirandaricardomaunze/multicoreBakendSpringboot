@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Consultas analíticas e projecção de cotações comerciais para DTO.
+ * Analytical queries and projection of commercial quotations to DTO.
  */
 @Service
 public class QuotationQueryService {

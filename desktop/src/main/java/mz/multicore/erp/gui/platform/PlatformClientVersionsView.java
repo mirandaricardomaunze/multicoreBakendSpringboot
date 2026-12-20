@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Vista de auditoria de versões dos clientes desktop em uso por cada empresa.
+ * Audit view of the desktop client versions in use by each company.
  */
 public class PlatformClientVersionsView extends JPanel {
 

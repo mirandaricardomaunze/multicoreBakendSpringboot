@@ -12,9 +12,9 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * A versão mostrada ao utilizador (rodapé, barra de estado, login, "Sobre") vem sempre de
- * {@code ClientVersion.current()}, ou seja do pom. Nenhum ecrã pode ter "v1.2.3" escrito à mão,
- * senão fica para trás quando o sistema é actualizado.
+ * The version shown to the user (footer, status bar, login, "Sobre") always comes from
+ * {@code ClientVersion.current()}, i.e. from the pom. No screen may have "v1.2.3" hard-coded,
+ * otherwise it falls behind when the system is updated.
  */
 class VersionLabelsHarnessTest {
 

@@ -19,7 +19,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** EN-03: a agenda do dia lê só guias aprovadas e agendadas para esse dia, na empresa indicada. */
+/** EN-03: the day's schedule reads only approved guides scheduled for that day, in the given company. */
 @DataJpaTest(showSql = false, properties = {
         "spring.flyway.enabled=false",
         "spring.jpa.hibernate.ddl-auto=create-drop",

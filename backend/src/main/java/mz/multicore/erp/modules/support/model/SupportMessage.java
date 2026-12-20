@@ -27,7 +27,7 @@ public class SupportMessage extends BaseEntity {
     @Column(name = "author", nullable = false)
     private String author;
 
-    /** Distingue a resposta do superadmin da mensagem da empresa. */
+    /** Distinguishes the superadmin's reply from the company's message. */
     @Column(name = "from_super_admin", nullable = false)
     private boolean fromSuperAdmin = false;
 

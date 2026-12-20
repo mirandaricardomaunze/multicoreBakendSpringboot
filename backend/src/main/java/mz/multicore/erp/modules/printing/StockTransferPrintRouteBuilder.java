@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Construtor dos blocos visuais de rota, armazéns e transportador para documentos de transferência.
+ * Builder of the visual blocks for route, warehouses and carrier on transfer documents.
  */
 @Component
 public class StockTransferPrintRouteBuilder {

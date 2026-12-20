@@ -59,7 +59,7 @@ final class UiTextInputSupport {
         installTransformingFilter(comp, maxLength, String::toUpperCase);
     }
 
-    /** Aplica {@code transform} ao texto introduzido e trunca ao limite {@code maxLength} (0 = sem limite). */
+    /** Applies {@code transform} to the entered text and truncates to the {@code maxLength} limit (0 = no limit). */
     private static void installTransformingFilter(JTextComponent comp, int maxLength, UnaryOperator<String> transform) {
         if (comp == null || !(comp.getDocument() instanceof AbstractDocument doc)) return;
         doc.setDocumentFilter(new DocumentFilter() {

@@ -15,19 +15,19 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Fecho do <b>mês da folha salarial</b>. Ver docs/RH_COMPLETO_SPEC.md §B8.6.
+ * Closing of the <b>payroll month</b>. See docs/RH_COMPLETO_SPEC.md §B8.6.
  *
- * <p><b>O que fecha:</b> {@code processMonthlyPayroll} corria para qualquer mês, sempre. Um mês já
- * pago, já entregue ao Estado e já contabilizado continuava a aceitar recibos novos — e cada recibo
- * novo desalinhava a retenção já declarada (§B5) sem nada avisar.
+ * <p><b>What it closes:</b> {@code processMonthlyPayroll} ran for any month, always. A month already
+ * paid, already remitted to the State and already booked kept accepting new payslips, and each new
+ * payslip threw off the already-declared withholding (§B5) without any warning.
  *
- * <p><b>Não confundir com o fecho da folha de ponto.</b> O ponto fecha-se <i>antes</i> de a folha
- * correr, para as horas deixarem de mudar; a folha fecha-se <i>depois</i> de estar paga, para o mês
- * deixar de aceitar recibos. São dois fechos com donos e momentos diferentes, e um não substitui o
- * outro — tê-los juntos obrigaria a escolher qual dos dois problemas ignorar.
+ * <p><b>Not to be confused with closing the time sheet.</b> Time is closed <i>before</i> payroll
+ * runs, so hours stop changing; payroll is closed <i>after</i> it is paid, so the month
+ * stops accepting payslips. They are two closes with different owners and moments, and one does not replace the
+ * other; combining them would force a choice of which of the two problems to ignore.
  *
- * <p>Um período sem linha nenhuma está <b>aberto</b>: não se exige um passo de abertura que ninguém
- * sabe que existe, exactamente como o {@code TimeSheet} faz.
+ * <p>A period with no row at all is <b>open</b>: no opening step is required that nobody
+ * knows exists, exactly as {@code TimeSheet} does.
  */
 @Service
 public class PayrollPeriodService {
@@ -86,9 +86,9 @@ public class PayrollPeriodService {
     }
 
     /**
-     * Reabrir <b>exige motivo</b> e fica auditado. Sem isso, o fecho seria um botão que qualquer um
-     * desfaz sem deixar rasto — e um fecho que se desfaz em silêncio não protege nada. Mesma regra
-     * da reabertura da folha de ponto.
+     * Reopening <b>requires a reason</b> and is audited. Without that, the close would be a button anyone
+     * can undo without leaving a trace, and a close that is silently undone protects nothing. Same rule
+     * as reopening the time sheet.
      */
     @Transactional
     public PayrollPeriodDTO reopen(int year, int month, String reason) {

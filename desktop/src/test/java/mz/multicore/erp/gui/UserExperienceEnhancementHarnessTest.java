@@ -53,7 +53,7 @@ public class UserExperienceEnhancementHarnessTest {
 
             TableFilter.install(table, search, filter);
 
-            // Simula filtros preenchidos pelo utilizador
+            // Simulates filters filled in by the user
             search.setText("Produto A");
             statusCombo.setSelectedIndex(1);
             assertEquals("Produto A", search.getText());
@@ -81,7 +81,7 @@ public class UserExperienceEnhancementHarnessTest {
             search.setText("Parafuso");
             assertEquals("Parafuso", search.getText());
 
-            // Invoca a acção associada ao atalho ESC registada no search
+            // Invokes the action bound to the ESC shortcut registered on the search
             java.awt.event.ActionListener escAction = search.getActionForKeyStroke(KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_ESCAPE, 0));
             assertNotNull(escAction, "Atalho ESC deve estar registado no campo de pesquisa do TableFilter");
             escAction.actionPerformed(new ActionEvent(search, ActionEvent.ACTION_PERFORMED, ""));
@@ -97,7 +97,7 @@ public class UserExperienceEnhancementHarnessTest {
             ShortcutHelpDialog dialog = new ShortcutHelpDialog(null);
             assertNotNull(dialog);
 
-            // Inspecciona os textos contidos nos componentes do diálogo
+            // Inspects the texts contained in the dialog's components
             String allText = extractAllText(dialog);
             assertTrue(allText.contains("F10"), "Deve incluir F10 para finalizar venda no POS");
             assertTrue(allText.contains("Espaço"), "Deve incluir Espaço para espreitar linha (Quick-Peek)");

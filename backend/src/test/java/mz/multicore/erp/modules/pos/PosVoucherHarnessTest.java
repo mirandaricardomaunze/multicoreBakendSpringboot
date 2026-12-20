@@ -47,7 +47,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Suíte de testes automatizados para o Harness de Devoluções e Trocas com Vale de Compras (HARNESS-POS-VOUCHER-001).
+ * Automated test suite for the Returns and Exchanges with Store Voucher Harness (HARNESS-POS-VOUCHER-001).
  */
 public class PosVoucherHarnessTest {
 

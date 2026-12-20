@@ -13,7 +13,7 @@ public record POSCheckoutLineRequest(
         @PositiveOrZero(message = "Desconto não pode ser negativo.") BigDecimal discountPercentage,
         String batchNumber,
         String serialNumber,
-        /** Preço unitário personalizado/cotado (opcional). Se nulo, aplica tabela/grosso do catálogo. */
+        /** Custom/quoted unit price (optional). If null, the catalogue/wholesale price list applies. */
         BigDecimal unitPrice,
         /**
          * For products sold by weight: "SCALE" when the quantity is the one read from the scale (capture button or

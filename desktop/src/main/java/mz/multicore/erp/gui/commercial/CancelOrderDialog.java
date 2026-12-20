@@ -12,7 +12,7 @@ import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Pesquisa e cancelamento de encomendas ainda não faturadas. */
+/** Search and cancellation of orders not yet invoiced. */
 public final class CancelOrderDialog {
     private final JComponent owner;
     private final ComercialApiClient apiClient;

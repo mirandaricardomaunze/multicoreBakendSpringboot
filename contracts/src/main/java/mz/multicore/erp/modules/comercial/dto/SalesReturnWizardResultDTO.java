@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Resultado do processamento de uma devolução assistida com Nota de Crédito emitida.
+ * Result of processing an assisted return with the Credit Note issued.
  */
 public record SalesReturnWizardResultDTO(
         Long creditNoteId,

@@ -16,14 +16,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 /**
  * Harness LC-03..05 (docs/MOEDA_ESTRANGEIRA_IMPORTACAO_SPEC.md §4.2, §4.3).
  *
- * <p>LC-03: entram no custo FRETE, SEGURO, DIREITOS_ADUANEIROS, DESPACHANTE e OUTRO, sempre sem IVA e
- * convertidos à moeda base; IVA_ADUANEIRO e o IVA dos serviços vão a IVA dedutível, fora do custo.
+ * <p>LC-03: FRETE, SEGURO, DIREITOS_ADUANEIROS, DESPACHANTE and OUTRO enter the cost, always without VAT and
+ * converted to base currency; IVA_ADUANEIRO and service VAT go to deductible VAT, outside the cost.
  *
- * <p>LC-04: o custo reparte-se pelas linhas de compra por VALOR (omissão), PESO
- * ({@code netUnitWeightKg × quantidade}; linha sem peso é erro) ou QUANTIDADE.
+ * <p>LC-04: the cost is allocated across purchase lines by VALUE (default), WEIGHT
+ * ({@code netUnitWeightKg × quantity}; a line without weight is an error) or QUANTITY.
  *
- * <p>LC-05: quotas a 2 casas HALF_UP; o resíduo de cêntimos vai para a maior quota (empate: a primeira),
- * para a soma repartida ser exactamente o total.
+ * <p>LC-05: shares at 2 decimals HALF_UP; the cent residue goes to the largest share (tie: the first),
+ * so the allocated sum is exactly the total.
  */
 class LandedCostAllocationTest {
 
@@ -83,7 +83,7 @@ class LandedCostAllocationTest {
         assertThat(customsVat.basePayableAmount()).isEqualByComparingTo("800.00");
     }
 
-    // ---- LC-04: repartição por VALOR (omissão), PESO ou QUANTIDADE ----
+    // ---- LC-04: allocation by VALUE (default), WEIGHT or QUANTITY ----
 
     private static final List<LandedCostCalculator.AllocationLine> LINES = List.of(
             // linha 1: 10 un. de 3 kg, valor 60 000 MZN → peso 30 kg
@@ -136,7 +136,7 @@ class LandedCostAllocationTest {
         BusinessRuleException ex = assertThrows(BusinessRuleException.class, () ->
                 calculator.allocate(new BigDecimal("50.00"), LandedCostAllocationMethod.PESO, lines));
         assertThat(ex.getMessage()).contains("peso");
-        // os outros métodos não precisam do peso
+        // the other methods do not need the weight
         assertThat(calculator.allocate(new BigDecimal("50.00"), LandedCostAllocationMethod.QUANTIDADE, lines))
                 .hasSize(2);
     }
@@ -175,7 +175,7 @@ class LandedCostAllocationTest {
 
     @Test
     void lc05_missingCentGoesToTheLargestShareAndTiesGoToTheFirst() {
-        // 100,00 por 1:1:1 → 33,33 × 3 = 99,99; o cêntimo em falta vai à primeira das maiores
+        // 100.00 by 1:1:1 → 33.33 × 3 = 99.99; the missing cent goes to the first of the largest
         List<LandedCostCalculator.Allocation> shares = calculator.allocate(new BigDecimal("100.00"),
                 LandedCostAllocationMethod.QUANTIDADE, List.of(qty(1L, "1"), qty(2L, "1"), qty(3L, "1")));
 

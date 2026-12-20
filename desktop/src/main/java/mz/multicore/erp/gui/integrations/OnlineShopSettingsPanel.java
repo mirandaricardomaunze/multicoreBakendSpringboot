@@ -51,7 +51,8 @@ public class OnlineShopSettingsPanel extends JPanel {
         this.onlineShopApiClient = onlineShopApiClient;
         setLayout(new BorderLayout());
         setOpaque(false);
-        add(buildCard(), BorderLayout.CENTER);
+        // On a 720 px screen the form is taller than the tab: it scrolls instead of shrinking the zones table.
+        add(VerticalScroll.of(buildCard()), BorderLayout.CENTER);
         UIHelper.onTextChange(codeField, () -> addressLabel.setText(addressPreview(codeField.getText())));
         zonesTable.getSelectionModel().addListSelectionListener(e -> updateActions());
         updateActions();
@@ -89,6 +90,7 @@ public class OnlineShopSettingsPanel extends JPanel {
         JScrollPane zonesScroll = new JScrollPane(zonesTable);
         UIHelper.styleScrollPane(zonesScroll);
         zonesScroll.setPreferredSize(new Dimension(360, 110));
+        zonesScroll.setMinimumSize(new Dimension(280, 110)); // GridBag drops to the minimum when short of space
         JPanel zoneActions = new JPanel(new FlowLayout(FlowLayout.LEFT, Spacing.SM, 0));
         zoneActions.setOpaque(false);
         zoneActions.add(addZoneBtn);

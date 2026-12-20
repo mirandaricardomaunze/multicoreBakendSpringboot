@@ -106,9 +106,9 @@ public class MainFrame extends JFrame {
     private String sessionDisplayName;
     private boolean sidebarCollapsedForPos;
 
-    /** Antecedência (dias) a partir da qual se avisa o assinante que a assinatura vai expirar. */
+    /** Lead time (days) from which the subscriber is warned that the subscription is about to expire. */
     private static final long SUB_ALERT_DAYS = 7;
-    /** Intervalo da vigia de assinatura enquanto a app está aberta (6 horas). */
+    /** Interval of the subscription watchdog while the app is open (6 hours). */
     private static final int SUB_WATCH_INTERVAL_MS = 6 * 60 * 60 * 1000;
     private javax.swing.Timer subscriptionWatch;
     private boolean subscriptionEnforced;
@@ -176,7 +176,7 @@ public class MainFrame extends JFrame {
         setSize(1280, 820);
         setMinimumSize(new Dimension(1024, 700));
         setLocationRelativeTo(null);
-        UIHelper.registerMainWindow(this); // contém modais dentro da janela principal (mesmo ao arrastar)
+        UIHelper.registerMainWindow(this); // contains modals inside the main window (even when dragging)
         getContentPane().setBackground(UIHelper.BG_DARK);
 
         if (superAdmin) {
@@ -258,7 +258,7 @@ public class MainFrame extends JFrame {
         }
 
         setLayout(new BorderLayout());
-        // A empresa guardada é escolhida primeiro: o nome e o menu da sidebar dependem dela.
+        // The saved company is chosen first: the name and the sidebar menu depend on it.
         JComboBox<DesktopSession.CompanyAccess> companyCombo = buildCompanyCombo();
         sidebar = buildSidebar(hrApiClient);
         if (sectorModules != null) sectorModules.attachToFrame(sidebar, this::navigate);
@@ -327,7 +327,7 @@ public class MainFrame extends JFrame {
         }
     }
 
-    /** Aviso no rodapé de versão nova no servidor; fora do EDT e nunca impede de vender. */
+    /** Footer notice of a new version on the server; off the EDT and never prevents selling. */
     private void adjustSidebarForPos(boolean entering) {
         if (sidebar == null) return;
         if (entering && !sidebar.isCollapsedState() && PosLayout.shouldCollapseSidebar(getWidth())) {

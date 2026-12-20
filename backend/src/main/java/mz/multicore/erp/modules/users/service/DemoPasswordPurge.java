@@ -21,10 +21,10 @@ import java.util.Base64;
 import java.util.List;
 
 /**
- * Em produção, nenhuma conta antiga fica com senha de demonstração nem em texto simples.
+ * In production, no old account keeps a demo password or a plain-text one.
  *
- * <p>Pedir a troca não chega: quem conhece a senha de demonstração também a podia trocar. Por isso a
- * senha é substituída, e a conta só volta a entrar com uma senha reposta pelo administrador.
+ * <p>Asking for a change is not enough: whoever knows the demo password could also change it. So the
+ * password is replaced, and the account can only log in again with a password reset by the administrator.
  */
 @Component
 @Profile("prod")

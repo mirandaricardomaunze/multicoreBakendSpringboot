@@ -9,11 +9,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Criar um adiantamento, um empréstimo ou um desconto recorrente.
+ * Create an advance, a loan or a recurring deduction.
  *
- * <p>O {@code installmentAmount} é <b>opcional</b> num adiantamento (é o valor todo de uma vez) e
- * num empréstimo com número de prestações (deriva-se do capital). Pedi-lo sempre convidava a
- * introduzir um valor que não bate com o capital, e a diferença só apareceria na última prestação.
+ * <p>The {@code installmentAmount} is <b>optional</b> for an advance (it is the whole amount at once) and
+ * for a loan with a number of instalments (derived from the principal). Always asking for it invited
+ * entering a value that does not match the principal, and the difference would only show up in the last instalment.
  */
 public record CreatePayrollDeductionRequest(
         @NotNull(message = "Indique o colaborador.") Long employeeId,

@@ -11,17 +11,17 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * RHC-54 do harness do RH: <b>o RH não conhece a contabilidade</b>.
+ * RHC-54 of the HR harness: <b>HR does not know accounting</b>.
  *
- * <p>A folha passou a chegar ao razão e ao balancete (§B5), e havia duas maneiras de lá chegar. A
- * fácil era o {@code HRService} chamar o serviço de lançamentos — e ficava a funcionar. Mas criava
- * a dependência que o comercial deliberadamente não tem: o RH passaria a ter de saber o que é uma
- * partida dobrada para pagar um salário, e mudar o plano de contas passaria a partir a folha.
+ * <p>Payroll now reaches the ledger and the trial balance (§B5), and there were two ways to get there. The
+ * easy one was for {@code HRService} to call the journal entry service, and it would work. But it created
+ * the dependency that the commercial module deliberately does not have: HR would have to know what a
+ * double entry is in order to pay a salary, and changing the chart of accounts would break payroll.
  *
- * <p>A ligação faz-se por <b>evento</b> ({@code PayslipPaidEvent},
- * {@code PayrollLiabilityDeliveredEvent}), como o {@code SaleRegisteredEvent} do comercial. Esta
- * guarda existe porque a diferença entre as duas soluções não se vê a correr o programa: as duas
- * produzem o mesmo lançamento. Só se vê num import.
+ * <p>The link is made by <b>event</b> ({@code PayslipPaidEvent},
+ * {@code PayrollLiabilityDeliveredEvent}), like the commercial module's {@code SaleRegisteredEvent}. This
+ * guard exists because the difference between the two solutions cannot be seen by running the program: both
+ * produce the same journal entry. It only shows up in an import.
  */
 class HrDoesNotKnowAccountingTest {
 
@@ -45,7 +45,7 @@ class HrDoesNotKnowAccountingTest {
                 .isEmpty();
     }
 
-    /** O contrário também: a contabilidade ouve eventos, não vai buscar recibos ao RH. */
+    /** The reverse too: accounting listens to events, it does not go fetch payslips from HR. */
     @Test
     void accountingPostingReadsEventsAndNotHrEntities() throws IOException {
         String posting = Files.readString(Path.of("src", "main", "java", "mz", "multicore", "erp",

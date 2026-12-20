@@ -15,8 +15,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Leitura agregada dos documentos comerciais numa só lista filtrável por cliente/nº e período.
- * Read-only: não cria nem altera documentos. Delega a coleta ao {@link MovimentoCollector}.
+ * Aggregated read of commercial documents in a single list filterable by customer/number and period.
+ * Read-only: does not create or change documents. Delegates collection to {@link MovimentoCollector}.
  */
 @Service
 public class MovimentosService {
@@ -47,12 +47,12 @@ public class MovimentosService {
     }
 
     /**
-     * Lista os movimentos comerciais da empresa, ordenados por data descendente.
+     * Lists the company's commercial movements, ordered by date descending.
      *
-     * @param companyId empresa activa (validada contra o contexto do utilizador)
-     * @param query     substring case-insensitive sobre nº OU cliente; nulo/vazio = sem filtro
-     * @param from      data mínima inclusiva; nulo = sem limite inferior
-     * @param to        data máxima inclusiva; nulo = sem limite superior
+     * @param companyId active company (validated against the user's context)
+     * @param query     case-insensitive substring over number OR customer; null/empty = no filter
+     * @param from      inclusive minimum date; null = no lower bound
+     * @param to        inclusive maximum date; null = no upper bound
      */
     @Transactional(readOnly = true)
     public List<MovimentoDTO> listar(Long companyId, String query, LocalDate from, LocalDate to) {

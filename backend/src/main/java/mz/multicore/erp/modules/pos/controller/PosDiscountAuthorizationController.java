@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Troca o PIN de um gerente por uma autorização de desconto válida para uma venda. */
+/** Exchanges a manager's PIN for a discount authorization valid for one sale. */
 @RestController
 @RequestMapping("/api/pos/discount-authorization")
 public class PosDiscountAuthorizationController {

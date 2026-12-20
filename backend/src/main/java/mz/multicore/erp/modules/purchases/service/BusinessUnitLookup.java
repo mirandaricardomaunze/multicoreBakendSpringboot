@@ -8,9 +8,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 /**
- * Porta de leitura das linhas de negócio para os outros módulos (docs/MODULE_DECOUPLING_SPEC.md §2).
- * Devolve {@link Optional}: cada consumidor mantém a sua mensagem de "não encontrada", já coberta por testes.
- * A entidade serve só para relações JPA dentro do backend e nunca sai para um Controller.
+ * Read port for business lines, for the other modules (docs/MODULE_DECOUPLING_SPEC.md §2).
+ * Returns {@link Optional}: each consumer keeps its own "not found" message, already covered by tests.
+ * The entity is only for JPA relations inside the backend and never leaves to a Controller.
  */
 @Service
 @Transactional(readOnly = true)
@@ -22,7 +22,7 @@ public class BusinessUnitLookup {
         this.businessUnitRepository = businessUnitRepository;
     }
 
-    /** Linha de negócio da empresa, se existir. */
+    /** Business line of the company, if it exists. */
     public Optional<BusinessUnit> findForCompany(Long id, Long companyId) {
         return id == null ? Optional.empty() : businessUnitRepository.findByIdAndCompanyId(id, companyId);
     }
