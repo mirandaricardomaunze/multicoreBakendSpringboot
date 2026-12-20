@@ -195,4 +195,23 @@ class SalesReturnServiceTest {
         assertEquals(1, result.restockedLinesCount());
         verify(creditNoteService, times(1)).create(any());
     }
+
+    @Test
+    @DisplayName("Devolução sem armazém (diálogo do desktop): a nota de crédito vai para o armazém da fatura")
+    void returnWithoutWarehouseUsesInvoiceWarehouse() {
+        Invoice inv = createMockInvoiceWithLines();
+        when(invoiceRepository.findById(100L)).thenReturn(Optional.of(inv));
+        when(invoiceRepository.lockByIdAndCompanyId(org.mockito.ArgumentMatchers.eq(100L), org.mockito.ArgumentMatchers.any())).thenReturn(Optional.of(inv));
+        when(creditNoteRepository.sumNonVoidedReturnedByInvoiceLineId(10L)).thenReturn(BigDecimal.ZERO);
+        CreditNoteDTO created = mock(CreditNoteDTO.class);
+        when(creditNoteService.create(any())).thenReturn(created);
+
+        salesReturnService.processReturn(new SalesReturnWizardRequest(
+                100L, "RETURN", null, false, null,
+                List.of(new SalesReturnWizardLineRequest(10L, new BigDecimal("1.00"), true))));
+
+        org.mockito.ArgumentCaptor<CreateCreditNoteRequest> sent = org.mockito.ArgumentCaptor.forClass(CreateCreditNoteRequest.class);
+        verify(creditNoteService).create(sent.capture());
+        assertEquals(10L, sent.getValue().warehouseId());
+    }
 }

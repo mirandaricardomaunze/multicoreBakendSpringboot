@@ -15,6 +15,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NestedRequestValidationTest {
 
@@ -34,6 +35,18 @@ class NestedRequestValidationTest {
                 1L, "RETURN", 1L, false, null,
                 List.of(new SalesReturnWizardLineRequest(1L, BigDecimal.ZERO, true)));
         assertFalse(validator.validate(request).isEmpty());
+    }
+
+    @Test
+    void salesReturnWithoutWarehouseUsesTheInvoiceWarehouse() {
+        var withoutWarehouse = new SalesReturnWizardRequest(
+                1L, "RETURN", null, false, null,
+                List.of(new SalesReturnWizardLineRequest(1L, BigDecimal.ONE, true)));
+        assertTrue(validator.validate(withoutWarehouse).isEmpty(), "the desktop dialog sends no warehouse");
+        var zeroWarehouse = new SalesReturnWizardRequest(
+                1L, "RETURN", 0L, false, null,
+                List.of(new SalesReturnWizardLineRequest(1L, BigDecimal.ONE, true)));
+        assertFalse(validator.validate(zeroWarehouse).isEmpty());
     }
 
     @Test
