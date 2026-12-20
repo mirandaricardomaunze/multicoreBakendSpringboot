@@ -8,6 +8,7 @@ import mz.multicore.erp.modules.company.service.CompanyLookup;
 import mz.multicore.erp.modules.fiscal.model.TaxRate;
 import mz.multicore.erp.modules.fiscal.model.TaxType;
 import mz.multicore.erp.modules.fiscal.service.TaxRateCommandService;
+import mz.multicore.erp.modules.fiscal.service.MozambicanTaxRates;
 import mz.multicore.erp.modules.fiscal.service.TaxRateLookup;
 import mz.multicore.erp.modules.users.model.AppUser;
 import mz.multicore.erp.modules.users.service.AppUserCommandService;
@@ -122,16 +123,9 @@ public class ReferenceAndAdminDataSeeder {
 
     public void seedMozambicanTaxRates() {
         if (taxRateLookup.countAll() > 0) return;
-        seedTaxRate("IVA16", "IVA Normal (16%)", TaxType.IVA_STANDARD, "0.16", "Lei do IVA — DL 8/2024");
-        seedTaxRate("IVA5", "IVA Reduzido (5%)", TaxType.IVA_REDUCED, "0.05", "Lei do IVA — alimentos, livros, transportes");
-        seedTaxRate("IVA0", "IVA Zero (0%)", TaxType.IVA_ZERO, "0.00", "Lei do IVA — exportações");
-        seedTaxRate("IVAEXMT", "IVA Isento", TaxType.IVA_EXEMPT, "0.00", "Lei do IVA — saúde, educação, finanças");
-        seedTaxRate("RF_SERV", "Retenção na Fonte — Serviços (10%)", TaxType.WITHHOLDING, "0.10", "Código do IRPS / IRPC");
-        seedTaxRate("RF_REND", "Retenção na Fonte — Rendas (14%)", TaxType.WITHHOLDING, "0.14", "Código do IRPS");
-        seedTaxRate("RF_NRES", "Retenção na Fonte — Não-residentes (20%)", TaxType.WITHHOLDING, "0.20", "Código do IRPC");
-        seedTaxRate("IRPC32", "IRPC — Pessoas Colectivas (32%)", TaxType.CORPORATE_INCOME, "0.32", "Código do IRPC");
-        seedTaxRate("ICE_ALC", "ICE — Bebidas alcoólicas", TaxType.EXCISE, "0.55", "Pauta Aduaneira / ICE");
-        seedTaxRate("ICE_TAB", "ICE — Tabaco", TaxType.EXCISE, "0.75", "Pauta Aduaneira / ICE");
+        for (MozambicanTaxRates.Definition d : MozambicanTaxRates.ALL) {
+            seedTaxRate(d.code(), d.name(), d.type(), d.rate().toPlainString(), d.legalBasis());
+        }
     }
 
     private void seedTaxRate(String code, String name, TaxType type, String rate, String legalBasis) {
