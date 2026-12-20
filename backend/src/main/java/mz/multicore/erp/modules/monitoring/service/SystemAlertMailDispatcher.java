@@ -72,7 +72,7 @@ public class SystemAlertMailDispatcher {
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, false, "UTF-8");
             helper.setFrom(senderFrom);
             helper.setTo(targetEmail);
-            helper.setSubject("🚨 [ALERTA CRÍTICO ERP] Falha Detectada: " + subsystem);
+            helper.setSubject("[ALERTA CRÍTICO ERP] Falha Detectada: " + subsystem);
             helper.setText(buildEmailBody(subsystem, tenantName, message, now), true);
 
             mailSender.send(mimeMessage);
@@ -103,7 +103,7 @@ public class SystemAlertMailDispatcher {
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, false, "UTF-8");
             helper.setFrom(senderFrom);
             helper.setTo(target);
-            helper.setSubject("🔔 [TESTE MULTICORE ERP] Prova do Sistema de Notificações de Alarme");
+            helper.setSubject("[TESTE MULTICORE ERP] Prova do Sistema de Notificações de Alarme");
             helper.setText(buildTestBody(target), true);
             mailSender.send(mimeMessage);
             return new SystemAlertTestResultDTO("EMAIL", true, "E-mail de prova enviado com sucesso para: " + target, Instant.now());
@@ -120,7 +120,7 @@ public class SystemAlertMailDispatcher {
     private String buildTestBody(String target) {
         return """
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #1a1a24; color: #f0f0f5; padding: 24px; border-radius: 8px; border: 1px solid #33334d;">
-                    <h2 style="color: #00d2ff; margin-top: 0;">✔ Teste de Notificação de Alarme Concluído</h2>
+                    <h2 style="color: #00d2ff; margin-top: 0;">Teste de Notificação de Alarme Concluído</h2>
                     <p>Este é um e-mail de prova disparado a partir da consola executiva do <strong>Multicore ERP</strong>.</p>
                     <div style="background-color: #242436; padding: 14px; border-radius: 6px; margin: 16px 0; border-left: 4px solid #00d2ff;">
                         <p style="margin: 0;"><strong>Canal:</strong> E-mail Transacional de Operações (NOC)</p>
@@ -135,7 +135,7 @@ public class SystemAlertMailDispatcher {
     private String buildEmailBody(String subsystem, String tenantName, String message, Instant timestamp) {
         return """
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #1a1a24; color: #f0f0f5; padding: 24px; border-radius: 8px; border: 1px solid #ef4444;">
-                    <h2 style="color: #ef4444; margin-top: 0;">🚨 Alerta Crítico de Sistema - Multicore ERP</h2>
+                    <h2 style="color: #ef4444; margin-top: 0;">Alerta Crítico de Sistema - Multicore ERP</h2>
                     <p>Foi detectada uma falha ou anomalia operacional que requer atenção imediata da equipa de administração técnica.</p>
                     <div style="background-color: #242436; padding: 14px; border-radius: 6px; margin: 16px 0; border-left: 4px solid #ef4444;">
                         <p style="margin: 0;"><strong>Subsistema:</strong> %s</p>
