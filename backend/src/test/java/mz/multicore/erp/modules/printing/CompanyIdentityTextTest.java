@@ -83,6 +83,9 @@ class CompanyIdentityTextTest {
         c.setName("Banco Sol, SA");
         c.setLegalForm(CompanyLegalForm.PUBLIC_LIMITED);
         assertEquals("Matrícula n.º 100987654", CompanyIdentityText.legalLine(c));
+
+        c.setName("Banco Sol, S.A.");
+        assertEquals("Matrícula n.º 100987654", CompanyIdentityText.legalLine(c), "S.A. com pontos também conta");
     }
 
     @Test

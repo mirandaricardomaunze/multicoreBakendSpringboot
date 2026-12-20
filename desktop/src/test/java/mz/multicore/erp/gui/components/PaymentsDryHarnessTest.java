@@ -4,6 +4,9 @@ import mz.multicore.erp.modules.financeira.dto.TreasuryAccountDTO;
 import mz.multicore.erp.modules.financeira.model.TreasuryAccountType;
 import org.junit.jupiter.api.Test;
 
+import javax.swing.JComboBox;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -70,6 +73,48 @@ class PaymentsDryHarnessTest {
         for (String file : List.of("commercial/ReceiptPaymentDialog.java", "commercial/ReceiptsPanel.java")) {
             assertThat(Files.readString(GUI.resolve(file))).as(file)
                     .contains("PaymentMethods.Method.MPESA").contains("PaymentMethods.Method.EMOLA");
+        }
+    }
+
+    @Test
+    void pg05_creditSaleCanBePaidByMobileWalletWithReference() throws IOException {
+        // A customer paying a credit sale (fiado) later could only use cash, card or transfer.
+        assertThat(Files.readString(GUI.resolve("commercial/OutstandingPaymentDialog.java")))
+                .contains("Method.MPESA").contains("Method.EMOLA");
+
+        List<TreasuryAccountDTO> accounts = List.of(
+                new TreasuryAccountDTO(1L, "Banco", "001", TreasuryAccountType.BANK, BigDecimal.TEN),
+                new TreasuryAccountDTO(2L, "Caixa", "002", TreasuryAccountType.CASH, BigDecimal.ONE));
+        PaymentForm form = PaymentForm.create(accounts, new BigDecimal("300"), true,
+                PaymentMethods.Method.CASH, PaymentMethods.Method.MPESA, PaymentMethods.Method.EMOLA);
+        JPanel panel = form.panel(null);
+        @SuppressWarnings("unchecked")
+        JComboBox<PaymentMethods.Method> method = (JComboBox<PaymentMethods.Method>) find(panel, JComboBox.class, 0);
+        JTextField reference = find(panel, JTextField.class, 1);
+
+        assertThat(form.referenceOrNull()).as("numerário sem referência").isNull();
+        for (PaymentMethods.Method wallet : List.of(PaymentMethods.Method.MPESA, PaymentMethods.Method.EMOLA)) {
+            method.setSelectedItem(wallet);
+            reference.setText("  ");
+            assertThatThrownBy(form::referenceOrNull).as(wallet.name()).isInstanceOf(FieldValidationException.class)
+                    .hasMessageContaining("referência");
+            assertThat(form.accountId()).as("carteira móvel vai para a conta bancária").isEqualTo(1L);
+            reference.setText(" QWE123ABC ");
+            assertThat(form.referenceOrNull()).isEqualTo("QWE123ABC");
+        }
+    }
+
+    /** The {@code index}-th component of {@code type} in the panel, depth first. */
+    private static <T> T find(java.awt.Container root, Class<T> type, int index) {
+        List<T> found = new java.util.ArrayList<>();
+        collect(root, type, found);
+        return found.get(index);
+    }
+
+    private static <T> void collect(java.awt.Container root, Class<T> type, List<T> found) {
+        for (java.awt.Component child : root.getComponents()) {
+            if (type.isInstance(child)) found.add(type.cast(child));
+            if (child instanceof java.awt.Container container) collect(container, type, found);
         }
     }
 
