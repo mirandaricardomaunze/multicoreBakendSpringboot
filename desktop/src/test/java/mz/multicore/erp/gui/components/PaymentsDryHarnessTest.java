@@ -65,6 +65,15 @@ class PaymentsDryHarnessTest {
     }
 
     @Test
+    void pg04_receiptsOfferBothMobileWallets() throws IOException {
+        // A customer paying an invoice by e-Mola had no matching method on the receipt, only M-Pesa.
+        for (String file : List.of("commercial/ReceiptPaymentDialog.java", "commercial/ReceiptsPanel.java")) {
+            assertThat(Files.readString(GUI.resolve(file))).as(file)
+                    .contains("PaymentMethods.Method.MPESA").contains("PaymentMethods.Method.EMOLA");
+        }
+    }
+
+    @Test
     void pg03_accountFollowsTheMethodAndAmountIsCheckedOnTheField() {
         List<TreasuryAccountDTO> accounts = List.of(
                 new TreasuryAccountDTO(1L, "Banco", "001", TreasuryAccountType.BANK, BigDecimal.TEN),

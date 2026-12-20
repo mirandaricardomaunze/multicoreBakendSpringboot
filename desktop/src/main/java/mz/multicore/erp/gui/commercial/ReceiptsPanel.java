@@ -48,7 +48,7 @@ public final class ReceiptsPanel extends JPanel {
         businessUnit = TableFilter.combo("Todos os negócios");
         JComboBox<String> method = TableFilter.combo(java.util.stream.Stream.concat(java.util.stream.Stream.of("Todos os métodos"),
                 java.util.Arrays.stream(PaymentMethods.labels(PaymentMethods.Method.CASH, PaymentMethods.Method.BANK_TRANSFER,
-                        PaymentMethods.Method.CARD, PaymentMethods.Method.MPESA))).toArray(String[]::new));
+                        PaymentMethods.Method.CARD, PaymentMethods.Method.MPESA, PaymentMethods.Method.EMOLA))).toArray(String[]::new));
         JComboBox<String> status = TableFilter.combo("Todos os estados", "Concluído", "Cancelado");
         JComboBox<String> period = TableFilter.periodCombo();
 
