@@ -49,17 +49,17 @@ class DeployComposeHarnessTest {
         // No loose prefix: /portalx and /lojax stay at 404.
         assertThat(caddy).doesNotContain("/portal*", "/loja*");
 
-        String build = Files.readString(Path.of("../.github/workflows/build.yml"));
-        assertThat(build).contains("cmp -s - deployment/Caddyfile", "caddy validate --config /etc/caddy/Caddyfile",
+        String deploy = Files.readString(Path.of("../scripts/vps-auto-deploy.sh"));
+        assertThat(deploy).contains("cmp -s - deployment/Caddyfile", "caddy validate --config /etc/caddy/Caddyfile",
                 "--force-recreate caddy");
-        assertThat(build.indexOf("caddy validate")).isLessThan(build.indexOf("--force-recreate caddy"));
+        assertThat(deploy.indexOf("caddy validate")).isLessThan(deploy.indexOf("--force-recreate caddy"));
 
         String smoke = Files.readString(Path.of("../scripts/deploy-smoke.sh"));
         assertThat(smoke).contains("$BASE/portal/", "$BASE/loja/loja.js");
     }
 
     @Test
-    @DisplayName("DC-03: SMTP chega ao backend, o deploy escreve-o no .env e o Gmail não mexe no health")
+    @DisplayName("DC-03: SMTP chega ao backend, o sync-vps-env escreve-o no .env e o Gmail não mexe no health")
     @SuppressWarnings("unchecked")
     void smtpIsWired() throws Exception {
         Map<String, Object> compose = new Yaml().load(Files.readString(Path.of("../docker-compose.yml")));
@@ -68,7 +68,7 @@ class DeployComposeHarnessTest {
         assertThat((Map<String, Object>) services.get("backend").get("environment"))
                 .containsKeys("SPRING_MAIL_HOST", "SPRING_MAIL_PORT", "SPRING_MAIL_USERNAME", "SPRING_MAIL_PASSWORD",
                         "APP_MONITORING_ADMIN_EMAIL");
-        assertThat(Files.readString(Path.of("../.github/workflows/build.yml")))
+        assertThat(Files.readString(Path.of("../.github/workflows/sync-vps-env.yml")))
                 .contains("secrets.SMTP_HOST", "secrets.SMTP_PASSWORD", "secrets.ALERT_EMAIL", ".env.smtp");
         assertThat(Files.readString(Path.of("src/main/resources/application-prod.properties")))
                 .contains("management.health.mail.enabled=false", "mail.smtp.starttls.enable=true");
@@ -79,8 +79,8 @@ class DeployComposeHarnessTest {
     void remoteHeredocCommandsDoNotConsumeStdin() throws Exception {
         // "ssh ... bash -s <<'REMOTE'": a "docker compose exec -T" without </dev/null swallowed the rest of
         // the script, so the deploy ended green without waiting for the backend or running the smoke test.
-        for (String workflow : List.of("build.yml", "validate-production.yml")) {
-            Files.readAllLines(Path.of("../.github/workflows/" + workflow)).stream()
+        for (String workflow : List.of(".github/workflows/validate-production.yml", "scripts/vps-auto-deploy.sh")) {
+            Files.readAllLines(Path.of("../" + workflow)).stream()
                     .filter(line -> line.contains("compose exec -T"))
                     .forEach(line -> assertThat(line).as(workflow).contains("</dev/null"));
         }
@@ -91,7 +91,7 @@ class DeployComposeHarnessTest {
     void ciSurvivesNetworkBlips() throws Exception {
         // Port 22 on the VPS drops for minutes at a time, and Maven Central answers 429: one blip used to fail
         // a deploy or the daily validation with nothing wrong in the code.
-        for (String workflow : List.of("build.yml", "validate-production.yml", "offsite-backup.yml",
+        for (String workflow : List.of("sync-vps-env.yml", "validate-production.yml", "offsite-backup.yml",
                 "publish-installer.yml", "load-test.yml")) {
             assertThat(Files.readString(Path.of("../.github/workflows/" + workflow))).as(workflow)
                     .contains("ConnectTimeout 20", "ServerAliveInterval 15", "for attempt in $(seq 1 20)",
@@ -100,5 +100,25 @@ class DeployComposeHarnessTest {
         String build = Files.readString(Path.of("../.github/workflows/build.yml"));
         assertThat(build).doesNotContain("key: maven-${{ runner.os }}-${{ hashFiles");
         assertThat(build.split("key: maven-\\$\\{\\{ runner.os }}-\\$\\{\\{ github.job }}", -1)).hasSize(4);
+    }
+
+    @Test
+    @DisplayName("DC-07: o deploy é puxado pelo VPS; o GitHub só aprova o commit e espera pelo resultado")
+    void deployIsPulledByTheVps() throws Exception {
+        // 2026-12-20: the network between GitHub and the VPS dropped for 16 min with the VPS healthy and
+        // idle, and the SSH deploy failed. The VPS now fetches approved commits itself.
+        String build = Files.readString(Path.of("../.github/workflows/build.yml"));
+        assertThat(build).doesNotContain("VPS_SSH_KEY", "ssh -i")
+                .contains("contents: write", "git merge-base --is-ancestor", "refs/heads/production",
+                        "/downloads/deploy-status.json", "./scripts/deploy-smoke.sh");
+
+        String deploy = Files.readString(Path.of("../scripts/vps-auto-deploy.sh"));
+        assertThat(deploy).contains("flock -n 9", "refs/heads/production", "MULTICORE_DEPLOY_COPY",
+                "(set -e; deploy)", "data/downloads/deploy-status.json", "./scripts/deploy-smoke.sh");
+        // A failed step must stop the deploy: "if (deploy)" would silently ignore set -e.
+        assertThat(deploy).doesNotContain("if (deploy)");
+
+        String installer = Files.readString(Path.of("../scripts/instalar-deploy-automatico.sh"));
+        assertThat(installer).contains("multicore-deploy.timer", "OnUnitInactiveSec=2min", "scripts/vps-auto-deploy.sh");
     }
 }
