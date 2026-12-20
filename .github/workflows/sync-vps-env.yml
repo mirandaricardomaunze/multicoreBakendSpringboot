@@ -1,0 +1,93 @@
+name: sync-vps-env
+
+# Escreve no .env do VPS as definições de email (SMTP_* e ALERT_EMAIL) guardadas nos secrets do GitHub.
+# Antes corria em cada deploy; com o deploy puxado pelo VPS (DEPLOY_VPS_SPEC) corre-se à mão quando um
+# destes secrets muda: Actions > sync-vps-env > Run workflow. Depois, reiniciar o backend no VPS
+# (docker compose up -d backend) para ele ler o .env novo.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Sync SMTP settings to the VPS
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Configure SSH
+        shell: bash
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          PRODUCTION_URL: ${{ secrets.PRODUCTION_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_SSH_KEY" || { echo 'VPS_SSH_KEY não está definido'; exit 1; }
+          test -n "$VPS_KNOWN_HOSTS" || { echo 'VPS_KNOWN_HOSTS não está definido'; exit 1; }
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/multicore_deploy"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/multicore_deploy" "$HOME/.ssh/known_hosts"
+          # Shared options for every ssh/scp in this job: give up a dead connection after 20 s, and keep long
+          # deploys alive. Then wait for the VPS: fail2ban on the VPS has banned runner IPs on every port, and its
+          # ban lasts 10 min, so wait ~16 min (20 x 50 s) before giving up.
+          printf '%s\n' 'Host *' '  ConnectTimeout 20' '  ServerAliveInterval 15' '  ServerAliveCountMax 8' > "$HOME/.ssh/config"
+          chmod 600 "$HOME/.ssh/config"
+          for attempt in $(seq 1 20); do
+            if ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+                "$VPS_USER@$VPS_HOST" true; then
+              echo "SSH ao VPS disponível (tentativa $attempt)"; exit 0
+            fi
+            echo "SSH ao VPS indisponível (tentativa $attempt de 20); nova tentativa em 30 s"
+            sleep 30
+          done
+          if curl -fsS -m 15 "$PRODUCTION_URL/actuator/health" >/dev/null 2>&1; then
+            echo "::error::O site responde por HTTPS mas a porta 22 não: firewall ou fail2ban do VPS a bloquear o GitHub."
+          else
+            echo "::error::Sem SSH nem HTTPS a partir do GitHub: ou o VPS parou, ou a firewall/fail2ban baniu o IP do runner em todas as portas. Ver no painel do fornecedor se o VPS esteve ligado nesta hora."
+          fi
+          exit 1
+
+      - name: Write SMTP settings to the VPS .env
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SMTP_HOST" ]; then
+            echo 'Secrets SMTP_* não definidos: o .env do VPS fica como está.'
+            exit 0
+          fi
+          # A palavra-passe de app do Gmail aparece com espaços ("abcd efgh ..."): o SMTP quer sem.
+          SMTP_PASSWORD="$(printf '%s' "$SMTP_PASSWORD" | tr -d '[:space:]')"
+          SMTP_HOST="$(printf '%s' "$SMTP_HOST" | tr -d '[:space:]')"
+          SMTP_PORT="$(printf '%s' "${SMTP_PORT:-587}" | tr -d '[:space:]')"
+          SMTP_USER="$(printf '%s' "$SMTP_USER" | tr -d '[:space:]')"
+          ALERT_EMAIL="$(printf '%s' "${ALERT_EMAIL:-}" | tr -d '[:space:]')"
+          SSH="ssh -i $HOME/.ssh/multicore_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes $VPS_USER@$VPS_HOST"
+          # Os valores seguem pelo stdin, nunca na linha de comandos (ficariam visíveis no "ps" do VPS).
+          printf 'SMTP_HOST=%s\nSMTP_PORT=%s\nSMTP_USER=%s\nSMTP_PASSWORD=%s\nALERT_EMAIL=%s\n' \
+            "$SMTP_HOST" "$SMTP_PORT" "$SMTP_USER" "$SMTP_PASSWORD" "$ALERT_EMAIL" |
+            $SSH "umask 077 && cat > '$DEPLOY_PATH/.env.smtp'"
+          $SSH "DEPLOY_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          tmp=$(mktemp)
+          grep -v -E '^(SMTP_(HOST|PORT|USER|PASSWORD)|ALERT_EMAIL)=' .env > "$tmp" || true
+          cat .env.smtp >> "$tmp"
+          # "cat >" mantém o dono e as permissões do .env.
+          cat "$tmp" > .env
+          rm -f "$tmp" .env.smtp
+          echo "SMTP no .env: $(grep -c '^SMTP_' .env) linhas"
+          REMOTE

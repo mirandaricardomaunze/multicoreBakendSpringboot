@@ -83,6 +83,34 @@ docker compose cp multicore.dump db:/tmp/multicore.dump
 docker compose exec db pg_restore --clean --if-exists --no-owner -U multicore -d multicore /tmp/multicore.dump
 ```
 
+### Deploy puxado pelo VPS (2026-12-20)
+
+O GitHub **não entra** no VPS para instalar. Em 15/12, 17/12 e 20/12 a rede entre os dois cortou durante
+até 16 min (VPS ligado, carga baixa, `fail2ban` sem banimentos) e o deploy por SSH falhava. Agora:
+
+1. Push à `main` com CI verde: o job `deploy-production` empurra o commit para o ramo **`production`**
+   (só avança; um build antigo nunca faz o VPS voltar atrás).
+2. No VPS, o timer systemd `multicore-deploy.timer` corre `scripts/vps-auto-deploy.sh` a cada 2 min:
+   se o ramo `production` aponta para um commit diferente do que está a correr, faz `git reset`,
+   `docker compose up -d --build`, recria o Caddy se o Caddyfile mudou, espera pelo backend saudável e
+   corre o smoke. Um deploy de cada vez (`flock`); um commit que falhou volta a ser tentado passados 30 min.
+3. O resultado fica em `data/downloads/deploy-status.json` (commit, estado e hora; público em
+   `/downloads/deploy-status.json`) e o registo completo em `data/deploy/last.log`, só no VPS.
+4. O job do CI espera até 30 min por `"status":"ok"` com o seu commit e corre o smoke por HTTPS. Se a
+   rede cair, o CI fica vermelho mas o VPS instala sozinho quando ela voltar.
+
+Instalar uma vez no VPS, na pasta do deploy (o utilizador é o dono da pasta, do grupo `docker`):
+```bash
+git fetch https://github.com/mirandaricardomaunze/multicoreBakendSpringboot.git production
+git checkout --force main && git reset --hard FETCH_HEAD
+sudo bash scripts/instalar-deploy-automatico.sh
+journalctl -u multicore-deploy -f      # acompanhar
+```
+
+O SMTP (`SMTP_*`, `ALERT_EMAIL`) deixou de ir para o `.env` em cada deploy: quando um destes secrets muda,
+correr à mão o workflow **sync-vps-env** e depois `docker compose up -d backend` no VPS.
+`validate-production` continua a entrar por SSH: só valida, não instala.
+
 ---
 
 ## Backups

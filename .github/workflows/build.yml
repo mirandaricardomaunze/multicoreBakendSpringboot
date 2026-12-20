@@ -167,142 +167,70 @@ jobs:
             echo "::error::$(sed 's/%/%25/g' "$part" | awk '{printf "%s%%0A", $0}')"
           done
 
+  # Deploy puxado pelo VPS (DEPLOY_VPS_SPEC): o GitHub não entra no VPS. Aprova o commit empurrando-o
+  # para o ramo "production"; o timer multicore-deploy do VPS instala-o em até ~2 min e publica o
+  # resultado em /downloads/deploy-status.json. Aqui só se espera por esse resultado e corre-se o smoke.
   deploy-production:
     name: Deploy production VPS
     needs: [build, dependency-vulnerabilities, postgres-parity]
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     permissions:
-      contents: read
+      contents: write
     steps:
-      - name: Configure SSH
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Approve commit for the VPS (push to production)
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Só avança: um build antigo que acabe depois de um novo nunca faz o VPS voltar atrás.
+          if git fetch -q origin production 2>/dev/null && git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+            echo "O ramo production já tem este commit ou um mais novo ($(git rev-parse FETCH_HEAD))."
+          else
+            git push origin "$GITHUB_SHA:refs/heads/production"
+            echo "Aprovado para o VPS: $GITHUB_SHA"
+          fi
+
+      - name: Wait for the VPS to install it and run smoke test
         shell: bash
         env:
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
           PRODUCTION_URL: ${{ secrets.PRODUCTION_URL }}
         run: |
           set -euo pipefail
-          test -n "$VPS_SSH_KEY" || { echo 'VPS_SSH_KEY não está definido'; exit 1; }
-          test -n "$VPS_KNOWN_HOSTS" || { echo 'VPS_KNOWN_HOSTS não está definido'; exit 1; }
-          install -d -m 700 "$HOME/.ssh"
-          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/multicore_deploy"
-          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
-          chmod 600 "$HOME/.ssh/multicore_deploy" "$HOME/.ssh/known_hosts"
-          # Shared options for every ssh/scp in this job: give up a dead connection after 20 s, and keep long
-          # deploys alive. Then wait for the VPS: fail2ban on the VPS has banned runner IPs on every port, and its
-          # ban lasts 10 min, so wait ~16 min (20 x 50 s) before giving up.
-          printf '%s\n' 'Host *' '  ConnectTimeout 20' '  ServerAliveInterval 15' '  ServerAliveCountMax 8' > "$HOME/.ssh/config"
-          chmod 600 "$HOME/.ssh/config"
-          for attempt in $(seq 1 20); do
-            if ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
-                "$VPS_USER@$VPS_HOST" true; then
-              echo "SSH ao VPS disponível (tentativa $attempt)"; exit 0
+          test -n "$PRODUCTION_URL" || { echo 'PRODUCTION_URL não está definido'; exit 1; }
+          reached=0
+          # 90 x 20 s = 30 min: o ciclo de 2 min do VPS, o build da imagem e o arranque do Spring.
+          for attempt in $(seq 1 90); do
+            body=$(curl -fsS -m 15 "$PRODUCTION_URL/downloads/deploy-status.json?r=$attempt" 2>/dev/null || true)
+            [ -n "$body" ] && reached=1
+            commit=$(printf '%s' "$body" | jq -r '.commit // empty' 2>/dev/null || true)
+            status=$(printf '%s' "$body" | jq -r '.status // empty' 2>/dev/null || true)
+            covers=0
+            if [ "$commit" = "$GITHUB_SHA" ]; then
+              covers=1
+            elif [ -n "$commit" ] && git fetch -q origin production 2>/dev/null \
+                && git merge-base --is-ancestor "$GITHUB_SHA" "$commit" 2>/dev/null; then
+              covers=1
             fi
-            echo "SSH ao VPS indisponível (tentativa $attempt de 20); nova tentativa em 30 s"
-            sleep 30
+            if [ "$covers" = 1 ] && [ "$status" = ok ]; then
+              echo "VPS instalou $commit (tentativa $attempt)"
+              ./scripts/deploy-smoke.sh "$PRODUCTION_URL"
+              exit $?
+            fi
+            if [ "$commit" = "$GITHUB_SHA" ] && [ "$status" = failed ]; then
+              echo "::error::O VPS não conseguiu instalar $GITHUB_SHA. No VPS: cat data/deploy/last.log ou journalctl -u multicore-deploy. Volta a tentar sozinho em 30 min."
+              exit 1
+            fi
+            echo "VPS: ${commit:-sem resposta} ${status:-} (tentativa $attempt de 90); nova verificação em 20 s"
+            sleep 20
           done
-          if curl -fsS -m 15 "$PRODUCTION_URL/actuator/health" >/dev/null 2>&1; then
-            echo "::error::O site responde por HTTPS mas a porta 22 não: firewall ou fail2ban do VPS a bloquear o GitHub."
+          if [ "$reached" = 0 ]; then
+            echo "::error::O GitHub não chegou ao site por HTTPS durante 30 min. O VPS instala sozinho quando a rede voltar; confirmar depois com Re-run deste job."
           else
-            echo "::error::Sem SSH nem HTTPS a partir do GitHub: ou o VPS parou, ou a firewall/fail2ban baniu o IP do runner em todas as portas. Ver no painel do fornecedor se o VPS esteve ligado nesta hora."
+            echo "::error::O VPS ainda não instalou $GITHUB_SHA. O timer está activo? No VPS: systemctl list-timers multicore-deploy.timer"
           fi
           exit 1
-
-      - name: Write SMTP settings to the VPS .env
-        shell: bash
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-          DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
-          SMTP_HOST: ${{ secrets.SMTP_HOST }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
-        run: |
-          set -euo pipefail
-          if [ -z "$SMTP_HOST" ]; then
-            echo 'Secrets SMTP_* não definidos: o .env do VPS fica como está.'
-            exit 0
-          fi
-          # A palavra-passe de app do Gmail aparece com espaços ("abcd efgh ..."): o SMTP quer sem.
-          SMTP_PASSWORD="$(printf '%s' "$SMTP_PASSWORD" | tr -d '[:space:]')"
-          SMTP_HOST="$(printf '%s' "$SMTP_HOST" | tr -d '[:space:]')"
-          SMTP_PORT="$(printf '%s' "${SMTP_PORT:-587}" | tr -d '[:space:]')"
-          SMTP_USER="$(printf '%s' "$SMTP_USER" | tr -d '[:space:]')"
-          ALERT_EMAIL="$(printf '%s' "${ALERT_EMAIL:-}" | tr -d '[:space:]')"
-          SSH="ssh -i $HOME/.ssh/multicore_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes $VPS_USER@$VPS_HOST"
-          # Os valores seguem pelo stdin, nunca na linha de comandos (ficariam visíveis no "ps" do VPS).
-          printf 'SMTP_HOST=%s\nSMTP_PORT=%s\nSMTP_USER=%s\nSMTP_PASSWORD=%s\nALERT_EMAIL=%s\n' \
-            "$SMTP_HOST" "$SMTP_PORT" "$SMTP_USER" "$SMTP_PASSWORD" "$ALERT_EMAIL" |
-            $SSH "umask 077 && cat > '$DEPLOY_PATH/.env.smtp'"
-          $SSH "DEPLOY_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE'
-          set -euo pipefail
-          cd "$DEPLOY_PATH"
-          tmp=$(mktemp)
-          grep -v -E '^(SMTP_(HOST|PORT|USER|PASSWORD)|ALERT_EMAIL)=' .env > "$tmp" || true
-          cat .env.smtp >> "$tmp"
-          # "cat >" mantém o dono e as permissões do .env.
-          cat "$tmp" > .env
-          rm -f "$tmp" .env.smtp
-          echo "SMTP no .env: $(grep -c '^SMTP_' .env) linhas"
-          REMOTE
-
-      - name: Deploy exact commit and run smoke test
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-          DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
-          PRODUCTION_URL: ${{ secrets.PRODUCTION_URL }}
-        run: |
-          set -euo pipefail
-          test -n "$VPS_HOST" || { echo 'VPS_HOST não está definido'; exit 1; }
-          test -n "$VPS_USER" || { echo 'VPS_USER não está definido'; exit 1; }
-          test -n "$DEPLOY_PATH" || { echo 'VPS_DEPLOY_PATH não está definido'; exit 1; }
-          test -n "$PRODUCTION_URL" || { echo 'PRODUCTION_URL não está definido'; exit 1; }
-          ssh -i "$HOME/.ssh/multicore_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes \
-            "$VPS_USER@$VPS_HOST" "DEPLOY_PATH='$DEPLOY_PATH' PRODUCTION_URL='$PRODUCTION_URL' COMMIT='${{ github.sha }}' REPOSITORY='${{ github.repository }}' bash -s" <<'REMOTE'
-          set -euo pipefail
-          cd "$DEPLOY_PATH"
-          # Repositório público: HTTPS dispensa chaves do GitHub no VPS.
-          git fetch "https://github.com/$REPOSITORY.git" main
-          git checkout --force main
-          git reset --hard "$COMMIT"
-          test "$(git rev-parse HEAD)" = "$COMMIT"
-          env GIT_COMMIT="$COMMIT" docker compose up -d --build
-          # O Caddyfile entra como ficheiro montado: o git reset troca o ficheiro e o "up -d" não recria o
-          # Caddy, que ficava com o Caddyfile antigo. Se o que o Caddy lê difere do repositório, recria-o.
-          # Antes de recriar, valida o Caddyfile num contentor sem rede: com erro, o Caddy antigo continua no ar.
-          # Este script chega por stdin ("bash -s"): o "exec -T" lia o resto do script e o deploy acabava
-          # verde sem esperar pelo backend nem correr o smoke. Todo o "exec -T" aqui lê de /dev/null.
-          if ! docker compose exec -T caddy cat /etc/caddy/Caddyfile </dev/null | cmp -s - deployment/Caddyfile; then
-            docker run --rm --network none -e DOMAIN=localhost -v "$PWD/deployment/Caddyfile:/etc/caddy/Caddyfile:ro" \
-              caddy:2 caddy validate --config /etc/caddy/Caddyfile
-            docker compose up -d --no-deps --force-recreate caddy
-          fi
-          # Backups: escritos pelo backend (appuser, uid 1001 no deployment/Dockerfile) e lidos pelo
-          # validar-producao.sh (utilizador do deploy, pelo grupo). Com a pasta só do utilizador do deploy,
-          # o pg_dump falhava todas as noites com "Permission denied". O Docker faz o chown sem sudo.
-          mkdir -p data/backups
-          # docker run sem rede: um "compose run" entrava na rede como "backend" e o Caddy chegou a dar 502.
-          docker run --rm --network none --user root --entrypoint sh -v "$PWD/data/backups:/fix" "$(docker compose images -q backend | head -1)" -c "chown 1001:$(id -g) /fix && chmod 750 /fix"
-          # "running" não chega: o Spring + Flyway demoram. Espera pelo HEALTHCHECK da imagem.
-          status=starting
-          for attempt in $(seq 1 60); do
-            status=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q backend)" 2>/dev/null || echo starting)
-            if [ "$status" = healthy ] || [ "$status" = unhealthy ]; then break; fi
-            sleep 5
-          done
-          docker compose ps
-          if [ "$status" != healthy ]; then
-            echo "Backend não ficou saudável (estado: $status)"
-            docker compose logs --tail 150 backend
-            exit 1
-          fi
-          curl -fsS --retry 10 --retry-delay 3 --retry-all-errors "$PRODUCTION_URL/actuator/health" >/dev/null
-          ./scripts/deploy-smoke.sh "$PRODUCTION_URL"
-          REMOTE
