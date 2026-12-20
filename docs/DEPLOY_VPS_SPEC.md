@@ -53,6 +53,9 @@ Ficheiros: [Dockerfile](../deployment/Dockerfile) · [web/Dockerfile](../web/Doc
 
 1. **VPS** Linux (≥ 2 GB RAM recomendado para o build; 1 GB chega se fizeres `docker compose build`
    noutra máquina e usares uma imagem já publicada) com **Docker** + **Docker Compose v2**.
+   Activar **swap** (2 GB) e confirmar que os tectos `*_MEM_LIMIT` do `.env.example` somados cabem na RAM:
+   cada serviço tem `mem_limit` no `docker-compose.yml` e o heap do Java é 70% do tecto do backend
+   (2026-12-20: sem tectos, o VPS ficou sem memória e deixou de responder, nem por SSH).
 2. **Domínio** (ex.: `erp.exemplo.co.mz`) com registo **A** a apontar para o IP do VPS.
 3. Portas **80** e **443** abertas no firewall do VPS. **5432 fechada** (não é preciso de fora).
 
@@ -107,7 +110,7 @@ até 16 min (VPS ligado, carga baixa, `fail2ban` sem banimentos) e o deploy por 
    (só avança; um build antigo nunca faz o VPS voltar atrás).
 2. No VPS, o timer systemd `multicore-deploy.timer` corre `scripts/vps-auto-deploy.sh` a cada 2 min:
    se o ramo `production` aponta para um commit diferente do que está a correr, faz `git reset`,
-   `docker compose up -d --build`, recria o Caddy se o Caddyfile mudou, espera pelo backend saudável e
+   `docker compose build` (uma imagem de cada vez) e `up -d`, recria o Caddy se o Caddyfile mudou, espera pelo backend saudável e
    corre o smoke. Um deploy de cada vez (`flock`); um commit que falhou volta a ser tentado passados 30 min.
 3. O resultado fica em `data/downloads/deploy-status.json` (commit, estado e hora; público em
    `/downloads/deploy-status.json`) e o registo completo em `data/deploy/last.log`, só no VPS.

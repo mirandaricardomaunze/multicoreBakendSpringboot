@@ -15,6 +15,9 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
     networks: [internal]
+    # Tecto de memória por serviço: sem ele, um serviço que cresce deixa o VPS sem memória e a máquina
+    # inteira deixa de responder (nem SSH). Com tecto, só esse contentor é reiniciado. Ajustar no .env.
+    mem_limit: ${DB_MEM_LIMIT:-768m}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-multicore} -d ${DB_NAME:-multicore}"]
       interval: 10s
@@ -65,6 +68,8 @@ services:
     volumes:
       - ./data/backups:/app/backups
     networks: [internal]
+    # O heap do Java é uma percentagem deste tecto (JAVA_OPTS em deployment/Dockerfile), não da RAM do VPS.
+    mem_limit: ${BACKEND_MEM_LIMIT:-1536m}
     # Sem 'ports:' de propósito — o backend não é acessível a partir do host, só via Caddy.
 
   # Aplicação web (React): ficheiros estáticos servidos por nginx na rede interna; o Caddy encaminha para aqui
@@ -74,6 +79,7 @@ services:
       context: ./web
     restart: unless-stopped
     networks: [internal]
+    mem_limit: ${WEB_MEM_LIMIT:-128m}
 
   caddy:
     image: caddy:2
@@ -91,6 +97,7 @@ services:
       - caddy-data:/data
       - caddy-config:/config
     networks: [internal]
+    mem_limit: ${CADDY_MEM_LIMIT:-256m}
 
 networks:
   internal:

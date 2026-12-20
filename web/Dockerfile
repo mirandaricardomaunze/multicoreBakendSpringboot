@@ -1,6 +1,8 @@
 # Aplicação web (React) — só ficheiros estáticos. O Caddy do deploy encaminha para aqui tudo o que não é
 # /api, /portal, /loja nem /downloads (docs/DEPLOY_VPS_SPEC.md § Aplicação web). Sem portas publicadas.
 FROM node:22-alpine AS build
+# O build corre no VPS ao lado do sistema em produção: memória do Node limitada.
+ENV NODE_OPTIONS="--max-old-space-size=768"
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
