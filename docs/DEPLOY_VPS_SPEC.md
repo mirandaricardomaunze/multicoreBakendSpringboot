@@ -29,7 +29,22 @@ baixo; PORTAL_GESTOR_SPEC §3.5 e LOJA_ONLINE_SPEC §3.2, desde 2026-12-13) e o 
 inacessíveis pela rota pública. Quando o Caddyfile muda, o deploy recria o contentor do Caddy (o ficheiro
 montado não é relido sozinho) e o smoke test confirma que `/portal/` e `/loja/loja.js` respondem 200.
 
-Ficheiros: [Dockerfile](../deployment/Dockerfile) · [docker-compose.yml](../docker-compose.yml) ·
+**Aplicação web (2026-12-20):** a aplicação React (`web/`) é o serviço `web` do compose — nginx com os ficheiros
+estáticos, **sem portas publicadas**. O Caddy envia para lá tudo o que não é `/api`, `/portal`, `/loja`,
+`/downloads` nem `/actuator/health`, por isso a aplicação abre na **raiz do domínio** (`https://$DOMAIN/`). O resto
+do `/actuator` tem uma regra própria (404) antes desse encaminhamento. Nos pedidos `/api` o Caddy retira o cabeçalho
+`Origin`: a web está no mesmo domínio, mas o backend vê HTTP interno e o Spring trataria o pedido como CORS de outra
+origem; um site estranho continua bloqueado pelo browser (a resposta não autoriza a origem). O `docker compose up -d
+--build` do deploy reconstrói também a web; a imagem corre `npm run build` (TypeScript + harness da web), e o CI
+(job `web`) faz o mesmo antes do deploy. O smoke test confirma `/`, uma rota da aplicação e o `/actuator/env` fechado.
+
+```
+Internet ── 443 ──▶ [ Caddy ] ─┬─ /api, /portal, /loja, /actuator/health ──▶ [ backend:8080 ]
+                               ├─ /downloads ──▶ ficheiros do instalador
+                               └─ tudo o resto ──▶ [ web:80 ] (aplicação React)
+```
+
+Ficheiros: [Dockerfile](../deployment/Dockerfile) · [web/Dockerfile](../web/Dockerfile) · [docker-compose.yml](../docker-compose.yml) ·
 [Caddyfile](../deployment/Caddyfile) · [.env.example](../.env.example)
 
 ---

@@ -67,10 +67,18 @@ services:
     networks: [internal]
     # Sem 'ports:' de propósito — o backend não é acessível a partir do host, só via Caddy.
 
+  # Aplicação web (React): ficheiros estáticos servidos por nginx na rede interna; o Caddy encaminha para aqui
+  # tudo o que não é /api, /portal, /loja nem /downloads. Sem 'ports:' — só acessível através do Caddy.
+  web:
+    build:
+      context: ./web
+    restart: unless-stopped
+    networks: [internal]
+
   caddy:
     image: caddy:2
     restart: unless-stopped
-    depends_on: [backend]
+    depends_on: [backend, web]
     ports:
       - "80:80"
       - "443:443"

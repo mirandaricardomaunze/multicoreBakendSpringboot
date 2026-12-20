@@ -1,0 +1,65 @@
+# Spec — Arquitectura do manager-web (camadas, desacoplamento, DRY, SRP)
+
+Equivalente web de `manager/docs/CLEAN_ARCHITECTURE_RULES_SPEC.md` e `MODULE_DECOUPLING_SPEC.md`.
+Verificado por `npm run harness` (ver [WEB_HARNESS.md](WEB_HARNESS.md)); o `npm run build` falha se uma regra for violada.
+
+## §1 Princípio
+
+A web é um **cliente equivalente ao desktop** (ver `../CONVENTIONS.md`). Cada módulo de páginas é uma ilha:
+conhece as camadas partilhadas, nunca outro módulo. O que dois módulos precisam vive **uma vez** numa camada partilhada.
+
+## §2 Camadas e dependências permitidas — ARQ-01, ARQ-02
+
+```
+pages/<módulo>/        ecrãs de um card do desktop            → components, hooks, lib, api, auth, contracts, layout
+components/domain/     widgets de negócio usados por ≥2 módulos (inventário, suporte, monitorização, loja online)
+components/sector/     selectores e pickers dos módulos sectoriais
+components/ui/         kit de apresentação, sem negócio         → só lib e layout/modules
+hooks/                 estado de sessão e acesso a dados        → lib, api, auth, contracts
+api/                   um ficheiro por *ApiClient.java          → auth, contracts, lib
+lib/                   funções puras (formatos, números, período, enums) → lib, contracts
+```
+
+- **ARQ-01** `pages/A` nunca importa `pages/B` (nem `../B/…` nem `@/pages/B/…`). Se for preciso nos dois, sobe para
+  `components/domain`, `hooks` ou `lib`.
+- **ARQ-02** cada camada só importa o que a tabela permite. O kit de UI não conhece API, sessão nem páginas.
+
+## §3 Fontes únicas — DRY-01
+
+| Responsabilidade | Fonte única | Nunca redefinir |
+|---|---|---|
+| Empresa e papel do utilizador (SignedInUser) | `hooks/useAccess.ts` | `useCompanyId`, `useIsAdmin`, `useIsManager`, `useIsSeller` |
+| Leitura de números com vírgula/ponto | `lib/number.ts` | `toNum`, `toNumOr0`, `round2`, `uuid` |
+| Período dos filtros (TableFilter.periodCombo) | `lib/period.ts` | `PERIOD_OPTIONS`, `inPeriod`, `periodRange` |
+| Barra de filtros, abas, diálogos, menu de acções, tabela | `components/ui/*` | `FilterBar`, `Tabs`, `Modal`, `ActionMenu`, `DataTable` |
+| Menu flutuante (posição, fecho por Esc/scroll/clique fora) | `components/ui/popover.tsx` | lógica de portal/posicionamento noutro sítio |
+
+Um ficheiro `shared` de um módulo pode **reexportar** uma fonte única (`export { useIsManager } from '@/hooks/useAccess'`),
+nunca reimplementá-la.
+
+## §4 Uma responsabilidade por ficheiro — SRP-01
+
+O kit `components/ui/` está dividido por responsabilidade; `index.tsx` só reexporta:
+
+| Ficheiro | Responsabilidade |
+|---|---|
+| `tokens.ts` | tons semânticos e módulo actual |
+| `button.tsx` | botão canónico |
+| `fields.tsx` | campos e largura responsiva |
+| `filters.tsx` | barra de filtros e selector de período |
+| `layout.tsx` | Card, PageHeader, Section, FormGrid, DetailList, Kbd, Logo |
+| `tabs.tsx` | abas com excesso em "Mais" |
+| `status.tsx` | badges de estado e KPIs |
+| `feedback.tsx` | carregar, vazio, erro, aviso, `toastWarning` |
+| `table.tsx` | DataTable e Pager |
+| `dialogs.tsx` | Modal, ConfirmDialog, ReasonDialog |
+| `menu.tsx` | ActionMenu e SelectionBar |
+| `popover.tsx` | menu flutuante partilhado |
+
+Nenhum ficheiro do kit passa de **300 linhas**; quando passar, divide-se por responsabilidade.
+
+## §5 Como acrescentar
+
+- **Nova ajuda usada por dois módulos** → `lib/` (pura) ou `hooks/` (estado) ou `components/domain/` (widget). Nunca copiar.
+- **Novo componente visual** → no ficheiro do kit da sua responsabilidade (ou ficheiro novo + linha no `index.tsx`).
+- **Nova regra** → secção neste spec + regra em `scripts/harness/rules.mjs` com o mesmo ID.

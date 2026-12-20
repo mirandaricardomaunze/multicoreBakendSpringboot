@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Multicore">
+  <rect x="14" y="14" width="228" height="228" rx="48" fill="#101a2e"/>
+  <path d="M45 136 L93 64 H126 L142 106 L170 64 H206 L146 138 H128 L112 98 L80 136 Z" fill="#ffffff"/>
+  <path d="M44 150 Q152 146 216 106 Q176 168 44 150 Z" fill="#f47216"/>
+</svg>

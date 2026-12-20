@@ -11,14 +11,19 @@
 		reverse_proxy backend:8080
 	}
 
-	# Route the API; all paths outside the API, the web pages, health check, and downloads return 404.
+	# Route the API; everything outside the API, the backend web pages, health check and downloads goes to the web app.
 	handle /api/* {
 		reverse_proxy backend:8080 {
 			header_up X-Forwarded-For {remote_host}
+			# A aplicação web é servida neste mesmo domínio, mas o backend vê o pedido por HTTP interno: com o
+			# Origin do browser (https://dominio) o Spring tratá-lo-ia como CORS de outra origem e recusava.
+			# Sem o Origin é um pedido normal; um site estranho continua bloqueado pelo browser (a resposta
+			# não traz Access-Control-Allow-Origin). O backend não usa o Origin para mais nada.
+			header_up -Origin
 		}
 	}
 	# Páginas web servidas pelo backend: portal do gestor (PORTAL_GESTOR_SPEC §3.5) e loja online
-	# (LOJA_ONLINE_SPEC §3.2). Segmento inteiro: /portalx e /lojax continuam a dar 404.
+	# (LOJA_ONLINE_SPEC §3.2). Segmento inteiro: /portalx e /lojax não chegam ao backend (abrem a aplicação web).
 	@webPages path /portal /portal/* /loja /loja/*
 	handle @webPages {
 		reverse_proxy backend:8080 {
@@ -30,8 +35,15 @@
 		root * /srv
 		file_server
 	}
-	handle {
+	# O resto do Actuator fica fechado (404) — não pode cair na aplicação web, que responde a tudo.
+	@privateActuator path /actuator /actuator/*
+	handle @privateActuator {
 		respond 404
+	}
+
+	# Aplicação web (React): tudo o resto. As rotas da aplicação (/comercial, /stock…) devolvem o index.html.
+	handle {
+		reverse_proxy web:80
 	}
 
 	# Cabeçalhos de segurança básicos.

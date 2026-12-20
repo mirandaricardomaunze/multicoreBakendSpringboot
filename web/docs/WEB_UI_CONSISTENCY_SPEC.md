@@ -1,0 +1,91 @@
+# Spec — Consistência de UI do manager-web
+
+Transposição para a web de `manager/docs/UI_DESIGN_SYSTEM.md`, `UI_CONSISTENCIA_PROFISSIONAL_SPEC.md`,
+`UI_TABELAS_UX_SPEC.md` e `UI_UNIFORMITY_AND_ACTION_PLACEMENT_SPEC.md`. Todas as páginas têm o mesmo desenho porque
+usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verificadas pelo harness.
+
+## §1 Página
+- **UI-07** Cada página de topo (`pages/<card>/index.tsx`) abre com `<PageHeader>` (badge com a cor do módulo).
+- Separadores do desktop → `<Tabs>` + `useTab()`.
+
+## §2 Abas — UI-01
+- Só `<Tabs>`. As abas que não cabem na linha passam para **"Mais ▾"** (com contagem); a aba activa fica sempre visível.
+- Nunca `role="tab"` feito à mão.
+
+## §3 Filtros e campos em linha — UI-03, UI-05
+- Filtros de uma lista: `<FilterBar actions={…}>` — pesquisa, selects e datas **na mesma linha**, acções à direita;
+  quebra para a linha seguinte quando não cabe.
+- Formulários: **uma só grelha** — `<FormGrid>` (ou `.form-flow`, que é a mesma regra e o corpo de todos os modais).
+  Colunas de largura igual (mín. 12rem) que se ajustam ao espaço: uma no telemóvel, duas no tablet, três a cinco no
+  desktop — todos os campos com a mesma largura, nem esticados nem estreitos. Áreas de texto, tabelas, avisos, pickers
+  e grupos ocupam a linha inteira; um campo pede a linha inteira com `containerClassName="field-full"`. Larguras fixas
+  (`w-24`, `sm:w-64`…) não valem dentro do formulário. Um botão dentro do formulário ("Adicionar") fica numa célula,
+  alinhado com a base dos campos.
+- **UI-08** Campos nunca numa grelha de colunas feita à mão (`grid sm:grid-cols-2…`) nem com `col-span` próprio.
+- Rodapé dos modais: `Cancelar`/`Fechar` em contorno primeiro, a acção principal no fim (primária; `success` para
+  aprovar/pagar/receber; `danger` para destruir). Verificado pelo agente de formulários.
+- **UI-05** Dois ou mais campos seguidos nunca ficam empilhados num `<div>` sem `flex`/`grid`/`form-flow`.
+- Numa linha (`flex`), um campo sem largura explícita usa a largura do conteúdo (nunca 100%) — regra global em `src/index.css`;
+  no telemóvel os campos de uma linha que quebra dividem-na por igual (dois por linha).
+- Larguras fixas (`w-40`, `w-64`…) valem a partir de `sm`; no telemóvel o kit faz o campo crescer (dois por linha).
+- **UI-03** Altura canónica dos campos (`h-control`, segue a densidade). Nunca `h-8/h-9/h-10` em `Input/Select/SearchInput`.
+- Período: sempre `PERIOD_OPTIONS` de `lib/period` (mesmas opções em todos os ecrãs).
+
+## §4 Acções
+- **Nunca acções dentro das linhas** (nem botões, nem "⋮"). Em todas as tabelas: clica-se na linha para a seleccionar
+  (fica realçada; clicar de novo tira a selecção) e as acções estão no menu **"Acções ▾"** da barra da tabela, com
+  "Seleccionada: …" no topo e "Ver detalhes" em primeiro. Duplo clique na linha = Ver detalhes.
+- É automático no `DataTable`: a coluna `actions` continua a declarar os botões da linha, mas a tabela leva-os para o
+  menu (também desembrulha `ActionMenu`/`RowMenu`). Só fica na linha uma coluna com controlos que não são botões
+  (interruptor, campo de quantidade).
+- Páginas que gerem a sua selecção (`selectedKey`) com `<SelectionBar inline>` / `<ActionMenu>` próprios mantêm-nos.
+- Destrutivas a vermelho com verbo explícito; confirmação com `ConfirmDialog`/`ReasonDialog`.
+- **UI-02** Nunca `window.confirm/alert/prompt`.
+
+## §5 Responsividade
+- **UI-04** Grelhas com várias colunas têm sempre prefixo de breakpoint (`grid-cols-1 sm:grid-cols-2`).
+- Tabelas: lista de cartões abaixo de `md` (título + estado no topo do cartão; outra coluna sobe com `mobileBadge`, sai com `hideOnMobile`); tabelas cruas dentro de `overflow-x-auto`.
+- `FilterBar` no telemóvel: grelha de duas colunas; pesquisa e campos de texto ocupam a linha inteira.
+- Diálogos: folha inferior no telemóvel, botões sempre visíveis no rodapé.
+
+## §6 Texto e ícones
+- Textos em PT-MZ (ortografia pré-1990: Acção, Actualizar, Seleccione). Códigos de enum traduzidos por `lib/enumLabels`.
+- **UI-06** Sem emojis em nenhum ficheiro da aplicação — ícones `react-icons/hi2`; avisos com `toastWarning()` (§12).
+- Ícones responsivos: o ícone de um botão acompanha o tamanho da letra do botão (1.1em). Nas barras de acções
+  (`.btn-collapse`: cabeçalho da página), abaixo de 640px os botões com ícone e texto ficam só com o ícone; o texto
+  continua para leitores de ecrã e como dica (`title`).
+
+## §8 Detalhes de um registo
+- "Ver detalhes" (menu Acções ou duplo clique) abre a **ficha de detalhes** — a da página, quando ela tem a sua
+  (cliente, colaborador), senão a ficha genérica: título (a primeira coluna que não seja o ID), estado em destaque, todos os campos numa grelha de
+  etiquetas (1/2/3 colunas conforme o ecrã) e as acções da linha no rodapé, com nome (até 3 à vista, mais num menu
+  "Acções"). No telemóvel a ficha abre como folha inferior.
+- Documentos acrescentam artigos e totais com `details={…}` de `components/domain/documentDetails` (faturas, notas
+  de crédito/débito, cotações, compras, encomendas a fornecedor, transferências) — `DocumentLines` (tabela no ecrã
+  largo, cartões no telemóvel) e `DetailTotals` (total e saldo em destaque).
+- Tabelas de edição (`dense`) e as que não fazem sentido abrir (`details={false}`) não têm ficha.
+
+## §10 Linhas de documentos
+- O mesmo artigo nunca fica em duas linhas: ao adicioná-lo outra vez (pesquisa, código de barras, botão Adicionar ou
+  escolha no select de uma linha) a quantidade da linha existente é somada e aparece o aviso "… já estava na lista:
+  quantidade actualizada para N". Uma só função: `addOrMergeLine` de `components/domain/lines`.
+- Faturas de compra: só se juntam linhas do mesmo artigo com o mesmo lote, validade e série (lotes diferentes ficam
+  separados). Linhas com preço fixo (vindas de cotação) não se juntam.
+
+## §11 Guia rápido (ajuda integrada)
+- `/ajuda` — ícone "?" no topo e "Guia rápido" no fim do menu, em todos os perfis. Mostra as regras comuns e só os
+  módulos do perfil (mesma regra do menu: `useMenuModules`); imprime numa folha.
+- O texto está em `pages/ajuda/content.ts` com os nomes exactos dos botões: ao mudar um botão ou um fluxo, actualizar
+  o guia no mesmo trabalho.
+
+## §12 Avisos (toasts)
+- Um só desenho (`components/ui/toaster.tsx`, montado uma vez em `main.tsx`): ícone e cor pelo tipo, título
+  (Concluído · Não foi possível concluir · Atenção · Informação), mensagem, botão Fechar e barra do tempo que falta
+  (pára com o rato por cima). Topo direito; no telemóvel ocupa a largura do ecrã.
+- Nas páginas: `toast.success(…)`, `toast.error(…)`, `toast(…)` (informação) e `toastWarning(…)`. Nunca `icon:` nem
+  estilos próprios — o aspecto vem do kit. Erros ficam 7 s, avisos 6 s, informação 5 s, sucesso 4 s.
+- **Sem emojis em lado nenhum** (UI-06 verifica todos os ficheiros de `src/`), nem nos emails do servidor.
+
+## §9 Excepções
+Uma excepção tem de ser explícita e justificada na linha anterior:
+`{/* harness-allow: UI-04 barra de cobrança do POS: dois botões lado a lado também no telemóvel */}`

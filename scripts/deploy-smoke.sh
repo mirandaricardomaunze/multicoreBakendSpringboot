@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verificação pós-deploy do backend Multicore.
+# Verificação pós-deploy do Multicore (backend e aplicação web).
 # Uso:  ./scripts/deploy-smoke.sh [BASE_URL]      (default: http://localhost:8080)
 # Sai 0 se tudo OK; !=0 se algo falhar. Não precisa de credenciais.
 set -u
@@ -30,6 +30,20 @@ code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/portal/")
 check "/portal/ (portal do gestor)" "$code" "200"
 code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/loja/loja.js")
 check "/loja/loja.js (loja online)" "$code" "200"
+
+# 5) Aplicação web (React) servida pelo Caddy na raiz; uma rota da aplicação também abre (index.html).
+#    Directo no backend (:8080, sem Caddy) não existe: não se verifica.
+case "$BASE" in
+  *:8080*) echo "  --    aplicação web (só através do Caddy)" ;;
+  *)
+    body=$(curl -fsS "$BASE/" 2>/dev/null || echo "")
+    if echo "$body" | grep -q 'id="root"'; then echo "  OK    / (aplicação web)"; else echo "  FALHA / (aplicação web não respondeu)"; fail=1; fi
+    code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/comercial")
+    check "/comercial (rota da aplicação web)" "$code" "200"
+    code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/actuator/env")
+    check "/actuator/env continua fechado" "$code" "404"
+    ;;
+esac
 
 if [ "$fail" = "0" ]; then echo "== SMOKE OK =="; else echo "== SMOKE FALHOU =="; fi
 exit $fail
