@@ -119,7 +119,7 @@ public class InventoryCountingLifecycleService {
                     .filter(found -> found.getSession() != null && session.getId().equals(found.getSession().getId()))
                     .orElse(null);
         } else if (request.barcode() != null && !request.barcode().isBlank()) {
-            item = itemRepository.findBySessionIdAndBarcode(sessionId, request.barcode().trim()).orElse(null);
+            item = itemRepository.findInSessionByCode(sessionId, request.barcode().trim()).orElse(null);
         }
         if (item == null) {
             throw new BusinessRuleException("Item de inventário não encontrado para actualização.");

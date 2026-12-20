@@ -12,7 +12,9 @@ import mz.multicore.erp.modules.comercial.service.InvoiceLookup;
 import mz.multicore.erp.modules.comercial.service.InvoiceNoteLookup;
 import mz.multicore.erp.modules.comercial.service.OrderLookup;
 import mz.multicore.erp.modules.comercial.service.ReceiptLookup;
+import mz.multicore.erp.modules.inventory.model.InventoryPhysicalSession;
 import mz.multicore.erp.modules.inventory.model.StockTransfer;
+import mz.multicore.erp.modules.inventory.service.InventorySessionLookup;
 import mz.multicore.erp.modules.inventory.service.StockTransferLookup;
 import mz.multicore.erp.modules.movimentos.dto.MovimentoDTO;
 import mz.multicore.erp.modules.movimentos.dto.MovimentoTipo;
@@ -25,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import static mz.multicore.erp.modules.movimentos.service.InventoryMovimentoSummary.*;
 import static mz.multicore.erp.modules.movimentos.service.MovimentoSummarizer.*;
 
 /**
@@ -38,6 +41,7 @@ public class MovimentoCollector {
     private final InvoiceNoteLookup noteLookup;
     private final ReceiptLookup receiptLookup;
     private final StockTransferLookup stockTransferLookup;
+    private final InventorySessionLookup inventorySessionLookup;
 
     @Autowired
     public MovimentoCollector(
@@ -45,8 +49,10 @@ public class MovimentoCollector {
             OrderLookup orderLookup,
             InvoiceNoteLookup noteLookup,
             ReceiptLookup receiptLookup,
-            StockTransferLookup stockTransferLookup
+            StockTransferLookup stockTransferLookup,
+            InventorySessionLookup inventorySessionLookup
     ) {
+        this.inventorySessionLookup = inventorySessionLookup;
         this.invoiceLookup = invoiceLookup;
         this.orderLookup = orderLookup;
         this.noteLookup = noteLookup;
@@ -64,6 +70,7 @@ public class MovimentoCollector {
         collectDebitNotes(companyId, movimentos);
         collectReceipts(companyId, movimentos);
         collectTransfers(companyId, movimentos);
+        collectInventories(companyId, movimentos);
 
         return movimentos.stream()
                 .filter(m -> matchesQuery(m, query))
@@ -148,6 +155,19 @@ public class MovimentoCollector {
                     + " › " + (t.getDestinationWarehouse() != null ? t.getDestinationWarehouse().getName() : "-");
             out.add(new MovimentoDTO(MovimentoTipo.TRANSFERENCIA, t.getId(), t.getTransferNumber(), route, t.getTransferDate(),
                     statusName(t.getStatus()), BigDecimal.ZERO, summarizeTransfer(t), sumTransferQty(t), route));
+        }
+    }
+
+    /** Physical inventory sessions: the stock adjustments of a count are movements too ("cliente" shows the description). */
+    private void collectInventories(Long companyId, List<MovimentoDTO> out) {
+        if (inventorySessionLookup == null) return;
+        for (InventoryPhysicalSession s : inventorySessionLookup.listForCompany(companyId)) {
+            String wh = s.getWarehouse() != null ? s.getWarehouse().getName() : "—";
+            out.add(new MovimentoDTO(MovimentoTipo.INVENTARIO, s.getId(), s.getInventoryNumber(),
+                    s.getDescription() != null ? s.getDescription() : "Inventário físico",
+                    s.getEndDate() != null ? s.getEndDate() : s.getStartDate(), statusName(s.getStatus()),
+                    s.getNetFinancialImpact() != null ? s.getNetFinancialImpact() : BigDecimal.ZERO,
+                    summarizeInventory(s), sumInventoryQty(s), wh));
         }
     }
 

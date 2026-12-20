@@ -12,6 +12,8 @@ custa cada pão e deita fora as sobras sem registo.
 
 1. **Receitas** = as fichas técnicas (BOM) de sempre, tipo Produção Padrão e activas. O módulo não cria outro
    cadastro: o separador Receitas mostra-as e "Nova Receita" abre o mesmo formulário.
+   O vendedor lê as receitas (`GET /api/manufacturing/boms`, decisão 2026-12-20) para montar o plano; criar ou
+   alterar uma receita continua a ser da gestão.
 2. **Plano do dia** (`production_plans`, um por empresa, armazém e dia): receita e quantidade planeada. Uma linha
    já produzida não sai do plano.
 3. **Sugestão:** média vendida (faturas realizadas) no mesmo dia da semana nas últimas 4 semanas, arredondada

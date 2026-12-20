@@ -54,6 +54,33 @@ class InventoryCountingItemOwnershipTest {
         assertEquals(new BigDecimal("3"), item.getCountedQuantity());
     }
 
+    @Test
+    void recordCount_bySkuWhenNoBarcodeMatches_isRecorded() {
+        InventoryPhysicalSession mine = session(10L);
+        InventoryPhysicalItem item = item(502L, mine, "0");
+        when(queryService.getSessionEntity(10L, 1L)).thenReturn(mine);
+        when(itemRepository.findInSessionByCode(10L, "AGT-1")).thenCallRealMethod(); // barcode, then SKU
+        when(itemRepository.findBySessionIdAndBarcode(10L, "AGT-1")).thenReturn(Optional.empty());
+        when(itemRepository.findFirstBySessionIdAndProductCodeIgnoreCase(10L, "AGT-1")).thenReturn(Optional.of(item));
+        when(sessionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        service.recordCount(10L, new UpdateInventoryItemCountRequest(null, new BigDecimal("4"), " AGT-1 ", false, null), 1L);
+
+        assertEquals(new BigDecimal("4"), item.getCountedQuantity());
+    }
+
+    @Test
+    void recordCount_unknownCode_isRejected() {
+        when(queryService.getSessionEntity(10L, 1L)).thenReturn(session(10L));
+        when(itemRepository.findInSessionByCode(10L, "X")).thenCallRealMethod(); // barcode, then SKU
+        when(itemRepository.findBySessionIdAndBarcode(10L, "X")).thenReturn(Optional.empty());
+        when(itemRepository.findFirstBySessionIdAndProductCodeIgnoreCase(10L, "X")).thenReturn(Optional.empty());
+
+        assertThrows(BusinessRuleException.class,
+                () -> service.recordCount(10L, new UpdateInventoryItemCountRequest(null, BigDecimal.ONE, "X", false, null), 1L));
+        verify(itemRepository, never()).save(any());
+    }
+
     private static InventoryPhysicalSession session(Long id) {
         InventoryPhysicalSession session = new InventoryPhysicalSession();
         session.setId(id);

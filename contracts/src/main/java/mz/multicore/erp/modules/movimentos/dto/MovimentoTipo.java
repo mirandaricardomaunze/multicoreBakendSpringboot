@@ -14,7 +14,8 @@ public enum MovimentoTipo {
     NOTA_CREDITO("Nota de Crédito"),
     NOTA_DEBITO("Nota de Débito"),
     RECIBO("Recibo"),
-    TRANSFERENCIA("Transferência");
+    TRANSFERENCIA("Transferência"),
+    INVENTARIO("Inventário");
 
     private final String label;
 
