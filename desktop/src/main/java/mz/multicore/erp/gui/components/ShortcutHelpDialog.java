@@ -8,6 +8,7 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
@@ -21,15 +22,15 @@ import java.awt.event.KeyEvent;
 import java.util.List;
 
 /**
- * Visual dialog that shows the system and POS quick-shortcut guide.
- * Accessible via the F1 key or the help menu.
+ * Help (F1): the quick guide for a new store (docs/GUIA_RAPIDO_SPEC.md) and the system and POS keyboard shortcuts,
+ * in two tabs. Accessible via the F1 key or the global search ("ajuda", "guia").
  */
 public class ShortcutHelpDialog extends JDialog {
 
     public record ShortcutItem(String key, String description) {}
 
     public ShortcutHelpDialog(Window owner) {
-        super(owner, "Atalhos de Teclado (F1)", ModalityType.APPLICATION_MODAL);
+        super(owner, "Ajuda — Guia rápido e Atalhos de Teclado (F1)", ModalityType.APPLICATION_MODAL);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         // Room for both lists without scrolling; fitOnScreen still shrinks it on a small screen.
         setSize(900, 620);
@@ -43,9 +44,9 @@ public class ShortcutHelpDialog extends JDialog {
 
         // Header
         root.add(UIHelper.buildPremiumHeader(
-                "fas-keyboard",
-                "Guia de Atalhos de Teclado",
-                "Opere o Multicore ERP e o POS em alta velocidade apenas com o teclado."
+                "fas-life-ring",
+                "Ajuda do Multicore",
+                "Os primeiros passos na loja e os atalhos para trabalhar só com o teclado."
         ), BorderLayout.NORTH);
 
         // Content: 2 Cards (Sistema & Navegação | POS & Balcão)
@@ -77,11 +78,10 @@ public class ShortcutHelpDialog extends JDialog {
         cardsPanel.add(buildCategoryCard("Sistema & Navegação", "fas-compass", UIHelper.ACCENT_BLUE, generalShortcuts));
         cardsPanel.add(buildCategoryCard("Ponto de Venda (POS)", "fas-cash-register", UIHelper.APPROVED_GREEN, posShortcuts));
 
-        JScrollPane scrollPane = new JScrollPane(cardsPanel);
-        scrollPane.setOpaque(false);
-        scrollPane.getViewport().setOpaque(false);
-        scrollPane.setBorder(BorderFactory.createEmptyBorder());
-        root.add(scrollPane, BorderLayout.CENTER);
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.addTab("Guia rápido", UIHelper.icon("fas-book-open", 14), scrolled(new QuickGuidePanel()));
+        tabs.addTab("Atalhos de teclado", UIHelper.icon("fas-keyboard", 14), scrolled(cardsPanel));
+        root.add(tabs, BorderLayout.CENTER);
 
         // Footer Actions
         ModernButton closeBtn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Fechar (ESC)"));
@@ -97,6 +97,16 @@ public class ShortcutHelpDialog extends JDialog {
                 KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
                 JComponent.WHEN_IN_FOCUSED_WINDOW
         );
+    }
+
+    private static JScrollPane scrolled(JComponent content) {
+        JScrollPane scrollPane = new JScrollPane(content);
+        scrollPane.setOpaque(false);
+        scrollPane.getViewport().setOpaque(false);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder(Spacing.MD, 0, 0, 0));
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        return scrollPane;
     }
 
     public static void show(Window owner) {
