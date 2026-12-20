@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import static mz.multicore.erp.modules.movimentos.service.InventoryMovimentoSummary.*;
 import static mz.multicore.erp.modules.movimentos.service.MovimentoSummarizer.*;
 
 /**
