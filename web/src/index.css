@@ -1,0 +1,160 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Temas — valores de Theme.java e ThemeColors.java do desktop (CORES_TEMA_SPEC):
+ *   claro (Gray-100 / branco), escuro (Gray-900 / Gray-800), alto contraste (preto puro, bordas brancas, 7:1).
+ * Densidade — DENSIDADE_ESPACAMENTO_SPEC: Compacto ×0,90 (campo 32, linha 28), Padrão (38 / 36), Confortável ×1,15 (44 / 44).
+ */
+@layer base {
+  :root {
+    --bg: 243 244 246;
+    --card: 255 255 255;
+    --text: 31 41 55;
+    --muted: 107 114 128;
+    --grid: 226 232 240;
+    --thead: 241 245 249;
+    --row-alt: 248 250 252;
+    --field: 255 255 255;
+    --border: 203 213 225;
+    --selection: 219 234 254;
+    --chrome-bg: 255 255 255;
+    --chrome-border: 226 232 240;
+    --hairline: 226 232 240;
+    --outline: 203 213 225;
+    --text-soft: 100 116 139;
+    --subtle-fill: 241 245 249;
+
+    --control-h: 38px;
+    --row-h: 36px;
+    font-size: 14px;
+    color-scheme: light;
+  }
+  .dark {
+    --bg: 17 24 39;
+    --card: 31 41 55;
+    --text: 243 244 246;
+    --muted: 156 163 175;
+    --grid: 55 65 81;
+    --thead: 15 23 42;
+    --row-alt: 24 32 47;
+    --field: 31 41 55;
+    --border: 75 85 99;
+    --selection: 55 65 81;
+    --chrome-bg: 24 32 47;
+    --chrome-border: 45 55 72;
+    --hairline: 51 65 85;
+    --outline: 71 85 105;
+    --text-soft: 203 213 225;
+    --subtle-fill: 30 41 59;
+    color-scheme: dark;
+  }
+  /* Alto contraste: aplicado junto com .dark, para que as variantes dark: das páginas também se apliquem. */
+  .contrast {
+    --bg: 0 0 0;
+    --card: 10 10 10;
+    --text: 255 255 255;
+    --muted: 224 224 224;
+    --grid: 80 80 80;
+    --thead: 18 18 18;
+    --row-alt: 24 24 24;
+    --field: 0 0 0;
+    --border: 255 255 255;
+    --selection: 0 102 204;
+    --chrome-bg: 0 0 0;
+    --chrome-border: 255 255 255;
+    --hairline: 160 160 160;
+    --outline: 255 255 255;
+    --text-soft: 224 224 224;
+    --subtle-fill: 40 40 40;
+  }
+  .density-compact { --control-h: 32px; --row-h: 28px; font-size: 12.6px; }
+  .density-comfortable { --control-h: 44px; --row-h: 44px; font-size: 16.1px; }
+
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-app text-fg antialiased;
+    font-feature-settings: 'cv11', 'ss01', 'tnum';
+    /* Palavras longas (emails, NUIT, referências) quebram em vez de alargar cartões em ecrãs estreitos. */
+    overflow-wrap: break-word;
+  }
+  /* Alto contraste: o texto cinzento das páginas passa a ler-se a ≥ 7:1 */
+  .contrast [class*='text-slate-4'], .contrast [class*='text-slate-5'], .contrast [class*='text-gray-5'] { color: rgb(224 224 224) !important; }
+  .contrast [class*='bg-slate-8'], .contrast [class*='bg-slate-9'], .contrast [class*='bg-gray-8'] { background-color: rgb(10 10 10) !important; }
+  .contrast [class*='border-slate'] { border-color: rgb(255 255 255 / .6) !important; }
+
+  :focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .contrast :focus-visible { outline: 3px solid #ffd400; }
+
+  /* Scrollbars finas (SlimScrollBarUI: 6 px + 2 px) */
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--outline)) transparent; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgb(var(--outline)); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background: rgb(var(--muted)); background-clip: content-box; }
+
+  input[type='number']::-webkit-inner-spin-button { opacity: .5; }
+  input[type='date']::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .6; }
+  .dark input[type='date']::-webkit-calendar-picker-indicator { filter: invert(1); }
+}
+
+@layer components {
+  /* Campo canónico — 38 px (FORM_CONTROL_HEIGHT), igual à altura dos botões */
+  .field {
+    @apply h-control w-full rounded-control border border-line bg-field px-3 text-base text-fg sm:text-sm shadow-sm transition
+      placeholder:text-muted/80 hover:border-outline focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15
+      disabled:cursor-not-allowed disabled:bg-chrome-fill disabled:text-muted;
+  }
+  textarea.field { @apply h-auto py-2; }
+  /* Numa linha (flex), o campo sem largura explícita usa a largura do conteúdo em vez de 100% — assim selects e
+     inputs ficam lado a lado em vez de cada um ocupar a linha inteira. Especificidade (0,1,0): as utilidades
+     w-* / flex-1 continuam a mandar; em flex-col o alinhamento "stretch" continua a dar a largura toda. */
+  :where(.flex, .inline-flex) > .field:where(select, input:not([type=checkbox]):not([type=radio])) { width: auto; min-width: 9rem; }
+  /* Telemóvel: os campos de uma linha que quebra crescem e dividem a linha por igual (dois por linha). */
+  @media (max-width: 639px) {
+    :where(.flex-wrap) > .field:where(select, input:not([type=checkbox]):not([type=radio])) { flex: 1 1 10rem; }
+  }
+  /* Formulário canónico (WEB_UI_CONSISTENCY_SPEC §6): uma grelha de colunas iguais que se ajusta ao espaço —
+     uma coluna no telemóvel, duas no tablet, três a cinco no desktop. Todos os campos simples têm a mesma largura
+     (nem esticados a toda a largura, nem estreitos); larguras fixas (w-24, sm:w-64…) não valem dentro do formulário.
+     Áreas de texto, tabelas, avisos, listas, pickers e grupos ocupam a linha inteira; um campo pede a linha inteira
+     com a classe field-full. */
+  .form-flow { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--field-w)), 1fr)); align-items: start; align-content: start; gap: 0.75rem 1rem; --field-w: 12rem; }
+  .form-flow > * { grid-column: 1 / -1; min-width: 0; }
+  .form-flow > :is(input.field, select.field),
+  .form-flow > div:has(> :is(input.field, select.field)):not(:has(textarea, table, ul, button:not([aria-label]))) { grid-column: auto; width: auto; max-width: none; flex: none; }
+  .form-flow > .field-full { grid-column: 1 / -1 !important; }
+  /* Botão dentro do formulário (ex.: "Adicionar" numa linha de artigos): numa célula, alinhado com a base dos campos. */
+  .form-flow > button { grid-column: auto; align-self: end; justify-self: start; }
+  /* Ícones responsivos (WEB_UI_CONSISTENCY_SPEC §6): numa barra de acções .btn-collapse, abaixo de 640px os botões com
+     ícone e texto ficam só com o ícone (quadrados, da altura do campo); o texto continua acessível (sr-only) e na dica. */
+  @media (max-width: 639px) {
+    .btn-collapse button:has(> .btn-label) { width: var(--control-h, 2.5rem); padding-left: 0; padding-right: 0; gap: 0; }
+    .btn-collapse button > .btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .btn-collapse button:has(> .btn-label) > span:first-child > svg { width: 1.25rem; height: 1.25rem; }
+  }
+  .card { @apply rounded-card border border-hairline bg-surface shadow-card; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+/* Páginas antigas que usem slate/white directamente continuam coerentes com o tema */
+@layer utilities {
+  /* Espaço mínimo de 1rem por baixo, mais a área segura do iPhone quando existe (nunca 0, senão os botões colam ao fundo). */
+  .safe-bottom { padding-bottom: max(1rem, calc(env(safe-area-inset-bottom) + 0.5rem)); }
+}
+
+/* Avisos (components/ui/toaster.tsx): entrada/saída e barra do tempo que falta (pára com o rato por cima). */
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateX(16px) scale(0.98); } }
+@keyframes toast-progress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.animate-toast-in { animation: toast-in 180ms ease-out both; }
+.animate-toast-out { animation: toast-out 160ms ease-in both; }
+.toast-progress { animation-name: toast-progress; animation-timing-function: linear; animation-fill-mode: forwards; opacity: 0.7; }
+.app-toaster:hover .toast-progress { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .animate-toast-in, .animate-toast-out { animation: none; } }
+
+@media print {
+  aside, header, nav, .no-print { display: none !important; }
+  main { overflow: visible !important; padding: 0 !important; }
+}

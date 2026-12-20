@@ -18,3 +18,5 @@ logs/
 *.md
 docs/
 tasks/
+# A aplicação web tem a sua própria imagem (web/Dockerfile): fora do contexto do backend.
+web/

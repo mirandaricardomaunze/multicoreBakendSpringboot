@@ -1,0 +1,166 @@
+/** Regras do harness — uma responsabilidade por regra; o spec de cada uma está no campo `spec`. */
+const ARQ = 'docs/WEB_ARCHITECTURE_SPEC.md';
+const UI = 'docs/WEB_UI_CONSISTENCY_SPEC.md';
+
+const importsOf = (f) => [...f.text.matchAll(/^\s*(?:import|export)\b[^;]*?from\s+'([^']+)'/gms)].map((m) => ({ spec: m[1], line: f.text.slice(0, m.index).split('\n').length }));
+const moduleOf = (rel) => rel.match(/^pages\/([^/]+)\//)?.[1] ?? null;
+const lineAt = (f, idx) => f.text.slice(0, idx).split('\n').length;
+const FIELD_TAGS = /^(Input|Select|PeriodSelect|EntitySelect|WarehouseSelect|EmployeeSelect|SearchInput|CurrencyField)$/;
+
+/** Camadas e o que cada uma pode importar (ARQ §2). */
+const LAYERS = [
+  { name: 'pages', test: (r) => r.startsWith('pages/'), may: ['@/components/', '@/hooks/', '@/lib/', '@/api/', '@/auth/', '@/contracts/', '@/layout/'] },
+  { name: 'components/ui', test: (r) => r.startsWith('components/ui/'), may: ['@/lib/', '@/layout/modules'] },
+  { name: 'components/domain|sector', test: (r) => /^components\/(domain|sector)\//.test(r), may: ['@/components/', '@/hooks/', '@/lib/', '@/api/', '@/auth/', '@/contracts/'] },
+  { name: 'hooks', test: (r) => r.startsWith('hooks/'), may: ['@/hooks/', '@/lib/', '@/api/', '@/auth/', '@/contracts/'] },
+  { name: 'lib', test: (r) => r.startsWith('lib/'), may: ['@/lib/', '@/contracts/'] },
+  { name: 'api', test: (r) => r.startsWith('api/'), may: ['@/api/', '@/auth/', '@/contracts/', '@/lib/'] },
+];
+
+export const RULES = [
+  {
+    id: 'ARQ-01', spec: ARQ, title: 'Módulos de páginas não se importam entre si (só o próprio módulo ou camadas partilhadas)',
+    check({ files, report }) {
+      for (const f of files) {
+        const mod = moduleOf(f.rel); if (!mod) continue;
+        for (const { spec, line } of importsOf(f)) {
+          const other = spec.match(/^@\/pages\/([^/]+)/)?.[1] ?? (spec.startsWith('../') ? `${f.rel.split('/').slice(1, -1).concat(spec.split('/')).reduce((acc, p) => (p === '..' ? acc.slice(0, -1) : p === '.' ? acc : [...acc, p]), []).join('/')}`.split('/')[0] : null);
+          if (other && other !== mod) report(this, f, line, `pages/${mod} importa de pages/${other} ('${spec}') — mover o partilhado para components/domain, hooks ou lib`);
+        }
+      }
+    },
+  },
+  {
+    id: 'ARQ-02', spec: ARQ, title: 'Cada camada só importa das camadas permitidas',
+    check({ files, report }) {
+      for (const f of files) {
+        const layer = LAYERS.find((l) => l.test(f.rel)); if (!layer) continue;
+        for (const { spec, line } of importsOf(f)) {
+          if (!spec.startsWith('@/')) continue;
+          if (layer.name === 'pages' && spec.startsWith('@/pages/')) continue; // tratado por ARQ-01
+          if (!layer.may.some((p) => spec.startsWith(p))) report(this, f, line, `${layer.name} não pode importar '${spec}'`);
+        }
+      }
+    },
+  },
+  {
+    id: 'DRY-01', spec: ARQ, title: 'Ajudas canónicas definidas uma só vez (permissões, números, período, filtros, abas, menus)',
+    check({ files, report }) {
+      const CANON = { useIsAdmin: 'hooks/useAccess.ts', useIsManager: 'hooks/useAccess.ts', useCompanyId: 'hooks/useAccess.ts', useIsSeller: 'hooks/useAccess.ts',
+        toNum: 'lib/number.ts', round2: 'lib/number.ts', inPeriod: 'lib/period.ts', periodRange: 'lib/period.ts', matchesPeriod: 'lib/period.ts', PERIOD_OPTIONS: 'lib/period.ts',
+        FilterBar: 'components/ui/filters.tsx', Tabs: 'components/ui/tabs.tsx', Modal: 'components/ui/dialogs.tsx', ActionMenu: 'components/ui/menu.tsx', DataTable: 'components/ui/table.tsx' };
+      for (const f of files) {
+        for (const m of f.text.matchAll(/^(?:export\s+)?(?:function|const)\s+([A-Za-z_]\w*)\b/gm)) {
+          const home = CANON[m[1]];
+          if (home && f.rel !== home) report(this, f, lineAt(f, m.index), `'${m[1]}' redefinido — usar o de src/${home}`);
+        }
+      }
+    },
+  },
+  {
+    id: 'SRP-01', spec: ARQ, title: 'Ficheiros do kit de UI pequenos e com uma responsabilidade (≤ 300 linhas)',
+    check({ files, report }) {
+      for (const f of files) if (f.rel.startsWith('components/ui/') && f.lines.length > 300) report(this, f, 0, `${f.lines.length} linhas — dividir por responsabilidade`);
+    },
+  },
+  {
+    id: 'UI-01', spec: UI, title: 'Abas só através de <Tabs> (excesso vai para "Mais")',
+    check({ files, report }) {
+      for (const f of files) if (!f.rel.startsWith('components/ui/')) f.lines.forEach((l, i) => { if (/role=["']tab(list)?["']/.test(l)) report(this, f, i + 1, 'abas feitas à mão'); });
+    },
+  },
+  {
+    id: 'UI-02', spec: UI, title: 'Sem window.confirm/alert/prompt (usar ConfirmDialog/ReasonDialog/toast)',
+    check({ files, report }) {
+      for (const f of files) f.lines.forEach((l, i) => { if (/\b(window\.)?(confirm|alert|prompt)\(/.test(l) && !/\bon(Confirm)|\.confirm\(|Confirm\(/.test(l) && /window\.|^\s*(confirm|alert|prompt)\(/.test(l)) report(this, f, i + 1, l.trim().slice(0, 80)); });
+    },
+  },
+  {
+    id: 'UI-03', spec: UI, title: 'Campos com a altura canónica (sem h-N nem padding vertical próprio em campos)',
+    check({ ts, files, report }) {
+      // Pela árvore do TSX: o className pode estar noutra linha do elemento (a regra por linha deixava passar).
+      // Excepção: o POS (caixa táctil) usa campos maiores de propósito, para o dedo (POS_QUICK_TENDER_AND_KEYBADGE_SPEC).
+      for (const f of files) if ((f.rel.startsWith('pages/') || f.rel.startsWith('components/domain/')) && !f.rel.startsWith('pages/pos/')) {
+        if (!f.rel.endsWith('.tsx')) continue;
+        const src = f.ast();
+        const visit = (n) => {
+          if ((ts.isJsxSelfClosingElement(n) || ts.isJsxOpeningElement(n)) && FIELD_TAGS.test(n.tagName.getText())) {
+            for (const a of n.attributes.properties) {
+              if (!ts.isJsxAttribute(a) || a.name.getText() !== 'className' || !a.initializer) continue;
+              const cls = a.initializer.getText();
+              const bad = cls.match(/(?:^|[\s"'`])((?:h|min-h)-(?:\d+|\[[^\]]+\])|py-[\d.]+)(?=[\s"'`])/);
+              if (bad) report(this, f, lineAt(f, a.getStart()), `${n.tagName.getText()} com '${bad[1]}' (a altura vem do kit: h-control)`);
+            }
+          }
+          ts.forEachChild(n, visit);
+        };
+        visit(src);
+      }
+    },
+  },
+  {
+    id: 'UI-04', spec: UI, title: 'Grelhas de várias colunas são responsivas (grid-cols-N com prefixo sm:/md:/lg:)',
+    check({ files, report }) {
+      for (const f of files) if (f.rel.startsWith('pages/')) f.lines.forEach((l, i) => {
+        for (const m of l.matchAll(/className="([^"]*)"/g)) {
+          const cls = m[1];
+          if (/(^|\s)grid-cols-([2-9]|1[0-2])\b/.test(cls) && !/(^|\s)(sm|md|lg|xl):grid-cols-/.test(cls)) report(this, f, i + 1, `'${cls.slice(0, 60)}'`);
+        }
+      });
+    },
+  },
+  {
+    id: 'UI-05', spec: UI, title: 'Campos em linha: dois ou mais campos seguidos vivem em FilterBar, FormGrid ou .form-flow (nunca empilhados)',
+    check({ ts, files, report }) {
+      for (const f of files) {
+        if (!f.rel.startsWith('pages/') || !f.rel.endsWith('.tsx')) continue;
+        const src = f.ast();
+        const visit = (n) => {
+          if (ts.isJsxElement(n) && n.openingElement.tagName.getText() === 'div') {
+            const clsAttr = n.openingElement.attributes.properties.find((a) => a.name?.getText() === 'className');
+            const cls = clsAttr?.initializer?.getText() ?? '';
+            const fields = n.children.filter((c) => (ts.isJsxElement(c) || ts.isJsxSelfClosingElement(c))
+              && FIELD_TAGS.test((ts.isJsxElement(c) ? c.openingElement : c).tagName.getText()) && !/type="(checkbox|radio)"/.test(c.getText()));
+            if (fields.length >= 2 && !/\b(flex|grid|form-flow)\b/.test(cls)) report(this, f, src.getLineAndCharacterOfPosition(n.getStart()).line + 1, `${fields.length} campos empilhados em <div ${cls}>`);
+          }
+          ts.forEachChild(n, visit);
+        };
+        visit(src);
+      }
+    },
+  },
+  {
+    id: 'UI-08', spec: UI, title: 'Formulários só com a grelha canónica (FormGrid/.form-flow): sem grelhas de colunas feitas à mão nem larguras próprias',
+    check({ ts, files, report }) {
+      for (const f of files) {
+        if (!/^(pages|components\/(domain|sector))\//.test(f.rel) || !f.rel.endsWith('.tsx')) continue;
+        const src = f.ast();
+        const visit = (n) => {
+          if (ts.isJsxElement(n) && /^(div|fieldset|form)$/.test(n.openingElement.tagName.getText())) {
+            const cls = n.openingElement.attributes.properties.find((a) => a.name?.getText() === 'className')?.initializer?.getText() ?? '';
+            const fields = n.children.filter((c) => (ts.isJsxElement(c) || ts.isJsxSelfClosingElement(c))
+              && FIELD_TAGS.test((ts.isJsxElement(c) ? c.openingElement : c).tagName.getText()) && /\blabel=/.test(c.getText().slice(0, 400)));
+            if (fields.length >= 1 && /\bgrid-cols-/.test(cls)) report(this, f, src.getLineAndCharacterOfPosition(n.getStart()).line + 1, `campos numa grelha feita à mão (${cls.slice(0, 50)}) — usar <FormGrid>`);
+          }
+          ts.forEachChild(n, visit);
+        };
+        visit(src);
+        f.lines.forEach((l, i) => { if (/containerClassName="[^"]*\bcol-span-/.test(l)) report(this, f, i + 1, 'col-span no campo — usar containerClassName="field-full"'); });
+      }
+    },
+  },
+  {
+    id: 'UI-06', spec: UI, title: 'Sem emojis em nenhum ficheiro da aplicação (ícones do kit)',
+    check({ files, report }) {
+      // Nenhum emoji em lado nenhum do sistema (pedido do cliente): pictogramas, dingbats, ℹ, ▲▼, ⭐, ⏰ e o selector de emoji.
+      const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2139}\u{231A}-\u{23FF}\u{25A0}-\u{25FF}\u{FE0F}]/u;
+      for (const f of files) f.lines.forEach((l, i) => { if (EMOJI.test(l.replace(/\/\/.*$/, '')) && !/^\s*(\/\/|\*|\/\*)/.test(l)) report(this, f, i + 1, l.trim().slice(0, 80)); });
+    },
+  },
+  {
+    id: 'UI-07', spec: UI, title: 'Cabeçalho canónico: cada página de topo usa <PageHeader>',
+    check({ files, report }) {
+      for (const f of files) if (/^pages\/[^/]+\/index\.tsx$/.test(f.rel) && !/PageHeader/.test(f.text)) report(this, f, 0, 'página sem PageHeader');
+    },
+  },
+];

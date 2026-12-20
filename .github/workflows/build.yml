@@ -167,12 +167,30 @@ jobs:
             echo "::error::$(sed 's/%/%25/g' "$part" | awk '{printf "%s%%0A", $0}')"
           done
 
+  # Aplicação web (web/): TypeScript, harness da web (regras de UI e arquitectura) e build de produção.
+  # A mesma verificação corre dentro do web/Dockerfile no deploy; aqui falha antes de chegar ao VPS.
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+
   # Deploy puxado pelo VPS (DEPLOY_VPS_SPEC): o GitHub não entra no VPS. Aprova o commit empurrando-o
   # para o ramo "production"; o timer multicore-deploy do VPS instala-o em até ~2 min e publica o
   # resultado em /downloads/deploy-status.json. Aqui só se espera por esse resultado e corre-se o smoke.
   deploy-production:
     name: Deploy production VPS
-    needs: [build, dependency-vulnerabilities, postgres-parity]
+    needs: [build, web, dependency-vulnerabilities, postgres-parity]
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40

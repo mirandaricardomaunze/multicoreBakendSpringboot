@@ -21,8 +21,9 @@ class DeployComposeHarnessTest {
         Map<String, Object> compose = new Yaml().load(Files.readString(Path.of("../docker-compose.yml")));
         Map<String, Map<String, Object>> services = (Map<String, Map<String, Object>>) compose.get("services");
 
-        assertThat(services).containsOnlyKeys("db", "backend", "caddy");
+        assertThat(services).containsOnlyKeys("db", "backend", "web", "caddy");
         assertThat(services.get("db")).doesNotContainKey("ports");
+        assertThat(services.get("web")).doesNotContainKey("ports");
         assertThat(services.get("backend")).doesNotContainKey("ports");
         assertThat(services.get("caddy")).containsKey("ports");
     }
@@ -46,7 +47,7 @@ class DeployComposeHarnessTest {
     void webPagesAreRoutedAndCaddyfileIsApplied() throws Exception {
         String caddy = Files.readString(Path.of("../deployment/Caddyfile"));
         assertThat(caddy).contains("@webPages path /portal /portal/* /loja /loja/*", "handle @webPages");
-        // No loose prefix: /portalx and /lojax stay at 404.
+        // No loose prefix: /portalx and /lojax never reach the backend.
         assertThat(caddy).doesNotContain("/portal*", "/loja*");
 
         String deploy = Files.readString(Path.of("../scripts/vps-auto-deploy.sh"));
@@ -56,6 +57,30 @@ class DeployComposeHarnessTest {
 
         String smoke = Files.readString(Path.of("../scripts/deploy-smoke.sh"));
         assertThat(smoke).contains("$BASE/portal/", "$BASE/loja/loja.js");
+    }
+
+    @Test
+    @DisplayName("DC-05: a aplicação web é servida pelo Caddy na raiz, o resto do Actuator continua fechado e o smoke verifica-a")
+    @SuppressWarnings("unchecked")
+    void webAppIsServedAtTheRoot() throws Exception {
+        Map<String, Object> compose = new Yaml().load(Files.readString(Path.of("../docker-compose.yml")));
+        Map<String, Map<String, Object>> services = (Map<String, Map<String, Object>>) compose.get("services");
+        assertThat((Map<String, Object>) services.get("web").get("build")).containsEntry("context", "./web");
+        assertThat((List<String>) services.get("caddy").get("depends_on")).contains("backend", "web");
+
+        String caddy = Files.readString(Path.of("../deployment/Caddyfile"));
+        assertThat(caddy).contains("reverse_proxy web:80", "header_up -Origin",
+                "@privateActuator path /actuator /actuator/*");
+        // Private actuator must be matched before the web catch-all, otherwise /actuator/env would answer 200.
+        assertThat(caddy.indexOf("handle @privateActuator")).isLessThan(caddy.indexOf("reverse_proxy web:80"));
+
+        String dockerfile = Files.readString(Path.of("../web/Dockerfile"));
+        assertThat(dockerfile).contains("npm ci", "npm run build", "COPY --from=build /app/dist");
+        assertThat(Files.readString(Path.of("../web/deploy/nginx.conf"))).contains("try_files $uri /index.html")
+                .doesNotContain("proxy_pass");
+
+        String smoke = Files.readString(Path.of("../scripts/deploy-smoke.sh"));
+        assertThat(smoke).contains("$BASE/comercial", "$BASE/actuator/env", "id=\"root\"");
     }
 
     @Test
