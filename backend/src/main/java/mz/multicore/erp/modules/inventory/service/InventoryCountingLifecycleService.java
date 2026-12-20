@@ -119,11 +119,7 @@ public class InventoryCountingLifecycleService {
                     .filter(found -> found.getSession() != null && session.getId().equals(found.getSession().getId()))
                     .orElse(null);
         } else if (request.barcode() != null && !request.barcode().isBlank()) {
-            // Barcode first; the field also takes the SKU, so products without a barcode can be counted.
-            String code = request.barcode().trim();
-            item = itemRepository.findBySessionIdAndBarcode(sessionId, code)
-                    .or(() -> itemRepository.findFirstBySessionIdAndProductCodeIgnoreCase(sessionId, code))
-                    .orElse(null);
+            item = itemRepository.findInSessionByCode(sessionId, request.barcode().trim()).orElse(null);
         }
         if (item == null) {
             throw new BusinessRuleException("Item de inventário não encontrado para actualização.");

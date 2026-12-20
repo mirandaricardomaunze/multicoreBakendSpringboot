@@ -18,4 +18,10 @@ public interface InventoryPhysicalItemRepository extends JpaRepository<Inventory
 
     /** The scanned code may be the product's SKU (the item's productCode) when it has no barcode. */
     Optional<InventoryPhysicalItem> findFirstBySessionIdAndProductCodeIgnoreCase(Long sessionId, String productCode);
+
+    /** Item of the session for a scanned code: barcode first, then the SKU, so products without a barcode can be counted. */
+    default Optional<InventoryPhysicalItem> findInSessionByCode(Long sessionId, String code) {
+        return findBySessionIdAndBarcode(sessionId, code)
+                .or(() -> findFirstBySessionIdAndProductCodeIgnoreCase(sessionId, code));
+    }
 }
