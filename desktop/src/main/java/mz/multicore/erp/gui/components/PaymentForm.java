@@ -17,7 +17,8 @@ import java.util.List;
 
 /**
  * The fields of every "receive a payment" dialog, built once: method, treasury account (picked from the method: cash
- * goes to a cash account, anything else to the bank), amount and an optional reference, above a summary of the
+ * goes to a cash account, anything else to the bank), amount and a reference (required for M-Pesa and e-Mola, where
+ * the cashier's check of the customer's SMS is the only proof; POS_PRE_PILOTO_SPEC PP-05), above a summary of the
  * document being paid. The invoice-in-debt and the receipt dialogs used to build their own forms, with different
  * fields, order and words (docs/PAGAMENTOS_DIALOGO_SPEC.md, PG-02 to PG-04).
  */
@@ -42,10 +43,13 @@ public final class PaymentForm {
         this.reference = withReference ? new JTextField() : null;
         if (reference != null) {
             UIHelper.styleTextField(reference);
-            reference.putClientProperty("JTextField.placeholderText", "Opcional: nº do talão");
         }
-        method.addActionListener(e -> pickAccountForMethod());
+        method.addActionListener(e -> {
+            pickAccountForMethod();
+            showReferenceHint();
+        });
         pickAccountForMethod();
+        showReferenceHint();
     }
 
     public static PaymentForm create(List<TreasuryAccountDTO> accounts, BigDecimal suggested, boolean withReference,
@@ -113,10 +117,27 @@ public final class PaymentForm {
         return value;
     }
 
+    /** The reference, or null when empty; refused on the field when M-Pesa or e-Mola is chosen without one. */
     public String referenceOrNull() {
         if (reference == null) return null;
         String text = reference.getText().trim();
+        if (text.isEmpty() && isMobileWallet()) {
+            throw FieldValidationException.of(reference,
+                    "Confira o comprovativo do cliente e indique a referência do pagamento.");
+        }
         return text.isEmpty() ? null : text;
+    }
+
+    private boolean isMobileWallet() {
+        Object selected = method.getSelectedItem();
+        return selected == PaymentMethods.Method.MPESA || selected == PaymentMethods.Method.EMOLA;
+    }
+
+    private void showReferenceHint() {
+        if (reference == null) return;
+        reference.putClientProperty("JTextField.placeholderText",
+                isMobileWallet() ? "Obrigatória: referência do SMS do cliente" : "Opcional: nº do talão");
+        reference.repaint();
     }
 
     private void pickAccountForMethod() {

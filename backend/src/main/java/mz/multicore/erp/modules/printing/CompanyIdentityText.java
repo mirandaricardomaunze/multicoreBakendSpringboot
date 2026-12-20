@@ -83,13 +83,11 @@ public final class CompanyIdentityText {
         return has(name) ? name.trim() : fallback;
     }
 
-    /** True when {@code name} ends with {@code word} as a whole word, ignoring case and a final full stop. */
+    /** True when {@code name} ends with {@code word} as a whole word, ignoring case and full stops ("S.A." is "SA"). */
     static boolean endsWithWord(String name, String word) {
         if (!has(name)) return false;
-        String trimmed = name.trim();
-        if (trimmed.endsWith(".")) trimmed = trimmed.substring(0, trimmed.length() - 1);
-        String lower = trimmed.toLowerCase(java.util.Locale.ROOT);
-        String suffix = word.toLowerCase(java.util.Locale.ROOT);
+        String lower = name.trim().replace(".", "").toLowerCase(java.util.Locale.ROOT);
+        String suffix = word.replace(".", "").toLowerCase(java.util.Locale.ROOT);
         if (!lower.endsWith(suffix)) return false;
         int before = lower.length() - suffix.length() - 1;
         return before < 0 || !Character.isLetterOrDigit(lower.charAt(before));
