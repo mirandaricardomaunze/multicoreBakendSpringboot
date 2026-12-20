@@ -33,7 +33,7 @@ public class MovimentosService {
             OrderLookup orderLookup,
             InvoiceNoteLookup noteLookup
     ) {
-        this(new MovimentoCollector(invoiceLookup, orderLookup, noteLookup, null, null));
+        this(new MovimentoCollector(invoiceLookup, orderLookup, noteLookup, null, null, null));
     }
 
     public MovimentosService(
@@ -43,7 +43,7 @@ public class MovimentosService {
             ReceiptLookup receiptLookup,
             StockTransferLookup stockTransferLookup
     ) {
-        this(new MovimentoCollector(invoiceLookup, orderLookup, noteLookup, receiptLookup, stockTransferLookup));
+        this(new MovimentoCollector(invoiceLookup, orderLookup, noteLookup, receiptLookup, stockTransferLookup, null));
     }
 
     /**

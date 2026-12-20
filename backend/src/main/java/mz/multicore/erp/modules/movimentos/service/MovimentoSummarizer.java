@@ -14,6 +14,8 @@ import mz.multicore.erp.modules.comercial.model.OrderLine;
 import mz.multicore.erp.modules.comercial.model.Quotation;
 import mz.multicore.erp.modules.comercial.model.QuotationLine;
 import mz.multicore.erp.modules.comercial.service.WalkInClientProvider;
+import mz.multicore.erp.modules.inventory.model.InventoryPhysicalItem;
+import mz.multicore.erp.modules.inventory.model.InventoryPhysicalSession;
 import mz.multicore.erp.modules.inventory.model.StockTransfer;
 import mz.multicore.erp.modules.inventory.model.StockTransferLine;
 
@@ -100,6 +102,25 @@ public final class MovimentoSummarizer {
                 .filter(s -> s != null && !s.isBlank())
                 .distinct()
                 .collect(Collectors.joining(", "));
+    }
+
+    /** Adjusted articles with their signed difference, e.g. "Arroz (+2), Açúcar (-1)"; uncounted or equal ones are left out. */
+    public static String summarizeInventory(InventoryPhysicalSession s) {
+        if (s == null || s.getItems() == null) return "";
+        return s.getItems().stream()
+                .filter(i -> i.adjustmentQuantity() != null && i.adjustmentQuantity().signum() != 0)
+                .map(i -> i.getProductName() + " (" + (i.adjustmentQuantity().signum() > 0 ? "+" : "")
+                        + i.adjustmentQuantity().stripTrailingZeros().toPlainString() + ")")
+                .collect(Collectors.joining(", "));
+    }
+
+    /** Net stock adjustment of the session (surpluses minus shortages of the counted articles). */
+    public static BigDecimal sumInventoryQty(InventoryPhysicalSession s) {
+        if (s == null || s.getItems() == null) return BigDecimal.ZERO;
+        return s.getItems().stream()
+                .map(InventoryPhysicalItem::adjustmentQuantity)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public static BigDecimal sumInvoiceQty(Invoice inv) {

@@ -192,6 +192,49 @@ class MovimentosServiceTest {
                 && m.cliente().contains("Armazém Central › Loja Baixa")));
     }
 
+    @Test
+    void listar_incluiInventarioFisicoComOAcerto() {
+        var sessionRepo = mock(mz.multicore.erp.modules.inventory.repository.InventoryPhysicalSessionRepository.class);
+        var collector = new MovimentoCollector(
+                new mz.multicore.erp.modules.comercial.service.InvoiceLookup(invoiceRepository), orderLookup(),
+                new mz.multicore.erp.modules.comercial.service.InvoiceNoteLookup(creditNoteRepository, debitNoteRepository),
+                null, null, new mz.multicore.erp.modules.inventory.service.InventorySessionLookup(sessionRepo));
+        var fullService = new MovimentosService(collector);
+
+        var wh = new mz.multicore.erp.modules.inventory.model.Warehouse();
+        wh.setName("Armazém Central");
+        var session = new mz.multicore.erp.modules.inventory.model.InventoryPhysicalSession();
+        session.setInventoryNumber("INV-2026/001");
+        session.setDescription("Inventário de Dezembro");
+        session.setWarehouse(wh);
+        session.setStatus(mz.multicore.erp.modules.inventory.dto.InventoryStatus.CLOSED);
+        session.setEndDate(days(1));
+        session.setNetFinancialImpact(new BigDecimal("90.00"));
+        session.getItems().add(countedItem("Arroz", "10", "12"));   // +2
+        session.getItems().add(countedItem("Açúcar", "5", "4"));    // -1
+        session.getItems().add(countedItem("Sal", "3", "3"));       // sem acerto
+        when(sessionRepo.findByCompanyIdOrderByCreatedAtDesc(COMPANY_ID)).thenReturn(List.of(session));
+
+        List<MovimentoDTO> r = fullService.listar(COMPANY_ID, "inv-2026", null, null);
+
+        assertEquals(1, r.size());
+        MovimentoDTO m = r.get(0);
+        assertEquals(MovimentoTipo.INVENTARIO, m.tipo());
+        assertEquals("Inventário de Dezembro", m.cliente());
+        assertEquals("Armazém Central", m.armazem());
+        assertEquals("Arroz (+2), Açúcar (-1)", m.artigos());
+        assertEquals(0, new BigDecimal("1").compareTo(m.quantidade()));
+        assertEquals(0, new BigDecimal("90.00").compareTo(m.total()));
+    }
+
+    private static mz.multicore.erp.modules.inventory.model.InventoryPhysicalItem countedItem(String name, String expected, String counted) {
+        var item = new mz.multicore.erp.modules.inventory.model.InventoryPhysicalItem();
+        item.setProductName(name);
+        item.setExpectedQuantity(new BigDecimal(expected));
+        item.markCounted(new BigDecimal(counted), "agente", LocalDateTime.now());
+        return item;
+    }
+
     // ---- builders ----
 
     private static LocalDateTime days(int d) {
