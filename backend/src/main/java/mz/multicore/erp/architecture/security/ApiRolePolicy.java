@@ -99,6 +99,11 @@ public final class ApiRolePolicy {
             // the HR services filter to the employee linked to the account.
             return !normalized.isBlank();
         }
+        if ("GET".equalsIgnoreCase(method) && uri.matches("/api/manufacturing/boms(/[0-9]+)?")) {
+            // PLANO_PRODUCAO_SPEC (decision 2026-12-20): the production plan is for sellers and is built from the recipes
+            // (BOMs), so a seller reads them; creating or changing a recipe stays with management.
+            return manager || "SELLER".equals(normalized);
+        }
         if (MANAGER_AREAS.stream().anyMatch(area -> matches(uri, area))) {
             return manager;
         }

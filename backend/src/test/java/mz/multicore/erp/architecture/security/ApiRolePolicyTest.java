@@ -95,4 +95,15 @@ class ApiRolePolicyTest {
         assertFalse(ApiRolePolicy.allows("SELLER", "POST", "/api/hr/payslips/3/mark-paid"));
         assertFalse(ApiRolePolicy.allows("", "GET", "/api/hr/payslips"));
     }
+
+    @Test
+    void seller_readsRecipesForTheProductionPlan_butDoesNotChangeThem() {
+        assertTrue(ApiRolePolicy.allows("SELLER", "GET", "/api/manufacturing/boms"));
+        assertTrue(ApiRolePolicy.allows("SELLER", "GET", "/api/manufacturing/boms/7"));
+        assertFalse(ApiRolePolicy.allows("SELLER", "POST", "/api/manufacturing/boms"));
+        assertFalse(ApiRolePolicy.allows("SELLER", "PUT", "/api/manufacturing/boms/7"));
+        assertFalse(ApiRolePolicy.allows("SELLER", "GET", "/api/manufacturing/orders"));
+        assertFalse(ApiRolePolicy.allows("EMPLOYEE", "GET", "/api/manufacturing/boms"));
+        assertTrue(ApiRolePolicy.allows("MANAGER", "GET", "/api/manufacturing/boms"));
+    }
 }
