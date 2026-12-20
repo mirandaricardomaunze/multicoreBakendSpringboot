@@ -77,7 +77,10 @@ deploy() {
     git checkout --force main
     git reset --hard "$target"
     test "$(git rev-parse HEAD)" = "$target"
-    env GIT_COMMIT="$target" docker compose up -d --build </dev/null
+    # Uma imagem de cada vez (Maven e Node ao mesmo tempo esgotavam a memória do VPS) e antes de
+    # mexer nos contentores: se o build falhar, a versão em produção continua no ar.
+    env GIT_COMMIT="$target" COMPOSE_PARALLEL_LIMIT=1 docker compose build </dev/null
+    env GIT_COMMIT="$target" docker compose up -d </dev/null
     # O Caddyfile entra como ficheiro montado: o git reset troca o ficheiro e o "up -d" não recria o
     # Caddy, que ficava com o Caddyfile antigo. Se o que o Caddy lê difere do repositório, recria-o.
     # Antes de recriar, valida o Caddyfile num contentor sem rede: com erro, o Caddy antigo continua no ar.

@@ -146,4 +146,22 @@ class DeployComposeHarnessTest {
         String installer = Files.readString(Path.of("../scripts/instalar-deploy-automatico.sh"));
         assertThat(installer).contains("multicore-deploy.timer", "OnUnitInactiveSec=2min", "scripts/vps-auto-deploy.sh");
     }
+
+    @Test
+    @DisplayName("DC-08: cada serviço tem tecto de memória, o heap do Java é relativo a ele e os builds não correm em paralelo")
+    @SuppressWarnings("unchecked")
+    void everyServiceHasAMemoryCeiling() throws Exception {
+        // 2026-12-20: production stopped answering HTTP and SSH right after a deploy. Without a ceiling the
+        // JVM took 75% of the whole VPS and a build or a spike starved the machine.
+        Map<String, Object> compose = new Yaml().load(Files.readString(Path.of("../docker-compose.yml")));
+        Map<String, Map<String, Object>> services = (Map<String, Map<String, Object>>) compose.get("services");
+        services.forEach((name, service) -> assertThat(service).as(name).containsKey("mem_limit"));
+
+        String backend = Files.readString(Path.of("../deployment/Dockerfile"));
+        assertThat(backend).contains("MaxRAMPercentage=70", "MAVEN_OPTS=\"-Xmx");
+        assertThat(Files.readString(Path.of("../web/Dockerfile"))).contains("--max-old-space-size=");
+
+        String deploy = Files.readString(Path.of("../scripts/vps-auto-deploy.sh"));
+        assertThat(deploy).contains("COMPOSE_PARALLEL_LIMIT=1 docker compose build").doesNotContain("up -d --build");
+    }
 }

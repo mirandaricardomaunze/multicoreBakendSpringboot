@@ -9,6 +9,8 @@
 
 # ---- Build ----
 FROM maven:3.9-eclipse-temurin-21 AS build
+# O build corre no VPS ao lado do backend em produção: heap do Maven limitado.
+ENV MAVEN_OPTS="-Xmx768m"
 WORKDIR /app
 COPY pom.xml .
 COPY contracts/pom.xml contracts/pom.xml
@@ -46,8 +48,9 @@ RUN mkdir -p /app/backups && chown -R appuser:appuser /app
 USER appuser
 
 EXPOSE 8080
-# Limita o heap à RAM do container (evita OOM-kill em VPS pequenos).
-ENV JAVA_OPTS="-XX:MaxRAMPercentage=75 -Djava.security.egd=file:/dev/./urandom"
+# Heap = 70% do tecto do contentor (mem_limit do docker-compose.yml); o resto fica para metaspace,
+# threads e o pg_dump do backup. Sem tecto no compose isto seria 70% da RAM do VPS inteiro.
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -Djava.security.egd=file:/dev/./urandom"
 
 # Health check via Actuator (só o endpoint /actuator/health está exposto).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=5 \
