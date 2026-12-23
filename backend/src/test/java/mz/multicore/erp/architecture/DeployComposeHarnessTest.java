@@ -148,6 +148,19 @@ class DeployComposeHarnessTest {
     }
 
     @Test
+    @DisplayName("DC-10: a aplicação web tem CSP sem scripts de fora e o site tem Referrer-Policy e Permissions-Policy")
+    void webAppHasSecurityHeaders() throws Exception {
+        String caddy = Files.readString(Path.of("../deployment/Caddyfile"));
+        String webHandle = caddy.substring(caddy.indexOf("\thandle {"), caddy.indexOf("reverse_proxy web:80"));
+        assertThat(webHandle).contains("header Content-Security-Policy", "script-src 'self';", "frame-ancestors 'none'",
+                "object-src 'self' blob:", "base-uri 'self'");
+        // No inline or remote scripts: that is what the CSP protects against.
+        assertThat(webHandle).doesNotContain("'unsafe-eval'", "script-src 'self' 'unsafe-inline'", "http:", "https:");
+        // Site-wide, but only when absent: the portal and the shop keep the stricter headers the backend writes.
+        assertThat(caddy).contains("?Referrer-Policy \"strict-origin-when-cross-origin\"", "?Permissions-Policy \"camera=()");
+    }
+
+    @Test
     @DisplayName("DC-09: o www do domínio reencaminha para o domínio principal")
     void wwwRedirectsToTheMainDomain() throws Exception {
         String caddy = Files.readString(Path.of("../deployment/Caddyfile"));
