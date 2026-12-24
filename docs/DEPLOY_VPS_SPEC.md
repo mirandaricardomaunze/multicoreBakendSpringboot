@@ -115,6 +115,11 @@ até 16 min (VPS ligado, carga baixa, `fail2ban` sem banimentos) e o deploy por 
    se o ramo `production` aponta para um commit diferente do que está a correr, faz `git reset`,
    `docker compose build` (uma imagem de cada vez) e `up -d`, recria o Caddy se o Caddyfile mudou, espera pelo backend saudável e
    corre o smoke. Um deploy de cada vez (`flock`); um commit que falhou volta a ser tentado passados 30 min.
+   **Reversão (2026-12-24):** antes do build, as imagens em produção ficam marcadas `:previous`. Se a versão
+   nova já trocou os contentores e falha no arranque ou no smoke, o script volta sozinho ao commit e às imagens
+   anteriores, e corre o smoke dessa versão. Publica `failed` para o commit novo na mesma, para o CI falhar. Não
+   reverte quando a versão nova traz ficheiros novos em `db/migration`: o backend antigo podia não aceitar o
+   esquema novo. O registo (`data/deploy/last.log`) acaba em `== REVERTIDO para <commit> ==` quando reverteu.
 3. O resultado fica em `data/downloads/deploy-status.json` (commit, estado e hora; público em
    `/downloads/deploy-status.json`) e o registo completo em `data/deploy/last.log`, só no VPS.
 4. O job do CI espera até 30 min por `"status":"ok"` com o seu commit e corre o smoke por HTTPS. Se a
