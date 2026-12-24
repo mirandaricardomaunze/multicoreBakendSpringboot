@@ -9,7 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
   HiOutlineArrowRightOnRectangle, HiOutlineBars3, HiOutlineChevronDoubleLeft, HiOutlineChevronDoubleRight, HiOutlineMagnifyingGlass,
-  HiOutlineBuildingOffice2, HiOutlineStar, HiStar, HiOutlineBell, HiOutlineQuestionMarkCircle, HiChevronRight, HiOutlineUserCircle, HiOutlineSwatch,
+  HiOutlineBuildingOffice2, HiOutlineStar, HiStar, HiOutlineBell, HiOutlineQuestionMarkCircle, HiChevronRight, HiOutlineUserCircle,
   HiOutlineAdjustmentsHorizontal, HiOutlineClock, HiOutlineXMark, HiChevronUpDown, HiCheck, HiOutlineSun, HiOutlineMoon, HiOutlineEye,
 } from 'react-icons/hi2';
 import { useActiveCompany, useActiveRole, useSession } from '@/auth/session';
@@ -184,7 +184,7 @@ export default function AppLayout() {
 
           {allowed.has('ajuda') && <IconButton label="Guia rápido" onClick={() => navigate('/ajuda')}><HiOutlineQuestionMarkCircle /></IconButton>}
           {allowed.has('notifications') && <IconButton label="Notificações" onClick={() => navigate('/notifications')}><HiOutlineBell /></IconButton>}
-          <IconButton label={`Tema: ${THEME_LABELS[prefs.theme]}`} onClick={prefs.cycleTheme}><HiOutlineSwatch /></IconButton>
+          <IconButton label={`Tema: ${THEME_LABELS[prefs.theme]} (clique para mudar)`} onClick={prefs.cycleTheme}>{THEME_ICONS[prefs.theme]}</IconButton>
 
           <UserMenu onLogout={doLogout} onProfile={allowed.has('meu-perfil') ? () => navigate('/meu-perfil') : undefined} />
         </header>
