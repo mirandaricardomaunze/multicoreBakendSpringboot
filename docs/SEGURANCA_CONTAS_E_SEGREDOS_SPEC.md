@@ -65,6 +65,9 @@ credenciais previsíveis, anexos clínicos em claro, sessões sem limite e conta
 - Códigos TOTP de 6 dígitos, compatíveis com Google Authenticator e semelhantes.
 - Obrigatória em produção para administradores e plataforma (`security.two-factor.required`).
 - A chave é mostrada no primeiro login. Até confirmar um código, a sessão fica restrita.
+- Cada código serve uma só vez, incluindo o da configuração. Por isso a web e o desktop nunca reenviam um
+  código: depois de confirmar a configuração ou de trocar a senha, entram de novo sem código e pedem o
+  seguinte à pessoa (SC-36).
 - O segredo é guardado cifrado com `ATTACHMENT_KEY`.
 - Telemóvel perdido: a plataforma repõe, e o titular configura de novo.
 
@@ -131,6 +134,7 @@ credenciais previsíveis, anexos clínicos em claro, sessões sem limite e conta
 | SC-33 | Sessão aberta, servidor reiniciado | Continua válida, com a mesma validade e restrição |
 | SC-34 | Ler a tabela de sessões | Só o hash do token; o token não aparece |
 | SC-35 | Terminar sessões noutra instância | Recusadas também nesta |
+| SC-36 | Primeiro login de administrador; troca de senha com 2FA | O cliente pede o código seguinte, não reenvia o gasto |
 
 Testes: `SharedAccountSecurityHarnessTest`, `SessionAndLoginLimitsHarnessTest`, `PersistentAuthSessionHarnessTest`,
 `MandatorySecurityHarnessTest`, `PreProductionSecurityHarnessTest` e `BackupAtRestHarnessTest`.
