@@ -31,7 +31,10 @@ montado não é relido sozinho) e o smoke test confirma que `/portal/` e `/loja/
 
 **Aplicação web (2026-12-20):** a aplicação React (`web/`) é o serviço `web` do compose — nginx com os ficheiros
 estáticos, **sem portas publicadas**. O Caddy envia para lá tudo o que não é `/api`, `/portal`, `/loja`,
-`/downloads` nem `/actuator/health`, por isso a aplicação abre na **raiz do domínio** (`https://$DOMAIN/`). O resto
+`/downloads` nem `/actuator/health`. Desde 2026-12-24 a **raiz do domínio** (`https://$DOMAIN/`) é a página pública
+(`web/index.html`, só HTML e CSS, sem scripts nem formulários) e a aplicação abre em **`/app/`** (`web/app/index.html`,
+`BrowserRouter basename="/app"`); os endereços antigos da aplicação (`/dashboard`, `/pos`...) passam para `/app/...`
+com 301 (`web/deploy/nginx.conf`). O resto
 do `/actuator` tem uma regra própria (404) antes desse encaminhamento. Nos pedidos `/api` o Caddy retira o cabeçalho
 `Origin`: a web está no mesmo domínio, mas o backend vê HTTP interno e o Spring trataria o pedido como CORS de outra
 origem; um site estranho continua bloqueado pelo browser (a resposta não autoriza a origem). O `docker compose up -d

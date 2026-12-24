@@ -1,0 +1,9 @@
+/* Página pública (index.html), com Tailwind próprio: não carrega o CSS da aplicação. */
+@config "../../tailwind.landing.config.js";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.dots { background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px; }

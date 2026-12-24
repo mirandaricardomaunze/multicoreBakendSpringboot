@@ -14,7 +14,7 @@ import { cli, launch, login, problemCollector, ROOT, sleep, stampNow, writeGalle
 import { HELPERS, TOAST_SPY } from './ui-helpers.mjs';
 
 const { opt } = cli();
-const BASE = opt('base') ?? process.env.AGENT_BASE ?? 'http://localhost:5173';
+const BASE = opt('base') ?? process.env.AGENT_BASE ?? 'http://localhost:5173/app';
 const ALL = { desktop: { name: 'desktop', width: 1366, height: 900 }, tablet: { name: 'tablet', width: 820, height: 1180 }, mobile: { name: 'mobile', width: 390, height: 844 } };
 const VIEWPORTS = (opt('viewports')?.split(',') ?? ['desktop', 'mobile']).map((v) => ALL[v]).filter(Boolean);
 const ONLY = opt('only')?.split(',');

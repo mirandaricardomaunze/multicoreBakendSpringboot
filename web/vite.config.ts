@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, type ProxyOptions } from 'vite';
+import { defineConfig, loadEnv, type ProxyOptions, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 
@@ -18,10 +18,30 @@ export default defineConfig(({ mode }) => {
     },
   };
   return {
-    plugins: [react()],
+    plugins: [react(), appFallback()],
     resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
     server: { port: 5173, proxy: { '/api': apiProxy } },
     preview: { port: 4173, proxy: { '/api': apiProxy } },
-    build: { sourcemap: false, chunkSizeWarningLimit: 1500 },
+    build: {
+      sourcemap: false,
+      chunkSizeWarningLimit: 1500,
+      // Duas páginas: a pública (index.html, só HTML e CSS) e a aplicação (app/index.html), servida em /app/.
+      rollupOptions: { input: { publica: path.resolve(__dirname, 'index.html'), app: path.resolve(__dirname, 'app/index.html') } },
+    },
   };
 });
+
+/** Em desenvolvimento, /app e qualquer rota /app/... abrem a aplicação (em produção faz isto o nginx). */
+function appFallback(): Plugin {
+  const rewrite = (req: { url?: string }, _res: unknown, next: () => void) => {
+    const url = req.url ?? '';
+    const pathOnly = url.split('?')[0];
+    if (pathOnly === '/app' || (pathOnly.startsWith('/app/') && !pathOnly.slice(5).includes('.'))) req.url = '/app/index.html';
+    next();
+  };
+  return {
+    name: 'multicore-app-fallback',
+    configureServer: (server) => { server.middlewares.use(rewrite); },
+    configurePreviewServer: (server) => { server.middlewares.use(rewrite); },
+  };
+}

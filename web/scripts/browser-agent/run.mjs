@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { cli, launch, login, problemCollector, ROOT, setTheme, sleep, stampNow, writeGallery } from './browser.mjs';
 
 const { flag, opt } = cli();
-const BASE = opt('base') ?? process.env.AGENT_BASE ?? 'http://localhost:5173';
+const BASE = opt('base') ?? process.env.AGENT_BASE ?? 'http://localhost:5173/app';
 
 /** Módulos (cards) lidos do registo de módulos — a mesma fonte que o menu usa. */
 const MODULES = [...readFileSync(join(ROOT, 'src/layout/modules.tsx'), 'utf8').matchAll(/^\s*(?:[a-z_-]+|'[a-z_-]+'): \{ card: '([a-z_-]+)'/gm)].map((m) => m[1]);
