@@ -89,6 +89,14 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
   saída). O `<Toaster>` e o `useToaster()` usam as mesmas `TOAST_OPTIONS`: cada um marca os seus temporizadores.
 - **Sem emojis em lado nenhum** (UI-06 verifica todos os ficheiros de `src/`), nem nos emails do servidor.
 
+## §13 Pedidos ao servidor (feedback e tempo limite)
+- Cada botão que grava usa `loading` (gira e fica bloqueado); cada lista usa `loading`/`QueryState` ("A carregar…").
+- Indicador global (`components/domain/RequestActivityBar.tsx`, montado em `main.tsx`), alimentado por `api/activity.ts`:
+  barra laranja no topo quando há pedido em curso há mais de 400 ms; aos 10 s, "O servidor está a demorar, aguarde…".
+- Tempo limite no `api/http.ts`: 30 s; 180 s em cópias de segurança, SAF-T, assistente, PDFs, ficheiros e email
+  (`timeoutMs` por pedido quando for preciso). Ao esgotar: 408, sem repetição automática; leitura → "Sem resposta do
+  servidor. Verifique a ligação…"; gravação → "A operação pode ter sido registada: confirme na lista antes de a repetir."
+
 ## §9 Excepções
 Uma excepção tem de ser explícita e justificada na linha anterior:
 `{/* harness-allow: UI-04 barra de cobrança do POS: dois botões lado a lado também no telemóvel */}`
