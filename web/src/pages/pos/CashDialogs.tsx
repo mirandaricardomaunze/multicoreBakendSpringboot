@@ -161,12 +161,13 @@ export function BlindCloseDialog({ open, onClose, session, accounts, onClosed }:
   const [b, setB] = useState<Breakdown>(emptyBreakdown);
   const [notes, setNotes] = useState('');
   const [depositAccountId, setDepositAccountId] = useState('');
-  const [result, setResult] = useState<{ z: PosZReportDTO | null; counted: number } | null>(null);
+  const [result, setResult] = useState<{ z: PosZReportDTO | null; counted: number; sessionId: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const { print, dialog } = useSensitivePrint();
   useEffect(() => { if (open) { setB(emptyBreakdown()); setNotes(''); setDepositAccountId(''); setResult(null); } }, [open]);
   if (!session?.id && !result) return null;
-  const sessionId = session?.id ?? 0;
+  // Depois do fecho, a página recarrega e a sessão aberta desaparece: guarda-se o número da sessão fechada.
+  const sessionId = result?.sessionId ?? session?.id ?? 0;
 
   async function confirm() {
     const t = computeBreakdown(b);
@@ -179,7 +180,7 @@ export function BlindCloseDialog({ open, onClose, session, accounts, onClosed }:
         notes: notes.trim(), cashBreakdownJson: denominationsJson(b),
       });
       const z = await posApi.getZReport(sessionId).catch(() => null);
-      setResult({ z, counted: t.total });
+      setResult({ z, counted: t.total, sessionId });
       onClosed();
       toast.success(`Caixa de ${session?.operator ?? ''} fechada com ${fmtMoney(t.total)} contados. Pode agora imprimir o Relatório Z.`);
     } catch (e) {
@@ -197,7 +198,10 @@ export function BlindCloseDialog({ open, onClose, session, accounts, onClosed }:
         footer={<>
           <Button variant="outline" onClick={onClose}>{done ? 'Fechar Janela' : 'Cancelar'}</Button>
           <Button variant="secondary" icon={<HiOutlinePrinter />} disabled={!done}
-            onClick={() => print('POS_Z_REPORT', sessionId, `Relatório Z da sessão ${sessionId}`, () => posApi.renderZReport(sessionId))}>Imprimir Relatório Z (A4)</Button>
+            onClick={() => {
+              if (!sessionId) return toast.error('Sessão de caixa desconhecida: reimprima o Relatório Z a partir do Histórico de Fechos.');
+              print('POS_Z_REPORT', sessionId, `Relatório Z da sessão ${sessionId}`, () => posApi.renderZReport(sessionId));
+            }}>Imprimir Relatório Z (A4)</Button>
           <Button variant="success" icon={<HiOutlineLockClosed />} loading={busy} disabled={done} onClick={confirm}>Confirmar Fecho de Caixa</Button>
         </>}>
         <div className="space-y-4">

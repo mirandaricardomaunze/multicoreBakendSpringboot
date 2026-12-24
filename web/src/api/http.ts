@@ -87,7 +87,10 @@ export function buildUrl(path: string, query?: Query): string {
 }
 
 function headersFor(opts: RequestOptions, accept: string): Headers {
-  const h = new Headers({ Accept: accept, ...(opts.headers ?? {}) });
+  // Pedidos binários (PDF, CSV, XML) também aceitam JSON: sem isto o servidor não consegue enviar a mensagem
+  // de erro ("documento não encontrado", "sem permissão") e responde 500 sem corpo.
+  const acceptHeader = accept === 'application/json' ? accept : `${accept}, application/json;q=0.9`;
+  const h = new Headers({ Accept: acceptHeader, ...(opts.headers ?? {}) });
   if (!opts.anonymous) {
     const { token, activeCompanyId } = useSession.getState();
     const t = opts.token ?? token;
