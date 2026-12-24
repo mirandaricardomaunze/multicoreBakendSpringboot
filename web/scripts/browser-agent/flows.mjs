@@ -18,7 +18,7 @@ import { cli, launch, login, problemCollector, ROOT, sleep, stampNow, writeGalle
 import { HELPERS, TOAST_SPY } from './ui-helpers.mjs';
 
 const { flag, opt } = cli();
-const BASE = opt('base') ?? process.env.AGENT_BASE ?? 'http://localhost:5173';
+const BASE = opt('base') ?? process.env.AGENT_BASE ?? 'http://localhost:5173/app';
 const VIEWPORT = flag('mobile') ? { name: 'mobile', width: 390, height: 844 } : { name: 'desktop', width: 1366, height: 900 };
 const stamp = stampNow();
 const OUT = join(ROOT, 'screenshots', `${stamp}-operacoes`);

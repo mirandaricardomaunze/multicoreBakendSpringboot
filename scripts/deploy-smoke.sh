@@ -31,15 +31,20 @@ check "/portal/ (portal do gestor)" "$code" "200"
 code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/loja/loja.js")
 check "/loja/loja.js (loja online)" "$code" "200"
 
-# 5) Aplicação web (React) servida pelo Caddy na raiz; uma rota da aplicação também abre (index.html).
+# 5) Página pública na raiz e aplicação web (React) em /app/; uma rota da aplicação também abre
+#    (app/index.html) e um endereço antigo (/comercial) passa para /app/comercial.
 #    Directo no backend (:8080, sem Caddy) não existe: não se verifica.
 case "$BASE" in
   *:8080*) echo "  --    aplicação web (só através do Caddy)" ;;
   *)
     body=$(curl -fsS "$BASE/" 2>/dev/null || echo "")
-    if echo "$body" | grep -q 'id="root"'; then echo "  OK    / (aplicação web)"; else echo "  FALHA / (aplicação web não respondeu)"; fail=1; fi
+    if echo "$body" | grep -q 'Peça uma demonstração'; then echo "  OK    / (página pública)"; else echo "  FALHA / (página pública não respondeu)"; fail=1; fi
+    body=$(curl -fsS "$BASE/app/" 2>/dev/null || echo "")
+    if echo "$body" | grep -q 'id="root"'; then echo "  OK    /app/ (aplicação web)"; else echo "  FALHA /app/ (aplicação web não respondeu)"; fail=1; fi
+    code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/app/comercial")
+    check "/app/comercial (rota da aplicação web)" "$code" "200"
     code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/comercial")
-    check "/comercial (rota da aplicação web)" "$code" "200"
+    check "/comercial (endereço antigo passa para /app/)" "$code" "301"
     code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/actuator/env")
     check "/actuator/env continua fechado" "$code" "404"
     ;;

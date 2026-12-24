@@ -60,7 +60,7 @@ class DeployComposeHarnessTest {
     }
 
     @Test
-    @DisplayName("DC-05: a aplicação web é servida pelo Caddy na raiz, o resto do Actuator continua fechado e o smoke verifica-a")
+    @DisplayName("DC-05: página pública na raiz, aplicação web em /app/ (endereços antigos redireccionados), Actuator fechado e o smoke verifica tudo")
     @SuppressWarnings("unchecked")
     void webAppIsServedAtTheRoot() throws Exception {
         Map<String, Object> compose = new Yaml().load(Files.readString(Path.of("../docker-compose.yml")));
@@ -76,11 +76,14 @@ class DeployComposeHarnessTest {
 
         String dockerfile = Files.readString(Path.of("../web/Dockerfile"));
         assertThat(dockerfile).contains("npm ci", "npm run build", "COPY --from=build /app/dist");
-        assertThat(Files.readString(Path.of("../web/deploy/nginx.conf"))).contains("try_files $uri /index.html")
+        // The root serves the public page, /app/ the application; old application addresses move to /app/.
+        assertThat(Files.readString(Path.of("../web/deploy/nginx.conf")))
+                .contains("try_files /index.html =404", "try_files $uri /app/index.html", "return 301 /app$request_uri")
                 .doesNotContain("proxy_pass");
 
         String smoke = Files.readString(Path.of("../scripts/deploy-smoke.sh"));
-        assertThat(smoke).contains("$BASE/comercial", "$BASE/actuator/env", "id=\"root\"");
+        assertThat(smoke).contains("$BASE/app/", "$BASE/app/comercial", "$BASE/comercial", "$BASE/actuator/env",
+                "id=\"root\"", "Peça uma demonstração");
     }
 
     @Test

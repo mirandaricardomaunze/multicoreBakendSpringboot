@@ -9,7 +9,7 @@ const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  content: ['./app/index.html', './src/**/*.{ts,tsx}'],
   // fluidWidth() (components/ui) gera sm:w-N a partir das larguras fixas dos campos.
   safelist: [{ pattern: /^w-(24|28|32|36|40|44|48|52|56|60|64|72|80|96)$/, variants: ['sm'] }],
   darkMode: 'class',
