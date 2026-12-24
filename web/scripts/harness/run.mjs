@@ -32,14 +32,14 @@ const files = walk(SRC).map((abs) => {
 const violations = [];
 const allowed = (file, line, id) => [line - 1, line - 2].some((i) => i >= 0 && new RegExp(`harness-allow:\\s*${id}\\b`).test(file.lines[i] ?? ''));
 const ctx = {
-  ts, files,
+  ts, files, root: ROOT,
   report(rule, file, line, message) {
     if (line && allowed(file, line, rule.id)) return;
-    violations.push({ id: rule.id, spec: rule.spec, where: `src/${file.rel}${line ? `:${line}` : ''}`, message });
+    violations.push({ id: rule.id, spec: rule.spec, where: `${file.where ?? `src/${file.rel}`}${line ? `:${line}` : ''}`, message });
   },
 };
 
-for (const rule of RULES) rule.check(ctx);
+for (const rule of RULES) await rule.check(ctx);
 
 const byRule = new Map(RULES.map((r) => [r.id, []]));
 for (const v of violations) byRule.get(v.id).push(v);

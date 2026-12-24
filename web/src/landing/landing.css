@@ -1,39 +1,51 @@
-/* Página pública (index.html), com Tailwind próprio: não carrega o CSS da aplicação. */
+/* Public page styles (index.html), with its own Tailwind config: the application CSS is not loaded here. */
 @config "../../tailwind.landing.config.js";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 html { scroll-behavior: smooth; }
-/* As inclinações em 3D não podem abrir uma barra de deslocamento horizontal no telemóvel. */
+/* 3D tilts must not open a horizontal scrollbar on phones. */
 html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .dots { background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px; }
 
-/* Cena 3D: aparelhos inclinados em perspectiva, a flutuar devagar. */
-.cena { perspective: 1800px; }
-.inclinado { transform: rotateY(-16deg) rotateX(7deg) rotateZ(1deg); transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.cena:hover .inclinado { transform: rotateY(-7deg) rotateX(3deg); }
-.inclinado-direita { transform: rotateY(14deg) rotateX(5deg); transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.cena-direita:hover .inclinado-direita { transform: rotateY(5deg) rotateX(2deg); }
-.telefone { transform: rotateY(18deg) rotateZ(-4deg); }
-@keyframes flutuar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
-.flutua { animation: flutuar 7s ease-in-out infinite; }
-.flutua-lento { animation: flutuar 8s ease-in-out -3s infinite; }
+/* 3D scene: devices tilted in perspective, floating slowly. */
+.scene { perspective: 1800px; }
+.tilted { transform: rotateY(-16deg) rotateX(7deg) rotateZ(1deg); transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.scene:hover .tilted { transform: rotateY(-7deg) rotateX(3deg); }
+.tilted-right { transform: rotateY(14deg) rotateX(5deg); transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.scene-right:hover .tilted-right { transform: rotateY(5deg) rotateX(2deg); }
+.phone-tilt { transform: rotateY(18deg) rotateZ(-4deg); }
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.float { animation: float-y 7s ease-in-out infinite; }
+.float-slow { animation: float-y 8s ease-in-out -3s infinite; }
 
-/* Cartões e fotografias inclinam-se ao passar o rato. */
-.cartao-3d, .foto-3d { transition: transform 0.4s ease, box-shadow 0.4s ease; }
-.cartao-3d:hover { transform: perspective(900px) rotateX(5deg) rotateY(-5deg) translateY(-4px); }
-.foto-3d:hover { transform: perspective(900px) rotateX(4deg) rotateY(4deg) translateY(-6px); box-shadow: 0 24px 48px -16px rgb(16 26 46 / 0.45); }
+/* Cards and photos tilt on hover. */
+.card-3d, .photo-3d { transition: transform 0.4s ease, box-shadow 0.4s ease; }
+.card-3d:hover { transform: perspective(900px) rotateX(5deg) rotateY(-5deg) translateY(-4px); }
+.photo-3d:hover { transform: perspective(900px) rotateX(4deg) rotateY(4deg) translateY(-6px); box-shadow: 0 24px 48px -16px rgb(16 26 46 / 0.45); }
 
-/* As secções surgem com profundidade ao descer a página (navegadores sem suporte mostram-nas logo). */
+/* Sections rise with depth while scrolling (browsers without support show them at once). */
 @supports (animation-timeline: view()) {
-  @keyframes surgir { from { opacity: 0; transform: perspective(1000px) translateY(56px) rotateX(16deg) scale(0.97); } to { opacity: 1; transform: none; } }
-  .surge { animation: surgir linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+  @keyframes reveal-in { from { opacity: 0; transform: perspective(1000px) translateY(56px) rotateX(16deg) scale(0.97); } to { opacity: 1; transform: none; } }
+  .reveal { animation: reveal-in linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
 }
 
+/* Hero typewriter: the cursor only blinks while the script is typing. */
+.cursor { display: none; margin-left: 0.04em; font-weight: 300; color: #f47216; }
+.cursor.cursor-active { display: inline; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Floating buttons: up and down show only when useful; WhatsApp pulses slowly. */
+.floating { transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s, color 0.2s; }
+.floating-hidden { opacity: 0; transform: translateY(8px) scale(0.9); pointer-events: none; }
+.whatsapp::before { content: ''; position: absolute; inset: 0; border-radius: 9999px; background: #25d366; z-index: -1; animation: pulse-ring 2.4s ease-out infinite; }
+@keyframes pulse-ring { 0% { transform: scale(1); opacity: 0.55; } 80%, 100% { transform: scale(1.55); opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .flutua, .flutua-lento, .surge { animation: none !important; }
-  .inclinado, .inclinado-direita, .telefone, .cartao-3d:hover, .foto-3d:hover,
-  .cena:hover .inclinado, .cena-direita:hover .inclinado-direita { transform: none; }
+  .float, .float-slow, .reveal, .cursor.cursor-active, .whatsapp::before { animation: none !important; }
+  .tilted, .tilted-right, .phone-tilt, .card-3d:hover, .photo-3d:hover,
+  .scene:hover .tilted, .scene-right:hover .tilted-right { transform: none; }
+  .floating { transition: none; }
 }

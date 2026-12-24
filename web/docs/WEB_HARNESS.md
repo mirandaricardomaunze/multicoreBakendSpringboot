@@ -24,9 +24,14 @@ npm run build     # type-check + regras + build (falha se alguma regra falhar)
 | UI-05 | campos em linha, nunca empilhados | WEB_UI_CONSISTENCY_SPEC §3 |
 | UI-06 | sem emojis | WEB_UI_CONSISTENCY_SPEC §6 |
 | UI-07 | `<PageHeader>` em cada página | WEB_UI_CONSISTENCY_SPEC §1 |
+| LAND-01 | `index.html` gerado de `landing/` (fonte única) | WEB_ARCHITECTURE_SPEC §6.1 |
+| LAND-02 | página pública e aplicação desacopladas | WEB_ARCHITECTURE_SPEC §6.2 |
+| LAND-03 | página pública sem formulários nem recursos de terceiros | WEB_ARCHITECTURE_SPEC §6.3 |
+| LAND-04 | imagens com `alt`, largura e altura, sem faltas nem sobras | WEB_ARCHITECTURE_SPEC §6.4 |
+| LAND-05 | código da página pública em inglês | WEB_ARCHITECTURE_SPEC §6.5 |
 
 ## Estrutura
-- `scripts/harness/run.mjs` — lê `src/`, corre as regras, imprime ✓/✗ por regra e sai com 1 se houver violações.
+- `scripts/harness/run.mjs` — lê `src/` (e, nas regras LAND, `index.html`, `landing/` e `public/landing/`), corre as regras, imprime ✓/✗ por regra e sai com 1 se houver violações.
 - `scripts/harness/rules.mjs` — uma regra por objecto `{ id, spec, title, check }`. Acrescentar uma regra = um objecto novo
   + a secção correspondente no spec.
 - Excepção pontual: `harness-allow: <ID> <motivo>` na linha da violação ou na anterior.

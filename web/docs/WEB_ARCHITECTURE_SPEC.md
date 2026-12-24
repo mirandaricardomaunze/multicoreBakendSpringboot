@@ -62,4 +62,42 @@ Nenhum ficheiro do kit passa de **300 linhas**; quando passar, divide-se por res
 
 - **Nova ajuda usada por dois módulos** → `lib/` (pura) ou `hooks/` (estado) ou `components/domain/` (widget). Nunca copiar.
 - **Novo componente visual** → no ficheiro do kit da sua responsabilidade (ou ficheiro novo + linha no `index.tsx`).
-- **Nova regra** → secção neste spec + regra em `scripts/harness/rules.mjs` com o mesmo ID.
+- **Nova regra** → secção neste spec + regra em `scripts/harness/rules.mjs` com o mesmo ID (as da página pública em
+  `scripts/harness/landingRules.mjs`).
+- **Mudança na página pública** → ver §6: editar `landing/`, nunca `index.html`.
+
+## §6 Página pública — LAND-01 a LAND-05
+
+A raiz do domínio (`/`) é a página de apresentação; a aplicação fica em `/app/` (`docs/DEPLOY_VPS_SPEC.md`). É uma
+**camada isolada**: não conhece a aplicação e a aplicação não a conhece.
+
+```
+landing/content.mjs        conteúdo: textos, contactos, módulos, frases do título (só dados, sem HTML)
+landing/icons.mjs          caminhos dos ícones
+landing/render.mjs         render(content) → index.html (função pura, sem ficheiros nem rede)
+scripts/build-landing.mjs  escreve index.html                       npm run landing
+index.html                 GERADO — nunca editar à mão
+src/landing/main.ts        liga o comportamento aos elementos
+src/landing/typewriter.ts  máquina de escrever do título
+src/landing/scrollButtons.ts  botões flutuantes de subir e descer
+src/landing/landing.css    estilos, com Tailwind próprio (tailwind.landing.config.js)
+public/landing/*.webp      capturas do sistema e fotografias (Pexels, licença gratuita para uso comercial)
+```
+
+- **§6.1 LAND-01 — fonte única.** Mudar o conteúdo em `landing/content.mjs` (ou o HTML em `render.mjs`) e correr
+  `npm run landing`. O harness falha enquanto `index.html` for diferente do que `render(CONTENT)` produz.
+- **§6.2 LAND-02 — desacoplamento.** `src/landing/` só importa de `src/landing/`; `landing/` só de `landing/`; nenhum
+  ficheiro da aplicação importa a página pública. O CSS da página não carrega o da aplicação, nem o contrário.
+- **§6.3 LAND-03 — segurança.** Sem `<form>`, `<iframe>`, `<object>` nem `<embed>`. Scripts, estilos e imagens só do
+  próprio site; o único script é `/src/landing/main.ts`. Links externos só `https://wa.me/`, `tel:` e `mailto:`,
+  com `rel="noopener noreferrer"` quando abrem noutra janela. No script: sem `fetch`, `XMLHttpRequest`, `WebSocket`,
+  `eval`, `innerHTML` nem `document.write`. Sem o script a página continua completa (título com a primeira frase,
+  WhatsApp como link); os botões de subir e descer só aparecem com ele.
+- **§6.4 LAND-04 — imagens.** Cada `<img>` com `alt`, `width` e `height`; cada imagem usada existe em
+  `public/landing/` e cada ficheiro dessa pasta é usado.
+- **§6.5 LAND-05 — idioma.** O que não se vê é em inglês: classes, ids, atributos `data-*`, nomes de ficheiros,
+  funções, variáveis e comentários. O que se vê ou se ouve (textos, `alt`, `aria-label`, `title`, âncoras do URL como
+  `#modulos`) é em português de Moçambique.
+- **§6.6 Conteúdo verdadeiro.** Só funcionalidades que existem hoje em produção; sem clientes, testemunhos ou números
+  inventados. Os pagamentos móveis (M-Pesa, e-Mola) ficam de fora até estarem activos.
+- **§6.7 Movimento.** Animações só em CSS ou no `main.ts`; com `prefers-reduced-motion` não há animações.
