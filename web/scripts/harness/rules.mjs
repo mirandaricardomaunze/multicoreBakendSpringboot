@@ -1,4 +1,5 @@
 /** Regras do harness — uma responsabilidade por regra; o spec de cada uma está no campo `spec`. */
+import { LANDING_RULES } from './landingRules.mjs';
 const ARQ = 'docs/WEB_ARCHITECTURE_SPEC.md';
 const UI = 'docs/WEB_UI_CONSISTENCY_SPEC.md';
 
@@ -163,4 +164,5 @@ export const RULES = [
       for (const f of files) if (/^pages\/[^/]+\/index\.tsx$/.test(f.rel) && !/PageHeader/.test(f.text)) report(this, f, 0, 'página sem PageHeader');
     },
   },
+  ...LANDING_RULES,
 ];

@@ -13,7 +13,8 @@
     "check": "tsc -b --noEmit && node scripts/harness/run.mjs",
     "agent": "node scripts/browser-agent/run.mjs",
     "agent:flows": "node scripts/browser-agent/flows.mjs",
-    "agent:forms": "node scripts/browser-agent/forms.mjs"
+    "agent:forms": "node scripts/browser-agent/forms.mjs",
+    "landing": "node scripts/build-landing.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.8",
