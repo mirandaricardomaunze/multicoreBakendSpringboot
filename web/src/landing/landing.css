@@ -5,5 +5,35 @@
 @tailwind utilities;
 
 html { scroll-behavior: smooth; }
+/* As inclinações em 3D não podem abrir uma barra de deslocamento horizontal no telemóvel. */
+html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .dots { background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px; }
+
+/* Cena 3D: aparelhos inclinados em perspectiva, a flutuar devagar. */
+.cena { perspective: 1800px; }
+.inclinado { transform: rotateY(-16deg) rotateX(7deg) rotateZ(1deg); transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.cena:hover .inclinado { transform: rotateY(-7deg) rotateX(3deg); }
+.inclinado-direita { transform: rotateY(14deg) rotateX(5deg); transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.cena-direita:hover .inclinado-direita { transform: rotateY(5deg) rotateX(2deg); }
+.telefone { transform: rotateY(18deg) rotateZ(-4deg); }
+@keyframes flutuar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.flutua { animation: flutuar 7s ease-in-out infinite; }
+.flutua-lento { animation: flutuar 8s ease-in-out -3s infinite; }
+
+/* Cartões e fotografias inclinam-se ao passar o rato. */
+.cartao-3d, .foto-3d { transition: transform 0.4s ease, box-shadow 0.4s ease; }
+.cartao-3d:hover { transform: perspective(900px) rotateX(5deg) rotateY(-5deg) translateY(-4px); }
+.foto-3d:hover { transform: perspective(900px) rotateX(4deg) rotateY(4deg) translateY(-6px); box-shadow: 0 24px 48px -16px rgb(16 26 46 / 0.45); }
+
+/* As secções surgem com profundidade ao descer a página (navegadores sem suporte mostram-nas logo). */
+@supports (animation-timeline: view()) {
+  @keyframes surgir { from { opacity: 0; transform: perspective(1000px) translateY(56px) rotateX(16deg) scale(0.97); } to { opacity: 1; transform: none; } }
+  .surge { animation: surgir linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flutua, .flutua-lento, .surge { animation: none !important; }
+  .inclinado, .inclinado-direita, .telefone, .cartao-3d:hover, .foto-3d:hover,
+  .cena:hover .inclinado, .cena-direita:hover .inclinado-direita { transform: none; }
+}
