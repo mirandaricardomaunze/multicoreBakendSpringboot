@@ -78,7 +78,8 @@ export default function LoginPage() {
       <LoginBackdrop />
       <div className="relative w-full max-w-[400px]">
         <div className="mb-8 flex justify-center"><LoginWordmark /></div>
-        <div className="rounded-2xl bg-surface p-7 shadow-2xl shadow-black/40 ring-1 ring-black/5 sm:p-8">
+        {/* Cartão no tema escuro (classe dark só aqui), para combinar com o fundo azul-marinho do logótipo. */}
+        <div className="dark rounded-2xl bg-white/[0.04] p-7 shadow-2xl shadow-black/40 ring-1 ring-white/10 backdrop-blur-md sm:p-8">
           <h1 className="text-xl font-bold tracking-tight text-fg">{TITLES[step.kind][0]}</h1>
           <p className="mb-6 mt-1 text-sm text-muted">{TITLES[step.kind][1]}</p>
 
