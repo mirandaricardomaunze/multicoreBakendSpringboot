@@ -146,6 +146,11 @@ class DeployComposeHarnessTest {
                 "(set -e; deploy)", "data/downloads/deploy-status.json", "./scripts/deploy-smoke.sh");
         // A failed step must stop the deploy: "if (deploy)" would silently ignore set -e.
         assertThat(deploy).doesNotContain("if (deploy)");
+        // A deploy that already swapped the containers and then fails goes back to the previous images,
+        // except when it brought database migrations; the CI still has to see "failed" for the new commit.
+        assertThat(deploy).contains("docker tag \"$image:latest\" \"$image:previous\"", "(set -e; rollback)",
+                "git diff --name-only \"$current\" \"$target\" -- \"$MIGRATIONS\"", "docker compose up -d --no-build");
+        assertThat(deploy.indexOf("(set -e; rollback)")).isLessThan(deploy.lastIndexOf("publish_status \"$target\" failed"));
 
         String installer = Files.readString(Path.of("../scripts/instalar-deploy-automatico.sh"));
         assertThat(installer).contains("multicore-deploy.timer", "OnUnitInactiveSec=2min", "scripts/vps-auto-deploy.sh");
