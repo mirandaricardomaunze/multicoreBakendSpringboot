@@ -10,7 +10,7 @@ import toast from 'react-hot-toast';
 import {
   HiOutlineArrowRightOnRectangle, HiOutlineBars3, HiOutlineChevronDoubleLeft, HiOutlineChevronDoubleRight, HiOutlineMagnifyingGlass,
   HiOutlineBuildingOffice2, HiOutlineStar, HiStar, HiOutlineBell, HiOutlineQuestionMarkCircle, HiChevronRight, HiOutlineUserCircle, HiOutlineSwatch,
-  HiOutlineAdjustmentsHorizontal, HiOutlineClock, HiOutlineXMark, HiChevronUpDown, HiCheck,
+  HiOutlineAdjustmentsHorizontal, HiOutlineClock, HiOutlineXMark, HiChevronUpDown, HiCheck, HiOutlineSun, HiOutlineMoon, HiOutlineEye,
 } from 'react-icons/hi2';
 import { useActiveCompany, useActiveRole, useSession } from '@/auth/session';
 import { logout } from '@/auth/authApi';
@@ -265,10 +265,8 @@ function UserMenu({ onLogout, onProfile }: { onLogout: () => void; onProfile?: (
             <div className="border-b border-hairline px-4 py-3"><div className="truncate text-sm font-semibold text-fg">{displayName}</div><div className="truncate text-xs text-muted">{username} · {roleLabel}</div></div>
             <div className="p-1">
               {onProfile && <MenuRow icon={<HiOutlineUserCircle />} onClick={() => { setOpen(false); onProfile(); }}>Os meus recibos e férias</MenuRow>}
-              <div className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-muted">Tema</div>
-              <Segmented value={prefs.theme} options={THEME_LABELS} onChange={prefs.setTheme} />
-              <div className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-muted">Densidade</div>
-              <Segmented value={prefs.density} options={DENSITY_LABELS} onChange={prefs.setDensity} />
+              <CycleRow icon={THEME_ICONS[prefs.theme]} label="Tema" value={THEME_LABELS[prefs.theme]} onClick={prefs.cycleTheme} />
+              <CycleRow icon={<HiOutlineAdjustmentsHorizontal />} label="Densidade" value={DENSITY_LABELS[prefs.density]} onClick={prefs.cycleDensity} />
             </div>
             <div className="border-t border-hairline p-1">
               <MenuRow icon={<HiOutlineArrowRightOnRectangle />} onClick={onLogout} danger>Terminar sessão</MenuRow>
@@ -286,16 +284,16 @@ function MenuRow({ icon, children, onClick, danger }: { icon: ReactNode; childre
     </button>
   );
 }
-function Segmented<T extends string>({ value, options, onChange }: { value: T; options: Record<T, string>; onChange: (v: T) => void }) {
+const THEME_ICONS: Record<keyof typeof THEME_LABELS, ReactNode> = { light: <HiOutlineSun />, dark: <HiOutlineMoon />, contrast: <HiOutlineEye /> };
+
+/** Linha do menu que passa ao valor seguinte a cada clique (tema, densidade); o menu fica aberto para ver o efeito. */
+function CycleRow({ icon, label, value, onClick }: { icon: ReactNode; label: string; value: string; onClick: () => void }) {
   return (
-    <div className="mx-2 mb-1 grid grid-cols-3 gap-0.5 rounded-lg bg-chrome-fill p-0.5">
-      {(Object.keys(options) as T[]).map((k) => (
-        <button key={k} type="button" onClick={() => onChange(k)}
-          className={cn('truncate rounded-md px-1.5 py-1 text-[11px] font-medium', value === k ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg')}>
-          {options[k]}
-        </button>
-      ))}
-    </div>
+    <button type="button" onClick={onClick} title={`${label}: ${value} (clique para mudar)`}
+      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-fg hover:bg-chrome-fill [&>svg]:h-4 [&>svg]:w-4">
+      {icon}<span>{label}</span>
+      <span className="ml-auto rounded-md bg-chrome-fill px-2 py-0.5 text-xs font-medium text-muted">{value}</span>
+    </button>
   );
 }
 
