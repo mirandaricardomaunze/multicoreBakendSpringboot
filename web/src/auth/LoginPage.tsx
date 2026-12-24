@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { HiOutlineLockClosed, HiOutlineUser, HiOutlineShieldCheck, HiOutlineKey, HiOutlineEye, HiOutlineEyeSlash } from 'react-icons/hi2';
+import { HiOutlineLockClosed, HiOutlineShieldCheck, HiOutlineKey, HiOutlineEye, HiOutlineEyeSlash } from 'react-icons/hi2';
 import { Button, Input } from '@/components/ui';
-import { LoginBrandPanel, LoginWordmark } from './LoginBrandPanel';
+import { LoginBackdrop, LoginWordmark } from './LoginBrandPanel';
 import { errorText } from '@/api/http';
 import { useSession } from './session';
 import { beginTwoFactorSetup, changePassword, confirmTwoFactorSetup, login } from './authApi';
@@ -74,13 +74,12 @@ export default function LoginPage() {
 
   const demo = import.meta.env.DEV ? DEMO_ACCOUNTS : [];
   return (
-    <div className="flex min-h-dvh bg-app">
-      <LoginBrandPanel />
-      <div className="flex flex-1 items-center justify-center p-4 sm:p-8">
-        <div className="w-full max-w-[400px]">
-          <div className="mb-10 lg:hidden"><LoginWordmark /></div>
-          <span aria-hidden className="mb-4 block h-1 w-10 rounded-full bg-logo-orange" />
-          <h1 className="text-2xl font-bold tracking-tight text-fg">{TITLES[step.kind][0]}</h1>
+    <div className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-10">
+      <LoginBackdrop />
+      <div className="relative w-full max-w-[400px]">
+        <div className="mb-8 flex justify-center"><LoginWordmark /></div>
+        <div className="rounded-2xl bg-surface p-7 shadow-2xl shadow-black/40 ring-1 ring-black/5 sm:p-8">
+          <h1 className="text-xl font-bold tracking-tight text-fg">{TITLES[step.kind][0]}</h1>
           <p className="mb-6 mt-1 text-sm text-muted">{TITLES[step.kind][1]}</p>
 
           {expiredMessage && step.kind === 'credentials' && <div className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800 ring-1 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300">{expiredMessage}</div>}
@@ -90,7 +89,7 @@ export default function LoginPage() {
             <form onSubmit={submitCredentials} className="space-y-4">
               <Input label="Utilizador" value={username} onChange={(e) => setUsername(e.target.value)} autoFocus autoComplete="username" required />
               <PasswordField label="Palavra-passe" value={password} onChange={setPassword} autoComplete="current-password" />
-              <Button type="submit" className="w-full" size="lg" loading={busy} icon={<HiOutlineLockClosed />}>Entrar</Button>
+              <Button type="submit" variant="logo" className="w-full" size="lg" loading={busy} icon={<HiOutlineLockClosed />}>Entrar</Button>
             </form>
           )}
 
@@ -99,7 +98,7 @@ export default function LoginPage() {
               <Input label="Código de 6 dígitos" inputMode="numeric" maxLength={8} value={code} onChange={(e) => setCode(e.target.value)} autoFocus required className="text-center font-mono text-lg tracking-[0.5em]" />
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => { setStep({ kind: 'credentials' }); setCode(''); }}>Voltar</Button>
-                <Button type="submit" className="flex-1" loading={busy} icon={<HiOutlineShieldCheck />}>Confirmar</Button>
+                <Button type="submit" variant="logo" className="flex-1" loading={busy} icon={<HiOutlineShieldCheck />}>Confirmar</Button>
               </div>
             </form>
           )}
@@ -108,7 +107,7 @@ export default function LoginPage() {
             <form onSubmit={submitPassword} className="space-y-4">
               <PasswordField label="Nova palavra-passe" value={newPassword} onChange={setNewPassword} autoComplete="new-password" autoFocus />
               <PasswordField label="Confirmar nova palavra-passe" value={confirmPassword} onChange={setConfirmPassword} autoComplete="new-password" />
-              <Button type="submit" className="w-full" loading={busy} icon={<HiOutlineKey />}>Guardar e entrar</Button>
+              <Button type="submit" variant="logo" className="w-full" loading={busy} icon={<HiOutlineKey />}>Guardar e entrar</Button>
             </form>
           )}
 
@@ -117,7 +116,7 @@ export default function LoginPage() {
               {step.setup.otpauthUri && <div className="flex justify-center rounded-xl border border-hairline bg-white p-4"><QRCodeSVG value={step.setup.otpauthUri} size={176} /></div>}
               <div className="rounded-xl bg-chrome-fill p-2.5 text-center font-mono text-sm tracking-widest text-fg">{step.setup.secret}</div>
               <Input label="Código gerado" inputMode="numeric" maxLength={8} value={code} onChange={(e) => setCode(e.target.value)} autoFocus required className="text-center font-mono text-lg tracking-[0.5em]" />
-              <Button type="submit" className="w-full" loading={busy} icon={<HiOutlineShieldCheck />}>Activar e entrar</Button>
+              <Button type="submit" variant="logo" className="w-full" loading={busy} icon={<HiOutlineShieldCheck />}>Activar e entrar</Button>
             </form>
           )}
 
@@ -135,7 +134,9 @@ export default function LoginPage() {
             </div>
           )}
 
-          <div className="mt-8 flex items-center justify-center gap-1.5 text-xs text-muted"><HiOutlineUser /> Mesmas credenciais do programa da loja</div>
+        </div>
+        <div className="mt-6 flex items-center justify-center gap-1.5 text-xs text-slate-400">
+          <HiOutlineLockClosed className="h-3.5 w-3.5" /> Ligação cifrada · © {new Date().getFullYear()} Multicore
         </div>
       </div>
     </div>
@@ -143,7 +144,7 @@ export default function LoginPage() {
 }
 
 const TITLES: Record<Step['kind'], [string, string]> = {
-  credentials: ['Iniciar sessão', 'Entre com a sua conta para continuar.'],
+  credentials: ['Iniciar sessão', 'Entre com o seu utilizador e palavra-passe.'],
   totp: ['Verificação em dois passos', 'Introduza o código da aplicação autenticadora.'],
   password: ['Nova palavra-passe', 'É obrigatório definir uma nova palavra-passe antes de continuar.'],
   setup: ['Activar dois passos', 'Leia o código QR com a aplicação autenticadora (Google ou Microsoft Authenticator).'],
