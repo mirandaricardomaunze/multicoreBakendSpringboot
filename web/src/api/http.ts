@@ -11,11 +11,24 @@
  * A web NÃO envia `X-Client-Version` (o backend deixa passar clientes sem o cabeçalho).
  */
 import { useSession } from '@/auth/session';
+import { beginRequest } from './activity';
 
 export const UNREACHABLE_MESSAGE =
   'Não foi possível ligar ao servidor. Verifique a ligação à internet e tente novamente.';
 export const SESSION_EXPIRED_MESSAGE = 'A sessão terminou. Entre novamente para continuar.';
 const DEFAULT_ERROR = 'O servidor recusou o pedido.';
+
+/** Tempo máximo à espera da resposta do servidor. */
+export const REQUEST_TIMEOUT_MS = 30_000;
+/** Operações que demoram por natureza: cópias de segurança, SAF-T, assistente, envio de email, ficheiros. */
+export const LONG_REQUEST_TIMEOUT_MS = 180_000;
+const LONG_PATHS = [/^\/api\/backup\//, /^\/api\/fiscal\/saft\//, /^\/api\/intelligence\//, /^\/api\/print\//, /\/email(\/|$)/, /^\/api\/platform\/.*backup/, /^\/api\/monitoring\/test-/];
+
+/** 408: não há repetição automática (como nos outros 4xx), para não deixar o utilizador à espera várias vezes. */
+export const TIMEOUT_STATUS = 408;
+export const TIMEOUT_READ_MESSAGE = 'Sem resposta do servidor. Verifique a ligação à internet e tente novamente.';
+export const TIMEOUT_WRITE_MESSAGE =
+  'Sem resposta do servidor. A operação pode ter sido registada: confirme na lista antes de a repetir.';
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 
@@ -43,6 +56,14 @@ export interface RequestOptions {
   /** Token alternativo (sessão restrita durante troca de password / configuração 2FA). */
   token?: string;
   signal?: AbortSignal;
+  /** Tempo máximo à espera da resposta, em milissegundos. Por omissão 30 s (180 s nas operações longas e ficheiros). */
+  timeoutMs?: number;
+}
+
+function timeoutFor(path: string, opts: RequestOptions, accept: string): number {
+  if (opts.timeoutMs !== undefined) return opts.timeoutMs;
+  if (opts.raw !== undefined || accept !== 'application/json' || LONG_PATHS.some((re) => re.test(path))) return LONG_REQUEST_TIMEOUT_MS;
+  return REQUEST_TIMEOUT_MS;
 }
 
 type WarningListener = (message: string) => void;
@@ -105,6 +126,35 @@ function relayWarnings(res: Response) {
   });
 }
 
+/**
+ * Faz o pedido e lê a resposta com `read`, com tempo limite e registo no indicador global de actividade.
+ * O tempo limite cobre a espera e a leitura da resposta; o `signal` de quem chama continua a cancelar o pedido.
+ */
+async function request<T>(method: string, path: string, opts: RequestOptions, read: (res: Response) => Promise<T>, accept = 'application/json'): Promise<T> {
+  const end = beginRequest();
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutFor(path, opts, accept));
+  const outer = opts.signal;
+  const forward = () => controller.abort();
+  if (outer) {
+    if (outer.aborted) controller.abort();
+    else outer.addEventListener('abort', forward, { once: true });
+  }
+  try {
+    return await read(await send(method, path, { ...opts, signal: controller.signal }, accept));
+  } catch (e) {
+    if (timedOut && (e as Error).name === 'AbortError') {
+      throw new ApiError(TIMEOUT_STATUS, method === 'GET' ? TIMEOUT_READ_MESSAGE : TIMEOUT_WRITE_MESSAGE);
+    }
+    throw e;
+  } finally {
+    clearTimeout(timer);
+    outer?.removeEventListener('abort', forward);
+    end();
+  }
+}
+
 async function send(method: string, path: string, opts: RequestOptions, accept = 'application/json'): Promise<Response> {
   const headers = headersFor(opts, accept);
   let body: BodyInit | undefined;
@@ -157,23 +207,23 @@ async function json<T>(res: Response): Promise<T> {
 
 /** API tipada — espelha os métodos de `DesktopApiClient`. */
 export const http = {
-  get: <T>(path: string, opts: RequestOptions = {}) => send('GET', path, opts).then((r) => json<T>(r)),
+  get: <T>(path: string, opts: RequestOptions = {}) => request('GET', path, opts, (r) => json<T>(r)),
   post: <T = void>(path: string, body?: unknown, opts: RequestOptions = {}) =>
-    send('POST', path, { ...opts, body: body === undefined ? opts.body : body }).then((r) => json<T>(r)),
+    request('POST', path, { ...opts, body: body === undefined ? opts.body : body }, (r) => json<T>(r)),
   put: <T = void>(path: string, body?: unknown, opts: RequestOptions = {}) =>
-    send('PUT', path, { ...opts, body }).then((r) => json<T>(r)),
+    request('PUT', path, { ...opts, body }, (r) => json<T>(r)),
   patch: <T = void>(path: string, body?: unknown, opts: RequestOptions = {}) =>
-    send('PATCH', path, { ...opts, body }).then((r) => json<T>(r)),
-  delete: <T = void>(path: string, opts: RequestOptions = {}) => send('DELETE', path, opts).then((r) => json<T>(r)),
+    request('PATCH', path, { ...opts, body }, (r) => json<T>(r)),
+  delete: <T = void>(path: string, opts: RequestOptions = {}) => request('DELETE', path, opts, (r) => json<T>(r)),
   /** POST de bytes crus (imagem, CSV, extracto bancário). */
   postBytes: <T = void>(path: string, raw: Blob | ArrayBuffer | Uint8Array, opts: RequestOptions = {}) =>
-    send('POST', path, { ...opts, raw }).then((r) => json<T>(r)),
+    request('POST', path, { ...opts, raw }, (r) => json<T>(r)),
   /** GET binário — PDFs de /api/print/**, CSV, XML SAF-T, backups. */
   getBlob: (path: string, accept = 'application/pdf', opts: RequestOptions = {}) =>
-    send('GET', path, opts, accept).then((r) => r.blob()),
+    request('GET', path, opts, (r) => r.blob(), accept),
   /** POST que devolve binário (ex.: PDF gerado a partir de um corpo). */
   postForBlob: (path: string, body?: unknown, accept = 'application/pdf', opts: RequestOptions = {}) =>
-    send('POST', path, { ...opts, body }, accept).then((r) => r.blob()),
+    request('POST', path, { ...opts, body }, (r) => r.blob(), accept),
 };
 
 /** Abre um PDF/binário num novo separador (equivalente a "Imprimir/Pré-visualizar" do desktop). */

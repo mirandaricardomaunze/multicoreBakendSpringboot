@@ -158,3 +158,8 @@
   aside, header, nav, .no-print { display: none !important; }
   main { overflow: visible !important; padding: 0 !important; }
 }
+
+/* Indicador global de pedidos (components/domain/RequestActivityBar.tsx): segmento que percorre a barra do topo. */
+@keyframes request-activity { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.request-activity-bar { animation: request-activity 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .request-activity-bar { animation: none; width: 100%; opacity: 0.6; } }
