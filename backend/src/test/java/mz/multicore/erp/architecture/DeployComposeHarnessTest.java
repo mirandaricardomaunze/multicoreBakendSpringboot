@@ -75,7 +75,8 @@ class DeployComposeHarnessTest {
         assertThat(caddy.indexOf("handle @privateActuator")).isLessThan(caddy.indexOf("reverse_proxy web:80"));
 
         String dockerfile = Files.readString(Path.of("../web/Dockerfile"));
-        assertThat(dockerfile).contains("npm ci", "npm run build", "COPY --from=build /app/dist");
+        assertThat(dockerfile).contains("npm ci", "npm run build", "COPY --from=build /build/dist")
+                .doesNotContain("WORKDIR /app");
         // The root serves the public page, /app/ the application; old application addresses move to /app/.
         assertThat(Files.readString(Path.of("../web/deploy/nginx.conf")))
                 .contains("try_files /index.html =404", "try_files $uri /app/index.html", "return 301 /app$request_uri")
