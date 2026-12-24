@@ -26,6 +26,8 @@ export default function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<Navigate to={superAdmin ? '/plataforma' : '/dashboard'} replace />} />
+        {/* /login (marcador ou link antigo): depois de entrar, vai para a página inicial em vez de "Página não encontrada". */}
+        <Route path="login" element={<Navigate to="/" replace />} />
         <Route path=":card/*" element={<ModuleRoute />} />
       </Route>
     </Routes>
