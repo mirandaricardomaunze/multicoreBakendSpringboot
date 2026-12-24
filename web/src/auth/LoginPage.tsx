@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { HiOutlineLockClosed, HiOutlineUser, HiOutlineShieldCheck, HiOutlineKey, HiOutlineEye, HiOutlineEyeSlash } from 'react-icons/hi2';
-import { Button, Input, Logo } from '@/components/ui';
+import { Button, Input } from '@/components/ui';
+import { LoginBrandPanel, LoginWordmark } from './LoginBrandPanel';
 import { errorText } from '@/api/http';
 import { useSession } from './session';
 import { beginTwoFactorSetup, changePassword, confirmTwoFactorSetup, login } from './authApi';
@@ -74,31 +75,11 @@ export default function LoginPage() {
   const demo = import.meta.env.DEV ? DEMO_ACCOUNTS : [];
   return (
     <div className="flex min-h-dvh bg-app">
-      {/* Painel da marca — só em ecrãs largos (LoginBackgroundPanel) */}
-      <div className="relative hidden w-[46%] overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-12 text-white lg:flex lg:flex-col">
-        <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-accent/30 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 right-0 h-[28rem] w-[28rem] rounded-full bg-brand-500/25 blur-3xl" />
-        <div className="relative flex items-center gap-3">
-          <Logo size={44} />
-          <div><div className="text-sm font-extrabold tracking-[0.2em]">MULTICORE</div><div className="text-xs text-slate-400">ERP Profissional</div></div>
-        </div>
-        <div className="relative mt-auto max-w-md">
-          <h2 className="text-3xl font-bold leading-tight">Gestão completa do seu negócio, agora também no browser.</h2>
-          <p className="mt-3 text-sm leading-relaxed text-slate-300">Vendas, POS, stock, compras, tesouraria, fiscal, contabilidade e RH — o mesmo servidor e os mesmos dados do programa da loja.</p>
-          <div className="mt-8 grid grid-cols-3 gap-3 text-xs">
-            {[['Multiempresa', 'Troca imediata'], ['Seguro', 'Dois passos'], ['Fiscal MZ', 'IVA e SAF-T']].map(([a, b]) => (
-              <div key={a} className="rounded-xl border border-white/10 bg-white/5 p-3 backdrop-blur"><div className="font-semibold">{a}</div><div className="text-slate-400">{b}</div></div>
-            ))}
-          </div>
-        </div>
-      </div>
-
+      <LoginBrandPanel />
       <div className="flex flex-1 items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-[400px]">
-          <div className="mb-8 lg:hidden">
-            <Logo size={48} className="mb-3" />
-            <div className="text-sm font-extrabold tracking-[0.2em] text-fg">MULTICORE</div>
-          </div>
+          <div className="mb-10 lg:hidden"><LoginWordmark /></div>
+          <span aria-hidden className="mb-4 block h-1 w-10 rounded-full bg-logo-orange" />
           <h1 className="text-2xl font-bold tracking-tight text-fg">{TITLES[step.kind][0]}</h1>
           <p className="mb-6 mt-1 text-sm text-muted">{TITLES[step.kind][1]}</p>
 
@@ -162,7 +143,7 @@ export default function LoginPage() {
 }
 
 const TITLES: Record<Step['kind'], [string, string]> = {
-  credentials: ['Bem-vindo', 'Entre com a sua conta para continuar.'],
+  credentials: ['Iniciar sessão', 'Entre com a sua conta para continuar.'],
   totp: ['Verificação em dois passos', 'Introduza o código da aplicação autenticadora.'],
   password: ['Nova palavra-passe', 'É obrigatório definir uma nova palavra-passe antes de continuar.'],
   setup: ['Activar dois passos', 'Leia o código QR com a aplicação autenticadora (Google ou Microsoft Authenticator).'],
