@@ -14,5 +14,5 @@ public record SaveProductionPlanRequest(
         @NotNull @Positive Long warehouseId,
         @NotNull LocalDate planDate,
         @Size(max = 300) String notes,
-        @NotNull @Valid List<PlanLineRequest> lines
+        @NotNull @Valid @Size(max = 20_000) List<PlanLineRequest> lines
 ) {}

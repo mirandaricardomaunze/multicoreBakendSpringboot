@@ -1,5 +1,9 @@
 package mz.multicore.erp.modules.documents.dto;
 
+
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import mz.multicore.erp.modules.documents.model.DocumentLogoPosition;
 
 import java.util.List;
@@ -9,10 +13,10 @@ import java.util.List;
  * columns and footer of {@link DocumentColumnsDTO}. {@code accentColor} null = default theme colour.
  */
 public record DocumentTemplateDTO(
-        String accentColor,
+        @Size(max = 20) String accentColor,
         DocumentLogoPosition logoPosition,
-        String notes,
-        List<DocumentBankAccountDTO> bankAccounts,
+        @Size(max = 4_000) String notes,
+        @Size(max = 2_000) @Valid List<DocumentBankAccountDTO> bankAccounts,
         boolean showQrCode
 ) {
 

@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.financeira.dto;
 
+
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -23,5 +25,5 @@ public record ImportBankStatementRequest(
         BigDecimal closingBalance,
 
         @Size(max = 20000, message = "O extracto não pode ter mais de 20000 linhas por importação.")
-        List<BankStatementItemImportDTO> items
+        @Valid List<BankStatementItemImportDTO> items
 ) {}

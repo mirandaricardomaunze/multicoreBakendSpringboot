@@ -13,7 +13,7 @@ public class UserSecurityRequestsDTOs {
 
     public record VerifyManagerPinRequest(
             @NotBlank(message = "O PIN é obrigatório para validação.")
-            String pin
+            @Size(max = 32) String pin
     ) {}
 
     public record VerifyManagerPinResponse(boolean approved, String managerName, String message) {}

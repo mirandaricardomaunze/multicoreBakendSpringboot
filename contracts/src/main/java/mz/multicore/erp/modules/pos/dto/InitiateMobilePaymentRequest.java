@@ -17,7 +17,7 @@ public record InitiateMobilePaymentRequest(
 
         @NotBlank(message = "O número de telemóvel é obrigatório.")
         @ValidPhoneMZ
-        String phoneNumber,
+        @Size(max = 40) String phoneNumber,
 
         @NotNull(message = "O valor é obrigatório.")
         @Positive(message = "O valor deve ser positivo.")

@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
  */
 public record ChangeTicketStatusRequest(
     @NotBlank(message = "O novo estado é obrigatório.")
-    String status,
+    @Size(max = 255) String status,
 
     /** Closing note or reason for cancellation. Mandatory for cancelling (rule in CRMService). */
     @Size(max = 500, message = "A nota não pode exceder 500 caracteres.")

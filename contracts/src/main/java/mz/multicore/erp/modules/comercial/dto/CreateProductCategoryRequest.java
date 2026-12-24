@@ -5,6 +5,6 @@ import jakarta.validation.constraints.Size;
 
 public record CreateProductCategoryRequest(
         @NotBlank @Size(max = 30) String code,
-        @NotBlank String name,
+        @NotBlank @Size(max = 255) String name,
         @Size(max = 9) String colorHex
 ) {}

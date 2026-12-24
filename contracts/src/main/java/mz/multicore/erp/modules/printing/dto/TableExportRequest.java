@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.printing.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 
@@ -15,12 +17,12 @@ import java.util.List;
  */
 public record TableExportRequest(
         @NotBlank(message = "O título do relatório é obrigatório.")
-        String title,
+        @Size(max = 4_000) String title,
 
         @NotEmpty(message = "O relatório tem de ter pelo menos uma coluna.")
-        List<String> headers,
+        @Size(max = 2_000) List<String> headers,
 
-        List<List<String>> rows
+        @Size(max = 20_000) List<List<String>> rows
 ) {
     /** Never returns {@code null} — an empty listing is a report with no rows, not an error. */
     public List<List<String>> rows() {

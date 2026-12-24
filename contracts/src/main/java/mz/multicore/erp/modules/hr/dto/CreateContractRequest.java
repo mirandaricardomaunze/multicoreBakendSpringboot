@@ -11,7 +11,7 @@ import java.time.LocalDate;
 
 public record CreateContractRequest(
         @NotNull(message = "O colaborador é obrigatório.") Long employeeId,
-        @NotBlank(message = "O tipo de contrato é obrigatório.") String contractType,
+        @NotBlank(message = "O tipo de contrato é obrigatório.") @Size(max = 255) String contractType,
         @NotNull(message = "A data de início é obrigatória.") LocalDate startDate,
         LocalDate endDate,
         LocalDate probationEndDate,

@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.purchases.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import mz.multicore.erp.modules.purchases.model.LandedCostAllocationMethod;
@@ -12,8 +14,8 @@ import java.util.List;
  * omitted), the document date (today when omitted) and the cost lines, each owed to its own supplier.
  */
 public record CreateLandedCostRequest(
-        @NotEmpty(message = "Escolha pelo menos uma compra recebida.") List<Long> purchaseIds,
+        @NotEmpty(message = "Escolha pelo menos uma compra recebida.") @Size(max = 20_000) List<Long> purchaseIds,
         LandedCostAllocationMethod allocationMethod,
         LocalDate documentDate,
-        @NotEmpty(message = "Indique pelo menos uma linha de custo.") List<@Valid LandedCostChargeRequest> charges
+        @NotEmpty(message = "Indique pelo menos uma linha de custo.") @Size(max = 2_000) List<@Valid LandedCostChargeRequest> charges
 ) {}

@@ -16,7 +16,7 @@ public record UpdateOrderRequest(
         @NotNull(message = "O ID do armazém é obrigatório.") Long warehouseId,
         Long destinationWarehouseId,
         @NotEmpty(message = "A encomenda deve conter pelo menos uma linha.") @Valid
-        List<CreateInvoiceLineRequest> lines,
+        @Size(max = 20_000) List<CreateInvoiceLineRequest> lines,
         @Size(max = 1000, message = "Observações devem ter no máximo 1000 caracteres.")
         String notes,
         @Size(max = 200, message = "Condições de pagamento devem ter no máximo 200 caracteres.")

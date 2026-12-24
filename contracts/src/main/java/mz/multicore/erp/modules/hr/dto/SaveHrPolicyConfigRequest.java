@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.hr.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -14,7 +16,7 @@ import java.time.LocalDate;
  * to avoid.
  */
 public record SaveHrPolicyConfigRequest(
-        @NotBlank(message = "Dê um nome a esta configuração.") String name,
+        @NotBlank(message = "Dê um nome a esta configuração.") @Size(max = 255) String name,
         @NotNull(message = "Indique a partir de quando vigora.") LocalDate effectiveFrom,
         LocalDate effectiveTo,
         @Min(0) @Max(365) Integer vacationDaysYear1,
@@ -24,5 +26,5 @@ public record SaveHrPolicyConfigRequest(
         @Min(1) @Max(31) Integer inssDeliveryDay,
         @Min(0) @Max(365) Integer noticeDaysEmployee,
         @Min(0) @Max(365) Integer noticeDaysEmployer,
-        String legalBasis
+        @Size(max = 4_000) String legalBasis
 ) {}

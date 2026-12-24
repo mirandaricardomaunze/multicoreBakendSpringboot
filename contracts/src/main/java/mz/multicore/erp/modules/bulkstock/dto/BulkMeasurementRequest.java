@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.bulkstock.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -13,10 +15,10 @@ public record BulkMeasurementRequest(
         @NotNull(message = "Empresa é obrigatória.") Long companyId,
         @NotNull(message = "Produto é obrigatório.") Long productId,
         @NotNull(message = "Armazém é obrigatório.") Long warehouseId,
-        @NotBlank(message = "Indique o método de medição.") String method,
+        @NotBlank(message = "Indique o método de medição.") @Size(max = 255) String method,
         BigDecimal quantity,
         BigDecimal dimension1,
         BigDecimal dimension2,
         BigDecimal dimension3,
-        String notes
+        @Size(max = 4_000) String notes
 ) {}

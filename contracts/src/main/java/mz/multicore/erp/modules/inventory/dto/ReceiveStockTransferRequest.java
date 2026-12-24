@@ -18,7 +18,7 @@ import java.util.List;
 public record ReceiveStockTransferRequest(
         @Size(max = 500, message = "As observações da recepção não podem exceder 500 caracteres.")
         String notes,
-        @Valid List<ReceiveLine> lines,
+        @Valid @Size(max = 20_000) List<ReceiveLine> lines,
         @Size(max = 60, message = "A chave de idempotência não pode exceder 60 caracteres.")
         String idempotencyKey
 ) {

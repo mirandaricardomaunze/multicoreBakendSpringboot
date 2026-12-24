@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.purchases.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -16,9 +18,9 @@ public record CreatePurchaseOrderRequest(
         @jakarta.validation.constraints.Size(max = 1000, message = "Observações devem ter no máximo 1000 caracteres.")
         String notes,
         @NotEmpty(message = "A encomenda precisa de pelo menos uma linha.")
-        @Valid List<CreatePurchaseOrderLineRequest> lines,
+        @Valid @Size(max = 20_000) List<CreatePurchaseOrderLineRequest> lines,
         /** Document currency (MZN, USD, ZAR, EUR); empty = the company's base currency. */
-        String currency,
+        @Size(max = 20) String currency,
         /** Exchange rate entered by the user; empty = the one proposed by the exchange rate table. */
         BigDecimal exchangeRate
 ) {

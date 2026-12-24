@@ -20,6 +20,6 @@ public record PostBreakdownRequest(
         @PositiveOrZero BigDecimal inputCost,
         @Size(max = 120) String reference,
         @Size(max = 300) String notes,
-        @NotEmpty @Valid List<BreakdownLineRequest> lines,
+        @NotEmpty @Valid @Size(max = 20_000) List<BreakdownLineRequest> lines,
         @NotBlank @Size(max = 64) String requestKey
 ) {}

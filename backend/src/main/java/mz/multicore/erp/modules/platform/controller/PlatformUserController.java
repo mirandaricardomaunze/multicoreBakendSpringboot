@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.platform.controller;
 
+
+import jakarta.validation.constraints.Size;
 import mz.multicore.erp.modules.platform.dto.CreatePlatformUserRequest;
 import mz.multicore.erp.modules.platform.dto.GrantAccessRequest;
 import mz.multicore.erp.modules.platform.dto.PlatformUserDTO;
@@ -75,5 +77,5 @@ public class PlatformUserController {
 
     public record ActiveRequest(boolean active) {}
 
-    public record PasswordRequest(@NotBlank String password) {}
+    public record PasswordRequest(@NotBlank @Size(max = 128) String password) {}
 }

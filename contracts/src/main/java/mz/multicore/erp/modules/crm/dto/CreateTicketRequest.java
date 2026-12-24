@@ -17,7 +17,7 @@ public record CreateTicketRequest(
     String description,
 
     /** Nome do enum {@code TicketPriority}. Nulo/vazio = NORMAL. */
-    String priority,
+    @Size(max = 255) String priority,
 
     /** Responsible technician. Optional: a request can come in with no owner and be assigned later. */
     @Size(max = 255, message = "O nome do técnico não pode exceder 255 caracteres.")

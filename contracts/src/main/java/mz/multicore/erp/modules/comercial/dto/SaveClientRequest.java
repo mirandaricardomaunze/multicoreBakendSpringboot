@@ -17,7 +17,7 @@ public record SaveClientRequest(
 
         @NotBlank(message = "O NUIT é obrigatório.")
         @ValidNuit
-        String taxId,
+        @Size(max = 30) String taxId,
 
         /** Opcional (IMPORTACAO_DADOS_SPEC §4.1); se vier, tem de ser válido. */
         @Email(message = "O email deve ter um formato válido.")

@@ -35,7 +35,7 @@ public record CreateAssetRequest(
 
         BigDecimal annualDepreciationRate,
 
-        String serialNumber,
-        String location,
-        String assignedEmployee
+        @Size(max = 255) String serialNumber,
+        @Size(max = 255) String location,
+        @Size(max = 255) String assignedEmployee
 ) {}

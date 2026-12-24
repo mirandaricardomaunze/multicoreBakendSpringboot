@@ -1,5 +1,7 @@
 package mz.multicore.erp.architecture.security.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 
 import java.time.Instant;
@@ -11,7 +13,7 @@ public final class AuthDTOs {
     private AuthDTOs() {}
 
     /** {@code channel}: empty = desktop; {@code PORTAL} = manager web portal (PORTAL_GESTOR_SPEC §3.1). */
-    public record LoginRequest(@NotBlank String username, @NotBlank String password, String totpCode, String channel) {
+    public record LoginRequest(@NotBlank @Size(max = 255) String username, @NotBlank @Size(max = 128) String password, @Size(max = 16) String totpCode, @Size(max = 255) String channel) {
         public LoginRequest(String username, String password) {
             this(username, password, null, null);
         }
@@ -21,9 +23,9 @@ public final class AuthDTOs {
         }
     }
 
-    public record ChangePasswordRequest(@NotBlank String currentPassword, @NotBlank String newPassword) {}
+    public record ChangePasswordRequest(@NotBlank @Size(max = 128) String currentPassword, @NotBlank @Size(max = 128) String newPassword) {}
 
-    public record TwoFactorCodeRequest(@NotBlank String code) {}
+    public record TwoFactorCodeRequest(@NotBlank @Size(max = 255) String code) {}
 
     public record TwoFactorSetup(String secret, String otpauthUri) {}
 

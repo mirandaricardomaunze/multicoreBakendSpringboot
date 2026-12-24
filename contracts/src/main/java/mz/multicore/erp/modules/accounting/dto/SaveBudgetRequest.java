@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.accounting.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
@@ -18,14 +20,14 @@ public record SaveBudgetRequest(
         Integer year,
 
         @Valid
-        List<Line> lines
+        @Size(max = 20_000) List<Line> lines
 ) {
 
     /**
      * One budget cell: a postable account of class 6 or 7, an active cost centre, a month (1–12) and an amount ≥ 0.
      */
     public record Line(
-            String accountCode,
+            @Size(max = 255) String accountCode,
             Long costCenterId,
             Integer month,
             BigDecimal amount

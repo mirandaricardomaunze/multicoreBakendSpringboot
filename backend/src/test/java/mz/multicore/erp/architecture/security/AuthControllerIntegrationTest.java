@@ -44,4 +44,18 @@ class AuthControllerIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Utilizador ou senha incorrectos."));
     }
+
+    @Test
+    void emptyLoginIsRejectedWithPortugueseMessages() throws Exception {
+        // Default Bean Validation messages come from ValidationMessages.properties, never the English defaults.
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Accept-Language", "en-US")
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.allOf(
+                        org.hamcrest.Matchers.containsString("username: é obrigatório"),
+                        org.hamcrest.Matchers.containsString("password: é obrigatório"),
+                        org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("must not")))));
+    }
 }

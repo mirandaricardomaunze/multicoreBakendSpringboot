@@ -18,7 +18,7 @@ public record CreateCompanyRequest(
 
         @NotBlank(message = "O NUIT da empresa é obrigatório.")
         @ValidNuit
-        String taxId,
+        @Size(max = 30) String taxId,
 
         @Email(message = "O email da empresa deve ter um formato válido.")
         @Size(max = 200, message = "O email não pode exceder 200 caracteres.")
@@ -28,7 +28,7 @@ public record CreateCompanyRequest(
         String address,
 
         @ValidPhoneMZ
-        String phone,
+        @Size(max = 40) String phone,
 
         @Valid
         CompanyProfile profile

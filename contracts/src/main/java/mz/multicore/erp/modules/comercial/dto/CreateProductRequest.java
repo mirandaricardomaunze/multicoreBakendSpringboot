@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.comercial.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 
 import java.math.BigDecimal;
@@ -9,10 +11,10 @@ import java.math.BigDecimal;
  * comes from the path). The new composition preserves {@code unitsPerBox} for HTTP compatibility.
  */
 public record CreateProductRequest(
-        String sku,
-        String reference,
-        String barcode,
-        @NotBlank String name,
+        @Size(max = 255) String sku,
+        @Size(max = 255) String reference,
+        @Size(max = 255) String barcode,
+        @NotBlank @Size(max = 255) String name,
         BigDecimal unitPrice,
         BigDecimal purchasePrice,
         BigDecimal minStock,
@@ -20,10 +22,10 @@ public record CreateProductRequest(
         Integer packagesPerBox,
         Integer unitsPerPackage,
         Long categoryId,
-        String saleType,
+        @Size(max = 255) String saleType,
         boolean stockTracked,
         Long taxRateId,
-        String description,
+        @Size(max = 4_000) String description,
         BigDecimal wholesalePrice,
         BigDecimal wholesaleMinQty,
         BigDecimal netUnitWeightKg,

@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.fleet.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
@@ -26,6 +28,6 @@ public record RecordFuelLogRequest(
         @Positive(message = "O preço deve ser positivo.")
         BigDecimal pricePerLiter,
 
-        String gasStationName,
-        String driverName
+        @Size(max = 255) String gasStationName,
+        @Size(max = 255) String driverName
 ) {}
