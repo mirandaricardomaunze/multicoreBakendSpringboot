@@ -16,7 +16,7 @@ public record CreateExpenseClaimRequest(
     BigDecimal amount,
 
     @NotBlank(message = "A categoria é obrigatória.")
-    String category,
+    @Size(max = 255) String category,
 
     @NotBlank(message = "A descrição é obrigatória.")
     @Size(max = 500, message = "A descrição não pode exceder 500 caracteres.")

@@ -21,7 +21,7 @@ public record CreateInvoiceRequest(
 
     @NotEmpty(message = "A fatura deve conter pelo menos uma linha.")
     @Valid
-    List<CreateInvoiceLineRequest> lines,
+    @Size(max = 20_000) List<CreateInvoiceLineRequest> lines,
 
     /** Due date chosen by the operator. Empty = the client's payment term. */
     LocalDate dueDate,

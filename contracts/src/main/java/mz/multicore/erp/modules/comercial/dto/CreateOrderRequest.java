@@ -25,7 +25,7 @@ public record CreateOrderRequest(
         @NotNull(message = "O ID da empresa é obrigatório.") Long companyId,
         @NotNull(message = "O ID do armazém é obrigatório.") Long warehouseId,
         @NotEmpty(message = "A encomenda deve conter pelo menos uma linha.") @Valid
-        List<CreateInvoiceLineRequest> lines,
+        @Size(max = 20_000) List<CreateInvoiceLineRequest> lines,
         /** Via da encomenda. Ausente = {@link OrderKind#FORMAL_ORDER}, o comportamento de sempre. */
         OrderKind kind,
 

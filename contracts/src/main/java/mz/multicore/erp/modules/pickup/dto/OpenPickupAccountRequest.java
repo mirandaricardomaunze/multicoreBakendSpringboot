@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.pickup.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
@@ -9,5 +11,5 @@ public record OpenPickupAccountRequest(
         @NotNull(message = "Empresa é obrigatória.") Long companyId,
         @NotNull(message = "Fatura é obrigatória.") Long invoiceId,
         LocalDate deadline,
-        String notes
+        @Size(max = 4_000) String notes
 ) {}

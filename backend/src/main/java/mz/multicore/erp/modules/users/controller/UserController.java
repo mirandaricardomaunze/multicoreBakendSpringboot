@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.users.controller;
 
+
+import jakarta.validation.constraints.Size;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.users.dto.AppUserDTO;
 import mz.multicore.erp.modules.users.model.AppUser;
@@ -85,10 +87,10 @@ public class UserController {
         return new AppUserDTO(u.getId(), u.getUsername(), u.getName(), role, u.isActive(), hasPin, u.getEmail());
     }
 
-    public record CreateUserRequest(@NotBlank String username, @NotBlank String name,
-                                    @NotBlank String password, @NotBlank String role) {}
+    public record CreateUserRequest(@NotBlank @Size(max = 255) String username, @NotBlank @Size(max = 255) String name,
+                                    @NotBlank @Size(max = 128) String password, @NotBlank @Size(max = 255) String role) {}
 
-    public record NameRequest(@NotBlank String name) {}
+    public record NameRequest(@NotBlank @Size(max = 255) String name) {}
 
-    public record RoleRequest(@NotBlank String role) {}
+    public record RoleRequest(@NotBlank @Size(max = 255) String role) {}
 }

@@ -13,6 +13,6 @@ public record DeliverConsignmentRequest(
         @NotNull @Positive Long warehouseId,
         @NotNull LocalDate deliveryDate,
         @Size(max = 80) String route,
-        @NotEmpty @Valid List<DeliverLineRequest> lines,
+        @NotEmpty @Valid @Size(max = 20_000) List<DeliverLineRequest> lines,
         @NotBlank @Size(max = 64) String requestKey
 ) {}

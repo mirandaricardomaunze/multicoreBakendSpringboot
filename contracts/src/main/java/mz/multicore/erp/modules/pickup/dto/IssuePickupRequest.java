@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.pickup.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -19,14 +21,14 @@ import java.util.List;
 public record IssuePickupRequest(
         @NotNull(message = "Empresa é obrigatória.") Long companyId,
         @NotNull(message = "Conta de levantamento é obrigatória.") Long accountId,
-        @NotBlank(message = "Indique quem levanta o material.") String collectorName,
-        String collectorDocument,
-        String vehiclePlate,
-        String notes,
-        String requestKey,
-        @NotEmpty(message = "Indique pelo menos uma linha a levantar.") List<@Valid IssuePickupLineRequest> lines,
+        @NotBlank(message = "Indique quem levanta o material.") @Size(max = 255) String collectorName,
+        @Size(max = 255) String collectorDocument,
+        @Size(max = 255) String vehiclePlate,
+        @Size(max = 4_000) String notes,
+        @Size(max = 255) String requestKey,
+        @NotEmpty(message = "Indique pelo menos uma linha a levantar.") @Size(max = 20_000) List<@Valid IssuePickupLineRequest> lines,
         LocalDateTime offlineIssuedAt,
-        String offlineIssuedBy
+        @Size(max = 255) String offlineIssuedBy
 ) {
 
     /** Online slip, issued while the server answers. */

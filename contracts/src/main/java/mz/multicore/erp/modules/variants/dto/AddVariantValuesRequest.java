@@ -9,6 +9,6 @@ import java.util.List;
 /** New values for one or both attributes; only the missing combinations are created. */
 public record AddVariantValuesRequest(
         @NotNull @Positive Long companyId,
-        List<@Size(max = 30) String> values1,
-        List<@Size(max = 30) String> values2
+        @Size(max = 20_000) List<@Size(max = 30) String> values1,
+        @Size(max = 20_000) List<@Size(max = 30) String> values2
 ) {}

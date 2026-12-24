@@ -34,5 +34,5 @@ public record CreateWarehouseRequest(
         String manager,
 
         @ValidPhoneMZ
-        String phone
+        @Size(max = 40) String phone
 ) {}

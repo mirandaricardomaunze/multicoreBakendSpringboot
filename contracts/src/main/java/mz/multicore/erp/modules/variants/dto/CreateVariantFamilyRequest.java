@@ -14,7 +14,7 @@ public record CreateVariantFamilyRequest(
         @NotBlank @Size(max = 20) @Pattern(regexp = "[A-Za-z0-9-]+") String skuPrefix,
         @NotNull @Positive Long templateProductId,
         @NotBlank @Size(max = 40) String attribute1,
-        @NotEmpty List<@NotBlank @Size(max = 30) String> values1,
+        @NotEmpty @Size(max = 20_000) List<@NotBlank @Size(max = 30) String> values1,
         @Size(max = 40) String attribute2,
-        List<@NotBlank @Size(max = 30) String> values2
+        @Size(max = 20_000) List<@NotBlank @Size(max = 30) String> values2
 ) {}

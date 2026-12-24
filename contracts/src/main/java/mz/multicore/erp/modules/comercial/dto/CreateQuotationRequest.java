@@ -43,7 +43,7 @@ public record CreateQuotationRequest(
         String notes,
 
         @NotEmpty(message = "A cotação deve conter pelo menos uma linha.") @Valid
-        List<CreateQuotationLineRequest> lines
+        @Size(max = 20_000) List<CreateQuotationLineRequest> lines
 ) {
     public CreateQuotationRequest {
         walkInName = mz.multicore.erp.architecture.validation.InputSanitizer.sanitizeText(walkInName);

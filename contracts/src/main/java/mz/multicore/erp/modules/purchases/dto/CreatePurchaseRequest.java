@@ -15,9 +15,9 @@ public record CreatePurchaseRequest(
         @NotNull(message = "Empresa é obrigatória.") Long companyId,
         // Treasury account for immediate payment. If null, the purchase is on credit (account payable).
         Long financeAccountId,
-        @NotEmpty(message = "A compra deve conter pelo menos uma linha.") @Valid List<CreatePurchaseLineRequest> lines,
+        @NotEmpty(message = "A compra deve conter pelo menos uma linha.") @Valid @Size(max = 20_000) List<CreatePurchaseLineRequest> lines,
         /** Document currency (MZN, USD, ZAR, EUR); empty = the company's base currency. */
-        String currency,
+        @Size(max = 20) String currency,
         /** Exchange rate entered by the user; empty = the one proposed by the exchange rate table. */
         BigDecimal exchangeRate,
         /** Supplier invoice number (optional). */

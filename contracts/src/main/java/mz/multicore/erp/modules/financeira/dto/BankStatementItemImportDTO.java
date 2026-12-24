@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.financeira.dto;
 
+
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -9,8 +11,8 @@ import java.time.LocalDate;
 public record BankStatementItemImportDTO(
         LocalDate transactionDate,
         LocalDate valueDate,
-        String description,
-        String reference,
+        @Size(max = 4_000) String description,
+        @Size(max = 255) String reference,
         BigDecimal amount,
         BigDecimal balanceAfter
 ) {}

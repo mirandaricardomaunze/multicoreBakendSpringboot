@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.hr.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -15,8 +17,8 @@ import java.time.LocalDate;
 public record CreateTerminationRequest(
         @NotNull(message = "Indique o colaborador.") Long employeeId,
         @NotNull(message = "Indique a data de saída.") LocalDate terminationDate,
-        @NotBlank(message = "Indique o motivo da cessação.") String reason,
+        @NotBlank(message = "Indique o motivo da cessação.") @Size(max = 4_000) String reason,
         boolean noticeServed,
         BigDecimal compensationAmount,
-        String notes
+        @Size(max = 4_000) String notes
 ) {}

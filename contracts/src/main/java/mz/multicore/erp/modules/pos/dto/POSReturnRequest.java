@@ -10,15 +10,15 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 public record POSReturnRequest(
-        @NotBlank(message = "Operador é obrigatório.") String operator,
+        @NotBlank(message = "Operador é obrigatório.") @Size(max = 255) String operator,
         @NotNull(message = "Empresa é obrigatória.") Long companyId,
         @NotNull(message = "Fatura é obrigatória.") Long invoiceId,
         @NotNull(message = "Armazém é obrigatório para devolução de stock.") Long warehouseId,
-        @NotBlank(message = "Motivo da devolução é obrigatório.") String reason,
-        @NotBlank(message = "Método de reembolso é obrigatório.") String refundMethod,
+        @NotBlank(message = "Motivo da devolução é obrigatório.") @Size(max = 4_000) String reason,
+        @NotBlank(message = "Método de reembolso é obrigatório.") @Size(max = 255) String refundMethod,
         Long treasuryAccountId,
         @NotEmpty(message = "A devolução deve conter pelo menos uma linha.")
-        @Valid List<CreateCreditNoteLineRequest> lines,
+        @Valid @Size(max = 20_000) List<CreateCreditNoteLineRequest> lines,
         @Size(max = 60, message = "A chave de idempotência não pode exceder 60 caracteres.")
         String idempotencyKey
 ) {

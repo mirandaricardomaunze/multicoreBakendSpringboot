@@ -13,7 +13,7 @@ import java.math.BigDecimal;
  */
 public record UpdateWorkSheetRequest(
     @NotBlank(message = "O nome do técnico é obrigatório.")
-    String technicianName,
+    @Size(max = 255) String technicianName,
 
     @NotNull(message = "As horas executadas são obrigatórias.")
     @PositiveOrZero(message = "As horas não podem ser negativas.")

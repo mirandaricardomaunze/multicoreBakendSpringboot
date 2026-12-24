@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.comercial.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
@@ -17,8 +19,8 @@ public record CreateInvoiceLineRequest(
     BigDecimal taxRate, // e.g. 0.23
 
     BigDecimal discountPercentage, // e.g. 10.00
-    String batchNumber,            // Lote
-    String serialNumber,           // Série
+    @Size(max = 255) String batchNumber,            // Lote
+    @Size(max = 255) String serialNumber,           // Série
 
     /**
      * Price typed by the operator. Honoured only for the system product "Adiantamento" (advance invoices,

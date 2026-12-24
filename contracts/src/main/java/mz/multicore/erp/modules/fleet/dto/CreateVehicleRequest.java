@@ -32,7 +32,7 @@ public record CreateVehicleRequest(
         @PositiveOrZero(message = "O odómetro não pode ser negativo.")
         BigDecimal initialOdometerKm,
 
-        String assignedDriverName,
+        @Size(max = 255) String assignedDriverName,
         LocalDate insuranceExpiryDate,
         LocalDate inspectionExpiryDate
 ) {}

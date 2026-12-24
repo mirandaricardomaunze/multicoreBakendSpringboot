@@ -81,6 +81,8 @@ public class SecurityConfig {
                 )
                 .exceptionHandling(e -> e.authenticationEntryPoint((request, response, ex) ->
                         response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Autenticação necessária.")))
+                // Every request body is capped (10 MB; 64 KB on sign-in) before anything reads it.
+                .addFilterBefore(new RequestBodyLimitFilter(), UsernamePasswordAuthenticationFilter.class)
                 // In prod, the portal is HTTPS-only (direct or X-Forwarded-Proto), before any token. PG-10.
                 .addFilterBefore(PortalHttpsOnlyFilter.forEnvironment(environment), UsernamePasswordAuthenticationFilter.class)
                 // API pública: só X-Api-Key em /api/public/**; a chave nunca abre o /api/** interno; 60/min por chave. API-03/05.

@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.hr.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -12,9 +14,9 @@ import java.time.LocalDate;
 public record SaveEmployeeDocumentRequest(
         @NotNull(message = "Indique o colaborador.") Long employeeId,
         @NotBlank(message = "Indique o tipo de documento (BI, DIRE, PASSAPORTE, NUIT, …).")
-        String documentType,
-        String documentNumber,
+        @Size(max = 255) String documentType,
+        @Size(max = 255) String documentNumber,
         LocalDate issueDate,
         LocalDate expiryDate,
-        String notes
+        @Size(max = 4_000) String notes
 ) {}

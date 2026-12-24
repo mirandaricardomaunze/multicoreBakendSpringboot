@@ -42,7 +42,7 @@ public record OnboardCompanyRequest(
             String name,
 
             @NotBlank(message = "A senha do administrador é obrigatória.")
-            String password
+            @Size(max = 128) String password
     ) {}
 
     /** Bank account shown on invoices for payment by transfer. */

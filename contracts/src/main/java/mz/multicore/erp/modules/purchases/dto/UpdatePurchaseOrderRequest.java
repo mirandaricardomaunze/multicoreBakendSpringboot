@@ -17,7 +17,7 @@ public record UpdatePurchaseOrderRequest(
         @Size(max = 1000, message = "Observações devem ter no máximo 1000 caracteres.")
         String notes,
         @NotEmpty(message = "A encomenda precisa de pelo menos uma linha.") @Valid
-        List<CreatePurchaseOrderLineRequest> lines
+        @Size(max = 20_000) List<CreatePurchaseOrderLineRequest> lines
 ) {
     public UpdatePurchaseOrderRequest {
         notes = mz.multicore.erp.architecture.validation.InputSanitizer.sanitizeNotes(notes, 1000);

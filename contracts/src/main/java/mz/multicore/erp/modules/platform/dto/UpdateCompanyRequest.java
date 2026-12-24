@@ -23,7 +23,7 @@ public record UpdateCompanyRequest(
         String address,
 
         @ValidPhoneMZ
-        String phone,
+        @Size(max = 40) String phone,
 
         @Valid
         CompanyProfile profile

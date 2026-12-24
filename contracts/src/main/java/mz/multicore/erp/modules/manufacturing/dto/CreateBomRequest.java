@@ -34,7 +34,7 @@ public record CreateBomRequest(
         BigDecimal estimatedOverheadCost,
 
         @NotEmpty(message = "A ficha técnica deve conter pelo menos uma matéria-prima.")
-        @Valid List<CreateBomItemRequest> items
+        @Valid @Size(max = 20_000) List<CreateBomItemRequest> items
 ) {
     public record CreateBomItemRequest(
             @NotNull Long rawMaterialProductId,

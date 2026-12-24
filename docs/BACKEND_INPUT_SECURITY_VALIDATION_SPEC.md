@@ -214,3 +214,39 @@ antes de consultar ou alterar persistência.
   consulta de dados; `ApiRolePolicyTest` fixa a matriz de permissões por perfil.
 - `ApiRolePolicyEndpointCoverageHarnessTest`, `SecurityApiIntegrationTest`,
   `TenantAccessServiceTest` e `MultiModuleArchitectureHarnessTest` mantêm a cobertura transversal.
+
+## Limites de tudo o que chega (2026-12-24)
+
+Uma auditoria encontrou 290 campos de pedidos sem limite: 218 textos e 41 listas sem `@Size`, e 10 objectos ou
+linhas aninhados sem `@Valid`, cujas regras não corriam. Por exemplo, as linhas de uma encomenda da loja online ou
+de um extracto bancário importado. Corrigido em duas camadas:
+
+1. **Por campo** (`@Size` e `@Valid` nos DTOs), verificado pelo `RequestBoundsHarnessTest` (BIV-02): um texto, lista,
+   mapa ou array de um pedido sem `@Size`, ou um objecto aninhado sem `@Valid`, chumba o build.
+
+   | Campo | Limite |
+   |---|---|
+   | Textos curtos (nomes, códigos, referências) | 255 |
+   | Notas, descrições, motivos | 4 000 |
+   | Corpo de mensagem | 10 000 |
+   | Palavras-passe | 128 |
+   | Telefones | 40 |
+   | NUIT e documentos fiscais | 30 |
+   | Moedas e unidades | 20 |
+   | URL | 2 048 |
+   | Email | 254 |
+   | Listas | 2 000 |
+   | Linhas e importações | 20 000 |
+   | Ficheiros | 3–5 MB |
+2. **Global**, antes de qualquer código de negócio:
+   - **`RequestBodyLimitFilter`**: corpo até 10 MB, e 64 KB no início de sessão. Com Content-Length maior responde 413
+     `PAYLOAD_TOO_LARGE` logo; sem ele (chunked), conta os bytes ao ler.
+   - **`JsonInputHardeningConfig`**:
+     - textos JSON até 8 milhões de caracteres;
+     - aninhamento até 64 níveis;
+     - números até 100 algarismos;
+     - caracteres de controlo (byte nulo e outros; tabulação e mudança de linha ficam) removidos de todos os textos.
+   - Testes: `InputHardeningHttpTest`.
+
+Os números continuam a ser protegidos pelos tipos (`Long`, `BigDecimal`), pelo limite de algarismos acima e pelas
+colunas da base (`DataIntegrityViolationException` → 400).

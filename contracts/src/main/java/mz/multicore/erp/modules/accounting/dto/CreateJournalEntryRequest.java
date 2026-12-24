@@ -21,7 +21,7 @@ public record CreateJournalEntryRequest(
 
         @NotEmpty(message = "O lançamento tem de ter partidas.")
         @Valid
-        List<Line> lines
+        @Size(max = 20_000) List<Line> lines
 ) {
 
     /**

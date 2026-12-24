@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.hr.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -12,5 +14,5 @@ public record CreateVacationRequest(
         @NotNull LocalDate startDate,
         @NotNull LocalDate endDate,
         @NotNull @Min(2000) @Max(2100) Integer yearReference,
-        String notes
+        @Size(max = 4_000) String notes
 ) {}

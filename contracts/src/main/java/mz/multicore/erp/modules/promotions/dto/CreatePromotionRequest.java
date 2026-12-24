@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.promotions.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -12,8 +14,8 @@ import java.time.LocalDate;
  */
 public record CreatePromotionRequest(
         @NotNull(message = "Empresa é obrigatória.") Long companyId,
-        @NotBlank(message = "Nome da promoção é obrigatório.") String name,
-        @NotBlank(message = "Tipo de promoção é obrigatório.") String type,
+        @NotBlank(message = "Nome da promoção é obrigatório.") @Size(max = 255) String name,
+        @NotBlank(message = "Tipo de promoção é obrigatório.") @Size(max = 255) String type,
         Long productId,
         Long categoryId,
         BigDecimal percentValue,

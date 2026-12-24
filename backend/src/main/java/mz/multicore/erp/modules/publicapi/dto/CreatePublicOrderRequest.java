@@ -16,7 +16,7 @@ public record CreatePublicOrderRequest(
         @NotBlank(message = "Indique a referência externa da encomenda (externalReference).")
         @Size(max = 80, message = "A referência externa deve ter no máximo 80 caracteres.")
         String externalReference,
-        String nuit,
+        @Size(max = 30) String nuit,
         @Size(max = 200, message = "O nome do cliente deve ter no máximo 200 caracteres.")
         String customerName,
         @Size(max = 120, message = "O nome de contacto deve ter no máximo 120 caracteres.")
@@ -24,9 +24,9 @@ public record CreatePublicOrderRequest(
         @Size(max = 40, message = "O telefone de contacto deve ter no máximo 40 caracteres.")
         String contactPhone,
         @NotBlank(message = "Indique o armazém de venda (warehouse).")
-        String warehouse,
+        @Size(max = 255) String warehouse,
         @NotEmpty(message = "A encomenda deve conter pelo menos uma linha.") @Valid
-        List<PublicOrderLineRequest> lines,
+        @Size(max = 20_000) List<PublicOrderLineRequest> lines,
         @Size(max = 1000, message = "As observações devem ter no máximo 1000 caracteres.")
         String notes) {
 }
