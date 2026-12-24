@@ -198,6 +198,27 @@ class DesktopApiClientTest {
         }
     }
 
+    // A document request that fails shows the server's message, not a generic one.
+    @Test
+    void getBytes_failure_showsServerMessage() throws Exception {
+        stubBytes(400, "{\"message\":\"Sessão de caixa não encontrada.\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+        ApiClientException ex = assertThrows(ApiClientException.class, () -> client.getBytes("/api/print/pos-z-report/0"));
+
+        assertEquals("Sessão de caixa não encontrada.", ex.getMessage());
+        assertEquals(400, ex.getStatusCode());
+    }
+
+    // Without a JSON body (for example a proxy error page) the generic document message stays.
+    @Test
+    void postForBytes_failureWithoutJson_keepsGenericMessage() throws Exception {
+        stubBytes(502, "<html>Bad Gateway</html>".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+        ApiClientException ex = assertThrows(ApiClientException.class, () -> client.postForBytes("/api/print/x", null));
+
+        assertEquals("O servidor recusou o pedido de documento.", ex.getMessage());
+    }
+
     record Sample(long id, String name) {}
     record LoginExpiry(Instant expiresAt) {}
 }

@@ -140,7 +140,7 @@ public class DesktopApiClient {
                 throw sessionExpired("O servidor recusou o pedido de documento.");
             }
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new ApiClientException(response.statusCode(), "O servidor recusou o pedido de documento.");
+                throw new ApiClientException(response.statusCode(), documentErrorMessage(response.body()));
             }
             return response.body();
         } catch (InterruptedException ex) {
@@ -162,7 +162,7 @@ public class DesktopApiClient {
                 throw sessionExpired("O servidor recusou o pedido de documento.");
             }
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new ApiClientException(response.statusCode(), "O servidor recusou o pedido de documento.");
+                throw new ApiClientException(response.statusCode(), documentErrorMessage(response.body()));
             }
             return response.body();
         } catch (InterruptedException ex) {
@@ -246,6 +246,15 @@ public class DesktopApiClient {
         } catch (IOException ex) {
             throw new ApiClientException("Não foi possível preparar o pedido para o servidor.", ex);
         }
+    }
+
+    /**
+     * Error of a document request (PDF, CSV): the server's own message ("Sessão de caixa não encontrada.",
+     * "Sem permissão") when it sent JSON, otherwise a generic one.
+     */
+    private String documentErrorMessage(byte[] body) {
+        String message = body == null ? "" : errorMessage(new String(body, java.nio.charset.StandardCharsets.UTF_8));
+        return "O servidor recusou o pedido.".equals(message) ? "O servidor recusou o pedido de documento." : message;
     }
 
     private String errorMessage(String body) {
