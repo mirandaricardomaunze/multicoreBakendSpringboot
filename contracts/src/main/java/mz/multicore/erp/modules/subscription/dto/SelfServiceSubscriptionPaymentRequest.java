@@ -21,7 +21,7 @@ public record SelfServiceSubscriptionPaymentRequest(
         String paymentMethod,
 
         @ValidPhoneMZ
-        String phoneNumber,
+        @Size(max = 40) String phoneNumber,
 
         @Size(max = 100, message = "A referência não pode exceder 100 caracteres.")
         String reference,

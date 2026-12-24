@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.comercial.dto;
 
+
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 /**
@@ -8,7 +10,7 @@ import java.time.LocalDate;
  */
 public record ScheduleDeliveryRequest(
         LocalDate scheduledDate,
-        String scheduledPeriod,
+        @Size(max = 255) String scheduledPeriod,
         Long vehicleId
 ) {
 }

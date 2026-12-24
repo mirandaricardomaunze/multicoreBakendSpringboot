@@ -14,6 +14,6 @@ public record CreateTimeEntryRequest(
         @NotNull(message = "A hora de saída é obrigatória.") LocalTime checkOut,
         @Min(value = 0, message = "A pausa não pode ser negativa.") int breakMinutes,
         /** MANUAL, IMPORTADO ou TERMINAL. Em branco assume MANUAL. */
-        String source,
+        @Size(max = 255) String source,
         @Size(max = 300, message = "A observação não pode exceder 300 caracteres.") String notes
 ) {}

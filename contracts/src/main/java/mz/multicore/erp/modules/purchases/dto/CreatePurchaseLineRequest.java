@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.purchases.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
@@ -14,10 +16,10 @@ public record CreatePurchaseLineRequest(
         @Positive(message = "Quantidade deve ser positiva.") BigDecimal quantity,
         @NotNull(message = "Preço unitário é obrigatório.")
         @Positive(message = "Preço unitário deve ser positivo.") BigDecimal unitPrice,
-        String batchNumber,
+        @Size(max = 255) String batchNumber,
         // Only perishable products (tracksExpiry) need it; the stock service enforces that on intake.
         LocalDate expirationDate,
-        String serialNumber,
+        @Size(max = 255) String serialNumber,
         /**
          * VAT rate of the line <b>as it appears on the supplier's invoice</b> (e.g. 0.16, 0.05, 0.00).
          * Unlike a sale, in a purchase the supplier's document prevails. Optional:

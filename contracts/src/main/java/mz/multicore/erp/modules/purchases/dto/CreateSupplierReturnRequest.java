@@ -14,7 +14,7 @@ import java.util.List;
 public record CreateSupplierReturnRequest(
         @NotBlank(message = "Indique o motivo da devolução.")
         @Size(max = 300, message = "O motivo não pode exceder 300 caracteres.") String reason,
-        @NotEmpty(message = "Indique pelo menos uma linha a devolver.") @Valid List<Line> lines
+        @NotEmpty(message = "Indique pelo menos uma linha a devolver.") @Valid @Size(max = 20_000) List<Line> lines
 ) {
     public record Line(
             @NotNull(message = "Linha da compra em falta.") Long purchaseLineId,

@@ -24,7 +24,7 @@ public record UpdateQuotationRequest(
         @Size(max = 1000, message = "Observações devem ter no máximo 1000 caracteres.")
         String notes,
         @NotEmpty(message = "A cotação deve conter pelo menos uma linha.") @Valid
-        List<CreateQuotationLineRequest> lines
+        @Size(max = 20_000) List<CreateQuotationLineRequest> lines
 ) {
     public UpdateQuotationRequest {
         walkInName = mz.multicore.erp.architecture.validation.InputSanitizer.sanitizeText(walkInName);

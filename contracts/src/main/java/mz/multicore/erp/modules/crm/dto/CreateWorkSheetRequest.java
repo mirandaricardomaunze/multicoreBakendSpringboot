@@ -12,7 +12,7 @@ public record CreateWorkSheetRequest(
     Long ticketId,
 
     @NotBlank(message = "O nome do técnico é obrigatório.")
-    String technicianName,
+    @Size(max = 255) String technicianName,
 
     @NotNull(message = "As horas de trabalho são obrigatórias.")
     @PositiveOrZero(message = "As horas de trabalho não podem ser negativas.")
@@ -22,7 +22,7 @@ public record CreateWorkSheetRequest(
     @Size(max = 1000, message = "A descrição do trabalho não pode exceder 1000 caracteres.")
     String description,
 
-    String partsUsed,
+    @Size(max = 4_000) String partsUsed,
 
     @PositiveOrZero(message = "O custo das peças não pode ser negativo.")
     BigDecimal partsCost

@@ -33,7 +33,7 @@ public record CompanyProfile(
         String activityLicense,
 
         @Pattern(regexp = "^$|^\\d{2,5}$", message = "O CAE deve ter entre 2 e 5 dígitos.")
-        String activityCode,
+        @Size(max = 255) String activityCode,
 
         VatRegime vatRegime,
 
@@ -52,7 +52,7 @@ public record CompanyProfile(
         String postalCode,
 
         @ValidPhoneMZ
-        String secondaryPhone,
+        @Size(max = 40) String secondaryPhone,
 
         @Size(max = 200, message = "O website não pode exceder 200 caracteres.")
         @Pattern(regexp = "^$|^(https?://)?[\\w-]+(\\.[\\w-]+)+(/\\S*)?$",
@@ -63,7 +63,7 @@ public record CompanyProfile(
         String contactName,
 
         @ValidPhoneMZ
-        String contactPhone
+        @Size(max = 40) String contactPhone
 ) {
 
     public static CompanyProfile empty() {

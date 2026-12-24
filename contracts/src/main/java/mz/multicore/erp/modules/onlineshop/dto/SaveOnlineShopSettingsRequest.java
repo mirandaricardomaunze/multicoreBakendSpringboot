@@ -1,5 +1,9 @@
 package mz.multicore.erp.modules.onlineshop.dto;
 
+
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 
 /**
@@ -7,9 +11,9 @@ import java.util.List;
  * {@code autoCancelDays} null means the default of 7 days.
  */
 public record SaveOnlineShopSettingsRequest(boolean enabled,
-                                            String publicCode,
-                                            List<Long> pickupWarehouseIds,
-                                            List<OnlineShopDeliveryZoneDTO> deliveryZones,
-                                            String contactPhone,
+                                            @Size(max = 255) String publicCode,
+                                            @Size(max = 2_000) List<Long> pickupWarehouseIds,
+                                            @Size(max = 2_000) @Valid List<OnlineShopDeliveryZoneDTO> deliveryZones,
+                                            @Size(max = 40) String contactPhone,
                                             Integer autoCancelDays) {
 }

@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.hr.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -16,11 +18,11 @@ public record CreatePayslipRequest(
         @PositiveOrZero BigDecimal irpsDeduction,
         @PositiveOrZero BigDecimal inssDeduction,
         @PositiveOrZero BigDecimal otherDeductions,
-        String notes,
+        @Size(max = 4_000) String notes,
         /**
          * Justification for using overtime hours different from those computed on the closed timesheet.
          * Without a closed timesheet it is ignored; with a closed timesheet, it is what makes the exception declared
          * instead of silent. Modelled on the manual {@code taxRate} of {@code CreateInvoiceLineRequest}.
          */
-        String overtimeOverrideReason
+        @Size(max = 4_000) String overtimeOverrideReason
 ) {}

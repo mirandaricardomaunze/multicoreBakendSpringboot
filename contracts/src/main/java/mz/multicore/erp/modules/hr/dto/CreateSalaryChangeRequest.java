@@ -13,7 +13,7 @@ public record CreateSalaryChangeRequest(
         @NotNull(message = "O novo salário é obrigatório.")
         @Positive(message = "O novo salário deve ser superior a zero.") BigDecimal newSalary,
         @NotNull(message = "A data de efeito é obrigatória.") LocalDate effectiveDate,
-        @NotBlank(message = "O motivo da alteração é obrigatório.") String reason,
+        @NotBlank(message = "O motivo da alteração é obrigatório.") @Size(max = 4_000) String reason,
         /** New role, when the change also changes it. Blank keeps the previous one. */
         @Size(max = 120) String jobTitle,
         @Size(max = 120) String department,

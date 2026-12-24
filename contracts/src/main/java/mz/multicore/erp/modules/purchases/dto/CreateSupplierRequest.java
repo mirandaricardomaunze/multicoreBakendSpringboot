@@ -16,7 +16,7 @@ public record CreateSupplierRequest(
 
         @NotBlank(message = "NUIT/NIF é obrigatório.")
         @ValidNuit
-        String taxId,
+        @Size(max = 30) String taxId,
 
         @Email(message = "Email inválido.")
         @Size(max = 200, message = "O email não pode exceder 200 caracteres.")
@@ -26,7 +26,7 @@ public record CreateSupplierRequest(
         String address,
 
         @ValidPhoneMZ
-        String phone,
+        @Size(max = 40) String phone,
 
         @Size(max = 100, message = "A pessoa de contacto não pode exceder 100 caracteres.")
         String contactPerson,

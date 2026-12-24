@@ -14,5 +14,5 @@ public record SaveBreakdownTemplateRequest(
         @NotNull @Positive Long sourceProductId,
         @NotNull @PositiveOrZero @DecimalMax("100") BigDecimal lossTolerancePct,
         boolean active,
-        @NotEmpty @Valid List<TemplateLineRequest> lines
+        @NotEmpty @Valid @Size(max = 20_000) List<TemplateLineRequest> lines
 ) {}

@@ -17,10 +17,10 @@ import java.math.BigDecimal;
  * - {@code treasuryAccountId}: treasury account to be moved (mandatory for CASH/CARD/BANK_TRANSFER; null for CREDIT)
  */
 public record PosPaymentRequest(
-        @NotBlank String method,
+        @NotBlank @Size(max = 255) String method,
         @NotNull @Positive BigDecimal amount,
         @PositiveOrZero BigDecimal tenderedAmount,
-        String reference,
+        @Size(max = 255) String reference,
         Long treasuryAccountId,
         @Size(max = 60, message = "A chave de idempotência não pode exceder 60 caracteres.")
         String idempotencyKey

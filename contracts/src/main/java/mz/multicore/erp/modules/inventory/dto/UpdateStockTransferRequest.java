@@ -18,7 +18,7 @@ public record UpdateStockTransferRequest(
         String vehicle,
         @Size(max = 500, message = "As observações não podem exceder 500 caracteres.")
         String notes,
-        @NotEmpty @Valid List<CreateStockTransferLineRequest> lines,
+        @NotEmpty @Valid @Size(max = 20_000) List<CreateStockTransferLineRequest> lines,
         @Size(max = 120, message = "O nome do motorista deve ter no máximo 120 caracteres.")
         String driverName,
         @Size(max = 30, message = "A matrícula do veículo deve ter no máximo 30 caracteres.")

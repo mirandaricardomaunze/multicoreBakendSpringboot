@@ -20,7 +20,7 @@ import java.util.List;
  */
 public record ReceivePurchaseOrderRequest(
         @NotEmpty(message = "Indique pelo menos uma linha a receber.")
-        @Valid List<ReceiveLine> lines,
+        @Valid @Size(max = 20_000) List<ReceiveLine> lines,
         @Size(max = 60, message = "A chave de idempotência não pode exceder 60 caracteres.")
         String idempotencyKey,
         /** Number of the supplier invoice that accompanies the goods (optional). */
@@ -71,7 +71,7 @@ public record ReceivePurchaseOrderRequest(
             @PositiveOrZero(message = "A quantidade em falta não pode ser negativa.")
             BigDecimal missingQuantity,
 
-            String notes
+            @Size(max = 4_000) String notes
     ) {
 
         /** Backward compatible: receipt without a discrepancy check (the previous behaviour). */

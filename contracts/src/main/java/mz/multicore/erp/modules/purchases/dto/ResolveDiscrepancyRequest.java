@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.purchases.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 
 /**
@@ -8,5 +10,5 @@ import jakarta.validation.constraints.NotBlank;
  */
 public record ResolveDiscrepancyRequest(
         @NotBlank(message = "Indique como a divergência foi resolvida.")
-        String resolutionNotes
+        @Size(max = 4_000) String resolutionNotes
 ) {}

@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.purchases.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import mz.multicore.erp.modules.purchases.model.LandedCostType;
@@ -14,7 +16,7 @@ import java.math.BigDecimal;
 public record LandedCostChargeRequest(
         @NotNull(message = "Indique o tipo da linha de custo de importação.") LandedCostType type,
         @NotNull(message = "Indique o fornecedor da linha de custo.") Long supplierId,
-        String currency,
+        @Size(max = 20) String currency,
         BigDecimal exchangeRate,
         @NotNull(message = "Indique o valor da linha de custo.")
         @Positive(message = "O valor da linha de custo de importação tem de ser maior que zero.") BigDecimal amount,

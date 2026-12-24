@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.pos.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -11,15 +13,15 @@ public record POSCheckoutLineRequest(
         @NotNull(message = "Quantidade é obrigatória.")
         @Positive(message = "Quantidade deve ser positiva.") BigDecimal quantity,
         @PositiveOrZero(message = "Desconto não pode ser negativo.") BigDecimal discountPercentage,
-        String batchNumber,
-        String serialNumber,
+        @Size(max = 255) String batchNumber,
+        @Size(max = 255) String serialNumber,
         /** Custom/quoted unit price (optional). If null, the catalogue/wholesale price list applies. */
         BigDecimal unitPrice,
         /**
          * For products sold by weight: "SCALE" when the quantity is the one read from the scale (capture button or
          * scale label), "MANUAL" when it was typed. {@code null} for other products and for older clients.
          */
-        String weightSource
+        @Size(max = 255) String weightSource
 ) {
     public static final String WEIGHT_FROM_SCALE = "SCALE";
     public static final String WEIGHT_TYPED = "MANUAL";

@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.performance.dto;
 
+
+import jakarta.validation.constraints.Size;
 import mz.multicore.erp.modules.performance.model.BonusType;
 import mz.multicore.erp.modules.performance.model.GoalPeriod;
 import mz.multicore.erp.modules.performance.model.GoalScope;
@@ -11,13 +13,13 @@ import java.time.LocalDate;
 public record SalesGoalDTO(
         Long id,
         Long companyId,
-        String name,
+        @Size(max = 255) String name,
         GoalPeriod period,
         LocalDate periodStart,
         LocalDate periodEnd,
         GoalScope scope,
         Long scopeRefId,
-        String scopeLabel,
+        @Size(max = 255) String scopeLabel,
         BigDecimal targetRevenue,
         BigDecimal targetMargin,
         BigDecimal targetMarginPct,
@@ -26,5 +28,5 @@ public record SalesGoalDTO(
         BigDecimal bonusCap,
         GoalStatus status,
         boolean autoApplyBonus,
-        String createdBy
+        @Size(max = 255) String createdBy
 ) {}

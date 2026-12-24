@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.hr.dto;
 
+
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -17,13 +19,13 @@ import java.time.LocalDate;
  */
 public record CreatePayrollDeductionRequest(
         @NotNull(message = "Indique o colaborador.") Long employeeId,
-        @NotBlank(message = "Indique o tipo: ADIANTAMENTO, EMPRESTIMO ou RECORRENTE.") String kind,
+        @NotBlank(message = "Indique o tipo: ADIANTAMENTO, EMPRESTIMO ou RECORRENTE.") @Size(max = 255) String kind,
         @NotBlank(message = "Descreva o desconto — um desconto sem nome volta a ser um número anónimo.")
-        String description,
+        @Size(max = 4_000) String description,
         @DecimalMin(value = "0.01", message = "O valor tem de ser positivo.") BigDecimal principalAmount,
         BigDecimal installmentAmount,
         @Min(value = 1, message = "O número de prestações tem de ser pelo menos 1.") Integer installments,
         @NotNull(message = "Indique a partir de que data desconta.") LocalDate startDate,
         LocalDate endDate,
-        String notes
+        @Size(max = 4_000) String notes
 ) {}
