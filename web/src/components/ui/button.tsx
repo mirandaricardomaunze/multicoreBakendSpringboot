@@ -5,10 +5,12 @@ import { Spinner } from './feedback';
 
 /* ───────────────────────── Botões e campos ───────────────────────── */
 
-type Variant = 'primary' | 'outline' | 'ghost' | 'danger' | 'success' | 'secondary' | 'soft';
+type Variant = 'primary' | 'outline' | 'ghost' | 'danger' | 'success' | 'secondary' | 'soft' | 'logo';
 type Size = 'xs' | 'sm' | 'md' | 'lg';
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand-500 text-white shadow-sm hover:bg-brand-600 active:bg-brand-700',
+  /** The logo's orange, for the sign-in screen's main action. */
+  logo: 'bg-logo-orange text-white shadow-sm hover:brightness-95 active:brightness-90 focus-visible:ring-logo-orange',
   secondary: 'bg-slate-700 text-white shadow-sm hover:bg-slate-800 dark:bg-slate-600 dark:hover:bg-slate-500',
   outline: 'border border-line bg-surface text-fg shadow-sm hover:bg-chrome-fill hover:border-outline',
   ghost: 'text-chrome-soft hover:bg-chrome-fill hover:text-fg',
