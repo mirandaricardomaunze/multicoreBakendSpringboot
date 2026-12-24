@@ -3,8 +3,8 @@
  * título curto, texto, botão Fechar e barra do tempo que falta (pára com o rato por cima). As páginas continuam a
  * chamar toast.success / toast.error / toast() (informação) e toastWarning(); o aspecto vem todo daqui.
  */
-import type { ReactNode } from 'react';
-import toast, { Toaster, type Toast } from 'react-hot-toast';
+import { useEffect, useRef, type ReactNode } from 'react';
+import toast, { Toaster, useToaster, type Toast } from 'react-hot-toast';
 import { HiOutlineCheckCircle, HiOutlineExclamationTriangle, HiOutlineInformationCircle, HiOutlineXCircle, HiXMark } from 'react-icons/hi2';
 import { cn } from '@/lib/cn';
 import { Spinner } from './feedback';
@@ -22,6 +22,8 @@ const KINDS: Record<Kind, { title: string; icon: ReactNode; accent: string; bar:
 /** Duração por tipo: um erro fica mais tempo para dar para ler. */
 const DURATION: Record<Kind, number> = { success: 4000, info: 5000, warning: 6000, error: 7000, loading: Infinity };
 const WARNING = 'toast-warning';
+/** Shared by <Toaster> and useToaster(): each sets its own dismiss timers, so both must use the same durations. */
+const TOAST_OPTIONS = { duration: DURATION.info, success: { duration: DURATION.success }, error: { duration: DURATION.error }, loading: { duration: DURATION.loading } };
 
 const kindOf = (t: Toast): Kind =>
   t.type === 'success' ? 'success' : t.type === 'error' ? 'error' : t.type === 'loading' ? 'loading' : t.className === WARNING ? 'warning' : 'info';
@@ -32,6 +34,8 @@ function AppToast({ t }: { t: Toast }) {
   const message = typeof t.message === 'function' ? t.message(t) : t.message;
   return (
     <div {...t.ariaProps} role={kind === 'error' ? 'alert' : 'status'}
+      // On a touch screen a tap on the notice closes it (there is no hover to pause it for reading).
+      onPointerUp={(e) => { if (e.pointerType !== 'mouse' && kind !== 'loading') toast.dismiss(t.id); }}
       className={cn('pointer-events-auto relative flex w-[min(400px,calc(100vw-1.5rem))] items-start gap-3 overflow-hidden rounded-xl border border-hairline bg-surface p-3 pr-2 text-fg shadow-lift',
         t.visible ? 'animate-toast-in' : 'animate-toast-out')}>
       <span className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-lg [&>svg]:h-5 [&>svg]:w-5', k.accent)} aria-hidden>{k.icon}</span>
@@ -52,11 +56,33 @@ function AppToast({ t }: { t: Toast }) {
   );
 }
 
+/**
+ * Touch screens fire an emulated mouseenter on the toast stack after a tap, but never the mouseleave: the library
+ * then pauses every timer for good. When a finger (or pen) lifts, the timers resume once the emulated events are over.
+ */
+function useResumeAfterTouch() {
+  const { handlers } = useToaster(TOAST_OPTIONS);
+  const endPause = useRef(handlers.endPause);
+  endPause.current = handlers.endPause;
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') return;
+      clearTimeout(timer);
+      timer = setTimeout(() => endPause.current(), 500);
+    };
+    window.addEventListener('pointerup', onUp, { passive: true });
+    window.addEventListener('pointercancel', onUp, { passive: true });
+    return () => { clearTimeout(timer); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); };
+  }, []);
+}
+
 /** Contentor único dos avisos (no topo à direita; no telemóvel ocupa a largura do ecrã). */
 export function AppToaster() {
+  useResumeAfterTouch();
   return (
     <Toaster position="top-right" gutter={10} containerClassName="app-toaster" containerStyle={{ top: 60, right: 12, left: 12 }}
-      toastOptions={{ duration: DURATION.info, success: { duration: DURATION.success }, error: { duration: DURATION.error }, loading: { duration: DURATION.loading } }}>
+      toastOptions={TOAST_OPTIONS}>
       {(t) => <AppToast t={t} />}
     </Toaster>
   );

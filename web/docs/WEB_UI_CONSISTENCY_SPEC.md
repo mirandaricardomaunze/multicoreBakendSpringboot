@@ -84,6 +84,9 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
   (pára com o rato por cima). Topo direito; no telemóvel ocupa a largura do ecrã.
 - Nas páginas: `toast.success(…)`, `toast.error(…)`, `toast(…)` (informação) e `toastWarning(…)`. Nunca `icon:` nem
   estilos próprios — o aspecto vem do kit. Erros ficam 7 s, avisos 6 s, informação 5 s, sucesso 4 s.
+- Todo o aviso desaparece sozinho (excepto "A processar…", que a página fecha) ou pelo botão Fechar. Num ecrã táctil,
+  tocar no aviso fecha-o, e o tempo continua depois de qualquer toque (o toque simula a entrada do rato, mas nunca a
+  saída). O `<Toaster>` e o `useToaster()` usam as mesmas `TOAST_OPTIONS`: cada um marca os seus temporizadores.
 - **Sem emojis em lado nenhum** (UI-06 verifica todos os ficheiros de `src/`), nem nos emails do servidor.
 
 ## §9 Excepções
