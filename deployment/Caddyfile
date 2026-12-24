@@ -50,6 +50,10 @@ www.{$DOMAIN} {
 
 	# Aplicação web (React): tudo o resto. As rotas da aplicação (/comercial, /stock…) devolvem o index.html.
 	handle {
+		# CSP só da aplicação web (o /portal e a /loja têm a sua, escrita pelo backend). Só scripts do próprio
+		# domínio; 'unsafe-inline' só nos estilos (atributos style do React); blob: para os PDF e fotografias
+		# que a aplicação abre a partir dos ficheiros recebidos da API.
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'self' blob:; frame-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		reverse_proxy web:80
 	}
 
@@ -58,6 +62,9 @@ www.{$DOMAIN} {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
+		# "?" = só quando a resposta ainda não o traz (o backend escreve um mais estrito no /portal e na /loja).
+		?Referrer-Policy "strict-origin-when-cross-origin"
+		?Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 		-Server
 	}
 }
