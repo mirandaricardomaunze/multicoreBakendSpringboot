@@ -10,7 +10,7 @@ import type { LoginResponse, TwoFactorSetup } from '@/contracts/generated';
 
 type Step =
   | { kind: 'credentials' }
-  | { kind: 'totp' }
+  | { kind: 'totp'; notice?: string }
   | { kind: 'password'; restricted: LoginResponse }
   | { kind: 'setup'; restricted: LoginResponse; setup: TwoFactorSetup };
 
@@ -27,9 +27,12 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  /** Avança a partir de uma resposta de login, tal como o desktop. */
-  async function proceed(res: LoginResponse) {
-    if (res.twoFactorRequired && !res.token) { setStep({ kind: 'totp' }); return; }
+  /**
+   * Advances from a login response, like the desktop. An accepted code is spent (SC-25, SC-26): after changing the
+   * password or confirming the setup we log in again without one, and the server asks for the next code.
+   */
+  async function proceed(res: LoginResponse, notice?: string) {
+    if (res.twoFactorRequired && !res.token) { setCode(''); setStep({ kind: 'totp', notice }); return; }
     if (res.passwordChangeRequired) { setStep({ kind: 'password', restricted: res }); return; }
     if (res.twoFactorSetupRequired) {
       const setup = await beginTwoFactorSetup(res.token!);
@@ -60,7 +63,7 @@ export default function LoginPage() {
     void run(async () => {
       await changePassword(step.restricted.token!, password, newPassword);
       setPassword(newPassword);
-      await proceed(await login(username.trim(), newPassword, code.trim() || null));
+      await proceed(await login(username.trim(), newPassword));
     });
   };
   const submitSetup = (e: FormEvent) => {
@@ -68,7 +71,9 @@ export default function LoginPage() {
     if (step.kind !== 'setup') return;
     void run(async () => {
       await confirmTwoFactorSetup(step.restricted.token!, code.trim());
-      await proceed(await login(username.trim(), password, code.trim()));
+      // The restricted session ended with the confirmation: from here only a fresh login works.
+      setStep({ kind: 'totp', notice: SETUP_DONE }); setCode('');
+      await proceed(await login(username.trim(), password), SETUP_DONE);
     });
   };
 
@@ -96,6 +101,7 @@ export default function LoginPage() {
 
           {step.kind === 'totp' && (
             <form onSubmit={submitTotp} className="space-y-4">
+              {step.notice && <div role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 ring-1 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300">{step.notice}</div>}
               <Input label="Código de 6 dígitos" inputMode="numeric" maxLength={8} value={code} onChange={(e) => setCode(e.target.value)} autoFocus required className="text-center font-mono text-lg tracking-[0.5em]" />
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => { setStep({ kind: 'credentials' }); setCode(''); }}>Voltar</Button>
@@ -143,6 +149,8 @@ export default function LoginPage() {
     </div>
   );
 }
+
+const SETUP_DONE = 'Dupla autenticação activada. Aguarde que a aplicação mostre um código novo e introduza-o.';
 
 const TITLES: Record<Step['kind'], [string, string]> = {
   credentials: ['Iniciar sessão', 'Entre com o seu utilizador e palavra-passe.'],
