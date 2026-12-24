@@ -151,6 +151,10 @@ de segredos, ao lado da password da base de dados.
 - Migrations vivem em `backend/src/main/resources/db/migration`.
 - Consultar [DATABASE.md](DATABASE.md) antes de mudar schema.
 - Nunca editar migration ja aplicada em ambiente partilhado.
+- **Ensaio de reposição** (uma vez por mês, e depois de mudar a versão do PostgreSQL ou a `ATTACHMENT_KEY`): no VPS, na
+  pasta do repositório, `sudo bash scripts/ensaio-reposicao-backup.sh`. Decifra o backup mais recente, repõe-o numa base
+  temporária sem rede, compara as linhas de cada tabela com a produção (só lida) e apaga tudo. Tem de terminar com
+  `== RESULTADO: ENSAIO OK`.
 
 ## Diagnostico rapido
 
