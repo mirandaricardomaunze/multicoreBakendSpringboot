@@ -1,18 +1,11 @@
 import type { ReactNode } from 'react';
-import { Input } from '@/components/ui';
+import { DateRangeFields } from '@/components/ui';
 
 export const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
 export { useIsAdmin, useIsManager } from '@/hooks/useAccess';
 
-export function DateRange({ from, to, onFrom, onTo }: { from: string; to: string; onFrom: (v: string) => void; onTo: (v: string) => void }) {
-  return (
-    <>
-      <Input label="De" type="date" value={from} onChange={(e) => onFrom(e.target.value)} containerClassName="w-40" />
-      <Input label="A" type="date" value={to} onChange={(e) => onTo(e.target.value)} containerClassName="w-40" />
-    </>
-  );
-}
+export const DateRange = DateRangeFields;
 
 export function parseNumber(text: string): number | null {
   const t = text.trim().replace(/\s/g, '');

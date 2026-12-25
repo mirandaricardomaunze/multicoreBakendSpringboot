@@ -81,7 +81,8 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
 ## §12 Avisos (toasts)
 - Um só desenho (`components/ui/toaster.tsx`, montado uma vez em `main.tsx`): ícone e cor pelo tipo, título
   (Concluído · Não foi possível concluir · Atenção · Informação), mensagem, botão Fechar e barra do tempo que falta
-  (pára com o rato por cima). Topo direito; no telemóvel ocupa a largura do ecrã.
+  (pára com o rato por cima). Canto inferior direito, acima da barra de estado, para não tapar os botões do topo da
+  página (2026-12-25); no telemóvel ocupa a largura do ecrã.
 - Nas páginas: `toast.success(…)`, `toast.error(…)`, `toast(…)` (informação) e `toastWarning(…)`. Nunca `icon:` nem
   estilos próprios — o aspecto vem do kit. Erros ficam 7 s, avisos 6 s, informação 5 s, sucesso 4 s.
 - Todo o aviso desaparece sozinho (excepto "A processar…", que a página fecha) ou pelo botão Fechar. Num ecrã táctil,

@@ -100,9 +100,10 @@ final class PurchaseMetadataCoordinator {
         if (owner.productCombo == null || owner.priceField == null) return;
         ProductDTO product = owner.productCombo.selectedProduct();
         if (product != null) {
-            BigDecimal sellPrice = product.unitPrice();
-            BigDecimal costPrice = sellPrice.multiply(new BigDecimal("0.60")).setScale(2, RoundingMode.HALF_UP);
-            owner.priceField.setText(costPrice.toString());
+            // The article's saved purchase price; without one the field stays empty (a guessed cost would be recorded as real).
+            BigDecimal purchasePrice = product.purchasePrice();
+            owner.priceField.setText(purchasePrice != null && purchasePrice.signum() > 0
+                    ? purchasePrice.setScale(2, RoundingMode.HALF_UP).toPlainString() : "");
         }
     }
 

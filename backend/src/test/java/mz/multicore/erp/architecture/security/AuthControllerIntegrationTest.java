@@ -54,8 +54,10 @@ class AuthControllerIntegrationTest {
                         .content("{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.allOf(
-                        org.hamcrest.Matchers.containsString("username: é obrigatório"),
-                        org.hamcrest.Matchers.containsString("password: é obrigatório"),
+                        // The field goes by its Portuguese name; the Java name never reaches the screen.
+                        org.hamcrest.Matchers.containsString("Utilizador: é obrigatório."),
+                        org.hamcrest.Matchers.containsString("Senha: é obrigatório."),
+                        org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("username")),
                         org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("must not")))));
     }
 }

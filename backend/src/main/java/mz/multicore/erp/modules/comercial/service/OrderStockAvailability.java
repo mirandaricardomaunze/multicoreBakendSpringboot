@@ -53,10 +53,13 @@ final class OrderStockAvailability {
             BigDecimal reserved = zeroIfNull(orderLineRepository.sumActiveReservations(productId, warehouse.getId()));
             BigDecimal available = physical.subtract(reserved).add(ownReservation.getOrDefault(productId, BigDecimal.ZERO));
             if (available.compareTo(entry.getValue()) < 0) {
+                // The reservation sentence only when other orders really hold part of the stock.
+                BigDecimal heldByOthers = reserved.subtract(ownReservation.getOrDefault(productId, BigDecimal.ZERO));
+                String reservedNote = heldByOthers.signum() > 0
+                        ? " (" + DisplayNumbers.qty(heldByOthers) + " reservado para pedidos de separação)." : ".";
                 throw new InsufficientStockException("Stock disponível insuficiente para " + products.get(productId).getName()
                         + " no armazém " + warehouse.getName() + ": precisa de " + DisplayNumbers.qty(entry.getValue())
-                        + ", livre " + DisplayNumbers.qty(available.max(BigDecimal.ZERO))
-                        + ". O restante está reservado para pedidos de separação.");
+                        + ", livre " + DisplayNumbers.qty(available.max(BigDecimal.ZERO)) + reservedNote);
             }
         }
     }

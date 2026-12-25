@@ -196,7 +196,8 @@ public class InputSecurityAndBackendValidationHarnessTest {
         assertEquals(HttpStatus.BAD_REQUEST, valResponse.getStatusCode());
         assertEquals(400, valResponse.getBody().status());
         assertEquals("Validation Error", valResponse.getBody().error());
-        assertTrue(valResponse.getBody().message().contains("standardNuit"));
+        assertEquals("NUIT moçambicano inválido.", valResponse.getBody().message());
+        assertFalse(valResponse.getBody().message().contains("standardNuit"), "o nome interno do campo não chega ao ecrã");
 
         // 2. DataIntegrityViolationException (FK or Unique violation in the DB)
         DataIntegrityViolationException dbEx = new DataIntegrityViolationException(

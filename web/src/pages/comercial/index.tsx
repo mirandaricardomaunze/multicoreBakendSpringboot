@@ -48,7 +48,7 @@ export default function ComercialPage() {
 
   return (
     <>
-      <PageHeader title="Vendas & Faturação" subtitle="Cotações, faturas, pedidos, recibos, guias, notas e movimentos comerciais"
+      <PageHeader title={active === 'movimentos' ? 'Movimentos' : 'Vendas & Faturação'} subtitle={active === 'movimentos' ? 'Todos os documentos comerciais, com artigo, armazém e valor' : 'Cotações, faturas, pedidos, recibos, guias, notas e movimentos comerciais'}
         icon={<HiOutlineClipboardDocumentList />} />
       <Tabs tabs={tabs} active={active} onChange={setTab} />
       {active === 'cotacoes' && <QuotationsTab lookups={lookups} />}

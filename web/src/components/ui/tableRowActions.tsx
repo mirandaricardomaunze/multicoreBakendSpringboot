@@ -32,7 +32,8 @@ export function useRowActions<T>({ columns, visible, keyOf, selectedKey, onRowCl
   const openRow = (row: T) => (pageOpens ? onRowClick!(row) : setOpen(row));
   const hasMenu = menuCols.length > 0 || (canOpen && !ownSelection);
   const select = (row: T, i: number) => {
-    if (hasMenu && !ownSelection) setPicked((k) => (k === keyOf(row, i) ? null : keyOf(row, i)));
+    // A click always selects. It used to toggle, so after an action the still-selected row needed two clicks to enable "Acções" again.
+    if (hasMenu && !ownSelection) setPicked(keyOf(row, i));
     else onRowClick?.(row);
   };
   const items = (row: T) => [

@@ -63,7 +63,8 @@ export function inRange(date: string | null | undefined, r: DateRange): boolean 
 
 /** ((actual − anterior) / anterior) × 100; null quando não há base ou o período actual ainda está parado. */
 export function percentageChange(current: number, previous: number): number | null {
-  if (previous === 0) return current === 0 ? 0 : null;
+  // Both periods empty: there is nothing to compare, which is not the same as "no change".
+  if (previous === 0) return null;
   if (current === 0) return null;
   return Math.round(((current - previous) * 1000) / Math.abs(previous)) / 10;
 }

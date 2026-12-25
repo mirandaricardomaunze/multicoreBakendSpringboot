@@ -3,7 +3,7 @@ import { HiOutlineDocumentText } from 'react-icons/hi2';
 import { Button, Card, DataTable, ErrorState, Loading, type Column } from '@/components/ui';
 import { useApi } from '@/hooks/api';
 import { approvalsApi } from '@/api/modules/approvals';
-import type { ApprovalRequestDTO, OrderLineDTO, StockTransferLineDTO } from '@/contracts/generated';
+import type { ApprovalRequestDTO, InvoiceLineDTO, OrderLineDTO, StockTransferLineDTO } from '@/contracts/generated';
 import { fmtMoney, fmtNumber } from '@/lib/format';
 import { useSensitivePrint } from './SensitivePrint';
 
@@ -11,6 +11,7 @@ export function ApprovalDocumentDetailsView({ request }: { request: ApprovalRequ
   const type = (request.documentType ?? '').toUpperCase();
   if ((type === 'STOCK_TRANSFER' || type === 'TRANSFER') && request.documentId != null) return <TransferDetails id={request.documentId} />;
   if (type === 'ORDER' && request.documentId != null) return <OrderDetails id={request.documentId} />;
+  if (type === 'INVOICE' && request.documentId != null) return <InvoiceDetails id={request.documentId} description={request.description} />;
   return (
     <Card title="Especificações do Documento">
       <p className="whitespace-pre-wrap text-sm">{request.description || 'Sem detalhes adicionais.'}</p>
@@ -89,6 +90,39 @@ function OrderDetails({ id }: { id: number }) {
       </Card>
       <Card title="Itens da Encomenda" bodyClassName="p-0">
         <DataTable columns={columns} rows={o.lines ?? []} search={false} dense />
+      </Card>
+    </div>
+  );
+}
+
+/** What the approver decides on: each line with its price and discount, and the reason the invoice was held. */
+function InvoiceDetails({ id, description }: { id: number; description?: string | null }) {
+  const q = useApi(['approvals', 'invoice', id], () => approvalsApi.getInvoice(id));
+  if (q.isLoading) return <Loading />;
+  if (q.error || !q.data) return <ErrorState error={q.error ?? 'Erro ao carregar'} onRetry={() => q.refetch()} />;
+  const inv = q.data;
+  const maxDiscount = Math.max(0, ...(inv.lines ?? []).map((l) => l.discountPercentage ?? 0));
+  const columns: Column<InvoiceLineDTO>[] = [
+    { key: 'productName', header: 'Artigo', value: (l) => l.productName ?? `Artigo #${l.productId}` },
+    { key: 'quantity', header: 'Qtd', align: 'right', render: (l) => fmtNumber(l.quantity ?? 0) },
+    { key: 'unitPrice', header: 'Preço Unit.', align: 'right', render: (l) => fmtMoney(l.unitPrice) },
+    { key: 'discountPercentage', header: 'Desconto', align: 'right', render: (l) => `${fmtNumber(l.discountPercentage ?? 0)}%` },
+    { key: 'taxRate', header: 'IVA', align: 'right', render: (l) => `${fmtNumber(l.taxRate ?? 0)}%` },
+    { key: 'lineTotal', header: 'Total Linha', align: 'right', render: (l) => fmtMoney(l.lineTotal) },
+  ];
+  return (
+    <div className="space-y-3">
+      <Card>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+          <Meta label="Cliente" value={inv.clientName ?? inv.customerName ?? 'Consumidor final'} />
+          <Meta label="Fatura" value={inv.invoiceNumber ?? 'Por numerar (aguarda aprovação)'} />
+          <Meta label="Total" value={fmtMoney(inv.totalAmount)} />
+          <Meta label="Maior desconto" value={`${fmtNumber(maxDiscount)}%`} />
+        </div>
+        {description && <p className="mt-3 whitespace-pre-wrap text-sm text-muted">{description}</p>}
+      </Card>
+      <Card title="Linhas da fatura" bodyClassName="p-0">
+        <DataTable columns={columns} rows={inv.lines ?? []} search={false} dense />
       </Card>
     </div>
   );

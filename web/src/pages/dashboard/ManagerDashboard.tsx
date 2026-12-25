@@ -71,8 +71,10 @@ function NavKpi({ to, title, ...kpi }: { to: string; title: string; label: React
 }
 
 function TrendBadge({ value, label }: { value: number | null; label: string }) {
-  if (!hasComparison(label) || value == null) return null;
-  const up = value >= 0;
+  if (!hasComparison(label)) return null;
+  if (value == null) return <span className="ml-1 text-xs font-normal text-muted">sem dados para comparar</span>;
+  if (value === 0) return <span className="ml-1 text-xs font-semibold text-muted">{formatPercentage(0)} {label}</span>;
+  const up = value > 0;
   return (
     <span className={cn('ml-1 inline-flex items-center gap-0.5 text-xs font-semibold', up ? 'text-emerald-600' : 'text-red-600')}>
       {up ? <HiOutlineArrowTrendingUp /> : <HiOutlineArrowTrendingDown />}{formatPercentage(value)} {label}

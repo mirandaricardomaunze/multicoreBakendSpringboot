@@ -98,8 +98,8 @@ function PurchaseFormModal({ onClose }: { onClose: () => void }) {
   const pickProduct = (id: number | null) => {
     setProductId(id);
     const p = products.data?.find((x) => x.id === id);
-    // PurchaseMetadataCoordinator.updateDefaultPrice: custo proposto = 60% do preço de venda
-    if (p) setPrice(String(round2((p.unitPrice ?? 0) * 0.6)));
+    // Proposes the article's saved purchase price; without one the field stays empty (a guessed cost would be recorded as real).
+    if (p) setPrice(p.purchasePrice != null && p.purchasePrice > 0 ? String(round2(p.purchasePrice)) : '');
   };
 
   const addLine = () => {
