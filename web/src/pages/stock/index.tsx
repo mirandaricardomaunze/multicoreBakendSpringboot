@@ -43,7 +43,7 @@ export default function StockPage() {
   const refresh = () => { ['inventory', 'stock'].forEach((k) => qc.invalidateQueries({ queryKey: [company, k] })); };
   return (
     <>
-      <PageHeader title="Controle de Stock" subtitle="Artigos, saldos por armazém, lotes, movimentos, transferências e inventário" icon={<HiOutlineArchiveBox />}
+      <PageHeader title="Controlo de Stock" subtitle="Artigos, saldos por armazém, lotes, movimentos, transferências e inventário" icon={<HiOutlineArchiveBox />}
         actions={<>
           {lock.admin && <Button variant="outline" icon={lock.locked ? <HiOutlineLockOpen /> : <HiOutlineLockClosed />} onClick={() => setConfirmLock(true)}>{lock.locked ? 'Destrancar Stock' : 'Trancar Stock'}</Button>}
           <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={refresh}>Actualizar</Button>

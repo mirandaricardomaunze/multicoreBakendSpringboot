@@ -25,9 +25,13 @@ export interface Column<T> {
   sortable?: boolean;
   /** Esconde a coluna na vista de cartões (telemóvel). */
   hideOnMobile?: boolean;
+  /** Secondary column, shown only from 1280 px (xl) up: narrower windows keep the columns that matter in view. */
+  wideOnly?: boolean;
   /** Mostra a célula no topo do cartão, ao lado do título (telemóvel). Por omissão: a coluna de estado. */
   mobileBadge?: boolean;
 }
+
+const WIDE_ONLY = 'hidden xl:table-cell';
 
 /** A coluna de estado sobe para o cabeçalho do cartão, para o cartão ficar mais baixo. */
 const isBadgeCol = <T,>(c: Column<T>) => c.mobileBadge ?? (/^(status|estado|state)$/i.test(c.key) || (typeof c.header === 'string' && /^estado$/i.test(c.header)));
@@ -130,7 +134,8 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, search = true,
           {title && <h3 className="mr-2 text-sm font-semibold text-fg">{title}</h3>}
           {search && <SearchInput value={q} onChange={setQ} placeholder={searchPlaceholder} className="w-full lg:w-72" />}
           {filters && <div className="flex flex-wrap items-end gap-2 [&>*]:min-w-[150px] [&>*]:flex-1 lg:[&>*]:flex-none">{filters}</div>}
-          {(toolbar || rowMenu) && <div className="flex flex-wrap items-end gap-2 lg:ml-auto">{toolbar}{rowMenu}</div>}
+          {/* Below lg the bar wraps: the row menu goes first, so it never ends up alone on a line of its own. */}
+          {(toolbar || rowMenu) && <div className="flex flex-wrap items-end gap-2 lg:ml-auto">{toolbar}{rowMenu && <div className="order-first lg:order-none">{rowMenu}</div>}</div>}
         </div>
       )}
 
@@ -144,7 +149,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, search = true,
                 const on = sort?.key === c.key;
                 return (
                   <th key={c.key} scope="col"
-                    className={cn('whitespace-nowrap px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted', align(c.align), sortable && 'cursor-pointer select-none hover:text-fg')}
+                    className={cn('whitespace-nowrap px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted', align(c.align), sortable && 'cursor-pointer select-none hover:text-fg', c.wideOnly && WIDE_ONLY)}
                     onClick={() => sortable && setSort((s) => (s?.key === c.key ? { key: c.key, dir: s.dir === 1 ? -1 : 1 } : { key: c.key, dir: 1 }))}>
                     <span className={cn('inline-flex items-center gap-1', c.align === 'right' && 'flex-row-reverse')}>
                       {c.header}
@@ -172,7 +177,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, search = true,
                     i % 2 === 1 && 'bg-zebra/60', tone && TONES[tone].row,
                     clickable && 'cursor-pointer', 'hover:bg-brand-500/[.04]', selected && '!bg-selection')}>
                   {shownCols.map((c, ci) => (
-                    <td key={c.key} className={cn('whitespace-nowrap px-3 text-fg', dense ? 'py-1.5' : 'h-row py-2', align(c.align), c.align === 'right' && 'tabular', ci === 0 && tone && 'relative', c.className)}>
+                    <td key={c.key} className={cn('whitespace-nowrap px-3 text-fg', dense ? 'py-1.5' : 'h-row py-2', align(c.align), c.align === 'right' && 'tabular', ci === 0 && tone && 'relative', c.wideOnly && WIDE_ONLY, c.className)}>
                       {ci === 0 && tone && <span className={cn('absolute inset-y-1 left-0 w-[3px] rounded-r', TONES[tone].bar)} />}
                       {renderCell(c, row, i)}
                     </td>

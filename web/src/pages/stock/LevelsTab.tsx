@@ -59,13 +59,13 @@ export default function LevelsTab() {
   const hide = lock.hidden;
 
   const columns: Column<StockDTO>[] = [
-    { key: 'barcode', header: 'Código de Barras', value: (s) => s.barcode ?? '—' },
-    { key: 'reference', header: 'Referência', value: (s) => s.reference ?? s.sku ?? '' },
+    { key: 'barcode', header: 'Código de Barras', value: (s) => s.barcode ?? '—', wideOnly: true },
+    { key: 'sku', header: 'SKU', value: (s) => s.sku ?? s.reference ?? '' },
     { key: 'productName', header: 'Nome do Produto' },
     { key: 'warehouseName', header: 'Armazém' },
-    { key: 'businessUnitName', header: 'Negócio', value: (s) => s.businessUnitName || '—' },
+    { key: 'businessUnitName', header: 'Negócio', value: (s) => s.businessUnitName || '—', wideOnly: true },
     { key: 'quantity', header: 'Qtd Unidades', align: 'right', value: (s) => s.quantity ?? 0, render: (s) => (hide ? MASK : fmtNumber(s.quantity ?? 0)) },
-    { key: 'boxes', header: 'Qtd Caixas', align: 'right', value: (s) => (s.quantity ?? 0) / Math.max(1, s.unitsPerBox), render: (s) => (hide ? MASK : s.unitsPerBox <= 1 ? '—' : fmtNumber(Math.round(((s.quantity ?? 0) / s.unitsPerBox) * 100) / 100)) },
+    { key: 'boxes', header: 'Qtd Caixas', align: 'right', wideOnly: true, value: (s) => (s.quantity ?? 0) / Math.max(1, s.unitsPerBox), render: (s) => (hide ? MASK : s.unitsPerBox <= 1 ? '—' : fmtNumber(Math.round(((s.quantity ?? 0) / s.unitsPerBox) * 100) / 100)) },
     { key: 'unitPrice', header: 'Preço (cx)', align: 'right', render: (s) => fmtMoney(s.unitPrice ?? 0) },
     { key: 'state', header: 'Estado', value: stateOf, render: (s) => (hide ? MASK : <Badge tone={stateOf(s) === 'ESGOTADO' ? 'red' : stateOf(s) === 'BAIXO' ? 'amber' : 'green'}>{stateOf(s)}</Badge>) },
     { key: 'tracksExpiry', header: 'Validade', value: (s) => (s.tracksExpiry ? 'Perecível' : 'Sem validade') },
@@ -97,6 +97,8 @@ export default function LevelsTab() {
           <Select value={status} onChange={(e) => setStatus(e.target.value)} placeholder="Todos os estados"
             options={[{ value: '1', label: 'Disponível' }, { value: '2', label: 'Stock baixo (< 5)' }, { value: '3', label: 'Sem stock' }, { value: '4', label: 'Perecíveis' }, { value: '5', label: 'Sem validade' }]} />
           <Select value={cat} onChange={(e) => setCat(e.target.value)} placeholder="Todas as categorias" options={categories.map((c) => ({ value: c, label: c }))} />
+          {/* One group, so the menu never wraps alone onto a second line. */}
+          <div className="flex gap-2">
           <ActionMenu label="Mais">
             <Button variant="outline" icon={<HiOutlinePrinter />} onClick={printInventory}>Inventário</Button>
             <Button variant="outline" icon={<HiOutlineBookOpen />} onClick={printBook}>Livro Valorizado</Button>
@@ -104,6 +106,7 @@ export default function LevelsTab() {
             <Button variant="outline" icon={<HiOutlineArchiveBoxArrowDown />} onClick={() => setBatchFor({ product: null })}>Entrada de Lote</Button>
           </ActionMenu>
           <Button variant="success" icon={<HiOutlinePlus />} onClick={() => setForm({ mode: 'create' })}>Registar Produto</Button>
+          </div>
         </>} />
 
       {form && <ProductFormModal mode={form.mode} productId={form.id} onClose={() => setForm(null)} onCreated={(p) => setAskInitial(p)} />}
