@@ -70,7 +70,7 @@ class TreasuryAccountLookupTest {
 
     @Test
     void aberturaComSaldoInicial_passaPeloServicoDono() {
-        TreasuryAccountProvisioningService provisioning = new TreasuryAccountProvisioningService(repository);
+        TreasuryAccountProvisioningService provisioning = new TreasuryAccountProvisioningService(repository, null);
         when(repository.save(any(TreasuryAccount.class))).thenAnswer(i -> {
             TreasuryAccount saved = i.getArgument(0);
             saved.setId(9L);

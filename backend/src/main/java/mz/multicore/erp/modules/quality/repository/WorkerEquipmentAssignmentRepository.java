@@ -14,6 +14,11 @@ import java.util.Optional;
 
 public interface WorkerEquipmentAssignmentRepository extends JpaRepository<WorkerEquipmentAssignment, Long> {
 
+    String ASSIGNMENT_FILTER = "(:status IS NULL OR a.status = :status) AND " +
+            "(:employeeId IS NULL OR emp.id = :employeeId) AND " +
+            "(:search = '' OR LOWER(emp.name) LIKE CONCAT('%', :search, '%') OR " +
+            " LOWER(eq.name) LIKE CONCAT('%', :search, '%') OR LOWER(eq.code) LIKE CONCAT('%', :search, '%'))";
+
     Optional<WorkerEquipmentAssignment> findByIdAndCompanyId(Long id, Long companyId);
 
     @Query("SELECT a FROM WorkerEquipmentAssignment a " +
@@ -26,14 +31,18 @@ public interface WorkerEquipmentAssignmentRepository extends JpaRepository<Worke
             @Param("companyId") Long companyId
     );
 
-    @Query("SELECT a FROM WorkerEquipmentAssignment a " +
+    /**
+     * {@code search} is lower case, and empty for all: a null string parameter reaches PostgreSQL as bytea and
+     * LOWER(bytea) does not exist (PQ-01, docs/POSTGRES_QUERY_PARITY.md). The count query has no JOIN FETCH,
+     * which Hibernate refuses in a count.
+     */
+    @Query(value = "SELECT a FROM WorkerEquipmentAssignment a " +
             "JOIN FETCH a.equipment eq " +
             "JOIN FETCH a.employee emp " +
-            "WHERE a.company.id = :companyId AND " +
-            "(:status IS NULL OR a.status = :status) AND " +
-            "(:employeeId IS NULL OR emp.id = :employeeId) AND " +
-            "(:search IS NULL OR LOWER(emp.name) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
-            " LOWER(eq.name) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(eq.code) LIKE LOWER(CONCAT('%', :search, '%')))")
+            "WHERE a.company.id = :companyId AND " + ASSIGNMENT_FILTER,
+            countQuery = "SELECT count(a) FROM WorkerEquipmentAssignment a " +
+            "JOIN a.equipment eq JOIN a.employee emp " +
+            "WHERE a.company.id = :companyId AND " + ASSIGNMENT_FILTER)
     Page<WorkerEquipmentAssignment> searchAssignments(
             @Param("companyId") Long companyId,
             @Param("status") AssignmentStatus status,

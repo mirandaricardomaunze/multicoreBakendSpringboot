@@ -3,6 +3,7 @@ package mz.multicore.erp.modules.financeira.controller;
 import mz.multicore.erp.architecture.paging.PageResponse;
 import mz.multicore.erp.modules.financeira.dto.*;
 import mz.multicore.erp.modules.financeira.service.FinanceService;
+import mz.multicore.erp.modules.financeira.service.TreasuryAccountProvisioningService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,16 +16,24 @@ public class FinanceController {
 
     private final FinanceService financeService;
     private final mz.multicore.erp.modules.comercial.service.InvoiceSettlementService settlementService;
+    private final TreasuryAccountProvisioningService provisioningService;
 
     public FinanceController(FinanceService financeService,
-                             mz.multicore.erp.modules.comercial.service.InvoiceSettlementService settlementService) {
+                             mz.multicore.erp.modules.comercial.service.InvoiceSettlementService settlementService,
+                             TreasuryAccountProvisioningService provisioningService) {
         this.financeService = financeService;
         this.settlementService = settlementService;
+        this.provisioningService = provisioningService;
     }
 
     @GetMapping("/accounts")
     public ResponseEntity<List<TreasuryAccountDTO>> getAccounts() {
         return ResponseEntity.ok(financeService.getAllAccounts());
+    }
+
+    @PostMapping("/accounts")
+    public ResponseEntity<TreasuryAccountDTO> openAccount(@RequestBody @Valid CreateTreasuryAccountRequest request) {
+        return ResponseEntity.ok(provisioningService.openForCurrentCompany(request));
     }
 
     @GetMapping("/transactions")

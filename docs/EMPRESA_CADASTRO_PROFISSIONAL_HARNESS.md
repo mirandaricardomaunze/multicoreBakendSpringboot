@@ -16,7 +16,9 @@ Spec: [EMPRESA_CADASTRO_PROFISSIONAL_SPEC.md](EMPRESA_CADASTRO_PROFISSIONAL_SPEC
 | CP-10..14 | `CompanyIdentityTextTest` | Empresa antiga igual a antes; nome comercial e razão social; linha legal; morada; contactos |
 | CP-12b | `CompanyIdentityTextTest.cp12b` | "Lda"/"SA" não se repete na linha legal quando a razão social já termina nela |
 | CP-20..23 | `CompanyContractsValidationTest` | CAE, website, telefone e capital validados; edição valida email e telefone |
-| CP-15 | `PlatformCompanyOnboardingIntegrationTest.cp15` | A empresa nova recebe as taxas de referência e o armazém "Loja" e pode faturar logo |
+| CP-15 | `PlatformCompanyOnboardingIntegrationTest.cp15` | A empresa nova recebe as taxas de referência, o armazém "Loja" e a conta "Caixa", e pode faturar e vender logo |
+| CP-16 | `TreasuryAccountProvisioningServiceTest.cp16` | Empresa sem caixa recebe a conta "Caixa" uma só vez |
+| CP-17 | `TreasuryAccountProvisioningServiceTest.cp17_*` | "Nova conta": o gestor abre caixa ou banco na empresa activa; nome repetido, banco sem número e perfil de caixa recusados |
 | CP-30 | `WalkInClientProviderTest` WI-04 | O "Consumidor Final" de uma empresa nova é criado depois do commit |
 
 ## Ao vivo (desktop + backend de revisão)

@@ -33,7 +33,7 @@ export default function QualityPage() {
   const k = kpis.data;
   return (
     <>
-      <PageHeader title="Qualidade e EPIs" subtitle="Equipamentos de protecção, ferramentas e prazos de renovação por colaborador" icon={<HiOutlineShieldCheck />}
+      <PageHeader title="Qualidade & HST" subtitle="Equipamentos de protecção (EPI), ferramentas e prazos de renovação por colaborador" icon={<HiOutlineShieldCheck />}
         actions={<>
           <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => kpis.refetch()}>Actualizar</Button>
           <Button variant="success" icon={<HiOutlinePlus />} onClick={() => setAssignOpen(true)}>Atribuir equipamento</Button>
@@ -49,7 +49,7 @@ export default function QualityPage() {
         { id: 'radar', label: 'Radar de validades expiradas' },
         { id: 'catalog', label: 'Catálogo de equipamentos' },
       ]} />
-      {tab === 'assignments' && <AssignmentsTab companyId={companyId} onRenew={setRenewId} onAssign={() => setAssignOpen(true)} />}
+      {tab === 'assignments' && <AssignmentsTab companyId={companyId} onRenew={setRenewId} />}
       {tab === 'radar' && <RadarTab companyId={companyId} onRenew={setRenewId} />}
       {tab === 'catalog' && <CatalogTab companyId={companyId} />}
       <AssignmentModal open={assignOpen} companyId={companyId} onClose={() => setAssignOpen(false)} />
@@ -58,7 +58,7 @@ export default function QualityPage() {
   );
 }
 
-function AssignmentsTab({ companyId, onRenew, onAssign }: { companyId: number; onRenew: (id: number) => void; onAssign: () => void }) {
+function AssignmentsTab({ companyId, onRenew }: { companyId: number; onRenew: (id: number) => void }) {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<AssignmentStatus | ''>('');
   const [page, setPage] = useState(0);
@@ -96,7 +96,6 @@ function AssignmentsTab({ companyId, onRenew, onAssign }: { companyId: number; o
         toolbar={<>
           <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(0); }} placeholder="Pesquisar colaborador / equipamento…" className="w-72" />
           <Select value={status} onChange={(e) => { setStatus(e.target.value as AssignmentStatus | ''); setPage(0); }} placeholder="Todos os estados" options={STATUS_FILTER} />
-          <Button variant="success" icon={<HiOutlinePlus />} onClick={onAssign}>Atribuir</Button>
         </>} />
       <Pager page={page} totalPages={q.data?.totalPages ?? 0} totalElements={q.data?.totalElements} onChange={setPage} />
       <ConfirmDialog open={!!returning} onClose={() => setReturning(null)} loading={ret.isPending} tone="primary" title="Devolver equipamento" confirmLabel="Devolver"

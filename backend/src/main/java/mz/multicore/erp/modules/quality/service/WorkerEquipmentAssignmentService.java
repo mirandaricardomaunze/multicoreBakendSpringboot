@@ -147,7 +147,7 @@ public class WorkerEquipmentAssignmentService {
         int safeSize = size <= 0 ? 25 : Math.min(200, size);
         Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by("assignedDate").descending());
 
-        String cleanSearch = search != null && !search.isBlank() ? search.trim() : null;
+        String cleanSearch = search == null ? "" : search.trim().toLowerCase(java.util.Locale.ROOT);
         Page<WorkerEquipmentAssignment> result = assignmentRepository.searchAssignments(
                 resolvedCompanyId, status, employeeId, cleanSearch, pageable
         );
