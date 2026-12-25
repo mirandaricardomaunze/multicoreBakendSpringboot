@@ -140,6 +140,18 @@ correr à mão o workflow **sync-vps-env** e depois `docker compose up -d backen
 
 ---
 
+## Fuso horário (2026-12-25)
+
+O contentor do backend corre em UTC. Documentos, sessões de caixa e relatórios gravam a hora local do
+servidor (`LocalDateTime.now()`), por isso tudo saía 2 horas atrás da hora de Maputo. Entre as 00:00 e
+as 02:00, um documento ficava com a data do dia anterior. `ApplicationTimeZone.apply()` fixa o fuso
+da JVM antes de o Spring arrancar, com `APP_TIME_ZONE` (por omissão `Africa/Maputo`). Assim o
+agendador, a sessão da base (o pgjdbc envia o fuso da JVM) e os registos usam todos a mesma hora.
+Um fuso inválido impede o arranque.
+
+- TZ-01 a TZ-03: `ApplicationTimeZoneTest`.
+- Os registos gravados antes desta versão mantêm a hora antiga, 2 horas atrás. Não são corrigidos.
+
 ## Backups
 
 O backend corre `pg_dump` **dentro do container** (por isso a imagem inclui `postgresql-client`).
