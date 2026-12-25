@@ -1806,6 +1806,13 @@ export interface CreateTimeEntryRequest {
   notes?: string | null;
 }
 
+/** mz/multicore/erp/modules/financeira/dto/CreateTreasuryAccountRequest.java */
+export interface CreateTreasuryAccountRequest {
+  name?: string | null;
+  accountType?: TreasuryAccountType | null;
+  accountNumber?: string | null;
+}
+
 /** mz/multicore/erp/modules/units/dto/CreateUnitOfMeasureRequest.java */
 export interface CreateUnitOfMeasureRequest {
   companyId?: number | null;

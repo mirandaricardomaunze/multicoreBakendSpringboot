@@ -2,7 +2,11 @@ package mz.multicore.erp.modules.financeira.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.modules.company.model.Company;
+import mz.multicore.erp.modules.company.service.CompanyLookup;
+import mz.multicore.erp.modules.financeira.dto.CreateTreasuryAccountRequest;
+import mz.multicore.erp.modules.financeira.dto.TreasuryAccountDTO;
 import mz.multicore.erp.modules.financeira.model.TreasuryAccount;
 import mz.multicore.erp.modules.financeira.model.TreasuryAccountType;
 import mz.multicore.erp.modules.financeira.repository.TreasuryAccountRepository;
@@ -19,10 +23,48 @@ import java.math.BigDecimal;
 @Service
 public class TreasuryAccountProvisioningService {
 
-    private final TreasuryAccountRepository treasuryAccountRepository;
+    /** Name of the cash account every new company starts with (the POS default). */
+    public static final String DEFAULT_CASH_NAME = "Caixa";
 
-    public TreasuryAccountProvisioningService(TreasuryAccountRepository treasuryAccountRepository) {
+    private final TreasuryAccountRepository treasuryAccountRepository;
+    private final CompanyLookup companyLookup;
+
+    public TreasuryAccountProvisioningService(TreasuryAccountRepository treasuryAccountRepository,
+                                              CompanyLookup companyLookup) {
         this.treasuryAccountRepository = treasuryAccountRepository;
+        this.companyLookup = companyLookup;
+    }
+
+    /**
+     * Opens an account in the current company, from the treasury screen. Only an administrator or a manager
+     * opens accounts; two accounts with the same name would be confused at the POS and in the receipts.
+     */
+    @Transactional
+    public TreasuryAccountDTO openForCurrentCompany(CreateTreasuryAccountRequest request) {
+        PermissionGuard.requireManagerOrAdmin("abrir uma conta de tesouraria");
+        Company company = companyLookup.require(CurrentUserContext.requireCurrentCompanyId());
+        String name = request.name() == null ? "" : request.name().trim();
+        boolean taken = treasuryAccountRepository.findByCompanyIdOrderByName(company.getId()).stream()
+                .anyMatch(existing -> existing.getName().trim().equalsIgnoreCase(name));
+        if (taken) {
+            throw new BusinessRuleException("Já existe uma conta de tesouraria com o nome '" + name + "'.");
+        }
+        Long id = request.accountType() == TreasuryAccountType.BANK
+                ? openBankAccount(company, name, request.accountNumber())
+                : openCashAccount(company, name, BigDecimal.ZERO);
+        TreasuryAccount saved = treasuryAccountRepository.findById(id).orElseThrow();
+        return new TreasuryAccountDTO(saved.getId(), saved.getName(), saved.getAccountNumber(),
+                saved.getAccountType(), saved.getBalance());
+    }
+
+    /** Called when a company is born: without a cash account the POS cannot finish its first sale. */
+    @Transactional
+    public void ensureCashAccount(Company company) {
+        boolean hasCash = treasuryAccountRepository.findByCompanyIdOrderByName(company.getId()).stream()
+                .anyMatch(account -> account.getAccountType() == TreasuryAccountType.CASH);
+        if (!hasCash) {
+            openCashAccount(company, DEFAULT_CASH_NAME, BigDecimal.ZERO);
+        }
     }
 
     /** Opens a bank account with a zero balance. The caller is responsible for authorisation. */
