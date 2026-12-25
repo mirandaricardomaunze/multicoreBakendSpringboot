@@ -3,7 +3,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode, type RefObject
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/cn';
 
-export type MenuPosition = Pick<CSSProperties, 'top' | 'bottom' | 'left' | 'right'>;
+export type MenuPosition = Pick<CSSProperties, 'top' | 'bottom' | 'left' | 'right' | 'maxHeight'>;
 
 /** Matches max-w-[320px] on MenuPanel. */
 const PANEL_MAX_WIDTH = 320;
@@ -19,7 +19,10 @@ export function useAnchoredMenu(anchor: RefObject<HTMLElement | null>, { align =
     const r = anchor.current?.getBoundingClientRect();
     if (!r) return;
     const below = window.innerHeight - r.bottom;
-    const p: MenuPosition = below > Math.min(320, estimatedHeight) || below > r.top ? { top: r.bottom + 4 } : { bottom: window.innerHeight - r.top + 4 };
+    const downward = below > Math.min(320, estimatedHeight) || below > r.top;
+    // Never taller than the room on the chosen side: on a short window (980×535) the rest scrolls inside the menu.
+    const room = Math.max(120, (downward ? below : r.top) - 4 - EDGE);
+    const p: MenuPosition = downward ? { top: r.bottom + 4, maxHeight: room } : { bottom: window.innerHeight - r.top + 4, maxHeight: room };
     // Keep the requested side only while the widest panel still fits on screen; otherwise open the other way.
     const fitsLeftward = r.right - PANEL_MAX_WIDTH >= EDGE;
     const fitsRightward = r.left + PANEL_MAX_WIDTH <= window.innerWidth - EDGE;

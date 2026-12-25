@@ -14,8 +14,9 @@ export function Badge({ tone = 'slate', children, dot }: { tone?: Tone | string;
     </span>
   );
 }
-export function StatusBadge({ status }: { status?: string | null }) {
-  return <Badge tone={statusTone(status)} dot>{statusLabel(status)}</Badge>;
+/** `label` overrides the generic text when a document has its own wording (a quotation is "Recusada", not "Rejeitado"). */
+export function StatusBadge({ status, label }: { status?: string | null; label?: string }) {
+  return <Badge tone={statusTone(status)} dot>{label ?? statusLabel(status)}</Badge>;
 }
 
 /* ───────────────────────── KPIs (KpiCard) ───────────────────────── */

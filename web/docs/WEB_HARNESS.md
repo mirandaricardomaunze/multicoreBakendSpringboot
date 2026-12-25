@@ -24,6 +24,7 @@ npm run build     # type-check + regras + build (falha se alguma regra falhar)
 | UI-05 | campos em linha, nunca empilhados | WEB_UI_CONSISTENCY_SPEC §3 |
 | UI-06 | sem emojis | WEB_UI_CONSISTENCY_SPEC §6 |
 | UI-07 | `<PageHeader>` em cada página | WEB_UI_CONSISTENCY_SPEC §1 |
+| NET-01 | gravações sem rede respondem com erro | WEB_ARCHITECTURE_SPEC §7 |
 | LAND-01 | `index.html` gerado de `landing/` (fonte única) | WEB_ARCHITECTURE_SPEC §6.1 |
 | LAND-02 | página pública e aplicação desacopladas | WEB_ARCHITECTURE_SPEC §6.2 |
 | LAND-03 | página pública sem formulários nem recursos de terceiros | WEB_ARCHITECTURE_SPEC §6.3 |

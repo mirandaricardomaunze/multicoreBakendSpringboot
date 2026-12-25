@@ -164,6 +164,19 @@ class OrderBillingAndReprintSecurityHarnessTest {
     }
 
     @Test
+    void faturarEncomenda_porAprovar_vendedorERecusadoNoServidor() {
+        // Test report 2026-12-25: hiding the button is not enough; the server refuses an order still awaiting approval.
+        Order order = createOrder(ORDER_ID, "ENC-2026/003", "PENDING_APPROVAL");
+        when(orderRepository.findForUpdate(ORDER_ID, COMPANY_ID)).thenReturn(Optional.of(order));
+
+        BusinessRuleException ex = assertThrows(BusinessRuleException.class, () -> comercialService.billOrder(ORDER_ID));
+
+        assertTrue(ex.getMessage().contains("só se fatura o que está por faturar ou separado"), ex.getMessage());
+        verify(invoiceRepository, never()).save(any());
+        verify(inventoryService, never()).registerMovement(any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
     void faturarEncomenda_quandoStatusForBilledMesmoSemInvoiceIdSalvo_bloqueia() {
         Order order = createOrder(ORDER_ID, "ENC-2026/002", "BILLED");
         order.setInvoiceId(null);
