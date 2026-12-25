@@ -26,10 +26,10 @@ export function MaintenanceTab({ vehicles }: { vehicles: VehicleDTO[] }) {
 
   const statusCols: Column<VehicleServiceStatusDTO>[] = [
     { key: 'licensePlate', header: 'Matrícula' },
-    { key: 'vehicleName', header: 'Viatura' },
+    { key: 'vehicleName', header: 'Viatura', wideOnly: true },
     { key: 'plan', header: 'Plano', value: (s) => plan(s.intervalKm, s.intervalDays) },
-    { key: 'lastServiceDate', header: 'Última revisão', render: (s) => fmtDate(s.lastServiceDate) },
-    { key: 'currentOdometerKm', header: 'Km actuais', align: 'right', render: (s) => kmTxt(s.currentOdometerKm) },
+    { key: 'lastServiceDate', header: 'Última revisão', wideOnly: true, render: (s) => fmtDate(s.lastServiceDate) },
+    { key: 'currentOdometerKm', header: 'Km actuais', wideOnly: true, align: 'right', render: (s) => kmTxt(s.currentOdometerKm) },
     { key: 'nextServiceKm', header: 'Próxima (km)', align: 'right', render: (s) => kmTxt(s.nextServiceKm) },
     { key: 'kmRemaining', header: 'Faltam (km)', align: 'right', render: (s) => kmTxt(s.kmRemaining) },
     { key: 'nextServiceDate', header: 'Próxima (data)', render: (s) => fmtDate(s.nextServiceDate) },

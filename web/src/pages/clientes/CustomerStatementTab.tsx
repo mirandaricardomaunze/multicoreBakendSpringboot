@@ -61,10 +61,10 @@ export function CustomerStatementTab({ clientId, onClientChange }: { clientId: n
   const columns: Column<Row>[] = [
     { key: 'date', header: 'Data', render: (l) => fmtDate(l.date) },
     { key: 'documentType', header: 'Tipo' },
-    { key: 'businessUnitName', header: 'Negócio', render: (l) => l.businessUnitName?.trim() || '-' },
+    { key: 'businessUnitName', header: 'Negócio', wideOnly: true, render: (l) => l.businessUnitName?.trim() || '-' },
     { key: 'documentNumber', header: 'Nº Documento' },
-    { key: 'description', header: 'Descrição', className: 'max-w-full sm:w-[260px] truncate' },
-    { key: 'reference', header: 'Referência' },
+    { key: 'description', header: 'Descrição', wideOnly: true, className: 'max-w-full sm:w-[260px] truncate' },
+    { key: 'reference', header: 'Referência', wideOnly: true },
     { key: 'debit', header: 'Débito (+)', align: 'right', render: (l) => fmtMoney(l.debit ?? 0) },
     { key: 'credit', header: 'Crédito (-)', align: 'right', render: (l) => fmtMoney(l.credit ?? 0) },
     { key: 'runningBalance', header: 'Saldo Acumulado', align: 'right', render: (l) => <span className="font-semibold">{fmtMoney(l.runningBalance ?? 0)}</span> },

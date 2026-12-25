@@ -22,8 +22,8 @@ export function JournalTab() {
     { key: 'entryNumber', header: 'Nº' },
     { key: 'entryDate', header: 'Data', render: (e) => fmtDate(e.entryDate) },
     { key: 'description', header: 'Descrição' },
-    { key: 'sourceLabel', header: 'Origem' },
-    { key: 'sourceDocumentNumber', header: 'Documento' },
+    { key: 'sourceLabel', header: 'Origem', wideOnly: true },
+    { key: 'sourceDocumentNumber', header: 'Documento', wideOnly: true },
     { key: 'totalDebit', header: 'Débito', align: 'right', render: (e) => fmtMoney(e.totalDebit) },
     { key: 'totalCredit', header: 'Crédito', align: 'right', render: (e) => fmtMoney(e.totalCredit) },
   ];

@@ -4,7 +4,7 @@
  *   npm run agent                       # desktop 1366 px, tema claro, todos os módulos e abas
  *   npm run agent -- --mobile           # também 390 px
  *   npm run agent -- --dark             # também tema escuro
- *   npm run agent -- --viewports=tablet,mobile  # escolher larguras (desktop, tablet, mobile)
+ *   npm run agent -- --viewports=tablet,mobile  # escolher larguras (desktop, tablet, mobile, short = 980×535)
  *   npm run agent -- --only=stock,hr    # só alguns módulos
  *
  * Requer o backend (8080) e o `npm run dev` (5173) a correr. Utilizador: AGENT_USER / AGENT_PASSWORD
@@ -26,7 +26,9 @@ const BASE = opt('base') ?? process.env.AGENT_BASE ?? 'http://localhost:5173/app
 const MODULES = [...readFileSync(join(ROOT, 'src/layout/modules.tsx'), 'utf8').matchAll(/^\s*(?:[a-z_-]+|'[a-z_-]+'): \{ card: '([a-z_-]+)'/gm)].map((m) => m[1]);
 const only = opt('only')?.split(',');
 const cards = only ? MODULES.filter((c) => only.includes(c)) : MODULES.filter((c) => c !== 'pos'); // POS abre o turno de caixa: só com --only=pos
-const ALL_VIEWPORTS = { desktop: { name: 'desktop', width: 1366, height: 900 }, tablet: { name: 'tablet', width: 820, height: 1180 }, mobile: { name: 'mobile', width: 390, height: 844 } };
+const ALL_VIEWPORTS = { desktop: { name: 'desktop', width: 1366, height: 900 }, tablet: { name: 'tablet', width: 820, height: 1180 }, mobile: { name: 'mobile', width: 390, height: 844 },
+  // Small laptop window from the 2026-12-25 test report: columns off screen and tables starting low show up here.
+  short: { name: 'short', width: 980, height: 535 } };
 const VIEWPORTS = (opt('viewports')?.split(',') ?? ['desktop', ...(flag('mobile') ? ['mobile'] : [])]).map((v) => ALL_VIEWPORTS[v]).filter(Boolean);
 const THEMES = ['light', ...(flag('dark') ? ['dark'] : [])];
 
@@ -42,6 +44,14 @@ const INSPECT = `(() => {
   if (doc.scrollWidth > doc.clientWidth + 2) issues.push('página transborda na horizontal (' + doc.scrollWidth + ' > ' + doc.clientWidth + ' px)');
   const text = document.body.innerText;
   for (const t of ['Não foi possível concluir', 'Página não encontrada', 'Something went wrong']) if (text.includes(t)) issues.push('ecrã de erro: "' + t + '"');
+  // Columns past the right edge of the page (WEB_UI_CONSISTENCY_SPEC §5: secondary columns use wideOnly).
+  const main = document.querySelector('main');
+  const edge = main ? main.getBoundingClientRect().right : innerWidth;
+  document.querySelectorAll('main table').forEach((t) => {
+    if (!t.offsetParent) return;
+    const out = [...t.querySelectorAll('thead th')].filter((th) => th.offsetParent && th.getBoundingClientRect().right > edge + 2).map((th) => th.textContent.trim() || '(sem título)');
+    if (out.length) issues.push('tabela com colunas fora do ecrã: ' + out.join(', '));
+  });
   document.querySelectorAll('.card .tabular').forEach((el) => {
     if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).textOverflow === 'ellipsis') issues.push('valor cortado: "' + el.textContent.trim().slice(0, 40) + '"');
   });

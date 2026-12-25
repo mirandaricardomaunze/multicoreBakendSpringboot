@@ -28,7 +28,7 @@ export function SuppliersTab() {
   const rows = (q.data ?? []).filter((s) => !status || (status === 'A') === s.active);
   const columns: Column<SupplierDTO>[] = [
     { key: 'name', header: 'Nome do Fornecedor' }, { key: 'taxId', header: 'NUIT/NIF' }, { key: 'phone', header: 'Telefone' },
-    { key: 'contactPerson', header: 'Contacto' }, { key: 'email', header: 'Correio Electrónico' }, { key: 'address', header: 'Endereço' },
+    { key: 'contactPerson', header: 'Contacto', wideOnly: true }, { key: 'email', header: 'Correio Electrónico', wideOnly: true }, { key: 'address', header: 'Endereço', wideOnly: true },
     { key: 'paymentTermDays', header: 'Prazo (dias)', align: 'right' },
     { key: 'active', header: 'Estado', render: (s) => <Badge tone={s.active ? 'green' : 'slate'}>{s.active ? 'Activo' : 'Inactivo'}</Badge> },
     { key: 'a', header: '', align: 'right', sortable: false, render: (s) => (

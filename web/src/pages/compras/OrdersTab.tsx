@@ -57,7 +57,7 @@ export default function OrdersTab({ prefill, onPrefillUsed }: { prefill: OrderPr
     { key: 'totalAmount', header: 'Total', align: 'right', render: (o) => fmtMoney(o.totalAmount, o.currency ?? 'MT') },
     { key: 'orderDate', header: 'Data', render: (o) => fmtDateTime(o.orderDate) },
     { key: 'expectedDate', header: 'Entrega prev.', render: (o) => fmtDate(o.expectedDate) },
-    { key: 'businessUnitName', header: 'Negócio', value: (o) => o.businessUnitName ?? '—' },
+    { key: 'businessUnitName', header: 'Negócio', wideOnly: true, value: (o) => o.businessUnitName ?? '—' },
     {
       key: 'actions', header: '', align: 'right', sortable: false, render: (o) => (
         <div className="flex justify-end gap-1">
