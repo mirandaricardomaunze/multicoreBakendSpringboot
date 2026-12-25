@@ -3,6 +3,8 @@ package mz.multicore.erp.modules.inventory.service;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.inventory.model.Stock;
 import mz.multicore.erp.modules.inventory.repository.StockRepository;
+import mz.multicore.erp.architecture.security.PermissionGuard;
+import mz.multicore.erp.modules.inventory.dto.StockValuationDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,5 +42,12 @@ public class StockValuationService {
             if (cost != null && qty != null && qty.signum() > 0) values.merge((Long) row[0], qty.multiply(cost), BigDecimal::add);
         }
         return values;
+    }
+
+    /** Total at cost for the warehouses screen. Cost reveals margins, so only a manager or an administrator sees it. */
+    @Transactional(readOnly = true)
+    public StockValuationDTO summary(Long companyId) {
+        PermissionGuard.requireManagerOrAdmin("ver o valor do stock ao custo");
+        return new StockValuationDTO(valueByProduct(companyId).values().stream().reduce(BigDecimal.ZERO, BigDecimal::add));
     }
 }

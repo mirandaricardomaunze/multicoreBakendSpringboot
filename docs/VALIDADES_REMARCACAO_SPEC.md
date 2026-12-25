@@ -21,7 +21,7 @@ A carne, o pão e os lacticínios vencem na prateleira. Ninguém vê a tempo o q
    lote). O POS já aplica promoções sozinho. A promoção vale para o artigo, não para um lote, mas como a venda
    sai por FEFO é este lote que sai primeiro. Não se remarca um lote vencido, nem com desconto menor do que o
    que já existe.
-5. **Aplicar regras:** botão para a gestão. Também corre uma vez por dia, quando um gestor abre o módulo.
+5. **Aplicar regras:** botão para a gestão. Só corre quando o gestor carrega no botão: abrir o módulo não altera preços (decisão de 2026-12-25, após o relatório de testes).
 6. **Abater vencido** = quebra normal com motivo "Validade Expirada", com a alçada de aprovação de sempre.
    Recusado para lotes ainda dentro da validade (esses remarcam-se).
 7. **Perdas no mês** = quebras aprovadas por validade.

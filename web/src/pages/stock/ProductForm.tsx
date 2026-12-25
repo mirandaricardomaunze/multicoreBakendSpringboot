@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react';
 import { Button, Checkbox, FormGrid, Input, Modal, Select } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { stockProductsApi } from '@/api/modules/stockProducts';
-import type { CreateProductRequest, ProductDTO } from '@/contracts/generated';
+import type { CreateProductRequest, ProductDTO, TaxRateDTO } from '@/contracts/generated';
+import { fmtMoney } from '@/lib/format';
+import { STANDARD_VAT, withVat } from '@/lib/vat';
 import { OnlineShopPublishBox, useOnlineShopPublish } from '@/components/domain/OnlineShopPublishBox';
 import { ProductPicker, readScaledImage, toNum, useProducts } from './components';
 
@@ -120,7 +122,8 @@ export function ProductFormModal({ mode, productId, onClose, onCreated }: {
         <Select label="Taxa de IVA" value={f.taxRateId} onChange={set('taxRateId')}
           options={[{ value: '', label: 'IVA Padrão (16%)' }, ...(vatRates.data ?? []).map((r) => ({ value: r.id!, label: r.name ?? '' }))]} />
         <Input label="Stock Mínimo (unidades)" inputMode="decimal" value={f.minStock} onChange={set('minStock')} />
-        <Input label="Preço de Venda (MT, por caixa)" required inputMode="decimal" value={f.salesPrice} onChange={set('salesPrice')} />
+        <Input label="Preço de Venda sem IVA (MT, por caixa)" required inputMode="decimal" value={f.salesPrice} onChange={set('salesPrice')}
+          hint={withVatHint(f.salesPrice, f.taxRateId, vatRates.data)} />
         <Input label="Preço de Compra (MT)" inputMode="decimal" value={f.purchasePrice} onChange={set('purchasePrice')} />
         <div />
         <Input label="Embalagens por Caixa" required inputMode="numeric" value={f.packagesPerBox} onChange={set('packagesPerBox')} />
@@ -150,4 +153,13 @@ export function ProductFormModal({ mode, productId, onClose, onCreated }: {
       </div>
     </Modal>
   );
+}
+
+/** What the customer pays for the price typed: the stored price excludes IVA (test report 2026-12-25). */
+function withVatHint(price: string, taxRateId: string, rates?: TaxRateDTO[] | null): string | undefined {
+  const value = toNum(price) ?? 0;
+  if (value <= 0) return undefined;
+  const picked = rates?.find((r) => String(r.id) === taxRateId);
+  const rate = picked?.rate != null ? Number(picked.rate) : STANDARD_VAT;
+  return rate === 0 ? 'Isento de IVA: o cliente paga este valor.' : `Com IVA (${+(rate * 100).toFixed(2)}%): ${fmtMoney(withVat(value, rate))}`;
 }

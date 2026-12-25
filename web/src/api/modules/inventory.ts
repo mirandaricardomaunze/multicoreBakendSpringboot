@@ -2,7 +2,7 @@
 import { http } from '@/api/http';
 import type {
   CreateStockAdjustmentRequest, PageResponse, ProductBatchDTO, RegisterMovementRequest, StockAlertDTO, StockDTO,
-  StockMovementDTO, TableExportRequest,
+  StockMovementDTO, StockValuationDTO, TableExportRequest,
 } from '@/contracts/generated';
 import { warehousesApi } from './warehouses';
 
@@ -14,6 +14,8 @@ function plusDays(days: number): string {
 export const inventoryApi = {
   ...warehousesApi,
   getStocksByCompany: (companyId: number) => http.get<StockDTO[]>('/api/inventory/stocks', { query: { companyId } }),
+  /** Stock at cost, the same figure as the trial balance (manager or admin). */
+  getValuation: (companyId: number) => http.get<StockValuationDTO>('/api/inventory/valuation', { query: { companyId } }),
   findOutOfStockProducts: (companyId: number) => http.get<StockAlertDTO[]>('/api/inventory/out-of-stock', { query: { companyId } }),
   getMovementsByCompany: (companyId: number) => http.get<StockMovementDTO[]>('/api/inventory/movements', { query: { companyId } }),
   getMovementsPageByCompany: (companyId: number, page: number, size: number) =>

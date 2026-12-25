@@ -1,5 +1,5 @@
 /** Armazéns — equivalente web do StockWarehousesPanel + WarehouseFormDialog + StockWarehouse*Coordinator do desktop. */
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { HiOutlineBuildingStorefront, HiOutlineCircleStack, HiOutlineCurrencyDollar, HiOutlineGlobeAlt, HiOutlinePencil, HiOutlinePlus } from 'react-icons/hi2';
 import { Badge, Button, Checkbox, ConfirmDialog, DataTable, Input, KpiCard, KpiGrid, Modal, PageHeader, Select, type Column } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
@@ -8,11 +8,14 @@ import { inventoryApi } from '@/api/modules/inventory';
 import type { WarehouseDTO, WarehouseType } from '@/contracts/generated';
 import { fmtMoney, fmtNumber } from '@/lib/format';
 import { WAREHOUSE_TYPE_LABELS, toNum, useCompanyId } from '@/components/domain/inventory';
+import { useIsManager } from '@/hooks/useAccess';
 
 export default function ArmazensPage() {
   const companyId = useCompanyId();
   const q = useApi(['inventory', 'warehouses', 'all'], () => warehousesApi.getAllWarehousesByCompany(companyId), { enabled: companyId > 0 });
-  const stocks = useApi(['inventory', 'stocks'], () => inventoryApi.getStocksByCompany(companyId), { enabled: companyId > 0 });
+  // At cost, computed by the server like the trial balance; a cashier does not see cost (it reveals margins).
+  const canSeeCost = useIsManager();
+  const valuation = useApi(['inventory', 'valuation'], () => inventoryApi.getValuation(companyId), { enabled: companyId > 0 && canSeeCost });
   const [type, setType] = useState('');
   const [status, setStatus] = useState('');
   const [editing, setEditing] = useState<WarehouseDTO | null | undefined>(undefined);
@@ -23,8 +26,6 @@ export default function ArmazensPage() {
   const list = q.data ?? [];
   const active = list.filter((w) => w.active);
   const capacity = active.reduce((a, w) => a + (w.capacity ?? 0), 0);
-  // Valor em armazém: saldo (unidades) × preço por caixa ÷ unidades por caixa
-  const stockValue = useMemo(() => (stocks.data ?? []).reduce((a, s) => a + ((s.quantity ?? 0) * (s.unitPrice ?? 0)) / Math.max(1, s.unitsPerBox), 0), [stocks.data]);
   const sales = active.filter((w) => w.allowsSales).length;
   const types = new Set(active.map((w) => w.type).filter(Boolean)).size;
   const rows = list.filter((w) => (!type || w.type === type) && (!status || (status === 'A') === w.active));
@@ -50,7 +51,7 @@ export default function ArmazensPage() {
       <KpiGrid>
         <KpiCard label="Armazéns Activos" value={active.length} hint={`${sales} loja(s) POS · ${active.length - sales} depósito(s)`} tone="blue" icon={<HiOutlineBuildingStorefront />} />
         <KpiCard label="Capacidade Instalada" value={capacity > 0 ? `${fmtNumber(capacity)} un` : '—'} hint="Capacidade máxima de armazenagem" tone="slate" icon={<HiOutlineCircleStack />} />
-        <KpiCard label="Valor em Armazém" value={fmtMoney(stockValue)} hint="Existências valorizadas em stock" tone="green" icon={<HiOutlineCurrencyDollar />} />
+        {canSeeCost && <KpiCard label="Valor em Armazém (ao custo)" value={valuation.data ? fmtMoney(valuation.data.totalAtCost) : '—'} hint="Ao preço de compra médio, como no balancete" tone="green" icon={<HiOutlineCurrencyDollar />} />}
         <KpiCard label="Rede de Distribuição" value={`${types} ${types === 1 ? 'Tipo' : 'Tipos'}`} hint="Lojas, depósitos e centros de distribuição" tone="blue" icon={<HiOutlineGlobeAlt />} />
       </KpiGrid>
       <DataTable columns={columns} rows={rows} loading={q.isLoading} searchPlaceholder="Nome, nº, localização ou responsável…"

@@ -18,7 +18,7 @@ public final class ApiRolePolicy {
             "/api/recurring/contracts", "/api/inventory/counts",
             "/api/inventory/physical-counting", "/api/inventory/waste",
             "/api/inventory/transfers", "/api/inventory/movements",
-            "/api/inventory/warehouses/all", "/api/intelligence", "/api/hr", "/api/quality", "/api/portal");
+            "/api/inventory/warehouses/all", "/api/inventory/valuation", "/api/intelligence", "/api/hr", "/api/quality", "/api/portal");
 
     /** Roots that have a deliberate decision in this policy, even when the fine-grained decision is per method. */
     private static final Set<String> EXPLICIT_AREAS = Set.of(
