@@ -164,5 +164,13 @@ export const RULES = [
       for (const f of files) if (/^pages\/[^/]+\/index\.tsx$/.test(f.rel) && !/PageHeader/.test(f.text)) report(this, f, 0, 'página sem PageHeader');
     },
   },
+  {
+    id: 'NET-01', spec: ARQ, title: 'Gravações sem rede respondem sempre com erro (mutações com networkMode \'always\')',
+    check({ files, report }) {
+      const main = files.find((f) => f.rel === 'main.tsx');
+      if (main && !/mutations:\s*\{[^}]*networkMode:\s*'always'/.test(main.text)) report(this, main, 0, "QueryClient sem mutations.networkMode 'always' — sem rede, a gravação fica parada sem aviso");
+      for (const f of files) f.lines.forEach((l, i) => { if (/networkMode:\s*'(online|offlineFirst)'/.test(l)) report(this, f, i + 1, "networkMode que pausa sem rede — usar 'always'"); });
+    },
+  },
   ...LANDING_RULES,
 ];

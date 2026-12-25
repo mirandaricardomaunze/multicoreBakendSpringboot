@@ -19,6 +19,8 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
       retry: (count, e) => !(e instanceof ApiError && e.status >= 400 && e.status < 500) && count < 2,
     },
+    // NET-01: a save without network must fail with a message, never wait paused with the button spinning.
+    mutations: { networkMode: 'always' },
   },
 });
 

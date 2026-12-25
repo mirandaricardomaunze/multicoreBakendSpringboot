@@ -101,3 +101,10 @@ public/landing/*.webp      capturas do sistema e fotografias (Pexels, licença g
 - **§6.6 Conteúdo verdadeiro.** Só funcionalidades que existem hoje em produção; sem clientes, testemunhos ou números
   inventados. Os pagamentos móveis (M-Pesa, e-Mola) ficam de fora até estarem activos.
 - **§6.7 Movimento.** Animações só em CSS ou no `main.ts`; com `prefers-reduced-motion` não há animações.
+
+## §7 Gravações sem rede — NET-01
+
+Uma gravação (mutação) corre sempre, mesmo sem rede: `fetch` falha, `http.ts` devolve o erro "servidor inacessível" e
+`useAction` mostra-o num aviso; o botão volta a ficar activo. Por omissão o React Query pausa as mutações sem rede, e o
+botão ficava a rodar sem sucesso nem erro (relatório de testes de 2026-12-25, Quebras). Por isso o `QueryClient` de
+`main.tsx` define `mutations: { networkMode: 'always' }` e nenhum ficheiro usa `networkMode` `'online'` ou `'offlineFirst'`.

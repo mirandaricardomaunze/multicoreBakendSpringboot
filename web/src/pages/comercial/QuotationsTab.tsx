@@ -26,6 +26,8 @@ import { quotationDetails } from '@/components/domain/documentDetails';
 
 const DEFAULT_VALIDITY_DAYS = 30;
 const Q_STATUSES = [['DRAFT', 'Rascunho'], ['SENT', 'Enviada'], ['ACCEPTED', 'Aceite'], ['REJECTED', 'Recusada'], ['CONVERTED', 'Convertida'], ['CANCELLED', 'Cancelada']];
+/** Same words as the messages and the filter (QuotationStatus on the server); the generic badge said "Rejeitado". */
+const Q_LABEL: Record<string, string> = Object.fromEntries(Q_STATUSES);
 const INV = [['comercial', 'quotations'], ['comercial', 'orders'], ['comercial', 'invoices']];
 
 export default function QuotationsTab({ lookups }: { lookups: CommercialLookups }) {
@@ -78,7 +80,7 @@ export default function QuotationsTab({ lookups }: { lookups: CommercialLookups 
     { key: 'client', header: 'Cliente', value: (x) => x.walkInName || x.clientName },
     { key: 'clientTaxId', header: 'NUIT' },
     { key: 'totalAmount', header: 'Total', align: 'right', render: (x) => fmtMoney(x.totalAmount), value: (x) => x.totalAmount },
-    { key: 'status', header: 'Estado', value: (x) => x.status, render: (x) => <StatusBadge status={x.status} /> },
+    { key: 'status', header: 'Estado', value: (x) => x.status, render: (x) => <StatusBadge status={x.status} label={Q_LABEL[x.status ?? '']} /> },
     { key: 'validUntil', header: 'Validade', value: (x) => x.validUntil,
       render: (x) => <span className={x.expired ? 'text-red-600' : ''}>{fmtDate(x.validUntil)}{x.expired ? ' (caducada)' : ''}</span> },
     { key: 'orderNumber', header: 'Encomenda', value: (x) => x.orderNumber ?? x.invoiceNumber ?? '—' },
@@ -188,7 +190,7 @@ function QuotationEditor({ lookups, loaded, onClose }: { lookups: CommercialLook
         <div className="flex items-center gap-2">
           <Button variant="ghost" icon={<HiOutlineArrowLeft />} onClick={onClose}>Voltar</Button>
           <h2 className="text-lg font-semibold">{!loaded ? 'Nova Cotação' : `${editable ? 'Editar' : 'Consultar'} Cotação ${loaded.quotationNumber}`}</h2>
-          {loaded && <StatusBadge status={loaded.status} />}
+          {loaded && <StatusBadge status={loaded.status} label={Q_LABEL[loaded.status ?? '']} />}
         </div>
         {editable && <Button loading={save.isPending} onClick={() => save.mutate()}>{loaded ? 'Guardar alterações' : 'Emitir Cotação'}</Button>}
       </div>

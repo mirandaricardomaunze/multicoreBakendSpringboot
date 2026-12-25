@@ -178,7 +178,8 @@ export default function OrdersTab({ lookups, onInvoiced }: { lookups: Commercial
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlineClock />} onClick={requireSelected(setEvents)}>Histórico operacional</Button>
             {manager && <>
               <span className="mx-1 h-5 w-px bg-slate-300 dark:bg-slate-600" />
-              <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlineArchiveBox />} onClick={requireSelected(separate)}>Marcar como separado</Button>
+              {/* Only kinds that go through the warehouse are picked; an A4 order goes straight to invoicing. */}
+              {(!kind || usesSeparation(kind)) && <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlineArchiveBox />} onClick={requireSelected(separate)}>Marcar como separado</Button>}
               <Button size="sm" variant="outline" disabled={!sel || kind === 'INTERNAL_REPLENISHMENT'} icon={<HiOutlineTruck />} onClick={requireSelected((o) => void convertGuide(o))}>Converter em Guia</Button>
               <Button size="sm" variant="outline" disabled={!sel || kind !== 'INTERNAL_REPLENISHMENT'} icon={<HiOutlineArrowsRightLeft />} onClick={requireSelected((o) => void convertTransfer(o))}>Converter em Transferência</Button>
               <Button size="sm" variant="outline" icon={<HiOutlineNoSymbol />} onClick={() => setCancelOpen(true)}>Cancelar Encomenda</Button>
