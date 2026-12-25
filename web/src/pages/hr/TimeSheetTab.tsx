@@ -30,13 +30,13 @@ export default function TimeSheetTab() {
   const lines = s?.lines ?? [];
   const cols: Column<TimeSheetLineDTO>[] = [
     { key: 'employeeName', header: 'Colaborador' },
-    { key: 'expectedDays', header: 'Dias prev.', align: 'right' },
+    { key: 'expectedDays', header: 'Dias prev.', wideOnly: true, align: 'right' },
     { key: 'workedDays', header: 'Dias trab.', align: 'right' },
     { key: 'missingDays', header: 'Sem marcação', align: 'right' },
     { key: 'normalHours', header: 'H. normais', align: 'right', render: (l) => fmtNumber(l.normalHours) },
     { key: 'overtimeDayHours', header: 'Extra dia', align: 'right', render: (l) => fmtNumber(l.overtimeDayHours) },
     { key: 'overtimeNightHours', header: 'Extra noite', align: 'right', render: (l) => fmtNumber(l.overtimeNightHours) },
-    { key: 'restDayHours', header: 'Descanso/feriado', align: 'right', render: (l) => fmtNumber(l.restDayHours) },
+    { key: 'restDayHours', header: 'Descanso/feriado', wideOnly: true, align: 'right', render: (l) => fmtNumber(l.restDayHours) },
     { key: 'lateArrivals', header: 'Atrasos', align: 'right' },
   ];
   const entryCols: Column<TimeEntryDTO>[] = [

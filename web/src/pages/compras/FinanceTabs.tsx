@@ -31,19 +31,19 @@ export function ReorderTab({ onOrder }: { onOrder: (p: OrderPrefill) => void }) 
   const bus = [...new Set(list.map((s) => s.businessUnitName).filter((x): x is string => !!x))].sort();
   const rows = list.filter((s) => (!urgency || urgencyOf(s) === urgency) && (!supplier || s.supplierName === supplier) && (!bu || (bu === '—' ? !s.businessUnitName : s.businessUnitName === bu)));
   const columns: Column<ReorderSuggestionDTO>[] = [
-    { key: 'name', header: 'Produto' }, { key: 'sku', header: 'SKU' },
+    { key: 'name', header: 'Produto' }, { key: 'sku', header: 'SKU', wideOnly: true },
     { key: 'currentStock', header: 'Stock Actual', align: 'right', render: (s) => fmtNumber(s.currentStock) },
-    { key: 'minStock', header: 'Mínimo', align: 'right', render: (s) => fmtNumber(s.minStock) },
-    { key: 'dailySalesRate', header: 'Venda/Dia', align: 'right', render: (s) => `${fmtNumber(s.dailySalesRate ?? 0)} /dia` },
+    { key: 'minStock', header: 'Mínimo', wideOnly: true, align: 'right', render: (s) => fmtNumber(s.minStock) },
+    { key: 'dailySalesRate', header: 'Venda/Dia', wideOnly: true, align: 'right', render: (s) => `${fmtNumber(s.dailySalesRate ?? 0)} /dia` },
     { key: 'daysRemaining', header: 'Dias Stock', align: 'right', render: (s) => (s.daysRemaining == null ? '—' : `${s.daysRemaining} ${s.daysRemaining === 1 ? 'dia' : 'dias'}`) },
-    { key: 'unitsPerBox', header: 'Und/Cx', align: 'right' },
+    { key: 'unitsPerBox', header: 'Und/Cx', wideOnly: true, align: 'right' },
     { key: 'suggestedBoxes', header: 'Sugerido (cx)', align: 'right', render: (s) => fmtNumber(Math.round(s.suggestedBoxes ?? 0)) },
-    { key: 'suggestedUnits', header: 'Sugerido (und)', align: 'right', render: (s) => fmtNumber(Math.round(s.suggestedUnits ?? 0)) },
+    { key: 'suggestedUnits', header: 'Sugerido (und)', wideOnly: true, align: 'right', render: (s) => fmtNumber(Math.round(s.suggestedUnits ?? 0)) },
     { key: 'supplierName', header: 'Fornecedor Habitual', value: (s) => s.supplierName ?? '—' },
-    { key: 'estimatedUnitPrice', header: 'Preço Unit.', align: 'right', render: (s) => fmtMoney(s.estimatedUnitPrice ?? 0) },
+    { key: 'estimatedUnitPrice', header: 'Preço Unit.', wideOnly: true, align: 'right', render: (s) => fmtMoney(s.estimatedUnitPrice ?? 0) },
     { key: 'estimatedTotalCost', header: 'Custo Total', align: 'right', render: (s) => fmtMoney(s.estimatedTotalCost ?? 0) },
     { key: 'urgency', header: 'Urgência', value: urgencyOf, render: (s) => { const u = urgencyOf(s); return <Badge tone={u === 'ESGOTADO' ? 'red' : /^CR/i.test(u) ? 'amber' : 'blue'}>{u}</Badge>; } },
-    { key: 'businessUnitName', header: 'Negócio', value: (s) => s.businessUnitName ?? '—' },
+    { key: 'businessUnitName', header: 'Negócio', wideOnly: true, value: (s) => s.businessUnitName ?? '—' },
     { key: 'a', header: '', sortable: false, render: (s) => <Button size="xs" variant="success" onClick={() => onOrder({ supplierId: s.supplierId, productId: s.productId, quantity: s.suggestedUnits, unitPrice: s.estimatedUnitPrice })}>Encomendar</Button> },
   ];
   return (
@@ -88,15 +88,15 @@ export function PayablesTab() {
   const totalBase = list.reduce((a, p) => a + baseOutstanding(p), 0);
   const columns: Column<PayableDTO>[] = [
     { key: 'purchaseNumber', header: 'Nº Compra' },
-    { key: 'businessUnitName', header: 'Negócio', value: (p) => p.businessUnitName || 'Geral' },
+    { key: 'businessUnitName', header: 'Negócio', wideOnly: true, value: (p) => p.businessUnitName || 'Geral' },
     { key: 'supplierName', header: 'Fornecedor' },
-    { key: 'currency', header: 'Moeda', value: cur },
+    { key: 'currency', header: 'Moeda', wideOnly: true, value: cur },
     { key: 'totalAmount', header: 'Total', align: 'right', render: (p) => fmtMoney(p.totalAmount, cur(p)) },
-    { key: 'amountPaid', header: 'Pago', align: 'right', render: (p) => fmtMoney(p.amountPaid, cur(p)) },
+    { key: 'amountPaid', header: 'Pago', wideOnly: true, align: 'right', render: (p) => fmtMoney(p.amountPaid, cur(p)) },
     { key: 'outstanding', header: 'Em Dívida', align: 'right', render: (p) => <b>{fmtMoney(p.outstanding, cur(p))}</b> },
-    { key: 'base', header: 'Em Dívida (moeda base)', align: 'right', value: baseOutstanding, render: (p) => fmtMoney(baseOutstanding(p)) },
-    { key: 'purchaseDate', header: 'Data', render: (p) => fmtDate(p.purchaseDate) },
-    { key: 'supplierInvoiceNumber', header: 'Fatura Fornecedor', value: (p) => dash(p.supplierInvoiceNumber) },
+    { key: 'base', header: 'Em Dívida (moeda base)', wideOnly: true, align: 'right', value: baseOutstanding, render: (p) => fmtMoney(baseOutstanding(p)) },
+    { key: 'purchaseDate', header: 'Data', wideOnly: true, render: (p) => fmtDate(p.purchaseDate) },
+    { key: 'supplierInvoiceNumber', header: 'Fatura Fornecedor', wideOnly: true, value: (p) => dash(p.supplierInvoiceNumber) },
     { key: 'dueDate', header: 'Vencimento', render: (p) => fmtDate(p.dueDate) },
     { key: 'overdue', header: 'Atraso (dias)', align: 'right', value: daysOverdue, render: (p) => { const d = daysOverdue(p); return d > 0 ? <Badge tone="red">{d}</Badge> : '0'; } },
     { key: 'a', header: '', sortable: false, render: (p) => (p.outstanding ?? 0) > 0 && <Button size="xs" variant="success" icon={<HiOutlineBanknotes />} onClick={() => setPaying(p)}>Pagar</Button> },
@@ -271,9 +271,9 @@ export function StatementTab() {
         <KpiCard label="Saldo em Dívida a Pagar" value={fmtMoney(s?.closingBalance ?? 0)} hint="Posição actual" tone="red" />
       </KpiGrid>
       <DataTable<StmtRow> rows={rows} loading={q.isLoading} rowKey={(r) => r.key} pageSize={50} columns={[
-        { key: 'date', header: 'Data', render: (l) => fmtDate(l.date) }, { key: 'documentType', header: 'Tipo' },
+        { key: 'date', header: 'Data', render: (l) => fmtDate(l.date) }, { key: 'documentType', header: 'Tipo', wideOnly: true },
         { key: 'businessUnitName', header: 'Negócio', value: (l) => l.businessUnitName ?? '-' }, { key: 'documentNumber', header: 'Nº Documento' },
-        { key: 'description', header: 'Descrição' }, { key: 'reference', header: 'Referência' },
+        { key: 'description', header: 'Descrição' }, { key: 'reference', header: 'Referência', wideOnly: true },
         { key: 'debit', header: 'Pagamentos (-)', align: 'right', render: (l) => fmtMoney(l.debit) },
         { key: 'credit', header: 'Compras (+)', align: 'right', render: (l) => fmtMoney(l.credit) },
         { key: 'runningBalance', header: 'Saldo a Pagar', align: 'right', render: (l) => <b>{fmtMoney(l.runningBalance)}</b> },

@@ -47,12 +47,12 @@ export default function AuditoriaForensePage() {
   const columns: Column<ForensicAnomalyDTO>[] = [
     { key: 'timestamp', header: 'Data/Hora', render: (a) => fmtDateTime(a.timestamp) },
     { key: 'severity', header: 'Severidade', align: 'center', render: (a) => <SeverityBadge severity={a.severity} /> },
-    { key: 'categoryLabel', header: 'Categoria' },
+    { key: 'categoryLabel', header: 'Categoria', wideOnly: true },
     { key: 'documentOrReference', header: 'Referência' },
-    { key: 'operator', header: 'Operador' },
+    { key: 'operator', header: 'Operador', wideOnly: true },
     { key: 'financialImpact', header: 'Impacto (MT)', align: 'right', render: (a) => fmtMoney(a.financialImpact ?? 0) },
     { key: 'details', header: 'Detalhes / Ocorrência', className: 'max-w-xs truncate' },
-    { key: 'recommendation', header: 'Recomendação Preventiva', className: 'max-w-xs truncate' },
+    { key: 'recommendation', header: 'Recomendação Preventiva', wideOnly: true, className: 'max-w-xs truncate' },
   ];
 
   return (

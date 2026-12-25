@@ -27,7 +27,7 @@ export function VarianceTab() {
   const cls = (l: BudgetVarianceLineDTO) => (l.direction ? DIR[l.direction].cls : '');
   const columns: Column<BudgetVarianceLineDTO>[] = [
     { key: 'account', header: 'Conta', value: (l) => `${l.accountCode} — ${l.accountName}` },
-    { key: 'center', header: 'Centro', value: (l) => `${l.costCenterCode} — ${l.costCenterName}` },
+    { key: 'center', header: 'Centro', wideOnly: true, value: (l) => `${l.costCenterCode} — ${l.costCenterName}` },
     { key: 'budgeted', header: 'Orçado', align: 'right', render: (l) => fmtMoney(l.budgeted) },
     { key: 'actual', header: 'Real', align: 'right', render: (l) => fmtMoney(l.actual) },
     { key: 'variance', header: 'Desvio', align: 'right', render: (l) => <span className={cls(l)}>{fmtMoney(l.variance)}</span> },

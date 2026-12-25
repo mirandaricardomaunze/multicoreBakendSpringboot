@@ -41,14 +41,18 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
 - Páginas que gerem a sua selecção (`selectedKey`) com `<SelectionBar inline>` / `<ActionMenu>` próprios mantêm-nos.
 - **UI-09** A acção principal da linha (Faturar, Liquidar, Aprovar, Converter) vai em `<SelectionBar primary={…}>`:
   com uma linha seleccionada a que se aplica, fica à vista como botão ao lado de "Acções ▾"; senão fica no menu,
-  inactiva. Continua fora das linhas (2026-12-25: quase tudo obrigava a abrir o menu).
+  inactiva. Continua fora das linhas (2026-12-25: quase tudo obrigava a abrir o menu). Nas tabelas sem selecção
+  própria é automático: o primeiro botão `primary`/`success` activo da coluna de acções da linha seleccionada (Pagar,
+  Receber, Encomendar, Faturar) fica à vista ao lado de "Acções ▾" e sai do menu.
 - Destrutivas a vermelho com verbo explícito; confirmação com `ConfirmDialog`/`ReasonDialog`.
 - **UI-02** Nunca `window.confirm/alert/prompt`.
 
 ## §5 Responsividade
 - **UI-04** Grelhas com várias colunas têm sempre prefixo de breakpoint (`grid-cols-1 sm:grid-cols-2`).
 - Tabelas largas: número, cliente, estado e total ficam sempre à vista; as colunas secundárias (impressões, origem,
-  negócio, tipo…) levam `wideOnly` e só aparecem a partir de 1280 px, para não haver colunas fora do ecrã.
+  negócio, tipo…) levam `wideOnly` e só aparecem a partir de 1280 px, para não haver colunas fora do ecrã; continuam
+  na ficha "Ver detalhes". O agente de browser acusa colunas fora do ecrã (`npm run agent -- --viewports=short`,
+  janela de 980×535).
 - Cabeçalho e indicadores compactos: `PageHeader` baixo (sem subtítulo abaixo de 700 px de altura) e `KpiGrid` numa só
   linha a partir de 768 px, para a tabela ou o formulário começarem alto num ecrã baixo.
 - Tabelas: lista de cartões abaixo de `md` (título + estado no topo do cartão; outra coluna sobe com `mobileBadge`, sai com `hideOnMobile`); tabelas cruas dentro de `overflow-x-auto`.

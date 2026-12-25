@@ -60,9 +60,9 @@ export default function NotificationsPage() {
   };
 
   const columns: Column<NotificationItem>[] = [
-    { key: 'type', header: 'Tipo', render: (i) => <Badge tone={i.priority >= 3 ? 'red' : 'amber'}>{i.type}</Badge> },
+    { key: 'type', header: 'Tipo', wideOnly: true, render: (i) => <Badge tone={i.priority >= 3 ? 'red' : 'amber'}>{i.type}</Badge> },
     { key: 'title', header: 'Notificação', render: (i) => <span className={store.isRead(i) ? '' : 'font-semibold'}>{i.title}</span> },
-    { key: 'detail', header: 'Detalhes', className: 'max-w-md truncate' },
+    { key: 'detail', header: 'Detalhes', wideOnly: true, className: 'max-w-md truncate' },
     { key: 'when', header: 'Data / Estado' },
     { key: 'read', header: 'Leitura', value: (i) => (store.isRead(i) ? READ_LABEL : UNREAD_LABEL),
       render: (i) => <Badge tone={store.isRead(i) ? 'slate' : 'blue'}>{store.isRead(i) ? READ_LABEL : UNREAD_LABEL}</Badge> },

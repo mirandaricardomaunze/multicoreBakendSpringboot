@@ -50,14 +50,14 @@ function Records({ onRegister }: { onRegister: () => void }) {
   const columns: Column<StockWasteDTO>[] = [
     { key: 'id', header: 'ID' }, { key: 'createdAt', header: 'Data', render: (w) => fmtDateTime(w.createdAt) },
     { key: 'productName', header: 'Produto' }, { key: 'warehouseName', header: 'Armazém' },
-    { key: 'batchNumber', header: 'Lote', value: (w) => batchNumber(w.batchNumber) },
+    { key: 'batchNumber', header: 'Lote', wideOnly: true, value: (w) => batchNumber(w.batchNumber) },
     { key: 'reason', header: 'Motivo', value: (w) => (w.reason ? WASTE_REASON_LABELS[w.reason] : '—') },
     { key: 'quantity', header: 'Quantidade', align: 'right', render: (w) => fmtNumber(w.quantity) },
-    { key: 'unitCost', header: 'Custo Unit.', align: 'right', render: (w) => fmtMoney(w.unitCost) },
+    { key: 'unitCost', header: 'Custo Unit.', wideOnly: true, align: 'right', render: (w) => fmtMoney(w.unitCost) },
     { key: 'totalCost', header: 'Total Perda', align: 'right', render: (w) => <b>{fmtMoney(w.totalCost)}</b> },
     { key: 'status', header: 'Estado', render: (w) => { const s = STATUS[w.status ?? ''] ?? [w.status ?? '—', 'amber']; return <Badge tone={s[1]}>{s[0]}</Badge>; } },
-    { key: 'registeredBy', header: 'Registado Por' }, { key: 'approvedBy', header: 'Aprovado Por' },
-    { key: 'businessUnitName', header: 'Negócio', value: (w) => w.businessUnitName || '—' },
+    { key: 'registeredBy', header: 'Registado Por' }, { key: 'approvedBy', header: 'Aprovado Por', wideOnly: true },
+    { key: 'businessUnitName', header: 'Negócio', wideOnly: true, value: (w) => w.businessUnitName || '—' },
     { key: 'a', header: '', sortable: false, render: (w) => w.status === 'PENDING_APPROVAL' && manager && (
       <div className="flex gap-1">
         <Button size="xs" variant="success" icon={<HiOutlineCheck />} onClick={() => { setNotes(''); setDeciding({ w, approve: true }); }}>Aprovar</Button>

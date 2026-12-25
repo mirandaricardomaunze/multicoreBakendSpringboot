@@ -51,9 +51,9 @@ export default function PhysicalInventoryTab() {
     { key: 'expectedQuantity', header: 'Esperado', align: 'right', render: (i) => (s?.blindCounting ? '•••' : fmtNumber(i.expectedQuantity)) },
     { key: 'countedQuantity', header: 'Contado', align: 'right', render: (i) => (i.counted ? fmtNumber(i.countedQuantity) : <span className="text-muted">—</span>) },
     { key: 'difference', header: 'Diferença', align: 'right', render: (i) => (i.counted ? <span className={(i.difference ?? 0) < 0 ? 'text-red-600' : (i.difference ?? 0) > 0 ? 'text-emerald-600' : ''}>{fmtNumber(i.difference)}</span> : '—') },
-    { key: 'unitCost', header: 'Custo Unit. (MT)', align: 'right', render: (i) => fmtMoney(i.unitCost) },
+    { key: 'unitCost', header: 'Custo Unit. (MT)', wideOnly: true, align: 'right', render: (i) => fmtMoney(i.unitCost) },
     { key: 'financialImpact', header: 'Impacto (MT)', align: 'right', render: (i) => (i.counted ? signed(i.financialImpact) : '—') },
-    { key: 'notes', header: 'Notas' },
+    { key: 'notes', header: 'Notas', wideOnly: true },
     { key: 'a', header: '', sortable: false, render: (i) => s?.status === 'IN_PROGRESS' && <Button size="xs" variant="outline" onClick={() => setEditing(i)}>Contar</Button> },
   ];
 

@@ -40,11 +40,22 @@ export function useRowActions<T>({ columns, visible, keyOf, selectedKey, onRowCl
     ...(canOpen ? [<Button key="ver" icon={<HiOutlineEye />} onClick={() => openRow(row)}>Ver detalhes</Button>] : []),
     ...menuCols.flatMap((c) => rowActionItems(c.render?.(row, 0)) ?? []),
   ];
+  // The row's main action (the first enabled primary/success button of the actions column) shows beside "Acções"
+  // for the selected row, as SelectionBar primary does (WEB_UI_CONSISTENCY_SPEC §4, UI-09); the rest stay in the menu.
+  const rowItems = pickedRow ? items(pickedRow) : [];
+  const mainIdx = rowItems.findIndex((el) => { const p = el.props as BtnLike; return isButtonLike(el) && (p.variant === 'primary' || p.variant === 'success') && !p.disabled && !p.loading; });
+  const main = mainIdx < 0 ? null : (() => {
+    const el = rowItems[mainIdx]; const p = el.props as BtnLike;
+    return cloneElement(el as ReactElement<BtnLike & { size?: string; key?: string }>, { key: 'main', size: 'md', children: textOf(p.children) || p['aria-label'] || p.title });
+  })();
   const menu = hasMenu && (
-    <ActionMenu disabled={!pickedRow} title={pickedRow ? undefined : 'Seleccione uma linha na tabela'}
-      header={pickedRow ? <>Seleccionada: <b className="text-fg">{renderTitle(pickedRow)}</b></> : undefined}>
-      {pickedRow ? items(pickedRow) : <Button onClick={() => undefined}>—</Button>}
-    </ActionMenu>
+    <span className="inline-flex flex-wrap items-end gap-2">
+      {main}
+      <ActionMenu disabled={!pickedRow} title={pickedRow ? undefined : 'Seleccione uma linha na tabela'}
+        header={pickedRow ? <>Seleccionada: <b className="text-fg">{renderTitle(pickedRow)}</b></> : undefined}>
+        {pickedRow ? rowItems.filter((_, k) => k !== mainIdx) : <Button onClick={() => undefined}>—</Button>}
+      </ActionMenu>
+    </span>
   );
   return { menuCols, pickedKey, select, openRow, canOpen, hasMenu, menu, open, close: () => setOpen(null) };
 }

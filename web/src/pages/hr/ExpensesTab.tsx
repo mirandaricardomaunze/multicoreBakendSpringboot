@@ -24,8 +24,8 @@ export default function ExpensesTab() {
     { key: 'createdAt', header: 'Data', render: (c) => fmtDateTime(c.createdAt) },
     { key: 'employeeName', header: 'Colaborador' },
     { key: 'amount', header: 'Valor', align: 'right', render: (c) => fmtMoney(c.amount) },
-    { key: 'category', header: 'Categoria', value: (c) => categoryLabel(c.category) },
-    { key: 'description', header: 'Descrição' },
+    { key: 'category', header: 'Categoria', wideOnly: true, value: (c) => categoryLabel(c.category) },
+    { key: 'description', header: 'Descrição', wideOnly: true },
     { key: 'status', header: 'Estado', render: (c) => <StatusBadge status={c.status} /> },
     { key: 'rejectionReason', header: 'Motivo rejeição' },
   ];

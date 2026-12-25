@@ -112,7 +112,7 @@ export function BatchesTab() {
           { key: 'days', header: 'Dias', align: 'right', value: (b) => days(b) ?? 99999, render: (b) => days(b) ?? '—' },
           { key: 'quantity', header: 'Quantidade', align: 'right', render: (b) => (hidden ? MASK : fmtNumber(b.quantity)) },
           { key: 'st', header: 'Estado', value: statusOf, render: (b) => { const s = statusOf(b); return <Badge tone={s === 'VENCIDO' ? 'red' : s === 'VENCE EM BREVE' ? 'amber' : s === 'VÁLIDO' ? 'green' : 'slate'}>{s}</Badge>; } },
-          { key: 'businessUnitName', header: 'Negócio', value: (b) => b.businessUnitName || '—' },
+          { key: 'businessUnitName', header: 'Negócio', wideOnly: true, value: (b) => b.businessUnitName || '—' },
         ]} />
       {entry && <BatchEntryModal preselected={null} onClose={() => setEntry(false)} />}
     </>
@@ -173,9 +173,9 @@ export function MovementsTab() {
           { key: 'quantity', header: 'Qtd Movimentada', align: 'right', render: (m) => <span className={(m.quantity ?? 0) < 0 ? 'text-red-600' : 'text-emerald-600'}>{fmtQty(m.quantity)}</span> },
           { key: 'movementType', header: 'Tipo Mov.', render: (m) => statusLabel(m.movementType) },
           { key: 'batchNumber', header: 'Nº Lote', value: (m) => batchNumber(m.batchNumber) },
-          { key: 'serialNumber', header: 'Nº Série', value: (m) => m.serialNumber ?? '-' },
-          { key: 'description', header: 'Descrição' },
-          { key: 'businessUnitName', header: 'Negócio', value: (m) => m.businessUnitName || '—' },
+          { key: 'serialNumber', header: 'Nº Série', wideOnly: true, value: (m) => m.serialNumber ?? '-' },
+          { key: 'description', header: 'Descrição', wideOnly: true },
+          { key: 'businessUnitName', header: 'Negócio', wideOnly: true, value: (m) => m.businessUnitName || '—' },
         ]} />
       <Pager page={page} totalPages={q.data?.totalPages ?? 0} totalElements={q.data?.totalElements} onChange={setPage} />
       {adjust && <AdjustmentModal onClose={() => setAdjust(false)} />}

@@ -70,14 +70,14 @@ export default function ManufacturingPage() {
 
   const orderCols: Column<ProductionOrderDTO>[] = [
     { key: 'orderNumber', header: 'Nº Ordem' },
-    { key: 'bomCode', header: 'Ficha técnica' },
+    { key: 'bomCode', header: 'Ficha técnica', wideOnly: true },
     { key: 'finishedProductName', header: 'Produto acabado' },
     { key: 'plannedQuantity', header: 'Qtd. planeada', align: 'right', render: (o) => fmtNumber(o.plannedQuantity) },
     { key: 'producedQuantity', header: 'Qtd. produzida', align: 'right', render: (o) => fmtNumber(o.producedQuantity) },
-    { key: 'startDate', header: 'Data início', render: (o) => fmtDate(o.startDate) },
-    { key: 'completionDate', header: 'Data conclusão', render: (o) => fmtDate(o.completionDate) },
+    { key: 'startDate', header: 'Data início', wideOnly: true, render: (o) => fmtDate(o.startDate) },
+    { key: 'completionDate', header: 'Data conclusão', wideOnly: true, render: (o) => fmtDate(o.completionDate) },
     { key: 'totalProductionCost', header: 'Custo total (CIP)', align: 'right', render: (o) => fmtMoney(o.totalProductionCost) },
-    { key: 'unitProductionCost', header: 'Custo unitário', align: 'right', render: (o) => fmtMoney(o.unitProductionCost) },
+    { key: 'unitProductionCost', header: 'Custo unitário', wideOnly: true, align: 'right', render: (o) => fmtMoney(o.unitProductionCost) },
     { key: 'status', header: 'Estado', render: (o) => <OrderStatus s={o.status} /> },
     { key: 'actions', header: '', align: 'right', sortable: false, render: (o) => <Button size="xs" variant="outline" icon={<HiOutlineCog6Tooth />} onClick={(e) => { e.stopPropagation(); setManaging(o); }}>Gerir</Button> },
   ];

@@ -112,11 +112,11 @@ export function ClientDirectory({ onOpenStatement }: { onOpenStatement?: (client
   const set = (k: keyof FormState) => (e: { target: { value: string } }) => form && setForm({ ...form, [k]: e.target.value });
 
   const columns: Column<ClientDTO>[] = [
-    { key: 'id', header: 'ID' },
+    { key: 'id', header: 'ID', wideOnly: true },
     { key: 'name', header: 'Nome', render: (c) => <span className="font-medium">{c.name}</span> },
     { key: 'taxId', header: 'NUIT / NIF' },
-    { key: 'email', header: 'Email' },
-    { key: 'address', header: 'Endereço', className: 'max-w-full sm:w-[240px] truncate' },
+    { key: 'email', header: 'Email', wideOnly: true },
+    { key: 'address', header: 'Endereço', wideOnly: true, className: 'max-w-full sm:w-[240px] truncate' },
     { key: 'paymentTermsDays', header: 'Prazo de pagamento', render: (c) => formatTerms(c.paymentTermsDays) },
     { key: 'creditLimit', header: 'Limite de Crédito', align: 'right', render: (c) => creditLimitText(c.creditLimit) },
     {

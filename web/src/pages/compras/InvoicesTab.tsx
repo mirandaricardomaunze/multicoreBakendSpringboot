@@ -40,9 +40,9 @@ export default function InvoicesTab() {
     { key: 'warehouse', header: 'Armazém', value: (p) => whName(p.warehouseId) },
     { key: 'supplierInvoiceNumber', header: 'Fatura Forn.' },
     { key: 'totalAmount', header: 'Total Faturado', align: 'right', render: (p) => fmtMoney(p.totalAmount, p.currency ?? 'MT') },
-    { key: 'taxAmount', header: 'Imposto', align: 'right', render: (p) => fmtMoney(p.taxAmount, p.currency ?? 'MT') },
+    { key: 'taxAmount', header: 'Imposto', wideOnly: true, align: 'right', render: (p) => fmtMoney(p.taxAmount, p.currency ?? 'MT') },
     { key: 'purchaseDate', header: 'Data', render: (p) => fmtDateTime(p.purchaseDate) },
-    { key: 'businessUnitName', header: 'Negócio', value: (p) => p.businessUnitName ?? '—' },
+    { key: 'businessUnitName', header: 'Negócio', wideOnly: true, value: (p) => p.businessUnitName ?? '—' },
     {
       key: 'actions', header: '', align: 'right', sortable: false, render: (p) => (
         <div className="flex justify-end gap-1">
