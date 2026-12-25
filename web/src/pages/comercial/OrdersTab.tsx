@@ -129,6 +129,11 @@ export default function OrdersTab({ lookups, onInvoiced }: { lookups: Commercial
   };
 
   /* Faturar (CommercialOrderActions.billSelectedOrder) */
+  // The visible "Faturar Encomenda" only where startBill goes on: billable, or pending approval (it opens the approval first).
+  const canBill = (o: OrderDTO) => {
+    const s = o.status ?? ''; const k = kindOf(o);
+    return k !== 'INTERNAL_REPLENISHMENT' && (s === 'SEPARATED' || s === 'PENDING_APPROVAL' || (s === 'PENDING' && !usesSeparation(k)));
+  };
   const startBill = (o: OrderDTO) => {
     const s = o.status ?? '';
     if (s === 'BILLED' || s === 'INVOICED') return toast.error(`A encomenda ${o.orderNumber} já foi faturada anteriormente. Não é permitido faturar a mesma encomenda novamente.`);
@@ -155,23 +160,22 @@ export default function OrdersTab({ lookups, onInvoiced }: { lookups: Commercial
     { key: 'client', header: 'Cliente', value: (o) => o.walkInName || o.clientName },
     { key: 'status', header: 'Estado', render: (o) => <StatusBadge status={o.status} />, value: (o) => o.status },
     { key: 'totalAmount', header: 'Total', align: 'right', render: (o) => fmtMoney(o.totalAmount), value: (o) => o.totalAmount },
-    { key: 'prints', header: 'Impressões', value: (o) => (o.printCount <= 0 ? '—' : o.printedAt ? `${o.printCount} × ${fmtDate(o.printedAt)}` : String(o.printCount)) },
+    { key: 'prints', header: 'Impressões', wideOnly: true, value: (o) => (o.printCount <= 0 ? '—' : o.printedAt ? `${o.printCount} × ${fmtDate(o.printedAt)}` : String(o.printCount)) },
     { key: 'kind', header: 'Tipo', value: (o) => o.kindLabel ?? ORDER_KIND_LABELS[kindOf(o)] },
-    { key: 'origin', header: 'Origem', value: (o) => o.originLabel ?? o.origin ?? 'Balcão' },
+    { key: 'origin', header: 'Origem', wideOnly: true, value: (o) => o.originLabel ?? o.origin ?? 'Balcão' },
     { key: 'delivery', header: 'Entrega prevista', value: (o) => o.expectedDeliveryDate ?? '',
       render: (o) => (o.expectedDeliveryDate ? <span className={o.deliveryOverdue ? 'text-red-600' : ''}>{fmtDate(o.expectedDeliveryDate)}{o.deliveryOverdue ? ' (em atraso)' : ''}</span> : 'Sem data') },
-    { key: 'bu', header: 'Negócio', value: (o) => o.businessUnitName || '—' },
+    { key: 'bu', header: 'Negócio', wideOnly: true, value: (o) => o.businessUnitName || '—' },
   ];
 
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-base font-semibold">{manager ? 'Central de Pedidos e Separação' : 'Central de Pedidos'}</h2>
-        <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={refresh}>Actualizar</Button>
-        <Button variant="success" icon={<HiOutlinePlus />} disabled={lookups.warehouses.length === 0} onClick={() => setEditor({ order: null })}>Novo Pedido de Cliente</Button>
-      </div>
+      {/* The tab label already names the screen: the title stays for screen readers and its buttons join the filter bar, so the table starts higher (WEB_UI_CONSISTENCY_SPEC §5). */}
+      <h2 className="sr-only">{manager ? 'Central de Pedidos e Separação' : 'Central de Pedidos'}</h2>
       <FilterBar className="mb-3" actions={<>
-          <SelectionBar inline label={sel ? <>Seleccionada: <b>{sel.orderNumber}</b> <Badge>{ORDER_KIND_LABELS[kind!]}</Badge></> : 'Seleccione uma encomenda na tabela.'}>
+          <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={refresh}>Actualizar</Button>
+          <Button variant="success" icon={<HiOutlinePlus />} disabled={lookups.warehouses.length === 0} onClick={() => setEditor({ order: null })}>Novo Pedido de Cliente</Button>
+          <SelectionBar inline primary={manager ? <Button size="sm" variant="success" disabled={!sel || !canBill(sel)} icon={<HiOutlineBanknotes />} onClick={requireSelected(startBill)}>Faturar Encomenda</Button> : undefined} label={sel ? <>Seleccionada: <b>{sel.orderNumber}</b> <Badge>{ORDER_KIND_LABELS[kind!]}</Badge></> : 'Seleccione uma encomenda na tabela.'}>
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlineDocumentText />} onClick={requireSelected((o) => setDetailsId(o.id!))}>Ver Ficha Completa</Button>
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlinePencil />} onClick={requireSelected((o) => void openEditor(o))}>Editar / Consultar</Button>
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlinePrinter />} onClick={requireSelected(printOrder)}>Imprimir PDF</Button>
@@ -183,7 +187,6 @@ export default function OrdersTab({ lookups, onInvoiced }: { lookups: Commercial
               <Button size="sm" variant="outline" disabled={!sel || kind === 'INTERNAL_REPLENISHMENT'} icon={<HiOutlineTruck />} onClick={requireSelected((o) => void convertGuide(o))}>Converter em Guia</Button>
               <Button size="sm" variant="outline" disabled={!sel || kind !== 'INTERNAL_REPLENISHMENT'} icon={<HiOutlineArrowsRightLeft />} onClick={requireSelected((o) => void convertTransfer(o))}>Converter em Transferência</Button>
               <Button size="sm" variant="outline" icon={<HiOutlineNoSymbol />} onClick={() => setCancelOpen(true)}>Cancelar Encomenda</Button>
-              <Button size="sm" variant="success" disabled={!sel || kind === 'INTERNAL_REPLENISHMENT'} icon={<HiOutlineBanknotes />} onClick={requireSelected(startBill)}>Faturar Encomenda</Button>
             </>}
           </SelectionBar>
       </>}>

@@ -1,5 +1,5 @@
 /** Menu "Acções" e barra de selecção — acções sobre a linha seleccionada. */
-import { Children, Fragment, isValidElement, useRef, type ReactElement, type ReactNode } from 'react';
+import { Children, cloneElement, Fragment, isValidElement, useRef, type ReactElement, type ReactNode } from 'react';
 import { HiChevronDown, HiEllipsisVertical } from 'react-icons/hi2';
 import { cn } from '@/lib/cn';
 import { MenuItem, MenuPanel, useAnchoredMenu } from './popover';
@@ -89,14 +89,23 @@ export function ActionMenu({ children, label = 'Acções', compact, disabled, al
   );
 }
 
-/** Faixa compacta "Seleccionada: Nº…  [Acções ▾]" para as acções que actuam sobre a linha escolhida na tabela. */
-export function SelectionBar({ label, children, extra, inline }: { label: ReactNode; children: ReactNode; extra?: ReactNode; inline?: boolean }) {
-  if (inline) return <>{extra}<ActionMenu header={label} title={typeof label === 'string' ? label : undefined}>{children}</ActionMenu></>;
+/**
+ * Faixa compacta "Seleccionada: Nº…  [Acção principal] [Acções ▾]" para as acções que actuam sobre a linha escolhida
+ * na tabela (WEB_UI_CONSISTENCY_SPEC §4, UI-09). `primary` is the row's main action (Faturar, Liquidar, Aprovar): shown
+ * as a button beside the menu while it applies to the selected row, and inside the menu (disabled) otherwise.
+ */
+export function SelectionBar({ label, children, extra, inline, primary }: { label: ReactNode; children: ReactNode; extra?: ReactNode; inline?: boolean; primary?: ReactElement }) {
+  const shown = !!primary && !(primary.props as BtnLike).disabled;
+  const visible = shown ? cloneElement(primary as ReactElement<BtnLike & { size?: string }>, { size: 'md' }) : null;
+  const items = <>{children}{primary && !shown && primary}</>;
+  // Inline, a thin divider keeps the row's actions apart from the page's buttons (Actualizar, Novo…) beside them.
+  if (inline) return <>{extra}<span aria-hidden className="mx-0.5 hidden h-6 w-px self-center bg-hairline sm:block" />{visible}<ActionMenu header={label} title={typeof label === 'string' ? label : undefined}>{items}</ActionMenu></>;
   return (
     <div className="my-3 flex min-h-[44px] flex-wrap items-center gap-2 rounded-lg border border-hairline bg-thead/60 px-3 py-1.5">
       <span className="min-w-0 flex-1 truncate text-xs text-muted">{label}</span>
       {extra}
-      <ActionMenu label="Acções">{children}</ActionMenu>
+      {visible}
+      <ActionMenu label="Acções">{items}</ActionMenu>
     </div>
   );
 }

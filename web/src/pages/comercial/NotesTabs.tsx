@@ -68,11 +68,11 @@ export function CreditNotesTab({ lookups }: { lookups: CommercialLookups }) {
     { key: 'invoiceNumber', header: 'Fatura' },
     { key: 'clientName', header: 'Cliente' },
     { key: 'reason', header: 'Motivo', value: (n) => CREDIT_REASONS[n.reason ?? ''] ?? n.reason },
-    { key: 'warehouseName', header: 'Armazém' },
+    { key: 'warehouseName', header: 'Armazém', wideOnly: true },
     { key: 'totalAmount', header: 'Total', align: 'right', value: (n) => n.totalAmount, render: (n) => fmtMoney(n.totalAmount) },
     { key: 'status', header: 'Estado', value: (n) => n.status, render: (n) => <StatusBadge status={n.status} /> },
-    { key: 'prints', header: 'Impressões', value: (n) => prints(n.id) },
-    { key: 'bu', header: 'Negócio', value: (n) => n.businessUnitName || '—' },
+    { key: 'prints', header: 'Impressões', wideOnly: true, value: (n) => prints(n.id) },
+    { key: 'bu', header: 'Negócio', wideOnly: true, value: (n) => n.businessUnitName || '—' },
   ];
   return (
     <>
@@ -98,17 +98,15 @@ function NotesToolbar({ title, onRefresh, onCreate, sel, pending, onPrint, onRej
 }) {
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-base font-semibold">{title}</h2>
-        <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={onRefresh}>Actualizar</Button>
-        <Button variant="success" icon={<HiOutlinePlus />} onClick={onCreate}>Emitir Nota</Button>
-      </div>
-      <NoteFilters f={f} reasons={reasons} actions={
-      <SelectionBar inline label={sel ? <>Seleccionada: <b>{sel}</b></> : 'Seleccione uma nota na tabela.'}>
+      {/* The tab label already names the screen: the title stays for screen readers and its buttons join the filter bar, so the table starts higher (WEB_UI_CONSISTENCY_SPEC §5). */}
+      <h2 className="sr-only">{title}</h2>
+      <NoteFilters f={f} reasons={reasons} actions={<>
+          <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={onRefresh}>Actualizar</Button>
+          <Button variant="success" icon={<HiOutlinePlus />} onClick={onCreate}>Emitir Nota</Button>
+      <SelectionBar inline primary={<Button size="sm" variant="success" disabled={!sel || !pending} icon={<HiOutlineCheck />} onClick={onApprove}>Aprovar</Button>} label={sel ? <>Seleccionada: <b>{sel}</b></> : 'Seleccione uma nota na tabela.'}>
         <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlinePrinter />} onClick={onPrint}>Imprimir PDF</Button>
         <Button size="sm" variant="outline" disabled={!sel || !pending} icon={<HiOutlineXMark />} onClick={onReject}>Rejeitar</Button>
-        <Button size="sm" variant="success" disabled={!sel || !pending} icon={<HiOutlineCheck />} onClick={onApprove}>Aprovar</Button>
-      </SelectionBar>} />
+      </SelectionBar></>} />
     </>
   );
 }
@@ -196,8 +194,8 @@ export function DebitNotesTab() {
     { key: 'reason', header: 'Motivo', value: (n) => DEBIT_REASONS[n.reason ?? ''] ?? n.reason },
     { key: 'totalAmount', header: 'Total', align: 'right', value: (n) => n.totalAmount, render: (n) => fmtMoney(n.totalAmount) },
     { key: 'status', header: 'Estado', value: (n) => n.status, render: (n) => <StatusBadge status={n.status} /> },
-    { key: 'prints', header: 'Impressões', value: (n) => prints(n.id) },
-    { key: 'bu', header: 'Negócio', value: (n) => n.businessUnitName || '—' },
+    { key: 'prints', header: 'Impressões', wideOnly: true, value: (n) => prints(n.id) },
+    { key: 'bu', header: 'Negócio', wideOnly: true, value: (n) => n.businessUnitName || '—' },
   ];
   return (
     <>

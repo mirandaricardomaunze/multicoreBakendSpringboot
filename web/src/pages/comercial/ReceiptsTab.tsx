@@ -46,12 +46,12 @@ export default function ReceiptsTab() {
   ];
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-base font-semibold">Recibos Emitidos (Liquidações)</h2>
-        <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => void list.refetch()}>Actualizar</Button>
-        <Button variant="danger" icon={<HiOutlineNoSymbol />} disabled={!sel || sel.status === 'CANCELLED'} onClick={() => setCancelling(true)}>Anular Recibo</Button>
-      </div>
-      <FilterBar>
+      {/* The tab label already names the screen: the title stays for screen readers and its buttons join the filter bar, so the table starts higher (WEB_UI_CONSISTENCY_SPEC §5). */}
+      <h2 className="sr-only">Recibos Emitidos (Liquidações)</h2>
+      <FilterBar actions={<>
+          <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => void list.refetch()}>Actualizar</Button>
+          <Button variant="danger" icon={<HiOutlineNoSymbol />} disabled={!sel || sel.status === 'CANCELLED'} onClick={() => setCancelling(true)}>Anular Recibo</Button>
+      </>}>
         <SearchInput value={q} onChange={setQ} placeholder="Nº recibo, fatura ou cliente…" className="w-64" />
         <Select value={bu} onChange={(e) => setBu(e.target.value)} className="w-44" options={[{ value: '', label: 'Todos os negócios' }, ...buNames.map((b) => ({ value: b, label: b }))]} />
         <Select value={method} onChange={(e) => setMethod(e.target.value)} className="w-44" options={[{ value: '', label: 'Todos os métodos' }, ...PAYMENT_METHODS]} />

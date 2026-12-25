@@ -78,13 +78,14 @@ function useResumeAfterTouch() {
 }
 
 /**
- * Contentor único dos avisos: canto inferior direito, acima da barra de estado (no telemóvel ocupa a largura do ecrã).
- * At the top right they covered the page's action buttons (test report 2026-12-25).
+ * Contentor único dos avisos: canto inferior esquerdo, acima da barra de estado (no telemóvel ocupa a largura do ecrã).
+ * At the top right they covered the page's action buttons, at the bottom right the dialogs' footer buttons (payment,
+ * till close): buttons are right-aligned everywhere, so the bottom left is the corner without them (test report 2026-12-25).
  */
 export function AppToaster() {
   useResumeAfterTouch();
   return (
-    <Toaster position="bottom-right" gutter={10} containerClassName="app-toaster" containerStyle={{ bottom: 40, right: 12, left: 12 }}
+    <Toaster position="bottom-left" gutter={10} containerClassName="app-toaster" containerStyle={{ bottom: 40, right: 12, left: 12 }}
       toastOptions={TOAST_OPTIONS}>
       {(t) => <AppToast t={t} />}
     </Toaster>

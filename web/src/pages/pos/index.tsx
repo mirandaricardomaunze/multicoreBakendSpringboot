@@ -11,7 +11,7 @@ import {
   HiOutlineMinus, HiOutlinePauseCircle, HiOutlinePlus, HiOutlineQrCode, HiOutlineQuestionMarkCircle, HiOutlineReceiptPercent,
   HiOutlineShoppingCart, HiOutlineTrash, HiOutlineUser, HiOutlineXMark, HiOutlineCheckCircle, HiArrowUturnLeft,
 } from 'react-icons/hi2';
-import { Badge, Button, Checkbox, ConfirmDialog, Input, Modal, PageHeader, Select, Spinner } from '@/components/ui';
+import { Badge, Button, Checkbox, ConfirmDialog, Input, Kbd, Modal, PageHeader, Select, Spinner } from '@/components/ui';
 import { useApi } from '@/hooks/api';
 import { errorText } from '@/api/http';
 import { posApi } from '@/api/modules/pos';
@@ -401,14 +401,15 @@ export default function PosPage() {
       <PageHeader title="POS — Caixa" subtitle="Venda rápida ao balcão" icon={<HiOutlineCalculator />}
         actions={(
           <>
-            <div className="inline-flex items-center overflow-hidden rounded-lg border border-hairline" title="Alternar entre Venda e Histórico (F11)">
+            {/* F11 goes to the other view, so the key sits on the button it opens (a lone F11 at the end did not say which). */}
+            <div className="inline-flex items-center overflow-hidden rounded-lg border border-hairline">
               {(['sale', 'history'] as const).map((v) => (
-                <button key={v} type="button" onClick={() => setView(v)}
-                  className={cn('px-4 py-2 text-sm font-semibold', view === v ? 'bg-brand-600 text-white' : 'bg-surface text-slate-600 hover:bg-slate-50 dark:text-slate-300')}>
+                <button key={v} type="button" onClick={() => setView(v)} title={view === v ? undefined : `Ir para ${v === 'sale' ? 'Venda' : 'Histórico'} (F11)`}
+                  className={cn('inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold', view === v ? 'bg-brand-600 text-white' : 'bg-surface text-slate-600 hover:bg-slate-50 dark:text-slate-300')}>
                   {v === 'sale' ? 'Venda' : 'Histórico'}
+                  {view !== v && <Kbd>F11</Kbd>}
                 </button>
               ))}
-              <kbd className="px-2 text-xs text-muted">F11</kbd>
             </div>
             <Button variant="outline" icon={<HiOutlinePauseCircle />} onClick={() => setDialog('suspended')}>Em espera ({suspended.length})</Button>
             <div className="relative">
