@@ -76,11 +76,11 @@ public final class QuotationEditorDialog {
     /** Opens the form. Returns the created quotation, or {@code null} if the operator gave up. */
     public QuotationDTO open() {
         if (warehouses.isEmpty()) {
-            showNotice(FeedbackType.WARNING, "Sem armazém disponível", "Registe ou active um armazém antes de emitir a cotação.");
+            showNotice(FeedbackType.WARNING, "Sem armazém disponível", "Registe ou active um armazém antes de criar a cotação.");
             return null;
         }
         if (products.isEmpty()) {
-            showNotice(FeedbackType.WARNING, "Sem produtos disponíveis", "Registe produtos antes de emitir a cotação.");
+            showNotice(FeedbackType.WARNING, "Sem produtos disponíveis", "Registe produtos antes de criar a cotação.");
             return null;
         }
 
@@ -93,7 +93,7 @@ public final class QuotationEditorDialog {
         ModernFormDialog dialog = new ModernFormDialog(SwingUtilities.getWindowAncestor((JComponent) parent),
                 "Nova Cotação", "fas-file-signature",
                 "Proposta de preço ao cliente — não move stock nem cria dívida", content)
-                .setConfirmButton("Emitir Cotação", "fas-file-signature")
+                .setConfirmButton("Guardar Cotação", "fas-file-signature")
                 .setSize(1000, 760)
                 .setOnSaveAsync(() -> {
                     CreateQuotationRequest request = buildRequest();

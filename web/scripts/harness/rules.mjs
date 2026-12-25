@@ -172,5 +172,14 @@ export const RULES = [
       for (const f of files) f.lines.forEach((l, i) => { if (/networkMode:\s*'(online|offlineFirst)'/.test(l)) report(this, f, i + 1, "networkMode que pausa sem rede — usar 'always'"); });
     },
   },
+  {
+    id: 'MENU-01', spec: ARQ, title: 'Menus flutuantes ficam abertos ao deslocar o próprio menu',
+    check({ files, report }) {
+      const f = files.find((x) => x.rel === 'components/ui/popover.tsx');
+      if (!f) return;
+      if (/addEventListener\('scroll',\s*close\b/.test(f.text)) report(this, f, 0, "o scroll fecha o menu mesmo quando se desloca o próprio menu — ignorar o scroll dentro de [role=\"menu\"]");
+      if (!/closest\('\[role="menu"\]'\)/.test(f.text)) report(this, f, 0, 'o tratamento do scroll não distingue o scroll dentro do menu');
+    },
+  },
   ...LANDING_RULES,
 ];
