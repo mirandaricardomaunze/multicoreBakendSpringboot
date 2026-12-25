@@ -34,7 +34,7 @@ class POSServiceDecompositionHarnessTest {
 
         POSService service = new POSService(
                 tillSessionRepo, companyRepo, financeService, auditLogService,
-                sessionService, zReportCalculator, checkoutService, returnService);
+                sessionService, zReportCalculator, checkoutService, returnService, null);
 
         when(sessionService.getSessionsByCompany(1L)).thenReturn(List.of());
         assertSame(List.of(), service.getSessionsByCompany(1L));
@@ -53,7 +53,8 @@ class POSServiceDecompositionHarnessTest {
         int returnLines = SourceLines.code(base.resolve("PosReturnAndVoucherService.java"));
 
         // 282: +2 for the cash drop (sangria) going into the Caixa account, decided 2026-12-03.
-        assertTrue(facadeLines <= 282, "POSService deve ter <= 282 linhas, mas tem " + facadeLines);
+        // 289: +7 to publish the till difference at close, booked by accounting in the same transaction (2026-12-25).
+        assertTrue(facadeLines <= 289, "POSService deve ter <= 289 linhas, mas tem " + facadeLines);
         assertTrue(sessionLines <= 225, "PosSessionAndShiftService deve ter <= 225 linhas, mas tem " + sessionLines);
         assertTrue(zReportLines <= 150, "PosZReportCalculator deve ter <= 150 linhas, mas tem " + zReportLines);
         assertTrue(checkoutLines <= 370, "PosCheckoutAndPaymentService deve ter <= 370 linhas, mas tem " + checkoutLines);

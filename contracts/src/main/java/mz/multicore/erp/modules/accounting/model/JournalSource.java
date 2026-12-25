@@ -16,6 +16,8 @@ public enum JournalSource {
     INVENTORY_ADJUSTMENT("Acerto de existências"),
     SUPPLIER_REFUND("Reembolso de fornecedor"),
     TREASURY_PAYOUT("Pagamento automático"),
+    /** Shortage or surplus found when a till session closes (counted cash differs from expected). */
+    TILL_CLOSE("Fecho de caixa"),
 
     /** Customer receipt or treasury settlement. */
     RECEIPT("Recibo"),

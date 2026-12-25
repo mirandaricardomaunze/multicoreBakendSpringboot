@@ -70,7 +70,7 @@ export const ENUM_LABELS: Record<string, string> = {
   OPENING_STOCK: 'Stock inicial', OPENING_BALANCE: 'Saldo inicial', OPENING_PAYABLES: 'Saldos iniciais a pagar', OPENING_RECEIVABLES: 'Saldos iniciais a receber',
   LANDED_COST: 'Custo de importação', ENTRY: 'Entrada', REVERSAL: 'Estorno', LEVANTAMENTO: 'Levantamento', CONSIGNMENT: 'Consignação',
   SANGRIA: 'Sangria', SUPRIMENTO: 'Suprimento', REFUND: 'Reembolso', CUSTOMER_REFUND: 'Reembolso a cliente', SUPPLIER_REFUND: 'Reembolso de fornecedor',
-  SUPPLIER_PAYMENT: 'Pagamento a fornecedor', TREASURY_PAYOUT: 'Saída de tesouraria', PAYROLL: 'Processamento salarial', PAYROLL_DELIVERY: 'Entrega de salários',
+  SUPPLIER_PAYMENT: 'Pagamento a fornecedor', TREASURY_PAYOUT: 'Saída de tesouraria', TILL_CLOSE: 'Fecho de caixa', PAYROLL: 'Processamento salarial', PAYROLL_DELIVERY: 'Entrega de salários',
   ADVANCE_PAYMENTS: 'Adiantamentos', ASSET_DEPRECIATION: 'Amortização de activos', FLEET_FUEL: 'Combustível da frota', FLEET_MAINTENANCE: 'Manutenção da frota',
   COLLECTION: 'Cobrança', FREIGHT: 'Frete', FRETE: 'Frete', SEGURO: 'Seguro', DESPACHANTE: 'Despachante', DIREITOS_ADUANEIROS: 'Direitos aduaneiros',
   IVA_ADUANEIRO: 'IVA aduaneiro', OUTRO: 'Outro', OUTROS: 'Outros', OTHER: 'Outro', CORRECCAO: 'Correcção', AUMENTO: 'Aumento', PROMOCAO: 'Promoção',

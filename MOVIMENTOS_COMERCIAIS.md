@@ -78,6 +78,11 @@ empresa (nunca para um banco por omissão) e o valor depositado é o **contado**
 os recebimentos de balcão; a diferença para o esperado fica na sessão como quebra ou sobra.
 Decisão de 2026-12-03: a **sangria** (dinheiro retirado da gaveta durante o turno) entra logo na conta Caixa; como
 o depósito do fecho conta só o numerário que ficou na gaveta, não há dupla contagem.
+Decisão de 2026-12-25: a diferença do fecho é **lançada na contabilidade** na mesma transacção do fecho (se o
+lançamento falhar, o fecho não grava). Falta: D 6801 Faltas de caixa / C 1101 Caixa geral. Sobra: D 1101 / C 7501
+Outros proveitos operacionais. Origem `TILL_CLOSE`, documento = sessão (`CashDifferencePostingHandler`, evento
+`TillClosedWithDifferenceEvent`; conta 6801 criada pela V186 nas empresas que já tinham plano). Assim a Caixa geral
+fica igual ao que a tesouraria recebeu: venda de 269,12 MT contada a 200 MT → ambas sobem 200 MT.
 
 ---
 
