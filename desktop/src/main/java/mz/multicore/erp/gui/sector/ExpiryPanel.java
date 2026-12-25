@@ -14,7 +14,6 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -51,7 +50,6 @@ public class ExpiryPanel extends JPanel {
     private final List<ExpiryLotDTO> lots = new ArrayList<>();
     private final List<MarkdownRuleDTO> rules = new ArrayList<>();
     private Consumer<ExpiryBoardDTO> onLoaded = board -> { };
-    private LocalDate rulesAppliedOn;
 
     public ExpiryPanel(ExpiryApiClient api, ComercialApiClient comercialApi) {
         this.api = api;
@@ -101,7 +99,7 @@ public class ExpiryPanel extends JPanel {
         ModernButton applyBtn = UIHelper.createSecondaryButton("Aplicar Regras");
         applyBtn.setIcon(UIHelper.icon("fas-magic", 14));
         applyBtn.setToolTipText("Remarca agora todos os lotes cuja janela de desconto já começou");
-        applyBtn.addActionListener(e -> applyRules(false));
+        applyBtn.addActionListener(e -> applyRules());
         ModernButton refreshBtn = UIHelper.createRefreshButton(this::reload);
         // Markdown is its own capability (SA-C14): a pharmacy tracks expiry without discounting near-expiry lots.
         ActivityCapabilities.bindVisible(applyBtn, ActivityCapabilities.MARKDOWNS);
@@ -145,11 +143,7 @@ public class ExpiryPanel extends JPanel {
     public void reload() {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (companyId == null || api == null) return;
-        if (isManager() && !LocalDate.now().equals(rulesAppliedOn)) {
-            rulesAppliedOn = LocalDate.now();
-            applyRules(true);
-            return;
-        }
+        // Prices change only on "Aplicar Regras", never just by opening the panel (test report 2026-12-25).
         UIHelper.loadAsync(this, () -> new Object[]{api.board(companyId, 14), api.rules(companyId)}, loaded -> {
             apply((ExpiryBoardDTO) loaded[0]);
             @SuppressWarnings("unchecked") List<MarkdownRuleDTO> r = (List<MarkdownRuleDTO>) loaded[1];
@@ -182,15 +176,15 @@ public class ExpiryPanel extends JPanel {
         }
     }
 
-    private void applyRules(boolean silent) {
+    private void applyRules() {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (companyId == null) return;
         UIHelper.loadAsync(this, () -> api.applyRules(companyId), result -> {
             if (result.created() > 0) ToastManager.success(this, DisplayCounts.of(result.created(), "artigo remarcado", "artigos remarcados") + " pelas regras.");
-            else if (!silent) ToastManager.success(this, "Nenhum artigo remarcado: os lotes já têm o desconto das regras.");
+            else ToastManager.success(this, "Nenhum artigo remarcado: os lotes já têm o desconto das regras.");
             loadBoardOnly(companyId);
         }, error -> {
-            if (!silent) feedback.show(FeedbackType.ERROR, "Não foi possível aplicar as regras", error.getMessage(), null, null);
+            feedback.show(FeedbackType.ERROR, "Não foi possível aplicar as regras", error.getMessage(), null, null);
             loadBoardOnly(companyId);
         });
     }
@@ -301,7 +295,6 @@ public class ExpiryPanel extends JPanel {
         if (!dialog.showDialog() || result[0] == null) return;
         ToastManager.success(this, "Regra de remarcação de «" + (result[0].categoryName() == null
                 ? "Todos os perecíveis" : result[0].categoryName()) + "» guardada (" + pct(result[0].percent()) + ").");
-        rulesAppliedOn = null;
         reload();
     }
 
@@ -313,11 +306,6 @@ public class ExpiryPanel extends JPanel {
     private MarkdownRuleDTO selectedRule() {
         int row = TableFilter.selectedModelRow(ruleTable);
         return row < 0 || row >= rules.size() ? null : rules.get(row);
-    }
-
-    private static boolean isManager() {
-        String role = CurrentUserContext.getRole();
-        return "ADMIN".equalsIgnoreCase(role) || "MANAGER".equalsIgnoreCase(role);
     }
 
     static String stageLabel(String stage) {

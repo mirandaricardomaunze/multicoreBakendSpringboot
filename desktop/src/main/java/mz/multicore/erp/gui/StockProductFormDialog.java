@@ -46,7 +46,7 @@ final class StockProductFormDialog {
         JPanel dialogPanel = UIHelper.createDialogForm(
                 "SKU / Código (Único):", skuField, "Referência:", referenceField, "Código de Barras:", barcodeField,
                 "Nome do Produto:", nameField, "Categoria:", categoryCombo, "Taxa de IVA:", taxCombo,
-                "Preço de Venda (MT):", salesPriceField, "Preço de Compra (MT):", purchasePriceField, "Stock Mínimo:", minStockField,
+                "Preço de Venda sem IVA (MT):", salesPriceField, "Preço de Compra (MT):", purchasePriceField, "Stock Mínimo:", minStockField,
                 "Embalagens por Caixa:", packagesPerBoxField, "Unidades por Embalagem:", unitsPerPackageField,
                 "Total de Unidades por Caixa:", unitsPerBoxField, "Peso líquido/unidade (kg):", netWeightField,
                 "Peso bruto/unidade (kg):", grossWeightField, "Preço Grosso (MT):", wholesalePriceField,
@@ -152,7 +152,7 @@ final class StockProductFormDialog {
         JPanel dialogPanel = UIHelper.createDialogForm(
                 "Produto a Editar:", productCombo, "SKU (Identificador único):", skuField, "Referência:", referenceField,
                 "Código de Barras:", barcodeField, "Nome do Produto:", nameField, "Categoria:", categoryCombo,
-                "Taxa de IVA:", taxCombo, "Preço de Venda (MT):", salesPriceField, "Preço de Compra (MT):", purchasePriceField,
+                "Taxa de IVA:", taxCombo, "Preço de Venda sem IVA (MT):", salesPriceField, "Preço de Compra (MT):", purchasePriceField,
                 "Stock Mínimo:", minStockField, "Embalagens por Caixa:", packagesPerBoxField, "Unidades por Embalagem:", unitsPerPackageField,
                 "Total de Unidades por Caixa:", unitsPerBoxField, "Peso líquido/unidade (kg):", netWeightField,
                 "Peso bruto/unidade (kg):", grossWeightField, "Preço Grosso (MT):", wholesalePriceField,

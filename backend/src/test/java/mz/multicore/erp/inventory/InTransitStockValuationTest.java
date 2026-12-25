@@ -72,6 +72,14 @@ class InTransitStockValuationTest {
     }
 
     @Test
+    void warehousesScreenShowsTheSameValueAtCost() {
+        // Test report 2026-12-25: the screen valued stock at the sale price (80) instead of the cost (50).
+        assertEquals(0, new BigDecimal("500.00").compareTo(valuationService.summary(company.getId()).totalAtCost()));
+        CurrentUserContext.setCurrentUser("caixa1", "CASHIER");
+        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> valuationService.summary(company.getId()));
+    }
+
+    @Test
     void valuationCountsGoodsInTransit() {
         // 6 on hand + 4 on the road, at 50: 500. Without transit it was 300 and the ledger adjustment wrote off 200.
         assertEquals(0, new BigDecimal("500.00").compareTo(valuationService.valueByProduct(company.getId()).get(product.getId())));

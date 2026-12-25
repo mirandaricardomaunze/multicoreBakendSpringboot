@@ -1,8 +1,9 @@
 /** Carrinho do POS — equivalente a PosCartItem + LineCalculator + TaxRates do desktop. */
 import type { ClientDTO, POSCheckoutLineRequest, ProductDTO } from '@/contracts/generated';
 import { fmtMoney } from '@/lib/format';
+import { effectiveTaxRate, withVat } from '@/lib/vat';
 
-export const STANDARD_VAT = 0.16;
+export { STANDARD_VAT, effectiveTaxRate } from '@/lib/vat';
 export const WALK_IN_CLIENT = 'Consumidor Final';
 export const WEIGHT_FROM_SCALE = 'SCALE';
 export const WEIGHT_TYPED = 'MANUAL';
@@ -35,8 +36,6 @@ export function newCartItem(product: ProductDTO, qty: number, discount = 0, extr
 const r2 = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
 const r4 = (v: number) => Math.round((v + Number.EPSILON) * 10000) / 10000;
 
-export const effectiveTaxRate = (rate: number | null | undefined) => (rate == null ? STANDARD_VAT : Number(rate));
-
 export function effectiveUnitPrice(i: CartItem): number {
   if (i.customUnitPrice != null && i.customUnitPrice > 0) return i.customUnitPrice;
   if (i.listUnitPrice != null && i.listUnitPrice > 0) return i.listUnitPrice;
@@ -50,6 +49,11 @@ export function lineAmounts(i: CartItem) {
   const net = subtotal - discount;
   const tax = net * effectiveTaxRate(i.product.taxRate);
   return { net, tax, total: r2(net + tax) };
+}
+
+/** Shelf price the customer pays: the stored price excludes IVA, the POS adds the product's rate on top. */
+export function priceWithVat(p: ProductDTO): number {
+  return withVat(Number(p.unitPrice ?? 0), p.taxRate);
 }
 
 export function cartTotals(items: CartItem[]) {

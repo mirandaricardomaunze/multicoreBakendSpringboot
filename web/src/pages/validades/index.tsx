@@ -3,7 +3,7 @@
  * Separador "Lotes por Vencer" (14 dias): remarcar (promoção até à validade), abater vencido, aplicar regras.
  * Separador "Regras de Remarcação" (capacidade MARKDOWNS). Ao abrir, um gestor aplica as regras uma vez por dia.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   HiOutlineArrowPath, HiOutlineChartBar, HiOutlineClock, HiOutlineExclamationTriangle, HiOutlinePencil, HiOutlinePlus,
   HiOutlineReceiptPercent, HiOutlineSparkles, HiOutlineTag, HiOutlineTrash,
@@ -12,13 +12,12 @@ import toast from 'react-hot-toast';
 import {
   Badge, Button, Checkbox, DataTable, Input, KpiCard, KpiGrid, Modal, PageHeader, Select, Tabs, useTab, type Column, type Tone,
 } from '@/components/ui';
-import { useAction, useApi, useCompanyKey } from '@/hooks/api';
+import { useAction, useApi } from '@/hooks/api';
 import { sectorExpiryApi } from '@/api/modules/sectorExpiry';
 import { companyId, requestKey } from '@/api/modules/sectorLookups';
-import { useActiveRole } from '@/auth/session';
 import { useCapabilities } from '@/layout/useMenuModules';
 import type { ExpiryLotDTO, MarkdownRuleDTO, SaveMarkdownRuleRequest } from '@/contracts/generated';
-import { fmtDate, fmtMoney, fmtNumber, today } from '@/lib/format';
+import { fmtDate, fmtMoney, fmtNumber } from '@/lib/format';
 import { parseNum, useCategories } from '@/components/sector/shared';
 
 const STAGES: Record<string, { label: string; tone: Tone }> = {
@@ -38,16 +37,11 @@ function daysText(d: number): string {
 }
 const pct = (v: number | null | undefined) => (v == null || Number(v) === 0 ? '—' : `${fmtNumber(v)}%`);
 
-/** Dia em que as regras já foram aplicadas automaticamente, por empresa (o desktop guarda-o no painel). */
-const rulesAppliedOn = new Map<number, string>();
 
 export default function ValidadesPage() {
   const [tab, setTab] = useTab('lots');
-  const role = useActiveRole();
   const caps = useCapabilities();
   const markdowns = !caps || caps.length === 0 || caps.includes('MARKDOWNS');
-  const company = useCompanyKey();
-  const isManager = role === 'ADMIN' || role === 'MANAGER';
 
   const board = useApi(['sector', 'expiry', 'board'], () => sectorExpiryApi.board(14));
   const rules = useApi(['sector', 'expiry', 'rules'], sectorExpiryApi.rules);
@@ -57,25 +51,17 @@ export default function ValidadesPage() {
   const [writeOffLot, setWriteOffLot] = useState<ExpiryLotDTO | null>(null);
   const [rule, setRule] = useState<MarkdownRuleDTO | null | undefined>(undefined);
 
-  const applyRules = useAction((silent: boolean) => sectorExpiryApi.applyRules().then((r) => ({ r, silent })), {
+  // Prices change only when a manager presses "Aplicar Regras", never just by opening the page (test report 2026-12-25).
+  const applyRules = useAction(() => sectorExpiryApi.applyRules(), {
     invalidate: [['sector', 'expiry']], silentError: true,
-    onSuccess: ({ r, silent }) => {
+    onSuccess: (r) => {
       if (r.created > 0) toast.success(`${r.created} ${r.created === 1 ? 'artigo remarcado' : 'artigos remarcados'} pelas regras.`);
-      else if (!silent) toast.success('Nenhum artigo remarcado: os lotes já têm o desconto das regras.');
+      else toast.success('Nenhum artigo remarcado: os lotes já têm o desconto das regras.');
     },
   });
-  const runApply = (silent: boolean) => applyRules.mutate(silent, {
-    onError: (e) => { if (!silent) toast.error(`Não foi possível aplicar as regras: ${e.message}`); },
+  const runApply = () => applyRules.mutate(undefined, {
+    onError: (e) => toast.error(`Não foi possível aplicar as regras: ${e.message}`),
   });
-
-  useEffect(() => {
-    if (!isManager || !company) return;
-    const d = today();
-    if (rulesAppliedOn.get(company) === d) return;
-    rulesAppliedOn.set(company, d);
-    runApply(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isManager, company]);
 
   const lots = useMemo(() => (board.data?.lots ?? []).filter((l) => !stage || stageKey(l.stage) === stage), [board.data, stage]);
   const sel = selected && (board.data?.lots ?? []).find((l) => l.batchId === selected.batchId) ? selected : null;
@@ -134,7 +120,7 @@ export default function ValidadesPage() {
               <Select value={stage} onChange={(e) => setStage(e.target.value)} placeholder="Todas as situações"
                 options={Object.entries(STAGES).map(([k, v]) => ({ value: k, label: v.label }))} />
               {markdowns && <Button size="sm" variant="outline" icon={<HiOutlineSparkles />} loading={applyRules.isPending}
-                title="Remarca agora todos os lotes cuja janela de desconto já começou" onClick={() => runApply(false)}>Aplicar Regras</Button>}
+                title="Remarca agora todos os lotes cuja janela de desconto já começou" onClick={runApply}>Aplicar Regras</Button>}
               <Button size="sm" variant="outline" icon={<HiOutlineTrash />} disabled={!sel || sel.daysLeft > 0}
                 title="Abate o lote vencido como quebra por validade (aprovação acima da alçada)" onClick={() => sel && setWriteOffLot(sel)}>Abater Vencido</Button>
               {markdowns && <Button size="sm" icon={<HiOutlineTag />} disabled={!sel || sel.daysLeft < 0}
@@ -145,7 +131,7 @@ export default function ValidadesPage() {
 
       {markdownLot && <MarkdownDialog lot={markdownLot} onClose={() => setMarkdownLot(null)} />}
       {writeOffLot && <WriteOffDialog lot={writeOffLot} onClose={() => setWriteOffLot(null)} />}
-      {rule !== undefined && <RuleDialog existing={rule} onClose={() => setRule(undefined)} onSaved={() => rulesAppliedOn.delete(company)} />}
+      {rule !== undefined && <RuleDialog existing={rule} onClose={() => setRule(undefined)} />}
     </>
   );
 }
@@ -192,7 +178,7 @@ function WriteOffDialog({ lot, onClose }: { lot: ExpiryLotDTO; onClose: () => vo
   );
 }
 
-function RuleDialog({ existing, onClose, onSaved }: { existing: MarkdownRuleDTO | null; onClose: () => void; onSaved: () => void }) {
+function RuleDialog({ existing, onClose }: { existing: MarkdownRuleDTO | null; onClose: () => void }) {
   const categories = useCategories();
   const [categoryId, setCategoryId] = useState<number | null>(existing?.categoryId ?? null);
   const [days, setDays] = useState(String(existing?.daysBefore ?? 1));
@@ -200,7 +186,7 @@ function RuleDialog({ existing, onClose, onSaved }: { existing: MarkdownRuleDTO 
   const [active, setActive] = useState(existing ? existing.active : true);
   const save = useAction(sectorExpiryApi.saveRule, {
     success: (r) => `Regra de remarcação de «${r.categoryName ?? 'Todos os perecíveis'}» guardada (${pct(r.percent)}).`,
-    invalidate: [['sector', 'expiry']], onSuccess: () => { onSaved(); onClose(); },
+    invalidate: [['sector', 'expiry']], onSuccess: onClose,
   });
   const submit = () => {
     const v = parseNum(percent);

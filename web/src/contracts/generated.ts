@@ -5830,6 +5830,11 @@ export interface StockTransferLineDTO {
   discrepancyReason?: string | null;
 }
 
+/** mz/multicore/erp/modules/inventory/dto/StockValuationDTO.java */
+export interface StockValuationDTO {
+  totalAtCost?: number | null;
+}
+
 /** mz/multicore/erp/modules/inventory/dto/StockWasteDTO.java */
 export interface StockWasteDTO {
   id?: number | null;

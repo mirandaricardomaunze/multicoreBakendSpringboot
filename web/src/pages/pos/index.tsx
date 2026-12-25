@@ -20,7 +20,7 @@ import type { ClientDTO, POSCatalogItemDTO, PosPaymentRequest, ProductDTO, Quota
 import { fmtMoney, today } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import {
-  cartTotals, clientLabel, effectiveUnitPrice, fmtQty, ivaCellLabel, lineAmounts, newCartItem, productCode, toCheckoutLine, uuid,
+  cartTotals, clientLabel, effectiveUnitPrice, fmtQty, ivaCellLabel, lineAmounts, newCartItem, priceWithVat, productCode, toCheckoutLine, uuid,
   WALK_IN_CLIENT, type CartItem,
 } from './cart';
 import { suspendedStore, type SuspendedSale } from './suspended';
@@ -531,7 +531,10 @@ export default function PosPage() {
                             <span className="line-clamp-2 text-sm font-semibold leading-tight">{p.name}</span>
                             <span className="mt-0.5 truncate text-[11px] text-muted">{productCode(p)}</span>
                             <span className="mt-auto flex items-end justify-between gap-1 pt-1">
-                              <span className="text-base font-bold text-brand-700 dark:text-brand-100">{fmtMoney(p.unitPrice)}</span>
+                              <span className="flex flex-col leading-tight" title={`Sem IVA: ${fmtMoney(p.unitPrice)}`}>
+                                <span className="text-base font-bold text-brand-700 dark:text-brand-100">{fmtMoney(priceWithVat(p))}</span>
+                                <span className="text-[10px] text-muted">com IVA</span>
+                              </span>
                               {it.sellable
                                 ? (p.stockTracked && it.stockQuantity != null ? <span className="text-[11px] text-muted">{fmtQty(Number(it.stockQuantity))} un</span> : null)
                                 : <Badge tone="red">ESGOTADO</Badge>}
