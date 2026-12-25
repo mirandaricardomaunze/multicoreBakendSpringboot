@@ -178,7 +178,7 @@ function QuotationEditor({ lookups, loaded, onClose }: { lookups: CommercialLook
     };
     if (!loaded) {
       const s = await comercialQuotationsApi.createQuotation({ ...common, companyId: activeCompanyId() });
-      return `Cotação ${s.quotationNumber} emitida; total ${fmtMoney(s.totalAmount)}.`;
+      return `Cotação ${s.quotationNumber} guardada como rascunho; total ${fmtMoney(s.totalAmount)}. Depois de a enviar ao cliente, use "Marcar como enviada".`;
     }
     const s = await comercialQuotationsApi.updateQuotation(loaded.id!, { ...common, version: loaded.version });
     return `Cotação ${s.quotationNumber} actualizada; total ${fmtMoney(s.totalAmount)}.`;
@@ -192,7 +192,7 @@ function QuotationEditor({ lookups, loaded, onClose }: { lookups: CommercialLook
           <h2 className="text-lg font-semibold">{!loaded ? 'Nova Cotação' : `${editable ? 'Editar' : 'Consultar'} Cotação ${loaded.quotationNumber}`}</h2>
           {loaded && <StatusBadge status={loaded.status} label={Q_LABEL[loaded.status ?? '']} />}
         </div>
-        {editable && <Button loading={save.isPending} onClick={() => save.mutate()}>{loaded ? 'Guardar alterações' : 'Emitir Cotação'}</Button>}
+        {editable && <Button loading={save.isPending} onClick={() => save.mutate()}>{loaded ? 'Guardar alterações' : 'Guardar Cotação'}</Button>}
       </div>
       {!editable && <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-200">
         Depois do envio, a cotação fica apenas para consulta. Use as operações próprias do estado.</div>}

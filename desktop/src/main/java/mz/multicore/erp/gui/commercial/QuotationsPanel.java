@@ -147,7 +147,7 @@ public final class QuotationsPanel extends JPanel {
         editorForm.setOptions(clients.get(), products.get(), warehouses.get());
         editorForm.prepareCreate();
         editorHost.setEditorTitle("Nova Cotação");
-        editorHost.setSaveText("Emitir Cotação");
+        editorHost.setSaveText("Guardar Cotação");
         editorHost.setSaveEnabled(true);
         pages.show(this, "EDITOR");
     }
@@ -174,7 +174,7 @@ public final class QuotationsPanel extends JPanel {
             if (loaded == null) {
                 var req = editorForm.createRequest();
                 UIHelper.runWithProgress(this, "A emitir cotação…", () -> apiClient.createQuotation(req),
-                        saved -> finishSave(saved, "emitida"), error -> showError("emitir a cotação", error));
+                        saved -> finishSave(saved, "guardada como rascunho"), error -> showError("guardar a cotação", error));
             } else {
                 var request = editorForm.updateRequest();
                 UIHelper.runWithProgress(this, "A guardar alterações…", () -> apiClient.updateQuotation(loaded.id(), request),

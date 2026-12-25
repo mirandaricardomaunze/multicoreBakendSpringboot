@@ -1,4 +1,4 @@
-/** Menu flutuante partilhado (portal + posição fixa + fecho por Esc/scroll/resize/clique fora) — usado por ActionMenu e Tabs. */
+/** Menu flutuante partilhado (portal + posição fixa + fecho por Esc/scroll da página/resize/clique fora) — usado por ActionMenu e Tabs. */
 import { useEffect, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/cn';
@@ -33,8 +33,10 @@ export function useAnchoredMenu(anchor: RefObject<HTMLElement | null>, { align =
   useEffect(() => {
     if (!pos) return;
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-    window.addEventListener('keydown', key, true); window.addEventListener('resize', close); window.addEventListener('scroll', close, true);
-    return () => { window.removeEventListener('keydown', key, true); window.removeEventListener('resize', close); window.removeEventListener('scroll', close, true); };
+    // Scrolling inside the menu itself (short window, long list) must keep it open; only a page scroll moves the anchor.
+    const onScroll = (e: Event) => { if (e.target instanceof Element && e.target.closest('[role="menu"]')) return; close(); };
+    window.addEventListener('keydown', key, true); window.addEventListener('resize', close); window.addEventListener('scroll', onScroll, true);
+    return () => { window.removeEventListener('keydown', key, true); window.removeEventListener('resize', close); window.removeEventListener('scroll', onScroll, true); };
   }, [pos]);
   return { open: !!pos, pos, toggle, close };
 }

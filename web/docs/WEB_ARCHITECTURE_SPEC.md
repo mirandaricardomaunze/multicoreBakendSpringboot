@@ -108,3 +108,10 @@ Uma gravação (mutação) corre sempre, mesmo sem rede: `fetch` falha, `http.ts
 `useAction` mostra-o num aviso; o botão volta a ficar activo. Por omissão o React Query pausa as mutações sem rede, e o
 botão ficava a rodar sem sucesso nem erro (relatório de testes de 2026-12-25, Quebras). Por isso o `QueryClient` de
 `main.tsx` define `mutations: { networkMode: 'always' }` e nenhum ficheiro usa `networkMode` `'online'` ou `'offlineFirst'`.
+
+## §8 Menus flutuantes e deslocação — MENU-01
+
+Um menu flutuante (`popover.tsx`, usado por Acções e separadores) nunca é mais alto do que o espaço disponível; o resto
+desloca-se dentro do menu. Deslocar o próprio menu mantém-no aberto; só a deslocação da página, que move o botão de
+origem, o fecha. Antes, qualquer scroll fechava o menu e, numa janela baixa, não se chegava às últimas opções
+(relatório de testes de 2026-12-25, Cotações e Encomendas).
