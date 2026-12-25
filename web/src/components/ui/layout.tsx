@@ -29,23 +29,26 @@ export function Card({ title, actions, children, className, bodyClassName, icon,
   );
 }
 
-/** Cabeçalho de página com badge do módulo (cor de UIHelper.MODULE_*) — até três acções globais. */
+/**
+ * Cabeçalho de página com badge do módulo (cor de UIHelper.MODULE_*) — até três acções globais.
+ * Compact so the table or form starts high on a short window; the subtitle is dropped below 700 px of height.
+ */
 export function PageHeader({ title, subtitle, actions, icon, color }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; icon?: ReactNode; color?: string }) {
   const mod = useCurrentModule();
   const c = color ?? mod?.color ?? '#3b82f6';
   const ic = icon ?? mod?.icon;
   return (
-    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
         {ic && (
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-sm [&>svg]:h-5 [&>svg]:w-5"
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm [&>svg]:h-5 [&>svg]:w-5"
             style={{ background: `linear-gradient(135deg, ${c}, ${c}cc)`, boxShadow: `0 6px 16px -6px ${c}99` }}>
             {ic}
           </div>
         )}
         <div className="min-w-0">
-          <h1 className="truncate text-lg font-bold tracking-tight text-fg sm:text-xl">{title}</h1>
-          {subtitle && <p className="line-clamp-2 text-sm text-muted">{subtitle}</p>}
+          <h1 className="truncate text-lg font-bold leading-tight tracking-tight text-fg">{title}</h1>
+          {subtitle && <p className="truncate text-xs text-muted [@media(max-height:700px)]:hidden">{subtitle}</p>}
         </div>
       </div>
       {actions && <div className="btn-collapse -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5 sm:mx-0 sm:flex-wrap sm:justify-end sm:overflow-visible sm:px-0 sm:pb-0">{actions}</div>}

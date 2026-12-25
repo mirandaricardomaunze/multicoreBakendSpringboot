@@ -78,26 +78,27 @@ export default function QuotationsTab({ lookups }: { lookups: CommercialLookups 
     { key: 'quotationNumber', header: 'Nº Cotação' },
     { key: 'quotationDate', header: 'Data', render: (x) => fmtDate(x.quotationDate) },
     { key: 'client', header: 'Cliente', value: (x) => x.walkInName || x.clientName },
-    { key: 'clientTaxId', header: 'NUIT' },
+    { key: 'clientTaxId', header: 'NUIT', wideOnly: true },
     { key: 'totalAmount', header: 'Total', align: 'right', render: (x) => fmtMoney(x.totalAmount), value: (x) => x.totalAmount },
     { key: 'status', header: 'Estado', value: (x) => x.status, render: (x) => <StatusBadge status={x.status} label={Q_LABEL[x.status ?? '']} /> },
     { key: 'validUntil', header: 'Validade', value: (x) => x.validUntil,
       render: (x) => <span className={x.expired ? 'text-red-600' : ''}>{fmtDate(x.validUntil)}{x.expired ? ' (caducada)' : ''}</span> },
     { key: 'orderNumber', header: 'Encomenda', value: (x) => x.orderNumber ?? x.invoiceNumber ?? '—' },
-    { key: 'bu', header: 'Negócio', value: (x) => x.businessUnitName || '—' },
+    { key: 'bu', header: 'Negócio', wideOnly: true, value: (x) => x.businessUnitName || '—' },
   ];
   const s = sel?.status;
   const dis = !sel || op.isPending;
+  // Same open states as QuotationStatus.isOpen() on the server: the visible convert button only for a quotation that can still be converted.
+  const open = s === 'DRAFT' || s === 'SENT' || s === 'ACCEPTED';
 
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-base font-semibold">Cotações / Propostas</h2>
-        <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => void list.refetch()}>Actualizar</Button>
-        <Button variant="success" icon={<HiOutlinePlus />} onClick={() => setEditor({ q: null })}>Nova Cotação</Button>
-      </div>
+      {/* The tab label already names the screen: the title stays for screen readers and its buttons join the filter bar, so the table starts higher (WEB_UI_CONSISTENCY_SPEC §5). */}
+      <h2 className="sr-only">Cotações / Propostas</h2>
       <FilterBar className="mb-3" actions={<>
-          <SelectionBar inline label={sel ? <>Seleccionada: <b>{sel.quotationNumber}</b> {sel.expired && <Badge tone="red">Caducada</Badge>}</> : 'Seleccione uma cotação na tabela.'}>
+          <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => void list.refetch()}>Actualizar</Button>
+          <Button variant="success" icon={<HiOutlinePlus />} onClick={() => setEditor({ q: null })}>Nova Cotação</Button>
+          <SelectionBar inline primary={<Button size="sm" variant="primary" disabled={dis || !open} icon={<HiOutlineArrowsRightLeft />} onClick={() => setConfirm('convert')}>Converter em Encomenda</Button>} label={sel ? <>Seleccionada: <b>{sel.quotationNumber}</b> {sel.expired && <Badge tone="red">Caducada</Badge>}</> : 'Seleccione uma cotação na tabela.'}>
             <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlinePrinter />} onClick={() => setPrintFmt(true)}>Imprimir</Button>
             <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlinePencil />} onClick={() => void openSelected()}>Editar / Consultar</Button>
             <Button size="sm" variant="outline" disabled={dis || s !== 'DRAFT'} icon={<HiOutlinePaperAirplane />} onClick={() => run('send')}>Marcar como enviada</Button>
@@ -106,7 +107,6 @@ export default function QuotationsTab({ lookups }: { lookups: CommercialLookups 
             <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineXMark />} onClick={() => setRejecting(true)}>Recusada pelo cliente</Button>
             <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineCheck />} onClick={() => run('accept')}>Aceite pelo cliente</Button>
             <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineNoSymbol />} onClick={() => setConfirm('cancel')}>Cancelar cotação</Button>
-            <Button size="sm" variant="primary" disabled={dis} icon={<HiOutlineArrowsRightLeft />} onClick={() => setConfirm('convert')}>Converter em Encomenda</Button>
             <Button size="sm" variant="success" disabled={dis} icon={<HiOutlineBanknotes />} onClick={() => setConfirm('invoice')}>Converter em Fatura</Button>
           </SelectionBar>
       </>}>

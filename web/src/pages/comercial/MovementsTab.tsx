@@ -56,21 +56,21 @@ export default function MovementsTab({ lookups }: { lookups: CommercialLookups }
     { key: 'tipo', header: 'Tipo', value: (m) => tipoLabel(m.tipo) },
     { key: 'numero', header: 'Nº' },
     { key: 'cliente', header: 'Cliente / Destino' },
-    { key: 'artigos', header: 'Artigos', className: 'max-w-xs truncate' },
-    { key: 'quantidade', header: 'Qtd', align: 'right', value: (m) => m.quantidade, render: (m) => fmtNumber(m.quantidade) },
-    { key: 'armazem', header: 'Armazém' },
+    { key: 'artigos', header: 'Artigos', wideOnly: true, className: 'max-w-xs truncate' },
+    { key: 'quantidade', header: 'Qtd', wideOnly: true, align: 'right', value: (m) => m.quantidade, render: (m) => fmtNumber(m.quantidade) },
+    { key: 'armazem', header: 'Armazém', wideOnly: true },
     { key: 'data', header: 'Data', value: (m) => m.data, render: (m) => fmtDate(m.data) },
     { key: 'estado', header: 'Estado', value: (m) => m.estado, render: (m) => <StatusBadge status={m.estado} /> },
     { key: 'total', header: 'Total', align: 'right', value: (m) => m.total, render: (m) => fmtMoney(m.total) },
   ];
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-base font-semibold">Movimentos — Todos os Documentos Comerciais &amp; Operacionais</h2>
-        <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => void list.refetch()}>Actualizar</Button>
-        <Button variant="secondary" icon={<HiOutlinePrinter />} onClick={print}>Imprimir movimentos</Button>
-      </div>
-      <FilterBar>
+      {/* The tab label already names the screen: the title stays for screen readers and its buttons join the filter bar, so the table starts higher (WEB_UI_CONSISTENCY_SPEC §5). */}
+      <h2 className="sr-only">Movimentos — Todos os Documentos Comerciais &amp; Operacionais</h2>
+      <FilterBar actions={<>
+          <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => void list.refetch()}>Actualizar</Button>
+          <Button variant="secondary" icon={<HiOutlinePrinter />} onClick={print}>Imprimir movimentos</Button>
+      </>}>
         <SearchInput value={q} onChange={setQ} placeholder="Nº, cliente, artigo ou armazém…" className="w-64" />
         <Select value={product} onChange={(e) => setProduct(e.target.value)} className="w-48"
           options={[{ value: '', label: 'Todos os artigos' }, ...[...new Set(lookups.products.map((p) => p.name ?? '').filter(Boolean))].map((n) => ({ value: n, label: n }))]} />

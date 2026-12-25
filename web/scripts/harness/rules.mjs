@@ -181,5 +181,21 @@ export const RULES = [
       if (!/closest\('\[role="menu"\]'\)/.test(f.text)) report(this, f, 0, 'o tratamento do scroll não distingue o scroll dentro do menu');
     },
   },
+  {
+    id: 'UI-09', spec: UI, title: 'Acção principal da linha à vista: cada <SelectionBar> recebe primary',
+    check({ files, report }) {
+      for (const f of files) {
+        if (!f.rel.startsWith('pages/')) continue;
+        f.lines.forEach((l, i) => { if (/<SelectionBar\b/.test(l) && !/\bprimary=/.test(l)) report(this, f, i + 1, '<SelectionBar> sem primary — a acção principal fica escondida no menu'); });
+      }
+    },
+  },
+  {
+    id: 'UI-10', spec: UI, title: 'Avisos no canto inferior esquerdo (não tapam os botões, que ficam à direita)',
+    check({ files, report }) {
+      const f = files.find((x) => x.rel === 'components/ui/toaster.tsx');
+      if (f && !/<Toaster[^>]*position="bottom-left"/.test(f.text)) report(this, f, 0, 'o <Toaster> não está em bottom-left');
+    },
+  },
   ...LANDING_RULES,
 ];

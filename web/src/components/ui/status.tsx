@@ -40,7 +40,7 @@ export function KpiCard({ label, value, hint, icon, tone = 'blue', alert, onClic
         hero ? 'min-h-[96px] p-4' : 'min-h-[56px] px-3.5 py-2.5',
         onClick && 'cursor-pointer hover:-translate-y-px hover:shadow-lift', active && 'ring-2 ring-brand-500')}>
       <span className={cn('absolute inset-y-0 left-0 w-[3px]', autoAlert ? t.bar : 'bg-hairline')} />
-      {icon && <span className={cn('flex shrink-0 items-center justify-center rounded-lg', hero ? 'h-11 w-11 [&>svg]:h-5 [&>svg]:w-5' : 'h-8 w-8 [&>svg]:h-4 [&>svg]:w-4', t.icon)}>{icon}</span>}
+      {icon && <span className={cn('kpi-icon flex shrink-0 items-center justify-center rounded-lg', hero ? 'h-11 w-11 [&>svg]:h-5 [&>svg]:w-5' : 'h-8 w-8 [&>svg]:h-4 [&>svg]:w-4', t.icon)}>{icon}</span>}
       <div className="min-w-0 flex-1">
         <div className="line-clamp-2 break-words text-[10.5px] font-semibold uppercase leading-tight tracking-wide text-muted sm:truncate sm:tracking-wider" title={typeof label === 'string' ? label : undefined}>{label}</div>
         {/* O valor nunca é cortado: tem prioridade sobre a dica (que encolhe) e, se não couber, passa para a linha seguinte. */}
@@ -67,6 +67,8 @@ function isZero(v: ReactNode) {
 /** Faixa de KPIs (KpiCard.createGrid) — ou painel (`hero`, createHeroGrid). Adapta colunas ao número de cartões. */
 export function KpiGrid({ children, hero, className }: { children: ReactNode; hero?: boolean; className?: string }) {
   const n = Children.toArray(children).filter(isValidElement).length;
-  const cols = n <= 2 ? 'sm:grid-cols-2' : n === 3 ? 'sm:grid-cols-3' : n === 5 ? 'sm:grid-cols-3 xl:grid-cols-5' : n >= 6 ? 'sm:grid-cols-3 xl:grid-cols-6' : 'sm:grid-cols-2 xl:grid-cols-4';
-  return <div className={cn('mb-5 grid grid-cols-2 gap-2.5', hero && 'gap-3', cols, n === 1 && 'grid-cols-1', className)}>{children}</div>;
+  // One row from 768 px up (test report 2026-12-25: two rows of cards pushed the table down). With five or more
+  // cards the icons wait for 1280 px, so the values keep their room.
+  const cols = n <= 2 ? 'sm:grid-cols-2' : n === 3 ? 'sm:grid-cols-3' : n === 4 ? 'sm:grid-cols-2 md:grid-cols-4' : n === 5 ? 'sm:grid-cols-3 md:grid-cols-5' : 'sm:grid-cols-3 md:grid-cols-6';
+  return <div className={cn('mb-3 grid grid-cols-2 gap-2.5', hero && 'gap-3', cols, n === 1 && 'grid-cols-1', n >= 5 && !hero && '[&_.kpi-icon]:hidden xl:[&_.kpi-icon]:flex', className)}>{children}</div>;
 }

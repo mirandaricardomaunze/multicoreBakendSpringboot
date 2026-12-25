@@ -97,25 +97,23 @@ export default function InvoicesTab({ lookups }: { lookups: CommercialLookups })
   const dis = !sel;
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-base font-semibold">Faturas Recentes</h2>
-        <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => void list.refetch()}>Actualizar</Button>
-        <Button variant="outline" icon={<HiOutlineDocumentArrowDown />} onClick={exportTable}>Exportar Tabela</Button>
-        {manager && <>
-          <Button variant="outline" icon={<HiOutlineClipboardDocumentCheck />} onClick={() => setBillOpen(true)}>Faturar Encomenda</Button>
-          <Button variant="success" icon={<HiOutlineDocumentPlus />} disabled={lookups.warehouses.length === 0} onClick={() => {
-            if (lookups.clients.length === 0) return toast.error('Registe um cliente antes de emitir a fatura.');
-            setEditing(true);
-          }}>Nova Fatura</Button>
-        </>}
-      </div>
+      {/* The tab label already names the screen: the title stays for screen readers and its buttons join the filter bar, so the table starts higher (WEB_UI_CONSISTENCY_SPEC §5). */}
+      <h2 className="sr-only">Faturas Recentes</h2>
       <FilterBar className="mb-3" actions={<>
-          <SelectionBar inline label={sel ? <>Seleccionada: <b>{sel.invoiceNumber}</b></> : 'Seleccione uma fatura na tabela.'}>
+          <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => void list.refetch()}>Actualizar</Button>
+          <Button variant="outline" icon={<HiOutlineDocumentArrowDown />} onClick={exportTable}>Exportar Tabela</Button>
+          {manager && <>
+            <Button variant="outline" icon={<HiOutlineClipboardDocumentCheck />} onClick={() => setBillOpen(true)}>Faturar Encomenda</Button>
+            <Button variant="success" icon={<HiOutlineDocumentPlus />} disabled={lookups.warehouses.length === 0} onClick={() => {
+              if (lookups.clients.length === 0) return toast.error('Registe um cliente antes de emitir a fatura.');
+              setEditing(true);
+            }}>Nova Fatura</Button>
+          </>}
+          <SelectionBar inline primary={manager ? <Button size="sm" variant="success" disabled={dis || (sel.status !== 'APPROVED' && sel.status !== 'PARTIALLY_PAID')} icon={<HiOutlineBanknotes />} onClick={need(startPay)}>Liquidar (RC)</Button> : undefined} label={sel ? <>Seleccionada: <b>{sel.invoiceNumber}</b></> : 'Seleccione uma fatura na tabela.'}>
             <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlinePrinter />} onClick={() => setPrintFmt(true)}>Imprimir PDF</Button>
             {manager && <>
               <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineTruck />} onClick={need((i) => void sp.print('REMITTANCE_GUIDE', i.id!, `Guia de remessa da fatura ${i.invoiceNumber}`, () => comercialInvoicesApi.renderGuide(i.id!)))}>Imprimir Guia</Button>
               <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineNoSymbol />} onClick={() => setCancelling(true)}>Anular Fatura</Button>
-              <Button size="sm" variant="success" disabled={dis} icon={<HiOutlineBanknotes />} onClick={need(startPay)}>Liquidar (RC)</Button>
               <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineCalendarDays />} onClick={need(setInstallments)}>Prestações</Button>
               <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineArrowUturnLeft />} onClick={need(setReturning)}>Devolução</Button>
             </>}

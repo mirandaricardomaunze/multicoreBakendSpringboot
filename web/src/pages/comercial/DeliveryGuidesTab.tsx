@@ -89,31 +89,29 @@ function GuidesList({ lookups, focusGuide }: { lookups: CommercialLookups; focus
     { key: 'guideDate', header: 'Data', render: (g) => fmtDateTime(g.guideDate) },
     { key: 'orderNumber', header: 'Encomenda', value: (g) => g.orderNumber ?? 'Guia avulsa' },
     { key: 'clientName', header: 'Cliente' },
-    { key: 'warehouseName', header: 'Armazém' },
-    { key: 'responsible', header: 'Responsável', value: (g) => blank(g.responsible) },
-    { key: 'vehicle', header: 'Viatura', value: (g) => blank(g.vehicle) },
+    { key: 'warehouseName', header: 'Armazém', wideOnly: true },
+    { key: 'responsible', header: 'Responsável', wideOnly: true, value: (g) => blank(g.responsible) },
+    { key: 'vehicle', header: 'Viatura', wideOnly: true, value: (g) => blank(g.vehicle) },
     { key: 'totalAmount', header: 'Total', align: 'right', value: (g) => g.totalAmount, render: (g) => fmtMoney(g.totalAmount) },
     { key: 'status', header: 'Estado', value: (g) => g.status, render: (g) => <StatusBadge status={g.status} /> },
-    { key: 'bu', header: 'Negócio', value: (g) => g.businessUnitName || '—' },
+    { key: 'bu', header: 'Negócio', wideOnly: true, value: (g) => g.businessUnitName || '—' },
     { key: 'invoiceNumber', header: 'Fatura', value: (g) => blank(g.invoiceNumber) },
   ];
   const s = sel?.status;
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-base font-semibold">Guias de Remessa</h2>
-        <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => void list.refetch()}>Actualizar</Button>
-        <Button variant="success" icon={<HiOutlinePlus />} onClick={() => setStandalone(true)}>Nova guia avulsa</Button>
-      </div>
+      {/* The tab label already names the screen: the title stays for screen readers and its buttons join the filter bar, so the table starts higher (WEB_UI_CONSISTENCY_SPEC §5). */}
+      <h2 className="sr-only">Guias de Remessa</h2>
       <FilterBar className="mb-3" actions={<>
-          <SelectionBar inline label={sel ? <>Seleccionada: <b>{sel.guideNumber}</b></> : 'Seleccione uma guia na tabela.'}>
+          <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => void list.refetch()}>Actualizar</Button>
+          <Button variant="success" icon={<HiOutlinePlus />} onClick={() => setStandalone(true)}>Nova guia avulsa</Button>
+          <SelectionBar inline primary={<Button size="sm" variant="primary" disabled={!sel || s !== 'APPROVED' || !!sel.invoiceNumber} icon={<HiOutlineBanknotes />} onClick={() => setConfirm('bill')}>Faturar</Button>} label={sel ? <>Seleccionada: <b>{sel.guideNumber}</b></> : 'Seleccione uma guia na tabela.'}>
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlineCube />} onClick={() => setDetails(sel!.id!)}>Ver caixas e unidades</Button>
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlinePrinter />}
               onClick={() => void sp.print('DELIVERY_GUIDE', sel!.id!, `Guia de remessa ${sel!.guideNumber}`, () => comercialDeliveryGuidesApi.renderDeliveryGuide(sel!.id!), () => void list.refetch())}>Imprimir</Button>
             <Button size="sm" variant="outline" disabled={!sel || s !== 'PENDING_APPROVAL'} icon={<HiOutlineNoSymbol />} onClick={() => setConfirm('cancel')}>Cancelar</Button>
             <Button size="sm" variant="outline" disabled={!sel || s !== 'PENDING_APPROVAL'} icon={<HiOutlineXMark />} onClick={() => setRejecting(true)}>Rejeitar</Button>
             <Button size="sm" variant="secondary" disabled={!sel || s !== 'PENDING_APPROVAL'} icon={<HiOutlineCheck />} onClick={() => setConfirm('approve')}>Aprovar</Button>
-            <Button size="sm" variant="primary" disabled={!sel || s !== 'APPROVED' || !!sel.invoiceNumber} icon={<HiOutlineBanknotes />} onClick={() => setConfirm('bill')}>Faturar</Button>
             <span className="mx-1 h-5 w-px bg-slate-300 dark:bg-slate-600" />
             <span className="text-xs font-medium text-muted">Entrega:</span>
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlineCalendarDays />} onClick={() => setDelivery({ kind: 'schedule', guide: sel! })}>Agendar entrega</Button>

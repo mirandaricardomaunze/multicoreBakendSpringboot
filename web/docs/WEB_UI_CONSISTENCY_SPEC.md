@@ -39,11 +39,18 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
   menu (também desembrulha `ActionMenu`/`RowMenu`). Só fica na linha uma coluna com controlos que não são botões
   (interruptor, campo de quantidade).
 - Páginas que gerem a sua selecção (`selectedKey`) com `<SelectionBar inline>` / `<ActionMenu>` próprios mantêm-nos.
+- **UI-09** A acção principal da linha (Faturar, Liquidar, Aprovar, Converter) vai em `<SelectionBar primary={…}>`:
+  com uma linha seleccionada a que se aplica, fica à vista como botão ao lado de "Acções ▾"; senão fica no menu,
+  inactiva. Continua fora das linhas (2026-12-25: quase tudo obrigava a abrir o menu).
 - Destrutivas a vermelho com verbo explícito; confirmação com `ConfirmDialog`/`ReasonDialog`.
 - **UI-02** Nunca `window.confirm/alert/prompt`.
 
 ## §5 Responsividade
 - **UI-04** Grelhas com várias colunas têm sempre prefixo de breakpoint (`grid-cols-1 sm:grid-cols-2`).
+- Tabelas largas: número, cliente, estado e total ficam sempre à vista; as colunas secundárias (impressões, origem,
+  negócio, tipo…) levam `wideOnly` e só aparecem a partir de 1280 px, para não haver colunas fora do ecrã.
+- Cabeçalho e indicadores compactos: `PageHeader` baixo (sem subtítulo abaixo de 700 px de altura) e `KpiGrid` numa só
+  linha a partir de 768 px, para a tabela ou o formulário começarem alto num ecrã baixo.
 - Tabelas: lista de cartões abaixo de `md` (título + estado no topo do cartão; outra coluna sobe com `mobileBadge`, sai com `hideOnMobile`); tabelas cruas dentro de `overflow-x-auto`.
 - `FilterBar` no telemóvel: grelha de duas colunas; pesquisa e campos de texto ocupam a linha inteira.
 - Diálogos: folha inferior no telemóvel, botões sempre visíveis no rodapé.
@@ -81,8 +88,9 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
 ## §12 Avisos (toasts)
 - Um só desenho (`components/ui/toaster.tsx`, montado uma vez em `main.tsx`): ícone e cor pelo tipo, título
   (Concluído · Não foi possível concluir · Atenção · Informação), mensagem, botão Fechar e barra do tempo que falta
-  (pára com o rato por cima). Canto inferior direito, acima da barra de estado, para não tapar os botões do topo da
-  página (2026-12-25); no telemóvel ocupa a largura do ecrã.
+  (pára com o rato por cima). **UI-10** Canto inferior esquerdo, acima da barra de estado: os botões ficam sempre à
+  direita (topo da página, rodapé dos diálogos de pagamento e fecho de caixa) e os avisos não os tapam (2026-12-25);
+  no telemóvel ocupa a largura do ecrã.
 - Nas páginas: `toast.success(…)`, `toast.error(…)`, `toast(…)` (informação) e `toastWarning(…)`. Nunca `icon:` nem
   estilos próprios — o aspecto vem do kit. Erros ficam 7 s, avisos 6 s, informação 5 s, sucesso 4 s.
 - Todo o aviso desaparece sozinho (excepto "A processar…", que a página fecha) ou pelo botão Fechar. Num ecrã táctil,
