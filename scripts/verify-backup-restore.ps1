@@ -33,7 +33,7 @@ try {
     $env:MULTICORE_RESTORE_TEST_PORT = "$testPort"
     $env:MULTICORE_RESTORE_TEST_DIR = $runDir
     $env:MULTICORE_RESTORE_TEST_PG_BIN = $PgBinDir
-    & mvn -pl backend -am '-Dtest=DatabaseBackupRoundTripTest,DatabaseBackupServiceTest,PostgresSchemaParityHarnessTest' '-Dsurefire.failIfNoSpecifiedTests=false' test
+    & mvn -pl backend -am '-Dtest=DatabaseBackupRoundTripTest,DatabaseBackupServiceTest,PostgresSchemaParityHarnessTest,PostgresQueryParityHarnessTest' '-Dsurefire.failIfNoSpecifiedTests=false' test
     if ($LASTEXITCODE -ne 0) { throw 'A verificacao de recuperacao falhou.' }
     Write-Host "Evidencia e backup preservados em $runDir"
 } finally {

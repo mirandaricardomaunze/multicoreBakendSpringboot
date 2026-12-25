@@ -18,8 +18,12 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
 
     List<Equipment> findByCompanyIdAndActiveTrueOrderByNameAsc(Long companyId);
 
+    /**
+     * {@code search} is lower case, and empty for all: a null string parameter reaches PostgreSQL as bytea and
+     * LOWER(bytea) does not exist (PQ-01, docs/POSTGRES_QUERY_PARITY.md).
+     */
     @Query("SELECT e FROM Equipment e WHERE e.company.id = :companyId AND " +
-            "(:search IS NULL OR LOWER(e.name) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(e.code) LIKE LOWER(CONCAT('%', :search, '%')))")
+            "(:search = '' OR LOWER(e.name) LIKE CONCAT('%', :search, '%') OR LOWER(e.code) LIKE CONCAT('%', :search, '%'))")
     Page<Equipment> searchEquipments(
             @Param("companyId") Long companyId,
             @Param("search") String search,

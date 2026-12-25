@@ -100,6 +100,8 @@ class PlatformCompanyOnboardingIntegrationTest {
         List<TreasuryAccount> accounts = treasuryAccountRepository.findByCompanyIdOrderByName(dto.id());
         assertTrue(accounts.stream().anyMatch(a -> a.getAccountType() == TreasuryAccountType.BANK
                 && "BCI".equals(a.getName()) && a.getAccountNumber().startsWith("0008")));
+        assertTrue(accounts.stream().anyMatch(a -> a.getAccountType() == TreasuryAccountType.CASH),
+                "a caixa do POS também existe");
     }
 
     @Test
@@ -121,6 +123,10 @@ class PlatformCompanyOnboardingIntegrationTest {
         assertEquals("ARM-01", shop.getWarehouseNumber());
         assertEquals(WarehouseType.STORE, shop.getType());
         assertTrue(shop.isSalesWarehouse(), "a loja vende ao balcão");
+        List<TreasuryAccount> accounts = treasuryAccountRepository.findByCompanyIdOrderByName(dto.id());
+        assertEquals(1, accounts.size(), "sem banco indicado, só a caixa");
+        assertEquals("Caixa", accounts.get(0).getName());
+        assertEquals(TreasuryAccountType.CASH, accounts.get(0).getAccountType());
     }
 
     @Test

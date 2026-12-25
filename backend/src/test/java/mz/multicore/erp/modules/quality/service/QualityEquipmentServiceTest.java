@@ -227,7 +227,7 @@ class QualityEquipmentServiceTest {
         a.setExpiryDate(LocalDate.now().plusMonths(6));
 
         PageImpl<WorkerEquipmentAssignment> page = new PageImpl<>(List.of(a), Pageable.ofSize(25), 1);
-        when(assignmentRepository.searchAssignments(eq(1L), isNull(), isNull(), isNull(), any(Pageable.class)))
+        when(assignmentRepository.searchAssignments(eq(1L), isNull(), isNull(), eq(""), any(Pageable.class)))
                 .thenReturn(page);
 
         PageResponse<WorkerEquipmentAssignmentDTO> resp = service.searchAssignments(1L, null, null, null, 0, 25);

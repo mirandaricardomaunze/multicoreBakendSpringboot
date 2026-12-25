@@ -45,6 +45,12 @@ Harness: [EMPRESA_CADASTRO_PROFISSIONAL_HARNESS.md](EMPRESA_CADASTRO_PROFISSIONA
    `CompanyWarehouseBootstrap` cria o armazém "Loja" (ARM-01, loja, vende ao balcão) se ela não tiver
    nenhum. Antes, a empresa nova não conseguia criar artigos ("Taxa de IVA não encontrada.") nem faturas
    (sem armazém). As empresas já existentes não são alteradas.
+6c. **Empresa pronta a vender (2026-12-25):** um teste numa empresa nova mostrou que o POS não fechava a
+   primeira venda nem emitia recibos: sem banco no registo, a empresa ficava sem conta de tesouraria, e não
+   havia onde a abrir. Agora `CompanyCashAccountBootstrap` (no mesmo `CompanyCreatedEvent`) abre a conta
+   "Caixa" (CASH, saldo zero) se a empresa não tiver nenhuma caixa. Para as empresas que já existem,
+   a Tesouraria tem "Nova conta" (`POST /api/finance/accounts`, gestor ou administrador): caixa, ou banco
+   com número. Um nome repetido na mesma empresa é recusado. A mensagem do POS diz onde abrir a conta.
 7. **Documentos**: o título passa a ser o nome comercial, com a razão social por baixo quando os dois
    diferem. Acrescenta-se uma linha legal (forma, matrícula, capital social, alvará, CAE e regime de
    IVA quando não é o normal; a forma abreviada, "Lda" ou "SA", omite-se quando a razão social já
@@ -66,4 +72,5 @@ Harness: [EMPRESA_CADASTRO_PROFISSIONAL_HARNESS.md](EMPRESA_CADASTRO_PROFISSIONA
 
 - Morada estruturada no SAF-T (`FiscalSalesXmlBuilder`): fica para quando houver o XSD oficial da AT-MZ.
 - Perfil de actividade (sectores, V112) no assistente: é trabalho de outra frente, ainda por integrar.
-- Gestão de várias contas bancárias pelo superadmin. Mais contas são abertas na tesouraria da empresa.
+- Gestão de várias contas bancárias pelo superadmin. Mais contas são abertas na tesouraria da empresa
+  («Nova conta», decisão 6c).
