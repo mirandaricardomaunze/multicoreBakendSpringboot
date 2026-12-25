@@ -77,11 +77,14 @@ function useResumeAfterTouch() {
   }, []);
 }
 
-/** Contentor único dos avisos (no topo à direita; no telemóvel ocupa a largura do ecrã). */
+/**
+ * Contentor único dos avisos: canto inferior direito, acima da barra de estado (no telemóvel ocupa a largura do ecrã).
+ * At the top right they covered the page's action buttons (test report 2026-12-25).
+ */
 export function AppToaster() {
   useResumeAfterTouch();
   return (
-    <Toaster position="top-right" gutter={10} containerClassName="app-toaster" containerStyle={{ top: 60, right: 12, left: 12 }}
+    <Toaster position="bottom-right" gutter={10} containerClassName="app-toaster" containerStyle={{ bottom: 40, right: 12, left: 12 }}
       toastOptions={TOAST_OPTIONS}>
       {(t) => <AppToast t={t} />}
     </Toaster>

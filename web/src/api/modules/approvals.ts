@@ -5,7 +5,7 @@
  */
 import { http } from '@/api/http';
 import type {
-  ApprovalActionDTO, ApprovalRequestDTO, DocumentPrintStatusDTO, OrderDTO, ReprintAuthorizationRequest,
+  ApprovalActionDTO, ApprovalRequestDTO, DocumentPrintStatusDTO, InvoiceDTO, OrderDTO, ReprintAuthorizationRequest,
   SensitiveDocumentType, StockTransferDTO,
 } from '@/contracts/generated';
 
@@ -23,6 +23,8 @@ export const approvalsApi = {
   renderTransfer: (id: number) => http.getBlob(`/api/print/stock-transfer/${id}`),
   /** CommercialOrderApiClient.getOrderById */
   getOrder: (id: number) => http.get<OrderDTO>(`/api/comercial/orders/${id}`),
+  /** The invoice behind a discount approval: lines, prices and discount. */
+  getInvoice: (id: number) => http.get<InvoiceDTO>(`/api/comercial/invoices/${id}`),
 
   /** PrintApiClient.getPrintStatus */
   getPrintStatus: (type: SensitiveDocumentType, documentId: number) =>

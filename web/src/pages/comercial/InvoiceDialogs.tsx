@@ -14,6 +14,8 @@ import { LinesTable } from './OrderDialogs';
 
 /** InvoiceDTO.outstandingAmount() do contrato Java. */
 export function outstandingAmount(i: InvoiceDTO): number {
+  // A rejected or cancelled invoice is owed by nobody.
+  if (i.status === 'REJECTED' || i.status === 'CANCELLED') return 0;
   const r = (i.totalAmount ?? 0) + (i.noteAdjustment ?? 0) - (i.amountPaid ?? 0);
   return r > 0 ? r : 0;
 }

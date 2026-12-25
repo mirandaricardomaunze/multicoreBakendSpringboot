@@ -39,9 +39,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new HashMap<>();
+        // The DTO messages are already sentences in Portuguese ("Indique o nome."); the Java field name ("taxId")
+        // means nothing to the person, so it only goes to the log.
         String readableMsg = ex.getBindingResult().getFieldErrors().stream()
-                .map(err -> err.getField() + ": " + (err.getDefaultMessage() != null ? err.getDefaultMessage() : "valor inválido"))
-                .collect(java.util.stream.Collectors.joining("; ", "Validação falhou: ", "."));
+                .map(ValidationMessages::readable)
+                .distinct()
+                .collect(java.util.stream.Collectors.joining(" "));
+        if (readableMsg.isBlank()) readableMsg = "Os dados enviados são inválidos.";
 
         ex.getBindingResult().getAllErrors().forEach((error) -> {
             String fieldName = error instanceof FieldError fe ? fe.getField() : error.getObjectName();
@@ -49,7 +53,7 @@ public class GlobalExceptionHandler {
             errors.put(fieldName, errorMessage);
         });
 
-        log.warn("Erro de validação de argumentos: {}", readableMsg);
+        log.warn("Erro de validação de argumentos: {}", errors);
 
         ErrorResponse response = new ErrorResponse(
                 LocalDateTime.now(),

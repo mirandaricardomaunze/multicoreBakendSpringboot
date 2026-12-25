@@ -52,6 +52,18 @@ class OrderStockAvailabilityTest {
         assertTrue(error.getMessage().contains("reservado"), error.getMessage());
     }
 
+    @Test // RS-01b
+    void semReservas_mensagemNaoFalaDeReservas() {
+        // Test report 2026-12-25: the shortage message mentioned reservations when there were none.
+        when(lines.sumActiveReservations(1L, 10L)).thenReturn(BigDecimal.ZERO);
+
+        BusinessRuleException error = assertThrows(BusinessRuleException.class,
+                () -> OrderStockAvailability.require(new Order(), warehouse, List.of(out(arroz, "100")), inventory, lines));
+
+        assertTrue(error.getMessage().contains("livre 10"), error.getMessage());
+        assertFalse(error.getMessage().contains("reservado"), error.getMessage());
+    }
+
     @Test // RS-02
     void stockLivreSuficiente_passa() {
         when(lines.sumActiveReservations(1L, 10L)).thenReturn(new BigDecimal("7"));

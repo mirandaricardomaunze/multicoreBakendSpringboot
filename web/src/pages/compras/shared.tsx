@@ -37,8 +37,8 @@ export function CurrencyField({ value, onChange, base, disabled }: { value: Curr
     <div className="form-flow">
       <Select label="Moeda" value={value.currency} disabled={disabled} onChange={(e) => propose(e.target.value)}
         options={CurrencyCodeValues.map((c) => ({ value: c, label: c }))} />
-      <Input label={`Câmbio (1 ${value.currency} em ${base})`} inputMode="decimal" disabled={disabled || !foreign}
-        value={foreign ? value.rate : '1'} placeholder="Proposto pelo servidor" onChange={(e) => onChange({ ...value, rate: e.target.value })} />
+      {foreign && <Input label={`Câmbio (1 ${value.currency} em ${base})`} inputMode="decimal" disabled={disabled}
+        value={value.rate} placeholder="Proposto pelo servidor" onChange={(e) => onChange({ ...value, rate: e.target.value })} />}
     </div>
   );
 }

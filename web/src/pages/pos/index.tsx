@@ -91,6 +91,11 @@ export default function PosPage() {
 
   /* ───── Carrinho ───── */
   const [cart, setCart] = useState<CartItem[]>([]);
+  /** Articles whose first click is still looking up the promotion, by product id. */
+  const pendingAdds = useRef(new Map<number, Promise<CartItem | null>>());
+  /** Lines added since the last render: until the cart re-renders, the `cart` above does not show them yet. */
+  const addedBeforeRender = useRef(new Map<number, Promise<CartItem | null>>());
+  useEffect(() => { addedBeforeRender.current.clear(); }, [cart]);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [credit, setCredit] = useState(false);
   const [discountAuthorization, setDiscountAuthorization] = useState<string | null>(null);
@@ -159,17 +164,35 @@ export default function PosPage() {
       setSelectedKey(existing.key);
       return;
     }
-    let promo = null;
-    try {
-      promo = await posApi.bestPromotion(companyId, product.id!, product.categoryId, qty);
-    } catch (e) {
-      toast.error(`Não foi possível consultar promoções: ${errorText(e)}`);
+    // A second click while the first is still looking up the promotion adds to the line that click creates.
+    const inflight = pendingAdds.current.get(product.id!) ?? addedBeforeRender.current.get(product.id!);
+    if (inflight) {
+      const first = await inflight;
+      if (first) {
+        setCart((c) => c.map((i) => (i.key === first.key ? { ...i, qty: i.qty + qty } : i)));
+        setSelectedKey(first.key);
+      }
       return;
     }
-    const item = newCartItem(product, qty, Number(promo?.discountPercent ?? 0), { note: promo ? `Promo: ${promo.name}` : (note ?? '-') });
-    setCart((c) => [...c, item]);
-    setSelectedKey(item.key);
-    if (product.saleType === 'WEIGHT') setQtyItem(item);
+    const adding = (async (): Promise<CartItem | null> => {
+      let promo = null;
+      try {
+        promo = await posApi.bestPromotion(companyId, product.id!, product.categoryId, qty);
+      } catch (e) {
+        toast.error(`Não foi possível consultar promoções: ${errorText(e)}`);
+        return null;
+      }
+      const item = newCartItem(product, qty, Number(promo?.discountPercent ?? 0), { note: promo ? `Promo: ${promo.name}` : (note ?? '-') });
+      setCart((c) => [...c, item]);
+      setSelectedKey(item.key);
+      if (product.saleType === 'WEIGHT') setQtyItem(item);
+      return item;
+    })();
+    pendingAdds.current.set(product.id!, adding);
+    try {
+      const item = await adding;
+      if (item) addedBeforeRender.current.set(product.id!, adding);
+    } finally { pendingAdds.current.delete(product.id!); }
   }, [session, cart, companyId]);
 
   const addCatalogItem = (it: POSCatalogItemDTO) => { if (it.product) void addProduct(it.product, it.sellable); };
@@ -378,13 +401,14 @@ export default function PosPage() {
       <PageHeader title="POS — Caixa" subtitle="Venda rápida ao balcão" icon={<HiOutlineCalculator />}
         actions={(
           <>
-            <div className="inline-flex overflow-hidden rounded-lg border border-hairline">
+            <div className="inline-flex items-center overflow-hidden rounded-lg border border-hairline" title="Alternar entre Venda e Histórico (F11)">
               {(['sale', 'history'] as const).map((v) => (
                 <button key={v} type="button" onClick={() => setView(v)}
                   className={cn('px-4 py-2 text-sm font-semibold', view === v ? 'bg-brand-600 text-white' : 'bg-surface text-slate-600 hover:bg-slate-50 dark:text-slate-300')}>
-                  {v === 'sale' ? 'Venda' : 'Histórico'} <span className="text-xs opacity-70">F11</span>
+                  {v === 'sale' ? 'Venda' : 'Histórico'}
                 </button>
               ))}
+              <kbd className="px-2 text-xs text-muted">F11</kbd>
             </div>
             <Button variant="outline" icon={<HiOutlinePauseCircle />} onClick={() => setDialog('suspended')}>Em espera ({suspended.length})</Button>
             <div className="relative">

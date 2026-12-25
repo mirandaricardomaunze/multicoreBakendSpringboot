@@ -98,10 +98,11 @@ export default function TransfersTab() {
   const monthAgo = Date.now() - 30 * 86400000;
   const kpi = {
     sep: list.filter((t) => t.status === 'AWAITING_SEPARATION' || t.status === 'IN_SEPARATION').length,
-    pending: list.filter((t) => ['SEPARATED', 'PENDING_APPROVAL', 'DRAFT'].includes(t.status ?? '')).length,
+    // A draft is not submitted yet: it waits for nobody's decision and moved no goods.
+    pending: list.filter((t) => ['SEPARATED', 'PENDING_APPROVAL'].includes(t.status ?? '')).length,
     transit: list.filter((t) => t.status === 'IN_TRANSIT').length,
     done: list.filter((t) => ['APPROVED', 'RECEIVED', 'RECEIVED_WITH_DISCREPANCY'].includes(t.status ?? '') && (!t.transferDate || new Date(t.transferDate).getTime() > monthAgo)).length,
-    value: list.reduce((a, t) => a + lineValue(t), 0),
+    value: list.filter((t) => GOODS_MOVED.includes(t.status ?? '')).reduce((a, t) => a + lineValue(t), 0),
   };
   const bus = [...new Set(list.map((t) => t.businessUnitName).filter((x): x is string => !!x))].sort();
   const rows = useMemo(() => list.filter((t) => (!status || t.status === status) && (!bu || t.businessUnitName === bu)), [list, status, bu]);
@@ -171,6 +172,9 @@ export default function TransfersTab() {
 }
 
 interface Line { productId: number | null; quantity: string }
+
+/** Statuses in which the goods have left the origin warehouse. */
+const GOODS_MOVED = ['APPROVED', 'IN_TRANSIT', 'RECEIVED', 'RECEIVED_WITH_DISCREPANCY'];
 
 function TransferEditor({ id, onClose }: { id: number | null; onClose: () => void }) {
   const companyId = useCompanyId();

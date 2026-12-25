@@ -4,7 +4,7 @@
  */
 import { useMemo, useState } from 'react';
 import { HiOutlineArrowPath, HiOutlinePrinter } from 'react-icons/hi2';
-import { Button, DataTable, Input, SearchInput, Select, StatusBadge, type Column, FilterBar } from '@/components/ui';
+import { Button, DataTable, DateRangeFields, SearchInput, Select, StatusBadge, type Column, FilterBar } from '@/components/ui';
 import { useApi } from '@/hooks/api';
 import { comercialCoreApi } from '@/api/modules/comercialCore';
 import { comercialMovimentosApi } from '@/api/modules/comercialMovimentos';
@@ -78,8 +78,7 @@ export default function MovementsTab({ lookups }: { lookups: CommercialLookups }
           options={[{ value: '', label: 'Todos os armazéns' }, ...lookups.warehouses.map((w) => ({ value: w.name ?? '', label: w.name ?? '' }))]} />
         <Select value={tipo} onChange={(e) => setTipo(e.target.value)} className="w-44"
           options={[{ value: '', label: 'Todos os tipos' }, ...(Object.keys(MOVIMENTO_LABELS) as MovimentoTipo[]).map((t) => ({ value: t, label: MOVIMENTO_LABELS[t] }))]} />
-        <Input type="date" label="De" value={from} onChange={(e) => setFrom(e.target.value)} containerClassName="w-40" />
-        <Input type="date" label="Até" value={to} onChange={(e) => setTo(e.target.value)} containerClassName="w-40" />
+        <DateRangeFields from={from} to={to} onFrom={setFrom} onTo={setTo} />
       </FilterBar>
       <div className="h-3" />
       <DataTable columns={columns} rows={rows} loading={list.isLoading} search={false} rowKey={(m, i) => `${m.tipo}-${m.documentId ?? i}`} />

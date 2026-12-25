@@ -2,7 +2,7 @@
 import { type ReactNode } from 'react';
 import { HiOutlineCalendarDays } from 'react-icons/hi2';
 import { cn } from '@/lib/cn';
-import { Select } from './fields';
+import { Input, Select } from './fields';
 import { PERIOD_OPTIONS, type PeriodCode as Period } from '@/lib/period';
 
 /* ───────────────────────── Filtros (TableFilter) ───────────────────────── */
@@ -13,6 +13,16 @@ export function FilterBar({ children, actions, className }: { children?: ReactNo
     <div className={cn('grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap [&>.search-field]:col-span-2 [&>input:not([type=date]):not([type=number]):not([type=checkbox])]:col-span-2 [&>*]:min-w-0', className)}>
       {children}
       {actions && <div className="col-span-2 flex flex-wrap items-end gap-2 sm:ml-auto">{actions}</div>}
+    </div>
+  );
+}
+
+/** "De" and "Até" dates kept side by side, so a wrapping filter bar never splits the period over two lines. */
+export function DateRangeFields({ from, to, onFrom, onTo }: { from: string; to: string; onFrom: (v: string) => void; onTo: (v: string) => void }) {
+  return (
+    <div className="col-span-2 flex items-end gap-2">
+      <Input type="date" label="De" value={from} onChange={(e) => onFrom(e.target.value)} containerClassName="w-40" />
+      <Input type="date" label="Até" value={to} onChange={(e) => onTo(e.target.value)} containerClassName="w-40" />
     </div>
   );
 }

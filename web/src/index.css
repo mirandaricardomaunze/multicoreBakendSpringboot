@@ -145,7 +145,7 @@
 }
 
 /* Avisos (components/ui/toaster.tsx): entrada/saída e barra do tempo que falta (pára com o rato por cima). */
-@keyframes toast-in { from { opacity: 0; transform: translateY(-8px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes toast-out { to { opacity: 0; transform: translateX(16px) scale(0.98); } }
 @keyframes toast-progress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .animate-toast-in { animation: toast-in 180ms ease-out both; }
