@@ -5,6 +5,11 @@ import { cn } from '@/lib/cn';
 
 export type MenuPosition = Pick<CSSProperties, 'top' | 'bottom' | 'left' | 'right'>;
 
+/** Matches max-w-[320px] on MenuPanel. */
+const PANEL_MAX_WIDTH = 320;
+/** Smallest gap kept between a menu and the window edge. */
+const EDGE = 8;
+
 /** Estado aberto/fechado de um menu ancorado a um botão; calcula a posição (abre para cima se não houver espaço). */
 export function useAnchoredMenu(anchor: RefObject<HTMLElement | null>, { align = 'right', estimatedHeight = 320 }: { align?: 'left' | 'right'; estimatedHeight?: number } = {}) {
   const [pos, setPos] = useState<MenuPosition | null>(null);
@@ -15,7 +20,11 @@ export function useAnchoredMenu(anchor: RefObject<HTMLElement | null>, { align =
     if (!r) return;
     const below = window.innerHeight - r.bottom;
     const p: MenuPosition = below > Math.min(320, estimatedHeight) || below > r.top ? { top: r.bottom + 4 } : { bottom: window.innerHeight - r.top + 4 };
-    if (align === 'right') p.right = Math.max(8, window.innerWidth - r.right); else p.left = Math.max(8, r.left);
+    // Keep the requested side only while the widest panel still fits on screen; otherwise open the other way.
+    const fitsLeftward = r.right - PANEL_MAX_WIDTH >= EDGE;
+    const fitsRightward = r.left + PANEL_MAX_WIDTH <= window.innerWidth - EDGE;
+    const side = align === 'right' ? (fitsLeftward || !fitsRightward ? 'right' : 'left') : (fitsRightward || !fitsLeftward ? 'left' : 'right');
+    if (side === 'right') p.right = Math.max(EDGE, window.innerWidth - r.right); else p.left = Math.max(EDGE, r.left);
     setPos(p);
   };
   useEffect(() => {
