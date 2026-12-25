@@ -1,16 +1,18 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppToaster } from '@/components/ui/toaster';
 import { RequestActivityBar } from '@/components/domain/RequestActivityBar';
 import { ApiError } from '@/api/http';
+import { reportQueryFailure } from '@/api/queryFailures';
 import App from './App';
 import './index.css';
 
 import '@/layout/theme'; // aplica tema e densidade guardados antes do primeiro ecrã
 
 const queryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: reportQueryFailure }),
   defaultOptions: {
     queries: {
       staleTime: 30_000,
