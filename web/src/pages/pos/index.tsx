@@ -282,7 +282,8 @@ export default function PosPage() {
   function startCheckout(nameOverride?: string) {
     if (!session) return toast.error('Caixa Fechada. É necessário abrir sessão antes de vender.');
     if (!cart.length) return toast.error('O carrinho está vazio.');
-    if (!warehouses.length || !accounts.length) return toast.error('Configuração incompleta: registe um armazém e uma conta de tesouraria.');
+    if (!warehouses.length) return toast.error('Configuração incompleta: falta um armazém. Um gestor pode registá-lo em Armazéns.');
+    if (!accounts.length) return toast.error('Configuração incompleta: falta uma conta de tesouraria. Um gestor pode abri-la em Tesouraria, «Nova conta».');
     if (!whId || !accountId) return toast.error('Seleccione o armazém e a conta de tesouraria.');
     const name = client ? null : (nameOverride ?? clientSearch).trim();
     if (!client && !name) { setWalkInName(''); setDialog('walkin'); return; }
