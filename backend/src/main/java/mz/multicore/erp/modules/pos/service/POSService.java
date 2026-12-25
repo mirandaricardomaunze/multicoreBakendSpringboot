@@ -42,6 +42,7 @@ import mz.multicore.erp.modules.pos.repository.StoreVoucherRepository;
 import mz.multicore.erp.modules.pos.repository.TillMovementRepository;
 import mz.multicore.erp.modules.pos.repository.TillSessionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import mz.multicore.erp.architecture.events.TillClosedWithDifferenceEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,13 +68,16 @@ public class POSService {
     private final PosZReportCalculator zReportCalculator;
     private final PosCheckoutAndPaymentService checkoutAndPaymentService;
     private final PosReturnAndVoucherService returnAndVoucherService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Autowired
     public POSService(
             TillSessionRepository tillSessionRepository, CompanyLookup companyLookup,
             FinanceService financeService, AuditLogService auditLogService,
             PosSessionAndShiftService sessionAndShiftService, PosZReportCalculator zReportCalculator,
-            PosCheckoutAndPaymentService checkoutAndPaymentService, PosReturnAndVoucherService returnAndVoucherService) {
+            PosCheckoutAndPaymentService checkoutAndPaymentService, PosReturnAndVoucherService returnAndVoucherService,
+            ApplicationEventPublisher eventPublisher) {
+        this.eventPublisher = eventPublisher;
         this.tillSessionRepository = tillSessionRepository;
         this.companyLookup = companyLookup;
         this.financeService = financeService;
@@ -152,6 +156,7 @@ public class POSService {
         this.zReportCalculator = zrc;
         this.checkoutAndPaymentService = cps;
         this.returnAndVoucherService = rvs;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -220,6 +225,9 @@ public class POSService {
             PermissionGuard.requireManagerOrAdmin("fechar caixa com diferença");
         }
         session = tillSessionRepository.save(session);
+        // The shortage or surplus is booked in the same transaction (decision 2026-12-25): close and entry go together.
+        if (session.getDifference().signum() != 0 && eventPublisher != null) eventPublisher.publishEvent(new TillClosedWithDifferenceEvent(
+                companyId, sessionId, session.getOperator(), session.getCloseDate().toLocalDate(), session.getDifference()));
 
         // Decision 2026-12-01: the drawer goes to the company's Caixa account unless one is chosen, and only the
         // cash actually counted is deposited; the difference stays on the session as a shortage or surplus.

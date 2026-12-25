@@ -50,6 +50,7 @@ public final class PgcNirfChart {
     public static final String FSE = "6201";                    // fornecimentos e serviços de terceiros
     public static final String EXCHANGE_LOSS = "6601";          // diferenças de câmbio desfavoráveis
     public static final String EXCHANGE_GAIN = "7601";          // diferenças de câmbio favoráveis
+    public static final String FALTAS_CAIXA = "6801";           // till shortages at close (V186); surpluses go to 7501
 
     public static List<Seed> accounts() {
         return List.of(
@@ -111,6 +112,9 @@ public final class PgcNirfChart {
                 // 66/6601 and 76/7601: companies that already had a chart receive them through migration V142.
                 new Seed("66", "Custos financeiros", AccountNature.DEVEDORA, false),
                 new Seed(EXCHANGE_LOSS, "Diferenças de câmbio desfavoráveis", AccountNature.DEVEDORA, true),
+                // 68/6801: companies that already had a chart receive them through migration V186.
+                new Seed("68", "Outros custos operacionais", AccountNature.DEVEDORA, false),
+                new Seed(FALTAS_CAIXA, "Faltas de caixa", AccountNature.DEVEDORA, true),
 
                 // Classe 7 — Proveitos e ganhos
                 new Seed("7", "Proveitos e ganhos", AccountNature.CREDORA, false),
