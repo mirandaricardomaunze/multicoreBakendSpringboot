@@ -2688,6 +2688,9 @@ export interface FiscalSalesExportDTO {
   totalNet?: number | null;
   totalTax?: number | null;
   totalGross?: number | null;
+  numberOfCreditNotes: number;
+  numberOfDebitNotes: number;
+  numberOfReceipts: number;
 }
 
 /** mz/multicore/erp/modules/fleet/dto/FleetManifestDTO.java */

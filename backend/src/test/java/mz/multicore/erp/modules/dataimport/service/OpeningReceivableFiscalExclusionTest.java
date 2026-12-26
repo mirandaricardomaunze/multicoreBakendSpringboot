@@ -163,7 +163,13 @@ class OpeningReceivableFiscalExclusionTest {
         LocalDateTime june = LocalDateTime.of(2026, 6, 10, 9, 0);
         stubInvoices(List.of(sale("FT-001", june, "100.00", "16.00", "116.00"),
                 openingBalance("SI-2026/1", june, "500.00")));
-        FiscalSalesExportService saft = new FiscalSalesExportService(invoiceLookup, new CompanyLookup(companyRepository));
+        FiscalSalesExportService saft = new FiscalSalesExportService(invoiceLookup,
+                new mz.multicore.erp.modules.comercial.service.InvoiceNoteLookup(
+                        org.mockito.Mockito.mock(mz.multicore.erp.modules.comercial.repository.CreditNoteRepository.class),
+                        org.mockito.Mockito.mock(mz.multicore.erp.modules.comercial.repository.DebitNoteRepository.class)),
+                new mz.multicore.erp.modules.comercial.service.ReceiptLookup(
+                        org.mockito.Mockito.mock(mz.multicore.erp.modules.comercial.repository.ReceiptRepository.class)),
+                new CompanyLookup(companyRepository));
 
         FiscalSalesExportDTO export = saft.exportSales(COMPANY_ID, LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 30));
 

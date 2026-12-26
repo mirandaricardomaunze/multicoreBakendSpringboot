@@ -4,7 +4,7 @@
 > Lê este ficheiro antes de mexer em `modules/fiscal/` na parte de exportação. Harness em
 > [FISCAL_SAFT_EXPORT_HARNESS.md](FISCAL_SAFT_EXPORT_HARNESS.md).
 
-**Última actualização:** 2026-07-01
+**Última actualização:** 2026-12-26
 
 ---
 
@@ -39,56 +39,74 @@ O que entrega já hoje, real e testável:
 
 - **Permissão:** `MANAGER/ADMIN` (`PermissionGuard.requireManagerOrAdmin`).
 - **Multi-tenant:** `CurrentUserContext.requireCompany(companyId)`.
-- **Período:** `[from, to]` por data inclusiva (sobre `Invoice.createdAt`).
-- **Documentos incluídos:** faturas **emitidas** — `APPROVED`, `PAID`, `PARTIALLY_PAID` e
-  `CANCELLED` (a anulação aparece com `InvoiceStatus` para o auditor ver). **Excluídas**: `DRAFT`,
-  `PENDING_APPROVAL`, `PENDING_DISCOUNT_APPROVAL`, `REJECTED` (não são documentos fiscais emitidos).
-- **Devolve** `FiscalSalesExportDTO(xml, numberOfInvoices, totalNet, totalTax, totalGross)`.
+- **Período:** `[from, to]` por data inclusiva; o dia final conta inteiro (limite exclusivo no início do dia seguinte).
+  Data de cada documento: fatura `createdAt`, notas `issueDate`, recibo `receiptDate`.
+- **Documentos incluídos** (`SaftDocumentCollector`, 2026-12-26):
+  - **Faturas (FT)** emitidas: `APPROVED`, `PAID`, `PARTIALLY_PAID` e `CANCELLED` (anulada, estado `A`). Excluídas:
+    `DRAFT`, `PENDING_APPROVAL`, `PENDING_DISCOUNT_APPROVAL`, `REJECTED` e o saldo inicial (série SI).
+  - **Notas de crédito (NC) e de débito (ND)**: `APPROVED` (estado `N`); `CANCELLED` e `REJECTED` saem com estado `A`
+    — já têm número, e a série não pode ter buracos — e não contam para nenhum total. `DRAFT`/`PENDING_APPROVAL`
+    ainda não são documentos emitidos.
+  - **Recibos (RC)**: todos; o anulado sai com estado `A` e não conta.
+- **Devolve** `FiscalSalesExportDTO(xml, numberOfInvoices, totalNet, totalTax, totalGross, numberOfCreditNotes,
+  numberOfDebitNotes, numberOfReceipts)`. Os totais são a **venda líquida** do período: FT + ND − NC, sem anulados.
 
 ### 3.1 Estrutura do XML
 
+Segue a estrutura do SAF-T usada pela AT de Portugal (base do SAF-T (MZ) em preparação). Não há XSD moçambicana
+publicada: a ATM entrega os requisitos aos produtores de software certificado (ver §2).
+
 ```
 <AuditFile>
-  <Header>
-    <CompanyName/> <TaxRegistrationNumber/> (NUIT)
-    <FiscalYear/> <StartDate/> <EndDate/> <CurrencyCode>MZN</CurrencyCode>
-    <DateCreated/> <ProductID>Multicore ERP</ProductID>
-  </Header>
+  <Header> CompanyName, TaxRegistrationNumber (NUIT), FiscalYear, StartDate, EndDate, CurrencyCode=MZN,
+           DateCreated, ProductID </Header>
   <MasterFiles>
-    <Customer>*      (clientes distintos do período: id, nome, NUIT)
-    <TaxTableEntry>* (taxas distintas usadas, em %)
+    <Customer>*      CustomerID, CompanyName, TaxRegistrationNumber (vazio no Consumidor Final)
+    <Product>*       ProductType (P | S = sem stock), ProductCode, ProductDescription, ProductNumberCode
+    <TaxTableEntry>* TaxType=IVA, TaxCountryRegion=MZ, TaxCode, Description, TaxPercentage
   </MasterFiles>
   <SourceDocuments>
     <SalesInvoices>
-      <NumberOfEntries/> <TotalDebit>0</TotalDebit> <TotalCredit>{net}</TotalCredit>
-      <Invoice>*
-        <InvoiceNo/> <InvoiceDate/> <InvoiceStatus/> <CustomerID/>
-        <Line>* ProductCode, Quantity, UnitPrice, TaxPercentage, CreditAmount
-        <DocumentTotals> TaxPayable, NetTotal, GrossTotal </DocumentTotals>
-      </Invoice>
+      NumberOfEntries (FT+ND+NC), TotalDebit (NC), TotalCredit (FT+ND)
+      <Invoice>* InvoiceNo, InvoiceDate, InvoiceType (FT|ND|NC), InvoiceStatus (N|A), CustomerID
+        <Line>* LineNumber, ProductCode, ProductDescription, Quantity, UnitPrice,
+                References{Reference, Reason} (só NC/ND: a fatura corrigida e o motivo),
+                CreditAmount (FT/ND) | DebitAmount (NC), Tax{TaxType, TaxCountryRegion, TaxCode, TaxPercentage},
+                TaxExemptionReason (só linhas a 0%)
+        <DocumentTotals> TaxPayable, NetTotal, GrossTotal
     </SalesInvoices>
+    <Payments>
+      NumberOfEntries, TotalDebit=0, TotalCredit (recibos não anulados)
+      <Payment>* PaymentRefNo, TransactionDate, PaymentType=RC, PaymentStatus (N|A),
+                 PaymentMethod{PaymentMechanism (NU numerário, TB transferência, CC cartão, CH cheque, OU outro),
+                 PaymentAmount, PaymentDate}, CustomerID,
+                 Line{LineNumber, SourceDocumentID{OriginatingON, InvoiceDate}, CreditAmount}, DocumentTotals{GrossTotal}
+    </Payments>
   </SourceDocuments>
 </AuditFile>
 ```
 
 ### 3.2 Regras de valores
-- Dinheiro a **2 casas decimais**; `CurrencyCode` fixo `MZN`.
-- Totais do documento vêm de `Invoice.totalBeforeTax/taxAmount/totalAmount` (já calculados pela
-  engine única — não recalcular aqui, para não divergir do POS/faturação).
-- `TaxPercentage` da linha = `InvoiceLine.taxRate × 100`.
-- `TotalCredit` = soma das bases líquidas das faturas **não anuladas**.
+- Dinheiro a **2 casas decimais**, separador `.`; `CurrencyCode` fixo `MZN`.
+- Totais do documento vêm do documento gravado (`totalBeforeTax/taxAmount/totalAmount`); não se recalculam.
+- **Valor da linha sem IVA**, depois do desconto da linha, pelo mesmo `LineCalculator` que fez o documento; as
+  linhas somam o `NetTotal`. Na ND, o valor da linha é o `amount` (quantidade 1).
+- **Classes de IVA (`TaxCode`):** `NOR` taxa normal, `RED` taxa reduzida, `ZER` taxa zero (produto com taxa do tipo
+  `IVA_ZERO`, ex. exportação), `ISE` isento (qualquer outra linha a 0%). Taxa zero e isento são entradas separadas.
+- **Motivo de isenção:** cada linha a 0% leva `TaxExemptionReason` com a base legal congelada na linha
+  (`InvoiceLine.effectiveExemptionReason`); na NC vem da linha de fatura que corrige. Sem base legal, sai vazio.
+- **Consumidor Final:** sem NUIT no ficheiro; o `000000000` guardado é um marcador, não um número fiscal.
+- **Ordem:** por número, em ordem natural (`FT-2026/2` antes de `FT-2026/10`).
 
 ---
 
 ## 4. Regras / invariantes
 
-1. **Sem dados fabricados.** Só sai o que existe nas entidades; campos ausentes saem vazios, não
-   inventados.
-2. **Bem-formado e escapado.** `& < > " '` escapados; o resultado faz parse por qualquer parser XML.
-3. **Determinístico.** Mesma entrada → mesmo XML (ordenação estável por nº de fatura).
-4. **Totais conferíveis.** `numberOfInvoices`/`totalNet`/`totalTax`/`totalGross` do DTO batem com o
-   conteúdo do XML.
-5. **Não recalcular impostos.** Reutiliza os valores persistidos da fatura.
+1. **Sem dados fabricados.** Só sai o que existe nas entidades; campos ausentes saem vazios, não inventados.
+2. **Bem-formado e escapado.** `& < > " '` escapados e caracteres de controlo proibidos removidos.
+3. **Determinístico.** Mesma entrada → mesmo XML.
+4. **Totais conferíveis.** Contagens e totais do DTO batem com o XML; as linhas batem com o `NetTotal`.
+5. **Não recalcular impostos.** Reutiliza os valores gravados dos documentos.
 
 ---
 
@@ -105,6 +123,9 @@ O que entrega já hoje, real e testável:
 | Quero… | Ficheiro |
 |--------|----------|
 | Gerar a exportação | `modules/fiscal/service/FiscalSalesExportService.java` |
+| Documentos do período | `modules/fiscal/service/SaftDocumentCollector.java` |
+| Secções do XML | `FiscalSalesXmlBuilder` (cabeçalho), `SaftMasterFilesWriter`, `SaftSalesDocumentsWriter`, `SaftPaymentsWriter` |
+| Linha, classe de IVA, ordem | `SaftLine`, `SaftTaxCode`, `SaftDocumentOrder` |
 | Resultado (XML + totais) | `modules/fiscal/dto/FiscalSalesExportDTO.java` |
 | Endpoint REST | `modules/fiscal/controller/FiscalController.java` |
 | Botão na UI | `gui/FiscalPanel.java` |
