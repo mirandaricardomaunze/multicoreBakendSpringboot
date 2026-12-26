@@ -195,7 +195,7 @@ final class CrmWorkSheetActions {
 
         ModernFormDialog dlg = new ModernFormDialog(UIHelper.mainWindow, "Tarifa da Assistência Técnica",
                 "fas-money-bill-wave",
-                "Aplica-se às novas folhas e às ainda por faturar (faturadas à tarifa em vigor); as já faturadas não mudam",
+                "Aplica-se às folhas registadas a partir de agora; as já registadas mantêm a tarifa da data do trabalho",
                 form).setConfirmButton("Gravar", "fas-save");
         dlg.setOnSaveAsync(() -> {
             BigDecimal rate = parseMoney(rateField, "A tarifa horária");
