@@ -56,4 +56,17 @@ class BreakdownCostRulesTest {
         assertThat(BreakdownCostRules.lossAboveTolerance(new BigDecimal("9"), new BigDecimal("8"))).isTrue();
         assertThat(BreakdownCostRules.lossAboveTolerance(new BigDecimal("9"), null)).isFalse();
     }
+
+    @Test
+    void costPerSaleableKgLeavesOutCutsWithoutAPrice() {
+        var fillet = new BreakdownCostRules.Cut(1L, new BigDecimal("20"), new BigDecimal("900"));
+        var steak = new BreakdownCostRules.Cut(2L, new BigDecimal("100"), new BigDecimal("420"));
+        var bones = new BreakdownCostRules.Cut(3L, new BigDecimal("40"), BigDecimal.ZERO);
+        assertThat(BreakdownCostRules.costPerSaleableKg(new BigDecimal("45000"), java.util.List.of(fillet, steak, bones)))
+                .isEqualByComparingTo("375");
+        // No cut priced: the cost is shared by weight, as allocate() does.
+        assertThat(BreakdownCostRules.costPerSaleableKg(new BigDecimal("1600"), java.util.List.of(bones)))
+                .isEqualByComparingTo("40");
+        assertThat(BreakdownCostRules.costPerSaleableKg(new BigDecimal("1600"), java.util.List.of())).isEqualByComparingTo("0");
+    }
 }

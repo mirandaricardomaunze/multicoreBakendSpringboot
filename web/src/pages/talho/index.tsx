@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import { HiOutlineArrowPath, HiOutlineNoSymbol, HiOutlinePencil, HiOutlinePlus, HiOutlineScissors, HiOutlineScale, HiOutlineExclamationTriangle, HiOutlineChartPie, HiOutlineSquares2X2 } from 'react-icons/hi2';
 import {
-  Badge, Button, Card, DataTable, EmptyState, KpiCard, KpiGrid, PageHeader, ReasonDialog, Tabs, useTab, type Column,
+  Badge, Button, Card, DataTable, EmptyState, KpiCard, KpiGrid, PageHeader, ReasonDialog, Tabs, useTab, type Column, useRevealDetail,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { sectorButcheryApi } from '@/api/modules/sectorButchery';
@@ -30,6 +30,7 @@ export default function TalhoPage() {
   const breakdowns = useApi(['sector', 'butchery', 'breakdowns'], () => sectorButcheryApi.breakdowns(90));
   const templates = useApi(['sector', 'butchery', 'templates'], sectorButcheryApi.templates);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const detailGrid = useRevealDetail(selectedId);
   const [newOpen, setNewOpen] = useState(false);
   const [template, setTemplate] = useState<BreakdownTemplateDTO | null | undefined>(undefined);
   const [cancelling, setCancelling] = useState<CarcassBreakdownDTO | null>(null);
@@ -90,7 +91,7 @@ export default function TalhoPage() {
     { key: 'actions', header: '', align: 'right', sortable: false, render: (t) => <Button size="xs" variant="outline" icon={<HiOutlinePencil />} onClick={() => setTemplate(t)}>Editar</Button> },
   ];
 
-  const avgCost = selected && Number(selected.outputKg ?? 0) !== 0 ? Number(selected.inputCost ?? 0) / Number(selected.outputKg) : 0;
+  const avgCost = Number(selected?.costPerSaleableKg ?? 0);
 
   return (
     <>
@@ -116,7 +117,7 @@ export default function TalhoPage() {
       ]} />
 
       {tab === 'breakdowns' ? (
-        <div className="grid gap-4 xl:grid-cols-[11fr_9fr]">
+        <div ref={detailGrid} className="grid gap-4 xl:grid-cols-[11fr_9fr]">
           <div>
             <h3 className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">Desmanchas (últimos 90 dias)</h3>
             <DataTable columns={columns} rows={all} loading={breakdowns.isLoading} searchPlaceholder="Carcaça ou número…"

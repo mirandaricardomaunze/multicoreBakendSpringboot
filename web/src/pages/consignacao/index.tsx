@@ -9,7 +9,7 @@ import {
   HiOutlineClipboardDocumentList,
 } from 'react-icons/hi2';
 import {
-  Badge, Button, Card, DataTable, EmptyState, FormGrid, Input, KpiCard, KpiGrid, Modal, PageHeader, Select, type Column,
+  Badge, Button, Card, DataTable, EmptyState, FormGrid, Input, KpiCard, KpiGrid, Modal, PageHeader, Select, type Column, useRevealDetail,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { sectorConsignmentApi } from '@/api/modules/sectorConsignment';
@@ -32,6 +32,7 @@ export default function ConsignacaoPage() {
   const list = useApi([...KEY, 30], () => sectorConsignmentApi.list(30));
   const [state, setState] = useState<string>(OPEN);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const detailGrid = useRevealDetail(selectedId);
   const [delivering, setDelivering] = useState(false);
   const [settling, setSettling] = useState<ConsignmentDTO | null>(null);
 
@@ -83,7 +84,7 @@ export default function ConsignacaoPage() {
         <KpiCard label="Sobras" value={kpis.leftovers} hint="Devolvido nas guias acertadas" tone="slate" icon={<HiOutlineArrowUturnLeft />} />
       </KpiGrid>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div ref={detailGrid} className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <DataTable columns={columns} rows={rows} loading={list.isLoading} searchPlaceholder="Revendedor, rota ou guia…"
           onRowClick={(d) => setSelectedId(d.id ?? null)} selectedKey={selectedId}
           toolbar={<Select value={state} onChange={(e) => setState(e.target.value)} className="w-44"

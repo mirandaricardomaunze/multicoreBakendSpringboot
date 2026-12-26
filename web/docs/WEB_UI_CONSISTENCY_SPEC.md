@@ -58,6 +58,10 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
 - Tabelas: lista de cartões abaixo de `md` (título + estado no topo do cartão; outra coluna sobe com `mobileBadge`, sai com `hideOnMobile`); tabelas cruas dentro de `overflow-x-auto`.
 - `FilterBar` no telemóvel: grelha de duas colunas; pesquisa e campos de texto ocupam a linha inteira.
 - Diálogos: folha inferior no telemóvel, botões sempre visíveis no rodapé.
+- **UI-11** Tabela e detalhe do registo escolhido lado a lado só a partir de `xl`: abaixo disso o detalhe fica por
+  baixo da tabela e, numa janela baixa, fora de vista. A grelha leva o `ref` de `useRevealDetail(selectedId)`
+  (`components/ui/reveal.ts`): ao escolher uma linha, o detalhe desliza para a vista quando começa abaixo do ecrã
+  (Talho, Consignação, Levantamentos, Listas de preços, Variantes, Agenda de encomendas, Subscrições; 2026-12-26).
 
 ## §6 Texto e ícones
 - Textos em PT-MZ (ortografia pré-1990: Acção, Actualizar, Seleccione). Códigos de enum traduzidos por `lib/enumLabels`.

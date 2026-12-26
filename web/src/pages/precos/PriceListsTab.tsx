@@ -8,7 +8,7 @@ import {
   HiArrowPath,
 } from 'react-icons/hi2';
 import {
-  Badge, Button, Card, Checkbox, ConfirmDialog, DataTable, EmptyState, ErrorState, Input, Modal, Select, Tabs, type Column,
+  Badge, Button, Card, Checkbox, ConfirmDialog, DataTable, EmptyState, ErrorState, Input, Modal, Select, Tabs, type Column, useRevealDetail,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { sectorPricingApi } from '@/api/modules/sectorPricing';
@@ -40,6 +40,7 @@ interface ListsQuery { data: PriceListDTO[] | undefined; isLoading: boolean; err
 export function PriceListsTab({ lists }: { lists: ListsQuery }) {
   const [stateFilter, setStateFilter] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const detailGrid = useRevealDetail(selectedId);
   const [form, setForm] = useState<{ existing: PriceListDTO | null } | null>(null);
   const [toDelete, setToDelete] = useState<PriceListDTO | null>(null);
   const [blocked, setBlocked] = useState<PriceListDTO | null>(null);
@@ -69,7 +70,7 @@ export function PriceListsTab({ lists }: { lists: ListsQuery }) {
   ];
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <div ref={detailGrid} className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div>
         {lists.error ? <ErrorState error={lists.error} onRetry={() => lists.refetch()} /> : (
           <DataTable columns={columns} rows={rows} loading={lists.isLoading} searchPlaceholder="Nome ou código…"
