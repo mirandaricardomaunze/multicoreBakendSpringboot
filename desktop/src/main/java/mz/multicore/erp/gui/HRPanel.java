@@ -290,12 +290,13 @@ public class HRPanel extends JPanel {
                 .addAction("Exportar Lista", UIHelper.icon("fas-file-pdf", 14),
                         () -> exportTable("recibos-salario", "Recibos de Salário", payslipsTable))
                 .addAction("Ficheiro de Pagamento", UIHelper.icon("fas-university", 14), payrollActions::bankPaymentFile)
-                .addAction("Processar Mês", UIHelper.icon("fas-calculator", 14, UIHelper.ACCENT_BLUE), () -> HRPayslipFormDialog.processMonthlyPayroll(this));
+                .addAction("Processar Mês", UIHelper.icon("fas-calculator", 14, UIHelper.ACCENT_BLUE), () -> HRPayslipFormDialog.processMonthlyPayroll(this))
+                .addAction("13.º Mês", UIHelper.icon("fas-gift", 14), bonusActions::openThirteenthMonth);
 
         ActionMenuButton actionsBtn = UIHelper.createActionMenuButton("Folha Salarial")
                 .addAction("Aprovar Recibo", UIHelper.icon("fas-clipboard-check", 14), payrollActions::approveSelected)
                 .addAction("Marcar Pago", UIHelper.icon("fas-check", 14), this::markSelectedPayslipPaid)
-                .addAction("13.º Mês", UIHelper.icon("fas-gift", 14), bonusActions::openThirteenthMonth)
+                .addAction("Anular Recibo", UIHelper.icon("fas-ban", 14), payrollActions::cancelSelected)
                 .addAction("Fechar Mês", UIHelper.icon("fas-lock", 14), payrollActions::closeMonth)
                 .addAction("Reabrir Mês", UIHelper.icon("fas-lock-open", 14), payrollActions::reopenMonth);
 
