@@ -88,7 +88,8 @@ export default function QuotationsTab({ lookups }: { lookups: CommercialLookups 
   ];
   const s = sel?.status;
   const dis = !sel || op.isPending;
-  // Same open states as QuotationStatus.isOpen() on the server: the visible convert button only for a quotation that can still be converted.
+  // Same open states as QuotationStatus.isOpen() on the server: a converted, rejected or cancelled quotation can no
+  // longer be decided, extended or converted again (the server refuses it, so the buttons are not offered).
   const open = s === 'DRAFT' || s === 'SENT' || s === 'ACCEPTED';
 
   return (
@@ -102,12 +103,12 @@ export default function QuotationsTab({ lookups }: { lookups: CommercialLookups 
             <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlinePrinter />} onClick={() => setPrintFmt(true)}>Imprimir</Button>
             <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlinePencil />} onClick={() => void openSelected()}>Editar / Consultar</Button>
             <Button size="sm" variant="outline" disabled={dis || s !== 'DRAFT'} icon={<HiOutlinePaperAirplane />} onClick={() => run('send')}>Marcar como enviada</Button>
-            <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineCalendarDays />} onClick={() => setExtend(today())}>Estender validade</Button>
+            <Button size="sm" variant="outline" disabled={dis || !open} icon={<HiOutlineCalendarDays />} onClick={() => setExtend(today())}>Estender validade</Button>
             <span className="mx-1 h-5 w-px bg-slate-300 dark:bg-slate-600" />
-            <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineXMark />} onClick={() => setRejecting(true)}>Recusada pelo cliente</Button>
-            <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineCheck />} onClick={() => run('accept')}>Aceite pelo cliente</Button>
-            <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineNoSymbol />} onClick={() => setConfirm('cancel')}>Cancelar cotação</Button>
-            <Button size="sm" variant="success" disabled={dis} icon={<HiOutlineBanknotes />} onClick={() => setConfirm('invoice')}>Converter em Fatura</Button>
+            <Button size="sm" variant="outline" disabled={dis || !open} icon={<HiOutlineXMark />} onClick={() => setRejecting(true)}>Recusada pelo cliente</Button>
+            <Button size="sm" variant="outline" disabled={dis || !open} icon={<HiOutlineCheck />} onClick={() => run('accept')}>Aceite pelo cliente</Button>
+            <Button size="sm" variant="outline" disabled={dis || !open} icon={<HiOutlineNoSymbol />} onClick={() => setConfirm('cancel')}>Cancelar cotação</Button>
+            <Button size="sm" variant="success" disabled={dis || !open} icon={<HiOutlineBanknotes />} onClick={() => setConfirm('invoice')}>Converter em Fatura</Button>
           </SelectionBar>
       </>}>
         <SearchInput value={q} onChange={setQ} placeholder="Nº cotação, cliente ou NUIT…" className="w-64" />

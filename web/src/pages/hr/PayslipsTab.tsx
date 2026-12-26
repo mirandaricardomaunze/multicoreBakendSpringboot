@@ -19,6 +19,7 @@ export default function PayslipsTab() {
   const [createOpen, setCreateOpen] = useState(false);
   const [approving, setApproving] = useState<PayslipDTO | null>(null);
   const [paying, setPaying] = useState<PayslipDTO | null>(null);
+  const [cancelling, setCancelling] = useState<PayslipDTO | null>(null);
   const [periodAction, setPeriodAction] = useState<PeriodAction>(null);
   const [reopenPeriod, setReopenPeriod] = useState<{ year: number; month: number } | null>(null);
   const [runResult, setRunResult] = useState<PayrollRunDTO | null>(null);
@@ -28,6 +29,9 @@ export default function PayslipsTab() {
 
   const approve = useAction((p: PayslipDTO) => hrPayrollApi.approvePayslip(p.id!), {
     success: (r) => `Recibo ${r?.payslipNumber ?? ''} aprovado.`, invalidate: [[...HR]], onSuccess: () => setApproving(null),
+  });
+  const cancel = useAction((p: PayslipDTO) => hrPayrollApi.cancelPayslip(p.id!), {
+    success: (r) => `Recibo ${r?.payslipNumber ?? ''} anulado; o mês fica livre para um recibo novo.`, invalidate: [[...HR]], onSuccess: () => setCancelling(null),
   });
   const process = useAction(({ year, month }: { year: number; month: number }) => hrPayrollApi.processMonthlyPayroll(year, month), {
     invalidate: [[...HR]], onSuccess: (r) => { setPeriodAction(null); setRunResult(r); },
@@ -63,6 +67,7 @@ export default function PayslipsTab() {
           { label: 'Imprimir PDF', onClick: () => print(p) },
           { label: 'Aprovar recibo', onClick: () => setApproving(p), hidden: p.status !== 'DRAFT' },
           { label: 'Marcar pago', onClick: () => setPaying(p), hidden: p.status === 'PAID' || p.status === 'CANCELLED' },
+          { label: 'Anular recibo', onClick: () => setCancelling(p), hidden: p.status === 'PAID' || p.status === 'CANCELLED' },
         ]} />
       ),
     },
@@ -103,6 +108,10 @@ export default function PayslipsTab() {
       <ConfirmDialog open={!!approving} onClose={() => setApproving(null)} loading={approve.isPending} tone="primary" title="Aprovar recibo" confirmLabel="Aprovar"
         message={`Aprovar o recibo ${approving?.payslipNumber ?? ''} de ${approving?.employeeName ?? ''}? Líquido a pagar: ${fmtMoney(approving?.netPay)}`}
         onConfirm={() => approving && approve.mutate(approving)} />
+
+      <ConfirmDialog open={!!cancelling} onClose={() => setCancelling(null)} loading={cancel.isPending} title="Anular recibo" confirmLabel="Anular"
+        message={`Anular o recibo ${cancelling?.payslipNumber ?? ''} de ${cancelling?.employeeName ?? ''} (${cancelling ? period(cancelling.month, cancelling.year) : ''})? Deixa de poder ser pago, e o mês fica livre para emitir um recibo novo. Os descontos, prémios e devoluções de IRPS que tinha voltam para o recibo seguinte. Um recibo já pago não se anula.`}
+        onConfirm={() => cancelling && cancel.mutate(cancelling)} />
 
       <PeriodDialog open={!!periodAction} title={periodAction ? periodTitles[periodAction] : ''} onClose={() => setPeriodAction(null)}
         confirmLabel={periodAction === 'process' ? 'Processar' : 'Continuar'} loading={process.isPending || close.isPending || bank.isPending}
