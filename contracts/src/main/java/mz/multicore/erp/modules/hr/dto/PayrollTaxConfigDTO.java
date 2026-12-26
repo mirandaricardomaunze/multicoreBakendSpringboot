@@ -13,7 +13,8 @@ public record PayrollTaxConfigDTO(
         BigDecimal employerInssRate,
         String legalBasis,
         boolean active,
-        List<BracketDTO> brackets
+        List<BracketDTO> brackets,
+        List<BigDecimal> dependentReductions
 ) {
     public record BracketDTO(
             BigDecimal lowerBound,

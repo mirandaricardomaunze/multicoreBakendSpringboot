@@ -47,6 +47,7 @@ public class PayrollTaxConfigService {
         config.setEmployerInssRate(request.employerInssRate());
         config.setLegalBasis(request.legalBasis());
         config.setActive(true);
+        config.setDependentReductions(request.dependentReductions());
         request.brackets().forEach(b -> {
             if (b.upperBound() != null && b.upperBound().compareTo(b.lowerBound()) < 0) {
                 throw new BusinessRuleException("Existe um escalão IRPS com limite superior inválido.");
@@ -69,7 +70,8 @@ public class PayrollTaxConfigService {
                 config.getEmployeeInssRate(), config.getEmployerInssRate(), config.getLegalBasis(), config.isActive(),
                 config.getBrackets().stream().map(b -> new PayrollTaxConfigDTO.BracketDTO(
                         b.getLowerBound(), b.getUpperBound(), b.getRate(), b.getFixedDeduction(), b.getDependentDeduction()
-                )).toList()
+                )).toList(),
+                config.getDependentReductions()
         );
     }
 

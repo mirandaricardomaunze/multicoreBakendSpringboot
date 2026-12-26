@@ -4081,6 +4081,7 @@ export interface PayrollTaxConfigDTO {
   legalBasis?: string | null;
   active: boolean;
   brackets?: BracketDTO[] | null;
+  dependentReductions?: number[] | null;
 }
 
 /** mz/multicore/erp/modules/hr/dto/PayslipDeductionLineDTO.java */
@@ -5514,6 +5515,7 @@ export interface SavePayrollTaxConfigRequest {
   employerInssRate?: number | null;
   legalBasis?: string | null;
   brackets?: BracketRequest[] | null;
+  dependentReductions?: number[] | null;
 }
 
 /** mz/multicore/erp/modules/pricing/dto/SavePriceListItemRequest.java */
