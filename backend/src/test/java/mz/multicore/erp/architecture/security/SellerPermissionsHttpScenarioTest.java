@@ -72,6 +72,19 @@ class SellerPermissionsHttpScenarioTest {
         assertThat(asAdmin.findValues("purchasePrice").stream().anyMatch(v -> !v.isNull())).isTrue();
     }
 
+    @Test
+    void aSellerOpensTheExpiryBoardWithoutCosts() throws Exception {
+        Integer lots = jdbc.update("update product_batches set expiration_date = current_date - 1, quantity = 2 where id = "
+                + "(select min(b.id) from product_batches b join warehouses w on w.id = b.warehouse_id where w.company_id = ?)", companyId());
+        assertThat(lots).as("the seed has a lot to expire").isEqualTo(1);
+
+        JsonNode board = read(call(get("/api/expiry/board?companyId=" + companyId() + "&days=14"), login("joao")));
+        assertThat(board.get("lots").size()).isPositive();
+        assertThat(board.get("expiredCostValue").isNull()).isTrue();
+        assertThat(board.get("atRiskCostValue").isNull()).isTrue();
+        board.get("lots").forEach(l -> assertThat(l.get("costValue").isNull()).isTrue());
+    }
+
     private void setJoaoRole(String role) {
         jdbc.update("update app_user_companies set role = ? where company_id = ? and user_id = "
                 + "(select id from app_users where username = 'joao')", role, companyId());

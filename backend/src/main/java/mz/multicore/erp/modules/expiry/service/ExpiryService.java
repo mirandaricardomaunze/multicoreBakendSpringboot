@@ -87,11 +87,14 @@ public class ExpiryService {
             if (product == null || b.expirationDate() == null) continue;
             ExpiryLotDTO lot = toLot(companyId, b, product, today, rules);
             lots.add(lot);
-            if (lot.daysLeft() < 0) expired = expired.add(lot.costValue());
-            else if (lot.daysLeft() <= 7) atRisk = atRisk.add(lot.costValue());
+            BigDecimal costValue = lot.costValue() == null ? BigDecimal.ZERO : lot.costValue();
+            if (lot.daysLeft() < 0) expired = expired.add(costValue);
+            else if (lot.daysLeft() <= 7) atRisk = atRisk.add(costValue);
             if (lot.markdownPct() != null && lot.markdownPct().signum() > 0) markedDown++;
         }
-        return new ExpiryBoardDTO(lots, expired, atRisk, markedDown, lossesThisMonth(companyId, today));
+        boolean seesCost = PermissionGuard.isManagerOrAdmin(); // cost totals are management's, like each lot's cost
+        return new ExpiryBoardDTO(lots, seesCost ? expired : null, seesCost ? atRisk : null, markedDown,
+                seesCost ? lossesThisMonth(companyId, today) : null);
     }
 
     @Transactional(readOnly = true)

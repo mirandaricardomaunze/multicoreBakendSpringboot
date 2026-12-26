@@ -31,6 +31,8 @@ final class SellerWritePolicy {
             route("POST", "/api/pickups/accounts"),
             route("POST", "/api/pickups/slips"),
             route("POST", "/api/bulk-stock/measurements/preview"),
+            // Exporting a list to PDF prints the rows already on the seller's screen.
+            route("POST", "/api/print/table"),
             // Personal self-service of any user.
             route("POST", "/api/hr/vacations"),
             route("POST", "/api/inventory/physical-counting/\\d+/count"),

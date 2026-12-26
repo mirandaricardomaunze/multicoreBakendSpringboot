@@ -241,7 +241,9 @@ public final class ApiRolePolicy {
         if (!seller) {
             return false;
         }
-        return matches(uri, "/api/print/invoice")
+        // A table export prints the rows the screen already shows, so a seller may export what it can see.
+        return matches(uri, "/api/print/table")
+                || matches(uri, "/api/print/invoice")
                 || matches(uri, "/api/print/order")
                 || matches(uri, "/api/print/quotation")
                 || matches(uri, "/api/print/receipt")
