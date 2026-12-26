@@ -12,6 +12,7 @@ import {
 } from 'react-icons/hi2';
 import { Badge, Button, Card, DataTable, ErrorState, Input, KpiCard, KpiGrid, Modal, PageHeader, Select, type Column, ActionMenu } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { errorText, openBlob } from '@/api/http';
 import { sectorWeighbridgeApi } from '@/api/modules/sectorWeighbridge';
 import { companyId, requestKey } from '@/api/modules/sectorLookups';
@@ -34,6 +35,8 @@ async function printTicket(t: WeighingTicketDTO) {
 }
 
 export default function BasculaPage() {
+  // A seller reads and prints tickets; weighing trucks in and out stays with management (SellerWritePolicy).
+  const canChange = useCanChangeRecords();
   const tickets = useApi([...KEY, 'tickets'], () => sectorWeighbridgeApi.tickets(7));
   const [state, setState] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -89,12 +92,16 @@ export default function BasculaPage() {
             <Select value={state} onChange={(e) => setState(e.target.value)} className="w-36"
               options={[{ value: '', label: 'Todos' }, { value: 'OPEN', label: 'NO RECINTO' }, { value: 'CLOSED', label: 'CONCLUÍDO' }]} />
             <Button variant="outline" icon={<HiArrowPath />} onClick={() => tickets.refetch()} aria-label="Actualizar" />
-            <ActionMenu label="Acções">
+            {canChange ? <>
+              <ActionMenu label="Acções">
+                <Button variant="secondary" icon={<HiOutlinePrinter />} disabled={!selected} onClick={() => selected && printTicket(selected)}>Imprimir Talão</Button>
+                <Button icon={<HiOutlineArrowRightOnRectangle />} disabled={!selected || selected.status !== 'OPEN'} title="Camião à saída: calcula o peso líquido"
+                  onClick={() => selected && setSecond(selected)}>2.ª Pesagem</Button>
+              </ActionMenu>
+              <Button variant="success" icon={<HiOutlineArrowLeftOnRectangle />} title="Camião à entrada" onClick={() => setFirstOpen(true)}>1.ª Pesagem</Button>
+            </> : (
               <Button variant="secondary" icon={<HiOutlinePrinter />} disabled={!selected} onClick={() => selected && printTicket(selected)}>Imprimir Talão</Button>
-              <Button icon={<HiOutlineArrowRightOnRectangle />} disabled={!selected || selected.status !== 'OPEN'} title="Camião à saída: calcula o peso líquido"
-                onClick={() => selected && setSecond(selected)}>2.ª Pesagem</Button>
-            </ActionMenu>
-            <Button variant="success" icon={<HiOutlineArrowLeftOnRectangle />} title="Camião à entrada" onClick={() => setFirstOpen(true)}>1.ª Pesagem</Button>
+            )}
           </>} />
       )}
       <p className="mt-2 text-xs text-muted">Talões de pesagem dos últimos 7 dias.</p>

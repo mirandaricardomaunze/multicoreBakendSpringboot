@@ -9,6 +9,7 @@ import {
   Badge, Button, Card, DataTable, EmptyState, KpiCard, KpiGrid, PageHeader, ReasonDialog, Tabs, useTab, type Column, useRevealDetail,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { sectorButcheryApi } from '@/api/modules/sectorButchery';
 import type { BreakdownTemplateDTO, CarcassBreakdownDTO, CarcassBreakdownLineDTO } from '@/contracts/generated';
 import { fmtDate, fmtMoney, fmtNumber } from '@/lib/format';
@@ -27,6 +28,8 @@ function margin(l: CarcassBreakdownLineDTO): string {
 
 export default function TalhoPage() {
   const [tab, setTab] = useTab('breakdowns');
+  // A seller only reads breakdowns and templates (SellerWritePolicy) and never sees their cost or margin.
+  const canChange = useCanChangeRecords();
   const breakdowns = useApi(['sector', 'butchery', 'breakdowns'], () => sectorButcheryApi.breakdowns(90));
   const templates = useApi(['sector', 'butchery', 'templates'], sectorButcheryApi.templates);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -67,7 +70,7 @@ export default function TalhoPage() {
       key: 'lossPct', header: 'Perda', align: 'right',
       render: (b) => <span className={b.lossAboveTolerance ? 'font-semibold text-red-600' : ''}>{pct(b.lossPct)}{b.lossAboveTolerance ? ' acima' : ''}</span>,
     },
-    { key: 'inputCost', header: 'Custo', align: 'right', render: (b) => fmtMoney(b.inputCost) },
+    ...(canChange ? [{ key: 'inputCost', header: 'Custo', align: 'right', render: (b) => fmtMoney(b.inputCost) } as Column<CarcassBreakdownDTO>] : []),
     { key: 'status', header: 'Estado', render: (b) => <Badge tone={b.status === 'CANCELLED' ? 'red' : 'green'}>{b.status === 'CANCELLED' ? 'Anulada' : 'Registada'}</Badge> },
   ];
 
@@ -76,9 +79,9 @@ export default function TalhoPage() {
     { key: 'kg', header: 'Peso (kg)', align: 'right', render: (l) => kg(l.kg) },
     { key: 'realYieldPct', header: 'Rend. real', align: 'right', render: (l) => pct(l.realYieldPct) },
     { key: 'expectedYieldPct', header: 'Rend. esperado', align: 'right', render: (l) => pct(l.expectedYieldPct) },
-    { key: 'costPerKg', header: 'Custo/kg', align: 'right', render: (l) => fmtMoney(l.costPerKg) },
+    ...(canChange ? [{ key: 'costPerKg', header: 'Custo/kg', align: 'right', render: (l) => fmtMoney(l.costPerKg) } as Column<CarcassBreakdownLineDTO>] : []),
     { key: 'unitSalePrice', header: 'Preço/kg', align: 'right', render: (l) => fmtMoney(l.unitSalePrice) },
-    { key: 'margin', header: 'Margem', align: 'right', render: margin, value: (l) => margin(l) },
+    ...(canChange ? [{ key: 'margin', header: 'Margem', align: 'right', render: margin, value: (l) => margin(l) } as Column<CarcassBreakdownLineDTO>] : []),
   ];
 
   const templateColumns: Column<BreakdownTemplateDTO>[] = [
@@ -88,7 +91,7 @@ export default function TalhoPage() {
     { key: 'expectedYieldTotal', header: 'Rend. esperado', align: 'right', render: (t) => pct(t.expectedYieldTotal) },
     { key: 'lossTolerancePct', header: 'Perda aceite', align: 'right', render: (t) => pct(t.lossTolerancePct) },
     { key: 'active', header: 'Estado', render: (t) => <Badge tone={t.active ? 'green' : 'slate'}>{t.active ? 'Activo' : 'Inactivo'}</Badge> },
-    { key: 'actions', header: '', align: 'right', sortable: false, render: (t) => <Button size="xs" variant="outline" icon={<HiOutlinePencil />} onClick={() => setTemplate(t)}>Editar</Button> },
+    ...(canChange ? [{ key: 'actions', header: '', align: 'right', sortable: false, render: (t) => <Button size="xs" variant="outline" icon={<HiOutlinePencil />} onClick={() => setTemplate(t)}>Editar</Button> } as Column<BreakdownTemplateDTO>] : []),
   ];
 
   const avgCost = Number(selected?.costPerSaleableKg ?? 0);
@@ -122,11 +125,11 @@ export default function TalhoPage() {
             <h3 className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">Desmanchas (últimos 90 dias)</h3>
             <DataTable columns={columns} rows={all} loading={breakdowns.isLoading} searchPlaceholder="Carcaça ou número…"
               onRowClick={(b) => setSelectedId(b.id ?? null)} selectedKey={selectedId}
-              toolbar={<>
+              toolbar={canChange ? <>
                 <Button size="sm" variant="outline" icon={<HiOutlineNoSymbol />} disabled={selected?.status !== 'POSTED'}
                   title="Repõe a carcaça e retira os cortes (só gestão; recusa se já houve venda)" onClick={() => selected && setCancelling(selected)}>Anular</Button>
                 <Button size="sm" variant="success" icon={<HiOutlinePlus />} onClick={() => setNewOpen(true)}>Nova Desmancha</Button>
-              </>} />
+              </> : <span className="text-xs text-muted">Consulta: o seu perfil não altera dados neste módulo.</span>} />
           </div>
           {selected ? (
             <Card title={`${selected.number} · ${selected.sourceProductName ?? ''}`}>
@@ -138,13 +141,15 @@ export default function TalhoPage() {
               <DataTable columns={cutColumns} rows={selected.lines ?? []} search={false} dense rowKey={(l, i) => `${l.productId}-${i}`} />
               <p className={`mt-3 text-sm font-semibold ${selected.lossAboveTolerance ? 'text-red-600' : 'text-emerald-600'}`}>
                 Entrada {kg(selected.inputKg)} kg · Cortes {kg(selected.outputKg)} kg · Perda {kg(selected.lossKg)} kg ({pct(selected.lossPct)}
-                {selected.lossTolerancePct != null ? `, aceite ${pct(selected.lossTolerancePct)}` : ''}) · Custo médio {fmtMoney(avgCost)}/kg vendável
+                {selected.lossTolerancePct != null ? `, aceite ${pct(selected.lossTolerancePct)}` : ''}){canChange ? ` · Custo médio ${fmtMoney(avgCost)}/kg vendável` : ''}
               </p>
             </Card>
           ) : (
             <Card>
-              <EmptyState title="Quanto custa cada kg"
-                description="Escolha uma desmancha para ver os cortes, o custo por kg de cada um, o rendimento comparado com o modelo e a margem ao preço de venda actual." />
+              <EmptyState title={canChange ? 'Quanto custa cada kg' : 'Cortes de cada desmancha'}
+                description={canChange
+                  ? 'Escolha uma desmancha para ver os cortes, o custo por kg de cada um, o rendimento comparado com o modelo e a margem ao preço de venda actual.'
+                  : 'Escolha uma desmancha para ver os cortes e o rendimento comparado com o modelo.'} />
             </Card>
           )}
         </div>
@@ -152,7 +157,7 @@ export default function TalhoPage() {
         <>
           <p className="mb-2 text-sm text-muted">Cada modelo diz que cortes uma carcaça deve dar e quanto se aceita perder.</p>
           <DataTable columns={templateColumns} rows={templates.data} loading={templates.isLoading} searchPlaceholder="Pesquisar modelos…"
-            toolbar={<Button size="sm" variant="success" icon={<HiOutlinePlus />} onClick={() => setTemplate(null)}>Novo Modelo</Button>} />
+            toolbar={canChange ? <Button size="sm" variant="success" icon={<HiOutlinePlus />} onClick={() => setTemplate(null)}>Novo Modelo</Button> : undefined} />
         </>
       )}
 

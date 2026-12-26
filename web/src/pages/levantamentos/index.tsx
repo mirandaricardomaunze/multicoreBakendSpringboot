@@ -15,6 +15,7 @@ import {
   ReasonDialog, Select, Tabs, type Column, useRevealDetail,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { errorText, openBlob } from '@/api/http';
 import { sectorPickupApi } from '@/api/modules/sectorPickup';
 import { companyId, requestKey } from '@/api/modules/sectorLookups';
@@ -124,6 +125,8 @@ function AccountDetail({ accountId }: { accountId: number }) {
   const [delivering, setDelivering] = useState(false);
   const [askPrint, setAskPrint] = useState<MaterialPickupDTO | null>(null);
   const [cancelling, setCancelling] = useState<MaterialPickupDTO | null>(null);
+  // Voiding a slip is management only; the seller issues slips but never voids one.
+  const canChange = useCanChangeRecords();
 
   const cancel = useAction((v: { id: number; reason: string }) => sectorPickupApi.cancel(v.id, v.reason), {
     success: (s) => `Talão ${s?.number ?? ''} anulado.`, invalidate: [PICKUP_KEY], onSuccess: () => setCancelling(null),
@@ -183,8 +186,8 @@ function AccountDetail({ accountId }: { accountId: number }) {
       ) : (
         <Card title="Talões emitidos" bodyClassName="p-0" actions={<>
           <Button size="sm" variant="outline" icon={<HiOutlinePrinter />} disabled={!slip} onClick={() => slip && printSlip(slip)}>Imprimir Talão</Button>
-          <Button size="sm" variant="danger" icon={<HiOutlineNoSymbol />} disabled={!slip || slip.status !== 'ISSUED'}
-            title="Só gestão. A quantidade volta ao saldo do cliente." onClick={() => slip && setCancelling(slip)}>Anular Talão</Button>
+          {canChange && <Button size="sm" variant="danger" icon={<HiOutlineNoSymbol />} disabled={!slip || slip.status !== 'ISSUED'}
+            title="Só gestão. A quantidade volta ao saldo do cliente." onClick={() => slip && setCancelling(slip)}>Anular Talão</Button>}
         </>}>
           <DataTable columns={slipCols} rows={slips} search={false} onRowClick={(x) => setSlipId(x.id ?? null)} selectedKey={slipId} />
         </Card>

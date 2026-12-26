@@ -10,6 +10,7 @@ import {
   StatusBadge, type Column, useRevealDetail,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { sectorProjectsApi } from '@/api/modules/sectorProjects';
 import { companyId } from '@/api/modules/sectorLookups';
 import { EntitySelect, sum, useClients } from '@/components/sector/shared';
@@ -20,6 +21,8 @@ const KEY = ['sector', 'projects'];
 
 export default function ObrasPage() {
   const list = useApi([...KEY, 'list'], () => sectorProjectsApi.list());
+  // A seller only reads projects (SellerWritePolicy): creating and editing stay with management.
+  const canChange = useCanChangeRecords();
   const [state, setState] = useState('ACTIVE');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const detailGrid = useRevealDetail(selectedId);
@@ -45,8 +48,8 @@ export default function ObrasPage() {
         subtitle="Obras e projectos dos clientes: encomendas, faturas e dívida de cada obra num só extracto."
         actions={<>
           <Button variant="outline" icon={<HiArrowPath />} onClick={() => list.refetch()}>Actualizar</Button>
-          <Button variant="outline" icon={<HiOutlinePencil />} disabled={!selected} onClick={() => selected && setForm({ existing: selected })}>Editar</Button>
-          <Button variant="success" icon={<HiOutlinePlus />} onClick={() => setForm({ existing: null })}>Nova Obra</Button>
+          {canChange && <Button variant="outline" icon={<HiOutlinePencil />} disabled={!selected} onClick={() => selected && setForm({ existing: selected })}>Editar</Button>}
+          {canChange && <Button variant="success" icon={<HiOutlinePlus />} onClick={() => setForm({ existing: null })}>Nova Obra</Button>}
         </>} />
       <KpiGrid>
         <KpiCard label="Obras activas" value={all.filter((p) => p.active).length} hint="Aceitam encomendas" icon={<HiOutlineHomeModern />} tone="blue" />

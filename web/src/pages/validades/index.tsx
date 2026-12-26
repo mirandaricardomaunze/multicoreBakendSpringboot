@@ -13,6 +13,7 @@ import {
   Badge, Button, Checkbox, DataTable, Input, KpiCard, KpiGrid, Modal, PageHeader, Select, Tabs, useTab, type Column, type Tone,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { sectorExpiryApi } from '@/api/modules/sectorExpiry';
 import { companyId, requestKey } from '@/api/modules/sectorLookups';
 import { useCapabilities } from '@/layout/useMenuModules';
@@ -41,6 +42,8 @@ const pct = (v: number | null | undefined) => (v == null || Number(v) === 0 ? '�
 export default function ValidadesPage() {
   const [tab, setTab] = useTab('lots');
   const caps = useCapabilities();
+  // A seller only reads lots and rules (SellerWritePolicy) and never sees cost figures.
+  const canChange = useCanChangeRecords();
   const markdowns = !caps || caps.length === 0 || caps.includes('MARKDOWNS');
 
   const board = useApi(['sector', 'expiry', 'board'], () => sectorExpiryApi.board(14));
@@ -73,7 +76,7 @@ export default function ValidadesPage() {
     { key: 'batchNumber', header: 'Lote' },
     { key: 'warehouseName', header: 'Armazém' },
     { key: 'quantity', header: 'Qtd.', align: 'right', render: (l) => fmtNumber(l.quantity) },
-    { key: 'costValue', header: 'Valor a custo', align: 'right', render: (l) => fmtMoney(l.costValue) },
+    ...(canChange ? [{ key: 'costValue', header: 'Valor a custo', align: 'right', render: (l) => fmtMoney(l.costValue) } as Column<ExpiryLotDTO>] : []),
     { key: 'markdownPct', header: 'Desconto hoje', align: 'right', render: (l) => pct(l.markdownPct) },
     { key: 'suggestedPct', header: 'Sugerido', align: 'right', render: (l) => pct(l.suggestedPct) },
   ];
@@ -83,7 +86,7 @@ export default function ValidadesPage() {
     { key: 'daysBefore', header: 'A partir de', render: (r) => (r.daysBefore === 0 ? 'No dia da validade' : `${r.daysBefore} ${r.daysBefore === 1 ? 'dia antes' : 'dias antes'}`) },
     { key: 'percent', header: 'Desconto', align: 'right', render: (r) => pct(r.percent) },
     { key: 'active', header: 'Estado', render: (r) => <Badge tone={r.active ? 'green' : 'slate'}>{r.active ? 'Activo' : 'Inactivo'}</Badge> },
-    { key: 'actions', header: '', align: 'right', sortable: false, render: (r) => <Button size="xs" variant="outline" icon={<HiOutlinePencil />} onClick={() => setRule(r)}>Editar</Button> },
+    ...(canChange ? [{ key: 'actions', header: '', align: 'right', sortable: false, render: (r) => <Button size="xs" variant="outline" icon={<HiOutlinePencil />} onClick={() => setRule(r)}>Editar</Button> } as Column<MarkdownRuleDTO>] : []),
   ];
 
   const b = board.data;
@@ -94,8 +97,8 @@ export default function ValidadesPage() {
       <PageHeader title="Validades" subtitle="Lotes vencidos e por vencer, remarcação automática no POS e abate do que venceu, sem perder de vista o valor." icon={<HiOutlineClock />}
         actions={<Button variant="outline" icon={<HiOutlineArrowPath />} onClick={refresh}>Actualizar</Button>} />
       <KpiGrid>
-        <KpiCard label="Vencido em stock" value={fmtMoney(b?.expiredCostValue)} hint="Valor a custo a abater" tone="red" icon={<HiOutlineExclamationTriangle />} />
-        <KpiCard label="Em risco (7 dias)" value={fmtMoney(b?.atRiskCostValue)} hint="Valor a custo a vender já" tone="amber" icon={<HiOutlineClock />} />
+        {canChange && <KpiCard label="Vencido em stock" value={fmtMoney(b?.expiredCostValue)} hint="Valor a custo a abater" tone="red" icon={<HiOutlineExclamationTriangle />} />}
+        {canChange && <KpiCard label="Em risco (7 dias)" value={fmtMoney(b?.atRiskCostValue)} hint="Valor a custo a vender já" tone="amber" icon={<HiOutlineClock />} />}
         <KpiCard label="Lotes remarcados" value={b?.markedDownLots ?? '—'} hint="Com desconto hoje" tone="blue" icon={<HiOutlineTag />} />
         <KpiCard label="Perdas no mês" value={fmtMoney(b?.expiryLossesThisMonth)} hint="Abatido por validade" tone="slate" icon={<HiOutlineChartBar />} />
       </KpiGrid>
@@ -109,7 +112,7 @@ export default function ValidadesPage() {
         <>
           <p className="mb-2 text-sm text-muted">Ex.: carne a 1 dia da validade com 40%; pão do dia anterior com 50%. A regra da categoria manda.</p>
           <DataTable columns={ruleColumns} rows={rules.data} loading={rules.isLoading} search={false}
-            toolbar={<Button size="sm" variant="success" icon={<HiOutlinePlus />} onClick={() => setRule(null)}>Nova Regra</Button>} />
+            toolbar={canChange ? <Button size="sm" variant="success" icon={<HiOutlinePlus />} onClick={() => setRule(null)}>Nova Regra</Button> : undefined} />
         </>
       ) : (
         <>
@@ -119,11 +122,11 @@ export default function ValidadesPage() {
             toolbar={<>
               <Select value={stage} onChange={(e) => setStage(e.target.value)} placeholder="Todas as situações"
                 options={Object.entries(STAGES).map(([k, v]) => ({ value: k, label: v.label }))} />
-              {markdowns && <Button size="sm" variant="outline" icon={<HiOutlineSparkles />} loading={applyRules.isPending}
+              {canChange && markdowns && <Button size="sm" variant="outline" icon={<HiOutlineSparkles />} loading={applyRules.isPending}
                 title="Remarca agora todos os lotes cuja janela de desconto já começou" onClick={runApply}>Aplicar Regras</Button>}
-              <Button size="sm" variant="outline" icon={<HiOutlineTrash />} disabled={!sel || sel.daysLeft > 0}
-                title="Abate o lote vencido como quebra por validade (aprovação acima da alçada)" onClick={() => sel && setWriteOffLot(sel)}>Abater Vencido</Button>
-              {markdowns && <Button size="sm" icon={<HiOutlineTag />} disabled={!sel || sel.daysLeft < 0}
+              {canChange && <Button size="sm" variant="outline" icon={<HiOutlineTrash />} disabled={!sel || sel.daysLeft > 0}
+                title="Abate o lote vencido como quebra por validade (aprovação acima da alçada)" onClick={() => sel && setWriteOffLot(sel)}>Abater Vencido</Button>}
+              {canChange && markdowns && <Button size="sm" icon={<HiOutlineTag />} disabled={!sel || sel.daysLeft < 0}
                 title="Desconto no POS até ao fim da validade do lote (só gestão)" onClick={() => sel && setMarkdownLot(sel)}>Remarcar</Button>}
             </>} />
         </>

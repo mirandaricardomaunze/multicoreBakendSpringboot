@@ -12,6 +12,7 @@ import {
   Badge, Button, DataTable, ErrorState, Input, KpiCard, KpiGrid, Modal, SearchInput, Select, Textarea, type Column, type Tone,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { openBlob } from '@/api/http';
 import { useSession } from '@/auth/session';
 import { creditRiskApi } from '@/api/modules/customers';
@@ -50,6 +51,7 @@ function situation(c: ClientCreditRiskDTO): { label: string; tone: Tone } {
 }
 
 export function CreditRiskTab() {
+  const canChange = useCanChangeRecords();
   const [reference, setReference] = useState(today());
   const [riskFilter, setRiskFilter] = useState('ALL');
   const [q, setQ] = useState('');
@@ -97,7 +99,7 @@ export function CreditRiskTab() {
         <div className="flex justify-end gap-1">
           <Button size="xs" variant="outline" icon={<HiOutlineDocumentText />} loading={notice.isPending && notice.variables?.clientId === c.clientId}
             onClick={() => notice.mutate(c)}>Carta Cobrança</Button>
-          <Button size="xs" variant="success" icon={<HiOutlineLockOpen />} onClick={() => setExceptionFor(c)}>Pedir Excepção</Button>
+          {canChange && <Button size="xs" variant="success" icon={<HiOutlineLockOpen />} onClick={() => setExceptionFor(c)}>Pedir Excepção</Button>}
         </div>
       ),
     },

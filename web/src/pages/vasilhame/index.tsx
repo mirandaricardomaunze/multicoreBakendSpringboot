@@ -11,6 +11,7 @@ import {
   Badge, Button, DataTable, FormGrid, Input, KpiCard, KpiGrid, Modal, PageHeader, Tabs, useTab, type Column,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { sectorReturnablesApi } from '@/api/modules/sectorReturnables';
 import { companyId, requestKey } from '@/api/modules/sectorLookups';
 import { fmtDate, fmtMoney, fmtNumber } from '@/lib/format';
@@ -24,6 +25,8 @@ const TYPE_LABEL: Record<ReturnableMovementType, string> = { OUT: 'ENTREGUE', IN
 const TYPE_TONE: Record<ReturnableMovementType, 'blue' | 'green' | 'red'> = { OUT: 'blue', IN: 'green', CHARGED: 'red' };
 
 export default function VasilhamePage() {
+  // A seller only reads balances and movements (SellerWritePolicy): deliveries, returns and charges stay with management.
+  const canChange = useCanChangeRecords();
   const [tab, setTab] = useTab('saldos');
   const balances = useApi([...KEY, 'balances'], sectorReturnablesApi.balances);
   const movements = useApi([...KEY, 'movements', 60], () => sectorReturnablesApi.movements(60));
@@ -106,7 +109,7 @@ export default function VasilhamePage() {
       {tab === 'saldos' && (
         <DataTable columns={balanceCols} rows={all} loading={balances.isLoading} searchPlaceholder="Cliente ou vasilhame…"
           rowKey={balanceKey} onRowClick={setSelBalance} selectedKey={selBalance ? balanceKey(selBalance) : null}
-          toolbar={<>
+          toolbar={canChange && <>
             <Button variant="outline" icon={<HiOutlineDocumentText />} disabled={!selBalance} title="Fatura ao cliente o vasilhame que não vai voltar (só gestão)"
               onClick={() => setCharging(selBalance)}>Cobrar Não Devolvidos</Button>
             <Button icon={<HiOutlineArrowUturnLeft />} onClick={() => openMovement('IN', selBalance)}>Receber Devolução</Button>
@@ -121,7 +124,7 @@ export default function VasilhamePage() {
         <>
           <p className="mb-2 text-sm text-muted">O preço de venda do artigo é o valor cobrado quando o vasilhame não volta.</p>
           <DataTable columns={itemCols} rows={items.data} loading={items.isLoading} onRowClick={setSelItem} selectedKey={selItem?.id ?? null}
-            toolbar={<>
+            toolbar={canChange && <>
               <Button variant="outline" icon={<HiOutlinePower />} disabled={!selItem} loading={toggle.isPending}
                 onClick={() => selItem && toggle.mutate(selItem)}>Activar / Desactivar</Button>
               <Button variant="success" icon={<HiOutlinePlus />} onClick={() => setAddingItem(true)}>Marcar Artigo como Vasilhame</Button>

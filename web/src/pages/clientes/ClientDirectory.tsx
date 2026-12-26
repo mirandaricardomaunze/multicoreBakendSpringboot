@@ -9,6 +9,7 @@ import {
   Button, ConfirmDialog, DataTable, DetailList, ErrorState, FormGrid, Input, KpiCard, KpiGrid, Modal, SearchInput, type Column,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { openBlob } from '@/api/http';
 import { customersApi, customersPrintApi, type SaveClientRequest } from '@/api/modules/customers';
 import type { ClientDTO } from '@/contracts/generated';
@@ -46,6 +47,8 @@ function validate(f: FormState): FormErrors {
 
 export function ClientDirectory({ onOpenStatement }: { onOpenStatement?: (clientId: number) => void }) {
   const list = useApi(['customers', 'list'], customersApi.getClients);
+  // A seller registers new clients but never edits nor deletes one (SellerWritePolicy).
+  const canChange = useCanChangeRecords();
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState<ClientDTO | null>(null);
   const [form, setForm] = useState<FormState | null>(null);
@@ -124,8 +127,8 @@ export function ClientDirectory({ onOpenStatement }: { onOpenStatement?: (client
       render: (c) => (
         <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
           <Button size="xs" variant="ghost" icon={<HiOutlineEye />} onClick={() => setDetail(c)} title="Ver Ficha" />
-          <Button size="xs" variant="outline" icon={<HiOutlinePencil />} onClick={() => openForm(c)}>Editar</Button>
-          <Button size="xs" variant="ghost" icon={<HiOutlineTrash className="text-red-600" />} onClick={() => setToDelete(c)} title="Eliminar" />
+          {canChange && <Button size="xs" variant="outline" icon={<HiOutlinePencil />} onClick={() => openForm(c)}>Editar</Button>}
+          {canChange && <Button size="xs" variant="ghost" icon={<HiOutlineTrash className="text-red-600" />} onClick={() => setToDelete(c)} title="Eliminar" />}
         </div>
       ),
     },
@@ -174,7 +177,7 @@ export function ClientDirectory({ onOpenStatement }: { onOpenStatement?: (client
       <Modal open={!!detail} onClose={() => setDetail(null)} title={`Ficha do Cliente — ${detail?.name ?? ''}`} size="lg"
         footer={detail && (
           <>
-            <Button variant="outline" icon={<HiOutlinePencil />} onClick={() => { const c = detail; setDetail(null); openForm(c); }}>Editar Cliente</Button>
+            {canChange && <Button variant="outline" icon={<HiOutlinePencil />} onClick={() => { const c = detail; setDetail(null); openForm(c); }}>Editar Cliente</Button>}
             {onOpenStatement && <Button icon={<HiOutlineDocumentText />} onClick={() => { const id = detail.id!; setDetail(null); onOpenStatement(id); }}>Conta Corrente</Button>}
           </>
         )}>

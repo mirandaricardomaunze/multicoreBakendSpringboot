@@ -184,11 +184,17 @@ export const SHORTCUTS: [string, string][] = [
   ['Del', 'Remover linha seleccionada'], ['+ / -', 'Aumentar / diminuir quantidade'], ['ESC', 'Fechar diálogo / limpar pesquisa'],
 ];
 
-export function ShortcutHelpDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** Shortcuts of actions the server refuses to a seller (returns, cash movements): neither run nor listed for one. */
+export const CHANGE_ONLY_SHORTCUTS = new Set(['F8', 'F9']);
+
+/** The shortcut list a profile may use. */
+export const shortcutsFor = (canChange: boolean) => SHORTCUTS.filter(([k]) => canChange || !CHANGE_ONLY_SHORTCUTS.has(k));
+
+export function ShortcutHelpDialog({ open, onClose, canChange = true }: { open: boolean; onClose: () => void; canChange?: boolean }) {
   return (
     <Modal open={open} onClose={onClose} size="md" title="Atalhos de Teclado do POS" footer={<Button onClick={onClose}>Fechar</Button>}>
       <div className="grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-2">
-        {SHORTCUTS.map(([k, d]) => (
+        {shortcutsFor(canChange).map(([k, d]) => (
           <div key={k} className="flex items-center gap-3 text-sm">
             <kbd className="min-w-[56px] rounded border border-slate-300 bg-thead px-2 py-0.5 text-center font-mono text-xs font-semibold dark:border-slate-600">{k}</kbd>
             <span>{d}</span>

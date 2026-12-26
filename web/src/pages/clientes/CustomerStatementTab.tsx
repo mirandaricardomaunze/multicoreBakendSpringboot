@@ -12,6 +12,7 @@ import {
   Button, DataTable, EmptyState, ErrorState, Input, KpiCard, Modal, Select, Textarea, type Column, FilterBar,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { openBlob } from '@/api/http';
 import { customerStatementsApi, customersApi } from '@/api/modules/customers';
 import type { CustomerStatementLineDTO } from '@/contracts/generated';
@@ -24,6 +25,7 @@ interface Row extends CustomerStatementLineDTO { _k: number }
 
 export function CustomerStatementTab({ clientId, onClientChange }: { clientId: number | null; onClientChange: (id: number) => void }) {
   const clients = useApi(['customers', 'list'], customersApi.getClients);
+  const canChange = useCanChangeRecords();
   const [start, setStart] = useState(yearStart());
   const [end, setEnd] = useState(today());
   const [bu, setBu] = useState(ALL_BU);
@@ -93,7 +95,7 @@ export function CustomerStatementTab({ clientId, onClientChange }: { clientId: n
         <div className="ml-auto flex flex-wrap gap-2">
           <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => statement.refetch()} disabled={effectiveId == null}>Actualizar</Button>
           <Button icon={<HiOutlinePrinter />} loading={pdf.isPending} disabled={effectiveId == null} onClick={() => pdf.mutate()}>Imprimir Extrato (PDF)</Button>
-          <Button variant="secondary" icon={<HiOutlinePaperAirplane />} disabled={effectiveId == null} onClick={() => setEmailOpen(true)}>Enviar por Email</Button>
+          {canChange && <Button variant="secondary" icon={<HiOutlinePaperAirplane />} disabled={effectiveId == null} onClick={() => setEmailOpen(true)}>Enviar por Email</Button>}
         </div>
       </FilterBar>
 

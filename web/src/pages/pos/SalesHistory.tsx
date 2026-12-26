@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import { HiArrowPath, HiArrowUturnLeft, HiOutlineClipboard, HiOutlinePrinter } from 'react-icons/hi2';
 import { Button, DataTable, Input, KpiCard, Modal, Pager, Select, StatusBadge, type Column } from '@/components/ui';
 import { useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { errorText } from '@/api/http';
 import { posApi } from '@/api/modules/pos';
 import type { InvoiceDTO, StoreVoucherDTO, TreasuryAccountDTO, WarehouseDTO } from '@/contracts/generated';
@@ -27,6 +28,7 @@ export function SalesHistory({ companyId, operator, warehouses, accounts }: {
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<InvoiceDTO | null>(null);
   const [returning, setReturning] = useState<InvoiceDTO | null>(null);
+  const canChange = useCanChangeRecords();
   const { print, dialog } = useSensitivePrint();
   const range = periodRange(period);
 
@@ -78,7 +80,7 @@ export function SalesHistory({ companyId, operator, warehouses, accounts }: {
             <Select value={period} onChange={(e) => { setPeriod(e.target.value); setPage(0); }} options={PERIOD_OPTIONS} />
             <Button variant="ghost" icon={<HiArrowPath />} loading={sales.isFetching} onClick={() => { sales.refetch(); summary.refetch(); }}>Actualizar</Button>
             <Button variant="outline" icon={<HiOutlinePrinter />} onClick={reprint}>Reimprimir Recibo</Button>
-            <Button variant="secondary" icon={<HiArrowUturnLeft />} onClick={startReturn}>Devolver / Trocar</Button>
+            {canChange && <Button variant="secondary" icon={<HiArrowUturnLeft />} onClick={startReturn}>Devolver / Trocar</Button>}
           </div>
         )} />
       <Pager page={page} totalPages={sales.data?.totalPages ?? 0} totalElements={sales.data?.totalElements} onChange={setPage} />

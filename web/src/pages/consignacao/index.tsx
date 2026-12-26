@@ -12,6 +12,7 @@ import {
   Badge, Button, Card, DataTable, EmptyState, FormGrid, Input, KpiCard, KpiGrid, Modal, PageHeader, Select, type Column, useRevealDetail,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { sectorConsignmentApi } from '@/api/modules/sectorConsignment';
 import { requestKey, sectorLookups } from '@/api/modules/sectorLookups';
 import { companyId } from '@/api/modules/sectorLookups';
@@ -29,6 +30,8 @@ const KEY = ['sector', 'consignments'];
 const total = (d: ConsignmentDTO, delivered: boolean) => sum(d.lines, (l) => (delivered ? l.delivered : l.sold));
 
 export default function ConsignacaoPage() {
+  // A seller only reads consignments (SellerWritePolicy): delivering and settling stay with management.
+  const canChange = useCanChangeRecords();
   const list = useApi([...KEY, 30], () => sectorConsignmentApi.list(30));
   const [state, setState] = useState<string>(OPEN);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -73,9 +76,9 @@ export default function ConsignacaoPage() {
       <PageHeader title="Consignação e Rota" subtitle="Pão e bebidas deixados nos revendedores: guia de entrega, recolha das sobras e fatura só do vendido." icon={<HiOutlineTruck />}
         actions={<>
           <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => list.refetch()}>Actualizar</Button>
-          <Button variant="primary" icon={<HiOutlineScale />} disabled={!selected || selected.status !== 'OPEN'}
-            title="Conta o que voltou e fatura ao revendedor só o vendido (gestão)" onClick={() => setSettling(selected)}>Acertar</Button>
-          <Button variant="success" icon={<HiOutlineTruck />} onClick={() => setDelivering(true)}>Nova Entrega</Button>
+          {canChange && <Button variant="primary" icon={<HiOutlineScale />} disabled={!selected || selected.status !== 'OPEN'}
+            title="Conta o que voltou e fatura ao revendedor só o vendido (gestão)" onClick={() => setSettling(selected)}>Acertar</Button>}
+          {canChange && <Button variant="success" icon={<HiOutlineTruck />} onClick={() => setDelivering(true)}>Nova Entrega</Button>}
         </>} />
       <KpiGrid>
         <KpiCard label="No revendedor" value={kpis.open} hint="Guias por acertar" tone="amber" icon={<HiOutlineTruck />} />
