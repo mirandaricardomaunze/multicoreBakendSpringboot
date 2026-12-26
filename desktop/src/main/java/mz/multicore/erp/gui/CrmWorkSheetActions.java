@@ -161,6 +161,11 @@ final class CrmWorkSheetActions {
             return;
         }
 
+        if (!UIHelper.confirm(owner, "Gerar a fatura comercial da folha #" + ws.id() + " (" + ws.clientName()
+                + ") no valor de " + ws.totalValue().toPlainString() + " MT sem IVA?", "Faturar Folha de Obra")) {
+            return;
+        }
+
         UIHelper.runWithProgress(owner, "A faturar folha de obra…", () -> {
             crmApiClient.billWorkSheet(ws.id());
             return null;
@@ -190,7 +195,7 @@ final class CrmWorkSheetActions {
 
         ModernFormDialog dlg = new ModernFormDialog(UIHelper.mainWindow, "Tarifa da Assistência Técnica",
                 "fas-money-bill-wave",
-                "Aplica-se às folhas registadas a partir de agora; as já gravadas mantêm a tarifa delas",
+                "Aplica-se às novas folhas e às ainda por faturar (faturadas à tarifa em vigor); as já faturadas não mudam",
                 form).setConfirmButton("Gravar", "fas-save");
         dlg.setOnSaveAsync(() -> {
             BigDecimal rate = parseMoney(rateField, "A tarifa horária");
