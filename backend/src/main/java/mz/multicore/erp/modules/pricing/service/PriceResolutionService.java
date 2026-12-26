@@ -68,12 +68,16 @@ public class PriceResolutionService {
     }
 
     /**
-     * Invoice line price. The typed price is used only for the system product "Adiantamento", where it is the
-     * amount received; any other product ignores it and follows {@link #unitPrice(PriceResolutionService,
+     * Invoice line price. The typed price is used for the system product "Adiantamento", where it is the amount
+     * received, and for products priced by their document ({@code Product.priceFromDocument}, e.g. CRM labour at the
+     * rate of the work date). Any other product ignores it and follows {@link #unitPrice(PriceResolutionService,
      * PriceSelection, Product, BigDecimal)}.
      */
     public static BigDecimal unitPrice(PriceResolutionService resolver, PriceSelection selection,
                                        Product product, BigDecimal quantity, BigDecimal typedPrice) {
+        if (product.isPriceFromDocument() && typedPrice != null && typedPrice.signum() > 0) {
+            return typedPrice;
+        }
         if (!mz.multicore.erp.modules.advances.AdvancePayments.isSystemSku(product.getSku())) {
             return unitPrice(resolver, selection, product, quantity);
         }

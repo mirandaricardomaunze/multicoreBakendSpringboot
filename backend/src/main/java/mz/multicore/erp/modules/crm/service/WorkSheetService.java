@@ -155,19 +155,20 @@ public class WorkSheetService {
         Product labour = labourProduct(companyId);
         Product parts = partsProduct(companyId);
 
-        ws.setHourlyRate(labour.getUnitPrice());
+        // The sheet keeps the rate of the work date (frozen when it was registered): a later rate change does not
+        // change what was agreed for work already done.
         applyTotal(ws);
 
         List<CreateInvoiceLineRequest> lines = new ArrayList<>();
         if (ws.getHoursWorked().compareTo(BigDecimal.ZERO) > 0) {
             lines.add(new CreateInvoiceLineRequest(
                     labour.getId(), ws.getHoursWorked(), TaxRates.STANDARD_VAT,
-                    BigDecimal.ZERO, null, null));
+                    BigDecimal.ZERO, null, null, ws.getHourlyRate()));
         }
         if (ws.getPartsCost().compareTo(BigDecimal.ZERO) > 0) {
             lines.add(new CreateInvoiceLineRequest(
                     parts.getId(), ws.getPartsCost(), TaxRates.STANDARD_VAT,
-                    BigDecimal.ZERO, null, null));
+                    BigDecimal.ZERO, null, null, SupportProductProvisioner.PARTS_UNIT_PRICE));
         }
 
         Company company = companyLookup.requireActive(companyId);

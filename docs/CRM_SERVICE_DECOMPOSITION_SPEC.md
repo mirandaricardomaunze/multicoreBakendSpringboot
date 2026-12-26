@@ -6,6 +6,10 @@ O `CRMService.java` acumulava 474 linhas de código no backend (`mz.multicore.er
 - Gestão completa de folhas de obra técnicas (`WorkSheet`), edição com validações de fecho, anulação com reversão de estado do ticket e facturação direta (`billWorkSheet`) via `ComercialService`.
 - Gestão do catálogo interno de produtos de suporte (`SERV-TEC` para mão de obra com tarifa horária e `PECAS-SUP` para peças com quantidade=valor), garantindo a criação sob medida sem controlo de stock para evitar falhas no FEFO.
 - Configuração de tarifas horárias (`CrmSettingsDTO`), consultas analíticas e opções de enums para a interface desktop.
+- **Tarifa da data do trabalho (decisão 2026-12-26):** a folha congela a tarifa horária quando é registada e é
+  faturada a essa tarifa, mesmo que a tarifa mude antes da faturação. Mudar a tarifa só afecta as folhas registadas
+  depois. Os produtos de suporte têm `price_from_document` (V188): a linha da fatura leva o preço da folha e as
+  listas de preços não se aplicam.
 
 ## 2. Decisão Arquitetural
 Segregou-se a lógica em 3 colaboradores especializados com responsabilidade única (SRP):

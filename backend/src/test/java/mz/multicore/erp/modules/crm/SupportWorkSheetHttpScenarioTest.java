@@ -104,7 +104,7 @@ class SupportWorkSheetHttpScenarioTest {
     }
 
     @Test
-    void afterARateChangeTheBilledSheetAndItsInvoiceStillAgree() throws Exception {
+    void anUnbilledSheetIsInvoicedAtTheRateOfTheWorkDate() throws Exception {
         Ctx c = context();
         long client = client(c);
         BigDecimal original = new BigDecimal(getJson("/api/crm/settings", c).get("hourlyRate").asText());
@@ -112,18 +112,20 @@ class SupportWorkSheetHttpScenarioTest {
         JsonNode ws = json(send(post("/api/crm/worksheets"), c, sheet(ticket, "2", "0", null)));
         assertThat(new BigDecimal(ws.get("hourlyRate").asText())).isEqualByComparingTo(original);
 
-        // An unbilled sheet is invoiced at the rate in force (the screens say so); the sheet follows the invoice.
+        // The work was done at the rate of its day: raising the rate before billing does not change the sheet or invoice.
         BigDecimal raised = original.add(new BigDecimal("15"));
         json(send(put("/api/crm/settings"), c, "{\"hourlyRate\":" + raised + "}"));
         try {
             send(post("/api/crm/worksheets/" + ws.get("id").asLong() + "/bill"), c, "").andExpect(status().isOk());
             JsonNode invoice = lastInvoiceOf(c, client);
             JsonNode billed = sheetById(c, ws.get("id").asLong());
-            assertThat(new BigDecimal(billed.get("hourlyRate").asText())).isEqualByComparingTo(raised);
+            assertThat(new BigDecimal(billed.get("hourlyRate").asText())).isEqualByComparingTo(original);
             assertThat(new BigDecimal(invoice.get("totalBeforeTax").asText())).as("invoice net = billed sheet total")
                     .isEqualByComparingTo(new BigDecimal(billed.get("totalValue").asText()));
             assertThat(new BigDecimal(billed.get("totalValue").asText()))
-                    .isEqualByComparingTo(raised.multiply(new BigDecimal("2")));
+                    .isEqualByComparingTo(original.multiply(new BigDecimal("2")));
+            assertThat(new BigDecimal(invoice.get("lines").get(0).get("unitPrice").asText())).as("labour line price")
+                    .isEqualByComparingTo(original);
         } finally {
             json(send(put("/api/crm/settings"), c, "{\"hourlyRate\":" + original + "}"));
         }
