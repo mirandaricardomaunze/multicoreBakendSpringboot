@@ -28,3 +28,20 @@ de gestor e escapar à revisão da matriz.
 2. Uma rota fictícia desconhecida é negada a `MANAGER`.
 3. O harness apresenta método e path de cada mapping esquecido.
 4. `ApiRolePolicyTest`, `SecurityApiIntegrationTest` e `MultiModuleArchitectureHarnessTest` passam.
+
+## Vendedor: cria, não altera (decisão do responsável, 2026-12-26)
+
+- O Vendedor (SELLER) lê as suas áreas e só escreve o que `SellerWritePolicy` lista: vender no POS (o seu caixa, a
+  venda, o pagamento; desconto só com autorização de um Gestor), criar cotações e convertê-las em encomenda, criar
+  encomendas (ficam por aprovar), registar clientes novos, guias de levantamento e o self-service pessoal (férias,
+  contagem de inventário, licença, suporte). Nunca altera, apaga, cancela, anula nem aprova: qualquer outra escrita é
+  recusada, mesmo que a área a deixe ler. Os módulos sectoriais (talho, validades, plano de produção, consignação,
+  vasilhame, báscula, obras, agenda de encomendas) e o CRM ficam só de consulta para o Vendedor.
+- Uma recusa é **403** com a mensagem "Sem permissão. O seu perfil não pode <acção>. Peça a um Gestor ou
+  Administrador." (ou "a um Administrador" quando nem o Gestor pode). Vale para as recusas por rota
+  (`PermissionDenialMessage`) e para as do serviço (`PermissionGuard` → `PermissionDeniedException`).
+- Renovar e pagar a subscrição da empresa é só do Administrador; todos continuam a consultá-la.
+- Exportar uma listagem em PDF é permitido ao Vendedor (imprime as linhas que já vê no ecrã).
+- O preço de compra e os custos (artigos, lotes e totais de validades, produções do plano, contagem de inventário) não são
+  enviados a quem não é Gestor ou Administrador.
+- Testes: `ApiRolePolicyTest.seller_createsSalesDocumentsButNeverChangesOrCancels`, `SellerPermissionsHttpScenarioTest`.

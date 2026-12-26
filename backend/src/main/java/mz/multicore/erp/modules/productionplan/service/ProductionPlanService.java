@@ -366,6 +366,7 @@ public class ProductionPlanService {
     }
 
     private ProductionPlanDTO toDto(ProductionPlan plan) {
+        boolean seesCost = PermissionGuard.isManagerOrAdmin(); // production costs are management's (2026-12-26)
         List<ProductionRun> runs = plan.getId() == null ? List.of() : runRepository.findByPlan(plan.getId());
         List<ProductionPlanLineDTO> lines = plan.getLines().stream().map(l -> {
             List<BigDecimal> last = l.getProduct().getId() == null ? List.of()
@@ -373,16 +374,18 @@ public class ProductionPlanService {
             return new ProductionPlanLineDTO(l.getId(), l.getBom().getId(), l.getBom().getName(), l.getProduct().getId(),
                     l.getProduct().getName(), l.getPlannedQty(), l.getProducedQty(),
                     ProductionPlanRules.remaining(l.getPlannedQty(), l.getProducedQty()), l.getLeftoverQty(),
-                    last.isEmpty() ? null : last.get(0), l.getProduct().getUnitPrice());
+                    last.isEmpty() || !seesCost ? null : last.get(0), l.getProduct().getUnitPrice());
         }).toList();
         BigDecimal cost = runs.stream().map(ProductionRun::getTotalCost).reduce(BigDecimal.ZERO, BigDecimal::add);
         return new ProductionPlanDTO(plan.getId(), plan.getPlanDate(), plan.getWarehouse().getId(), plan.getWarehouse().getName(),
-                plan.getStatus(), plan.getNotes(), lines, runs.stream().map(ProductionPlanService::toDto).toList(), cost, plan.getClosedBy());
+                plan.getStatus(), plan.getNotes(), lines, runs.stream().map(ProductionPlanService::toDto).toList(),
+                seesCost ? cost : null, plan.getClosedBy());
     }
 
     static ProductionRunDTO toDto(ProductionRun r) {
+        boolean seesCost = PermissionGuard.isManagerOrAdmin();
         return new ProductionRunDTO(r.getId(), r.getLine().getId(), r.getLine().getProduct().getName(), r.getQuantity(),
-                r.getBatchNumber(), r.getExpirationDate(), r.getIngredientCost(), r.getTotalCost(), r.getUnitCost(),
-                r.getCreatedBy(), r.getCreatedAt());
+                r.getBatchNumber(), r.getExpirationDate(), seesCost ? r.getIngredientCost() : null,
+                seesCost ? r.getTotalCost() : null, seesCost ? r.getUnitCost() : null, r.getCreatedBy(), r.getCreatedAt());
     }
 }

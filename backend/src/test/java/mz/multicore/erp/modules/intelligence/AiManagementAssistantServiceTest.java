@@ -106,7 +106,7 @@ class AiManagementAssistantServiceTest {
 
         assertThatThrownBy(() -> service.ask(new AiAssistantRequest("Mostre as vendas")))
                 .isInstanceOf(BusinessRuleException.class)
-                .hasMessageContaining("MANAGER ou ADMIN");
+                .hasMessageContaining("Peça a um Gestor ou Administrador");
         verifyNoInteractions(invoiceRepository, stockRepository, purchaseOrderRepository, aiGateway);
     }
 }

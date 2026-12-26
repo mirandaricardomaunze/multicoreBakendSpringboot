@@ -29,7 +29,7 @@ final class InventoryCountingVisibility {
 
     private static InventoryItemDTO hideSystemFigures(InventoryItemDTO i) {
         return new InventoryItemDTO(i.id(), i.productId(), i.productCode(), i.productName(), i.barcode(),
-                null, i.countedQuantity(), null, i.unitCost(), null, i.notes(), i.counted());
+                null, i.countedQuantity(), null, null, null, i.notes(), i.counted());
     }
 
     /** Whoever counts sees sessions being counted and closed results, never drafts or cancelled ones (SPEC-ICF §5.4). */

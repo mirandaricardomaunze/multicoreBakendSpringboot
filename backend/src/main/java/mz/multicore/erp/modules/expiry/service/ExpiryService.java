@@ -87,11 +87,14 @@ public class ExpiryService {
             if (product == null || b.expirationDate() == null) continue;
             ExpiryLotDTO lot = toLot(companyId, b, product, today, rules);
             lots.add(lot);
-            if (lot.daysLeft() < 0) expired = expired.add(lot.costValue());
-            else if (lot.daysLeft() <= 7) atRisk = atRisk.add(lot.costValue());
+            BigDecimal costValue = lot.costValue() == null ? BigDecimal.ZERO : lot.costValue();
+            if (lot.daysLeft() < 0) expired = expired.add(costValue);
+            else if (lot.daysLeft() <= 7) atRisk = atRisk.add(costValue);
             if (lot.markdownPct() != null && lot.markdownPct().signum() > 0) markedDown++;
         }
-        return new ExpiryBoardDTO(lots, expired, atRisk, markedDown, lossesThisMonth(companyId, today));
+        boolean seesCost = PermissionGuard.isManagerOrAdmin(); // cost totals are management's, like each lot's cost
+        return new ExpiryBoardDTO(lots, seesCost ? expired : null, seesCost ? atRisk : null, markedDown,
+                seesCost ? lossesThisMonth(companyId, today) : null);
     }
 
     @Transactional(readOnly = true)
@@ -217,11 +220,13 @@ public class ExpiryService {
         long daysLeft = ExpiryRules.daysLeft(today, b.expirationDate());
         BigDecimal qty = b.quantity() == null ? BigDecimal.ZERO : b.quantity();
         BigDecimal cost = product.getPurchasePrice() == null ? BigDecimal.ZERO : product.getPurchasePrice();
+        boolean seesCost = PermissionGuard.isManagerOrAdmin(); // the purchase cost is management's (2026-12-26)
         BigDecimal price = product.getUnitPrice() == null ? BigDecimal.ZERO : product.getUnitPrice();
         Long categoryId = product.getCategory() == null ? null : product.getCategory().getId();
         return new ExpiryLotDTO(b.id(), product.getId(), product.getName(), product.getSku(),
                 product.getCategory() == null ? null : product.getCategory().getName(), b.warehouseId(), b.warehouseName(),
-                b.batchNumber(), b.expirationDate(), daysLeft, qty, cost, cost.multiply(qty).setScale(2, RoundingMode.HALF_UP),
+                b.batchNumber(), b.expirationDate(), daysLeft, qty, seesCost ? cost : null,
+                seesCost ? cost.multiply(qty).setScale(2, RoundingMode.HALF_UP) : null,
                 price, price.multiply(qty).setScale(2, RoundingMode.HALF_UP), ExpiryRules.stage(daysLeft),
                 daysLeft < 0 ? null : currentMarkdown(companyId, product), ExpiryRules.suggested(rules, categoryId, daysLeft));
     }

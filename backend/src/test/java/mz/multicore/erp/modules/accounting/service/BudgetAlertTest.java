@@ -250,7 +250,7 @@ class BudgetAlertTest {
 
         CurrentUserContext.setCurrentUser("caixa", "CASHIER");
         BusinessRuleException denied = assertThrows(BusinessRuleException.class, () -> service.listAlerts(YEAR));
-        assertThat(denied.getMessage()).contains("MANAGER ou ADMIN");
+        assertThat(denied.getMessage()).contains("Peça a um Gestor ou Administrador");
     }
 
     @Test
