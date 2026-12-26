@@ -23,19 +23,19 @@ public class IrpsRefundApplication {
         this.refundRepository = refundRepository;
     }
 
-    /** Adds the employee's pending refunds to {@code payslip} and returns their total (zero when none). */
-    public BigDecimal applyTo(Payslip payslip) {
+    /** Adds the employee's pending refunds to {@code payslip}'s net pay; true when there were any (save it again). */
+    public boolean applyTo(Payslip payslip) {
         List<IrpsRefund> pending = refundRepository.findPendingForEmployee(payslip.getEmployee().getId());
         BigDecimal total = BigDecimal.ZERO;
         for (IrpsRefund refund : pending) {
             refund.setAppliedPayslip(payslip);
             total = total.add(refund.getAmount());
         }
-        if (total.signum() > 0) {
-            refundRepository.saveAll(pending);
-            payslip.setIrpsRefund(total);
-        }
-        return total;
+        if (total.signum() <= 0) return false;
+        refundRepository.saveAll(pending);
+        payslip.setIrpsRefund(total);
+        payslip.setNetPay(HrPayslipIssuanceService.calculateNet(payslip));
+        return true;
     }
 
     /** A cancelled payslip gives its refunds back to the employee's next payslip. */

@@ -58,39 +58,28 @@ public class OperationsPostingHandler {
 
         entry.addLine(JournalLine.debit(postingHelper.account(event.companyId(), PgcNirfChart.CUSTOS_PESSOAL),
                 cost, "Remunerações do mês"));
+        Long company = event.companyId();
         BigDecimal employerInss = safe(event.employerInss());
-        if (employerInss.signum() > 0) {
-            entry.addLine(JournalLine.debit(postingHelper.account(event.companyId(), PgcNirfChart.ENCARGOS_PESSOAL),
-                    employerInss, "INSS a cargo da empresa"));
-        }
-
-        BigDecimal irps = safe(event.irps());
-        if (irps.signum() > 0) {
-            entry.addLine(JournalLine.credit(postingHelper.account(event.companyId(), PgcNirfChart.IRPS_RETIDO),
-                    irps, "IRPS retido a entregar"));
-        }
-        // Excess IRPS of earlier months returned to the employee: it leaves the IRPS account (recoverable from the
-        // State once delivered), balancing the higher net pay.
-        BigDecimal irpsRefund = safe(event.irpsRefund());
-        if (irpsRefund.signum() > 0) {
-            entry.addLine(JournalLine.debit(postingHelper.account(event.companyId(), PgcNirfChart.IRPS_RETIDO),
-                    irpsRefund, "Regularização de IRPS retido a mais"));
-        }
-        BigDecimal inss = safe(event.employeeInss()).add(employerInss);
-        if (inss.signum() > 0) {
-            entry.addLine(JournalLine.credit(postingHelper.account(event.companyId(), PgcNirfChart.INSS_A_ENTREGAR),
-                    inss, "INSS a entregar"));
-        }
-        BigDecimal other = safe(event.otherDeductions());
-        if (other.signum() > 0) {
-            entry.addLine(JournalLine.credit(
-                    postingHelper.account(event.companyId(), PgcNirfChart.PESSOAL_OUTROS_DESCONTOS),
-                    other, "Outros descontos ao pessoal"));
-        }
+        addIfPositive(entry, true, company, PgcNirfChart.ENCARGOS_PESSOAL, employerInss, "INSS a cargo da empresa");
+        addIfPositive(entry, false, company, PgcNirfChart.IRPS_RETIDO, safe(event.irps()), "IRPS retido a entregar");
+        // Excess IRPS of earlier months returned to the employee leaves the IRPS account, balancing the higher net pay.
+        addIfPositive(entry, true, company, PgcNirfChart.IRPS_RETIDO, safe(event.irpsRefund()),
+                "Regularização de IRPS retido a mais");
+        addIfPositive(entry, false, company, PgcNirfChart.INSS_A_ENTREGAR, safe(event.employeeInss()).add(employerInss),
+                "INSS a entregar");
+        addIfPositive(entry, false, company, PgcNirfChart.PESSOAL_OUTROS_DESCONTOS, safe(event.otherDeductions()),
+                "Outros descontos ao pessoal");
         entry.addLine(JournalLine.credit(postingHelper.cashAccount(event.companyId(), event.cashPayment()),
                 safe(event.netPay()), "Líquido pago ao colaborador"));
 
         journalService.save(entry, event.companyId());
+    }
+
+    private void addIfPositive(JournalEntry entry, boolean debit, Long companyId, String account, BigDecimal amount,
+                               String description) {
+        if (amount.signum() <= 0) return;
+        var target = postingHelper.account(companyId, account);
+        entry.addLine(debit ? JournalLine.debit(target, amount, description) : JournalLine.credit(target, amount, description));
     }
 
     public void postPayrollLiability(PayrollLiabilityDeliveredEvent event) {

@@ -108,8 +108,8 @@ public class IrpsRegularizationService {
             total = total.add(row.difference());
         }
         auditLogService.logCurrent("IRPS_REFUND_APPROVE", String.format(
-                "Devolução de IRPS aprovada em %d recibo(s), total %s MT, a devolver no recibo seguinte de cada colaborador.",
-                payslipIds.size(), total.toPlainString()));
+                "Devolução de IRPS aprovada em %d %s, total %s MT, a devolver no recibo seguinte de cada colaborador.",
+                payslipIds.size(), payslipIds.size() == 1 ? "recibo" : "recibos", total.toPlainString()));
         return report();
     }
 

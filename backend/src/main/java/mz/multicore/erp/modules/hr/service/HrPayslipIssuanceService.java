@@ -126,14 +126,11 @@ public class HrPayslipIssuanceService {
             salesGoalBonusCommands.settleOnPayslip(approvedBonuses, saved);
         }
         saved = applyCommittedDeductions(saved);
-        if (irpsRefunds != null && irpsRefunds.applyTo(saved).signum() > 0) {
-            saved.setNetPay(calculateNet(saved));
-            saved = payslipRepository.save(saved);
-        }
+        if (irpsRefunds != null && irpsRefunds.applyTo(saved)) saved = payslipRepository.save(saved);
         auditLogService.logCurrent("PAYSLIP_ISSUE", String.format(
                 "Recibo %s emitido para %s (%d/%d), líquido %s",
                 saved.getPayslipNumber(), employee.getName(), request.month(), request.year(), saved.getNetPay()));
-        return payslipToDTO(saved);
+        return PayslipMapper.toDTO(saved);
     }
 
     public PayrollRunDTO processMonthlyPayroll(int year, int month) {
@@ -274,7 +271,6 @@ public class HrPayslipIssuanceService {
         return dailyRate.multiply(BigDecimal.valueOf(unpaidDays)).setScale(2, RoundingMode.HALF_UP);
     }
 
-    /** Gross minus deductions, plus any excess IRPS of earlier months returned on this payslip. */
     public static BigDecimal calculateNet(Payslip p) {
         BigDecimal gross = p.getBaseSalary().add(p.getAllowances()).add(p.getOvertime()).add(orZero(p.getSalesBonus()));
         BigDecimal deductions = p.getIrpsDeduction().add(p.getInssDeduction())
@@ -284,19 +280,5 @@ public class HrPayslipIssuanceService {
 
     public static BigDecimal orZero(BigDecimal v) {
         return v == null ? BigDecimal.ZERO : v;
-    }
-
-    public static PayslipDTO payslipToDTO(Payslip p) {
-        BigDecimal gross = p.getBaseSalary().add(p.getAllowances()).add(p.getOvertime()).add(orZero(p.getSalesBonus()));
-        BigDecimal totalDeductions = p.getIrpsDeduction().add(p.getInssDeduction())
-                .add(p.getOtherDeductions()).add(p.getAbsenceDeduction());
-        return new PayslipDTO(
-                p.getId(), p.getPayslipNumber(), p.getEmployee().getId(), p.getEmployee().getName(),
-                p.getEmployee().getDepartment(), p.getYear(), p.getMonth(), p.getBaseSalary(),
-                p.getAllowances(), p.getOvertime(), orZero(p.getSalesBonus()), p.getIrpsDeduction(),
-                p.getInssDeduction(), p.getEmployerInss(), p.getTaxableIncome(), p.getOtherDeductions(),
-                p.getAbsenceDeduction(), gross, totalDeductions, p.getNetPay(), p.getStatus(),
-                p.getPaymentDate(), p.getNotes(), orZero(p.getIrpsRefund())
-        );
     }
 }

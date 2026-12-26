@@ -64,7 +64,7 @@ export default function IrpsRegularizationPanel() {
           <Button disabled={chosen.length === 0} onClick={() => setConfirming(true)}>Aprovar devolução ({chosen.length})</Button>
         </>} />
       <ConfirmDialog open={confirming} tone="primary" title="Aprovar devolução de IRPS" confirmLabel="Aprovar"
-        message={`Vai aprovar a devolução de ${fmtMoney(total)} em ${chosen.length} recibo(s). O valor entra no próximo recibo de cada colaborador e não pode ser aprovado de novo.`}
+        message={`Vai aprovar a devolução de ${fmtMoney(total)} em ${chosen.length} ${chosen.length === 1 ? 'recibo' : 'recibos'}. O valor entra no próximo recibo de cada colaborador e não pode ser aprovado de novo.`}
         loading={approve.isPending} onConfirm={() => approve.mutate()} onClose={() => setConfirming(false)} />
     </section>
   );
