@@ -78,6 +78,11 @@ public class RecurringPeriodBiller {
         return "Contrato " + contract.getContractNumber() + ": " + reason;
     }
 
+    /** Logs a period that was deliberately not billed (a suspension), so the history shows why it has no invoice. */
+    void recordSkipped(RecurringContract contract, LocalDate period, String reason) {
+        billingLogRepository.save(newLog(contract, period, "SKIPPED", reason));
+    }
+
     private static RecurringBillingLog newLog(RecurringContract contract, LocalDate period, String status, String notes) {
         RecurringBillingLog log = new RecurringBillingLog();
         log.setContract(contract);

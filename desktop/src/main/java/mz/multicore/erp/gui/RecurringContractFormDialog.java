@@ -5,6 +5,7 @@ import mz.multicore.erp.desktop.client.RecurringContractApiClient;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.recurring.dto.CreateRecurringContractRequest;
+import mz.multicore.erp.modules.recurring.dto.RecurringContractDTO;
 import mz.multicore.erp.modules.recurring.model.BillingFrequency;
 
 import javax.swing.*;
@@ -22,6 +23,11 @@ public final class RecurringContractFormDialog {
     private RecurringContractFormDialog() {}
 
     public static boolean show(Component parent, RecurringContractApiClient client) {
+        return show(parent, client, null);
+    }
+
+    /** With {@code from}, a renewal ({@link RecurringContractRenewal}); the old contract stays in the history. */
+    public static boolean show(Component parent, RecurringContractApiClient client, RecurringContractDTO from) {
         Window owner = SwingUtilities.getWindowAncestor(parent);
 
         JTextField numberField = new JTextField();
@@ -39,6 +45,10 @@ public final class RecurringContractFormDialog {
         JCheckBox autoRenewCheck = new JCheckBox("Renovação Automática do Contrato", true);
         autoRenewCheck.setOpaque(false);
         autoRenewCheck.setForeground(UIHelper.TEXT_LIGHT);
+        if (from != null) {
+            RecurringContractRenewal.fill(from, DATE_FMT, customerIdField, descField, freqCombo, dayCombo, amountField,
+                    startDateField, autoRenewCheck);
+        }
 
         JPanel form = UIHelper.createDialogForm(
                 "Nº do Contrato *:", numberField,
@@ -54,9 +64,10 @@ public final class RecurringContractFormDialog {
 
         ModernFormDialog dialog = new ModernFormDialog(
                 owner,
-                "Registar Novo Contrato Recorrente",
+                from == null ? "Registar Novo Contrato Recorrente" : "Renovar Contrato " + from.contractNumber(),
                 "fas-file-contract",
-                "Adicionar contrato de avença com faturação periódica",
+                from == null ? "Adicionar contrato de avença com faturação periódica"
+                        : "Contrato novo com as condições de " + from.contractNumber() + "; confirme o número, as datas e o valor",
                 form
         );
 

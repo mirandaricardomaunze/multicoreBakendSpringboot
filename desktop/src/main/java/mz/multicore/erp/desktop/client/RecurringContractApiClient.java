@@ -37,8 +37,16 @@ public class RecurringContractApiClient {
         return clientFactory.authenticatedClient().post("/api/recurring/contracts", request, RecurringContractDTO.class);
     }
 
-    public RecurringContractDTO updateStatus(Long id, ContractStatus status) {
-        return clientFactory.authenticatedClient().patch("/api/recurring/contracts/" + id + "/status?status=" + status.name(), null, RecurringContractDTO.class);
+    /** {@code billMissedPeriods} only matters when reactivating a suspended contract. */
+    public RecurringContractDTO updateStatus(Long id, ContractStatus status, boolean billMissedPeriods) {
+        return clientFactory.authenticatedClient().patch("/api/recurring/contracts/" + id + "/status?status=" + status.name()
+                + "&billMissedPeriods=" + billMissedPeriods, null, RecurringContractDTO.class);
+    }
+
+    /** Due dates a suspended contract has not billed until today. */
+    public List<LocalDate> missedPeriods(Long id) {
+        LocalDate[] dates = clientFactory.authenticatedClient().get("/api/recurring/contracts/" + id + "/missed-periods", LocalDate[].class);
+        return dates == null ? List.of() : List.of(dates);
     }
 
     public BatchBillingResultDTO runBatchBilling(LocalDate referenceDate) {

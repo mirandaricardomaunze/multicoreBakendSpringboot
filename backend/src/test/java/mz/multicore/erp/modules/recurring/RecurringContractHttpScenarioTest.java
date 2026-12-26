@@ -157,6 +157,53 @@ class RecurringContractHttpScenarioTest {
         assertThat(contract(c, shortOne.get("id").asLong()).get("status").asText()).isEqualTo("EXPIRED");
     }
 
+    @Test
+    void expiredAndCancelledContractsCannotBeReopened() throws Exception {
+        Ctx c = context();
+        JsonNode ending = contract(c, client(c), "MONTHLY", 10, "800.00", "2026-01-01", "2026-02-15", false);
+        batch(c, "2026-06-30");
+        long expired = ending.get("id").asLong();
+        assertThat(contract(c, expired).get("status").asText()).isEqualTo("EXPIRED");
+        JsonNode cancelled = contract(c, client(c), "MONTHLY", 1, "500.00", "2026-01-01", null, true);
+        setStatus(c, cancelled.get("id").asLong(), "CANCELLED");
+
+        for (long id : new long[]{expired, cancelled.get("id").asLong()}) {
+            for (String target : new String[]{"ACTIVE", "SUSPENDED"}) {
+                var response = mockMvc.perform(auth(patch("/api/recurring-contracts/" + id + "/status?status=" + target), c))
+                        .andReturn().getResponse();
+                assertThat(response.getStatus()).as("reopen " + id + " as " + target).isEqualTo(400);
+                assertThat(response.getContentAsString()).contains("Renovar");
+            }
+        }
+        assertThat(contract(c, expired).get("status").asText()).isEqualTo("EXPIRED");
+        assertThat(contract(c, cancelled.get("id").asLong()).get("status").asText()).isEqualTo("CANCELLED");
+    }
+
+    @Test
+    void reactivatingDoesNotBillTheSuspendedMonthsUnlessAsked() throws Exception {
+        Ctx c = context();
+        LocalDate today = LocalDate.now();
+        String start = today.minusMonths(3).withDayOfMonth(1).toString();
+
+        long skipClient = client(c);
+        long skipId = contract(c, skipClient, "MONTHLY", 1, "500.00", start, null, true).get("id").asLong();
+        setStatus(c, skipId, "SUSPENDED");
+        List<String> missed = new ArrayList<>();
+        getJson("/api/recurring-contracts/" + skipId + "/missed-periods", c).forEach(d -> missed.add(d.asText()));
+        assertThat(missed).hasSizeGreaterThanOrEqualTo(3).allMatch(d -> LocalDate.parse(d).isBefore(today));
+        setStatus(c, skipId, "ACTIVE");
+        batch(c, today.toString());
+        assertThat(invoicesOf(c, skipClient)).as("suspended months billed on reactivation").isZero();
+        assertThat(LocalDate.parse(contract(c, skipId).get("nextBillingDate").asText())).isAfterOrEqualTo(today);
+
+        long billClient = client(c);
+        long billId = contract(c, billClient, "MONTHLY", 1, "500.00", start, null, true).get("id").asLong();
+        setStatus(c, billId, "SUSPENDED");
+        json(mockMvc.perform(auth(patch("/api/recurring-contracts/" + billId + "/status?status=ACTIVE&billMissedPeriods=true"), c)));
+        batch(c, today.toString());
+        assertThat(invoicesOf(c, billClient)).as("missed months billed when asked").isEqualTo(missed.size());
+    }
+
     private JsonNode contract(Ctx c, long clientId, String frequency, int day, String amount, String start, String end,
                               boolean autoRenew) throws Exception {
         return json(send(post("/api/recurring-contracts"), c, """
