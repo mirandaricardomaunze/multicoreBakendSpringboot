@@ -295,6 +295,8 @@ class DocumentTemplateCommercialDocumentsTest {
     private static String contentText(byte[] pdf) throws Exception {
         return text(pdf).replace(NOTES, "").replace(BANK_LINE, "").replace(LEGACY_BANK, "")
                 .replace("DADOS BANCÁRIOS PARA LIQUIDAÇÃO:", "").replace("DADOS BANCÁRIOS", "")
+                // The footer stamps the current minute: two renders across a minute change differ only there.
+                .replaceAll("Gerado em \\d{2}/\\d{2}/\\d{4} \\d{2}:\\d{2}", "Gerado em")
                 .replaceAll("\\s+", " ").trim();
     }
 
