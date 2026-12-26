@@ -26,5 +26,7 @@ public record PayslipDTO(
         BigDecimal netPay,
         String status,
         LocalDate paymentDate,
-        String notes
+        String notes,
+        /** Excess IRPS of earlier months returned on this payslip (approved regularisation); not taxable. */
+        BigDecimal irpsRefund
 ) {}

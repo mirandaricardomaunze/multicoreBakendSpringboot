@@ -22,6 +22,7 @@ import java.time.LocalDate;
  * @param employerInss      INSS borne by the company: a cost to it, not a deduction
  * @param otherDeductions   other deductions withheld on the payslip
  * @param netPay            what leaves treasury for the employee
+ * @param irpsRefund        excess IRPS of earlier months returned on this payslip (debits the IRPS account)
  */
 public record PayslipPaidEvent(
         Long companyId,
@@ -36,13 +37,21 @@ public record PayslipPaidEvent(
         BigDecimal employerInss,
         BigDecimal otherDeductions,
         BigDecimal netPay,
-        boolean cashPayment
+        boolean cashPayment,
+        BigDecimal irpsRefund
 ) {
+    public PayslipPaidEvent(Long companyId, Long payslipId, String payslipNumber, String employeeName, LocalDate date,
+                            BigDecimal grossPay, BigDecimal absenceDeduction, BigDecimal irps, BigDecimal employeeInss,
+                            BigDecimal employerInss, BigDecimal otherDeductions, BigDecimal netPay, boolean cashPayment) {
+        this(companyId, payslipId, payslipNumber, employeeName, date, grossPay, absenceDeduction, irps, employeeInss,
+                employerInss, otherDeductions, netPay, cashPayment, BigDecimal.ZERO);
+    }
+
     /** Paid in cash through the Cash account (the path that predates choosing the account). */
     public PayslipPaidEvent(Long companyId, Long payslipId, String payslipNumber, String employeeName, LocalDate date,
                             BigDecimal grossPay, BigDecimal absenceDeduction, BigDecimal irps, BigDecimal employeeInss,
                             BigDecimal employerInss, BigDecimal otherDeductions, BigDecimal netPay) {
         this(companyId, payslipId, payslipNumber, employeeName, date, grossPay, absenceDeduction, irps, employeeInss,
-                employerInss, otherDeductions, netPay, true);
+                employerInss, otherDeductions, netPay, true, BigDecimal.ZERO);
     }
 }

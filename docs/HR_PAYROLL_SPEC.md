@@ -100,3 +100,18 @@ descrita em [HR_PAYROLL_HARNESS.md](HR_PAYROLL_HARNESS.md).
   (`PayslipCancelledEvent`), para entrarem no recibo novo. As deduções já eram libertadas.
 - Um recibo pago continua a não se poder cancelar.
 - Testes: `PayslipReissueAfterCancelTest`, `BonusReleasedOnPayslipCancelTest`.
+
+## Regularização do IRPS retido a mais (decisão do responsável, 2026-12-26)
+- Recibos de 2026 em `APPROVED`/`PAID` calculados com a configuração antiga ("MZ IRPS/INSS - Configuração Inicial",
+  escalões anuais a dividir por 12) são comparados com a tabela do art. 65-A (`MozambiqueIrpsTable`). Só entram no
+  relatório os que retiveram a mais. Os dependentes são os actuais do colaborador (o recibo não os guardou): o ecrã
+  diz para os confirmar com o contabilista.
+- Relatório: `GET /api/hr/irps-regularization` (retido, devido, diferença, estado). Nada muda sem aprovação.
+- Aprovação: `POST /api/hr/irps-regularization/approve` (RH com perfil MANAGER/ADMIN). Cria um `IrpsRefund` por recibo
+  de origem (único, V189): o mesmo excesso nunca se aprova duas vezes.
+- O próximo recibo do colaborador devolve o valor no campo `irps_refund` (não tributável, soma ao líquido; linha
+  "Devolução de IRPS retido a mais" no PDF). Cancelar esse recibo liberta a devolução para o seguinte
+  (`PayslipCancelledEvent`).
+- Os recibos já emitidos não mudam. No pagamento, o lançamento debita a conta 2421 (IRPS retido) pelo valor devolvido,
+  para equilibrar o líquido maior. A recuperação do excesso junto da AT é decisão do contabilista.
+- Teste: `IrpsRegularizationHttpScenarioTest`.

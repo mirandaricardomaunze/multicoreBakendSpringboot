@@ -7,6 +7,7 @@ import { hrExpensesApi } from '@/api/modules/hrExpenses';
 import { fmtDate, fmtMoney, today } from '@/lib/format';
 import type { PayrollCostDTO, PayrollLiabilityDTO, SaveHrPolicyConfigRequest } from '@/contracts/generated';
 import { HR, K, MONTHS, RowMenu, blank, period } from './shared';
+import IrpsRegularizationPanel from './IrpsRegularizationPanel';
 
 const dueLabel = (l: PayrollLiabilityDTO) => (!l.dueDate ? 'Prazo por configurar' : `${fmtDate(l.dueDate)}${l.overdue ? ' (em atraso)' : ''}`);
 
@@ -86,6 +87,7 @@ export default function LiabilitiesTab() {
         <Input label="Referência do pagamento (opcional)" value={reference} onChange={(e) => setReference(e.target.value)} />
       </Modal>
       <PolicyModal open={policyOpen} onClose={() => setPolicyOpen(false)} />
+      <IrpsRegularizationPanel />
     </>
   );
 }

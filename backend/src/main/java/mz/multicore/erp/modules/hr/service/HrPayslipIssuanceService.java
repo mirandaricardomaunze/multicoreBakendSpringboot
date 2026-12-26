@@ -53,6 +53,7 @@ public class HrPayslipIssuanceService {
     private final PayrollPeriodService payrollPeriodService;
     private final SalesGoalBonusLookup salesGoalBonusLookup;
     private final SalesGoalBonusCommandService salesGoalBonusCommands;
+    private final IrpsRefundApplication irpsRefunds;
 
     public HrPayslipIssuanceService(
             EmployeeRepository employeeRepository, PayslipRepository payslipRepository,
@@ -62,7 +63,8 @@ public class HrPayslipIssuanceService {
             @Lazy OvertimeValuationService overtimeValuationService, SalaryHistoryService salaryHistoryService,
             @Lazy PayrollDeductionService payrollDeductionService, PayrollPeriodService payrollPeriodService,
             @Lazy SalesGoalBonusLookup salesGoalBonusLookup,
-            @Lazy SalesGoalBonusCommandService salesGoalBonusCommands) {
+            @Lazy SalesGoalBonusCommandService salesGoalBonusCommands,
+            @Lazy IrpsRefundApplication irpsRefunds) {
         this.employeeRepository = employeeRepository;
         this.payslipRepository = payslipRepository;
         this.absenceRepository = absenceRepository;
@@ -78,6 +80,7 @@ public class HrPayslipIssuanceService {
         this.payrollPeriodService = payrollPeriodService;
         this.salesGoalBonusLookup = salesGoalBonusLookup;
         this.salesGoalBonusCommands = salesGoalBonusCommands;
+        this.irpsRefunds = irpsRefunds;
     }
 
     public PayslipDTO createPayslip(CreatePayslipRequest request) {
@@ -123,6 +126,10 @@ public class HrPayslipIssuanceService {
             salesGoalBonusCommands.settleOnPayslip(approvedBonuses, saved);
         }
         saved = applyCommittedDeductions(saved);
+        if (irpsRefunds != null && irpsRefunds.applyTo(saved).signum() > 0) {
+            saved.setNetPay(calculateNet(saved));
+            saved = payslipRepository.save(saved);
+        }
         auditLogService.logCurrent("PAYSLIP_ISSUE", String.format(
                 "Recibo %s emitido para %s (%d/%d), líquido %s",
                 saved.getPayslipNumber(), employee.getName(), request.month(), request.year(), saved.getNetPay()));
@@ -267,11 +274,12 @@ public class HrPayslipIssuanceService {
         return dailyRate.multiply(BigDecimal.valueOf(unpaidDays)).setScale(2, RoundingMode.HALF_UP);
     }
 
+    /** Gross minus deductions, plus any excess IRPS of earlier months returned on this payslip. */
     public static BigDecimal calculateNet(Payslip p) {
         BigDecimal gross = p.getBaseSalary().add(p.getAllowances()).add(p.getOvertime()).add(orZero(p.getSalesBonus()));
         BigDecimal deductions = p.getIrpsDeduction().add(p.getInssDeduction())
                 .add(p.getOtherDeductions()).add(p.getAbsenceDeduction());
-        return gross.subtract(deductions);
+        return gross.subtract(deductions).add(orZero(p.getIrpsRefund()));
     }
 
     public static BigDecimal orZero(BigDecimal v) {
@@ -288,7 +296,7 @@ public class HrPayslipIssuanceService {
                 p.getAllowances(), p.getOvertime(), orZero(p.getSalesBonus()), p.getIrpsDeduction(),
                 p.getInssDeduction(), p.getEmployerInss(), p.getTaxableIncome(), p.getOtherDeductions(),
                 p.getAbsenceDeduction(), gross, totalDeductions, p.getNetPay(), p.getStatus(),
-                p.getPaymentDate(), p.getNotes()
+                p.getPaymentDate(), p.getNotes(), orZero(p.getIrpsRefund())
         );
     }
 }

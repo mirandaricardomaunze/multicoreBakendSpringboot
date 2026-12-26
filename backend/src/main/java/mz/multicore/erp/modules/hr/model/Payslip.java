@@ -53,6 +53,11 @@ public class Payslip extends BaseEntity {
     @Column(name = "sales_bonus", nullable = false, precision = 14, scale = 2)
     private BigDecimal salesBonus = BigDecimal.ZERO;
 
+    /** Excess IRPS of earlier months returned on this payslip (approved {@code IrpsRefund}s); not taxable. */
+    @Column(name = "irps_refund", nullable = false, precision = 14, scale = 2,
+            columnDefinition = "numeric(14,2) default 0 not null")
+    private BigDecimal irpsRefund = BigDecimal.ZERO;
+
     @Column(name = "irps_deduction", nullable = false, precision = 14, scale = 2)
     private BigDecimal irpsDeduction = BigDecimal.ZERO;
 

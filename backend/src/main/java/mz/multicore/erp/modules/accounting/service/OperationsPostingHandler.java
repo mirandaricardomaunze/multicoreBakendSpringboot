@@ -69,6 +69,13 @@ public class OperationsPostingHandler {
             entry.addLine(JournalLine.credit(postingHelper.account(event.companyId(), PgcNirfChart.IRPS_RETIDO),
                     irps, "IRPS retido a entregar"));
         }
+        // Excess IRPS of earlier months returned to the employee: it leaves the IRPS account (recoverable from the
+        // State once delivered), balancing the higher net pay.
+        BigDecimal irpsRefund = safe(event.irpsRefund());
+        if (irpsRefund.signum() > 0) {
+            entry.addLine(JournalLine.debit(postingHelper.account(event.companyId(), PgcNirfChart.IRPS_RETIDO),
+                    irpsRefund, "Regularização de IRPS retido a mais"));
+        }
         BigDecimal inss = safe(event.employeeInss()).add(employerInss);
         if (inss.signum() > 0) {
             entry.addLine(JournalLine.credit(postingHelper.account(event.companyId(), PgcNirfChart.INSS_A_ENTREGAR),

@@ -48,7 +48,8 @@ final class HRLiabilitiesPanel {
 
         ActionMenuButton actionsBtn = UIHelper.createActionMenuButton("Apuramento")
                 .addAction("Apurar Período", UIHelper.icon("fas-calculator", 14), this::accrue)
-                .addAction("Valores Legais", UIHelper.icon("fas-balance-scale", 14), () -> HrPolicyConfigDialog.show(owner, this::load));
+                .addAction("Valores Legais", UIHelper.icon("fas-balance-scale", 14), () -> HrPolicyConfigDialog.show(owner, this::load))
+                .addAction("Regularização do IRPS", UIHelper.icon("fas-undo-alt", 14), () -> HrIrpsRegularizationDialog.open(owner));
 
         // Acts on the selected retention, so outlined and never offered by an empty list (gallery review, 2026-12-05).
         ModernButton deliverBtn = TableEmptyState.notANextStep(UIHelper.createSecondaryButton("Marcar Entregue"));

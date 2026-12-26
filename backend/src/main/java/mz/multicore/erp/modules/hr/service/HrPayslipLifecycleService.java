@@ -102,7 +102,8 @@ public class HrPayslipLifecycleService {
                 saved.getEmployee().getName(), saved.getPaymentDate(),
                 saved.getBaseSalary().add(saved.getAllowances()).add(saved.getOvertime()).add(HrPayslipIssuanceService.orZero(saved.getSalesBonus())),
                 saved.getAbsenceDeduction(), saved.getIrpsDeduction(), saved.getInssDeduction(),
-                saved.getEmployerInss(), saved.getOtherDeductions(), saved.getNetPay(), cash));
+                saved.getEmployerInss(), saved.getOtherDeductions(), saved.getNetPay(), cash,
+                HrPayslipIssuanceService.orZero(saved.getIrpsRefund())));
 
         auditLogService.logCurrent("PAYSLIP_PAID", String.format(
                 "Recibo %s pago a %s, líquido %s",

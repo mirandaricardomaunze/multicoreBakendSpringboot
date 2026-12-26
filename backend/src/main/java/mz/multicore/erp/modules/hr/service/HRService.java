@@ -96,7 +96,7 @@ public class HRService {
                 new HrPayslipIssuanceService(employeeRepository, payslipRepository, absenceRepository, guard, payrollTaxService,
                         documentNumberService, auditLogService, contractService, timeSheetService, overtimeValuationService,
                         salaryHistoryService, payrollDeductionService, payrollPeriodService, salesGoalBonusLookup,
-                        salesGoalBonusCommands),
+                        salesGoalBonusCommands, null),
                 new HrPayslipLifecycleService(payslipRepository, guard, auditLogService, financeService,
                         payrollLiabilityService, payrollDeductionService, eventPublisher, payrollPeriodService),
                 new HrAbsenceAndVacationService(absenceRepository, vacationRepository, guard, auditLogService, timeSheetService, hrPolicyService)
