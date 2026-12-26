@@ -106,4 +106,33 @@ class ApiRolePolicyTest {
         assertFalse(ApiRolePolicy.allows("EMPLOYEE", "GET", "/api/manufacturing/boms"));
         assertTrue(ApiRolePolicy.allows("MANAGER", "GET", "/api/manufacturing/boms"));
     }
+
+    /** Decision 2026-12-26: a seller creates sales documents but never edits, deletes, cancels or approves. */
+    @Test
+    void seller_createsSalesDocumentsButNeverChangesOrCancels() {
+        for (String create : new String[] {"/api/pos/checkout", "/api/pos/sessions/open", "/api/pos/sessions/4/close",
+                "/api/pos/discount-authorization", "/api/comercial/quotations", "/api/comercial/quotations/7/convert",
+                "/api/comercial/orders", "/api/comercial/clients", "/api/hr/vacations", "/api/print/table"}) {
+            assertTrue(ApiRolePolicy.allows("SELLER", "POST", create), create);
+        }
+        String[][] refused = {
+                {"PUT", "/api/comercial/quotations/7"}, {"POST", "/api/comercial/quotations/7/cancel"},
+                {"POST", "/api/comercial/quotations/7/accept"}, {"POST", "/api/comercial/quotations/7/extend"},
+                {"PUT", "/api/comercial/orders/7"}, {"PUT", "/api/comercial/clients/7"},
+                {"POST", "/api/comercial/orders/7/fulfillment-bill"}, {"POST", "/api/comercial/orders/7/separate"},
+                {"POST", "/api/pos/sessions/4/movements"}, {"PUT", "/api/crm/settings"}, {"PUT", "/api/crm/tickets/3"},
+                {"POST", "/api/crm/worksheets/3/void"}, {"POST", "/api/subscription/renew"},
+                {"POST", "/api/expiry/write-offs"}, {"POST", "/api/butchery/breakdowns"}, {"PUT", "/api/projects"}};
+        for (String[] r : refused) {
+            assertFalse(ApiRolePolicy.allows("SELLER", r[0], r[1]), r[0] + " " + r[1]);
+        }
+        assertTrue(ApiRolePolicy.allows("MANAGER", "PUT", "/api/comercial/quotations/7"));
+        // The company's subscription is renewed and paid by the administrator only; everyone still reads it.
+        for (String role : new String[] {"MANAGER", "SELLER", "EMPLOYEE"}) {
+            assertFalse(ApiRolePolicy.allows(role, "POST", "/api/subscription/renew"), role);
+            assertFalse(ApiRolePolicy.allows(role, "POST", "/api/subscription/confirm-payment/tx1"), role);
+            assertTrue(ApiRolePolicy.allows(role, "GET", "/api/subscription/current"), role);
+        }
+        assertTrue(ApiRolePolicy.allows("ADMIN", "POST", "/api/subscription/renew"));
+    }
 }

@@ -62,6 +62,10 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
   browser não as conta como colunas fora do ecrã (2026-12-26).
 - `FilterBar` no telemóvel: grelha de duas colunas; pesquisa e campos de texto ocupam a linha inteira.
 - Diálogos: folha inferior no telemóvel, botões sempre visíveis no rodapé.
+- Barra de cobrança do POS ("Finalizar Venda"): abaixo de `lg` o catálogo fica por cima do carrinho, por isso a barra
+  é `fixed` no fundo do ecrã (não `sticky`: presa ao cartão do carrinho, saía do ecrã ao ver o catálogo) e mostra o
+  total; um espaço `lg:hidden` no fim da página deixa ver o carrinho por cima dela. A partir de `lg` faz parte da
+  coluna do carrinho (2026-12-26).
 - **UI-11** Tabela e detalhe do registo escolhido lado a lado só a partir de `xl`: abaixo disso o detalhe fica por
   baixo da tabela e, numa janela baixa, fora de vista. A grelha leva o `ref` de `useRevealDetail(selectedId)`
   (`components/ui/reveal.ts`): ao escolher uma linha, o detalhe desliza para a vista quando começa abaixo do ecrã

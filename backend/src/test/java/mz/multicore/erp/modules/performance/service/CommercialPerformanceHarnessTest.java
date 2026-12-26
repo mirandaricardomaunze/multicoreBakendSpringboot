@@ -197,7 +197,7 @@ class CommercialPerformanceHarnessTest {
 
         assertThatThrownBy(() -> salesGoalService.createGoal(req))
                 .isInstanceOf(BusinessRuleException.class)
-                .hasMessageContaining("Sem permissão para criar meta comercial");
+                .hasMessageContaining("O seu perfil não pode criar meta comercial");
     }
 
     @Test
@@ -207,7 +207,7 @@ class CommercialPerformanceHarnessTest {
 
         assertThatThrownBy(() -> salesGoalService.approveBonus(1L, null))
                 .isInstanceOf(BusinessRuleException.class)
-                .hasMessageContaining("Sem permissão para aprovar prémio de desempenho");
+                .hasMessageContaining("O seu perfil não pode aprovar prémio de desempenho");
     }
 
     @Test

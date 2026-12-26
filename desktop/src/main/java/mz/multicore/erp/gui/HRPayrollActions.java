@@ -60,6 +60,27 @@ final class HRPayrollActions {
     }
 
     /**
+     * Voids a payslip that was not paid (for example one computed with the wrong tax table), so it can no longer be
+     * paid and the month is free for a new payslip. The server refuses a paid payslip.
+     */
+    void cancelSelected() {
+        PayslipDTO sel = selection.get();
+        if (sel == null) {
+            return;
+        }
+        boolean confirmed = ModernMessageDialog.confirm(owner, FeedbackType.WARNING, "Anular Recibo", String.format(
+                "Anular o recibo %s de %s (%02d/%d)?%n%nDeixa de poder ser pago, e o mês fica livre para emitir um recibo "
+                        + "novo. Os descontos, prémios e devoluções de IRPS que tinha voltam para o recibo seguinte.",
+                sel.payslipNumber(), sel.employeeName(), sel.month(), sel.year()), "Anular");
+        if (!confirmed) {
+            return;
+        }
+        UIHelper.runWithProgress(owner, "A anular recibo…",
+                () -> owner.hrApiClient.cancelPayslip(sel.id()),
+                ignored -> afterChange.run(), owner::showActionError);
+    }
+
+    /**
      * Closes the payroll month. A month already paid, remitted to the State and booked stops accepting
      * new payslips, since each new payslip threw off the already-declared withholding.
      */

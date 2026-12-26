@@ -623,16 +623,21 @@ export default function PosPage() {
                 </div>
                 {discountAuthorization && <div className="text-xs text-emerald-600"><HiOutlineCheckCircle className="mr-1 inline" />Desconto autorizado por gerente</div>}
               </div>
+              {/* Below lg the catalogue sits above the cart, so a sticky bar would stay inside the cart card and leave the
+                  screen while browsing products: it is fixed to the bottom of the screen instead (the spacer keeps the end
+                  of the page reachable). On lg it is part of the cart column. */}
               {/* harness-allow: UI-04 barra de cobrança do POS: dois botões grandes lado a lado também no telemóvel */}
-              <div className="safe-bottom sticky bottom-0 z-10 grid grid-cols-2 gap-2 border-t border-hairline bg-surface px-3 py-3 shadow-[0_-6px_16px_-8px_rgb(0_0_0/0.15)] lg:static lg:border-0 lg:pt-0 lg:shadow-none">
+              <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-2 border-t border-hairline bg-surface px-3 py-3 shadow-[0_-6px_16px_-8px_rgb(0_0_0/0.15)] lg:static lg:z-auto lg:border-0 lg:pt-0 lg:shadow-none">
                 <Button variant="outline" size="lg" icon={<HiOutlinePauseCircle />} onClick={suspendSale} disabled={!cart.length}>Espera</Button>
                 <Button variant="outline" size="lg" icon={<HiOutlineXMark />} onClick={clearCart} disabled={!cart.length}>Limpar</Button>
                 <Button variant="success" size="lg" loading={busy} disabled={!cart.length || !session} onClick={() => startCheckout()} className="col-span-2 h-14 text-lg">
-                  Finalizar Venda (F10)
+                  Finalizar Venda<span className="hidden lg:inline"> (F10)</span>
+                  {cart.length > 0 && <span className="lg:hidden"> · {fmtMoney(totals.total)}</span>}
                 </Button>
               </div>
             </section>
           </div>
+          <div aria-hidden className="h-40 lg:hidden" />
 
           <div className="mt-3 hidden flex-wrap gap-x-4 gap-y-1 text-xs text-muted lg:flex">
             {shortcutsFor(canChange).slice(0, 15).map(([k, d]) => <span key={k}><kbd className="font-mono font-semibold text-slate-700 dark:text-slate-300">{k}</kbd> {d}</span>)}

@@ -74,8 +74,8 @@ public class SecurityInterceptor implements HandlerInterceptor {
                 portalLoginPolicy.requireCompanyRole(role); // PG-06
             }
             if (!ApiRolePolicy.allows(role, request.getMethod(), uri)) {
-                response.sendError(HttpServletResponse.SC_FORBIDDEN,
-                        "Sem permissão para aceder a esta área com o perfil actual.");
+                JsonErrorResponses.write(response, HttpServletResponse.SC_FORBIDDEN, "PERMISSION_DENIED",
+                        PermissionDenialMessage.forRequest(request.getMethod(), uri));
                 return false;
             }
             CurrentUserContext.setCurrentUser(user.getUsername(), role);
