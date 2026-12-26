@@ -43,6 +43,12 @@ public class RecurringPeriodBiller {
             return null;
         }
         LocalDate period = contract.getNextBillingDate();
+        if (contract.getEndDate() != null && period.isAfter(contract.getEndDate()) && !contract.isAutoRenew()) {
+            // The period starts after the contract ended: nothing to bill, the contract is over.
+            contract.setStatus(ContractStatus.EXPIRED);
+            contractRepository.save(contract);
+            return null;
+        }
         Invoice invoice = invoicer.invoicePeriod(contract);
         RecurringBillingLog log = newLog(contract, period, "SUCCESS",
                 "Fatura " + invoice.getInvoiceNumber() + " do período de " + period + ".");

@@ -88,7 +88,7 @@ public final class RecurringContractsOperationsCoordinator {
 
         if (dialog.showDialog()) {
             ContractStatus chosen = (ContractStatus) statusCombo.getSelectedItem();
-            if (feedback != null) feedback.show(FeedbackType.SUCCESS, "Estado do contrato alterado para " + (chosen != null ? chosen.name() : ""));
+            if (feedback != null) feedback.show(FeedbackType.SUCCESS, "Estado do contrato alterado para " + (chosen != null ? chosen.label() : ""));
             if (reload != null) reload.run();
         }
     }

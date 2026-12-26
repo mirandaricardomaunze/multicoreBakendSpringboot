@@ -42,16 +42,11 @@ public class WorkSheetService {
 
     private final WorkSheetRepository workSheetRepository;
     private final SupportTicketRepository ticketRepository;
-    private final ProductCommandService productCommandService;
-    private final ProductLookup productLookup;
+    private final SupportProductProvisioner supportProducts;
     private final ComercialService comercialService;
     private final CompanyLookup companyLookup;
     private final WarehouseLookup warehouseLookup;
 
-    public static final String LABOUR_SKU = "SERV-TEC";
-    public static final String PARTS_SKU = "PECAS-SUP";
-    public static final BigDecimal PARTS_UNIT_PRICE = BigDecimal.ONE;
-    public static final BigDecimal DEFAULT_HOURLY_RATE = new BigDecimal("45.00");
 
     public WorkSheetService(
             WorkSheetRepository workSheetRepository,
@@ -64,8 +59,7 @@ public class WorkSheetService {
     ) {
         this.workSheetRepository = workSheetRepository;
         this.ticketRepository = ticketRepository;
-        this.productCommandService = productCommandService;
-        this.productLookup = productLookup;
+        this.supportProducts = new SupportProductProvisioner(productLookup, productCommandService, companyLookup);
         this.comercialService = comercialService;
         this.companyLookup = companyLookup;
         this.warehouseLookup = warehouseLookup;
@@ -214,34 +208,12 @@ public class WorkSheetService {
         ws.setTotalValue(labour.add(ws.getPartsCost()).setScale(2, RoundingMode.HALF_UP));
     }
 
-    public Product internalProduct(Long companyId, String sku, String name, BigDecimal unitPrice,
-                                   String description) {
-        Product product = productLookup.findBySkuForCompany(sku, companyId)
-                .orElseGet(() -> {
-                    Product created = new Product();
-                    created.setSku(sku);
-                    created.setName(name);
-                    created.setUnitPrice(unitPrice);
-                    created.setDescription(description);
-                    created.getCompanies().add(companyLookup.reference(companyId));
-                    created.setStockTracked(false);
-                    return created;
-                });
-
-        if (product.isStockTracked()) {
-            product.setStockTracked(false);
-        }
-        return productCommandService.saveProduct(product);
-    }
-
     public Product labourProduct(Long companyId) {
-        return internalProduct(companyId, LABOUR_SKU, "Serviço Técnico Especializado",
-                DEFAULT_HOURLY_RATE, "Mão de obra técnica de suporte (preço = tarifa horária)");
+        return supportProducts.labour(companyId);
     }
 
     public Product partsProduct(Long companyId) {
-        return internalProduct(companyId, PARTS_SKU, "Materiais e Peças de Reposição",
-                PARTS_UNIT_PRICE, "Peças e materiais utilizados na assistência (quantidade = valor em MT)");
+        return supportProducts.parts(companyId);
     }
 
     public WorkSheetDTO toDTO(WorkSheet ws) {
