@@ -67,7 +67,7 @@ public class HrPayslipLifecycleService {
                 "Recibo %s de %s aprovado por %s, líquido %s",
                 saved.getPayslipNumber(), saved.getEmployee().getName(),
                 CurrentUserContext.getUsername(), saved.getNetPay()));
-        return HrPayslipIssuanceService.payslipToDTO(saved);
+        return PayslipMapper.toDTO(saved);
     }
 
     public PayslipDTO markPayslipPaid(Long id) {
@@ -102,12 +102,12 @@ public class HrPayslipLifecycleService {
                 saved.getEmployee().getName(), saved.getPaymentDate(),
                 saved.getBaseSalary().add(saved.getAllowances()).add(saved.getOvertime()).add(HrPayslipIssuanceService.orZero(saved.getSalesBonus())),
                 saved.getAbsenceDeduction(), saved.getIrpsDeduction(), saved.getInssDeduction(),
-                saved.getEmployerInss(), saved.getOtherDeductions(), saved.getNetPay(), cash));
+                saved.getEmployerInss(), saved.getOtherDeductions(), saved.getNetPay(), cash, saved.getIrpsRefund()));
 
         auditLogService.logCurrent("PAYSLIP_PAID", String.format(
                 "Recibo %s pago a %s, líquido %s",
                 saved.getPayslipNumber(), saved.getEmployee().getName(), saved.getNetPay()));
-        return HrPayslipIssuanceService.payslipToDTO(saved);
+        return PayslipMapper.toDTO(saved);
     }
 
     public PayslipDTO cancelPayslip(Long id) {
@@ -128,7 +128,7 @@ public class HrPayslipLifecycleService {
         }
         auditLogService.logCurrent("PAYSLIP_CANCEL", String.format(
                 "Recibo %s cancelado (%s)", saved.getPayslipNumber(), saved.getEmployee().getName()));
-        return HrPayslipIssuanceService.payslipToDTO(saved);
+        return PayslipMapper.toDTO(saved);
     }
 
     public List<PayslipDTO> getAllPayslips() {
@@ -139,7 +139,7 @@ public class HrPayslipLifecycleService {
                     .filter(p -> selfId != null && selfId.equals(p.getEmployee().getId()))
                     .toList();
         }
-        return payslips.stream().map(HrPayslipIssuanceService::payslipToDTO).collect(Collectors.toList());
+        return payslips.stream().map(PayslipMapper::toDTO).collect(Collectors.toList());
     }
 
     public Payslip loadPayslipForPrint(Long id) {

@@ -120,4 +120,10 @@ public class HRPayrollApiClient {
         return clientFactory.authenticatedClient()
                 .get("/api/hr/payroll/cost/" + year + "/" + month, PayrollCostDTO.class);
     }
+
+    /** IRPS over-withheld with the old configuration: report, and approval of the refunds. */
+    public List<IrpsRegularizationRowDTO> getIrpsRegularization() { return clientFactory.authenticatedClient().getList("/api/hr/irps-regularization", IrpsRegularizationRowDTO.class); }
+    public void approveIrpsRefunds(List<Long> payslipIds) {
+        clientFactory.authenticatedClient().post("/api/hr/irps-regularization/approve", new ApproveIrpsRefundsRequest(payslipIds), IrpsRegularizationRowDTO[].class);
+    }
 }

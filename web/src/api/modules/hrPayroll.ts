@@ -1,7 +1,7 @@
 /** Espelha desktop/client/HRPayrollApiClient.java (recibos, períodos, subsídios legais, retenções). */
 import { http } from '@/api/http';
 import type {
-  BankPaymentFileDTO, CreatePayslipRequest, PayrollCostDTO, PayrollLiabilityDTO, PayrollPeriodDTO, PayrollRunDTO,
+  BankPaymentFileDTO, CreatePayslipRequest, IrpsRegularizationRowDTO, PayrollCostDTO, PayrollLiabilityDTO, PayrollPeriodDTO, PayrollRunDTO,
   PayslipDTO, ThirteenthMonthDTO, TreasuryAccountDTO, VacationAllowanceDTO,
 } from '@/contracts/generated';
 
@@ -34,4 +34,8 @@ export const hrPayrollApi = {
   accruePayrollLiabilities: (year: number, month: number) =>
     http.post<PayrollLiabilityDTO[]>(`/api/hr/payroll/liabilities/accrue/${year}/${month}`),
   getPayrollCost: (year: number, month: number) => http.get<PayrollCostDTO>(`/api/hr/payroll/cost/${year}/${month}`),
+
+  getIrpsRegularization: () => http.get<IrpsRegularizationRowDTO[]>('/api/hr/irps-regularization'),
+  approveIrpsRefunds: (payslipIds: number[]) =>
+    http.post<IrpsRegularizationRowDTO[]>('/api/hr/irps-regularization/approve', { payslipIds }),
 };

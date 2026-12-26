@@ -53,6 +53,10 @@ public class PayslipCompensationTableRenderer {
                 .add(payslip.getAbsenceDeduction())
                 .add(payslip.getOtherDeductions());
         line(table, "Total de Descontos", total, true);
+        // Returned, not deducted: it raises the net pay (approved IRPS regularisation of earlier months).
+        if (payslip.getIrpsRefund() != null && payslip.getIrpsRefund().signum() > 0) {
+            line(table, "Devolução de IRPS retido a mais (meses anteriores)", payslip.getIrpsRefund(), false);
+        }
         line(table, "INSS Patronal (informativo)", payslip.getEmployerInss(), false);
         return table;
     }

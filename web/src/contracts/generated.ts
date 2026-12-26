@@ -290,6 +290,11 @@ export interface ApproveBonusRequest {
   justification?: string | null;
 }
 
+/** mz/multicore/erp/modules/hr/dto/ApproveIrpsRefundsRequest.java */
+export interface ApproveIrpsRefundsRequest {
+  payslipIds?: number[] | null;
+}
+
 /** mz/multicore/erp/modules/inventory/dto/ApproveWasteRequest.java */
 export interface ApproveWasteRequest {
   approved: boolean;
@@ -3093,6 +3098,23 @@ export interface InvoiceLineDTO {
 export type InvoiceStatus = 'DRAFT' | 'PENDING_APPROVAL' | 'PENDING_DISCOUNT_APPROVAL' | 'APPROVED' | 'PARTIALLY_PAID' | 'REJECTED' | 'PAID' | 'CANCELLED';
 export const InvoiceStatusValues = ['DRAFT', 'PENDING_APPROVAL', 'PENDING_DISCOUNT_APPROVAL', 'APPROVED', 'PARTIALLY_PAID', 'REJECTED', 'PAID', 'CANCELLED'] as const;
 
+/** mz/multicore/erp/modules/hr/dto/IrpsRegularizationRowDTO.java */
+export interface IrpsRegularizationRowDTO {
+  payslipId?: number | null;
+  payslipNumber?: string | null;
+  employeeId?: number | null;
+  employeeName?: string | null;
+  year: number;
+  month: number;
+  taxableIncome?: number | null;
+  dependents: number;
+  withheld?: number | null;
+  due?: number | null;
+  difference?: number | null;
+  status?: string | null;
+  refundPayslipNumber?: string | null;
+}
+
 /** mz/multicore/erp/modules/pickup/dto/IssuePickupLineRequest.java */
 export interface IssuePickupLineRequest {
   invoiceLineId?: number | null;
@@ -4122,6 +4144,7 @@ export interface PayslipDTO {
   status?: string | null;
   paymentDate?: string | null;
   notes?: string | null;
+  irpsRefund?: number | null;
 }
 
 /** mz/multicore/erp/modules/pickup/dto/PendingPickupStockDTO.java */

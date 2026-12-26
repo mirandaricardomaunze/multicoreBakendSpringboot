@@ -43,6 +43,7 @@ Criar ou confirmar:
 | RH-23 | Mapa fiscal | Gerar mapa INSS/IRPS do mês | Totais por colaborador, **via API + PDF** | ✅ (endpoint + PDF + botão) |
 | RH-24 | Config | Editar escalão IRPS / taxa INSS | Persistido e aplicado, **via API/UI** | ✅ (endpoints GET/POST + UI) |
 | RH-25 | Tenant | Utilizador de outra empresa lê RH | Acesso negado (403) | ✅ |
+| RH-26 | Fiscal | IRPS de 2026 retido a mais com a configuração antiga | Relatório com a diferença; devolução só após aprovação, no próximo recibo; cancelar liberta; lançamento equilibrado (débito 2421) | ✅ (`IrpsRegularizationHttpScenarioTest`) |
 
 ## Estado dos testes automatizados
 

@@ -115,6 +115,8 @@ public class HRApiClient {
     public PayrollLiabilityDTO deliverPayrollLiability(Long id, String ref) { return payrollApiClient.deliverPayrollLiability(id, ref); }
     public List<PayrollLiabilityDTO> accruePayrollLiabilities(int year, int month) { return payrollApiClient.accruePayrollLiabilities(year, month); }
     public PayrollCostDTO getPayrollCost(int year, int month) { return payrollApiClient.getPayrollCost(year, month); }
+    public List<IrpsRegularizationRowDTO> getIrpsRegularization() { return payrollApiClient.getIrpsRegularization(); }
+    public void approveIrpsRefunds(List<Long> payslipIds) { payrollApiClient.approveIrpsRefunds(payslipIds); }
 
     // ─── Despesas, Horas Extras, Políticas, Deduções e Termo ─────────────────
     public List<ExpenseClaimDTO> getAllExpenses() { return expensesAndBenefitsApiClient.getAllExpenses(); }

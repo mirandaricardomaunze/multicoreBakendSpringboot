@@ -183,6 +183,7 @@ final class AuditActionCatalog {
             entry("PAYROLL_DEDUCTION_DEACTIVATE", "Desconto salarial: desactivação"),
             entry("PAYROLL_LIABILITY_DELIVERED", "Retenção: entregue ao Estado"),
             entry("PAYSLIP_ISSUE", "Recibo de salário: emissão"),
+            entry("IRPS_REFUND_APPROVE", "Imposto retido a mais no salário: devolução aprovada"),
             entry("PAYSLIP_APPROVE", "Recibo de salário: aprovação"),
             entry("PAYSLIP_CANCEL", "Recibo de salário: anulação"),
             entry("PAYSLIP_PAID", "Recibo de salário: pago"),

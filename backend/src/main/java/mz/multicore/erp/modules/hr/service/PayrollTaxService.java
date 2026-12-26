@@ -38,17 +38,8 @@ public class PayrollTaxService {
         PayrollTaxConfig config = applicableConfig(employee.getCompany().getId(), period);
         BigDecimal gross = money(employee.getBaseSalary().add(orZero(allowances)).add(orZero(overtime)));
         BigDecimal taxable = gross;
-        PayrollIrpsBracket bracket = config.getBrackets().stream()
-                .filter(b -> taxable.compareTo(b.getLowerBound()) >= 0)
-                .filter(b -> b.getUpperBound() == null || taxable.compareTo(b.getUpperBound()) <= 0)
-                .findFirst()
-                .orElseThrow(() -> new BusinessRuleException("A configuração fiscal não possui escalão IRPS para este rendimento."));
-
-        BigDecimal irps = taxable.multiply(bracket.getRate())
-                .subtract(bracket.getFixedDeduction())
-                .subtract(bracket.getDependentDeduction().multiply(BigDecimal.valueOf(employee.getDependentsCount())))
-                .subtract(config.dependentReduction(employee.getDependentsCount()));
-        irps = money(irps.max(BigDecimal.ZERO));
+        PayrollIrpsBracket bracket = bracket(config, taxable);
+        BigDecimal irps = irpsFor(config, taxable, employee.getDependentsCount());
         BigDecimal employeeInss = money(gross.multiply(config.getEmployeeInssRate()));
         BigDecimal employerInss = money(gross.multiply(config.getEmployerInssRate()));
         BigDecimal net = money(gross.subtract(irps).subtract(employeeInss));
@@ -78,6 +69,24 @@ public class PayrollTaxService {
         BigDecimal employerInss = lines.stream().map(PayrollFiscalSummaryDTO.PayrollFiscalLineDTO::employerInss).reduce(BigDecimal.ZERO, BigDecimal::add);
         return new PayrollFiscalSummaryDTO(year, month, gross, taxable, irps, employeeInss, employerInss,
                 employeeInss.add(employerInss), lines);
+    }
+
+    /** IRPS withheld on {@code taxable} with {@code dependents}, under {@code config}; never negative. */
+    public static BigDecimal irpsFor(PayrollTaxConfig config, BigDecimal taxable, int dependents) {
+        PayrollIrpsBracket bracket = bracket(config, taxable);
+        BigDecimal irps = taxable.multiply(bracket.getRate())
+                .subtract(bracket.getFixedDeduction())
+                .subtract(bracket.getDependentDeduction().multiply(BigDecimal.valueOf(dependents)))
+                .subtract(config.dependentReduction(dependents));
+        return irps.max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    private static PayrollIrpsBracket bracket(PayrollTaxConfig config, BigDecimal taxable) {
+        return config.getBrackets().stream()
+                .filter(b -> taxable.compareTo(b.getLowerBound()) >= 0)
+                .filter(b -> b.getUpperBound() == null || taxable.compareTo(b.getUpperBound()) <= 0)
+                .findFirst()
+                .orElseThrow(() -> new BusinessRuleException("A configuração fiscal não possui escalão IRPS para este rendimento."));
     }
 
     private PayrollTaxConfig applicableConfig(Long companyId, LocalDate date) {

@@ -53,6 +53,7 @@ public class HrPayslipIssuanceService {
     private final PayrollPeriodService payrollPeriodService;
     private final SalesGoalBonusLookup salesGoalBonusLookup;
     private final SalesGoalBonusCommandService salesGoalBonusCommands;
+    private final IrpsRefundApplication irpsRefunds;
 
     public HrPayslipIssuanceService(
             EmployeeRepository employeeRepository, PayslipRepository payslipRepository,
@@ -62,7 +63,8 @@ public class HrPayslipIssuanceService {
             @Lazy OvertimeValuationService overtimeValuationService, SalaryHistoryService salaryHistoryService,
             @Lazy PayrollDeductionService payrollDeductionService, PayrollPeriodService payrollPeriodService,
             @Lazy SalesGoalBonusLookup salesGoalBonusLookup,
-            @Lazy SalesGoalBonusCommandService salesGoalBonusCommands) {
+            @Lazy SalesGoalBonusCommandService salesGoalBonusCommands,
+            @Lazy IrpsRefundApplication irpsRefunds) {
         this.employeeRepository = employeeRepository;
         this.payslipRepository = payslipRepository;
         this.absenceRepository = absenceRepository;
@@ -78,6 +80,7 @@ public class HrPayslipIssuanceService {
         this.payrollPeriodService = payrollPeriodService;
         this.salesGoalBonusLookup = salesGoalBonusLookup;
         this.salesGoalBonusCommands = salesGoalBonusCommands;
+        this.irpsRefunds = irpsRefunds;
     }
 
     public PayslipDTO createPayslip(CreatePayslipRequest request) {
@@ -123,10 +126,11 @@ public class HrPayslipIssuanceService {
             salesGoalBonusCommands.settleOnPayslip(approvedBonuses, saved);
         }
         saved = applyCommittedDeductions(saved);
+        if (irpsRefunds != null && irpsRefunds.applyTo(saved)) saved = payslipRepository.save(saved);
         auditLogService.logCurrent("PAYSLIP_ISSUE", String.format(
                 "Recibo %s emitido para %s (%d/%d), líquido %s",
                 saved.getPayslipNumber(), employee.getName(), request.month(), request.year(), saved.getNetPay()));
-        return payslipToDTO(saved);
+        return PayslipMapper.toDTO(saved);
     }
 
     public PayrollRunDTO processMonthlyPayroll(int year, int month) {
@@ -271,24 +275,10 @@ public class HrPayslipIssuanceService {
         BigDecimal gross = p.getBaseSalary().add(p.getAllowances()).add(p.getOvertime()).add(orZero(p.getSalesBonus()));
         BigDecimal deductions = p.getIrpsDeduction().add(p.getInssDeduction())
                 .add(p.getOtherDeductions()).add(p.getAbsenceDeduction());
-        return gross.subtract(deductions);
+        return gross.subtract(deductions).add(orZero(p.getIrpsRefund()));
     }
 
     public static BigDecimal orZero(BigDecimal v) {
         return v == null ? BigDecimal.ZERO : v;
-    }
-
-    public static PayslipDTO payslipToDTO(Payslip p) {
-        BigDecimal gross = p.getBaseSalary().add(p.getAllowances()).add(p.getOvertime()).add(orZero(p.getSalesBonus()));
-        BigDecimal totalDeductions = p.getIrpsDeduction().add(p.getInssDeduction())
-                .add(p.getOtherDeductions()).add(p.getAbsenceDeduction());
-        return new PayslipDTO(
-                p.getId(), p.getPayslipNumber(), p.getEmployee().getId(), p.getEmployee().getName(),
-                p.getEmployee().getDepartment(), p.getYear(), p.getMonth(), p.getBaseSalary(),
-                p.getAllowances(), p.getOvertime(), orZero(p.getSalesBonus()), p.getIrpsDeduction(),
-                p.getInssDeduction(), p.getEmployerInss(), p.getTaxableIncome(), p.getOtherDeductions(),
-                p.getAbsenceDeduction(), gross, totalDeductions, p.getNetPay(), p.getStatus(),
-                p.getPaymentDate(), p.getNotes()
-        );
     }
 }
