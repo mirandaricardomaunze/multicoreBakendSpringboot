@@ -144,7 +144,7 @@ public final class ProductionOrderOperationsCoordinator {
                                            List<ProductDTO> cachedProducts,
                                            InlineFeedbackPanel feedback,
                                            Runnable onSuccess) {
-        JPanel panel = new JPanel(new GridLayout(4, 1, 10, 10));
+        JPanel panel = new JPanel(new GridLayout(5, 1, 10, 10));
         panel.setOpaque(false);
         panel.setBorder(new EmptyBorder(Spacing.SM, Spacing.SM, Spacing.SM, Spacing.SM));
 
@@ -163,7 +163,9 @@ public final class ProductionOrderOperationsCoordinator {
         cancelBtn.setIcon(UIHelper.icon("fas-times", 14));
         cancelBtn.setEnabled(order.status() != ProductionOrderStatus.COMPLETED && order.status() != ProductionOrderStatus.CANCELLED);
 
+        ProducedQuantityField produced = new ProducedQuantityField(order.plannedQuantity(), completeBtn.isEnabled());
         panel.add(startBtn);
+        panel.add(produced.row());
         panel.add(completeBtn);
         panel.add(labelsBtn);
         panel.add(cancelBtn);
@@ -189,7 +191,7 @@ public final class ProductionOrderOperationsCoordinator {
 
         completeBtn.addActionListener(e -> {
             try {
-                productionApiClient.completeOrder(order.id(), order.plannedQuantity());
+                productionApiClient.completeOrder(order.id(), produced.require());
                 feedback.show(FeedbackType.SUCCESS, "Ordem " + order.orderNumber() + " concluída! Stock do produto acabado e CIP apurados.");
                 dialog.close();
                 if (onSuccess != null) onSuccess.run();

@@ -184,7 +184,10 @@ public final class ManufacturingPanel extends JPanel {
         for (ProductionOrderDTO o : currentOrders) {
             if (o.status() == ProductionOrderStatus.IN_PROGRESS) inProgress++;
             if (o.status() == ProductionOrderStatus.COMPLETED) completed++;
-            totalCost = totalCost.add(o.totalProductionCost() != null ? o.totalProductionCost() : BigDecimal.ZERO);
+            // Only completed orders have a real (apurado) cost; the others carry an estimate.
+            if (o.status() == ProductionOrderStatus.COMPLETED && o.totalProductionCost() != null) {
+                totalCost = totalCost.add(o.totalProductionCost());
+            }
 
             String startStr = o.startDate() != null ? o.startDate().format(DATE_FMT) : "—";
             String endStr = o.completionDate() != null ? o.completionDate().format(DATE_FMT) : "—";

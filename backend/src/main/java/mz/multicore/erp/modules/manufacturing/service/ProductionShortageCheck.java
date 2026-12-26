@@ -9,7 +9,10 @@ import mz.multicore.erp.modules.manufacturing.model.ProductionOrderLine;
 
 import java.math.BigDecimal;
 
-/** Checks every raw material before a production order consumes anything, so a shortage never leaves it half done. */
+/**
+ * Checks every raw material before a production order consumes anything, so a shortage never leaves it half done.
+ * Compares the stock with the quantity each line is about to consume (set from the quantity produced).
+ */
 final class ProductionShortageCheck {
 
     private ProductionShortageCheck() {
@@ -22,9 +25,11 @@ final class ProductionShortageCheck {
             if (!line.getComponentProduct().isStockTracked()) continue;
             BigDecimal available = stockLookup.findForReservation(line.getComponentProduct().getId(), warehouseId)
                     .map(Stock::getQuantity).orElse(BigDecimal.ZERO);
-            if (available.compareTo(line.getPlannedQuantity()) < 0) {
+            BigDecimal needed = line.getConsumedQuantity() != null && line.getConsumedQuantity().signum() > 0
+                    ? line.getConsumedQuantity() : line.getPlannedQuantity();
+            if (available.compareTo(needed) < 0) {
                 throw new BusinessRuleException("Falta " + line.getComponentProduct().getName() + ": a ordem precisa de "
-                        + DisplayNumbers.qty(line.getPlannedQuantity()) + " e há " + DisplayNumbers.qty(available)
+                        + DisplayNumbers.qty(needed) + " e há " + DisplayNumbers.qty(available)
                         + " em " + order.getSourceWarehouse().getName() + ".");
             }
         }
