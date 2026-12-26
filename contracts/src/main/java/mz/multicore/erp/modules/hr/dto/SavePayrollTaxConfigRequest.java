@@ -19,7 +19,9 @@ public record SavePayrollTaxConfigRequest(
         @NotNull @PositiveOrZero BigDecimal employeeInssRate,
         @NotNull @PositiveOrZero BigDecimal employerInssRate,
         @Size(max = 4_000) String legalBasis,
-        @NotEmpty @Size(max = 2_000) List<@Valid BracketRequest> brackets
+        @NotEmpty @Size(max = 2_000) List<@Valid BracketRequest> brackets,
+        /** Reduction of the withheld tax for 1, 2, 3 and 4 or more dependents (art. 65-A); empty = none. */
+        @Size(max = 4) List<@NotNull @PositiveOrZero BigDecimal> dependentReductions
 ) {
     public record BracketRequest(
             @NotNull @PositiveOrZero BigDecimal lowerBound,

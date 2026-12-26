@@ -46,7 +46,8 @@ public class PayrollTaxService {
 
         BigDecimal irps = taxable.multiply(bracket.getRate())
                 .subtract(bracket.getFixedDeduction())
-                .subtract(bracket.getDependentDeduction().multiply(BigDecimal.valueOf(employee.getDependentsCount())));
+                .subtract(bracket.getDependentDeduction().multiply(BigDecimal.valueOf(employee.getDependentsCount())))
+                .subtract(config.dependentReduction(employee.getDependentsCount()));
         irps = money(irps.max(BigDecimal.ZERO));
         BigDecimal employeeInss = money(gross.multiply(config.getEmployeeInssRate()));
         BigDecimal employerInss = money(gross.multiply(config.getEmployerInssRate()));
