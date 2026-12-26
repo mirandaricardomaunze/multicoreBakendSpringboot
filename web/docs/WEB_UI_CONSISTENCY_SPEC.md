@@ -65,7 +65,8 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
 - **UI-11** Tabela e detalhe do registo escolhido lado a lado só a partir de `xl`: abaixo disso o detalhe fica por
   baixo da tabela e, numa janela baixa, fora de vista. A grelha leva o `ref` de `useRevealDetail(selectedId)`
   (`components/ui/reveal.ts`): ao escolher uma linha, o detalhe desliza para a vista quando começa abaixo do ecrã
-  (Talho, Consignação, Levantamentos, Listas de preços, Variantes, Agenda de encomendas, Subscrições; 2026-12-26).
+  (Talho, Consignação, Levantamentos, Listas de preços, Variantes, Agenda de encomendas, Subscrições, Obras;
+  2026-12-26). Vale para as duas formas da grelha: colunas medidas (`xl:grid-cols-[…]`) e metades (`xl:grid-cols-2`).
 
 ## §6 Texto e ícones
 - Textos em PT-MZ (ortografia pré-1990: Acção, Actualizar, Seleccione). Códigos de enum traduzidos por `lib/enumLabels`.

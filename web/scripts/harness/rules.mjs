@@ -204,7 +204,7 @@ export const RULES = [
         if (!f.rel.startsWith('pages/')) continue;
         f.lines.forEach((l, i) => {
           // A master-detail grid: two columns only from xl/2xl, so below that the detail sits under the table.
-          if (/className="grid\b[^"]*\b2?xl:grid-cols-\[/.test(l) && /selectedKey=/.test(f.text) && !/ref=\{\w+\}/.test(l)) {
+          if (/className="grid\b[^"]*\b2?xl:grid-cols-(\[|2\b)/.test(l) && /selectedKey=/.test(f.text) && !/ref=\{\w+\}/.test(l)) {
             report(this, f, i + 1, 'grelha tabela + detalhe sem ref de useRevealDetail — num ecrã estreito o detalhe fica fora de vista');
           }
         });
