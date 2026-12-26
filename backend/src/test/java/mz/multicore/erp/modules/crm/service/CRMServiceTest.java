@@ -90,7 +90,7 @@ class CRMServiceTest {
         });
         when(productRepository.save(any(Product.class))).thenAnswer(i -> {
             Product p = i.getArgument(0);
-            if (p.getId() == null) p.setId("SERV-TEC".equals(p.getSku()) ? 900L : 901L);
+            if (p.getId() == null) p.setId(p.getSku().startsWith("SERV-TEC") ? 900L : 901L);
             return p;
         });
         when(companyRepository.getReferenceById(COMPANY)).thenReturn(company());
