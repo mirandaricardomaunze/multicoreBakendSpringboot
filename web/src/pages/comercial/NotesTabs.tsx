@@ -227,7 +227,8 @@ function DebitNoteForm({ open, onClose }: { open: boolean; onClose: () => void }
     if (lines.some((l) => !l.description.trim())) throw new Error('Descrição da linha não pode estar vazia.');
     return comercialDebitNotesApi.create({
       invoiceId: Number(invoiceId), reason, description: desc.trim() || null,
-      lines: lines.map((l) => ({ description: l.description.trim(), amount: toNum(l.amount), taxRate: toNum(l.taxRate) })),
+      // The IVA column is a percentage (16), as everywhere else; the server takes the fraction (0,16).
+      lines: lines.map((l) => ({ description: l.description.trim(), amount: toNum(l.amount), taxRate: Number((toNum(l.taxRate) / 100).toFixed(6)) })),
     });
   }, { success: (n) => `${docRef('Nota', n.noteNumber)} emitida; pendente de aprovação.`, invalidate: [['comercial', 'debit-notes']], onSuccess: () => { setInvoiceId(''); onClose(); } });
   const set = (i: number, p: Partial<(typeof lines)[number]>) => setLines(lines.map((l, j) => (j === i ? { ...l, ...p } : l)));
@@ -245,12 +246,12 @@ function DebitNoteForm({ open, onClose }: { open: boolean; onClose: () => void }
         <h4 className="text-sm font-semibold">Linhas</h4>
         <Button size="sm" variant="outline" icon={<HiOutlinePlus />} onClick={() => setLines([...lines, { description: '', amount: '0', taxRate: '0' }])}>Adicionar linha</Button>
       </div>
-      <LinesTable headers={['Descrição', 'Valor', 'IVA (0.16)', 'Total', '']}
+      <LinesTable headers={['Descrição', 'Valor', 'IVA (%)', 'Total', '']}
         rows={lines.map((l, i) => [
           <Input key="d" value={l.description} onChange={(e) => set(i, { description: e.target.value })} />,
           <Input key="a" type="number" step="0.01" className="w-32" value={l.amount} onChange={(e) => set(i, { amount: e.target.value })} />,
-          <Input key="t" type="number" step="0.01" min={0} max={1} className="w-24" value={l.taxRate} onChange={(e) => set(i, { taxRate: e.target.value })} />,
-          fmtMoney(toNum(l.amount) * (1 + toNum(l.taxRate))),
+          <Input key="t" type="number" step="1" min={0} max={99} className="w-24" value={l.taxRate} onChange={(e) => set(i, { taxRate: e.target.value })} />,
+          fmtMoney(toNum(l.amount) * (1 + toNum(l.taxRate) / 100)),
           <Button key="r" size="xs" variant="ghost" icon={<HiOutlineTrash className="text-red-500" />} onClick={() => setLines(lines.filter((_, j) => j !== i))} />])} />
     </Modal>
   );
