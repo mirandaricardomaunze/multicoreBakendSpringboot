@@ -61,6 +61,8 @@ class SupportProductProvisioner {
         if (product.isStockTracked()) {
             product.setStockTracked(false);
         }
+        // The work sheet sets the price (labour at the rate of the work date): price lists do not apply.
+        product.setPriceFromDocument(true);
         return productCommandService.saveProduct(product);
     }
 }

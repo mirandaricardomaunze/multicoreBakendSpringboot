@@ -55,41 +55,9 @@ public final class RecurringContractsOperationsCoordinator {
         }.execute();
     }
 
+    /** Status change and renewal of one contract: see {@link RecurringContractStatusDialog}. */
     public static void manageContractStatus(Component parent, RecurringContractApiClient client,
                                             RecurringContractDTO selected, InlineFeedbackPanel feedback, Runnable reload) {
-        if (selected == null) return;
-
-        JComboBox<ContractStatus> statusCombo = UIHelper.createComboBox(
-                new ContractStatus[]{ContractStatus.ACTIVE, ContractStatus.SUSPENDED, ContractStatus.CANCELLED},
-                status -> switch (status) {
-                    case ACTIVE -> "Activar Contrato (Em Vigor)";
-                    case SUSPENDED -> "Suspender Contrato";
-                    case CANCELLED -> "Cancelar Contrato";
-                    default -> status.name();
-                }
-        );
-        statusCombo.setSelectedItem(selected.status());
-
-        JPanel form = UIHelper.createDialogForm("Novo Estado *:", statusCombo);
-        ModernFormDialog dialog = new ModernFormDialog(
-                SwingUtilities.getWindowAncestor(parent),
-                "Gestão do Contrato",
-                "fas-file-contract",
-                "Seleccione a acção desejada para o contrato " + selected.contractNumber(),
-                form
-        );
-
-        dialog.setOnSave(() -> {
-            ContractStatus newStatus = (ContractStatus) statusCombo.getSelectedItem();
-            if (newStatus != null && newStatus != selected.status()) {
-                client.updateStatus(selected.id(), newStatus);
-            }
-        });
-
-        if (dialog.showDialog()) {
-            ContractStatus chosen = (ContractStatus) statusCombo.getSelectedItem();
-            if (feedback != null) feedback.show(FeedbackType.SUCCESS, "Estado do contrato alterado para " + (chosen != null ? chosen.label() : ""));
-            if (reload != null) reload.run();
-        }
+        RecurringContractStatusDialog.show(parent, client, selected, feedback, reload);
     }
 }

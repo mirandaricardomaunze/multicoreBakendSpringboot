@@ -88,6 +88,13 @@ public class Product extends BaseEntity {
     @Column(name = "stock_tracked", nullable = false)
     private boolean stockTracked = true;
 
+    /**
+     * System product whose price is set by the document that issues it, not by the product or a price list: the CRM
+     * labour line is billed at the hourly rate of the work date, frozen on the work sheet. Not editable on screen.
+     */
+    @Column(name = "price_from_document", nullable = false, columnDefinition = "boolean default false not null")
+    private boolean priceFromDocument;
+
     /** Perecível: compras e entradas manuais de stock exigem data de validade do lote. */
     @Column(name = "tracks_expiry", nullable = false, columnDefinition = "boolean default false not null")
     private boolean tracksExpiry = false;
