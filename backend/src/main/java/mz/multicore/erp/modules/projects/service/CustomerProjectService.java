@@ -7,6 +7,7 @@ import mz.multicore.erp.modules.audit.service.AuditLogService;
 import mz.multicore.erp.modules.comercial.model.Client;
 import mz.multicore.erp.modules.comercial.model.Invoice;
 import mz.multicore.erp.modules.comercial.model.Order;
+import mz.multicore.erp.modules.comercial.model.OrderStatus;
 import mz.multicore.erp.modules.comercial.service.ClientLookup;
 import mz.multicore.erp.modules.comercial.service.OrderLookup;
 import mz.multicore.erp.modules.comercial.service.InvoiceLookup;
@@ -135,7 +136,7 @@ public class CustomerProjectService {
     public ProjectStatementDTO statement(Long companyId, Long projectId) {
         CustomerProject project = requireProject(companyId, projectId);
         List<ProjectStatementLineDTO> lines = statementLines(project);
-        BigDecimal ordered = lines.stream().map(ProjectStatementLineDTO::orderTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal ordered = orderedTotal(lines);
         BigDecimal invoiced = lines.stream().map(l -> nz(l.invoiceTotal())).reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal outstanding = lines.stream().map(l -> nz(l.outstanding())).reduce(BigDecimal.ZERO, BigDecimal::add);
         return new ProjectStatementDTO(toDto(project, lines), lines, ordered, invoiced, outstanding);
@@ -162,10 +163,16 @@ public class CustomerProjectService {
     }
 
     private static CustomerProjectDTO toDto(CustomerProject p, List<ProjectStatementLineDTO> lines) {
-        BigDecimal ordered = lines.stream().map(ProjectStatementLineDTO::orderTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal ordered = orderedTotal(lines);
         BigDecimal outstanding = lines.stream().map(l -> nz(l.outstanding())).reduce(BigDecimal.ZERO, BigDecimal::add);
         return new CustomerProjectDTO(p.getId(), p.getClient().getId(), p.getClient().getName(), p.getCode(), p.getName(),
                 p.getAddress(), p.getContact(), p.isActive(), lines.size(), ordered, outstanding);
+    }
+
+    /** What the client ordered for the site: a cancelled order stays on the statement but no longer counts. */
+    private static BigDecimal orderedTotal(List<ProjectStatementLineDTO> lines) {
+        return lines.stream().filter(l -> !OrderStatus.is(l.orderStatus(), OrderStatus.CANCELLED))
+                .map(ProjectStatementLineDTO::orderTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private static BigDecimal nz(BigDecimal value) {
