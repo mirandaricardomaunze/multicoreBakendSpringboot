@@ -13,6 +13,7 @@ import {
   Badge, Button, Card, Checkbox, DataTable, ErrorState, Input, KpiCard, KpiGrid, Loading, Modal, PageHeader, Select, Tabs, useTab, type Column, ActionMenu, FilterBar,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { sectorProductionPlanApi } from '@/api/modules/sectorProductionPlan';
 import { companyId, requestKey, sectorLookups } from '@/api/modules/sectorLookups';
 import type { BillOfMaterialsDTO, MaterialRequirementDTO, ProductionPlanDTO, ProductionPlanLineDTO, ProductionRunDTO } from '@/contracts/generated';
@@ -32,6 +33,8 @@ interface Row { bomId: number; productName: string; bomName: string; planned: st
 
 export default function PlanoProducaoPage() {
   const [tab, setTab] = useTab('plan');
+  // A seller only reads the plan (SellerWritePolicy) and never sees production cost.
+  const canChange = useCanChangeRecords();
   const [date, setDate] = useState(today());
   const warehouses = useSalesWarehouses();
   const [warehouseId, setWarehouseId] = useState<number | null>(null);
@@ -61,7 +64,7 @@ export default function PlanoProducaoPage() {
         <KpiCard label="Receitas no plano" hint="Produtos a fazer hoje" tone="blue" icon={<HiOutlineClipboardDocumentList />} value={busy ? '…' : fmtInt(lines.length)} />
         <KpiCard label="Produzido" hint="Unidades tiradas do forno" tone="green" icon={<HiOutlineCheckCircle />} value={busy ? '…' : fmtNumber(sum(lines, (l) => l.producedQty))} />
         <KpiCard label="Por produzir" hint="Ainda falta fazer" tone="amber" icon={<HiOutlineClock />} value={busy ? '…' : fmtNumber(sum(lines, (l) => l.remainingQty))} />
-        <KpiCard label="Custo produzido" hint="Ingredientes e mão-de-obra" tone="slate" icon={<HiOutlineBanknotes />} value={busy ? '…' : fmtMoney(p?.producedCost)} />
+        {canChange && <KpiCard label="Custo produzido" hint="Ingredientes e mão-de-obra" tone="slate" icon={<HiOutlineBanknotes />} value={busy ? '…' : fmtMoney(p?.producedCost)} />}
       </KpiGrid>
 
       <Card className="mb-4">
@@ -106,6 +109,7 @@ export default function PlanoProducaoPage() {
 function PlanTab({ plan, date, warehouseId, warehouseName, recipes, open }: {
   plan: ProductionPlanDTO; date: string; warehouseId: number; warehouseName: string; recipes: BillOfMaterialsDTO[]; open: boolean;
 }) {
+  const canChange = useCanChangeRecords();
   const lines = plan.lines ?? [];
   const [rows, setRows] = useState<Row[]>(() => lines.map((l) => ({
     bomId: l.bomId!, productName: l.productName ?? '', bomName: l.bomName ?? '', planned: l.plannedQty != null ? String(l.plannedQty) : '',
@@ -155,21 +159,21 @@ function PlanTab({ plan, date, warehouseId, warehouseName, recipes, open }: {
     { key: 'suggested', header: 'Sugerido', align: 'right', render: (r) => qty(suggested.get(r.bomId)) },
     {
       key: 'planned', header: 'Planeado', align: 'right', sortable: false, render: (r) => (
-        <Input value={r.planned} disabled={!open} inputMode="decimal" className="w-24 text-right" onClick={(e) => e.stopPropagation()}
+        <Input value={r.planned} disabled={!open || !canChange} inputMode="decimal" className="w-24 text-right" onClick={(e) => e.stopPropagation()}
           onChange={(e) => setRows(rows.map((x) => (x.bomId === r.bomId ? { ...x, planned: e.target.value } : x)))} />
       ),
     },
     { key: 'produced', header: 'Produzido', align: 'right', render: (r) => qty(lineByBom.get(r.bomId)?.producedQty ?? 0) },
     { key: 'remaining', header: 'Falta', align: 'right', render: (r) => qty(lineByBom.get(r.bomId)?.remainingQty ?? parseNum(r.planned) ?? 0) },
     { key: 'leftover', header: 'Sobra', align: 'right', render: (r) => qty(lineByBom.get(r.bomId)?.leftoverQty ?? 0) },
-    { key: 'cost', header: 'Custo/un.', align: 'right', render: (r) => fmtMoney(lineByBom.get(r.bomId)?.lastUnitCost) },
+    ...(canChange ? [{ key: 'cost', header: 'Custo/un.', align: 'right', render: (r) => fmtMoney(lineByBom.get(r.bomId)?.lastUnitCost) } as Column<Row>] : []),
   ];
 
   return (
     <>
       <DataTable columns={columns} rows={rows} rowKey={(r) => r.bomId} selectedKey={selectedBom} onRowClick={(r) => setSelectedBom(r.bomId)}
         search={false} pageSize={100}
-        toolbar={<>
+        toolbar={canChange && <>
           <ActionMenu label="Acções">
             <Button variant="outline" icon={<HiOutlineLightBulb />} disabled={!open} loading={suggest.isPending}
               title="Média vendida no mesmo dia da semana nas últimas 4 semanas" onClick={() => suggest.mutate()}>Sugerir pelas Vendas</Button>
@@ -302,6 +306,7 @@ function NeedsTab({ rows, loading }: { rows: MaterialRequirementDTO[]; loading: 
 }
 
 function RunsTab({ rows }: { rows: ProductionRunDTO[] }) {
+  const canChange = useCanChangeRecords();
   const time = (v: string | null | undefined) => (v ? new Date(v).toLocaleTimeString('pt-PT') : '');
   const columns: Column<ProductionRunDTO>[] = [
     { key: 'createdAt', header: 'Hora', render: (r) => time(r.createdAt) },
@@ -309,21 +314,24 @@ function RunsTab({ rows }: { rows: ProductionRunDTO[] }) {
     { key: 'quantity', header: 'Quantidade', align: 'right', render: (r) => qty(r.quantity) },
     { key: 'batchNumber', header: 'Lote' },
     { key: 'expirationDate', header: 'Validade', render: (r) => fmtDate(r.expirationDate) },
-    { key: 'totalCost', header: 'Custo total', align: 'right', render: (r) => fmtMoney(r.totalCost) },
-    { key: 'unitCost', header: 'Custo/un.', align: 'right', render: (r) => fmtMoney(r.unitCost) },
+    ...(canChange ? [
+      { key: 'totalCost', header: 'Custo total', align: 'right', render: (r) => fmtMoney(r.totalCost) },
+      { key: 'unitCost', header: 'Custo/un.', align: 'right', render: (r) => fmtMoney(r.unitCost) },
+    ] as Column<ProductionRunDTO>[] : []),
     { key: 'createdBy', header: 'Por' },
   ];
   return <Card title="Apontamentos do dia" bodyClassName="p-0"><DataTable columns={columns} rows={rows} /></Card>;
 }
 
 function RecipesTab({ rows, loading }: { rows: BillOfMaterialsDTO[]; loading: boolean }) {
+  const canChange = useCanChangeRecords();
   const columns: Column<BillOfMaterialsDTO>[] = [
     { key: 'bomCode', header: 'Código' },
     { key: 'name', header: 'Receita' },
     { key: 'finishedProductName', header: 'Produto' },
     { key: 'baseQuantity', header: 'Rende', align: 'right', render: (b) => qty(b.baseQuantity) },
     { key: 'items', header: 'Ingredientes', align: 'right', value: (b) => b.items?.length ?? 0, render: (b) => fmtInt(b.items?.length ?? 0) },
-    { key: 'totalEstimatedCost', header: 'Custo estimado', align: 'right', render: (b) => fmtMoney(b.totalEstimatedCost) },
+    ...(canChange ? [{ key: 'totalEstimatedCost', header: 'Custo estimado', align: 'right', render: (b) => fmtMoney(b.totalEstimatedCost) } as Column<BillOfMaterialsDTO>] : []),
   ];
   return (
     <Card title="Receitas (fichas técnicas)" bodyClassName="p-0">

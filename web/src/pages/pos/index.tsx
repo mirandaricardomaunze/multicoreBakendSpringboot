@@ -13,6 +13,7 @@ import {
 } from 'react-icons/hi2';
 import { Badge, Button, Checkbox, ConfirmDialog, Input, Kbd, Modal, PageHeader, Select, Spinner } from '@/components/ui';
 import { useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { errorText } from '@/api/http';
 import { posApi } from '@/api/modules/pos';
 import { isManagerRole, useActiveRole, useSession } from '@/auth/session';
@@ -26,7 +27,7 @@ import {
 import { suspendedStore, type SuspendedSale } from './suspended';
 import { PaymentDialog } from './PaymentDialog';
 import { BlindCloseDialog, CashMovementDialog, OpenSessionDialog, SessionHistoryDialog, ShiftHandoverDialog } from './CashDialogs';
-import { DiscountDialog, ImportQuotationDialog, QuantityDialog, ShortcutHelpDialog, SuspendedSalesDialog, SHORTCUTS } from './CartDialogs';
+import { CHANGE_ONLY_SHORTCUTS, DiscountDialog, ImportQuotationDialog, QuantityDialog, ShortcutHelpDialog, SuspendedSalesDialog, shortcutsFor } from './CartDialogs';
 import { SalesHistory } from './SalesHistory';
 import { useSensitivePrint } from './SensitivePrint';
 
@@ -40,6 +41,8 @@ export default function PosPage() {
   const companyId = activeCompanyId ?? 0;
   const role = useActiveRole();
   const isManager = isManagerRole(role);
+  // A seller sells but never returns a sale nor moves cash in or out of the drawer (SellerWritePolicy, 2026-12-26).
+  const canChange = useCanChangeRecords();
   const { print, dialog: printDialog } = useSensitivePrint();
 
   const [view, setView] = useState<'sale' | 'history'>('sale');
@@ -358,6 +361,7 @@ export default function PosPage() {
     if (/^F\d{1,2}$/.test(e.key)) {
       e.preventDefault();
       if (anyDialog) return;
+      if (!canChange && CHANGE_ONLY_SHORTCUTS.has(e.key)) return;
       switch (e.key) {
         case 'F1': setDialog('help'); break;
         case 'F2': setView('sale'); setTimeout(() => searchRef.current?.focus()); break;
@@ -418,7 +422,7 @@ export default function PosPage() {
                 <div className="absolute right-0 z-30 mt-1 w-64 rounded-lg border border-hairline bg-surface py-1 shadow-lg"
                   onMouseLeave={() => setCashMenu(false)}>
                   {[
-                    { label: 'Movimento de caixa (F9)', icon: <HiOutlineArrowsRightLeft />, on: () => setDialog('movement'), needs: true },
+                    ...(canChange ? [{ label: 'Movimento de caixa (F9)', icon: <HiOutlineArrowsRightLeft />, on: () => setDialog('movement'), needs: true }] : []),
                     { label: 'Passagem de turno', icon: <HiOutlineUser />, on: () => setDialog('handover'), needs: true },
                     { label: 'Histórico de fechos (Z)', icon: <HiOutlineClock />, on: () => setDialog('history'), needs: false },
                     { label: 'Atalhos de teclado (F1)', icon: <HiOutlineQuestionMarkCircle />, on: () => setDialog('help'), needs: false },
@@ -564,7 +568,7 @@ export default function PosPage() {
                 <span className="text-xs text-muted">{cart.length} {cart.length === 1 ? 'linha' : 'linhas'} · {fmtQty(totals.units)} un</span>
                 <div className="ml-auto flex gap-1">
                   <Button size="sm" variant="ghost" icon={<HiOutlineArrowDownTray />} onClick={() => setDialog('quotation')} title="Importar cotação (F7)">Cotação</Button>
-                  <Button size="sm" variant="ghost" icon={<HiArrowUturnLeft />} onClick={() => setView('history')} title="Devolução (F8)">Devolução</Button>
+                  {canChange && <Button size="sm" variant="ghost" icon={<HiArrowUturnLeft />} onClick={() => setView('history')} title="Devolução (F8)">Devolução</Button>}
                 </div>
               </div>
               <div className="max-h-[46vh] min-h-[200px] flex-1 overflow-y-auto lg:max-h-none lg:min-h-0">
@@ -631,7 +635,7 @@ export default function PosPage() {
           </div>
 
           <div className="mt-3 hidden flex-wrap gap-x-4 gap-y-1 text-xs text-muted lg:flex">
-            {SHORTCUTS.slice(0, 15).map(([k, d]) => <span key={k}><kbd className="font-mono font-semibold text-slate-700 dark:text-slate-300">{k}</kbd> {d}</span>)}
+            {shortcutsFor(canChange).slice(0, 15).map(([k, d]) => <span key={k}><kbd className="font-mono font-semibold text-slate-700 dark:text-slate-300">{k}</kbd> {d}</span>)}
           </div>
         </>
       )}
@@ -646,7 +650,7 @@ export default function PosPage() {
       <ImportQuotationDialog open={dialog === 'quotation'} onClose={() => setDialog(null)} companyId={companyId} onImport={(q) => importQuotation(q)} />
       <SuspendedSalesDialog open={dialog === 'suspended'} onClose={() => setDialog(null)} sales={suspended} onResume={resumeSale}
         onDiscard={(s) => { suspendedStore.remove(s.id); setSuspended(suspendedStore.forCompany(companyId)); }} />
-      <ShortcutHelpDialog open={dialog === 'help'} onClose={() => setDialog(null)} />
+      <ShortcutHelpDialog open={dialog === 'help'} onClose={() => setDialog(null)} canChange={canChange} />
       <PaymentDialog open={dialog === 'payment'} total={totals.total} accountId={accountId ? Number(accountId) : null} companyId={companyId}
         onClose={() => setDialog(null)} onConfirm={(p) => void submitSale([p], client ? null : clientSearch.trim())} />
       <QuantityDialog item={qtyItem} onClose={() => setQtyItem(null)}

@@ -12,6 +12,7 @@ import {
   Badge, Button, Card, ConfirmDialog, DataTable, FormGrid, Input, Modal, ReasonDialog, SearchInput, Select, StatusBadge, type Column, SelectionBar, FilterBar,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { errorText } from '@/api/http';
 import { activeCompanyId } from '@/api/modules/comercialCore';
 import { comercialQuotationsApi } from '@/api/modules/comercialQuotations';
@@ -32,6 +33,8 @@ const INV = [['comercial', 'quotations'], ['comercial', 'orders'], ['comercial',
 
 export default function QuotationsTab({ lookups }: { lookups: CommercialLookups }) {
   const list = useApi(['comercial', 'quotations'], comercialQuotationsApi.getQuotationsByCompany);
+  // A seller creates quotations and converts them into orders, but never changes, decides or cancels one (2026-12-26).
+  const canChange = useCanChangeRecords();
   const [q, setQ] = useState('');
   const [bu, setBu] = useState('');
   const [status, setStatus] = useState('');
@@ -101,6 +104,7 @@ export default function QuotationsTab({ lookups }: { lookups: CommercialLookups 
           <SelectionBar inline primary={<Button size="sm" variant="primary" disabled={dis || !open} icon={<HiOutlineArrowsRightLeft />} onClick={() => setConfirm('convert')}>Converter em Encomenda</Button>} label={sel ? <>Seleccionada: <b>{sel.quotationNumber}</b> {sel.expired && <Badge tone="red">Caducada</Badge>}</> : 'Seleccione uma cotação na tabela.'}>
             <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlinePrinter />} onClick={() => setPrintFmt(true)}>Imprimir</Button>
             <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlinePencil />} onClick={() => void openSelected()}>Editar / Consultar</Button>
+            {canChange && <>
             <Button size="sm" variant="outline" disabled={dis || s !== 'DRAFT'} icon={<HiOutlinePaperAirplane />} onClick={() => run('send')}>Marcar como enviada</Button>
             <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineCalendarDays />} onClick={() => setExtend(today())}>Estender validade</Button>
             <span className="mx-1 h-5 w-px bg-slate-300 dark:bg-slate-600" />
@@ -108,6 +112,7 @@ export default function QuotationsTab({ lookups }: { lookups: CommercialLookups 
             <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineCheck />} onClick={() => run('accept')}>Aceite pelo cliente</Button>
             <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineNoSymbol />} onClick={() => setConfirm('cancel')}>Cancelar cotação</Button>
             <Button size="sm" variant="success" disabled={dis} icon={<HiOutlineBanknotes />} onClick={() => setConfirm('invoice')}>Converter em Fatura</Button>
+            </>}
           </SelectionBar>
       </>}>
         <SearchInput value={q} onChange={setQ} placeholder="Nº cotação, cliente ou NUIT…" className="w-64" />
@@ -143,7 +148,9 @@ export default function QuotationsTab({ lookups }: { lookups: CommercialLookups 
 
 function QuotationEditor({ lookups, loaded, onClose }: { lookups: CommercialLookups; loaded: QuotationDTO | null; onClose: () => void }) {
   const { clients, products, warehouses } = lookups;
-  const editable = !loaded || loaded.status === 'DRAFT';
+  // A seller saves a new quotation but only views a saved one (the server refuses the change).
+  const canChange = useCanChangeRecords();
+  const editable = !loaded || (canChange && loaded.status === 'DRAFT');
   const [clientId, setClientId] = useState(loaded?.clientId ? String(loaded.clientId) : '');
   const [walkIn, setWalkIn] = useState(loaded?.walkInName ?? '');
   const [warehouseId, setWarehouseId] = useState(loaded?.warehouseId ? String(loaded.warehouseId) : String(warehouses[0]?.id ?? ''));
@@ -195,7 +202,8 @@ function QuotationEditor({ lookups, loaded, onClose }: { lookups: CommercialLook
         {editable && <Button loading={save.isPending} onClick={() => save.mutate()}>{loaded ? 'Guardar alterações' : 'Guardar Cotação'}</Button>}
       </div>
       {!editable && <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-200">
-        Depois do envio, a cotação fica apenas para consulta. Use as operações próprias do estado.</div>}
+        {canChange ? 'Depois do envio, a cotação fica apenas para consulta. Use as operações próprias do estado.'
+          : 'O seu perfil só consulta as cotações gravadas. Para as alterar, peça a um Gestor ou Administrador.'}</div>}
       <Card>
         <FormGrid>
           <Select label="Cliente" value={clientId} disabled={!editable} options={clientOptions(clients)} onChange={(e) => setClientId(e.target.value)} />

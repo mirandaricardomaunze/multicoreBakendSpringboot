@@ -6,6 +6,7 @@ import {
 } from 'react-icons/hi2';
 import { Badge, Button, ConfirmDialog, DataTable, Input, Modal, ReasonDialog, SearchInput, Select, type Column, type Tone } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { openBlob } from '@/api/http';
 import { crmApi } from '@/api/modules/crm';
 import type { CrmSupportTicketDTO, WorkSheetDTO } from '@/contracts/generated';
@@ -21,6 +22,8 @@ function wsStatus(ws: WorkSheetDTO): { label: string; tone: Tone } {
 export function WorkSheetsTab({ worksheets, tickets, loading, onRefresh }: {
   worksheets: WorkSheetDTO[]; tickets: CrmSupportTicketDTO[]; loading: boolean; onRefresh: () => void;
 }) {
+  // A seller reads and prints work sheets; registering, correcting, voiding and billing stay with management (SellerWritePolicy).
+  const canChange = useCanChangeRecords();
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
   const [period, setPeriod] = useState('');
@@ -77,7 +80,7 @@ export function WorkSheetsTab({ worksheets, tickets, loading, onRefresh }: {
       render: (w) => (
         <div className="flex justify-end gap-1">
           <Button size="xs" variant="ghost" icon={<HiOutlinePrinter />} title="Imprimir PDF" loading={print.isPending && print.variables?.id === w.id} onClick={() => print.mutate(w)} />
-          {!w.voided && !w.isBilled && (
+          {canChange && !w.voided && !w.isBilled && (
             <>
               <Button size="xs" variant="ghost" icon={<HiOutlinePencil />} title="Corrigir" onClick={() => editable(w, 'corrigida') && setEditing(w)} />
               <Button size="xs" variant="ghost" icon={<HiOutlineNoSymbol className="text-red-600" />} title="Anular" onClick={() => editable(w, 'anulada') && setVoiding(w)} />
@@ -99,8 +102,8 @@ export function WorkSheetsTab({ worksheets, tickets, loading, onRefresh }: {
               options={[{ value: '', label: 'Todos os estados' }, { value: 'Por faturar', label: 'Por faturar' }, { value: 'Faturada', label: 'Faturada' }, { value: 'Anulada', label: 'Anulada' }]} />
             <Select value={period} onChange={(e) => setPeriod(e.target.value)} options={PERIOD_OPTIONS} className="w-40" />
             <Button variant="outline" size="sm" icon={<HiOutlineArrowPath />} onClick={onRefresh}>Actualizar</Button>
-            <Button variant="outline" size="sm" icon={<HiOutlineBanknotes />} onClick={() => setRateOpen(true)}>Tarifa/hora</Button>
-            <Button variant="success" size="sm" icon={<HiOutlinePlus />} onClick={startRegister}>Registar Folha de Obra</Button>
+            {canChange && <Button variant="outline" size="sm" icon={<HiOutlineBanknotes />} onClick={() => setRateOpen(true)}>Tarifa/hora</Button>}
+            {canChange && <Button variant="success" size="sm" icon={<HiOutlinePlus />} onClick={startRegister}>Registar Folha de Obra</Button>}
           </>
         } />
 

@@ -119,6 +119,21 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
   (`timeoutMs` por pedido quando for preciso). Ao esgotar: 408, sem repetição automática; leitura → "Sem resposta do
   servidor. Verifique a ligação…"; gravação → "A operação pode ter sido registada: confirme na lista antes de a repetir."
 
+## §14 Permissões por perfil (decisão do responsável, 2026-12-26)
+- O servidor é a fonte da regra (`ApiRolePolicy` + `SellerWritePolicy`, docs/API_ROLE_POLICY_COVERAGE_SPEC.md); o ecrã
+  só não oferece o que seria recusado.
+- **Página fora do menu do perfil** (endereço escrito à mão, link antigo): `ModuleRoute` mostra "Sem permissão para
+  ver esta página" e o nome do módulo, sem abrir a página. Não há zeros nem "Sem registos" de pedidos recusados.
+  Um módulo do menu desligado no perfil de actividade da empresa diz que não está activo.
+- **Botões:** o Vendedor só vê as acções de criar que o servidor lhe permite (venda no POS, cotação nova e conversão
+  em encomenda, encomenda nova, cliente novo, guia de levantamento); editar, apagar, cancelar, anular, aprovar,
+  faturar e movimentos de caixa ficam escondidos (`useCanChangeRecords()` em `hooks/useAccess.ts`). Nos módulos
+  sectoriais e no CRM o Vendedor só consulta.
+- **Custos:** o servidor não envia o preço de compra nem custos a quem não é Gestor; as colunas de custo não aparecem
+  ao Vendedor.
+- **Recusa (403):** a mensagem do servidor é mostrada tal como vem: "Sem permissão. O seu perfil não pode <acção>.
+  Peça a um Gestor ou Administrador."
+
 ## §9 Excepções
 Uma excepção tem de ser explícita e justificada na linha anterior:
 `{/* harness-allow: UI-04 barra de cobrança do POS: dois botões lado a lado também no telemóvel */}`

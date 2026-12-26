@@ -23,6 +23,14 @@ export function useIsManager(): boolean {
 export function useIsSeller(): boolean {
   return useActiveRole() === 'SELLER';
 }
+/**
+ * Whether the profile may change, delete, cancel, void or approve records (decision 2026-12-26). A seller only
+ * creates sales documents (POS sale, quotation and its conversion to an order, order, new client, pick-up slip): the
+ * server refuses everything else (SellerWritePolicy), so those buttons are not shown to a seller.
+ */
+export function useCanChangeRecords(): boolean {
+  return !useIsSeller();
+}
 export function useUsername(): string | null {
   return useSession((s) => s.username) ?? null;
 }

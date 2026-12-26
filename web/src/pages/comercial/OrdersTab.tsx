@@ -15,6 +15,7 @@ import { comercialInvoicesApi } from '@/api/modules/comercialInvoices';
 import { fmtDate, fmtMoney } from '@/lib/format';
 import { statusLabel } from '@/lib/labels';
 import type { InvoiceDTO, OrderDTO, OrderKind } from '@/contracts/generated';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { ChoiceDialog, openPdf, useIsManager, useSensitivePrint, type CommercialLookups } from './shared';
 import { PERIOD_OPTIONS, inPeriod } from '@/lib/period';
 import { ORDER_KIND_LABELS, OrderEditor, isAmendableInSeparation, isEditableOrderStatus } from './OrderEditor';
@@ -35,6 +36,8 @@ const PAGE_SIZE = 50;
 
 export default function OrdersTab({ lookups, onInvoiced }: { lookups: CommercialLookups; onInvoiced?: () => void }) {
   const manager = useIsManager();
+  // A seller places orders but never changes a saved one: the existing order opens read-only (2026-12-26).
+  const canChange = useCanChangeRecords();
   const [page, setPage] = useState(0);
   const list = useApi(['comercial', 'orders', 'page', page], () => comercialOrdersApi.getOrdersPage(page, PAGE_SIZE));
   const [q, setQ] = useState('');
@@ -99,6 +102,7 @@ export default function OrdersTab({ lookups, onInvoiced }: { lookups: Commercial
   const openEditor = async (o: OrderDTO) => {
     try {
       const full = await comercialOrdersApi.getOrderById(o.id!);
+      if (!canChange) return setDetailsId(full.id!);
       if (isAmendableInSeparation(full.status) && manager) return setEditor({ order: full });
       if (!isEditableOrderStatus(full.status)) {
         toast(`Esta encomenda está em "${full.statusLabel ?? statusLabel(full.status)}". ${isAmendableInSeparation(full.status)
@@ -177,7 +181,7 @@ export default function OrdersTab({ lookups, onInvoiced }: { lookups: Commercial
           <Button variant="success" icon={<HiOutlinePlus />} disabled={lookups.warehouses.length === 0} onClick={() => setEditor({ order: null })}>Novo Pedido de Cliente</Button>
           <SelectionBar inline primary={manager ? <Button size="sm" variant="success" disabled={!sel || !canBill(sel)} icon={<HiOutlineBanknotes />} onClick={requireSelected(startBill)}>Faturar Encomenda</Button> : undefined} label={sel ? <>Seleccionada: <b>{sel.orderNumber}</b> <Badge>{ORDER_KIND_LABELS[kind!]}</Badge></> : 'Seleccione uma encomenda na tabela.'}>
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlineDocumentText />} onClick={requireSelected((o) => setDetailsId(o.id!))}>Ver Ficha Completa</Button>
-            <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlinePencil />} onClick={requireSelected((o) => void openEditor(o))}>Editar / Consultar</Button>
+            <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlinePencil />} onClick={requireSelected((o) => void openEditor(o))}>{canChange ? 'Editar / Consultar' : 'Consultar'}</Button>
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlinePrinter />} onClick={requireSelected(printOrder)}>Imprimir PDF</Button>
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlineClock />} onClick={requireSelected(setEvents)}>Histórico operacional</Button>
             {manager && <>

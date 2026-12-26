@@ -5,6 +5,7 @@ import { HiOutlineArrowPath, HiOutlineCheck, HiOutlineNoSymbol, HiOutlinePlus, H
 import {
   Badge, Button, DataTable, DetailList, Input, Modal, ReasonDialog, SearchInput, Select, Textarea, type Column, type Tone, ActionMenu } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { crmApi } from '@/api/modules/crm';
 import { customersApi } from '@/api/modules/customers';
 import type { CrmSupportTicketDTO } from '@/contracts/generated';
@@ -23,6 +24,8 @@ const STATUS_FILTER = [
 ];
 
 export function TicketsTab({ tickets, loading, onRefresh }: { tickets: CrmSupportTicketDTO[]; loading: boolean; onRefresh: () => void }) {
+  // A seller only reads service requests (SellerWritePolicy): opening, assigning and closing them stay with management.
+  const canChange = useCanChangeRecords();
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
   const [priority, setPriority] = useState('');
@@ -58,7 +61,7 @@ export function TicketsTab({ tickets, loading, onRefresh }: { tickets: CrmSuppor
               options={[{ value: '', label: 'Todas as prioridades' }, ...[...PRIORITIES].reverse()]} />
             <Select value={period} onChange={(e) => setPeriod(e.target.value)} options={PERIOD_OPTIONS} className="w-40" />
             <Button variant="outline" size="sm" icon={<HiOutlineArrowPath />} onClick={onRefresh}>Actualizar</Button>
-            <Button variant="success" size="sm" icon={<HiOutlinePlus />} onClick={() => setCreating(true)}>Novo Pedido</Button>
+            {canChange && <Button variant="success" size="sm" icon={<HiOutlinePlus />} onClick={() => setCreating(true)}>Novo Pedido</Button>}
           </>
         } />
       {creating && <NewTicketDialog onClose={() => setCreating(false)} />}
@@ -114,6 +117,7 @@ function NewTicketDialog({ onClose }: { onClose: () => void }) {
 type Transition = { status: 'IN_PROGRESS' | 'RESOLVED' | 'CANCELLED' | 'OPEN'; label: string };
 
 function TicketDialog({ ticket, onClose }: { ticket: CrmSupportTicketDTO; onClose: () => void }) {
+  const canChange = useCanChangeRecords();
   const [priority, setPriority] = useState(ticket.priority ?? 'NORMAL');
   const [technician, setTechnician] = useState(ticket.assignedTechnician ?? '');
   const [prompt, setPrompt] = useState<Transition | null>(null);
@@ -140,7 +144,7 @@ function TicketDialog({ ticket, onClose }: { ticket: CrmSupportTicketDTO; onClos
   return (
     <>
       <Modal open onClose={onClose} title={`Pedido #${ticket.id}`} size="lg"
-        footer={
+        footer={!canChange ? <Button variant="outline" onClick={onClose}>Fechar</Button> : (
           <div className="flex w-full flex-wrap justify-between gap-2">
             <div className="flex flex-wrap gap-2">
               <ActionMenu label="Estado">
@@ -155,7 +159,7 @@ function TicketDialog({ ticket, onClose }: { ticket: CrmSupportTicketDTO; onClos
               <Button loading={update.isPending} onClick={() => update.mutate()}>Gravar Atribuição</Button>
             </div>
           </div>
-        }>
+        )}>
         <div className="space-y-4">
           <p className="text-sm text-muted">{ticket.subject}</p>
           <DetailList items={[
@@ -167,8 +171,8 @@ function TicketDialog({ ticket, onClose }: { ticket: CrmSupportTicketDTO; onClos
             ['Nota de fecho', ticket.closingNote || '—'],
           ]} />
           <div className="form-flow">
-            <Select label="Prioridade" value={priority} onChange={(e) => setPriority(e.target.value)} options={PRIORITIES} />
-            <Input label="Técnico responsável" value={technician} onChange={(e) => setTechnician(e.target.value)} />
+            <Select label="Prioridade" value={priority} disabled={!canChange} onChange={(e) => setPriority(e.target.value)} options={PRIORITIES} />
+            <Input label="Técnico responsável" value={technician} readOnly={!canChange} onChange={(e) => setTechnician(e.target.value)} />
           </div>
           <Textarea label="Descrição" readOnly rows={5} value={ticket.description ?? ''} />
         </div>

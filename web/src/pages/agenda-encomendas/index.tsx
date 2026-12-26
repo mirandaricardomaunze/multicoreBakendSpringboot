@@ -13,6 +13,7 @@ import {
   Badge, Button, Card, DataTable, EmptyState, ErrorState, Input, KpiCard, KpiGrid, Modal, PageHeader, Select, Textarea, type Column, type Tone, ActionMenu, toastWarning, useRevealDetail,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { errorText, openBlob } from '@/api/http';
 import { sectorCustomOrdersApi } from '@/api/modules/sectorCustomOrders';
 import { companyId, sectorLookups } from '@/api/modules/sectorLookups';
@@ -44,6 +45,8 @@ function itemsText(o: CustomOrderDTO): string {
 }
 
 export default function AgendaEncomendasPage() {
+  // A seller reads the agenda and prints the kitchen sheet; scheduling and changing orders stay with management (SellerWritePolicy).
+  const canChange = useCanChangeRecords();
   const [days, setDays] = useState(7);
   const [stage, setStage] = useState('');
   const from = days === 1 ? plusDays(1) : today();
@@ -113,17 +116,21 @@ export default function AgendaEncomendasPage() {
               </>} />
           )}
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button variant="success" icon={<HiOutlineCalendarDays />} title="Dá data, hora e personalização a uma encomenda criada em Pedidos"
-              onClick={() => setScheduling(true)}>Agendar Encomenda</Button>
-            <ActionMenu label="Acções">
-              <Button icon={<HiOutlinePencil />} disabled={!selected}
-                onClick={() => selected && setEditor({ orderId: selected.orderId!, orderNumber: selected.orderNumber ?? '', existing: selected })}>Entrega e Personalização</Button>
-              <Button variant="outline" icon={<HiOutlineFire />} title="Soma os artigos ao plano de produção do dia da entrega"
-                disabled={!selected || selected.sentToPlan || selected.stage === 'DELIVERED'} loading={sendToPlan.isPending}
-                onClick={() => selected && sendToPlan.mutate(selected)}>Enviar para Produção</Button>
-              <Button variant="outline" icon={<HiOutlineQueueList />} disabled={!selected} onClick={() => selected && setStageDialog(selected)}>Mudar Estado</Button>
+            {canChange ? <>
+              <Button variant="success" icon={<HiOutlineCalendarDays />} title="Dá data, hora e personalização a uma encomenda criada em Pedidos"
+                onClick={() => setScheduling(true)}>Agendar Encomenda</Button>
+              <ActionMenu label="Acções">
+                <Button icon={<HiOutlinePencil />} disabled={!selected}
+                  onClick={() => selected && setEditor({ orderId: selected.orderId!, orderNumber: selected.orderNumber ?? '', existing: selected })}>Entrega e Personalização</Button>
+                <Button variant="outline" icon={<HiOutlineFire />} title="Soma os artigos ao plano de produção do dia da entrega"
+                  disabled={!selected || selected.sentToPlan || selected.stage === 'DELIVERED'} loading={sendToPlan.isPending}
+                  onClick={() => selected && sendToPlan.mutate(selected)}>Enviar para Produção</Button>
+                <Button variant="outline" icon={<HiOutlineQueueList />} disabled={!selected} onClick={() => selected && setStageDialog(selected)}>Mudar Estado</Button>
+                <Button variant="outline" icon={<HiOutlinePrinter />} disabled={!selected} loading={printing} onClick={() => selected && printSheet(selected)}>Ficha da Cozinha</Button>
+              </ActionMenu>
+            </> : (
               <Button variant="outline" icon={<HiOutlinePrinter />} disabled={!selected} loading={printing} onClick={() => selected && printSheet(selected)}>Ficha da Cozinha</Button>
-            </ActionMenu>
+            )}
           </div>
         </div>
         <div>
