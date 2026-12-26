@@ -50,12 +50,16 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
 ## §5 Responsividade
 - **UI-04** Grelhas com várias colunas têm sempre prefixo de breakpoint (`grid-cols-1 sm:grid-cols-2`).
 - Tabelas largas: número, cliente, estado e total ficam sempre à vista; as colunas secundárias (impressões, origem,
-  negócio, tipo…) levam `wideOnly` e só aparecem a partir de 1280 px, para não haver colunas fora do ecrã; continuam
+  negócio, tipo…) levam `wideOnly` e só aparecem quando a tabela inteira cabe no cartão (a tabela mede-se: `components/ui/tableFit.ts`,
+  segue o espaço real deixado pelo menu lateral, 2026-12-26), para não haver colunas fora do ecrã; continuam
   na ficha "Ver detalhes". O agente de browser acusa colunas fora do ecrã (`npm run agent -- --viewports=short`,
   janela de 980×535).
 - Cabeçalho e indicadores compactos: `PageHeader` baixo (sem subtítulo abaixo de 700 px de altura) e `KpiGrid` numa só
   linha a partir de 768 px, para a tabela ou o formulário começarem alto num ecrã baixo.
 - Tabelas: lista de cartões abaixo de `md` (título + estado no topo do cartão; outra coluna sobe com `mobileBadge`, sai com `hideOnMobile`); tabelas cruas dentro de `overflow-x-auto`.
+- Grelhas de edição largas por natureza (orçamento com 12 meses): `data-wide-grid` na `<table>`, dentro de
+  `overflow-x-auto`, com a primeira coluna fixa (`sticky left-0`) para não perder a linha ao deslizar; o agente de
+  browser não as conta como colunas fora do ecrã (2026-12-26).
 - `FilterBar` no telemóvel: grelha de duas colunas; pesquisa e campos de texto ocupam a linha inteira.
 - Diálogos: folha inferior no telemóvel, botões sempre visíveis no rodapé.
 - **UI-11** Tabela e detalhe do registo escolhido lado a lado só a partir de `xl`: abaixo disso o detalhe fica por

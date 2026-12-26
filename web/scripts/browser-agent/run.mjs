@@ -48,7 +48,8 @@ const INSPECT = `(() => {
   const main = document.querySelector('main');
   const edge = main ? main.getBoundingClientRect().right : innerWidth;
   document.querySelectorAll('main table').forEach((t) => {
-    if (!t.offsetParent) return;
+    // Editing grids wide by design (12 months) scroll sideways with the first column fixed (spec §5).
+    if (!t.offsetParent || t.hasAttribute('data-wide-grid')) return;
     const out = [...t.querySelectorAll('thead th')].filter((th) => th.offsetParent && th.getBoundingClientRect().right > edge + 2).map((th) => th.textContent.trim() || '(sem título)');
     if (out.length) issues.push('tabela com colunas fora do ecrã: ' + out.join(', '));
   });
@@ -83,7 +84,9 @@ try {
   if (!only) {
     await page.setViewport(ALL_VIEWPORTS.desktop);
     await page.navigate(`${BASE}/`);
-    const menu = await page.evaluate(`[...new Set([...document.querySelectorAll('aside a[href]')].map((a) => new URL(a.href).pathname.split('/')[1]).filter(Boolean))]`).catch(() => []);
+    // The app is served under a base path (/app): strip it so the first segment is the module card.
+    const basePath = new URL(BASE).pathname.replace(/\/$/, '');
+    const menu = await page.evaluate(`[...new Set([...document.querySelectorAll('aside a[href]')].map((a) => new URL(a.href).pathname.slice(${JSON.stringify(basePath)}.length).split('/')[1]).filter(Boolean))]`).catch(() => []);
     if (menu.length) cards.splice(0, cards.length, ...menu.filter((c) => MODULES.includes(c) && c !== 'pos'));
     console.log(`Menu do utilizador: ${cards.length} módulos`);
   }
