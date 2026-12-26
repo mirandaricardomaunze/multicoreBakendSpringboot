@@ -71,7 +71,10 @@ final class HrIrpsRegularizationDialog {
                 if (Boolean.TRUE.equals(model.getValueAt(i, 0))) ids.add(rows.get(i).payslipId());
             }
             if (ids.isEmpty()) throw new IllegalArgumentException("Seleccione pelo menos um recibo por aprovar.");
-            return () -> owner.hrApiClient.approveIrpsRefunds(ids);
+            return () -> {
+                owner.hrApiClient.approveIrpsRefunds(ids);
+                return null;
+            };
         });
         if (dialog.showDialog()) {
             owner.showNotice(FeedbackType.SUCCESS, "Devolução aprovada",
