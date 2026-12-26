@@ -87,10 +87,11 @@ export function BudgetTab() {
       </Card>
       <Card title="Orçamento anual (MT)" bodyClassName="p-0">
         <div className="overflow-x-auto">
-          <table className="min-w-full text-xs">
+          {/* Twelve months do not fit a phone: the grid scrolls sideways with the account column fixed (spec §5). */}
+          <table data-wide-grid className="min-w-full text-xs">
             <thead className="bg-thead uppercase tracking-wide text-muted">
               <tr>
-                <th className="px-2 py-2 text-left">Conta</th><th className="px-2 py-2 text-left">Centro</th>
+                <th className="sticky left-0 z-[1] bg-thead px-2 py-2 text-left">Conta</th><th className="px-2 py-2 text-left">Centro</th>
                 {MONTH_ABBR.map((mn) => <th key={mn} className="px-1 py-2 text-right">{mn}</th>)}
                 <th className="px-2 py-2 text-right">Total</th>
               </tr>
@@ -99,7 +100,7 @@ export function BudgetTab() {
               {rows.length === 0 && <tr><td colSpan={15}><EmptyState title={q.isLoading ? 'A carregar…' : 'Sem orçamento para este ano'} /></td></tr>}
               {rows.map((r) => (
                 <tr key={r.key} onClick={() => setSelected(r.key)} className={cn('cursor-pointer', selected === r.key && 'bg-brand-50 dark:bg-brand-900/20')}>
-                  <td className="whitespace-nowrap px-2 py-1">{r.accountLabel}</td>
+                  <td className={cn('sticky left-0 z-[1] whitespace-nowrap bg-surface px-2 py-1', selected === r.key && 'bg-brand-50 dark:bg-brand-900')}>{r.accountLabel}</td>
                   <td className="whitespace-nowrap px-2 py-1">{r.costCenterLabel}</td>
                   {r.months.map((m, i) => (
                     <td key={i} className="px-0.5 py-1">
@@ -114,7 +115,7 @@ export function BudgetTab() {
             {rows.length > 0 && (
               <tfoot className="bg-thead font-semibold">
                 <tr>
-                  <td className="px-2 py-2" colSpan={2}>Total</td>
+                  <td className="sticky left-0 z-[1] bg-thead px-2 py-2" colSpan={2}>Total</td>
                   {colTotals.map((t, i) => <td key={i} className="px-1 py-2 text-right">{fmtNumber(t)}</td>)}
                   <td className="px-2 py-2 text-right">{fmtNumber(colTotals.reduce((a, b) => a + b, 0))}</td>
                 </tr>

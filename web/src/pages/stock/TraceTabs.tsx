@@ -44,7 +44,7 @@ export function AlertsTab() {
           toolbar={<Select value={expBu} onChange={(e) => setExpBu(e.target.value)} placeholder="Todos os negócios" options={opts(uniq((exp.data ?? []).map((b) => b.businessUnitName)))} />}
           columns={[
             { key: 'sku', header: 'SKU' }, { key: 'productName', header: 'Produto' },
-            { key: 'batchNumber', header: 'Lote', render: (b) => batchNumber(b.batchNumber) }, { key: 'warehouseName', header: 'Armazém' },
+            { key: 'batchNumber', header: 'Lote', wideOnly: true, render: (b) => batchNumber(b.batchNumber) }, { key: 'warehouseName', header: 'Armazém', wideOnly: true },
             { key: 'expirationDate', header: 'Validade', render: (b) => fmtDate(b.expirationDate) },
             { key: 'days', header: 'Dias', align: 'right', value: (b) => (b.expirationDate ? daysUntil(b.expirationDate) : 0) },
             { key: 'quantity', header: 'Qtd', align: 'right', render: (b) => (hidden ? MASK : fmtNumber(b.quantity)) },

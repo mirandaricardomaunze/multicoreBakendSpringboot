@@ -11,6 +11,7 @@ import { Loading, EmptyState } from './feedback';
 import { ActionMenu, flattenActions, isButtonLike, textOf, type BtnLike } from './menu';
 import { detailActions, isActionCol, useRowActions } from './tableRowActions';
 import { RecordDetails } from './details';
+import { useWideColumnsFit } from './tableFit';
 
 /* ───────────────────────── Tabela (DocumentTable + TableFilter) ───────────────────────── */
 
@@ -30,8 +31,6 @@ export interface Column<T> {
   /** Mostra a célula no topo do cartão, ao lado do título (telemóvel). Por omissão: a coluna de estado. */
   mobileBadge?: boolean;
 }
-
-const WIDE_ONLY = 'hidden xl:table-cell';
 
 /** A coluna de estado sobe para o cabeçalho do cartão, para o cartão ficar mais baixo. */
 const isBadgeCol = <T,>(c: Column<T>) => c.mobileBadge ?? (/^(status|estado|state)$/i.test(c.key) || (typeof c.header === 'string' && /^estado$/i.test(c.header)));
@@ -123,6 +122,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, search = true,
   const actionCols = columns.filter((c) => isActionCol(c) && !menuCols.includes(c));
   const shownCols = columns.filter((c) => !menuCols.includes(c));
   const span = shownCols.length;
+  const { box, wideClass } = useWideColumnsFit(shownCols.some((c) => c.wideOnly));
   const showTop = search || toolbar || filters || title || rowMenu;
 
   const emptyNode = empty ?? <EmptyState title={q ? 'Nenhum resultado para a pesquisa.' : 'Sem registos.'} description={q ? 'Experimente outro termo ou limpe a pesquisa.' : undefined} />;
@@ -140,7 +140,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, search = true,
       )}
 
       {/* Tabela — md e acima */}
-      <div className="hidden overflow-x-auto md:block">
+      <div ref={box} className="hidden overflow-x-auto md:block">
         <table className="min-w-full text-sm">
           <thead className="sticky top-0 z-[1] bg-thead">
             <tr className="border-b border-hairline">
@@ -149,7 +149,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, search = true,
                 const on = sort?.key === c.key;
                 return (
                   <th key={c.key} scope="col"
-                    className={cn('whitespace-nowrap px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted', align(c.align), sortable && 'cursor-pointer select-none hover:text-fg', c.wideOnly && WIDE_ONLY)}
+                    className={cn('whitespace-nowrap px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted', align(c.align), sortable && 'cursor-pointer select-none hover:text-fg', c.wideOnly && wideClass)}
                     onClick={() => sortable && setSort((s) => (s?.key === c.key ? { key: c.key, dir: s.dir === 1 ? -1 : 1 } : { key: c.key, dir: 1 }))}>
                     <span className={cn('inline-flex items-center gap-1', c.align === 'right' && 'flex-row-reverse')}>
                       {c.header}
@@ -177,7 +177,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, search = true,
                     i % 2 === 1 && 'bg-zebra/60', tone && TONES[tone].row,
                     clickable && 'cursor-pointer', 'hover:bg-brand-500/[.04]', selected && '!bg-selection')}>
                   {shownCols.map((c, ci) => (
-                    <td key={c.key} className={cn('whitespace-nowrap px-3 text-fg', dense ? 'py-1.5' : 'h-row py-2', align(c.align), c.align === 'right' && 'tabular', ci === 0 && tone && 'relative', c.wideOnly && WIDE_ONLY, c.className)}>
+                    <td key={c.key} className={cn('whitespace-nowrap px-3 text-fg', dense ? 'py-1.5' : 'h-row py-2', align(c.align), c.align === 'right' && 'tabular', ci === 0 && tone && 'relative', c.wideOnly && wideClass, c.className)}>
                       {ci === 0 && tone && <span className={cn('absolute inset-y-1 left-0 w-[3px] rounded-r', TONES[tone].bar)} />}
                       {renderCell(c, row, i)}
                     </td>
