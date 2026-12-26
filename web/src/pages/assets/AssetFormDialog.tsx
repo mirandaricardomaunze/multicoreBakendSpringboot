@@ -30,10 +30,12 @@ export function AssetFormDialog({ onClose }: { onClose: () => void }) {
     if (residual == null) return toast.error('O valor residual deve ser numérico.');
     const rate = parseNumber(f.rate);
     if (rate == null || rate <= 0) return toast.error('A taxa de amortização deve ser maior que zero.');
+    if (rate > 100) return toast.error('A taxa de amortização é uma percentagem até 100 %.');
     const opt = (s: string) => (s.trim() ? s.trim() : null);
     save.mutate({
       assetCode: f.code.trim(), name: f.name.trim(), category: f.category, acquisitionDate: f.date,
-      acquisitionCost: cost, residualValue: residual, annualDepreciationRate: rate,
+      // The form shows a percentage (33,33); the server stores the fraction (0,3333) and refuses anything above 1.
+      acquisitionCost: cost, residualValue: residual, annualDepreciationRate: Number((rate / 100).toFixed(6)),
       serialNumber: opt(f.serial), location: opt(f.location), assignedEmployee: opt(f.employee),
     });
   };

@@ -94,8 +94,10 @@ public final class AssetFormDialog {
             BigDecimal rate;
             try {
                 rate = new BigDecimal(rateField.getText().trim().replace(",", "."));
-                if (rate.compareTo(BigDecimal.ZERO) <= 0) throw new Exception();
-            } catch (Exception ex) { throw FieldValidationException.of(rateField, "A taxa de amortização deve ser maior que zero."); }
+                if (rate.compareTo(BigDecimal.ZERO) <= 0 || rate.compareTo(BigDecimal.valueOf(100)) > 0) throw new Exception();
+            } catch (Exception ex) { throw FieldValidationException.of(rateField, "A taxa de amortização deve ser uma percentagem entre 0 e 100."); }
+            // The field is a percentage (33,33); the server stores the fraction (0,3333) and refuses anything above 1.
+            rate = rate.movePointLeft(2);
 
             AssetCategory cat = (AssetCategory) categoryCombo.getSelectedItem();
             CreateAssetRequest req = new CreateAssetRequest(code, name, cat, acqDate, cost, residual, rate,

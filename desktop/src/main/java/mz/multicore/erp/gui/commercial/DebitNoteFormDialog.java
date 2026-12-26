@@ -33,7 +33,7 @@ public final class DebitNoteFormDialog {
         JTextField description = new JTextField();
         UIHelper.styleTextField(description);
 
-        DefaultTableModel lines = new DefaultTableModel(new String[]{"Descrição", "Valor", "IVA (0.16)"}, 0);
+        DefaultTableModel lines = new DefaultTableModel(new String[]{"Descrição", "Valor", "IVA (%)"}, 0);
         lines.addRow(new Object[]{"Frete adicional", "0", "0"});
         JTable lineTable = new JTable(lines);
         UIHelper.styleTable(lineTable);
@@ -74,7 +74,8 @@ public final class DebitNoteFormDialog {
                 if (text.isEmpty()) throw new IllegalArgumentException("Descrição da linha não pode estar vazia.");
                 requestedLines.add(new CreateDebitNoteLineRequest(text,
                         new BigDecimal(String.valueOf(lines.getValueAt(row, 1)).trim().replace(',', '.')),
-                        new BigDecimal(String.valueOf(lines.getValueAt(row, 2)).trim().replace(',', '.'))));
+                        // The column is a percentage (16); the server takes the fraction (0,16).
+                        new BigDecimal(String.valueOf(lines.getValueAt(row, 2)).trim().replace(',', '.')).movePointLeft(2)));
             }
             if (requestedLines.isEmpty()) throw new IllegalArgumentException("Adicione pelo menos uma linha.");
             String desc = description.getText() == null || description.getText().isBlank() ? null : description.getText().trim();

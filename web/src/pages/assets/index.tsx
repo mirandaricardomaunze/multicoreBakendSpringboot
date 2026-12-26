@@ -13,7 +13,7 @@ import { useAction, useApi } from '@/hooks/api';
 import { useSession } from '@/auth/session';
 import { assetsApi } from '@/api/modules/assets';
 import { AssetCategoryValues, AssetStatusValues, type AssetDTO } from '@/contracts/generated';
-import { fmtDate, fmtMoney } from '@/lib/format';
+import { fmtDate, fmtMoney, fmtNumber } from '@/lib/format';
 import { AssetFormDialog } from './AssetFormDialog';
 import { DepreciationHistoryDialog, RunDepreciationDialog } from './DepreciationDialogs';
 import { CATEGORY, STATUS } from './shared';
@@ -39,7 +39,7 @@ export default function AssetsPage() {
     { key: 'category', header: 'Categoria', wideOnly: true, value: (a) => (a.category ? CATEGORY[a.category].label : '—') },
     { key: 'acquisitionDate', header: 'Data Aquisição', wideOnly: true, render: (a) => fmtDate(a.acquisitionDate) },
     { key: 'acquisitionCost', header: 'Custo Aquisição', align: 'right', render: (a) => fmtMoney(a.acquisitionCost) },
-    { key: 'annualDepreciationRate', header: 'Taxa Anual', wideOnly: true, align: 'right', render: (a) => (a.annualDepreciationRate != null ? `${a.annualDepreciationRate}%` : '—') },
+    { key: 'annualDepreciationRate', header: 'Taxa Anual', wideOnly: true, align: 'right', render: (a) => (a.annualDepreciationRate != null ? `${fmtNumber(a.annualDepreciationRate * 100)}%` : '—') },
     { key: 'accumulatedDepreciation', header: 'Amort. Acumulada', align: 'right', render: (a) => fmtMoney(a.accumulatedDepreciation) },
     { key: 'netBookValue', header: 'Valor Líquido (VLC)', align: 'right', render: (a) => <span className="font-semibold">{fmtMoney(a.netBookValue)}</span> },
     { key: 'location', header: 'Localização', wideOnly: true },

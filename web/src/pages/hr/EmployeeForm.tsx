@@ -35,7 +35,18 @@ export function EmployeeFormModal({ open, employee, onClose }: { open: boolean; 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
   const submit = () => {
     setError(null);
-    if (!f.name?.trim()) { setTab('personal'); return setError('O nome completo é obrigatório.'); }
+    // Same required fields as UpsertEmployeeRequest: each one says what is missing and opens its tab.
+    const missing: Array<[boolean, string, string]> = [
+      [!f.employeeNumber?.trim(), 'personal', 'Indique o número interno do colaborador.'],
+      [!f.name?.trim(), 'personal', 'O nome completo é obrigatório.'],
+      [!f.email?.trim(), 'personal', 'Indique o email do colaborador.'],
+      [!!f.email?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()), 'personal', 'O email do colaborador não é válido.'],
+      [!f.department?.trim(), 'job', 'Indique o departamento do colaborador.'],
+      [!String(f.baseSalary ?? '').trim(), 'job', 'Indique o salário base.'],
+      [!f.hireDate, 'job', 'Indique a data de admissão.'],
+    ];
+    const first = missing.find(([bad]) => bad);
+    if (first) { setTab(first[1]); return setError(first[2]); }
     const t = (s?: string | null) => (s ?? '').trim();
     save.mutate({
       employeeNumber: t(f.employeeNumber), name: t(f.name), email: t(f.email), phone: t(f.phone), photo: f.photo ?? null,
@@ -69,9 +80,9 @@ export function EmployeeFormModal({ open, employee, onClose }: { open: boolean; 
             </div>
           </div>
           <FormGrid>
-            <Input label="Número interno" value={f.employeeNumber ?? ''} onChange={(e) => set('employeeNumber', e.target.value)} />
+            <Input label="Número interno" required value={f.employeeNumber ?? ''} onChange={(e) => set('employeeNumber', e.target.value)} />
             <Input label="Nome completo" required value={f.name ?? ''} onChange={(e) => set('name', e.target.value)} />
-            <Input label="Email" type="email" value={f.email ?? ''} onChange={(e) => set('email', e.target.value)} />
+            <Input label="Email" type="email" required value={f.email ?? ''} onChange={(e) => set('email', e.target.value)} />
             <Input label="Telefone" value={f.phone ?? ''} onChange={(e) => set('phone', e.target.value)} />
             <Input label="NUIT" value={f.taxId ?? ''} onChange={(e) => set('taxId', e.target.value)} />
             <Input label="Nº INSS" value={f.inssNumber ?? ''} onChange={(e) => set('inssNumber', e.target.value)} />
@@ -81,10 +92,10 @@ export function EmployeeFormModal({ open, employee, onClose }: { open: boolean; 
       )}
       {tab === 'job' && (
         <FormGrid>
-          <Input label="Departamento" value={f.department ?? ''} onChange={(e) => set('department', e.target.value)} />
+          <Input label="Departamento" required value={f.department ?? ''} onChange={(e) => set('department', e.target.value)} />
           <Select label="Cargo / perfil" value={f.role ?? 'EMPLOYEE'} onChange={(e) => set('role', e.target.value)} options={ROLE_OPTIONS} />
-          <Input label="Salário base (MT)" inputMode="decimal" value={f.baseSalary} onChange={(e) => set('baseSalary', e.target.value)} />
-          <Input label="Data de admissão" type="date" value={f.hireDate ?? ''} onChange={(e) => set('hireDate', e.target.value)} />
+          <Input label="Salário base (MT)" required inputMode="decimal" value={f.baseSalary} onChange={(e) => set('baseSalary', e.target.value)} />
+          <Input label="Data de admissão" type="date" required value={f.hireDate ?? ''} onChange={(e) => set('hireDate', e.target.value)} />
           <Input label="Fim do contrato (opcional)" type="date" value={f.contractEndDate ?? ''} onChange={(e) => set('contractEndDate', e.target.value)} />
         </FormGrid>
       )}

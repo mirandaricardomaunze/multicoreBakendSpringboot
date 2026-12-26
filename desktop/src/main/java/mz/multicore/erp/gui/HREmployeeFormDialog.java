@@ -102,19 +102,19 @@ final class HREmployeeFormDialog {
 
         JPanel personalForm = UIHelper.createDialogForm(
                 "Fotografia:", photoPanel,
-                "Número Interno:", numberField,
-                "Nome Completo:", nameField,
-                "Email:", emailField,
+                "Número Interno *:", numberField,
+                "Nome Completo *:", nameField,
+                "Email *:", emailField,
                 "Telefone:", phoneField,
                 "NUIT:", taxIdField,
                 "Nº INSS:", inssField,
                 "Dependentes IRPS:", dependentsSpinner
         );
         JPanel employmentForm = UIHelper.createDialogForm(
-                "Departamento:", departmentField,
+                "Departamento *:", departmentField,
                 "Cargo / Perfil:", roleCombo,
-                "Salário Base (MT):", salaryField,
-                "Data de Admissão (yyyy-MM-dd):", hireDateField,
+                "Salário Base (MT) *:", salaryField,
+                "Data de Admissão (yyyy-MM-dd) *:", hireDateField,
                 "Fim do Contrato (opcional):", contractEndField
         );
         JPanel accessForm = UIHelper.createDialogForm(

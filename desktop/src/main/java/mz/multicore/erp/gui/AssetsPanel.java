@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.AssetApiClient;
 import mz.multicore.erp.desktop.client.PrintApiClient;
@@ -186,7 +187,8 @@ public final class AssetsPanel extends JPanel {
             if (a.status() == AssetStatus.ACTIVE || a.status() == AssetStatus.DEPRECIATING) activeCount++;
 
             String dateStr = a.acquisitionDate() != null ? a.acquisitionDate().format(DATE_FMT) : "—";
-            String rateStr = a.annualDepreciationRate() != null ? a.annualDepreciationRate().toPlainString() + "%" : "—";
+            // Stored as a fraction (0,3333): shown as a percentage.
+            String rateStr = a.annualDepreciationRate() != null ? DisplayNumbers.qty(a.annualDepreciationRate().movePointRight(2)) + "%" : "—";
             String catName = a.category() != null ? a.category().label() : "—";
             String statusStr = a.status() != null ? a.status().label() : "—";
 
