@@ -177,12 +177,11 @@ public class ProductionOrderLifecycleService {
         }
         Long sourceWhId = order.getSourceWarehouse() != null ? order.getSourceWarehouse().getId() : null;
         String description = "Ordem de produção " + order.getOrderNumber();
+        ProductionConsumption.scaleToProduced(order, qtyProduced);
+        // Checked against what this completion consumes, not the plan (test report 2026-12-26).
         ProductionShortageCheck.assertAvailable(stockLookup, order);
         BigDecimal actualRawMaterialCost = BigDecimal.ZERO;
         for (ProductionOrderLine line : order.getLines()) {
-            // Decision 2026-12-03: materials follow what was produced; waste is recorded apart, as a write-off.
-            line.setConsumedQuantity(qtyProduced.compareTo(order.getPlannedQuantity()) == 0 ? line.getPlannedQuantity()
-                    : line.getPlannedQuantity().multiply(qtyProduced).divide(order.getPlannedQuantity(), 4, RoundingMode.HALF_UP));
             BigDecimal lineCost = line.getUnitCost().multiply(line.getConsumedQuantity()).setScale(2, RoundingMode.HALF_UP);
             line.setTotalCost(lineCost);
             actualRawMaterialCost = actualRawMaterialCost.add(lineCost);
@@ -192,7 +191,7 @@ public class ProductionOrderLifecycleService {
             }
         }
 
-        BigDecimal totalActualCost = actualRawMaterialCost.add(ProductionCosts.laborAndOverhead(order)).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal totalActualCost = actualRawMaterialCost.add(ProductionCosts.laborAndOverhead(order, qtyProduced)).setScale(2, RoundingMode.HALF_UP);
         if (order.getTargetWarehouse() != null) {
             // The finished product enters at its real cost: its average moves, as in the production plan.
             if (averageCost != null) averageCost.beforeEntry(order.getTargetProduct(), order.getTargetWarehouse(), qtyProduced, totalActualCost);

@@ -3,12 +3,13 @@
  * KPIs, ordens de fabrico (ProductionOrderOperationsCoordinator) e fichas técnicas (BomFormDialog).
  */
 import { useMemo, useState } from 'react';
+import toast from 'react-hot-toast';
 import {
   HiOutlineCog6Tooth, HiOutlinePlus, HiOutlineArrowPath, HiOutlineCheckCircle, HiOutlineClipboardDocumentList,
   HiOutlineCircleStack, HiOutlineWrenchScrewdriver, HiOutlinePlay, HiOutlineXMark, HiOutlineEye,
 } from 'react-icons/hi2';
 import {
-  Badge, Button, ConfirmDialog, DataTable, DetailList, EmptyState, KpiCard, KpiGrid, Modal, PageHeader, Select, Tabs, useTab,
+  Badge, Button, ConfirmDialog, DataTable, DetailList, EmptyState, Input, KpiCard, KpiGrid, Modal, PageHeader, Select, Tabs, useTab,
   type Column, type Tone,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
@@ -46,13 +47,15 @@ export default function ManufacturingPage() {
   const [managing, setManaging] = useState<ProductionOrderDTO | null>(null);
   const [confirm, setConfirm] = useState<'start' | 'complete' | 'cancel' | null>(null);
   const [bomView, setBomView] = useState<BillOfMaterialsDTO | null>(null);
+  const [produced, setProduced] = useState('');
 
   const kpis = useMemo(() => {
     const list = orders.data ?? [];
     return {
       inProgress: list.filter((o) => o.status === 'IN_PROGRESS').length,
       completed: list.filter((o) => o.status === 'COMPLETED').length,
-      totalCost: list.reduce((s, o) => s + (o.totalProductionCost ?? 0), 0),
+      // Only completed orders have a real cost; the others carry an estimate.
+      totalCost: list.filter((o) => o.status === 'COMPLETED').reduce((s, o) => s + (o.totalProductionCost ?? 0), 0),
     };
   }, [orders.data]);
 
@@ -64,7 +67,7 @@ export default function ManufacturingPage() {
   const closeManage = () => { setConfirm(null); setManaging(null); };
   const opInvalidate = { invalidate: [['manufacturing']], onSuccess: closeManage };
   const start = useAction((o: ProductionOrderDTO) => manufacturingApi.startOrder(o.id!), { ...opInvalidate, success: (r) => `Ordem ${r?.orderNumber ?? ''} iniciada.` });
-  const complete = useAction((o: ProductionOrderDTO) => manufacturingApi.completeOrder(o.id!, o.plannedQuantity),
+  const complete = useAction(({ o, qty }: { o: ProductionOrderDTO; qty: number }) => manufacturingApi.completeOrder(o.id!, qty),
     { ...opInvalidate, success: (r) => `Ordem ${r?.orderNumber ?? ''} concluída! Stock do produto acabado e CIP apurados.` });
   const cancel = useAction((o: ProductionOrderDTO) => manufacturingApi.cancelOrder(o.id!), { ...opInvalidate, success: (r) => `Ordem ${r?.orderNumber ?? ''} cancelada.` });
 
@@ -138,7 +141,7 @@ export default function ManufacturingPage() {
             ]} />
             <div className="grid gap-2">
               <Button icon={<HiOutlinePlay />} disabled={managing.status !== 'PLANNED'} onClick={() => setConfirm('start')}>Iniciar produção (passar a EM PRODUÇÃO)</Button>
-              <Button variant="success" icon={<HiOutlineCheckCircle />} disabled={managing.status !== 'IN_PROGRESS' && managing.status !== 'PLANNED'} onClick={() => setConfirm('complete')}>Concluir produção e dar entrada no stock</Button>
+              <Button variant="success" icon={<HiOutlineCheckCircle />} disabled={managing.status !== 'IN_PROGRESS' && managing.status !== 'PLANNED'} onClick={() => { setProduced(String(managing.plannedQuantity ?? '').replace('.', ',')); setConfirm('complete'); }}>Concluir produção e dar entrada no stock</Button>
               <Button variant="outline" icon={<HiOutlineXMark />} disabled={managing.status === 'COMPLETED' || managing.status === 'CANCELLED'} onClick={() => setConfirm('cancel')}>Cancelar ordem</Button>
             </div>
           </div>
@@ -150,14 +153,23 @@ export default function ManufacturingPage() {
         title={confirm === 'start' ? 'Iniciar produção' : confirm === 'complete' ? 'Concluir produção' : 'Cancelar ordem'}
         confirmLabel={confirm === 'start' ? 'Iniciar' : confirm === 'complete' ? 'Concluir' : 'Cancelar ordem'}
         message={confirm === 'complete'
-          ? `Concluir a ordem ${managing?.orderNumber} com ${fmtNumber(managing?.plannedQuantity)} unidades produzidas? O stock do produto acabado e o CIP serão apurados.`
+          ? `Concluir a ordem ${managing?.orderNumber}? As matérias-primas saem na proporção do que foi produzido; o stock do produto acabado e o CIP serão apurados.`
           : `Confirma ${confirm === 'start' ? 'iniciar' : 'cancelar'} a ordem ${managing?.orderNumber}?`}
         onConfirm={() => {
           if (!managing) return;
           if (confirm === 'start') start.mutate(managing);
-          else if (confirm === 'complete') complete.mutate(managing);
+          else if (confirm === 'complete') {
+            const qty = Number(produced.trim().replace(',', '.'));
+            if (!(qty > 0)) { toast.error('Indique a quantidade produzida (maior que zero).'); return; }
+            complete.mutate({ o: managing, qty });
+          }
           else cancel.mutate(managing);
-        }} />
+        }}>
+        {confirm === 'complete' && (
+          <Input label={`Quantidade produzida (planeada: ${fmtNumber(managing?.plannedQuantity)})`} required inputMode="decimal"
+            value={produced} onChange={(e) => setProduced(e.target.value)} />
+        )}
+      </ConfirmDialog>
 
       <Modal open={!!bomView} onClose={() => setBomView(null)} title={`Ficha técnica ${bomView?.bomCode ?? ''}`} size="lg">
         {bomView && <BomDetail id={bomView.id!} />}
