@@ -13,6 +13,7 @@ export const hrPayrollApi = {
     http.post<PayslipDTO>(`/api/hr/payslips/${id}/mark-paid`, undefined, { query: { financeAccountId } }),
   treasuryAccounts: () => http.get<TreasuryAccountDTO[]>('/api/finance/accounts'),
   approvePayslip: (id: number) => http.post<PayslipDTO>(`/api/hr/payslips/${id}/approve`),
+  cancelPayslip: (id: number) => http.post<PayslipDTO>(`/api/hr/payslips/${id}/cancel`),
   renderPayslip: (id: number) => http.getBlob(`/api/print/payslip/${id}`),
 
   getPayrollPeriods: () => http.get<PayrollPeriodDTO[]>('/api/hr/payroll/periods'),

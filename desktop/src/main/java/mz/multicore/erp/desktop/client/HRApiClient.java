@@ -97,6 +97,7 @@ public class HRApiClient {
     public PayslipDTO markPayslipPaid(Long id, Long financeAccountId) { return payrollApiClient.markPayslipPaid(id, financeAccountId); }
     public java.util.List<mz.multicore.erp.modules.financeira.dto.TreasuryAccountDTO> treasuryAccounts() { return payrollApiClient.treasuryAccounts(); }
     public PayslipDTO approvePayslip(Long id) { return payrollApiClient.approvePayslip(id); }
+    public PayslipDTO cancelPayslip(Long id) { return payrollApiClient.cancelPayslip(id); }
     public byte[] renderPayslip(Long payslipId) { return payrollApiClient.renderPayslip(payslipId); }
     public List<PayrollPeriodDTO> getPayrollPeriods() { return payrollApiClient.getPayrollPeriods(); }
     public PayrollPeriodDTO closePayrollPeriod(int year, int month) { return payrollApiClient.closePayrollPeriod(year, month); }
@@ -115,8 +116,8 @@ public class HRApiClient {
     public PayrollLiabilityDTO deliverPayrollLiability(Long id, String ref) { return payrollApiClient.deliverPayrollLiability(id, ref); }
     public List<PayrollLiabilityDTO> accruePayrollLiabilities(int year, int month) { return payrollApiClient.accruePayrollLiabilities(year, month); }
     public PayrollCostDTO getPayrollCost(int year, int month) { return payrollApiClient.getPayrollCost(year, month); }
-    public List<IrpsRegularizationRowDTO> getIrpsRegularization() { return payrollApiClient.getIrpsRegularization(); }
-    public void approveIrpsRefunds(List<Long> payslipIds) { payrollApiClient.approveIrpsRefunds(payslipIds); }
+    public List<IrpsRegularizationRowDTO> getIrpsRegularization() { return expensesAndBenefitsApiClient.getIrpsRegularization(); }
+    public void approveIrpsRefunds(List<Long> payslipIds) { expensesAndBenefitsApiClient.approveIrpsRefunds(payslipIds); }
 
     // ─── Despesas, Horas Extras, Políticas, Deduções e Termo ─────────────────
     public List<ExpenseClaimDTO> getAllExpenses() { return expensesAndBenefitsApiClient.getAllExpenses(); }

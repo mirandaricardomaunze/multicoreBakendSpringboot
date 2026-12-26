@@ -99,6 +99,9 @@ descrita em [HR_PAYROLL_HARNESS.md](HR_PAYROLL_HARNESS.md).
 - Ao cancelar, os prémios de vendas liquidados nesse recibo voltam a `APPROVED` e ficam sem recibo
   (`PayslipCancelledEvent`), para entrarem no recibo novo. As deduções já eram libertadas.
 - Um recibo pago continua a não se poder cancelar.
+- Anular é uma acção do ecrã (2026-12-26): na web, no menu da linha ("Anular recibo"); no desktop, em Folha Salarial →
+  "Anular Recibo". Só aparece em rascunho ou aprovado e pede confirmação. Serve, por exemplo, para impedir o
+  pagamento de um recibo calculado com a tabela errada e emitir outro no mesmo mês.
 - Testes: `PayslipReissueAfterCancelTest`, `BonusReleasedOnPayslipCancelTest`.
 
 ## Regularização do IRPS retido a mais (decisão do responsável, 2026-12-26)
