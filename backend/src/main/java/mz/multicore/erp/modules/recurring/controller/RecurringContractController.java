@@ -45,9 +45,17 @@ public class RecurringContractController {
     @PatchMapping("/{id}/status")
     public ResponseEntity<RecurringContractDTO> updateStatus(
             @PathVariable Long id,
-            @RequestParam ContractStatus status) {
+            @RequestParam ContractStatus status,
+            @RequestParam(defaultValue = "false") boolean billMissedPeriods) {
         Long companyId = CurrentUserContext.getCurrentCompanyId();
-        return ResponseEntity.ok(contractService.updateStatus(companyId, id, status));
+        return ResponseEntity.ok(contractService.updateStatus(companyId, id, status, billMissedPeriods));
+    }
+
+    /** Due dates a suspended contract has not billed; the screens show them before reactivating. */
+    @GetMapping("/{id}/missed-periods")
+    public ResponseEntity<List<LocalDate>> missedPeriods(@PathVariable Long id) {
+        Long companyId = CurrentUserContext.getCurrentCompanyId();
+        return ResponseEntity.ok(contractService.missedPeriods(companyId, id));
     }
 
     @PostMapping("/batch-billing")

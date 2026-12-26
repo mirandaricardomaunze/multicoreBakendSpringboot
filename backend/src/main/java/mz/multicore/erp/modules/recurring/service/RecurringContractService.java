@@ -44,8 +44,13 @@ public class RecurringContractService {
     }
 
     @Transactional
-    public RecurringContractDTO updateStatus(Long companyId, Long id, ContractStatus newStatus) {
-        return lifecycleService.updateStatus(companyId, id, newStatus);
+    public RecurringContractDTO updateStatus(Long companyId, Long id, ContractStatus newStatus, boolean billMissedPeriods) {
+        return lifecycleService.updateStatus(companyId, id, newStatus, billMissedPeriods);
+    }
+
+    @Transactional(readOnly = true)
+    public List<LocalDate> missedPeriods(Long companyId, Long id) {
+        return lifecycleService.missedPeriods(companyId, id);
     }
 
     /** Not transactional on purpose: the processor gives every billed period its own transaction. */

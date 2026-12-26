@@ -24,6 +24,10 @@ const STATUS: Record<ContractStatus, { label: string; tone: Tone }> = {
   ACTIVE: { label: 'Activo', tone: 'green' }, SUSPENDED: { label: 'Suspenso', tone: 'amber' },
   EXPIRED: { label: 'Expirado', tone: 'slate' }, CANCELLED: { label: 'Cancelado', tone: 'red' },
 };
+/** ContractStatus.nextStatuses(): suspension can be undone; expired and cancelled are final (renew instead). */
+const NEXT_STATUSES: Record<ContractStatus, ContractStatus[]> = {
+  ACTIVE: ['SUSPENDED', 'CANCELLED'], SUSPENDED: ['ACTIVE', 'CANCELLED'], EXPIRED: [], CANCELLED: [],
+};
 
 export default function RecurringPage() {
   const list = useApi(['recurring', 'contracts'], recurringApi.listContracts);
@@ -31,6 +35,7 @@ export default function RecurringPage() {
   const [freq, setFreq] = useState('');
   const [status, setStatus] = useState('');
   const [creating, setCreating] = useState(false);
+  const [renewing, setRenewing] = useState<RecurringContractDTO | null>(null);
   const [managing, setManaging] = useState<RecurringContractDTO | null>(null);
   const [batchConfirm, setBatchConfirm] = useState(false);
   const [batchResult, setBatchResult] = useState<BatchBillingResultDTO | null>(null);
@@ -118,7 +123,9 @@ export default function RecurringPage() {
       <AutoBillingToggle />
 
       {creating && <ContractFormDialog onClose={() => setCreating(false)} />}
-      {managing && <ManageStatusDialog key={managing.id ?? 0} contract={managing} onClose={() => setManaging(null)} />}
+      {renewing && <ContractFormDialog key={renewing.id ?? 0} from={renewing} onClose={() => setRenewing(null)} />}
+      {managing && <ManageStatusDialog key={managing.id ?? 0} contract={managing} onClose={() => setManaging(null)}
+        onRenew={() => { setRenewing(managing); setManaging(null); }} />}
       <ConfirmDialog open={batchConfirm} onClose={() => setBatchConfirm(false)} loading={batch.isPending} tone="primary"
         title="Faturação Recorrente em Lote" confirmLabel="Processar Ciclo"
         message="Deseja processar o ciclo de faturação de todas as avenças activas vencidas até hoje? Serão emitidas faturas comerciais e os contratos serão actualizados automaticamente."
@@ -150,21 +157,32 @@ function AutoBillingToggle() {
   );
 }
 
-function ContractFormDialog({ onClose }: { onClose: () => void }) {
+/** Renewing starts the day after the old contract's end, or today when it ended earlier or had no end. */
+function renewalStart(from: RecurringContractDTO) {
+  if (!from.endDate) return today();
+  const next = new Date(`${from.endDate}T00:00:00`);
+  next.setDate(next.getDate() + 1);
+  const iso = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+  return iso > today() ? iso : today();
+}
+
+/** New contract; with {@code from}, a renewal filled in from an expired or cancelled one (a new contract, new number). */
+function ContractFormDialog({ onClose, from }: { onClose: () => void; from?: RecurringContractDTO }) {
   const clients = useApi(['customers', 'list'], customersApi.getClients);
   const [number, setNumber] = useState('');
-  const [customerId, setCustomerId] = useState('');
-  const [description, setDescription] = useState('');
-  const [frequency, setFrequency] = useState<BillingFrequency>('MONTHLY');
-  const [day, setDay] = useState(1);
-  const [amount, setAmount] = useState('');
-  const [start, setStart] = useState(today());
+  const [customerId, setCustomerId] = useState(from?.customerId ? String(from.customerId) : '');
+  const [description, setDescription] = useState(from?.description ?? '');
+  const [frequency, setFrequency] = useState<BillingFrequency>(from?.frequency ?? 'MONTHLY');
+  const [day, setDay] = useState(from?.billingDayOfMonth ?? 1);
+  const [amount, setAmount] = useState(from?.fixedAmount != null ? String(from.fixedAmount) : '');
+  const [start, setStart] = useState(from ? renewalStart(from) : today());
   const [end, setEnd] = useState('');
-  const [autoRenew, setAutoRenew] = useState(true);
+  const [autoRenew, setAutoRenew] = useState(from?.autoRenew ?? true);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const create = useAction((req: CreateRecurringContractRequest) => recurringApi.createContract(req), {
-    success: 'Novo contrato de faturação recorrente registado.', invalidate: [['recurring']], onSuccess: onClose,
+    success: from ? `Contrato ${from.contractNumber} renovado num contrato novo.` : 'Novo contrato de faturação recorrente registado.',
+    invalidate: [['recurring']], onSuccess: onClose,
   });
 
   const submit = () => {
@@ -186,10 +204,12 @@ function ContractFormDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Modal open onClose={onClose} title="Registar Novo Contrato Recorrente"
+    <Modal open onClose={onClose} title={from ? `Renovar Contrato ${from.contractNumber}` : 'Registar Novo Contrato Recorrente'}
       footer={<><Button variant="outline" onClick={onClose}>Cancelar</Button><Button loading={create.isPending} onClick={submit}>Guardar</Button></>}>
       <div className="form-flow">
-        <p className="text-sm text-muted">Adicionar contrato de avença com faturação periódica.</p>
+        <p className="text-sm text-muted">{from
+          ? `Contrato novo com as condições de ${from.contractNumber}; confirme o número, as datas e o valor. O contrato anterior fica como está, no histórico.`
+          : 'Adicionar contrato de avença com faturação periódica.'}</p>
         <Input label="Nº do Contrato" required value={number} onChange={(e) => setNumber(e.target.value)} error={errors.number} />
         <Select label="Cliente" required value={customerId} onChange={(e) => setCustomerId(e.target.value)} error={errors.customer} disabled={clients.isLoading}
           placeholder={clients.isLoading ? 'A carregar clientes…' : 'Seleccione o cliente'}
@@ -212,25 +232,55 @@ function ContractFormDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-const STATUS_ACTIONS: Array<{ value: ContractStatus; label: string }> = [
-  { value: 'ACTIVE', label: 'Activar Contrato (Em Vigor)' },
-  { value: 'SUSPENDED', label: 'Suspender Contrato' },
-  { value: 'CANCELLED', label: 'Cancelar Contrato' },
-];
+const STATUS_ACTIONS: Record<ContractStatus, string> = {
+  ACTIVE: 'Reactivar Contrato (Em Vigor)', SUSPENDED: 'Suspender Contrato', CANCELLED: 'Cancelar Contrato', EXPIRED: 'Expirado',
+};
 
-function ManageStatusDialog({ contract, onClose }: { contract: RecurringContractDTO; onClose: () => void }) {
+function ManageStatusDialog({ contract, onClose, onRenew }: { contract: RecurringContractDTO; onClose: () => void; onRenew: () => void }) {
   const current = contract.status ?? 'ACTIVE';
-  const [status, setStatus] = useState<ContractStatus>(current === 'EXPIRED' ? 'ACTIVE' : current);
-  const update = useAction((s: ContractStatus) => recurringApi.updateStatus(contract.id!, s), {
-    success: `Estado do contrato alterado para ${STATUS[status].label}.`, invalidate: [['recurring']], onSuccess: onClose,
+  const options = NEXT_STATUSES[current];
+  const [status, setStatus] = useState<ContractStatus | ''>(options[0] ?? '');
+  const [billMissed, setBillMissed] = useState(false);
+  const reactivating = current === 'SUSPENDED' && status === 'ACTIVE';
+  const missed = useApi(['recurring', 'missed-periods', contract.id ?? 0], () => recurringApi.missedPeriods(contract.id!), { enabled: reactivating });
+  const periods = missed.data ?? [];
+  const update = useAction((s: ContractStatus) => recurringApi.updateStatus(contract.id!, s, reactivating && billMissed), {
+    success: status ? `Estado do contrato alterado para ${STATUS[status].label}.` : '', invalidate: [['recurring']], onSuccess: onClose,
   });
+
+  if (options.length === 0) {
+    return (
+      <Modal open onClose={onClose} title="Gestão do Contrato" size="sm"
+        footer={<><Button variant="outline" onClick={onClose}>Fechar</Button>
+          <Button icon={<HiOutlineArrowPath />} onClick={onRenew}>Renovar</Button></>}>
+        <p className="text-sm text-muted">
+          O contrato {contract.contractNumber} está {STATUS[current].label.toLowerCase()} e não pode ser reaberto. Para continuar a
+          faturar este cliente, Renovar cria um contrato novo com as mesmas condições.
+        </p>
+      </Modal>
+    );
+  }
   return (
     <Modal open onClose={onClose} title="Gestão do Contrato" size="sm"
       footer={<><Button variant="outline" onClick={onClose}>Cancelar</Button>
-        <Button loading={update.isPending} onClick={() => (status !== current ? update.mutate(status) : onClose())}>Guardar</Button></>}>
+        <Button loading={update.isPending} disabled={!status || (reactivating && missed.isLoading)}
+          onClick={() => status && update.mutate(status)}>Guardar</Button></>}>
       <div className="space-y-3">
         <p className="text-sm text-muted">Seleccione a acção desejada para o contrato {contract.contractNumber}.</p>
-        <Select label="Novo Estado" required value={status} onChange={(e) => setStatus(e.target.value as ContractStatus)} options={STATUS_ACTIONS} />
+        <Select label="Novo Estado" required value={status} onChange={(e) => setStatus(e.target.value as ContractStatus)}
+          options={options.map((s) => ({ value: s, label: STATUS_ACTIONS[s] }))} />
+        {status === 'CANCELLED' && (
+          <p className="text-sm text-muted">Cancelar é definitivo: o contrato deixa de faturar e não pode ser reaberto (só renovado).</p>
+        )}
+        {reactivating && (missed.isLoading ? <p className="text-sm text-muted">A verificar os períodos em falta…</p> : periods.length > 0 && (
+          <div className="space-y-2 rounded-lg border border-hairline p-3 text-sm">
+            <p>Enquanto esteve suspenso, o contrato não faturou {periods.length === 1 ? '1 período' : `${periods.length} períodos`}:{' '}
+              {periods.map((d) => fmtDate(d)).join(', ')}.</p>
+            <p className="text-muted">Por defeito não são faturados: a faturação recomeça no próximo período.</p>
+            <Checkbox label={`Faturar também ${periods.length === 1 ? 'este período' : `estes ${periods.length} períodos`}`}
+              checked={billMissed} onChange={setBillMissed} />
+          </div>
+        ))}
       </div>
     </Modal>
   );

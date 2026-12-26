@@ -25,8 +25,10 @@ A gestão de contratos recorrentes é decomposta em:
 ```
 mz.multicore.erp.gui
 ├── RecurringContractsPanel.java (Orquestrador UI: <= 250 linhas)
-├── RecurringContractFormDialog.java (Diálogo modal corporativo de registo: <= 110 linhas)
-└── RecurringContractsOperationsCoordinator.java (Coordenador de facturação em lote e transições de estado: <= 95 linhas)
+├── RecurringContractFormDialog.java (Diálogo modal corporativo de registo e renovação: <= 135 linhas)
+├── RecurringContractRenewal.java (Preenche o formulário a partir do contrato a renovar)
+├── RecurringContractStatusDialog.java (Gestão do contrato: transições permitidas, períodos em falta, Renovar)
+└── RecurringContractsOperationsCoordinator.java (Coordenador de facturação em lote; delega a gestão de estado: <= 95 linhas)
 ```
 
 ### 3.1 `RecurringContractFormDialog.java`
@@ -36,7 +38,10 @@ mz.multicore.erp.gui
 
 ### 3.2 `RecurringContractsOperationsCoordinator.java`
 - Método `runBatchBilling(...)`: Confirmação com o utilizador em `ModernMessageDialog.confirm` e execução assíncrona do ciclo de faturação periódica via `SwingWorker` com relatório do total faturado e avisos.
-- Método `changeContractStatus(...)`: Gestão corporativa do estado da avença (Activar, Suspender, Cancelar) substituindo completamente o `JOptionPane.showOptionDialog` legado por diálogo ou menu modal profissional.
+- Método `manageContractStatus(...)`: delega em `RecurringContractStatusDialog`, que só oferece as transições permitidas
+  (`ContractStatus.nextStatuses()`); num contrato expirado ou cancelado oferece Renovar; ao reactivar um suspenso,
+  mostra os períodos em falta e só os fatura se o utilizador marcar a opção (ver RECURRING_CONTRACT_SERVICE_DECOMPOSITION_SPEC,
+  "Estados do contrato").
 
 ## 4. Metas de Linhas de Código
 | Ficheiro | Linhas Antes | Meta Após | Limite Máximo |

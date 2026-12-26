@@ -27,15 +27,18 @@ public class RecurringContractLifecycleService {
     private final RecurringContractRepository contractRepository;
     private final CompanyLookup companyLookup;
     private final ClientLookup clientLookup;
+    private final RecurringContractStatusChange statusChange;
 
     public RecurringContractLifecycleService(
             RecurringContractRepository contractRepository,
             CompanyLookup companyLookup,
-            ClientLookup clientLookup
+            ClientLookup clientLookup,
+            RecurringContractStatusChange statusChange
     ) {
         this.contractRepository = contractRepository;
         this.companyLookup = companyLookup;
         this.clientLookup = clientLookup;
+        this.statusChange = statusChange;
     }
 
     public List<RecurringContractDTO> listContracts(Long companyId) {
@@ -85,14 +88,26 @@ public class RecurringContractLifecycleService {
         return toDTO(contractRepository.save(contract));
     }
 
-    public RecurringContractDTO updateStatus(Long companyId, Long id, ContractStatus newStatus) {
-        if (companyId == null) throw new BusinessRuleException("A empresa activa é obrigatória.");
+    /**
+     * Changes the status along the allowed transitions ({@link ContractStatus#canChangeTo}). Reactivating a suspended
+     * contract skips the suspended periods unless {@code billMissedPeriods}.
+     */
+    public RecurringContractDTO updateStatus(Long companyId, Long id, ContractStatus newStatus, boolean billMissedPeriods) {
         if (newStatus == null) throw new BusinessRuleException("O novo estado do contrato é obrigatório.");
-
-        RecurringContract contract = contractRepository.findByIdAndCompanyIdWithClient(companyId, id)
-                .orElseThrow(() -> new BusinessRuleException("Contrato não encontrado: " + id));
-        contract.setStatus(newStatus);
+        RecurringContract contract = require(companyId, id);
+        statusChange.change(contract, newStatus, LocalDate.now(), billMissedPeriods);
         return toDTO(contract);
+    }
+
+    /** Periods a suspended contract has not billed until today (shown before reactivating). */
+    public List<LocalDate> missedPeriods(Long companyId, Long id) {
+        return statusChange.missedPeriods(require(companyId, id), LocalDate.now());
+    }
+
+    private RecurringContract require(Long companyId, Long id) {
+        if (companyId == null) throw new BusinessRuleException("A empresa activa é obrigatória.");
+        return contractRepository.findByIdAndCompanyIdWithClient(companyId, id)
+                .orElseThrow(() -> new BusinessRuleException("Contrato não encontrado: " + id));
     }
 
     private LocalDate calculateInitialBillingDate(LocalDate startDate, int targetDay) {
