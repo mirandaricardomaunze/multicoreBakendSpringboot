@@ -288,6 +288,8 @@ public class CarcassBreakdownService {
                 b.getTemplate() == null ? null : b.getTemplate().getName(), b.getSourceProduct().getId(),
                 b.getSourceProduct().getName(), b.getInputKg(), b.getInputCost(), b.getOutputKg(), loss, lossPct,
                 b.getLossTolerancePct(), BreakdownCostRules.lossAboveTolerance(lossPct, b.getLossTolerancePct()),
-                b.getStatus(), b.getReference(), b.getNotes(), b.getCancellationReason(), lines);
+                b.getStatus(), b.getReference(), b.getNotes(), b.getCancellationReason(), lines,
+                BreakdownCostRules.costPerSaleableKg(b.getInputCost(), b.getLines().stream()
+                        .map(l -> new BreakdownCostRules.Cut(l.getProduct().getId(), l.getKg(), l.getUnitSalePrice())).toList()));
     }
 }

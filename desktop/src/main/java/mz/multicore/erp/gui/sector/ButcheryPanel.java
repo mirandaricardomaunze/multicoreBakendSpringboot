@@ -232,7 +232,7 @@ public class ButcheryPanel extends JPanel {
             cutModel.addRow(new Object[]{l.productName(), kg(l.kg()), pct(l.realYieldPct()),
                     l.expectedYieldPct() == null ? "—" : pct(l.expectedYieldPct()), l.costPerKg(), l.unitSalePrice(), margin(l)});
         }
-        BigDecimal avgCost = b.outputKg().signum() == 0 ? BigDecimal.ZERO : b.inputCost().divide(b.outputKg(), 2, RoundingMode.HALF_UP);
+        BigDecimal avgCost = b.costPerSaleableKg() == null ? BigDecimal.ZERO : b.costPerSaleableKg();
         detailTotals.setText("Entrada " + kg(b.inputKg()) + " kg  ·  Cortes " + kg(b.outputKg()) + " kg  ·  Perda " + kg(b.lossKg())
                 + " kg (" + pct(b.lossPct()) + (b.lossTolerancePct() == null ? "" : ", aceite " + pct(b.lossTolerancePct())) + ")"
                 + "  ·  Custo médio " + UIHelper.formatMzn(avgCost) + "/kg vendável");

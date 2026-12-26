@@ -51,6 +51,17 @@ public final class BreakdownCostRules {
         return result;
     }
 
+    /**
+     * Carcass cost per kg of the cuts that carry it: those with a sale price, or every cut when none has one (the
+     * same split as {@link #allocate}).
+     */
+    public static BigDecimal costPerSaleableKg(BigDecimal totalCost, List<Cut> cuts) {
+        BigDecimal priced = cuts.stream().filter(c -> nz(c.unitPrice()).signum() > 0).map(c -> nz(c.kg()))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal kg = priced.signum() > 0 ? priced : cuts.stream().map(c -> nz(c.kg())).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return kg.signum() == 0 ? BigDecimal.ZERO : nz(totalCost).divide(kg, 2, RoundingMode.HALF_UP);
+    }
+
     /** Refuses a breakdown that gives more meat than the carcass weighed. */
     public static void requireOutputWithinInput(BigDecimal inputKg, BigDecimal outputKg) {
         if (outputKg.compareTo(inputKg) > 0) {

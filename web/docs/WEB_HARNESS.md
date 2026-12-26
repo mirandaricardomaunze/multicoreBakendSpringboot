@@ -26,6 +26,7 @@ npm run build     # type-check + regras + build (falha se alguma regra falhar)
 | UI-07 | `<PageHeader>` em cada página | WEB_UI_CONSISTENCY_SPEC §1 |
 | UI-09 | acção principal da linha à vista (`SelectionBar primary`) | WEB_UI_CONSISTENCY_SPEC §4 |
 | UI-10 | avisos no canto inferior esquerdo | WEB_UI_CONSISTENCY_SPEC §12 |
+| UI-11 | tabela + detalhe: escolher uma linha mostra o detalhe (`useRevealDetail`) | WEB_UI_CONSISTENCY_SPEC §5 |
 | NET-01 | gravações sem rede respondem com erro | WEB_ARCHITECTURE_SPEC §7 |
 | MENU-01 | menus abertos ao deslocar o próprio menu | WEB_ARCHITECTURE_SPEC §8 |
 | LAND-01 | `index.html` gerado de `landing/` (fonte única) | WEB_ARCHITECTURE_SPEC §6.1 |

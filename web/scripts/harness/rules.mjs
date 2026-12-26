@@ -197,5 +197,19 @@ export const RULES = [
       if (f && !/<Toaster[^>]*position="bottom-left"/.test(f.text)) report(this, f, 0, 'o <Toaster> não está em bottom-left');
     },
   },
+  {
+    id: 'UI-11', spec: UI, title: 'Tabela e detalhe lado a lado só em ecrã largo: escolher uma linha mostra o detalhe (useRevealDetail)',
+    check({ files, report }) {
+      for (const f of files) {
+        if (!f.rel.startsWith('pages/')) continue;
+        f.lines.forEach((l, i) => {
+          // A master-detail grid: two columns only from xl/2xl, so below that the detail sits under the table.
+          if (/className="grid\b[^"]*\b2?xl:grid-cols-\[/.test(l) && /selectedKey=/.test(f.text) && !/ref=\{\w+\}/.test(l)) {
+            report(this, f, i + 1, 'grelha tabela + detalhe sem ref de useRevealDetail — num ecrã estreito o detalhe fica fora de vista');
+          }
+        });
+      }
+    },
+  },
   ...LANDING_RULES,
 ];

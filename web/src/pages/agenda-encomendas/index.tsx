@@ -10,7 +10,7 @@ import {
   HiOutlinePencil, HiOutlinePhoto, HiOutlinePrinter, HiOutlineQueueList, HiOutlineFire,
 } from 'react-icons/hi2';
 import {
-  Badge, Button, Card, DataTable, EmptyState, ErrorState, Input, KpiCard, KpiGrid, Modal, PageHeader, Select, Textarea, type Column, type Tone, ActionMenu, toastWarning,
+  Badge, Button, Card, DataTable, EmptyState, ErrorState, Input, KpiCard, KpiGrid, Modal, PageHeader, Select, Textarea, type Column, type Tone, ActionMenu, toastWarning, useRevealDetail,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { errorText, openBlob } from '@/api/http';
@@ -50,6 +50,7 @@ export default function AgendaEncomendasPage() {
   const to = days <= 1 ? from : plusDays(days);
   const agenda = useApi([...KEY, from, to], () => sectorCustomOrdersApi.agenda(from, to));
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const detailGrid = useRevealDetail(selectedId);
   const [editor, setEditor] = useState<{ orderId: number; orderNumber: string; existing: CustomOrderDTO | null } | null>(null);
   const [scheduling, setScheduling] = useState(false);
   const [stageDialog, setStageDialog] = useState<CustomOrderDTO | null>(null);
@@ -99,7 +100,7 @@ export default function AgendaEncomendasPage() {
           value={busy ? '…' : fmtMoney(sum(all, (o) => Math.max(0, (o.total ?? 0) - (o.advancePaid ?? 0))))} />
       </KpiGrid>
 
-      <div className="grid gap-4 2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div ref={detailGrid} className="grid gap-4 2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div>
           {agenda.error ? <ErrorState error={agenda.error} onRetry={() => agenda.refetch()} /> : (
             <DataTable columns={columns} rows={rows} loading={busy} rowKey={(o) => o.orderId ?? 0} selectedKey={selectedId}

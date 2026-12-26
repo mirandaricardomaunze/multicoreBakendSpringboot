@@ -28,4 +28,5 @@ export * from './table';
 export * from './dialogs';
 export * from './menu';
 export * from './details';
+export * from './reveal';
 export * from './toaster';

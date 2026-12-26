@@ -12,7 +12,7 @@ import {
 } from 'react-icons/hi2';
 import {
   Badge, Button, Card, ConfirmDialog, DataTable, EmptyState, ErrorState, Input, KpiCard, KpiGrid, Loading, Modal, PageHeader,
-  ReasonDialog, Select, Tabs, type Column,
+  ReasonDialog, Select, Tabs, type Column, useRevealDetail,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { errorText, openBlob } from '@/api/http';
@@ -51,6 +51,7 @@ export default function LevantamentosPage() {
 
   const [state, setState] = useState('OPEN');
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const detailGrid = useRevealDetail(selectedId);
   const [registering, setRegistering] = useState(false);
   const [yardOpen, setYardOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -80,7 +81,7 @@ export default function LevantamentosPage() {
         <KpiCard label="Concluídas" hint="Tudo levantado" tone="green" icon={<HiOutlineCheckBadge />} value={busy ? '…' : fmtInt(all.filter((a) => a.status === 'COMPLETED').length)} />
       </KpiGrid>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div ref={detailGrid} className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div>
           {accounts.error ? <ErrorState error={accounts.error} onRetry={() => accounts.refetch()} /> : (
             <DataTable columns={columns} rows={rows} loading={busy} searchPlaceholder="Fatura ou cliente…"

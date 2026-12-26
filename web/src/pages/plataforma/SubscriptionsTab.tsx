@@ -5,7 +5,7 @@ import {
   HiArrowPath, HiOutlineAdjustmentsHorizontal, HiOutlineBanknotes, HiOutlineCheckCircle, HiOutlineExclamationTriangle, HiOutlinePower, HiOutlineReceiptPercent,
 } from 'react-icons/hi2';
 import {
-  Button, Card, ConfirmDialog, DataTable, ErrorState, FormGrid, Input, KpiCard, KpiGrid, Modal, Select, Textarea, type Column, ActionMenu, toastWarning,
+  Button, Card, ConfirmDialog, DataTable, ErrorState, FormGrid, Input, KpiCard, KpiGrid, Modal, Select, Textarea, type Column, ActionMenu, toastWarning, useRevealDetail,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { platformApi } from '@/api/modules/platform';
@@ -30,6 +30,7 @@ export function SubscriptionsTab() {
   const [statusF, setStatusF] = useState('');
   const [planF, setPlanF] = useState('');
   const [selected, setSelected] = useState<SubscriptionDTO | null>(null);
+  const detailGrid = useRevealDetail(selected?.companyId ?? null);
   const [dialog, setDialog] = useState<'define' | 'pay' | 'payments' | 'toggle' | null>(null);
 
   const subs = useMemo(() => q.data ?? [], [q.data]);
@@ -77,7 +78,7 @@ export function SubscriptionsTab() {
         <KpiCard label="Pagamentos Registados" value={stats.payments} hint="Histórico liquidado" icon={<HiOutlineReceiptPercent />} tone="amber" />
       </KpiGrid>
       {q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
-        <div className="grid gap-4 xl:grid-cols-[1fr_280px]">
+        <div ref={detailGrid} className="grid gap-4 xl:grid-cols-[1fr_280px]">
           <DataTable columns={columns} rows={rows} loading={q.isLoading} rowKey={(s) => s.companyId ?? 0} searchPlaceholder="Empresa…"
             selectedKey={selected?.companyId ?? null} onRowClick={setSelected}
             toolbar={<>

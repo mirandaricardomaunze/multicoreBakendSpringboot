@@ -776,6 +776,7 @@ export interface CarcassBreakdownDTO {
   notes?: string | null;
   cancellationReason?: string | null;
   lines?: CarcassBreakdownLineDTO[] | null;
+  costPerSaleableKg?: number | null;
 }
 
 /** mz/multicore/erp/modules/butchery/dto/CarcassBreakdownLineDTO.java */

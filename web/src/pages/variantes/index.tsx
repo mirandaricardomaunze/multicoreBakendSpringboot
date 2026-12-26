@@ -7,7 +7,7 @@ import {
   HiArrowPath, HiOutlineArchiveBox, HiOutlineExclamationTriangle, HiOutlinePlus, HiOutlineSquare3Stack3D, HiOutlineSwatch,
   HiOutlineTableCells, HiOutlineTag,
 } from 'react-icons/hi2';
-import { Button, Card, DataTable, EmptyState, ErrorState, Input, KpiCard, KpiGrid, Modal, PageHeader, type Column, ActionMenu } from '@/components/ui';
+import { Button, Card, DataTable, EmptyState, ErrorState, Input, KpiCard, KpiGrid, Modal, PageHeader, type Column, ActionMenu, useRevealDetail } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { sectorVariantsApi } from '@/api/modules/sectorVariants';
 import { companyId } from '@/api/modules/sectorLookups';
@@ -26,6 +26,7 @@ function split(text: string): string[] {
 export default function VariantesPage() {
   const families = useApi([...KEY, 'families'], sectorVariantsApi.families);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const detailGrid = useRevealDetail(selectedId);
   const [creating, setCreating] = useState(false);
   const [adding, setAdding] = useState(false);
   const [pricing, setPricing] = useState(false);
@@ -53,7 +54,7 @@ export default function VariantesPage() {
         <KpiCard label="Stock total" hint="Em todas as variantes" tone="green" icon={<HiOutlineArchiveBox />} value={busy ? '…' : fmtNumber(sum(all, (f) => f.totalStock))} />
       </KpiGrid>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div ref={detailGrid} className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div>
           {families.error ? <ErrorState error={families.error} onRetry={() => families.refetch()} /> : (
             <DataTable columns={columns} rows={all} loading={busy} searchPlaceholder="Família ou prefixo…"
