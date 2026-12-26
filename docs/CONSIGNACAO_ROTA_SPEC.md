@@ -50,3 +50,7 @@ enquanto se contam as devoluções.
 `ConsignmentHttpIntegrationTest`: entrega acima do stock recusada, Consumidor Final recusado, idempotência, stock
 da loja, devolução a mais recusada, acerto com fatura só do vendido (valor com IVA), devoluções de volta à loja e
 segundo acerto recusado.
+
+`ConsignmentHttpScenarioTest` (2026-12-26): a entrega não mexe em 2101/7101/3201 nem no valor do stock; o acerto
+fatura só o vendido (2101, 7101, 2431 e conta corrente do cliente), 3201 acompanha o stock ao custo; uma linha de
+outra guia ou repetida no acerto é recusada (antes era ignorada e o artigo era faturado por inteiro).

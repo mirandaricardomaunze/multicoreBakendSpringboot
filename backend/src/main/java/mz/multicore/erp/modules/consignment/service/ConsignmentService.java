@@ -156,8 +156,7 @@ public class ConsignmentService {
         if (delivery.getStatus() == ConsignmentStatus.SETTLED) {
             throw new BusinessRuleException("A guia " + delivery.getNumber() + " já foi acertada.");
         }
-        Map<Long, SettleLineRequest> byLine = new HashMap<>();
-        request.lines().forEach(l -> byLine.put(l.lineId(), l));
+        Map<Long, SettleLineRequest> byLine = settledLines(delivery, request);
         String description = "Acerto da consignação " + delivery.getNumber() + " - " + delivery.getClient().getName();
         List<CreateInvoiceLineRequest> invoiceLines = new ArrayList<>();
         for (ConsignmentLine line : delivery.getLines()) {
@@ -197,6 +196,23 @@ public class ConsignmentService {
         auditLogService.logCurrent("CONSIGNMENT_SETTLE", "Consignação " + delivery.getNumber() + " acertada"
                 + (delivery.getInvoice() == null ? " sem vendas." : ": fatura " + delivery.getInvoice().getInvoiceNumber() + "."));
         return toDto(delivery);
+    }
+
+    /**
+     * The counted returns by line. A line of another delivery, or the same line twice, is refused: ignoring it would
+     * count nothing back for that article and invoice all of it.
+     */
+    private static Map<Long, SettleLineRequest> settledLines(ConsignmentDelivery delivery, SettleConsignmentRequest request) {
+        Set<Long> ownLines = new HashSet<>();
+        delivery.getLines().forEach(l -> ownLines.add(l.getId()));
+        Map<Long, SettleLineRequest> byLine = new HashMap<>();
+        for (SettleLineRequest l : request.lines()) {
+            if (!ownLines.contains(l.lineId())) {
+                throw new BusinessRuleException("A linha " + l.lineId() + " não pertence à guia " + delivery.getNumber() + ".");
+            }
+            if (byLine.put(l.lineId(), l) != null) throw new BusinessRuleException("Cada artigo só aparece uma vez no acerto.");
+        }
+        return byLine;
     }
 
     /** The company "Em consignação" warehouse: in transit, not for sale at the POS. Created on first use. */
