@@ -1,0 +1,104 @@
+package mz.multicore.erp.architecture.security;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+
+/**
+ * Decision 2026-12-26: a seller creates sales documents but never edits, cancels or approves, and never receives the
+ * purchase price. A refusal is a 403 that says what was refused and whom to ask.
+ */
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:seller-permissions;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class SellerPermissionsHttpScenarioTest {
+
+    private static final String COMPANY = "Multicore Matola Lda";
+
+    @Autowired private MockMvc mockMvc;
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired private ObjectMapper objectMapper;
+
+    @BeforeEach
+    void joaoIsASeller() {
+        setJoaoRole("SELLER");
+    }
+
+    @AfterEach
+    void joaoIsAManagerAgain() {
+        setJoaoRole("MANAGER");
+    }
+
+    @Test
+    void aSellerIsRefusedWithAMessageThatSaysWhatAndWhomToAsk() throws Exception {
+        String token = login("joao");
+
+        MvcResult edit = call(put("/api/comercial/quotations/999999").contentType(MediaType.APPLICATION_JSON).content("{}"), token);
+        assertThat(edit.getResponse().getStatus()).isEqualTo(403);
+        assertThat(message(edit)).isEqualTo("Sem permissão. O seu perfil não pode alterar cotações. Peça a um Gestor ou Administrador.");
+
+        MvcResult cancel = call(post("/api/comercial/quotations/999999/cancel"), token);
+        assertThat(cancel.getResponse().getStatus()).isEqualTo(403);
+        assertThat(message(cancel)).contains("não pode cancelar cotações");
+
+        MvcResult payroll = call(get("/api/hr/employees"), token);
+        assertThat(payroll.getResponse().getStatus()).isEqualTo(403);
+        assertThat(message(payroll)).contains("não pode ver recursos humanos");
+    }
+
+    @Test
+    void aSellerNeverReceivesThePurchasePrice() throws Exception {
+        JsonNode asSeller = read(call(get("/api/comercial/products"), login("joao")));
+        assertThat(asSeller.size()).isPositive();
+        asSeller.forEach(p -> assertThat(p.get("purchasePrice").isNull()).as(p.get("name").asText()).isTrue());
+
+        JsonNode asAdmin = read(call(get("/api/comercial/products"), login("ana")));
+        assertThat(asAdmin.findValues("purchasePrice").stream().anyMatch(v -> !v.isNull())).isTrue();
+    }
+
+    private void setJoaoRole(String role) {
+        jdbc.update("update app_user_companies set role = ? where company_id = ? and user_id = "
+                + "(select id from app_users where username = 'joao')", role, companyId());
+    }
+
+    private long companyId() {
+        return jdbc.queryForObject("select id from companies where name = ?", Long.class, COMPANY);
+    }
+
+    private MvcResult call(MockHttpServletRequestBuilder request, String token) throws Exception {
+        return mockMvc.perform(request.header("Authorization", "Bearer " + token)
+                .header("X-Company-Id", String.valueOf(companyId()))).andReturn();
+    }
+
+    private String message(MvcResult result) throws Exception {
+        return objectMapper.readTree(result.getResponse().getContentAsString()).get("message").asText();
+    }
+
+    private JsonNode read(MvcResult result) throws Exception {
+        assertThat(result.getResponse().getStatus()).as(result.getResponse().getContentAsString()).isEqualTo(200);
+        return objectMapper.readTree(result.getResponse().getContentAsString());
+    }
+
+    private String login(String username) throws Exception {
+        PortalTwoFactorFixture.disable(jdbc, username);
+        return objectMapper.readTree(mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"%s\",\"password\":\"password\"}".formatted(username)))
+                .andReturn().getResponse().getContentAsString()).get("token").asText();
+    }
+}

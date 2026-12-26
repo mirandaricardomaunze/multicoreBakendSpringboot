@@ -566,7 +566,7 @@ class ComercialServiceTest {
         BusinessRuleException error = assertThrows(BusinessRuleException.class,
                 () -> service.updateOrder(1L, updateOrderRequest(0L, new BigDecimal("3"))));
 
-        assertTrue(error.getMessage().contains("MANAGER ou ADMIN"));
+        assertTrue(error.getMessage().contains("Peça a um Gestor ou Administrador"));
         verify(orderRepository, never()).saveAndFlush(any());
     }
 

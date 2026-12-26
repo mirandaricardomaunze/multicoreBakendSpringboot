@@ -61,7 +61,18 @@ public final class ApiRolePolicy {
                 || ("POST".equalsIgnoreCase(method) && "/api/hr/vacations".equals(uri));
     }
 
+    /**
+     * Whether {@code role} may call {@code method uri}. On top of the per-area matrix, a seller's writes are limited to
+     * what {@link SellerWritePolicy} lists: a seller creates sales documents but never edits, cancels or approves.
+     */
     public static boolean allows(String role, String method, String uri) {
+        boolean byArea = allowsByArea(role, method, uri);
+        boolean sellerWrite = role != null && "SELLER".equals(role.trim().toUpperCase(Locale.ROOT))
+                && method != null && !"GET".equalsIgnoreCase(method);
+        return byArea && (!sellerWrite || SellerWritePolicy.allows(method, uri));
+    }
+
+    private static boolean allowsByArea(String role, String method, String uri) {
         String normalized = role == null ? "" : role.trim().toUpperCase(Locale.ROOT);
         if ("ADMIN".equals(normalized)) {
             return true;
@@ -109,6 +120,10 @@ public final class ApiRolePolicy {
         }
         boolean seller = "SELLER".equals(normalized) || manager;
         // Change counter for auto-refresh: any authenticated role of the company may poll it.
+        if (matches(uri, "/api/subscription") && !"GET".equalsIgnoreCase(method)) {
+            // Renewing and paying the company's subscription is the administrator's (ADMIN returned above).
+            return false;
+        }
         if (matches(uri, "/api/license") || matches(uri, "/api/subscription") || matches(uri, "/api/changes")) {
             return !normalized.isBlank();
         }

@@ -1,6 +1,6 @@
 package mz.multicore.erp.architecture.security;
 
-import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.exception.PermissionDeniedException;
 
 import java.util.Locale;
 import java.util.Set;
@@ -18,28 +18,29 @@ public final class PermissionGuard {
     private static final Set<String> MONITORING_ROLES = Set.of("ADMIN", SUPERADMIN_ROLE);
     private static final Set<String> SUPERADMIN_ROLES = Set.of(SUPERADMIN_ROLE);
     private static final Set<String> SELLER_ROLES = Set.of("SELLER", "MANAGER", "ADMIN");
+    static final String MANAGER_OR_ADMIN = "um Gestor ou Administrador";
 
     private PermissionGuard() {
     }
 
     public static void requireManagerOrAdmin(String operation) {
-        requireAny(MANAGER_ROLES, operation, "MANAGER ou ADMIN");
+        requireAny(MANAGER_ROLES, operation, MANAGER_OR_ADMIN);
     }
 
     public static void requireAdmin(String operation) {
-        requireAny(ADMIN_ROLES, operation, "ADMIN");
+        requireAny(ADMIN_ROLES, operation, "um Administrador");
     }
 
     public static void requireMonitoringAdmin(String operation) {
-        requireAny(MONITORING_ROLES, operation, "ADMIN ou SUPERADMIN");
+        requireAny(MONITORING_ROLES, operation, "um Administrador");
     }
 
     public static void requireSuperAdmin(String operation) {
-        requireAny(SUPERADMIN_ROLES, operation, "SUPERADMIN");
+        requireAny(SUPERADMIN_ROLES, operation, "o administrador da plataforma");
     }
 
     public static void requireSeller(String operation) {
-        requireAny(SELLER_ROLES, operation, "SELLER, MANAGER ou ADMIN");
+        requireAny(SELLER_ROLES, operation, MANAGER_OR_ADMIN);
     }
 
     public static boolean isAdmin() {
@@ -50,13 +51,10 @@ public final class PermissionGuard {
         return MANAGER_ROLES.contains(normalizedRole());
     }
 
-    private static void requireAny(Set<String> allowedRoles, String operation, String allowedLabel) {
-        String role = normalizedRole();
-        if (!allowedRoles.contains(role)) {
-            throw new BusinessRuleException(String.format(
-                    "Sem permissão para %s. Esta operação requer perfil %s.",
-                    operation == null || operation.isBlank() ? "continuar" : operation,
-                    allowedLabel));
+    /** Refused with HTTP 403 and a message that names the operation and whom to ask. */
+    private static void requireAny(Set<String> allowedRoles, String operation, String whomToAsk) {
+        if (!allowedRoles.contains(normalizedRole())) {
+            throw new PermissionDeniedException(operation, whomToAsk);
         }
     }
 

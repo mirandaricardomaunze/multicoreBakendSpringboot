@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.comercial.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.architecture.paging.PageQuery;
 import mz.multicore.erp.architecture.paging.PageResponse;
 import mz.multicore.erp.architecture.paging.PageResponseMapper;
@@ -336,7 +337,8 @@ public class ComercialProductCatalogService {
         return new ProductDTO(
                 p.getId(), p.getSku(), p.getReference(), p.getBarcode(), p.getName(),
                 p.getUnitPrice(),
-                p.getPurchasePrice() != null ? p.getPurchasePrice() : BigDecimal.ZERO,
+                // The purchase price is management's: a seller never receives it (decision 2026-12-26).
+                !PermissionGuard.isManagerOrAdmin() ? null : p.getPurchasePrice() != null ? p.getPurchasePrice() : BigDecimal.ZERO,
                 p.getMinStock() != null ? p.getMinStock() : BigDecimal.ZERO,
                 p.getWholesalePrice(), p.getWholesaleMinQty(),
                 packaging.unitsPerBox(), packaging.packagesPerBox(), packaging.unitsPerPackage(),

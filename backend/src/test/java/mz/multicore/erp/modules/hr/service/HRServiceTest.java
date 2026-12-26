@@ -265,7 +265,7 @@ class HRServiceTest {
         var ex = assertThrows(BusinessRuleException.class, () -> service.recordAbsence(
                 new CreateAbsenceRequest(5L, "UNJUSTIFIED",
                         LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 2), "sem aviso", false)));
-        assertEquals(true, ex.getMessage().contains("MANAGER ou ADMIN"));
+        assertEquals(true, ex.getMessage().contains("Peça a um Gestor ou Administrador"));
         verify(absenceRepository, never()).save(any(Absence.class));
     }
 
@@ -294,7 +294,7 @@ class HRServiceTest {
         CurrentUserContext.setCurrentUser("operador", "EMPLOYEE");
 
         var ex = assertThrows(BusinessRuleException.class, () -> service.deleteAbsence(3L));
-        assertEquals(true, ex.getMessage().contains("MANAGER ou ADMIN"));
+        assertEquals(true, ex.getMessage().contains("Peça a um Gestor ou Administrador"));
         verify(absenceRepository, never()).deleteByIdAndEmployeeCompanyId(any(), any());
     }
 

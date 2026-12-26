@@ -217,11 +217,13 @@ public class ExpiryService {
         long daysLeft = ExpiryRules.daysLeft(today, b.expirationDate());
         BigDecimal qty = b.quantity() == null ? BigDecimal.ZERO : b.quantity();
         BigDecimal cost = product.getPurchasePrice() == null ? BigDecimal.ZERO : product.getPurchasePrice();
+        boolean seesCost = PermissionGuard.isManagerOrAdmin(); // the purchase cost is management's (2026-12-26)
         BigDecimal price = product.getUnitPrice() == null ? BigDecimal.ZERO : product.getUnitPrice();
         Long categoryId = product.getCategory() == null ? null : product.getCategory().getId();
         return new ExpiryLotDTO(b.id(), product.getId(), product.getName(), product.getSku(),
                 product.getCategory() == null ? null : product.getCategory().getName(), b.warehouseId(), b.warehouseName(),
-                b.batchNumber(), b.expirationDate(), daysLeft, qty, cost, cost.multiply(qty).setScale(2, RoundingMode.HALF_UP),
+                b.batchNumber(), b.expirationDate(), daysLeft, qty, seesCost ? cost : null,
+                seesCost ? cost.multiply(qty).setScale(2, RoundingMode.HALF_UP) : null,
                 price, price.multiply(qty).setScale(2, RoundingMode.HALF_UP), ExpiryRules.stage(daysLeft),
                 daysLeft < 0 ? null : currentMarkdown(companyId, product), ExpiryRules.suggested(rules, categoryId, daysLeft));
     }
