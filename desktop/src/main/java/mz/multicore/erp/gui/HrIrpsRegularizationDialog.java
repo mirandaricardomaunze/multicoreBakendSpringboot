@@ -58,7 +58,7 @@ final class HrIrpsRegularizationDialog {
         JPanel content = new JPanel(new BorderLayout(0, 8));
         content.setOpaque(false);
         content.add(note, BorderLayout.NORTH);
-        content.add(new JScrollPane(table), BorderLayout.CENTER);
+        content.add(UIHelper.styledScroll(table), BorderLayout.CENTER);
 
         ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow, "Regularização do IRPS",
                 "fas-undo-alt", "IRPS retido a mais, por colaborador e mês", content)
