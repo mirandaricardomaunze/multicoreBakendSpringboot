@@ -58,7 +58,7 @@ public class FiscalSalesExportService {
         if (from == null || to == null) throw new BusinessRuleException("Indique o período (datas de início e fim) da exportação.");
         if (to.isBefore(from)) throw new BusinessRuleException("A data final não pode ser anterior à data inicial.");
         LocalDateTime start = from.atStartOfDay();
-        LocalDateTime end = to.atTime(23, 59, 59);
+        LocalDateTime end = to.plusDays(1).atStartOfDay(); // exclusive: the whole of the last day counts
 
         Company company = companyLookup.require(companyId);
 
@@ -86,7 +86,7 @@ public class FiscalSalesExportService {
     }
 
     private boolean withinPeriod(LocalDateTime when, LocalDateTime start, LocalDateTime end) {
-        return when != null && !when.isBefore(start) && !when.isAfter(end);
+        return when != null && !when.isBefore(start) && when.isBefore(end);
     }
 
     static String escape(String value) {

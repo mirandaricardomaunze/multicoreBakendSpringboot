@@ -112,7 +112,12 @@ public class FiscalSalesXmlBuilder {
                 case '>' -> out.append("&gt;");
                 case '"' -> out.append("&quot;");
                 case '\'' -> out.append("&apos;");
-                default -> out.append(ch);
+                default -> {
+                    // XML 1.0 forbids other control characters; a pasted one would make the whole file unreadable.
+                    if (ch >= 0x20 || ch == '\t' || ch == '\n' || ch == '\r') {
+                        if (ch != 0xFFFE && ch != 0xFFFF) out.append(ch);
+                    }
+                }
             }
         }
         return out.toString();

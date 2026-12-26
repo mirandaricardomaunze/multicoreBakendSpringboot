@@ -25,6 +25,9 @@
 | SF-12 | Sem permissão (EMPLOYEE) | `BusinessRuleException` |
 | SF-13 | Empresa diferente da activa | `BusinessRuleException` (guarda multi-tenant) |
 | SF-14 | Determinismo | Duas chamadas com a mesma entrada → XML idêntico |
+| SF-15 | Fatura emitida às 23:59:59,5 do último dia | **Incluída** (o dia final conta inteiro) |
+| SF-16 | Nome com caracteres de controlo colados (0x01, 0x0B) | Removidos; o XML continua a fazer parse |
+| SF-17 | Mês real via HTTP (`SaftExportHttpScenarioTest`): cliente com NUIT, Consumidor Final, IVA 16% e isento, recibo, NC, fatura anulada | Totais, clientes e taxas do XML batem com as faturas da API; anulada fora de `TotalCredit`; sem clientes de outra empresa |
 
 ---
 
