@@ -113,7 +113,7 @@ export function WorkSheetsTab({ worksheets, tickets, loading, onRefresh }: {
         onConfirm={(reason) => voiding && voidWs.mutate({ ws: voiding, reason })} />
       <ConfirmDialog open={!!billing} onClose={() => setBilling(null)} loading={bill.isPending} tone="primary"
         title="Faturar Folha de Obra" confirmLabel="Faturar"
-        message={`Gerar a fatura comercial da folha #${billing?.id} (${billing?.clientName}) no valor de ${fmtMoney(billing?.totalValue ?? 0)}?`}
+        message={`Gerar a fatura comercial da folha #${billing?.id} (${billing?.clientName}) no valor de ${fmtMoney(billing?.totalValue ?? 0)} sem IVA?`}
         onConfirm={() => billing && bill.mutate(billing)} />
     </>
   );
@@ -206,7 +206,7 @@ function HourlyRateDialog({ onClose }: { onClose: () => void }) {
     <Modal open onClose={onClose} title="Tarifa da Assistência Técnica" size="sm"
       footer={<><Button variant="outline" onClick={onClose}>Cancelar</Button><Button loading={save.isPending} disabled={!settings.data} onClick={submit}>Gravar</Button></>}>
       <div className="space-y-3">
-        <p className="text-sm text-muted">Aplica-se às folhas registadas a partir de agora; as já gravadas mantêm a tarifa delas.</p>
+        <p className="text-sm text-muted">Aplica-se às folhas registadas a partir de agora e às ainda por faturar, que são faturadas à tarifa em vigor; as já faturadas não mudam.</p>
         {settings.error ? <p className="text-sm text-red-600">Não foi possível ler a tarifa: {settings.error.message}</p> : (
           <>
             <Input label="Serviço faturado" readOnly value={settings.data ? `${settings.data.labourProductName ?? ''} (${settings.data.labourSku ?? ''})` : 'A ler a tarifa…'} />

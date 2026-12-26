@@ -192,6 +192,28 @@ class FiscalSalesExportServiceTest {
         assertEquals(first, second);
     }
 
+    // ── Inclusive end date: the last second of the day counts ──
+    @Test
+    void endDateIncludesTheWholeLastDay() {
+        when(invoiceRepository.findByCompanyId(COMPANY)).thenReturn(List.of(
+                invoice("FT-LATE", InvoiceStatus.APPROVED, LocalDateTime.of(2026, 6, 30, 23, 59, 59, 500_000_000), "10.00", "1.60", "11.60"),
+                invoice("FT-NEXT", InvoiceStatus.APPROVED, LocalDateTime.of(2026, 7, 1, 0, 0), "10.00", "1.60", "11.60")));
+        FiscalSalesExportDTO dto = service.exportSales(COMPANY, from, to);
+        assertEquals(1, dto.numberOfInvoices());
+        assertTrue(dto.xml().contains("<InvoiceNo>FT-LATE</InvoiceNo>"));
+    }
+
+    // ── Characters XML 1.0 forbids (pasted control characters) must not break the file ──
+    @Test
+    void controlCharactersInNamesKeepTheFileWellFormed() {
+        Invoice inv = invoice("FT-CTRL", InvoiceStatus.APPROVED, LocalDateTime.of(2026, 6, 10, 9, 0), "10.00", "0.00", "10.00");
+        inv.getClient().setName("Loja\u0001 do\u000B Bairro\tCentral");
+        when(invoiceRepository.findByCompanyId(COMPANY)).thenReturn(List.of(inv));
+        String xml = service.exportSales(COMPANY, from, to).xml();
+        assertParses(xml);
+        assertTrue(xml.contains("Loja do Bairro\tCentral"));
+    }
+
     // ── Helpers ──
 
     private Invoice invoice(String number, InvoiceStatus status, LocalDateTime created,

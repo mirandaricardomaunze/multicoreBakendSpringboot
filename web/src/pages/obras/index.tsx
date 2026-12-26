@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { HiOutlineHomeModern, HiOutlinePencil, HiOutlinePlus, HiOutlineClipboardDocumentList, HiOutlineBanknotes, HiArrowPath } from 'react-icons/hi2';
 import {
   Badge, Button, Card, Checkbox, DataTable, EmptyState, Input, KpiCard, KpiGrid, Loading, ErrorState, Modal, PageHeader, Select,
-  StatusBadge, type Column,
+  StatusBadge, type Column, useRevealDetail,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { sectorProjectsApi } from '@/api/modules/sectorProjects';
@@ -22,6 +22,7 @@ export default function ObrasPage() {
   const list = useApi([...KEY, 'list'], () => sectorProjectsApi.list());
   const [state, setState] = useState('ACTIVE');
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const detailGrid = useRevealDetail(selectedId);
   const [form, setForm] = useState<{ existing: CustomerProjectDTO | null } | null>(null);
 
   const all = useMemo(() => list.data ?? [], [list.data]);
@@ -54,7 +55,7 @@ export default function ObrasPage() {
       </KpiGrid>
       {list.error && <ErrorState error={list.error} onRetry={() => list.refetch()} />}
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div ref={detailGrid} className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <DataTable columns={columns} rows={rows} loading={list.isLoading} searchPlaceholder="Obra, código ou cliente…"
           onRowClick={(p) => setSelectedId(p.id ?? null)} selectedKey={selectedId}
           toolbar={<Select value={state} onChange={(e) => setState(e.target.value)} className="w-40"

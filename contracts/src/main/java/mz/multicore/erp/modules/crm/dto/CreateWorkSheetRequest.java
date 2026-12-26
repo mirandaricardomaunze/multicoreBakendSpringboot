@@ -22,7 +22,7 @@ public record CreateWorkSheetRequest(
     @Size(max = 1000, message = "A descrição do trabalho não pode exceder 1000 caracteres.")
     String description,
 
-    @Size(max = 4_000) String partsUsed,
+    @Size(max = 500, message = "As peças não podem exceder 500 caracteres.") String partsUsed,
 
     @PositiveOrZero(message = "O custo das peças não pode ser negativo.")
     BigDecimal partsCost

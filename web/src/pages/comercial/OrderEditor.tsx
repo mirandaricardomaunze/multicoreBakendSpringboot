@@ -14,6 +14,7 @@ import {
   LineItemsEditor, blankToNull, clientOptions, effectiveClientId, newLine, openPdf, toInvoiceLines, validateLines,
   type CommercialLookups, type DraftLine,
 } from './shared';
+import { OrderProjectField, useOrderProject } from './OrderProjectField';
 
 export const ORDER_KIND_LABELS: Record<OrderKind, string> = {
   FORMAL_ORDER: 'Encomenda (A4)', PICKING_REQUEST: 'Pedido de separação', INTERNAL_REPLENISHMENT: 'Reposição interna',
@@ -47,6 +48,7 @@ export function OrderEditor({ lookups, editing, onClose }: { lookups: Commercial
   const [dirty, setDirty] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [adjustFor, setAdjustFor] = useState<OrderDTO | null>(null);
+  const project = useOrderProject(editing?.id);
 
   // CommercialOrderCreditPolicy.handleClientChanged
   useEffect(() => {
@@ -103,7 +105,7 @@ export function OrderEditor({ lookups, editing, onClose }: { lookups: Commercial
         destinationWarehouseId: dest, lines: invLines, notes: blankToNull(notes), paymentTerms: terms.trim() || null,
       };
       const updated = await comercialOrdersApi.updateOrder(editing.id!, req);
-      return { order: updated, msg: `Encomenda ${updated.orderNumber} actualizada.` };
+      return { order: updated, msg: `Encomenda ${updated.orderNumber} actualizada.${await project.attach(updated.id)}` };
     }
     const req: CreateOrderRequest = requiresDest
       ? { clientId: null, walkInName: null, companyId: activeCompanyId(), warehouseId: Number(warehouseId), lines: invLines,
@@ -113,17 +115,17 @@ export function OrderEditor({ lookups, editing, onClose }: { lookups: Commercial
           destinationWarehouseId: null, notes: blankToNull(notes) };
     if (kind === 'FORMAL_ORDER') {
       const o = await comercialOrdersApi.createOrder(req);
-      return { order: o, msg: `Encomenda ${o.orderNumber} criada. Submetida a aprovação (${fmtMoney(o.totalAmount)}).` };
+      return { order: o, msg: `Encomenda ${o.orderNumber} criada. Submetida a aprovação (${fmtMoney(o.totalAmount)}).${await project.attach(o.id)}` };
     }
     if (kind === 'INTERNAL_REPLENISHMENT') {
       const o = await comercialOrdersApi.createOrder(req);
       return { order: o, msg: `Encomenda ${o.orderNumber} criada. Pronta para conversão em transferência entre armazéns.` };
     }
     const o = await comercialOrdersApi.submitFulfillmentOrder(req, crypto.randomUUID());
-    return { order: o, msg: `Encomenda ${o.orderNumber} criada. Enviado para separação e stock reservado (${fmtMoney(o.totalAmount)}).` };
+    return { order: o, msg: `Encomenda ${o.orderNumber} criada. Enviado para separação e stock reservado (${fmtMoney(o.totalAmount)}).${await project.attach(o.id)}` };
   }, {
     success: (r) => r.msg,
-    invalidate: [['comercial', 'orders']],
+    invalidate: [['comercial', 'orders'], ['sector', 'projects']],
     onSuccess: (r) => {
       const wasWithWarehouse = editing && isAmendableInSeparation(editing.status);
       if (wasWithWarehouse && r.order.status === 'IN_SEPARATION') setAdjustFor(r.order);
@@ -160,7 +162,9 @@ export function OrderEditor({ lookups, editing, onClose }: { lookups: Commercial
             ? <Select label="Armazém de destino" value={destId} options={whOpts} placeholder="Seleccionar…" onChange={(e) => touch(setDestId)(e.target.value)} />
             : <Select label="Modalidade de pagamento" value={terms} disabled={!termsEnabled} options={termOptions.map((t) => ({ value: t, label: t }))} onChange={(e) => touch(setTerms)(e.target.value)} />}
           {!replenishment && <>
-            <Select label="Cliente" value={clientId} options={clientOptions(clients)} onChange={(e) => { touch(setClientId)(e.target.value); if (e.target.value) setWalkIn(''); }} />
+            <Select label="Cliente" value={clientId} options={clientOptions(clients)} onChange={(e) => { touch(setClientId)(e.target.value); project.setProjectId(''); if (e.target.value) setWalkIn(''); }} />
+            {project.enabled && <OrderProjectField clientId={effectiveClientId(clients, clientId ? Number(clientId) : null)}
+              value={project.projectId} onChange={touch(project.setProjectId)} />}
             <Input label="Comprador (se Consumidor Final)" placeholder="Nome do comprador..." value={walkIn} disabled={!!clientId} onChange={(e) => touch(setWalkIn)(e.target.value)} />
             <Input label="Observações" value={notes} maxLength={1000} onChange={(e) => touch(setNotes)(e.target.value)} />
             {!editing && <Input label="Entregar em (dias)" type="number" min={1} max={365} placeholder="ex.: 3" value={deliveryDays} onChange={(e) => touch(setDeliveryDays)(e.target.value)} />}
