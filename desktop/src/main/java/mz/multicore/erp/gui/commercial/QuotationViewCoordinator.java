@@ -1,6 +1,8 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.gui.components.ActionMenuButton;
 import mz.multicore.erp.gui.components.QuickPeekPanel;
+import mz.multicore.erp.gui.components.TableFilter;
 import mz.multicore.erp.modules.comercial.dto.QuotationDTO;
 
 import javax.swing.*;
@@ -16,7 +18,29 @@ public final class QuotationViewCoordinator {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
+    /** Labels of the open statuses (QuotationStatus.isOpen() on the server: DRAFT, SENT, ACCEPTED). */
+    private static final Set<String> OPEN = Set.of("Rascunho", "Enviada", "Aceite");
+
     private QuotationViewCoordinator() {}
+
+    /**
+     * Offers only what the selected quotation still allows: a converted, rejected or cancelled one can no longer be
+     * decided, extended or converted again (the server refuses it; the menu no longer offers it). With no selection
+     * everything stays enabled, so a click explains that a quotation must be chosen.
+     */
+    public static void gateActions(JTable table, DefaultTableModel model, int statusColumn,
+                                   ActionMenuButton manage, ActionMenuButton decision) {
+        Runnable update = () -> {
+            int row = TableFilter.selectedModelRow(table);
+            String status = row < 0 ? null : String.valueOf(model.getValueAt(row, statusColumn));
+            boolean open = status == null || OPEN.contains(status);
+            for (int i = 0; i < decision.actionCount(); i++) decision.setActionEnabled(i, open);
+            manage.setActionEnabled(2, status == null || "Rascunho".equals(status)); // Marcar como enviada
+            manage.setActionEnabled(3, open); // Estender validade
+        };
+        table.getSelectionModel().addListSelectionListener(e -> { if (!e.getValueIsAdjusting()) update.run(); });
+        model.addTableModelListener(e -> SwingUtilities.invokeLater(update));
+    }
 
     public static void applyQuotations(DefaultTableModel model, JComboBox<String> buCombo, List<QuotationDTO> quotations) {
         if (model == null) return;

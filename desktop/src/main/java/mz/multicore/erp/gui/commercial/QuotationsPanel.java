@@ -96,6 +96,7 @@ public final class QuotationsPanel extends JPanel {
                 .addAction("Cancelar cotação", UIHelper.icon("fas-ban", 14), this::cancel)
                 .addAction("Converter em Encomenda", UIHelper.icon("fas-exchange-alt", 14, UIHelper.ACCENT_BLUE), this::convert)
                 .addAction("Converter em Fatura", UIHelper.icon("fas-file-invoice-dollar", 14, UIHelper.APPROVED_GREEN), this::convertToInvoice);
+        QuotationViewCoordinator.gateActions(table, model, COL_STATUS, more, decision);
 
         ModernButton peekToggleBtn = UIHelper.createSecondaryButton("");
         peekToggleBtn.setIcon(UIHelper.icon("fas-columns", 12));
