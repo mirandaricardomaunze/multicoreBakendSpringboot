@@ -51,7 +51,13 @@ class FiscalSalesExportServiceTest {
         invoiceRepository = mock(InvoiceRepository.class);
         companyRepository = mock(CompanyRepository.class);
         service = new FiscalSalesExportService(
-                new mz.multicore.erp.modules.comercial.service.InvoiceLookup(invoiceRepository), new CompanyLookup(companyRepository));
+                new mz.multicore.erp.modules.comercial.service.InvoiceLookup(invoiceRepository),
+                new mz.multicore.erp.modules.comercial.service.InvoiceNoteLookup(
+                        mock(mz.multicore.erp.modules.comercial.repository.CreditNoteRepository.class),
+                        mock(mz.multicore.erp.modules.comercial.repository.DebitNoteRepository.class)),
+                new mz.multicore.erp.modules.comercial.service.ReceiptLookup(
+                        mock(mz.multicore.erp.modules.comercial.repository.ReceiptRepository.class)),
+                new CompanyLookup(companyRepository));
 
         Company company = new Company();
         company.setId(COMPANY);
@@ -119,7 +125,7 @@ class FiscalSalesExportServiceTest {
                 invoice("FT-CANC", InvoiceStatus.CANCELLED, LocalDateTime.of(2026, 6, 11, 9, 0), "200.00", "32.00", "232.00")));
         FiscalSalesExportDTO dto = service.exportSales(COMPANY, from, to);
         assertEquals(2, dto.numberOfInvoices());
-        assertTrue(dto.xml().contains("<InvoiceStatus>CANCELLED</InvoiceStatus>"));
+        assertTrue(dto.xml().contains("<InvoiceStatus>A</InvoiceStatus>"));
         // Only the non-voided one counts towards the totals.
         assertEquals(0, new BigDecimal("100.00").compareTo(dto.totalNet()));
         assertEquals(0, new BigDecimal("116.00").compareTo(dto.totalGross()));

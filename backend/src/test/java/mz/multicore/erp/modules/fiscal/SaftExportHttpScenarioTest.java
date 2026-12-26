@@ -71,7 +71,7 @@ class SaftExportHttpScenarioTest {
         JsonNode cancelled = invoice(c, withNuit, taxed, 1, exempt, 0);
 
         long account = getJson("/api/finance/accounts", c).get(0).get("id").asLong();
-        json(send(post("/api/comercial/receipts"), c, """
+        JsonNode receipt = json(send(post("/api/comercial/receipts"), c, """
                 {"invoiceId":%d,"treasuryAccountId":%d,"paymentMethod":"CASH","amountPaid":%s}"""
                 .formatted(paid.get("id").asLong(), account, paid.get("totalAmount").asText())));
         JsonNode note = json(send(post("/api/credit-notes"), c, """
@@ -108,45 +108,86 @@ class SaftExportHttpScenarioTest {
             assertThat(expected).containsKey(mine.get("invoiceNumber").asText());
         }
 
-        Element sales = child(child(doc.getDocumentElement(), "SourceDocuments"), "SalesInvoices");
-        List<Element> invoices = children(sales, "Invoice");
-        assertThat(Integer.parseInt(text(sales, "NumberOfEntries"))).isEqualTo(invoices.size());
+        Element source = child(doc.getDocumentElement(), "SourceDocuments");
+        Element sales = child(source, "SalesInvoices");
+        List<Element> entries = children(sales, "Invoice");
+        assertThat(Integer.parseInt(text(sales, "NumberOfEntries"))).isEqualTo(entries.size());
+        List<Element> invoices = entries.stream().filter(e -> "FT".equals(text(e, "InvoiceType"))).toList();
         assertThat(invoices).extracting(e -> text(e, "InvoiceNo")).containsExactlyInAnyOrderElementsOf(expected.keySet());
 
         BigDecimal totalCredit = BigDecimal.ZERO;
+        BigDecimal totalDebit = BigDecimal.ZERO;
         Set<String> referencedCustomers = new HashSet<>();
         Set<String> linePercentages = new HashSet<>();
-        for (Element inv : invoices) {
-            JsonNode api = expected.get(text(inv, "InvoiceNo"));
-            assertThat(text(inv, "InvoiceStatus")).isEqualTo(api.get("status").asText());
-            assertThat(text(inv, "InvoiceDate")).isEqualTo(api.get("createdAt").asText().substring(0, 10));
+        for (Element inv : entries) {
+            boolean creditNote = "NC".equals(text(inv, "InvoiceType"));
             Element totals = child(inv, "DocumentTotals");
-            assertMoney(text(totals, "NetTotal"), api.get("totalBeforeTax"));
-            assertMoney(text(totals, "TaxPayable"), api.get("taxAmount"));
-            assertMoney(text(totals, "GrossTotal"), api.get("totalAmount"));
+            if ("FT".equals(text(inv, "InvoiceType"))) {
+                JsonNode api = expected.get(text(inv, "InvoiceNo"));
+                assertThat(text(inv, "InvoiceStatus")).isEqualTo("CANCELLED".equals(api.get("status").asText()) ? "A" : "N");
+                assertThat(text(inv, "InvoiceDate")).isEqualTo(api.get("createdAt").asText().substring(0, 10));
+                assertMoney(text(totals, "NetTotal"), api.get("totalBeforeTax"));
+                assertMoney(text(totals, "TaxPayable"), api.get("taxAmount"));
+                assertMoney(text(totals, "GrossTotal"), api.get("totalAmount"));
+            }
             BigDecimal lines = BigDecimal.ZERO;
             for (Element line : children(inv, "Line")) {
                 assertThat(text(line, "UnitPrice")).matches(MONEY);
-                assertThat(text(line, "TaxPercentage")).matches(MONEY);
-                lines = lines.add(new BigDecimal(text(line, "CreditAmount")));
-                linePercentages.add(text(line, "TaxPercentage"));
+                Element tax = child(line, "Tax");
+                assertThat(text(tax, "TaxPercentage")).matches(MONEY);
+                lines = lines.add(new BigDecimal(text(line, creditNote ? "DebitAmount" : "CreditAmount")));
+                linePercentages.add(text(tax, "TaxPercentage"));
+                if ("0.00".equals(text(tax, "TaxPercentage"))) {
+                    assertThat(text(tax, "TaxCode")).isEqualTo("ISE");
+                    assertThat(text(line, "TaxExemptionReason")).as("legal reason of an exempt line").isNotBlank();
+                }
             }
-            // CreditAmount is InvoiceLine.lineTotal, VAT included; whether it should be the net amount is an open
-            // format question (the spec does not say). The lines must at least add up to the document.
-            assertThat(lines).as("lines of " + text(inv, "InvoiceNo")).isEqualByComparingTo(text(totals, "GrossTotal"));
-            if (!"CANCELLED".equals(text(inv, "InvoiceStatus"))) totalCredit = totalCredit.add(new BigDecimal(text(totals, "NetTotal")));
+            // Line amounts are without VAT: they add up to the document's net total.
+            assertThat(lines).as("lines of " + text(inv, "InvoiceNo")).isEqualByComparingTo(text(totals, "NetTotal"));
+            if ("N".equals(text(inv, "InvoiceStatus"))) {
+                if (creditNote) totalDebit = totalDebit.add(new BigDecimal(text(totals, "NetTotal")));
+                else totalCredit = totalCredit.add(new BigDecimal(text(totals, "NetTotal")));
+            }
             if (!text(inv, "CustomerID").isEmpty()) referencedCustomers.add(text(inv, "CustomerID"));
         }
-        assertThat(text(sales, "TotalDebit")).isEqualTo("0.00");
         assertThat(text(sales, "TotalCredit")).matches(MONEY);
         assertThat(new BigDecimal(text(sales, "TotalCredit"))).as("TotalCredit excludes the cancelled invoice")
                 .isEqualByComparingTo(totalCredit);
+        assertThat(new BigDecimal(text(sales, "TotalDebit"))).as("TotalDebit is the approved credit notes")
+                .isEqualByComparingTo(totalDebit);
 
         Element cancelledXml = invoices.stream()
                 .filter(e -> text(e, "InvoiceNo").equals(cancelled.get("invoiceNumber").asText())).findFirst().orElseThrow();
-        assertThat(text(cancelledXml, "InvoiceStatus")).isEqualTo("CANCELLED");
+        assertThat(text(cancelledXml, "InvoiceStatus")).isEqualTo("A");
 
-        // Master files: exactly the customers and rates the documents use.
+        // The approved credit note is in the file, as a debit that refers to its invoice.
+        JsonNode approvedNote = getJson("/api/credit-notes/" + note.get("id").asLong(), c);
+        Element ncXml = entries.stream()
+                .filter(e -> text(e, "InvoiceNo").equals(approvedNote.get("noteNumber").asText())).findFirst().orElseThrow();
+        assertThat(text(ncXml, "InvoiceType")).isEqualTo("NC");
+        assertThat(text(ncXml, "InvoiceStatus")).isEqualTo("N");
+        assertThat(text(child(children(ncXml, "Line").get(0), "References"), "Reference"))
+                .isEqualTo(credited.get("invoiceNumber").asText());
+        assertMoney(text(child(ncXml, "DocumentTotals"), "NetTotal"), approvedNote.get("totalBeforeTax"));
+
+        // The receipt is in Payments, settling the paid invoice.
+        Element payments = child(source, "Payments");
+        List<Element> paymentList = children(payments, "Payment");
+        assertThat(Integer.parseInt(text(payments, "NumberOfEntries"))).isEqualTo(paymentList.size());
+        Element rc = paymentList.stream()
+                .filter(e -> text(e, "PaymentRefNo").equals(receipt.get("receiptNumber").asText())).findFirst().orElseThrow();
+        assertThat(text(rc, "PaymentStatus")).isEqualTo("N");
+        assertThat(text(child(rc, "PaymentMethod"), "PaymentMechanism")).isEqualTo("NU");
+        assertMoney(text(child(rc, "PaymentMethod"), "PaymentAmount"), paid.get("totalAmount"));
+        assertThat(text(child(child(rc, "Line"), "SourceDocumentID"), "OriginatingON")).isEqualTo(paid.get("invoiceNumber").asText());
+        BigDecimal paidTotal = BigDecimal.ZERO;
+        for (Element p : paymentList) {
+            if (!text(p, "CustomerID").isEmpty()) referencedCustomers.add(text(p, "CustomerID"));
+            if ("N".equals(text(p, "PaymentStatus"))) paidTotal = paidTotal.add(new BigDecimal(text(child(p, "PaymentMethod"), "PaymentAmount")));
+        }
+        assertThat(new BigDecimal(text(payments, "TotalCredit"))).isEqualByComparingTo(paidTotal);
+
+        // Master files: exactly the customers, products and rates the documents use.
         Element master = child(doc.getDocumentElement(), "MasterFiles");
         Map<String, String> customerNuit = new HashMap<>();
         for (Element customer : children(master, "Customer")) {
@@ -154,10 +195,13 @@ class SaftExportHttpScenarioTest {
         }
         assertThat(customerNuit.keySet()).containsExactlyInAnyOrderElementsOf(referencedCustomers);
         assertThat(customerNuit.get(String.valueOf(withNuit))).isEqualTo(paid.get("clientTaxId").asText());
+        assertThat(customerNuit.get(walkIn.path("clientId").asText())).as("Consumidor Final has no NUIT").isEmpty();
         assertThat(children(master, "TaxTableEntry")).extracting(e -> text(e, "TaxPercentage"))
                 .containsExactlyInAnyOrderElementsOf(linePercentages).contains("16.00", "0.00");
-        // The spec has no product master file: lines carry only the product code. Customer names are escaped.
-        assertThat(xml).contains("Ma\u00e7\u00e3 &amp; Filhos").doesNotContain("Cimento Portland");
+        assertThat(children(master, "Product")).extracting(e -> text(e, "ProductCode"))
+                .contains("SF-T-" + tag, "SF-E-" + tag);
+        // Product and customer names are escaped.
+        assertThat(xml).contains("Ma\u00e7\u00e3 &amp; Filhos").contains("Cimento Portland &amp; Cal &lt;50kg&gt;");
 
         // No other company's customers.
         for (JsonNode other : otherCompanies(c)) {
@@ -178,7 +222,9 @@ class SaftExportHttpScenarioTest {
         JsonNode dto = getJson("/api/fiscal/saft/export?companyId=" + c.companyId() + "&from=" + today.withDayOfMonth(1)
                 + "&to=" + today, c);
         assertThat(dto.get("numberOfInvoices").asInt()).isEqualTo(invoices.size());
-        assertThat(new BigDecimal(dto.get("totalNet").asText())).isEqualByComparingTo(totalCredit);
+        assertThat(dto.get("numberOfCreditNotes").asInt()).isEqualTo(entries.size() - invoices.size());
+        assertThat(dto.get("numberOfReceipts").asInt()).isEqualTo(paymentList.size());
+        assertThat(new BigDecimal(dto.get("totalNet").asText())).isEqualByComparingTo(totalCredit.subtract(totalDebit));
         assertThat(new BigDecimal(dto.get("totalNet").asText()).add(new BigDecimal(dto.get("totalTax").asText())))
                 .isEqualByComparingTo(dto.get("totalGross").asText());
     }

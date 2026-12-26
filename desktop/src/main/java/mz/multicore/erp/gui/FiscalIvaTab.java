@@ -210,7 +210,9 @@ final class FiscalIvaTab {
                 java.nio.file.Files.writeString(target.toPath(), export.xml());
                 return target;
             }, file -> ToastManager.success(owner,
-                    "Exportação SAF-T gravada (" + export.numberOfInvoices() + " faturas), total "
+                    "Exportação SAF-T gravada (" + export.numberOfInvoices() + " faturas, "
+                            + export.numberOfCreditNotes() + " notas de crédito, " + export.numberOfDebitNotes()
+                            + " notas de débito, " + export.numberOfReceipts() + " recibos), venda líquida "
                             + String.format("%,.2f MT", export.totalGross()) + ": " + file.getAbsolutePath()),
                     owner::showActionError);
         }, owner::showActionError);

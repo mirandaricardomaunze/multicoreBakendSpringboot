@@ -6,8 +6,19 @@ package mz.multicore.erp.modules.comercial.model;
  * the other reasons are purely financial adjustments.
  */
 public enum CreditNoteReason {
-    RETURN,         // Cliente devolve produtos — restitui stock no armazém
-    DISCOUNT,       // Commercial discount after the invoice was issued
-    ERROR,          // Correção de valor / dado fiscal incorreto
-    CANCELLATION    // Full cancellation of the invoice
+    RETURN("Devolução de mercadoria"),       // returns stock to the warehouse
+    DISCOUNT("Desconto comercial"),          // commercial discount after the invoice was issued
+    ERROR("Correcção de fatura"),            // wrong amount or fiscal data
+    CANCELLATION("Anulação da fatura");      // full cancellation of the invoice
+
+    private final String label;
+
+    CreditNoteReason(String label) {
+        this.label = label;
+    }
+
+    /** Text printed on documents and written to the SAF-T file. */
+    public String label() {
+        return label;
+    }
 }

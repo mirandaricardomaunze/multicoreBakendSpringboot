@@ -47,7 +47,8 @@ export function IvaTab({ period, onPeriod }: { period: IvaPeriod; onPeriod: (p: 
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
     return exp;
-  }, { success: (e) => `Exportação SAF-T gravada (${e?.numberOfInvoices ?? 0} faturas), total ${fmtMoney(e?.totalGross)}.` });
+  }, { success: (e) => `Exportação SAF-T gravada (${e?.numberOfInvoices ?? 0} faturas, ${e?.numberOfCreditNotes ?? 0} notas de crédito, `
+    + `${e?.numberOfDebitNotes ?? 0} notas de débito, ${e?.numberOfReceipts ?? 0} recibos), venda líquida ${fmtMoney(e?.totalGross)}.` });
 
   const validate = useAction(() => fiscalApi.validateSaft(companyId!, from, to), {
     onSuccess: (r) => {
