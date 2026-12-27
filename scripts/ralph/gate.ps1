@@ -58,11 +58,25 @@ Write-Host $guardText.Trim()
 
 Write-Host "[gate] $($goal.Id) :: $cmdLine"
 $result = Invoke-Native -CommandLine $cmdLine -WorkDir $WorkDir
+# Web evidence (a verify entry under web/): type check and web harness, so web criteria are gated like Java ones
+# (docs/PERMISSOES_PROFISSIONAIS_SPEC.md section 2).
+$webExit = 0
+$webText = ''
+if ($Full -or ($goal.Verify | Where-Object { $_ -like 'web/*' })) {
+    $webDir = Join-Path $WorkDir 'web'
+    $webCmd = if (Test-Path (Join-Path $webDir 'node_modules')) { '' } else { 'npm ci --no-audit --no-fund && ' }
+    $webCmd += 'npx tsc -b && npm run -s harness'
+    Write-Host "[gate] $($goal.Id) :: web :: $webCmd"
+    $web = Invoke-Native -CommandLine $webCmd -WorkDir $webDir
+    $webExit = $web.ExitCode
+    $webText = "web exit $webExit`n$($web.Output)"
+}
+
 $seconds = [int]((Get-Date) - $started).TotalSeconds
-$exitCode = if ($result.ExitCode -ne 0) { $result.ExitCode } elseif ($guardExit -ne 0) { 1 } else { 0 }
+$exitCode = if ($result.ExitCode -ne 0) { $result.ExitCode } elseif ($guardExit -ne 0) { 1 } elseif ($webExit -ne 0) { 1 } else { 0 }
 $verdict = if ($exitCode -eq 0) { 'PASS' } else { 'FAIL' }
 
-$report = "GATE $verdict ($($goal.Id), ${seconds}s, maven exit $($result.ExitCode), diff-guard exit $guardExit)`n`n$guardText`n$cmdLine`n`n$($result.Output)"
+$report = "GATE $verdict ($($goal.Id), ${seconds}s, maven exit $($result.ExitCode), diff-guard exit $guardExit, web exit $webExit)`n`n$guardText`n$cmdLine`n`n$($result.Output)`n$webText"
 if ($OutFile) {
     New-Item -ItemType Directory -Force -Path (Split-Path $OutFile -Parent) | Out-Null
     Set-Content -LiteralPath $OutFile -Value $report -Encoding UTF8

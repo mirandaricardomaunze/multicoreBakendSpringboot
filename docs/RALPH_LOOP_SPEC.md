@@ -71,6 +71,9 @@ Corpo: secção `## Critérios de aceitação` com checkboxes `- [ ] ID — gara
 - Depois de cada iteração o loop corre o gate **por conta própria**: compilação do reactor,
   `RalphGoalsHarnessTest`, `DeliveryGraphHarnessTest`, `MultiModuleArchitectureHarnessTest` e os
   testes de `verify`. Quando a IA declara `GOAL_DONE`, o gate corre a suite completa.
+- Quando o `verify` do goal tem evidência em `web/` (por exemplo `web/scripts/harness/rules.mjs`), ou na suite
+  completa, o gate corre também `npx tsc -b` e `npm run harness` na web; uma falha da web reprova o gate
+  (decisão do responsável de 2026-12-27, PERMISSOES_PROFISSIONAIS_SPEC §2).
 - Só estados com gate verde são commitados (na worktree isolada `ralph/goals`). Depois de cada
   commit o **próprio loop** faz `push` do ramo `ralph/goals` para `origin`, sem `--force`; se o push
   falhar, fica registado em `progress.log` e o loop continua localmente. `-NoPush` desliga o push.

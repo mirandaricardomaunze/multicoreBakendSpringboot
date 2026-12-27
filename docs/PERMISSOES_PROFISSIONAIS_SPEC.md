@@ -1,0 +1,101 @@
+# SPEC — Permissões profissionais: separação de funções, registo de recusas e perfis configuráveis
+
+Status: **canonical** · Decisões do responsável de 2026-12-27
+Harness: [PERMISSOES_PROFISSIONAIS_HARNESS.md](PERMISSOES_PROFISSIONAIS_HARNESS.md)
+Goals: GOAL-022 (separação de funções), GOAL-023 (registo de recusas), GOAL-024 (perfis configuráveis)
+
+Base: a política por perfil em vigor ([API_ROLE_POLICY_COVERAGE_SPEC.md](API_ROLE_POLICY_COVERAGE_SPEC.md)) e o
+Vendedor que só cria (decisão de 2026-12-26). Esta SPEC acrescenta o que falta para o nível de um ERP profissional.
+
+## 1. Regras de engenharia obrigatórias
+
+Valem para todo o código destes goals, no servidor, na web e no desktop. Um critério só fica marcado quando o
+gate as confirma.
+
+1. **Perfil de qualidade do projecto:** tudo o que já é obrigatório em
+   [CLEAN_ARCHITECTURE_RULES_SPEC.md](CLEAN_ARCHITECTURE_RULES_SPEC.md) (camadas, injecção por construtor, SRP por
+   tamanho de ficheiro, sem acoplamento ao Repository de outro módulo, diff-guard). Não se repete aqui.
+2. **Responsabilidade única:** cada classe nova tem uma razão para mudar. A regra de negócio fica numa classe pura
+   (sem Spring, sem HTTP, sem JPA), testável sozinha; o Service orquestra; o Controller só traduz HTTP. Classes novas
+   de autorização com no máximo 150 linhas.
+3. **Sem acoplamento entre módulos:** um módulo não chama o Service interno de outro para efeitos secundários.
+   Efeitos secundários (auditar uma recusa, registar uma aprovação) passam por eventos de domínio
+   (`architecture.events`) ou por uma interface (porta) do módulo dono. A decisão de autorização vive num só sítio:
+   `architecture.security` e, a partir do GOAL-024, `modules.authorization`.
+4. **SOLID:** aberto à extensão (acrescentar um documento aprovável ou uma permissão nova não altera a regra);
+   substituição (as implementações de uma porta são intercambiáveis nos testes); interfaces pequenas; dependência
+   de abstracções nas fronteiras entre módulos.
+5. **Clean code e nomenclatura internacional:** identificadores, pacotes, classes, métodos, chaves de permissão,
+   códigos de erro, ids e nomes de ficheiros de código em inglês, segundo as convenções Java/TypeScript
+   (`PascalCase` para tipos, `camelCase` para membros, `UPPER_SNAKE_CASE` para constantes, chaves de permissão
+   `domain.action`, por exemplo `quotations.approve`). Comentários de código em inglês. Só o texto que o
+   utilizador vê fica em PT-MZ (ortografia anterior a 1990). Nomes que dizem a intenção, funções curtas, sem
+   números mágicos, sem código morto nem comentado.
+6. **Teste primeiro:** cada critério começa com o teste que falha e reproduz a regra; só depois a implementação.
+7. **Paridade web e desktop:** cada regra visível tem um critério na web e outro no desktop. O ecrã nunca decide
+   permissões: só não oferece o que o servidor recusaria, e mostra a mensagem do servidor tal como vem.
+
+## 2. Execução
+
+- O trabalho corre no **Ralph Loop** ([RALPH_LOOP_SPEC.md](RALPH_LOOP_SPEC.md)), um critério por iteração, pela
+  ordem dos goals: domínio puro, depois HTTP, depois web e desktop.
+- Em sessões interactivas, os critérios de ecrã da web e do desktop podem correr em paralelo com agentes
+  separados (**forks**), cada um com ficheiros próprios, nunca os mesmos.
+- O gate corre o perfil de qualidade, os testes do goal e, quando o goal tem evidência em `web/`, o `tsc` e o
+  harness da web.
+- Alterações no desktop levam a subida de versão e a publicação do instalador (DEPLOY_VPS_SPEC), feitas pelo
+  responsável depois do merge.
+
+## 3. Separação de funções (GOAL-022)
+
+Decisão: **quem cria um documento não o aprova; aprova outro Gestor ou um Administrador. O Administrador aprova
+sempre**, como já estava decidido no projecto.
+
+1. **Criador real.** Todo o registo criado num pedido autenticado guarda o utilizador que o criou. `SYSTEM` fica
+   só para tarefas automáticas (agendamentos, migrações, importações sem utilizador). Os pontos que hoje forçam
+   `SYSTEM` num pedido de utilizador passam a gravar o utilizador.
+2. **Regra.** Ao aprovar (ou recusar uma aprovação), se o aprovador é o criador e não é Administrador, o pedido é
+   recusado com 403: "Sem permissão. Não pode aprovar um documento que criou. Peça a outro Gestor ou a um
+   Administrador." Documentos antigos com criador `SYSTEM` ou vazio podem ser aprovados por qualquer Gestor.
+3. **Documentos abrangidos:** encomendas de cliente (aprovar e recusar), notas de crédito, notas de débito, guias
+   de entrega, transferências de stock, quebras de stock, medições de granel, aprovações genéricas (compras),
+   recibos de salário, prémios de desempenho, devoluções de IRPS e documentos do assistente de IA. Um documento
+   aprovável novo entra na regra sem a alterar (implementa a mesma porta).
+4. **Registo.** A auditoria de cada aprovação grava quem criou e quem aprovou.
+5. **Ecrã (web e desktop):** quando o utilizador é o criador e não é Administrador, o botão de aprovar aparece
+   desactivado com a explicação "Criado por si: tem de ser aprovado por outro Gestor ou por um Administrador."
+
+## 4. Registo de recusas (GOAL-023)
+
+1. Toda a recusa de permissão (política por rota, `PermissionGuard`, pedido para outra empresa, separação de
+   funções) fica na auditoria: utilizador, perfil, empresa, método, rota, motivo e IP, com data e hora.
+2. Nunca se grava o corpo do pedido, tokens, senhas nem parâmetros com dados pessoais.
+3. A mesma recusa (utilizador, método e rota) repetida dentro de 1 minuto conta uma vez, com o número de
+   repetições, para não encher a auditoria.
+4. O registo não atrasa nem altera a resposta: a recusa publica um evento, e o módulo de auditoria grava-o.
+5. **Ecrã (web e desktop):** na Auditoria, o filtro "Recusas de permissão" mostra estas entradas, só ao
+   Administrador.
+6. Fora de âmbito: alertas automáticos por excesso de recusas (decisão futura do responsável).
+
+## 5. Perfis configuráveis (GOAL-024)
+
+Decisões por omissão desta SPEC (o responsável pode alterá-las antes de o goal começar):
+
+1. **Permissão = área × acção.** Acções: ver, criar, alterar, cancelar ou anular, aprovar, exportar, e ver custos.
+   O catálogo de permissões está no código (`PermissionCatalog`), com chaves em inglês (`orders.approve`).
+2. **Perfis de base:** Funcionário, Vendedor, Gestor e Administrador passam a ser perfis de base com exactamente as
+   permissões de hoje. A matriz actual de `ApiRolePolicyTest` continua a passar sem alterações (sem regressões).
+3. **Perfis da empresa:** o Administrador cria perfis próprios a partir de um perfil de base e liga ou desliga
+   permissões. Os perfis de base não se editam. O Administrador tem sempre todas as permissões, e cada empresa
+   mantém pelo menos um Administrador activo.
+4. **Aplicação:** o servidor decide pela permissão do perfil do utilizador na empresa. A visibilidade de custos e
+   o crédito a clientes passam a ser permissões (`costs.view`, `clients.grantCredit`).
+5. **Auditoria:** criar, alterar ou apagar um perfil, e mudar o perfil de um utilizador, ficam registados.
+6. **Ecrã (web e desktop):** em Configurações → Utilizadores & Permissões → Perfis, a matriz área × acção, com o
+   perfil de base de origem e as diferenças assinaladas.
+
+## 6. Decidido sem goal na fila
+
+- **Visibilidade do Vendedor:** o Vendedor vê só os documentos que criou (cotações, encomendas, vendas do POS,
+  faturas); o Gestor e o Administrador vêem tudo. Fica para um goal próprio quando o responsável o pedir.
+- **Desconto no POS:** o Vendedor não dá desconto sem a autorização de um Gestor (como hoje).
