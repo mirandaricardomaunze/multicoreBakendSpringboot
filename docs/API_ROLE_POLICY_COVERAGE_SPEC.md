@@ -44,6 +44,9 @@ de gestor e escapar à revisão da matriz.
   `SignedInUser.canChangeRecords()` e `RoleVisibility.changeOnly(...)`; nos módulos sectoriais do desktop
   `SellerReadOnly` esconde as acções e as colunas de custo e mostra "Consulta: o seu perfil não altera dados neste
   módulo."
+- Para vender, o Vendedor lê as contas de pagamento do POS em `GET /api/pos/payment-accounts` (só nome e tipo, sem
+  número nem saldo); `/api/finance` continua só da gestão. Lê também as vendas do POS e os totais do dia
+  (`GET /api/comercial/pos-sales/**`, sem custos).
 - Renovar e pagar a subscrição da empresa é só do Administrador; todos continuam a consultá-la.
 - Exportar uma listagem em PDF é permitido ao Vendedor (imprime as linhas que já vê no ecrã).
 - O preço de compra e os custos (artigos, lotes e totais de validades, produções do plano, contagem de inventário,

@@ -10,7 +10,7 @@ import { useApi } from '@/hooks/api';
 import { useCanChangeRecords } from '@/hooks/useAccess';
 import { errorText } from '@/api/http';
 import { posApi } from '@/api/modules/pos';
-import type { InvoiceDTO, StoreVoucherDTO, TreasuryAccountDTO, WarehouseDTO } from '@/contracts/generated';
+import type { InvoiceDTO, StoreVoucherDTO, PosPaymentAccountDTO, WarehouseDTO } from '@/contracts/generated';
 import { fmtDate, fmtDateTime, fmtMoney } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { fmtQty, parseDecimal, uuid } from './cart';
@@ -22,7 +22,7 @@ const buyerName = (i: InvoiceDTO) => (i.customerName?.trim() ? i.customerName : 
 const fmtVariation = (v: number | null | undefined) => (v == null ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')}%`);
 
 export function SalesHistory({ companyId, operator, warehouses, accounts }: {
-  companyId: number; operator: string; warehouses: WarehouseDTO[]; accounts: TreasuryAccountDTO[];
+  companyId: number; operator: string; warehouses: WarehouseDTO[]; accounts: PosPaymentAccountDTO[];
 }) {
   const [period, setPeriod] = useState('');
   const [page, setPage] = useState(0);
@@ -102,7 +102,7 @@ const NEEDS_ACCOUNT = new Set(['CARD', 'BANK_TRANSFER', 'MPESA', 'EMOLA']);
 
 export function ReturnDialog({ invoice, onClose, companyId, operator, warehouses, accounts, onDone }: {
   invoice: InvoiceDTO | null; onClose: () => void; companyId: number; operator: string;
-  warehouses: WarehouseDTO[]; accounts: TreasuryAccountDTO[]; onDone: () => void;
+  warehouses: WarehouseDTO[]; accounts: PosPaymentAccountDTO[]; onDone: () => void;
 }) {
   const [qty, setQty] = useState<Record<number, string>>({});
   const [warehouseId, setWarehouseId] = useState('');

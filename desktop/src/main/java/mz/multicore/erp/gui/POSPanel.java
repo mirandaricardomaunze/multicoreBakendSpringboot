@@ -319,7 +319,7 @@ public class POSPanel extends JPanel {
         Long companyId = CurrentUserContext.getCurrentCompanyId();
         if (companyId == null) return;
         UIHelper.loadAsync(this, () -> new PosMetadata(comercialApiClient.getAllClients(),
-                        inventoryApiClient.getSalesWarehousesByCompany(companyId), financeApiClient.getAllAccounts()),
+                        inventoryApiClient.getSalesWarehousesByCompany(companyId), financeApiClient.posPaymentAccounts()),
                 this::applyMetadata, error -> showPosLoadError("dados do ponto de venda", error));
     }
 
