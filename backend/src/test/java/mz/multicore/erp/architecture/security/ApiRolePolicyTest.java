@@ -112,7 +112,7 @@ class ApiRolePolicyTest {
     void seller_createsSalesDocumentsButNeverChangesOrCancels() {
         for (String create : new String[] {"/api/pos/checkout", "/api/pos/sessions/open", "/api/pos/sessions/4/close",
                 "/api/pos/discount-authorization", "/api/comercial/quotations", "/api/comercial/quotations/7/convert",
-                "/api/comercial/orders", "/api/comercial/clients", "/api/hr/vacations", "/api/print/table"}) {
+                "/api/comercial/orders", "/api/comercial/orders/fulfillment", "/api/comercial/clients", "/api/hr/vacations", "/api/print/table"}) {
             assertTrue(ApiRolePolicy.allows("SELLER", "POST", create), create);
         }
         String[][] refused = {

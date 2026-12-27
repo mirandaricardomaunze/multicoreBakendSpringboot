@@ -283,13 +283,14 @@ public class CarcassBreakdownService {
         List<CarcassBreakdownLineDTO> lines = b.getLines().stream().map(l -> new CarcassBreakdownLineDTO(
                 l.getProduct().getId(), l.getProduct().getName(), l.getKg(), l.getUnitSalePrice(), l.getAllocatedCost(),
                 l.getCostPerKg(), l.getExpectedYieldPct(), BreakdownCostRules.percentOf(l.getKg(), b.getInputKg()))).toList();
-        return new CarcassBreakdownDTO(b.getId(), b.getNumber(), b.getCreatedAt(), b.getCreatedBy(), b.getWarehouse().getId(),
+        return BreakdownCostVisibility.forViewer(new CarcassBreakdownDTO(b.getId(), b.getNumber(), b.getCreatedAt(),
+                b.getCreatedBy(), b.getWarehouse().getId(),
                 b.getWarehouse().getName(), b.getTemplate() == null ? null : b.getTemplate().getId(),
                 b.getTemplate() == null ? null : b.getTemplate().getName(), b.getSourceProduct().getId(),
                 b.getSourceProduct().getName(), b.getInputKg(), b.getInputCost(), b.getOutputKg(), loss, lossPct,
                 b.getLossTolerancePct(), BreakdownCostRules.lossAboveTolerance(lossPct, b.getLossTolerancePct()),
                 b.getStatus(), b.getReference(), b.getNotes(), b.getCancellationReason(), lines,
                 BreakdownCostRules.costPerSaleableKg(b.getInputCost(), b.getLines().stream()
-                        .map(l -> new BreakdownCostRules.Cut(l.getProduct().getId(), l.getKg(), l.getUnitSalePrice())).toList()));
+                        .map(l -> new BreakdownCostRules.Cut(l.getProduct().getId(), l.getKg(), l.getUnitSalePrice())).toList())));
     }
 }

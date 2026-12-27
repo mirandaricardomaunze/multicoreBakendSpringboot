@@ -25,6 +25,8 @@ final class SellerWritePolicy {
             route("POST", "/api/comercial/quotations"),
             route("POST", "/api/comercial/quotations/\\d+/convert"),
             route("POST", "/api/comercial/orders"),
+            // The screens create a client order through the fulfilment flow (it stays pending approval when needed).
+            route("POST", "/api/comercial/orders/fulfillment"),
             route("POST", "/api/comercial/orders/\\d+/print"),
             route("POST", "/api/comercial/clients"),
             // Pick-up slips are the sale's delivery document (Levantamentos).
