@@ -42,6 +42,7 @@ de gestor e escapar à revisão da matriz.
   (`PermissionDenialMessage`) e para as do serviço (`PermissionGuard` → `PermissionDeniedException`).
 - Renovar e pagar a subscrição da empresa é só do Administrador; todos continuam a consultá-la.
 - Exportar uma listagem em PDF é permitido ao Vendedor (imprime as linhas que já vê no ecrã).
-- O preço de compra e os custos (artigos, lotes e totais de validades, produções do plano, contagem de inventário) não são
+- O preço de compra e os custos (artigos, lotes e totais de validades, produções do plano, contagem de inventário,
+  desmanchas do talho) não são
   enviados a quem não é Gestor ou Administrador.
 - Testes: `ApiRolePolicyTest.seller_createsSalesDocumentsButNeverChangesOrCancels`, `SellerPermissionsHttpScenarioTest`.
