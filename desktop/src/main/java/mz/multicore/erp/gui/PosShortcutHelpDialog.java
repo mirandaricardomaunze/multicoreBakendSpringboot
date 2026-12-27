@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -35,12 +36,14 @@ public final class PosShortcutHelpDialog {
                 {"DELETE", "Remover Artigo Seleccionado"}
         }));
 
-        cardsPanel.add(buildCategoryCard("Caixa & Operações", "fas-cash-register", UIHelper.APPROVED_GREEN, new String[][]{
+        // A seller does not do returns or cash movements (2026-12-26), so F8/F9 are not listed for one.
+        String[][] cashShortcuts = SignedInUser.canChangeRecords() ? new String[][]{
                 {"F8", "Devoluções & Vales de Compras"},
                 {"F9", "Movimentos de Caixa (Sangria/Suprimento)"},
                 {"F10", "Finalizar Venda / Pagamento"},
                 {"F12", "Fecho Cego de Caixa"}
-        }));
+        } : new String[][]{{"F10", "Finalizar Venda / Pagamento"}, {"F12", "Fecho Cego de Caixa"}};
+        cardsPanel.add(buildCategoryCard("Caixa & Operações", "fas-cash-register", UIHelper.APPROVED_GREEN, cashShortcuts));
 
         cardsPanel.add(buildCategoryCard("Geral & Navegação", "fas-desktop", UIHelper.ACCENT, new String[][]{
                 {"F1", "Abrir este Guia de Atalhos"},

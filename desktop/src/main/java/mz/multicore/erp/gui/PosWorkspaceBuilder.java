@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.ClientTablePagination;
@@ -64,9 +65,11 @@ final class PosWorkspaceBuilder {
         owner.operationsMenu = UIHelper.createActionMenuButton("Caixa e Turno")
                 .addAction("Importar Cotação (F7)",UIHelper.icon("fas-file-import", 14, UIHelper.ACCENT_CYAN), () -> owner.quotationActions.openImportDialog())
                 .addAction("Programa de Fidelidade", UIHelper.icon("fas-star", 14, UIHelper.ACCENT), owner::openLoyaltyDialog)
-                .addAction("Histórico de Fechos (Z)", UIHelper.icon("fas-file-invoice-dollar", 14, UIHelper.ACCENT_BLUE), () -> owner.cashSessionActions.showSessionHistory())
-                .addAction("Sangria / Suprimento", UIHelper.icon("fas-exchange-alt", 14, UIHelper.PENDING_YELLOW), () -> owner.cashSessionActions.manageCashMovements())
-                .addAction("Passar Turno", UIHelper.icon("fas-people-arrows", 14, UIHelper.APPROVED_GREEN), () -> owner.cashSessionActions.shiftHandover());
+                .addAction("Histórico de Fechos (Z)", UIHelper.icon("fas-file-invoice-dollar", 14, UIHelper.ACCENT_BLUE), () -> owner.cashSessionActions.showSessionHistory());
+        if (SignedInUser.canChangeRecords()) { // cash movements are refused to a seller (2026-12-26)
+            owner.operationsMenu.addAction("Sangria / Suprimento", UIHelper.icon("fas-exchange-alt", 14, UIHelper.PENDING_YELLOW), () -> owner.cashSessionActions.manageCashMovements());
+        }
+        owner.operationsMenu.addAction("Passar Turno", UIHelper.icon("fas-people-arrows", 14, UIHelper.APPROVED_GREEN), () -> owner.cashSessionActions.shiftHandover());
         owner.operationsMenu.setToolTipText("Acções e ferramentas adicionais do ponto de venda");
 
         JPanel segmented = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));

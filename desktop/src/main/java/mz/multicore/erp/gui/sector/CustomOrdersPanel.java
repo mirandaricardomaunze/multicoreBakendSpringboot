@@ -125,6 +125,7 @@ public class CustomOrdersPanel extends JPanel {
         printBtn.setIcon(UIHelper.icon("fas-print", 14));
         printBtn.addActionListener(e -> printSheet());
         ModernButton refreshBtn = UIHelper.createRefreshButton(this::reload);
+        SellerReadOnly.hide(scheduleBtn, editBtn, planBtn, stageBtn); // the kitchen sheet stays: it is a read
 
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());

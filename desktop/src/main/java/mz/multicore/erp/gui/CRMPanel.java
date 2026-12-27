@@ -2,6 +2,7 @@ package mz.multicore.erp.gui;
 
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.desktop.client.CRMApiClient;
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.modules.crm.dto.*;
 
@@ -57,6 +58,7 @@ public class CRMPanel extends JPanel {
         newTicketBtn.setIcon(UIHelper.icon("fas-headset", 14));
         newTicketBtn.setToolTipText("Abrir um pedido de assistência para um cliente");
         newTicketBtn.addActionListener(e -> ticketActions.createTicket());
+        newTicketBtn.setVisible(SignedInUser.canChangeRecords()); // a seller only consults the CRM (SellerWritePolicy)
         ModernButton detailBtn = UIHelper.createPrimaryButton("Abrir Pedido");
         detailBtn.setIcon(UIHelper.icon("fas-folder-open", 14));
         detailBtn.setToolTipText("Ver o pedido, atribuir técnico, resolver, anular ou reabrir");
@@ -122,9 +124,13 @@ public class CRMPanel extends JPanel {
         billBtn.setIcon(UIHelper.icon("fas-file-invoice-dollar", 14));
         billBtn.addActionListener(e -> workSheetActions.billWorkSheet());
         ModernButton refreshWsBtn = UIHelper.createRefreshButton(this::refreshData);
+        boolean canChange = SignedInUser.canChangeRecords();
+        newWsBtn.setVisible(canChange);
+        billBtn.setVisible(canChange);
 
         ActionMenuButton moreBtn = UIHelper.createActionMenuButton("Acções da Folha")
-                .addAction("Imprimir PDF", UIHelper.icon("fas-print", 14), workSheetActions::printWorkSheet)
+                .addAction("Imprimir PDF", UIHelper.icon("fas-print", 14), workSheetActions::printWorkSheet);
+        if (canChange) moreBtn
                 .addAction("Corrigir", UIHelper.icon("fas-edit", 14), workSheetActions::editWorkSheet)
                 .addAction("Anular", UIHelper.icon("fas-ban", 14), workSheetActions::voidWorkSheet)
                 .addAction("Tarifa/hora", UIHelper.icon("fas-money-bill-wave", 14), workSheetActions::editHourlyRate);

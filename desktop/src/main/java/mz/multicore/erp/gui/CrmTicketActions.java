@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.gui.components.ModernMessageDialog;
@@ -147,6 +148,13 @@ final class CrmTicketActions {
                 .setConfirmButton("Gravar Atribuição", "fas-save");
 
         boolean terminal = "RESOLVED".equals(ticket.status()) || "CANCELLED".equals(ticket.status());
+        if (!SignedInUser.canChangeRecords()) {
+            // A seller only consults requests (SellerWritePolicy): no assignment, no status change.
+            priorityCombo.setEnabled(false);
+            UIHelper.setReadOnly(technicianField, true);
+            dlg.setConfirmVisible(false).setCancelButton("Fechar", "fas-times").showDialog();
+            return;
+        }
         if ("OPEN".equals(ticket.status())) {
             dlg.addActionButton(statusButton(dlg, ticket, "Assumir", "fas-user-check",
                     "IN_PROGRESS", false, UIHelper.createSecondaryButton("Assumir")));

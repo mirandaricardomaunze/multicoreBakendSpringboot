@@ -90,6 +90,8 @@ public class ReturnablesPanel extends JPanel {
         chargeBtn.setIcon(UIHelper.icon("fas-file-invoice-dollar", 14));
         chargeBtn.setToolTipText("Fatura ao cliente o vasilhame que não vai voltar (só gestão)");
         chargeBtn.addActionListener(e -> openCharge());
+        SellerReadOnly.hide(outBtn, inBtn, chargeBtn);
+        filters.add(SellerReadOnly.note());
         return card("Vasilhame nos Clientes", filters, scroll, UIHelper.createRefreshButton(this::reload), chargeBtn, inBtn, outBtn);
     }
 
@@ -122,6 +124,7 @@ public class ReturnablesPanel extends JPanel {
         addBtn.addActionListener(e -> openItem());
         toggleItemBtn.setIcon(UIHelper.icon("fas-power-off", 14));
         toggleItemBtn.addActionListener(e -> toggleItem());
+        SellerReadOnly.hide(addBtn, toggleItemBtn);
         JTextArea note = ResponsiveSupport.wrappingText("O preço de venda do artigo é o valor cobrado quando o vasilhame não volta.",
                 Typography.BODY, UIHelper.TEXT_MUTED);
         return card("Artigos Retornáveis", note, scroll, UIHelper.createRefreshButton(this::reload), toggleItemBtn, addBtn);

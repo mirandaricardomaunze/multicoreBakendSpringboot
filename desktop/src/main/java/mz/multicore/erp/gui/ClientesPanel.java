@@ -1,6 +1,7 @@
 package mz.multicore.erp.gui;
 
 import mz.multicore.erp.desktop.client.AccountStatementApiClient;
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.CreditRiskApiClient;
 import mz.multicore.erp.desktop.client.PrintApiClient;
@@ -122,7 +123,8 @@ public class ClientesPanel extends JPanel {
 
         ActionMenuButton moreBtn = UIHelper.createActionMenuButton("Mais acções")
                 .addAction("Exportar PDF", UIHelper.icon("fas-file-pdf", 14, UIHelper.REJECTED_RED), exportBtn::doClick)
-                .addAction("Ver Ficha", UIHelper.icon("fas-id-card", 14, UIHelper.ACCENT_CYAN), viewBtn::doClick)
+                .addAction("Ver Ficha", UIHelper.icon("fas-id-card", 14, UIHelper.ACCENT_CYAN), viewBtn::doClick);
+        if (SignedInUser.canChangeRecords()) moreBtn // a seller registers new clients but never edits or deletes (2026-12-26)
                 .addAction("Editar", UIHelper.icon("fas-edit", 14, UIHelper.ACCENT_BLUE), editBtn::doClick)
                 .addAction("Eliminar", UIHelper.icon("fas-trash", 14, UIHelper.REJECTED_RED), deleteBtn::doClick);
         panel.add(feedback, BorderLayout.NORTH);
@@ -195,7 +197,7 @@ public class ClientesPanel extends JPanel {
         ClientDTO selected = selectedClient();
         if (selected != null) {
             coordinator.openDetail(this, selected,
-                    () -> coordinator.openClientDialog(this, selected, this::onPanelSelected),
+                    SignedInUser.canChangeRecords() ? () -> coordinator.openClientDialog(this, selected, this::onPanelSelected) : null,
                     this::selectStatementTab);
         }
     }

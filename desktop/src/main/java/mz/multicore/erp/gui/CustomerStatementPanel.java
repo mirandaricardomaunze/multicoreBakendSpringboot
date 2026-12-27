@@ -96,6 +96,7 @@ public class CustomerStatementPanel extends JPanel {
         emailBtn.setIcon(UIHelper.icon("fas-paper-plane", 14));
         emailBtn.setPreferredSize(new Dimension(160, UIHelper.FORM_CONTROL_HEIGHT));
         emailBtn.addActionListener(e -> emitStatementEmail());
+        emailBtn.setVisible(mz.multicore.erp.desktop.session.SignedInUser.canChangeRecords()); // refused to a seller (2026-12-26)
 
         JPanel filters = TableFilter.bar(
                 TableFilter.label("Cliente:"), clientCombo,

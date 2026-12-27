@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.comercial.dto.InvoiceDTO;
@@ -68,6 +69,7 @@ final class PosSalesHistoryPanel {
         returnBtn.setIcon(UIHelper.icon("fas-undo", 14, Color.WHITE));
         returnBtn.setForeground(Color.WHITE);
         returnBtn.addActionListener(e -> owner.showReturnDialog());
+        returnBtn.setVisible(SignedInUser.canChangeRecords()); // a seller does not do returns (2026-12-26)
 
 
         JTextField shSearch = TableFilter.searchField("Nº venda, operador ou cliente");

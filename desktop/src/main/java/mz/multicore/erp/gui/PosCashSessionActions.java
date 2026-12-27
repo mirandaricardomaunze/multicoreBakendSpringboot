@@ -92,6 +92,7 @@ final class PosCashSessionActions {
     }
 
     public void manageCashMovements() {
+        if (!mz.multicore.erp.desktop.session.SignedInUser.canChangeRecords()) return; // refused to a seller (2026-12-26)
         if (owner.activeSession == null) return;
         Long sessionId = owner.activeSession.id();
 

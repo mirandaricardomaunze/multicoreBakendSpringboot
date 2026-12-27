@@ -119,6 +119,7 @@ public class WeighbridgePanel extends JPanel {
         secondBtn.addActionListener(e -> openSecond());
         printBtn.setIcon(UIHelper.icon("fas-print", 14));
         printBtn.addActionListener(e -> print(selected()));
+        SellerReadOnly.hide(firstBtn, secondBtn); // printing a ticket stays: it is a read
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());
         card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));

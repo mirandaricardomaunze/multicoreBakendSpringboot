@@ -98,6 +98,7 @@ public class ProjectsPanel extends JPanel {
             if (selected != null) openDialog(selected);
         });
         ModernButton refreshBtn = UIHelper.createRefreshButton(this::reload);
+        SellerReadOnly.hide(newBtn, editBtn);
 
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());

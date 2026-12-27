@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.gui.components.ModernMessageDialog;
@@ -103,12 +104,13 @@ public final class PosKeyboardShortcutsHandler {
         panel.openLoyaltyDialog();
     }
 
+    // Returns and cash movements are refused to a seller by the server (2026-12-26): F8/F9 do nothing for one.
     public static void openReturn(POSPanel panel) {
-        panel.showReturnDialog();
+        if (SignedInUser.canChangeRecords()) panel.showReturnDialog();
     }
 
     public static void manageCash(POSPanel panel) {
-        panel.manageCashMovements();
+        if (SignedInUser.canChangeRecords()) panel.manageCashMovements();
     }
 
     public static void checkout(POSPanel panel) {
