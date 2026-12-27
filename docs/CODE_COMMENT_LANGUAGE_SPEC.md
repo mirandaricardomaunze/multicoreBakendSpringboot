@@ -65,3 +65,7 @@ passed.
 `CodeCommentLanguageHarnessTest` (CCL-01) now fails the build when a Java comment is Portuguese prose. It
 skips string literals, quoted text and `{@code}` fragments, which hold user-facing Portuguese by design
 (rule 3). SQL migrations are out of scope: Flyway checksums forbid editing applied migrations.
+
+The web (`web/src` and `web/scripts`) still holds 348 Portuguese comments from before the rule reached it
+(counted on 2026-12-27). CCL-02, in the same test, freezes that total: a new Portuguese comment fails the
+build, and whoever translates old ones lowers the limit in the test.

@@ -7,6 +7,7 @@ import {
 } from 'react-icons/hi2';
 import { Badge, Button, Checkbox, ConfirmDialog, DataTable, Input, KpiCard, Modal, ReasonDialog, Select, Textarea, type Column } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useSelfApproval } from '@/hooks/useAccess';
 import { errorText, openBlob } from '@/api/http';
 import { stockTransfersApi } from '@/api/modules/stockTransfers';
 import type { CreateStockTransferLineRequest, InventoryReceiveStockTransferRequestReceiveLine, StockTransferDTO } from '@/contracts/generated';
@@ -35,6 +36,7 @@ export default function TransfersTab() {
   const [rejecting, setRejecting] = useState<StockTransferDTO | null>(null);
   const [receiving, setReceiving] = useState<StockTransferDTO | null>(null);
   const [askPrint, setAskPrint] = useState<StockTransferDTO | null>(null);
+  const selfApproval = useSelfApproval();
   const list = q.data ?? [];
 
   const print = async (t: StockTransferDTO, picking = false) => {
@@ -127,12 +129,12 @@ export default function TransfersTab() {
               <Button size="xs" variant="ghost" icon={<HiOutlineClipboardDocumentList />} onClick={() => print(t, true)}>Separação</Button>
               <Button size="xs" variant="outline" icon={<HiOutlineCheckCircle />} onClick={() => attempt(t, 'separate')}>Concluir</Button>
             </>}
-            {(s === 'SEPARATED' || s === 'PENDING_APPROVAL') && <Button size="xs" variant="success" icon={<HiOutlineCheck />} onClick={() => attempt(t, 'approve')}>Aprovar</Button>}
+            {(s === 'SEPARATED' || s === 'PENDING_APPROVAL') && <Button size="xs" variant="success" icon={<HiOutlineCheck />} disabledReason={selfApproval(t.createdBy)} onClick={() => attempt(t, 'approve')}>Aprovar</Button>}
             {s === 'IN_TRANSIT' && <Button size="xs" variant="success" icon={<HiOutlineInboxArrowDown />} onClick={() => tryReceive(t)}>Receber</Button>}
             {['APPROVED', 'IN_TRANSIT', 'RECEIVED', 'RECEIVED_WITH_DISCREPANCY'].includes(s) && <Button size="xs" variant="ghost" icon={<HiOutlinePrinter />} onClick={() => tryPrint(t)} title="Imprimir Guia (3 Vias)" />}
             {['RECEIVED', 'RECEIVED_WITH_DISCREPANCY', 'APPROVED'].includes(s) && t.orderId == null && <Button size="xs" variant="ghost" icon={<HiOutlineClipboardDocumentCheck />} onClick={() => attempt(t, 'order')} title="Registar Encomenda" />}
             {!['IN_TRANSIT', 'RECEIVED', 'RECEIVED_WITH_DISCREPANCY', 'REJECTED', 'CANCELLED', 'APPROVED'].includes(s) && <>
-              <Button size="xs" variant="ghost" icon={<HiOutlineXMark />} onClick={() => tryReject(t)} title="Rejeitar" />
+              <Button size="xs" variant="ghost" icon={<HiOutlineXMark />} disabledReason={selfApproval(t.createdBy)} onClick={() => tryReject(t)} title="Rejeitar" />
               <Button size="xs" variant="ghost" icon={<HiOutlineNoSymbol />} onClick={() => attempt(t, 'cancel')} title="Cancelar" />
             </>}
           </div>

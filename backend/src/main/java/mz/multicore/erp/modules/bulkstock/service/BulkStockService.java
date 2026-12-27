@@ -4,7 +4,8 @@ import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
-import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.architecture.security.SegregationOfDuties;
+import mz.multicore.erp.modules.audit.service.AuditTrail;
 import mz.multicore.erp.modules.bulkstock.dto.*;
 import mz.multicore.erp.modules.bulkstock.model.BulkMeasurement;
 import mz.multicore.erp.modules.bulkstock.model.BulkMeasurementMethod;
@@ -55,13 +56,13 @@ public class BulkStockService {
     private final StockMovementRegistrationService movementService;
     private final ProductUnitService productUnitService;
     private final PickupService pickupService;
-    private final AuditLogService auditLogService;
+    private final AuditTrail auditTrail;
 
     public BulkStockService(BulkStockSettingRepository settingRepository, BulkMeasurementRepository measurementRepository,
                             ProductLookup productLookup, WarehouseLookup warehouseLookup,
                             StockLookup stockLookup, CompanyLookup companyLookup,
                             StockMovementRegistrationService movementService, ProductUnitService productUnitService,
-                            PickupService pickupService, AuditLogService auditLogService) {
+                            PickupService pickupService, AuditTrail auditTrail) {
         this.settingRepository = settingRepository;
         this.measurementRepository = measurementRepository;
         this.productLookup = productLookup;
@@ -71,7 +72,7 @@ public class BulkStockService {
         this.movementService = movementService;
         this.productUnitService = productUnitService;
         this.pickupService = pickupService;
-        this.auditLogService = auditLogService;
+        this.auditTrail = auditTrail;
     }
 
     // ---- Settings ------------------------------------------------------------------------------
@@ -90,7 +91,7 @@ public class BulkStockService {
         var existing = settingRepository.findByCompanyIdAndProductId(request.companyId(), product.getId());
         if (request.tolerancePercent() == null) {
             existing.ifPresent(settingRepository::delete);
-            auditLogService.logCurrent("BULK_STOCK_SETTING_REMOVE", "Produto " + product.getSku() + " deixou de ser granel");
+            auditTrail.logCurrent("BULK_STOCK_SETTING_REMOVE", "Produto " + product.getSku() + " deixou de ser granel");
             return settings(request.companyId());
         }
         if (!product.isStockTracked()) throw new BusinessRuleException("Este produto não controla stock físico.");
@@ -102,7 +103,7 @@ public class BulkStockService {
         }
         setting.setTolerancePercent(tolerance);
         settingRepository.save(setting);
-        auditLogService.logCurrent("BULK_STOCK_SETTING_SAVE", "Produto " + product.getSku() + " a granel, tolerância "
+        auditTrail.logCurrent("BULK_STOCK_SETTING_SAVE", "Produto " + product.getSku() + " a granel, tolerância "
                 + DisplayNumbers.qty(tolerance) + "%");
         return settings(request.companyId());
     }
@@ -135,7 +136,7 @@ public class BulkStockService {
         }
         BulkMeasurement saved = measurementRepository.saveAndFlush(measurement);
         if (saved.getStatus() == BulkMeasurementStatus.APPLIED) post(saved, "dentro da tolerância");
-        auditLogService.logCurrent("BULK_MEASUREMENT_RECORD", describe(saved));
+        auditTrail.logCurrent("BULK_MEASUREMENT_RECORD", describe(saved));
         return toDto(saved);
     }
 
@@ -144,10 +145,11 @@ public class BulkStockService {
         CurrentUserContext.requireCompany(request.companyId());
         PermissionGuard.requireManagerOrAdmin("aprovar acerto de granel acima da tolerância");
         BulkMeasurement measurement = requirePending(request.companyId(), id);
+        SegregationOfDuties.requireMayApprove(measurement, CurrentUserContext.getCurrentUser());
         measurement.setStatus(BulkMeasurementStatus.APPLIED);
         markReviewed(measurement, null);
         post(measurement, "aprovado por " + CurrentUserContext.getUsername());
-        auditLogService.logCurrent("BULK_MEASUREMENT_APPROVE", describe(measurement));
+        auditTrail.recordApproval("BULK_MEASUREMENT_APPROVE", describe(measurement), measurement);
         return toDto(measurement);
     }
 
@@ -159,10 +161,11 @@ public class BulkStockService {
             throw new BusinessRuleException("Indique o motivo da rejeição (por exemplo, medir de novo).");
         }
         BulkMeasurement measurement = requirePending(request.companyId(), id);
+        SegregationOfDuties.requireMayApprove(measurement, CurrentUserContext.getCurrentUser());
         measurement.setStatus(BulkMeasurementStatus.REJECTED);
         markReviewed(measurement, request.reason().trim());
         measurementRepository.save(measurement);
-        auditLogService.logCurrent("BULK_MEASUREMENT_REJECT", describe(measurement) + ". Motivo: " + request.reason().trim());
+        auditTrail.logCurrent("BULK_MEASUREMENT_REJECT", describe(measurement) + ". Motivo: " + request.reason().trim());
         return toDto(measurement);
     }
 

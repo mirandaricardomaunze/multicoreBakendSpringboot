@@ -51,8 +51,6 @@ public class WithholdingService {
         r.setWithheldAmount(withheld);
         r.setNetPaid(request.baseAmount().subtract(withheld));
         r.setStatus("PENDING");
-        r.setCreatedBy("SYSTEM");
-
         return toDTO(repository.save(r));
     }
 

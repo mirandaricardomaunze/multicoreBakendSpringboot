@@ -32,6 +32,7 @@ public final class DeliveryGuidesPanel extends JPanel {
     private final JTable table;
     private final InlineFeedbackPanel feedback = new InlineFeedbackPanel();
     private final DeliveryScheduleActions deliveryActions;
+    private List<DeliveryGuideDTO> guides = List.of();
 
     public DeliveryGuidesPanel(ComercialApiClient apiClient, Runnable ordersRefresh) {
         this(apiClient, ordersRefresh, null, List::of, List::of, null);
@@ -120,6 +121,7 @@ public final class DeliveryGuidesPanel extends JPanel {
                 BorderLayout.NORTH);
 
         UIHelper.ensureHeadersFit(table);
+        SelfApprovalGuard.bind(table, this::creatorIfPending, approve, more.actionsNamed("Rejeitar")[0]);
         TableQuickPeekController peekController = TableQuickPeekController.install(table, card, (peek, mr) ->
                 DeliveryGuidesOperationsCoordinator.populatePeek(peek, model, mr, this::showPackages));
         peekToggleBtn.addActionListener(e -> peekController.toggle());
@@ -154,8 +156,9 @@ public final class DeliveryGuidesPanel extends JPanel {
 
     public void refresh() {
         Long companyId = CurrentUserContext.getCurrentCompanyId();
-        UIHelper.loadAsync(this, () -> apiClient.getDeliveryGuidesByCompany(companyId), guides -> {
+        UIHelper.loadAsync(this, () -> apiClient.getDeliveryGuidesByCompany(companyId), loaded -> {
             model.setRowCount(0);
+            guides = loaded;
             Set<String> bus = new TreeSet<>();
             for (DeliveryGuideDTO guide : guides) {
                 String buName = guide.businessUnitName() != null && !guide.businessUnitName().isBlank() ? guide.businessUnitName() : "—";
@@ -211,15 +214,13 @@ public final class DeliveryGuidesPanel extends JPanel {
     private void print() {
         int row = selected("imprimir");
         if (row < 0) return;
-        DeliveryGuidesOperationsCoordinator.print(
-                this, guideId(row), guideNumber(row), apiClient, printApiClient, this::refresh, feedback);
+        DeliveryGuidesOperationsCoordinator.print(this, guideId(row), guideNumber(row), apiClient, printApiClient, this::refresh, feedback);
     }
 
     private void showPackages() {
         int row = selected("consultar");
         if (row < 0) return;
-        DeliveryGuidesOperationsCoordinator.showPackagesModal(
-                this, (Long) model.getValueAt(row, 0), apiClient, feedback);
+        DeliveryGuidesOperationsCoordinator.showPackagesModal(this, guideId(row), apiClient, feedback);
     }
 
     private int selected(String action) {
@@ -236,6 +237,7 @@ public final class DeliveryGuidesPanel extends JPanel {
         return false;
     }
 
+    private String creatorIfPending(int row) { return "PENDING_APPROVAL".equals(guides.get(row).status()) ? guides.get(row).createdBy() : null; }
     private void refreshBoth() { refresh(); if (ordersRefresh != null) ordersRefresh.run(); }
     private void hideColumn(int index) {
         var column = table.getColumnModel().getColumn(index);

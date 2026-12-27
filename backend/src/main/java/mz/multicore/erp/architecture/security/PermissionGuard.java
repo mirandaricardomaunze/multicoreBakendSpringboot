@@ -44,7 +44,11 @@ public final class PermissionGuard {
     }
 
     public static boolean isAdmin() {
-        return ADMIN_ROLES.contains(normalizedRole());
+        return isAdminRole(CurrentUserContext.getRole());
+    }
+
+    static boolean isAdminRole(String role) {
+        return ADMIN_ROLES.contains(normalize(role));
     }
 
     public static boolean isManagerOrAdmin() {
@@ -59,7 +63,10 @@ public final class PermissionGuard {
     }
 
     private static String normalizedRole() {
-        String role = CurrentUserContext.getRole();
+        return normalize(CurrentUserContext.getRole());
+    }
+
+    private static String normalize(String role) {
         return role == null ? "" : role.trim().toUpperCase(Locale.ROOT);
     }
 }

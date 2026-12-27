@@ -121,7 +121,6 @@ public class SalesGoalBonusPayrollService {
         bonus.setCalculatedAmount(amount);
         bonus.setApprovedAmount(amount);
         bonus.setStatus(BonusStatus.PENDING);
-        bonus.setCreatedBy("SYSTEM");
         bonusRepository.save(bonus);
 
         auditLogService.logEvent("SYSTEM", goal.getCompany().getId(), "BONUS_CALCULATED",

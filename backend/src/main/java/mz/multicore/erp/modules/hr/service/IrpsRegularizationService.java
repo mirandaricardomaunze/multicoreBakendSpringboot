@@ -1,9 +1,11 @@
 package mz.multicore.erp.modules.hr.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
-import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.architecture.security.SegregationOfDuties;
+import mz.multicore.erp.modules.audit.service.AuditTrail;
 import mz.multicore.erp.modules.hr.dto.IrpsRegularizationRowDTO;
 import mz.multicore.erp.modules.hr.model.IrpsRefund;
 import mz.multicore.erp.modules.hr.model.PayrollTaxConfig;
@@ -41,14 +43,14 @@ public class IrpsRegularizationService {
     private final PayslipRepository payslipRepository;
     private final IrpsRefundRepository refundRepository;
     private final HrAccessGuard guard;
-    private final AuditLogService auditLogService;
+    private final AuditTrail auditTrail;
 
     public IrpsRegularizationService(PayslipRepository payslipRepository, IrpsRefundRepository refundRepository,
-                                     HrAccessGuard guard, AuditLogService auditLogService) {
+                                     HrAccessGuard guard, AuditTrail auditTrail) {
         this.payslipRepository = payslipRepository;
         this.refundRepository = refundRepository;
         this.guard = guard;
-        this.auditLogService = auditLogService;
+        this.auditTrail = auditTrail;
     }
 
     /** Every affected payslip of the active company, oldest first, with its refund status. */
@@ -70,14 +72,18 @@ public class IrpsRegularizationService {
             rows.add(new IrpsRegularizationRowDTO(p.getId(), p.getPayslipNumber(), p.getEmployee().getId(),
                     p.getEmployee().getName(), p.getYear(), p.getMonth(), p.getTaxableIncome(), dependents,
                     p.getIrpsDeduction(), due, difference, status(refund),
-                    refund == null || refund.getAppliedPayslip() == null ? null : refund.getAppliedPayslip().getPayslipNumber()));
+                    refund == null || refund.getAppliedPayslip() == null ? null : refund.getAppliedPayslip().getPayslipNumber(),
+                    p.getCreatedBy()));
         }
         rows.sort(Comparator.comparing(IrpsRegularizationRowDTO::year).thenComparing(IrpsRegularizationRowDTO::month)
                 .thenComparing(IrpsRegularizationRowDTO::employeeName));
         return rows;
     }
 
-    /** Approves the refund of the listed payslips; each goes on the employee's next payslip. */
+    /**
+     * Approves the refund of the listed payslips; each goes on the employee's next payslip. The refund is calculated,
+     * so segregation of duties follows whoever created the origin payslip.
+     */
     @Transactional
     public List<IrpsRegularizationRowDTO> approve(List<Long> payslipIds) {
         guard.ensureHrManager("aprovar a devolução de IRPS");
@@ -86,7 +92,6 @@ public class IrpsRegularizationService {
         Map<Long, IrpsRegularizationRowDTO> open = report().stream()
                 .filter(r -> "TO_APPROVE".equals(r.status()))
                 .collect(Collectors.toMap(IrpsRegularizationRowDTO::payslipId, Function.identity()));
-        BigDecimal total = BigDecimal.ZERO;
         for (Long id : payslipIds) {
             IrpsRegularizationRowDTO row = open.get(id);
             if (row == null) {
@@ -94,6 +99,7 @@ public class IrpsRegularizationService {
                         + "sem diferença ou de outra empresa).");
             }
             Payslip payslip = payslipRepository.findByIdWithEmployeeAndCompanyId(id, companyId).orElseThrow();
+            SegregationOfDuties.requireMayApprove(payslip, CurrentUserContext.getCurrentUser());
             IrpsRefund refund = new IrpsRefund();
             refund.setCompany(payslip.getCompany());
             refund.setEmployee(payslip.getEmployee());
@@ -105,11 +111,11 @@ public class IrpsRegularizationService {
             refund.setApprovedBy(CurrentUserContext.getUsername());
             refund.setApprovedAt(LocalDateTime.now());
             refundRepository.save(refund);
-            total = total.add(row.difference());
+            // One entry per refund: the origin payslips of one request may have different creators.
+            auditTrail.recordApproval("IRPS_REFUND_APPROVE", String.format(
+                    "Devolução de IRPS do recibo %s de %s aprovada, valor %s MT, a devolver no recibo seguinte.",
+                    payslip.getPayslipNumber(), payslip.getEmployee().getName(), DisplayNumbers.money(row.difference())), payslip);
         }
-        auditLogService.logCurrent("IRPS_REFUND_APPROVE", String.format(
-                "Devolução de IRPS aprovada em %d %s, total %s MT, a devolver no recibo seguinte de cada colaborador.",
-                payslipIds.size(), payslipIds.size() == 1 ? "recibo" : "recibos", total.toPlainString()));
         return report();
     }
 

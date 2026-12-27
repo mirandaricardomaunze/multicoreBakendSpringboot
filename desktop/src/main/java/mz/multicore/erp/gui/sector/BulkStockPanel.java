@@ -360,8 +360,9 @@ public class BulkStockPanel extends JPanel {
     private void syncButtons() {
         int row = TableFilter.selectedModelRow(table);
         boolean pending = row >= 0 && row < rows.size() && "PENDING_APPROVAL".equals(rows.get(row).status());
-        approveBtn.setEnabled(pending);
-        rejectBtn.setEnabled(pending);
+        String creator = pending ? rows.get(row).measuredBy() : null;
+        SelfApprovalGuard.apply(approveBtn, pending, creator);
+        SelfApprovalGuard.apply(rejectBtn, pending, creator);
     }
 
     /** Maps measurement states to the shared status renderer (PT-MZ labels and colours). */

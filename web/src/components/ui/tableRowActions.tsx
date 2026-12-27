@@ -5,7 +5,7 @@
 import { cloneElement, useState, type ReactElement, type ReactNode } from 'react';
 import { HiOutlineEye } from 'react-icons/hi2';
 import { Button } from './button';
-import { ActionMenu, isButtonLike, rowActionItems, textOf, type BtnLike } from './menu';
+import { ActionMenu, isBlocked, isButtonLike, rowActionItems, textOf, type BtnLike } from './menu';
 import type { Column } from './table';
 
 export const isActionCol = <T,>(c: Column<T>) => ['actions', 'acoes', '_actions', 'a', 'x'].includes(c.key) || (c.header === '' && c.sortable === false && c.align === 'right');
@@ -43,7 +43,7 @@ export function useRowActions<T>({ columns, visible, keyOf, selectedKey, onRowCl
   // The row's main action (the first enabled primary/success button of the actions column) shows beside "Acções"
   // for the selected row, as SelectionBar primary does (WEB_UI_CONSISTENCY_SPEC §4, UI-09); the rest stay in the menu.
   const rowItems = pickedRow ? items(pickedRow) : [];
-  const mainIdx = rowItems.findIndex((el) => { const p = el.props as BtnLike; return isButtonLike(el) && (p.variant === 'primary' || p.variant === 'success') && !p.disabled && !p.loading; });
+  const mainIdx = rowItems.findIndex((el) => { const p = el.props as BtnLike; return isButtonLike(el) && (p.variant === 'primary' || p.variant === 'success') && !isBlocked(p); });
   const main = mainIdx < 0 ? null : (() => {
     const el = rowItems[mainIdx]; const p = el.props as BtnLike;
     return cloneElement(el as ReactElement<BtnLike & { size?: string; key?: string }>, { key: 'main', size: 'md', children: textOf(p.children) || p['aria-label'] || p.title });

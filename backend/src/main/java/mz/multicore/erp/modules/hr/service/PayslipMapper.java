@@ -20,7 +20,7 @@ final class PayslipMapper {
                 p.getAllowances(), p.getOvertime(), HrPayslipIssuanceService.orZero(p.getSalesBonus()), p.getIrpsDeduction(),
                 p.getInssDeduction(), p.getEmployerInss(), p.getTaxableIncome(), p.getOtherDeductions(),
                 p.getAbsenceDeduction(), gross, totalDeductions, p.getNetPay(), p.getStatus(),
-                p.getPaymentDate(), p.getNotes(), HrPayslipIssuanceService.orZero(p.getIrpsRefund())
+                p.getPaymentDate(), p.getNotes(), HrPayslipIssuanceService.orZero(p.getIrpsRefund()), p.getCreatedBy()
         );
     }
 }

@@ -53,6 +53,15 @@ public final class ModernMessageDialog {
         new ModernFormDialog(resolveOwner(owner), title, iconCode, content).asReadOnly("Fechar").showDialog();
     }
 
+    /** Shows an action the signed-in user may not take: its button is there, disabled, with the reason in sight. */
+    public static void showBlocked(Component owner, String title, String message, String actionLabel, String reason) {
+        new ModernFormDialog(resolveOwner(owner), title, FeedbackType.INFO.iconCode(), buildMessageBody(FeedbackType.INFO, message))
+                .setConfirmButton(actionLabel, "fas-check")
+                .setCancelButton("Fechar", "fas-times")
+                .setConfirmBlocked(reason)
+                .showDialog();
+    }
+
     /** Shows a custom form in the themed frame; true when the operator confirms. */
     public static boolean confirmContent(Component owner, String title, String iconCode, JComponent content,
                                          String confirmLabel) {

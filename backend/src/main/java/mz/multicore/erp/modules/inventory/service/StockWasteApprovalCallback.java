@@ -1,9 +1,13 @@
 package mz.multicore.erp.modules.inventory.service;
 
+import mz.multicore.erp.architecture.security.ApprovableDocument;
 import mz.multicore.erp.modules.approvals.service.ApprovalCallback;
 import mz.multicore.erp.modules.inventory.dto.ApproveWasteRequest;
+import mz.multicore.erp.modules.inventory.repository.StockWasteRepository;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
+
+import java.util.Optional;
 
 /**
  * Callback of the central approvals workflow for stock breakage and waste.
@@ -12,9 +16,16 @@ import org.springframework.stereotype.Component;
 public class StockWasteApprovalCallback implements ApprovalCallback {
 
     private final StockWasteService stockWasteService;
+    private final StockWasteRepository wasteRepository;
 
-    public StockWasteApprovalCallback(@Lazy StockWasteService stockWasteService) {
+    public StockWasteApprovalCallback(@Lazy StockWasteService stockWasteService, StockWasteRepository wasteRepository) {
         this.stockWasteService = stockWasteService;
+        this.wasteRepository = wasteRepository;
+    }
+
+    @Override
+    public Optional<ApprovableDocument> findApprovable(Long documentId) {
+        return wasteRepository.findById(documentId).map(ApprovableDocument.class::cast);
     }
 
     @Override

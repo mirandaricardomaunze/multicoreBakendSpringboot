@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class AuditActionCatalogHarnessTest {
 
-    private static final Pattern CALL = Pattern.compile("\\b(?:logCurrent|audit)\\(");
+    private static final Pattern CALL = Pattern.compile("\\b(?:logCurrent|recordApproval|audit)\\(");
     private static final Pattern CODE = Pattern.compile("\"([A-Z][A-Z0-9]*(?:_[A-Z0-9]*)+)\"");
     /** Codes built as prefix + enum name. */
     private static final Map<String, List<String>> DYNAMIC = Map.of(

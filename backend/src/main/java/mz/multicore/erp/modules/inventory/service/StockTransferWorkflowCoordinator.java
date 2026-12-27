@@ -4,7 +4,7 @@ import mz.multicore.erp.architecture.events.StockTransferResolvedEvent;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.approvals.service.ApprovalService;
-import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.modules.audit.service.AuditTrail;
 import mz.multicore.erp.modules.inventory.model.StockTransfer;
 import mz.multicore.erp.modules.inventory.model.TransferStatus;
 import mz.multicore.erp.modules.inventory.repository.StockTransferRepository;
@@ -22,18 +22,18 @@ public class StockTransferWorkflowCoordinator {
     private final ApprovalService approvalService;
     private final ApplicationEventPublisher eventPublisher;
     private final StockTransferRepository transferRepository;
-    private final AuditLogService auditLogService;
+    private final AuditTrail auditTrail;
 
     public StockTransferWorkflowCoordinator(
             ApprovalService approvalService,
             ApplicationEventPublisher eventPublisher,
             StockTransferRepository transferRepository,
-            AuditLogService auditLogService
+            AuditTrail auditTrail
     ) {
         this.approvalService = approvalService;
         this.eventPublisher = eventPublisher;
         this.transferRepository = transferRepository;
-        this.auditLogService = auditLogService;
+        this.auditTrail = auditTrail;
     }
 
     public BigDecimal calculateEstimatedAmount(StockTransfer transfer) {
@@ -79,7 +79,7 @@ public class StockTransferWorkflowCoordinator {
         if (transfer.getStatus() == TransferStatus.AWAITING_SEPARATION) {
             transfer.setStatus(TransferStatus.IN_SEPARATION);
             transfer = transferRepository.save(transfer);
-            auditLogService.logCurrent("STOCK_TRANSFER_SEPARATION_START",
+            auditTrail.logCurrent("STOCK_TRANSFER_SEPARATION_START",
                     "Guia de separação emitida; separação iniciada para a guia " + transfer.getTransferNumber());
         }
         return transfer;

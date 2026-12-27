@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.comercial.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.exception.SelfApprovalDeniedException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import mz.multicore.erp.modules.comercial.dto.RegisterSiteReturnRequest;
@@ -497,6 +498,9 @@ class SiteReturnTest {
         CreditNote note = proposedNote();
         when(notes.findByIdWithLinesAndCompanyId(77L, COMPANY)).thenReturn(Optional.of(note));
 
+        // Whoever received the return created the note, so another manager approves it (PERMISSOES_PROFISSIONAIS_SPEC §3).
+        assertThrows(SelfApprovalDeniedException.class, () -> lifecycle.approve(77L));
+        CurrentUserContext.setCurrentUser("outro-gestor", "MANAGER");
         lifecycle.approve(77L);
 
         assertEquals(NoteStatus.APPROVED, note.getStatus());

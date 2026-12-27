@@ -69,7 +69,6 @@ public class ComercialClientAndCreditService {
         client.setAddress(request.address());
         client.setPaymentTermsDays(request.effectivePaymentTermsDays());
         client.setCreditLimit(ClientCreditGrantPolicy.creditLimitForNewClient(request)); // refuses a seller granting credit
-        client.setCreatedBy("SYSTEM");
         client.getCompanies().add(companyLookup.reference(companyId));
         return toDTO(clientRepository.save(client));
     }

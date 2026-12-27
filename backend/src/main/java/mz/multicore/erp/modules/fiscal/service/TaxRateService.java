@@ -53,7 +53,6 @@ public class TaxRateService {
         t.setRate(request.rate());
         t.setLegalBasis(request.legalBasis());
         t.setActive(true);
-        t.setCreatedBy("SYSTEM");
         t.getCompanies().add(companyService.getCurrentCompanyReference(companyId));
         return toDTO(repository.save(t));
     }

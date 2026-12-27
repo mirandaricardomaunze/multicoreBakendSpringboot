@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -38,11 +39,12 @@ final class HrIrpsRegularizationDialog {
         }
         DefaultTableModel model = new DefaultTableModel(COLUMNS, 0) {
             @Override public Class<?> getColumnClass(int c) { return c == 0 ? Boolean.class : String.class; }
-            @Override public boolean isCellEditable(int r, int c) { return c == 0 && "TO_APPROVE".equals(rows.get(r).status()); }
+            @Override public boolean isCellEditable(int r, int c) { return c == 0 && awaitsDecision(rows.get(r)) && ownReason(rows.get(r)) == null; }
         };
         for (IrpsRegularizationRowDTO r : rows) {
             String status = STATUS.getOrDefault(r.status(), r.status())
-                    + (r.refundPayslipNumber() == null ? "" : " (" + r.refundPayslipNumber() + ")");
+                    + (r.refundPayslipNumber() == null ? "" : " (" + r.refundPayslipNumber() + ")")
+                    + (awaitsDecision(r) && ownReason(r) != null ? " (criado por si)" : "");
             model.addRow(new Object[]{Boolean.FALSE, r.employeeName(), String.format("%02d/%d", r.month(), r.year()),
                     r.payslipNumber(), String.valueOf(r.dependents()), UIHelper.formatMzn(r.withheld()),
                     UIHelper.formatMzn(r.due()), UIHelper.formatMzn(r.difference()), status});
@@ -63,6 +65,7 @@ final class HrIrpsRegularizationDialog {
         ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow, "Regularização do IRPS",
                 "fas-undo-alt", "IRPS retido a mais, por colaborador e mês", content)
                 .setConfirmButton("Aprovar seleccionados", "fas-check")
+                .setConfirmBlocked(reasonWhenAllAreOwn(rows))
                 .setSize(980, 520);
         dialog.setOnSaveAsync(() -> {
             if (table.isEditing()) table.getCellEditor().stopCellEditing();
@@ -80,5 +83,21 @@ final class HrIrpsRegularizationDialog {
             owner.showNotice(FeedbackType.SUCCESS, "Devolução aprovada",
                     "O IRPS a devolver entra no próximo recibo de cada colaborador.");
         }
+    }
+
+    private static boolean awaitsDecision(IrpsRegularizationRowDTO row) {
+        return "TO_APPROVE".equals(row.status());
+    }
+
+    /** The refund counts as created by whoever created its origin payslip (docs/PERMISSOES_PROFISSIONAIS_SPEC.md §3.3). */
+    private static String ownReason(IrpsRegularizationRowDTO row) {
+        return SignedInUser.selfApprovalReason(row.createdBy());
+    }
+
+    /** The reason to block the whole approval: every refund still to approve comes from the user's own payslips. */
+    static String reasonWhenAllAreOwn(List<IrpsRegularizationRowDTO> rows) {
+        List<IrpsRegularizationRowDTO> open = rows.stream().filter(HrIrpsRegularizationDialog::awaitsDecision).toList();
+        boolean othersToo = open.stream().anyMatch(row -> ownReason(row) == null);
+        return open.isEmpty() || othersToo ? null : ownReason(open.get(0));
     }
 }

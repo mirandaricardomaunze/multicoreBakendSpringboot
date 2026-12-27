@@ -46,8 +46,6 @@ public class SupplierManagementService {
         supplier.setEmail(email);
         supplier.setAddress(address);
         supplier.setCompany(company);
-        supplier.setCreatedBy("SYSTEM");
-
         return supplierRepository.save(supplier);
     }
 

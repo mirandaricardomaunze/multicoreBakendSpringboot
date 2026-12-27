@@ -22,7 +22,7 @@ public class AiDocumentVersion extends BaseEntity {
     private String instructions;
     @Column(name = "generated_content", nullable = false, columnDefinition = "TEXT")
     private String generatedContent;
-    @Column(name = "pdf_data", nullable = false)
+    @Column(name = "pdf_data", nullable = false, length = 16_777_216)
     private byte[] pdfData;
     @Column(name = "generated_by", nullable = false, length = 120)
     private String generatedBy;

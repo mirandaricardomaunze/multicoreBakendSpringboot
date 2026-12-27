@@ -30,9 +30,11 @@ const SIZES: Record<Size, string> = {
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Sem icon, um texto que começa por uma acção conhecida recebe o ícone dela (buttonIcons.tsx); icon={null} tira-o. */
   variant?: Variant; size?: Size; loading?: boolean; icon?: ReactNode;
+  /** Disables the button and says why: tooltip here, a line under the action in the menus. */
+  disabledReason?: string | null;
 }
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size = 'md', loading, icon: given, className, children, disabled, type = 'button', ...rest }, ref,
+  { variant = 'primary', size = 'md', loading, icon: given, className, children, disabled, disabledReason, type = 'button', title, ...rest }, ref,
 ) {
   const Auto = given === undefined && typeof children === 'string' ? defaultButtonIcon(children) : null;
   const icon = Auto ? <Auto /> : given;
@@ -40,10 +42,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   // Com ícone e texto simples, o texto fica marcado (btn-label): numa barra .btn-collapse o telemóvel mostra só o ícone,
   // e o texto continua para leitores de ecrã e como dica (title).
   const label = !!icon && (typeof children === 'string' || typeof children === 'number');
+  // `disabled` means the action does not apply here (no row, other state): the reason would then mislead.
+  const reason = disabled ? null : disabledReason;
   return (
-    <button ref={ref} type={type} disabled={disabled || loading} title={rest.title ?? (label ? String(children) : undefined)}
+    <button ref={ref} type={type} disabled={disabled || loading || !!disabledReason} title={reason ?? title ?? (label ? String(children) : undefined)}
       className={cn('inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-medium transition-all duration-150',
-        'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 disabled:pointer-events-none disabled:opacity-50',
+        'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 disabled:opacity-50',
+        // Without pointer events the browser never shows the tooltip that carries the reason.
+        reason ? 'cursor-not-allowed' : 'disabled:pointer-events-none',
         VARIANTS[variant], SIZES[size], size === 'xs' && 'btn-xs', iconOnly && 'btn-icon', iconOnly && (size === 'md' || size === 'sm' ? 'w-control px-0' : size === 'xs' ? 'w-7 px-0' : 'w-12 px-0'), className)}
       {...rest}>
       {loading ? <Spinner className="h-4 w-4" /> : icon && <span className="flex shrink-0 items-center [&>svg]:h-[1.1em] [&>svg]:w-[1.1em]">{icon}</span>}

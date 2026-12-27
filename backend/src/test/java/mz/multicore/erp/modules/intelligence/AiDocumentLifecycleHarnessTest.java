@@ -34,7 +34,7 @@ class AiDocumentLifecycleHarnessTest {
         String service = source("backend/src/main/java/mz/multicore/erp/modules/intelligence/service/AiDocumentLifecycleService.java");
         assertThat(service).contains("PermissionGuard.requireManagerOrAdmin", "PermissionGuard.requireAdmin",
                         "findByIdAndCompanyId", "EM_REVISAO", "APROVADO", "REJEITADO", "ARQUIVADO",
-                        "O autor nao pode aprovar", "AI_DOCUMENT_VERSION_CREATED", "AI_DOCUMENT_EXPORTED")
+                        "SegregationOfDuties.requireMayApprove(document", "AI_DOCUMENT_VERSION_CREATED", "AI_DOCUMENT_EXPORTED")
                 .doesNotContain("pdfData=", "generatedContent=", "instructions=");
     }
 

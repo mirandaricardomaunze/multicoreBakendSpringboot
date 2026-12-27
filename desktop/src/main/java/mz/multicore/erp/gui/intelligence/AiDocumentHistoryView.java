@@ -68,6 +68,7 @@ public class AiDocumentHistoryView extends JPanel {
                 .addAction("Aprovar", UIHelper.icon("fas-check", 14, UIHelper.APPROVED_GREEN), this::approveSelectedDocument)
                 .addAction("Rejeitar", UIHelper.icon("fas-times", 14, UIHelper.REJECTED_RED), this::rejectSelectedDocument)
                 .addAction("Arquivar", UIHelper.icon("fas-archive", 14), this::archiveSelectedDocument);
+        SelfApprovalGuard.bind(documentTable, this::authorWhileInReview, workflow.actionsNamed("Aprovar", "Rejeitar"));
 
         ActionMenuButton versions = UIHelper.createActionMenuButton("Versões")
                 .addAction("Abrir PDF", UIHelper.icon("fas-file-pdf", 14, UIHelper.REJECTED_RED), this::openSelectedDocumentPdf)
@@ -96,6 +97,11 @@ public class AiDocumentHistoryView extends JPanel {
                     document.documentType(), document.currentVersion(), document.status(), document.authorUsername(),
                     document.createdAt() == null ? "" : document.createdAt().format(DATE_TIME)});
         }
+    }
+
+    /** Only a document in review awaits a decision (server: AiDocumentStatus.EM_REVISAO). */
+    private String authorWhileInReview(int row) {
+        return "EM_REVISAO".equals(documentModel.getValueAt(row, 5)) ? (String) documentModel.getValueAt(row, 6) : null;
     }
 
     private void submitSelectedDocument() { runDocumentAction("submeter", apiClient::submitDocument); }

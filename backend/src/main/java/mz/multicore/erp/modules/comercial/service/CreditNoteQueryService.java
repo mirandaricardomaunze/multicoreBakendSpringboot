@@ -118,7 +118,8 @@ public class CreditNoteQueryService {
                 n.getRejectionReason(),
                 lineDTOs,
                 buId,
-                buName
+                buName,
+                n.getCreatedBy()
         );
     }
 }

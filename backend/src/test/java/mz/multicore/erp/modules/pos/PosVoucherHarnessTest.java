@@ -170,7 +170,7 @@ public class PosVoucherHarnessTest {
         );
         when(creditNoteService.create(any())).thenReturn(cnDTO);
         // As in the real flow, approving the note lowers what the invoice is worth (CreditNoteLifecycleService).
-        when(creditNoteService.approve(1L)).thenAnswer(call -> { invoice.applyNoteAdjustment(cnDTO.totalAmount().negate()); return cnDTO; });
+        when(creditNoteService.approveWithinOperation(1L)).thenAnswer(call -> { invoice.applyNoteAdjustment(cnDTO.totalAmount().negate()); return cnDTO; });
         when(storeVoucherRepository.save(any(StoreVoucher.class))).thenAnswer(inv -> {
             StoreVoucher v = inv.getArgument(0);
             v.setId(99L);
@@ -218,7 +218,7 @@ public class PosVoucherHarnessTest {
         );
         when(creditNoteService.create(any())).thenReturn(cnDTO);
         // As in the real flow, approving the note lowers what the invoice is worth (CreditNoteLifecycleService).
-        when(creditNoteService.approve(1L)).thenAnswer(call -> { invoice.applyNoteAdjustment(cnDTO.totalAmount().negate()); return cnDTO; });
+        when(creditNoteService.approveWithinOperation(1L)).thenAnswer(call -> { invoice.applyNoteAdjustment(cnDTO.totalAmount().negate()); return cnDTO; });
 
         POSReturnRequest request = new POSReturnRequest(
                 OPERATOR, COMPANY_ID, INVOICE_ID, WAREHOUSE_ID, "Defeito",
@@ -251,7 +251,7 @@ public class PosVoucherHarnessTest {
         CreditNote entity = new CreditNote();
         entity.setId(5L);
         when(creditNoteService.create(any())).thenReturn(dto);
-        when(creditNoteService.approve(5L)).thenAnswer(call -> { invoice.applyNoteAdjustment(dto.totalAmount().negate()); return dto; });
+        when(creditNoteService.approveWithinOperation(5L)).thenAnswer(call -> { invoice.applyNoteAdjustment(dto.totalAmount().negate()); return dto; });
         when(creditNoteRepository.findById(5L)).thenReturn(Optional.of(entity));
         when(creditNoteRepository.save(any(CreditNote.class))).thenAnswer(inv -> inv.getArgument(0));
         POSReturnRequest request = new POSReturnRequest(
@@ -270,7 +270,7 @@ public class PosVoucherHarnessTest {
 
         assertEquals("NC-2026-0005", replay.creditNote().noteNumber());
         verify(creditNoteService, never()).create(any());
-        verify(creditNoteService, never()).approve(anyLong());
+        verify(creditNoteService, never()).approveWithinOperation(anyLong());
         verify(tillMovementRepository, never()).save(any());
         verifyNoInteractions(financeService);
         verify(storeVoucherRepository, never()).save(any());

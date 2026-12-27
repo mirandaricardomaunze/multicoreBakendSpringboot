@@ -34,4 +34,10 @@ public class ApprovalEscalationPolicy {
             return new EscalationDecision("ADMIN", false);
         }
     }
+
+    static boolean isStricter(String role, String other) { return rank(role) > rank(other); }
+
+    private static int rank(String role) {
+        return "ADMIN".equalsIgnoreCase(role) ? 2 : "MANAGER".equalsIgnoreCase(role) ? 1 : 0;
+    }
 }

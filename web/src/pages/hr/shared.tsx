@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import toast from 'react-hot-toast';
 import { HiOutlinePrinter } from 'react-icons/hi2';
-import { ActionMenu, Button, Input, Modal, Select, FormGrid } from '@/components/ui';
+import { ActionMenu, Button, Input, Modal, Select, FormGrid, menuActionButtons, type MenuAction } from '@/components/ui';
 import { errorText, openBlob } from '@/api/http';
 import { useApi } from '@/hooks/api';
 import { useSession } from '@/auth/session';
@@ -247,14 +247,8 @@ export function Avatar({ photo, name, size = 64 }: { photo?: string | null; name
  * Sem `label` é o menu de uma linha ("⋮"); com `label` é um menu de barra de ferramentas e mostra o nome,
  * para dois menus lado a lado não ficarem iguais.
  */
-export function RowMenu({ label, items }: { label?: string; items: Array<{ label: string; icon?: ReactNode; onClick: () => void; danger?: boolean; hidden?: boolean }> }) {
-  const visible = items.filter((i) => !i.hidden);
-  if (!visible.length) return null;
-  return (
-    <ActionMenu compact={!label} label={label ?? 'Acções'}>
-      {visible.map((i) => <Button key={i.label} icon={i.icon} variant={i.danger ? 'danger' : 'outline'} onClick={i.onClick}>{i.label}</Button>)}
-    </ActionMenu>
-  );
+export function RowMenu({ label, items }: { label?: string; items: MenuAction[] }) {
+  return <ActionMenu compact={!label} label={label ?? 'Acções'}>{menuActionButtons(items)}</ActionMenu>;
 }
 
 /** SignedInUser.isManagerOrAdmin do desktop: perfil na empresa activa (ou super-administrador). */

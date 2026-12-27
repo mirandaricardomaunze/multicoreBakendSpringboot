@@ -118,6 +118,7 @@ final class AuditActionCatalog {
             entry("STOCK_TRANSFER_DISPATCH", "Transferência de stock: expedição"),
             entry("STOCK_TRANSFER_RECEIVE", "Transferência de stock: recepção"),
             entry("STOCK_TRANSFER_RECEIVE_DISCREPANCY", "Transferência de stock: divergência na recepção"),
+            entry("STOCK_WASTE_APPROVE", "Quebra de stock: aprovação"),
             entry("WAREHOUSE_UPDATE", "Armazém: alteração"),
             entry("WAREHOUSE_STATUS", "Armazém: mudança de estado"),
             entry("PRODUCT_UPDATE", "Artigo: alteração"),
@@ -188,6 +189,7 @@ final class AuditActionCatalog {
             entry("PAYSLIP_CANCEL", "Recibo de salário: anulação"),
             entry("PAYSLIP_PAID", "Recibo de salário: pago"),
             entry("PAYSLIP_OVERTIME_OVERRIDE", "Recibo de salário: horas extra corrigidas à mão"),
+            entry("BONUS_APPROVED", "Prémio de desempenho: aprovação"),
             entry("BONUS_13TH_PAY", "Salários: 13.º mês pago"),
             entry("BONUS_VACATION_PAY", "Salários: subsídio de férias pago"),
             entry("TERMINATION_CREATE", "Cessação: registo"),
@@ -197,6 +199,7 @@ final class AuditActionCatalog {
             entry("OCCUPATIONAL_HEALTH_ACCESS", "Saúde ocupacional: ficha consultada"),
             entry("OCCUPATIONAL_HEALTH_ATTACHMENT_ACCESS", "Saúde ocupacional: anexo consultado"),
             // Sistema
+            entry("APPROVAL_REQUEST_APPROVE", "Fila de aprovações: pedido aprovado"),
             entry("USER_CREATE", "Utilizador: criação"),
             entry("USER_PASSWORD_RESET", "Utilizador: senha reposta"),
             entry("USER_STATUS_CHANGE", "Utilizador: mudança de estado"),

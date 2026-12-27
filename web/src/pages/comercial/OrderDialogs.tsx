@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import { HiOutlinePrinter } from 'react-icons/hi2';
 import { Button, DetailList, Input, Loading, Modal, Select, StatusBadge, Textarea } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useSelfApproval } from '@/hooks/useAccess';
 import { errorText } from '@/api/http';
 import { comercialOrdersApi } from '@/api/modules/comercialOrders';
 import { comercialDeliveryGuidesApi } from '@/api/modules/comercialDeliveryGuides';
@@ -227,6 +228,7 @@ export function OrderToTransferModal({ order, onClose }: { order: OrderDTO | nul
 export function OrderApprovalModal({ order, onClose }: { order: OrderDTO | null; onClose: () => void }) {
   const [mode, setMode] = useState<'approve' | 'reject'>('approve');
   const [text, setText] = useState('');
+  const ownOrder = useSelfApproval()(order?.createdBy);
   useEffect(() => { setMode('approve'); setText(''); }, [order?.id]);
   const run = useAction(() => (mode === 'approve'
     ? comercialOrdersApi.approveOrder(order!.id!, text.trim())
@@ -237,15 +239,16 @@ export function OrderApprovalModal({ order, onClose }: { order: OrderDTO | null;
   return (
     <Modal open={!!order} onClose={onClose} title={`Aprovação de Encomenda — ${order?.orderNumber ?? ''}`} size="sm"
       footer={<><Button variant="outline" onClick={onClose}>Cancelar</Button>
-        <Button variant={mode === 'approve' ? 'success' : 'danger'} loading={run.isPending} disabled={!text.trim()} onClick={() => run.mutate()}>
+        <Button variant={mode === 'approve' ? 'success' : 'danger'} loading={run.isPending} disabled={!text.trim() && !ownOrder} disabledReason={ownOrder} onClick={() => run.mutate()}>
           {mode === 'approve' ? 'Aprovar Encomenda' : 'Rejeitar Encomenda'}</Button></>}>
       <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">
         A encomenda {order?.orderNumber} está com aprovação pendente (retida por alçada ou risco de crédito/desconto).
         Aprovar liberta a encomenda para separação e faturação; rejeitar cancela-a com motivo registado para auditoria.
       </p>
+      {ownOrder && <p className="mb-3 text-sm text-amber-600">{ownOrder}</p>}
       <div className="mb-3 flex gap-2">
-        <Button size="sm" variant={mode === 'approve' ? 'success' : 'outline'} onClick={() => setMode('approve')}>Aprovar</Button>
-        <Button size="sm" variant={mode === 'reject' ? 'danger' : 'outline'} onClick={() => setMode('reject')}>Rejeitar</Button>
+        <Button size="sm" variant={mode === 'approve' ? 'success' : 'outline'} disabledReason={ownOrder} onClick={() => setMode('approve')}>Aprovar</Button>
+        <Button size="sm" variant={mode === 'reject' ? 'danger' : 'outline'} disabledReason={ownOrder} onClick={() => setMode('reject')}>Rejeitar</Button>
       </div>
       <Textarea label={mode === 'approve' ? 'Justificação da aprovação' : 'Motivo da rejeição'} required value={text} onChange={(e) => setText(e.target.value)} />
     </Modal>

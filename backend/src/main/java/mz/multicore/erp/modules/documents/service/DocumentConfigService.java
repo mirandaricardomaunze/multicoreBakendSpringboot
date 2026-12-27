@@ -120,7 +120,6 @@ public class DocumentConfigService {
                     DocumentColumnConfig created = new DocumentColumnConfig();
                     created.setCompanyId(companyId);
                     created.setDocumentType(documentType);
-                    created.setCreatedBy("SYSTEM");
                     return created;
                 });
     }

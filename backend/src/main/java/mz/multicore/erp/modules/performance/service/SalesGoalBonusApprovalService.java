@@ -2,7 +2,8 @@ package mz.multicore.erp.modules.performance.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
-import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.architecture.security.SegregationOfDuties;
+import mz.multicore.erp.modules.audit.service.AuditTrail;
 import mz.multicore.erp.modules.performance.dto.AdjustBonusRequest;
 import mz.multicore.erp.modules.performance.dto.ApproveBonusRequest;
 import mz.multicore.erp.modules.performance.dto.SalesGoalBonusDTO;
@@ -22,11 +23,11 @@ import java.util.List;
 public class SalesGoalBonusApprovalService {
 
     private final SalesGoalBonusRepository bonusRepository;
-    private final AuditLogService auditLogService;
+    private final AuditTrail auditTrail;
 
-    public SalesGoalBonusApprovalService(SalesGoalBonusRepository bonusRepository, AuditLogService auditLogService) {
+    public SalesGoalBonusApprovalService(SalesGoalBonusRepository bonusRepository, AuditTrail auditTrail) {
         this.bonusRepository = bonusRepository;
-        this.auditLogService = auditLogService;
+        this.auditTrail = auditTrail;
     }
 
     public List<SalesGoalBonusDTO> listBonuses(Long companyId, BonusStatus status) {
@@ -40,6 +41,7 @@ public class SalesGoalBonusApprovalService {
     public SalesGoalBonusDTO approveBonus(Long id, ApproveBonusRequest request) {
         SalesGoalBonus bonus = bonusRepository.findByIdAndCompanyId(id, CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Registo de prémio não encontrado."));
+        SegregationOfDuties.requireMayApprove(bonus, CurrentUserContext.getCurrentUser());
         if (bonus.getStatus() == BonusStatus.PAID) {
             throw new BusinessRuleException("Não é permitido alterar um prémio já pago.");
         }
@@ -56,11 +58,11 @@ public class SalesGoalBonusApprovalService {
         bonus.setApprovedBy(CurrentUserContext.getUsername());
 
         SalesGoalBonus saved = bonusRepository.save(bonus);
-        auditLogService.logEvent(CurrentUserContext.getUsername(), saved.getCompany().getId(), "BONUS_APPROVED",
+        auditTrail.recordApproval("BONUS_APPROVED",
                 String.format("Prémio de %s MZN aprovado para %s na meta '%s'",
                         saved.getApprovedAmount(),
                         saved.getEmployee() != null ? saved.getEmployee().getName() : "Equipa",
-                        saved.getGoal().getName()));
+                        saved.getGoal().getName()), saved);
         return toDTO(saved);
     }
 
@@ -84,7 +86,7 @@ public class SalesGoalBonusApprovalService {
         bonus.setApprovedBy(CurrentUserContext.getUsername());
 
         SalesGoalBonus saved = bonusRepository.save(bonus);
-        auditLogService.logEvent(CurrentUserContext.getUsername(), saved.getCompany().getId(), "BONUS_ADJUSTED",
+        auditTrail.logEvent(CurrentUserContext.getUsername(), saved.getCompany().getId(), "BONUS_ADJUSTED",
                 String.format("Prémio para %s ajustado de %s para %s MZN. Justificação: %s",
                         saved.getEmployee() != null ? saved.getEmployee().getName() : "Equipa",
                         oldAmount, saved.getApprovedAmount(), saved.getJustification()));

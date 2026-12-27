@@ -3,7 +3,8 @@ package mz.multicore.erp.modules.inventory.service;
 import mz.multicore.erp.architecture.events.StockTransferResolvedEvent;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
-import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.architecture.security.SegregationOfDuties;
+import mz.multicore.erp.modules.audit.service.AuditTrail;
 import mz.multicore.erp.modules.comercial.model.Product;
 import mz.multicore.erp.modules.comercial.service.ProductLookup;
 import mz.multicore.erp.modules.company.model.Company;
@@ -43,7 +44,7 @@ public class StockTransferService {
     private final StockMovementRepository stockMovementRepository;
     private final ProductBatchService productBatchService;
     private final DocumentNumberService documentNumberService;
-    private final AuditLogService auditLogService;
+    private final AuditTrail auditTrail;
     private final ApplicationEventPublisher eventPublisher;
     private final mz.multicore.erp.modules.approvals.service.ApprovalService approvalService;
     private final StockTransferTransitService transitService;
@@ -62,12 +63,12 @@ public class StockTransferService {
             StockMovementRepository stockMovementRepository,
             ProductBatchService productBatchService,
             DocumentNumberService documentNumberService,
-            AuditLogService auditLogService,
+            AuditTrail auditTrail,
             ApplicationEventPublisher eventPublisher
     ) {
         this(transferRepository, warehouseRepository, companyLookup, productLookup,
                 stockRepository, stockMovementRepository, productBatchService, documentNumberService,
-                auditLogService, eventPublisher, null, null);
+                auditTrail, eventPublisher, null, null);
     }
 
     public StockTransferService(
@@ -79,13 +80,13 @@ public class StockTransferService {
             StockMovementRepository stockMovementRepository,
             ProductBatchService productBatchService,
             DocumentNumberService documentNumberService,
-            AuditLogService auditLogService,
+            AuditTrail auditTrail,
             ApplicationEventPublisher eventPublisher,
             mz.multicore.erp.modules.approvals.service.ApprovalService approvalService
     ) {
         this(transferRepository, warehouseRepository, companyLookup, productLookup,
                 stockRepository, stockMovementRepository, productBatchService, documentNumberService,
-                auditLogService, eventPublisher, approvalService, null);
+                auditTrail, eventPublisher, approvalService, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -98,7 +99,7 @@ public class StockTransferService {
             StockMovementRepository stockMovementRepository,
             ProductBatchService productBatchService,
             DocumentNumberService documentNumberService,
-            AuditLogService auditLogService,
+            AuditTrail auditTrail,
             ApplicationEventPublisher eventPublisher,
             @org.springframework.context.annotation.Lazy mz.multicore.erp.modules.approvals.service.ApprovalService approvalService,
             StockTransferTransitService transitService
@@ -110,16 +111,16 @@ public class StockTransferService {
         this.stockMovementRepository = stockMovementRepository;
         this.productBatchService = productBatchService;
         this.documentNumberService = documentNumberService;
-        this.auditLogService = auditLogService;
+        this.auditTrail = auditTrail;
         this.eventPublisher = eventPublisher;
         this.approvalService = approvalService;
         this.transitService = transitService;
 
         this.movementExecutor = new StockTransferMovementExecutor(stockRepository, stockMovementRepository, productBatchService);
         this.validator = new StockTransferValidator(stockRepository, productBatchService);
-        this.workflowCoordinator = new StockTransferWorkflowCoordinator(approvalService, eventPublisher, transferRepository, auditLogService);
+        this.workflowCoordinator = new StockTransferWorkflowCoordinator(approvalService, eventPublisher, transferRepository, auditTrail);
         this.draftService = new StockTransferDraftService(transferRepository, warehouseRepository, companyLookup,
-                productLookup, documentNumberService, auditLogService, validator);
+                productLookup, documentNumberService, auditTrail, validator);
     }
 
     @Transactional
@@ -141,7 +142,7 @@ public class StockTransferService {
         transfer.setStatus(TransferStatus.AWAITING_SEPARATION);
         StockTransfer saved = transferRepository.save(transfer);
         workflowCoordinator.ensureApprovalRequest(saved);
-        auditLogService.logCurrent("STOCK_TRANSFER_SUBMIT", "Guia " + saved.getTransferNumber() + " submetida para separação no armazém.");
+        auditTrail.logCurrent("STOCK_TRANSFER_SUBMIT", "Guia " + saved.getTransferNumber() + " submetida para separação no armazém.");
         return StockTransferDtoMapper.toDTO(saved);
     }
 
@@ -156,7 +157,7 @@ public class StockTransferService {
         transfer.setStatus(TransferStatus.SEPARATED);
         StockTransfer saved = transferRepository.save(transfer);
         workflowCoordinator.ensureApprovalRequest(saved);
-        auditLogService.logCurrent("STOCK_TRANSFER_SEPARATED", "Separação física da guia " + saved.getTransferNumber() + " concluída e conferida.");
+        auditTrail.logCurrent("STOCK_TRANSFER_SEPARATED", "Separação física da guia " + saved.getTransferNumber() + " concluída e conferida.");
         return StockTransferDtoMapper.toDTO(saved);
     }
 
@@ -165,6 +166,7 @@ public class StockTransferService {
         StockTransfer transfer = transferRepository.findByIdWithLinesAndCompanyId(id, CurrentUserContext.getCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Transferência não encontrada."));
         validator.requireApproverRole();
+        SegregationOfDuties.requireMayApprove(transfer, CurrentUserContext.getCurrentUser());
         if (!transfer.getStatus().isSeparatedOrPending()) {
             throw new BusinessRuleException("Apenas guias com separação concluída podem ser aprovadas. Estado actual: " + transfer.getStatus().getLabel());
         }
@@ -179,7 +181,7 @@ public class StockTransferService {
         if (approvalService != null) {
             approvalService.cancelPendingForDocument("STOCK_TRANSFER", id, "Aprovada directamente na gestão de stock.");
         }
-        auditLogService.logCurrent("STOCK_TRANSFER_APPROVE", "Guia " + saved.getTransferNumber() + " aprovada.");
+        auditTrail.recordApproval("STOCK_TRANSFER_APPROVE", "Guia " + saved.getTransferNumber() + " aprovada.", saved);
         workflowCoordinator.announce(saved, StockTransferResolvedEvent.Outcome.APPROVED);
         return StockTransferDtoMapper.toDTO(saved);
     }
@@ -201,8 +203,8 @@ public class StockTransferService {
         transfer.setApprovedBy(approver != null && !approver.isBlank() ? approver : "GESTOR_WORKFLOW");
         transfer.setApprovedAt(LocalDateTime.now());
         StockTransfer saved = transferRepository.save(transfer);
-        auditLogService.logEvent(saved.getApprovedBy(), saved.getCompany().getId(), "STOCK_TRANSFER_APPROVE",
-                "Guia " + saved.getTransferNumber() + " aprovada via Central de Aprovações.");
+        auditTrail.recordApproval("STOCK_TRANSFER_APPROVE",
+                "Guia " + saved.getTransferNumber() + " aprovada via Central de Aprovações.", saved);
         workflowCoordinator.announce(saved, StockTransferResolvedEvent.Outcome.APPROVED);
         return StockTransferDtoMapper.toDTO(saved);
     }
@@ -219,7 +221,7 @@ public class StockTransferService {
         transfer.setApprovedBy(CurrentUserContext.getUsername());
         transfer.setApprovedAt(LocalDateTime.now());
         StockTransfer saved = transferRepository.save(transfer);
-        auditLogService.logEvent(saved.getApprovedBy(), saved.getCompany().getId(), "STOCK_TRANSFER_REJECT",
+        auditTrail.logEvent(saved.getApprovedBy(), saved.getCompany().getId(), "STOCK_TRANSFER_REJECT",
                 "Guia " + saved.getTransferNumber() + " rejeitada via Central de Aprovações. Motivo: " + reason);
         workflowCoordinator.announce(saved, StockTransferResolvedEvent.Outcome.REJECTED);
         return StockTransferDtoMapper.toDTO(saved);
@@ -239,6 +241,7 @@ public class StockTransferService {
         StockTransfer transfer = transferRepository.findByIdWithLinesAndCompanyId(id, CurrentUserContext.getCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("Transferência não encontrada."));
         validator.requireApproverRole();
+        SegregationOfDuties.requireMayApprove(transfer, CurrentUserContext.getCurrentUser());
         if (transfer.getStatus() != TransferStatus.AWAITING_SEPARATION && transfer.getStatus() != TransferStatus.IN_SEPARATION
                 && transfer.getStatus() != TransferStatus.SEPARATED && transfer.getStatus() != TransferStatus.PENDING_APPROVAL) {
             throw new BusinessRuleException("Apenas guias em separação ou pendentes podem ser rejeitadas. Estado actual: " + transfer.getStatus().getLabel());
@@ -254,7 +257,7 @@ public class StockTransferService {
         if (approvalService != null) {
             approvalService.cancelPendingForDocument("STOCK_TRANSFER", id, rejectionReason);
         }
-        auditLogService.logCurrent("STOCK_TRANSFER_REJECT", "Guia " + saved.getTransferNumber() + " rejeitada. Motivo: " + rejectionReason);
+        auditTrail.logCurrent("STOCK_TRANSFER_REJECT", "Guia " + saved.getTransferNumber() + " rejeitada. Motivo: " + rejectionReason);
         workflowCoordinator.announce(saved, StockTransferResolvedEvent.Outcome.REJECTED);
         return StockTransferDtoMapper.toDTO(saved);
     }
@@ -273,7 +276,7 @@ public class StockTransferService {
         if (approvalService != null) {
             approvalService.cancelPendingForDocument("STOCK_TRANSFER", id, "Cancelada pelo utilizador.");
         }
-        auditLogService.logCurrent("STOCK_TRANSFER_CANCEL", "Guia " + saved.getTransferNumber() + " cancelada.");
+        auditTrail.logCurrent("STOCK_TRANSFER_CANCEL", "Guia " + saved.getTransferNumber() + " cancelada.");
         workflowCoordinator.announce(saved, StockTransferResolvedEvent.Outcome.CANCELLED);
         return StockTransferDtoMapper.toDTO(saved);
     }

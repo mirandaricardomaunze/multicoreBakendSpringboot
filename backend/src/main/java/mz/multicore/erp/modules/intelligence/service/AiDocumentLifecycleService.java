@@ -3,7 +3,8 @@ package mz.multicore.erp.modules.intelligence.service;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
-import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.architecture.security.SegregationOfDuties;
+import mz.multicore.erp.modules.audit.service.AuditTrail;
 import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.company.service.CompanyLookup;
 import mz.multicore.erp.modules.intelligence.dto.*;
@@ -32,18 +33,18 @@ public class AiDocumentLifecycleService {
     private final AiDocumentVersionRepository versionRepository;
     private final CompanyLookup companyLookup;
     private final AiManagementReportService reportService;
-    private final AuditLogService auditLogService;
+    private final AuditTrail auditTrail;
 
     public AiDocumentLifecycleService(AiManagedDocumentRepository documentRepository,
                                       AiDocumentVersionRepository versionRepository,
                                       CompanyLookup companyLookup,
                                       AiManagementReportService reportService,
-                                      AuditLogService auditLogService) {
+                                      AuditTrail auditTrail) {
         this.documentRepository = documentRepository;
         this.versionRepository = versionRepository;
         this.companyLookup = companyLookup;
         this.reportService = reportService;
-        this.auditLogService = auditLogService;
+        this.auditTrail = auditTrail;
     }
 
     @Transactional
@@ -123,11 +124,11 @@ public class AiDocumentLifecycleService {
     @Transactional
     public AiManagedDocumentDTO approve(Long id) {
         PermissionGuard.requireAdmin("aprovar o documento gerado por IA");
-        AiManagedDocument document = requireReviewableByAnotherUser(id);
+        AiManagedDocument document = requireReviewable(id);
         document.setStatus(AiDocumentStatus.APROVADO);
         registerDecision(document, null);
         documentRepository.save(document);
-        audit("AI_DOCUMENT_APPROVED", document, null);
+        auditTrail.recordApproval("AI_DOCUMENT_APPROVED", describe(document), document);
         return toDTO(document);
     }
 
@@ -138,7 +139,7 @@ public class AiDocumentLifecycleService {
         if (reason.length() < 3) {
             throw new BusinessRuleException("Indique o motivo da rejeicao.");
         }
-        AiManagedDocument document = requireReviewableByAnotherUser(id);
+        AiManagedDocument document = requireReviewable(id);
         document.setStatus(AiDocumentStatus.REJEITADO);
         registerDecision(document, reason);
         documentRepository.save(document);
@@ -170,14 +171,12 @@ public class AiDocumentLifecycleService {
         return version.getPdfData();
     }
 
-    private AiManagedDocument requireReviewableByAnotherUser(Long id) {
+    private AiManagedDocument requireReviewable(Long id) {
         AiManagedDocument document = requireDocument(id);
         if (document.getStatus() != AiDocumentStatus.EM_REVISAO) {
             throw new BusinessRuleException("O documento deve estar em revisao para receber uma decisao.");
         }
-        if (document.getAuthorUsername().equalsIgnoreCase(CurrentUserContext.getUsername())) {
-            throw new BusinessRuleException("O autor nao pode aprovar nem rejeitar o proprio documento.");
-        }
+        SegregationOfDuties.requireMayApprove(document, CurrentUserContext.getCurrentUser());
         return document;
     }
 
@@ -231,10 +230,12 @@ public class AiDocumentLifecycleService {
     }
 
     private void audit(String action, AiManagedDocument document, String suffix) {
-        String details = "documentoId=" + document.getId() + "; numero=" + document.getDocumentNumber()
-                + "; tipo=" + document.getDocumentType() + "; estado=" + document.getStatus()
-                + (suffix == null ? "" : "; " + suffix);
-        auditLogService.logCurrent(action, details);
+        auditTrail.logCurrent(action, describe(document) + (suffix == null ? "" : "; " + suffix));
+    }
+
+    private static String describe(AiManagedDocument document) {
+        return "documentoId=" + document.getId() + "; numero=" + document.getDocumentNumber()
+                + "; tipo=" + document.getDocumentType() + "; estado=" + document.getStatus();
     }
 
     private AiManagedDocumentDTO toDTO(AiManagedDocument document) {

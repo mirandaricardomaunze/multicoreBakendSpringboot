@@ -144,10 +144,11 @@ public class SalesReturnDialog {
         UIHelper.styleTextField(descField);
         descField.putClientProperty("JTextField.placeholderText", "Observações ou motivo da devolução...");
 
-        JCheckBox autoApproveCheck = new JCheckBox("Aprovação Imediata da Nota de Crédito", SignedInUser.isManagerOrAdmin());
+        // A manager's credit note waits for another manager or an administrator (PERMISSOES_PROFISSIONAIS_SPEC §3.5).
+        JCheckBox autoApproveCheck = new JCheckBox("Aprovação Imediata da Nota de Crédito", SignedInUser.isAdmin());
         autoApproveCheck.setOpaque(false);
         autoApproveCheck.setForeground(UIHelper.TEXT_LIGHT);
-        autoApproveCheck.setEnabled(SignedInUser.isManagerOrAdmin());
+        autoApproveCheck.setEnabled(SignedInUser.isAdmin());
 
         optionsPanel.add(new JLabel("Motivo:"));
         optionsPanel.add(reasonCombo);
@@ -224,8 +225,7 @@ public class SalesReturnDialog {
             UIHelper.runWithProgress(dialog.getDialog(), "A processar devolução e Nota de Crédito...", () ->
                     api.processSalesReturn(invoice.id(), req),
                     result -> {
-                        ToastManager.success(parent, "Nota de Crédito " + result.creditNoteNumber()
-                                + " emitida sobre a fatura " + invoice.invoiceNumber() + ".");
+                        ToastManager.success(parent, result.message());
                         dialog.close();
                         if (onSuccess != null) onSuccess.run();
                     },

@@ -3,7 +3,8 @@ package mz.multicore.erp.modules.comercial.service;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
-import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.architecture.security.SegregationOfDuties;
+import mz.multicore.erp.modules.audit.service.AuditTrail;
 import mz.multicore.erp.modules.comercial.dto.DeliveryGuideDTO;
 import mz.multicore.erp.modules.comercial.model.DeliveryGuide;
 import mz.multicore.erp.modules.comercial.model.DeliveryGuideLine;
@@ -30,27 +31,27 @@ public class DeliveryGuideLifecycleService {
     private final DeliveryGuideRepository guideRepository;
     private final OrderRepository orderRepository;
     private final InventoryService inventoryService;
-    private final AuditLogService auditLogService;
+    private final AuditTrail auditTrail;
     private final DeliveryGuideQueryService queryService;
     /** Null only in the legacy constructor of old tests; there are no reservations to respect then. */
     private final OrderLineRepository orderLineRepository;
 
     @org.springframework.beans.factory.annotation.Autowired
     public DeliveryGuideLifecycleService(DeliveryGuideRepository guideRepository, OrderRepository orderRepository,
-                                         InventoryService inventoryService, AuditLogService auditLogService,
+                                         InventoryService inventoryService, AuditTrail auditTrail,
                                          DeliveryGuideQueryService queryService, OrderLineRepository orderLineRepository) {
         this.orderLineRepository = orderLineRepository;
         this.guideRepository = guideRepository;
         this.orderRepository = orderRepository;
         this.inventoryService = inventoryService;
-        this.auditLogService = auditLogService;
+        this.auditTrail = auditTrail;
         this.queryService = queryService;
     }
 
     public DeliveryGuideLifecycleService(DeliveryGuideRepository guideRepository, OrderRepository orderRepository,
-                                         InventoryService inventoryService, AuditLogService auditLogService,
+                                         InventoryService inventoryService, AuditTrail auditTrail,
                                          DeliveryGuideQueryService queryService) {
-        this(guideRepository, orderRepository, inventoryService, auditLogService, queryService, null);
+        this(guideRepository, orderRepository, inventoryService, auditTrail, queryService, null);
     }
 
     @Transactional
@@ -58,11 +59,7 @@ public class DeliveryGuideLifecycleService {
         PermissionGuard.requireManagerOrAdmin("aprovar ou rejeitar guias de remessa");
         // Bloquear antes de ler: dois gerentes a aprovar ao mesmo tempo tirariam o stock duas vezes.
         guideRepository.findForUpdate(id, CurrentUserContext.requireCurrentCompanyId());
-        DeliveryGuide guide = queryService.load(id);
-        if (guide.getStatus() != DeliveryGuideStatus.PENDING_APPROVAL) {
-            throw new BusinessRuleException(
-                    "Apenas guias pendentes podem ser aprovadas. Estado actual: " + guide.getStatus().getLabel());
-        }
+        DeliveryGuide guide = requireDecidableGuide(id, "aprovadas");
         if (orderLineRepository != null) {
             OrderStockAvailability.require(null, guide.getWarehouse(), guide.getLines().stream()
                     .map(l -> new OrderStockAvailability.Outgoing(l.getProduct(), l.getQuantity())).toList(),
@@ -92,19 +89,15 @@ public class DeliveryGuideLifecycleService {
 
         if (saved.getOrderId() != null) markOrder(saved.getOrderId(), OrderStatus.GUIDED.name(), saved.getId());
 
-        auditLogService.logCurrent("DELIVERY_GUIDE_APPROVE",
-                "Guia de remessa " + saved.getGuideNumber() + " aprovada — stock expedido.");
+        auditTrail.recordApproval("DELIVERY_GUIDE_APPROVE",
+                "Guia de remessa " + saved.getGuideNumber() + " aprovada — stock expedido.", saved);
         return toDTO(saved);
     }
 
     @Transactional
     public DeliveryGuideDTO reject(Long id, String rejectionReason) {
-        DeliveryGuide guide = queryService.load(id);
         PermissionGuard.requireManagerOrAdmin("aprovar ou rejeitar guias de remessa");
-        if (guide.getStatus() != DeliveryGuideStatus.PENDING_APPROVAL) {
-            throw new BusinessRuleException(
-                    "Apenas guias pendentes podem ser rejeitadas. Estado actual: " + guide.getStatus().getLabel());
-        }
+        DeliveryGuide guide = requireDecidableGuide(id, "rejeitadas");
         if (rejectionReason == null || rejectionReason.isBlank()) {
             throw new BusinessRuleException("É obrigatório indicar o motivo da rejeição.");
         }
@@ -116,7 +109,7 @@ public class DeliveryGuideLifecycleService {
 
         if (saved.getOrderId() != null) releaseOrder(saved.getOrderId());
 
-        auditLogService.logCurrent("DELIVERY_GUIDE_REJECT",
+        auditTrail.logCurrent("DELIVERY_GUIDE_REJECT",
                 "Guia de remessa " + saved.getGuideNumber() + " rejeitada. Motivo: " + rejectionReason);
         return toDTO(saved);
     }
@@ -136,9 +129,20 @@ public class DeliveryGuideLifecycleService {
 
         if (saved.getOrderId() != null) releaseOrder(saved.getOrderId());
 
-        auditLogService.logCurrent("DELIVERY_GUIDE_CANCEL",
+        auditTrail.logCurrent("DELIVERY_GUIDE_CANCEL",
                 "Guia de remessa " + saved.getGuideNumber() + " cancelada.");
         return toDTO(saved);
+    }
+
+    /** Guide awaiting approval that the current user may decide: never one they created, unless an administrator. */
+    private DeliveryGuide requireDecidableGuide(Long id, String decision) {
+        DeliveryGuide guide = queryService.load(id);
+        if (guide.getStatus() != DeliveryGuideStatus.PENDING_APPROVAL) {
+            throw new BusinessRuleException("Apenas guias pendentes podem ser " + decision + ". Estado actual: "
+                    + guide.getStatus().getLabel());
+        }
+        SegregationOfDuties.requireMayApprove(guide, CurrentUserContext.getCurrentUser());
+        return guide;
     }
 
     private void releaseOrder(Long orderId) {

@@ -86,7 +86,6 @@ public class WarehouseLifecycleService {
         warehouse.setManager(manager == null || manager.isBlank() ? null : manager.trim());
         warehouse.setPhone(phone == null || phone.isBlank() ? null : phone.trim());
         warehouse.setCompany(company);
-        warehouse.setCreatedBy("SYSTEM");
         return warehouseCommands.saveWarehouse(warehouse);
     }
 

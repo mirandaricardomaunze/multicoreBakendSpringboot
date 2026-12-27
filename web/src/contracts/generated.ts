@@ -278,6 +278,7 @@ export interface ApprovalRequestDTO {
   description?: string | null;
   rejectionReason?: string | null;
   createdAt?: string | null;
+  createdBy?: string | null;
 }
 
 /** mz/multicore/erp/modules/approvals/model/ApprovalStatus.java */
@@ -1935,6 +1936,7 @@ export interface CreditNoteDTO {
   lines?: CreditNoteLineDTO[] | null;
   businessUnitId?: number | null;
   businessUnitName?: string | null;
+  createdBy?: string | null;
 }
 
 /** mz/multicore/erp/modules/comercial/dto/CreditNoteLineDTO.java */
@@ -2170,6 +2172,7 @@ export interface DebitNoteDTO {
   lines?: DebitNoteLineDTO[] | null;
   businessUnitId?: number | null;
   businessUnitName?: string | null;
+  createdBy?: string | null;
 }
 
 /** mz/multicore/erp/modules/comercial/dto/DebitNoteLineDTO.java */
@@ -2270,6 +2273,7 @@ export interface DeliveryGuideDTO {
   businessUnitId?: number | null;
   businessUnitName?: string | null;
   invoiceNumber?: string | null;
+  createdBy?: string | null;
 }
 
 /** mz/multicore/erp/modules/comercial/dto/DeliveryGuideLineDTO.java */
@@ -3113,6 +3117,7 @@ export interface IrpsRegularizationRowDTO {
   difference?: number | null;
   status?: string | null;
   refundPayslipNumber?: string | null;
+  createdBy?: string | null;
 }
 
 /** mz/multicore/erp/modules/pickup/dto/IssuePickupLineRequest.java */
@@ -3766,6 +3771,7 @@ export interface OrderDTO {
   contactPhone?: string | null;
   fulfilmentLabel?: string | null;
   deliveryAddress?: string | null;
+  createdBy?: string | null;
 }
 
 /** mz/multicore/erp/modules/comercial/dto/OrderEventDTO.java */
@@ -4145,6 +4151,7 @@ export interface PayslipDTO {
   paymentDate?: string | null;
   notes?: string | null;
   irpsRefund?: number | null;
+  createdBy?: string | null;
 }
 
 /** mz/multicore/erp/modules/pickup/dto/PendingPickupStockDTO.java */
@@ -5845,6 +5852,7 @@ export interface StockTransferDTO {
   receivedBy?: string | null;
   receivedAt?: string | null;
   receiptNotes?: string | null;
+  createdBy?: string | null;
 }
 
 /** mz/multicore/erp/modules/inventory/dto/StockTransferLineDTO.java */

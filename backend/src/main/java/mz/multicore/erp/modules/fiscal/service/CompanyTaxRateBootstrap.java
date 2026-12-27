@@ -44,7 +44,6 @@ public class CompanyTaxRateBootstrap {
         rate.setRate(definition.rate());
         rate.setLegalBasis(definition.legalBasis());
         rate.setActive(true);
-        rate.setCreatedBy("SYSTEM");
         return rate;
     }
 }

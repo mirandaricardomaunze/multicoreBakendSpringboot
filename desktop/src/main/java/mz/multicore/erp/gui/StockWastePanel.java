@@ -30,6 +30,8 @@ import java.util.TreeSet;
  */
 public class StockWastePanel extends JPanel {
 
+    private static final int COL_REGISTERED_BY = 10;
+
     private final StockWasteApiClient wasteApiClient;
     private final InventoryApiClient inventoryApiClient;
     private final ComercialApiClient comercialApiClient;
@@ -323,15 +325,11 @@ public class StockWastePanel extends JPanel {
 
     void updateApprovalButtonsState() {
         int row = TableFilter.selectedModelRow(wasteTable);
-        if (row < 0 || row >= wasteTableModel.getRowCount()) {
-            approveBtn.setEnabled(false);
-            rejectBtn.setEnabled(false);
-            return;
-        }
-        String statusStr = (String) wasteTableModel.getValueAt(row, 9);
-        boolean isPending = statusStr != null && statusStr.contains("Pendente");
-        approveBtn.setEnabled(isPending);
-        rejectBtn.setEnabled(isPending);
+        boolean selected = row >= 0 && row < wasteTableModel.getRowCount();
+        boolean pending = selected && String.valueOf(wasteTableModel.getValueAt(row, 9)).contains("Pendente");
+        String creator = pending ? (String) wasteTableModel.getValueAt(row, COL_REGISTERED_BY) : null;
+        SelfApprovalGuard.apply(approveBtn, pending, creator);
+        SelfApprovalGuard.apply(rejectBtn, pending, creator);
     }
 
     private void handleApproveSelected(boolean approve) {

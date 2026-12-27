@@ -44,7 +44,6 @@ public class ProductCategoryService {
         c.setName(req.name());
         c.setColorHex(req.colorHex());
         c.setActive(true);
-        c.setCreatedBy("SYSTEM");
         c.getCompanies().add(companyService.getCurrentCompanyReference(companyId));
         return toDTO(repository.save(c));
     }
@@ -64,7 +63,6 @@ public class ProductCategoryService {
             c.setName(name);
             c.setColorHex(colorHex);
             c.setActive(true);
-            c.setCreatedBy("SYSTEM");
             return c;
         });
         category.getCompanies().add(companyService.getCurrentCompanyReference(companyId));

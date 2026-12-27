@@ -60,8 +60,31 @@ public record OrderDTO(
     /** Online store: "Levantamento — {store}" or "Entrega — {zone}"; null for the others. */
     String fulfilmentLabel,
     /** Online store: delivery address, only for home delivery. */
-    String deliveryAddress
+    String deliveryAddress,
+    /** Whoever created the order, who may not approve it unless an administrator. */
+    String createdBy
 ) {
+    /** Backward-compatible constructor from before segregation of duties. */
+    public OrderDTO(Long id, String orderNumber, Long clientId, String clientName, String clientTaxId,
+                    String walkInName, BigDecimal totalBeforeTax, BigDecimal taxAmount, BigDecimal totalAmount,
+                    String status, Long invoiceId, List<OrderLineDTO> lines, LocalDateTime createdAt,
+                    LocalDateTime printedAt, int printCount, String lastPrintedBy,
+                    OrderKind kind, String kindLabel, String statusLabel,
+                    Long quotationId, String quotationNumber, String paymentTerms,
+                    String deliveryTerms, LocalDate expectedDeliveryDate, boolean deliveryOverdue,
+                    Long warehouseId, String warehouseName, Long destinationWarehouseId,
+                    String destinationWarehouseName, Long stockTransferId, String transferNumber,
+                    long version, Long businessUnitId, String businessUnitName, String notes,
+                    String origin, String originLabel, String contactPhone, String fulfilmentLabel,
+                    String deliveryAddress) {
+        this(id, orderNumber, clientId, clientName, clientTaxId, walkInName, totalBeforeTax, taxAmount,
+                totalAmount, status, invoiceId, lines, createdAt, printedAt, printCount, lastPrintedBy,
+                kind, kindLabel, statusLabel, quotationId, quotationNumber, paymentTerms, deliveryTerms,
+                expectedDeliveryDate, deliveryOverdue, warehouseId, warehouseName, destinationWarehouseId,
+                destinationWarehouseName, stockTransferId, transferNumber, version, businessUnitId, businessUnitName,
+                notes, origin, originLabel, contactPhone, fulfilmentLabel, deliveryAddress, null);
+    }
+
     /** Backward-compatible 35-parameter constructor, with no source and no delivery (desktop order). */
     public OrderDTO(Long id, String orderNumber, Long clientId, String clientName, String clientTaxId,
                     String walkInName, BigDecimal totalBeforeTax, BigDecimal taxAmount, BigDecimal totalAmount,

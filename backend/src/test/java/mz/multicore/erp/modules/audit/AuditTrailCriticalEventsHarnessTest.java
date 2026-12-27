@@ -153,11 +153,10 @@ class AuditTrailCriticalEventsHarnessTest {
 
         // Aprovação
         wasteService.approveWaste(55L, new ApproveWasteRequest(true, "Aprovado em conferência"));
-        verify(auditLogService, times(1)).logEvent(
-                eq("admin"),
-                eq(COMPANY_ID),
+        verify(auditLogService, times(1)).recordApproval(
                 eq("STOCK_WASTE_APPROVE"),
-                contains("Quebra de stock #55")
+                contains("Quebra de stock #55"),
+                same(waste)
         );
 
         // Rejeição

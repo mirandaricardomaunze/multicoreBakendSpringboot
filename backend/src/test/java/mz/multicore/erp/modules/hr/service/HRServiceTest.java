@@ -763,7 +763,7 @@ class HRServiceTest {
         var dto = service.approvePayslip(4L);
 
         assertEquals("APPROVED", dto.status());
-        verify(auditLogService).logCurrent(eq("PAYSLIP_APPROVE"), any());
+        verify(auditLogService).recordApproval(eq("PAYSLIP_APPROVE"), any(), eq(draft));
     }
 
     @Test

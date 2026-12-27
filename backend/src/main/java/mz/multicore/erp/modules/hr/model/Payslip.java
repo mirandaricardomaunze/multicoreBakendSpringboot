@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.hr.model;
 
 import mz.multicore.erp.architecture.BaseEntity;
+import mz.multicore.erp.architecture.security.ApprovableDocument;
 import mz.multicore.erp.modules.company.model.Company;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -17,7 +18,7 @@ import java.time.LocalDate;
 })
 @Getter
 @Setter
-public class Payslip extends BaseEntity {
+public class Payslip extends BaseEntity implements ApprovableDocument {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { HiOutlineAdjustmentsHorizontal, HiOutlineArrowPath, HiOutlineCheck, HiOutlinePrinter, HiOutlineDocumentCurrencyDollar } from 'react-icons/hi2';
 import { Badge, Button, Card, ConfirmDialog, DataTable, EmptyState, ErrorState, Input, Loading, Modal, Select, type Column } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useSelfApproval } from '@/hooks/useAccess';
 import { openBlob } from '@/api/http';
 import { useSession } from '@/auth/session';
 import { performanceApi } from '@/api/modules/performance';
@@ -107,6 +108,7 @@ export function RankingTab() {
 
 export function BonusTab() {
   const companyId = useSession((s) => s.activeCompanyId);
+  const selfApproval = useSelfApproval();
   const [status, setStatus] = useState<BonusStatus | ''>('');
   const [approving, setApproving] = useState<SalesGoalBonusDTO | null>(null);
   const [adjusting, setAdjusting] = useState<SalesGoalBonusDTO | null>(null);
@@ -137,7 +139,7 @@ export function BonusTab() {
       key: 'actions', header: '', align: 'right', sortable: false,
       render: (b) => (
         <div className="flex justify-end gap-1">
-          <Button size="xs" variant="success" icon={<HiOutlineCheck />} onClick={() => guardPaid(b, 're-aprovado', () => setApproving(b))}>Aprovar</Button>
+          <Button size="xs" variant="success" icon={<HiOutlineCheck />} disabledReason={selfApproval(b.createdBy)} onClick={() => guardPaid(b, 're-aprovado', () => setApproving(b))}>Aprovar</Button>
           <Button size="xs" variant="outline" icon={<HiOutlineAdjustmentsHorizontal />} onClick={() => guardPaid(b, 'ajustado', () => setAdjusting(b))}>Ajustar</Button>
           <Button size="xs" variant="outline" icon={<HiOutlineDocumentCurrencyDollar />}
             onClick={() => (b.status !== 'APPROVED' ? toast.error('Apenas prémios no estado APROVADO podem ser integrados na folha salarial.') : setIntegrating(b))}>

@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import mz.multicore.erp.architecture.BaseEntity;
+import mz.multicore.erp.architecture.security.ApprovableDocument;
 import mz.multicore.erp.modules.company.model.Company;
 
 import java.time.LocalDateTime;
@@ -15,7 +16,7 @@ import java.util.List;
         name = "uk_ai_documents_company_number", columnNames = {"company_id", "document_number"}))
 @Getter
 @Setter
-public class AiManagedDocument extends BaseEntity {
+public class AiManagedDocument extends BaseEntity implements ApprovableDocument {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 

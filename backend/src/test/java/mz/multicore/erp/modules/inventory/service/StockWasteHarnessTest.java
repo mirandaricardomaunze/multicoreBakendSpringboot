@@ -147,11 +147,24 @@ class StockWasteHarnessTest {
         verify(inventoryService, never()).registerMovement(any(), any(), any(), any(), any(), any(), any(), any());
     }
 
+    /** PERMISSOES_PROFISSIONAIS_SPEC §3.5: a manager's waste above the threshold waits for someone else. */
     @Test
-    void highValueWaste_byManager_autoApprovesAndDeductsStock() {
+    void highValueWaste_byManager_entersPendingApproval_doesNotDeductStock() {
         CurrentUserContext.setCurrentUser("gerente", "MANAGER");
 
-        // 50 units * 100 MZN = 5,000 MZN (> 2,500 MZN, but the user is a manager)
+        StockWasteDTO result = service.registerWaste(new CreateStockWasteRequest(
+                1L, 10L, 100L, null, new BigDecimal("50"), WasteReason.COLD_CHAIN_FAILURE, "Falha no frigorífico central"));
+
+        assertEquals(WasteStatus.PENDING_APPROVAL, result.status());
+        assertNull(result.approvedBy());
+        verify(inventoryService, never()).registerMovement(any(), any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void highValueWaste_byAdministrator_autoApprovesAndDeductsStock() {
+        CurrentUserContext.setCurrentUser("admin", "ADMIN");
+
+        // 50 units * 100 MZN = 5,000 MZN (> 2,500 MZN, but the user is an administrator)
         CreateStockWasteRequest req = new CreateStockWasteRequest(
                 1L, 10L, 100L, null, new BigDecimal("50"), WasteReason.COLD_CHAIN_FAILURE, "Falha no frigorífico central"
         );
@@ -165,7 +178,7 @@ class StockWasteHarnessTest {
 
         assertEquals(WasteStatus.APPROVED, result.status());
         assertEquals(new BigDecimal("5000.00"), result.totalCost());
-        assertEquals("gerente", result.approvedBy());
+        assertEquals("admin", result.approvedBy());
 
         verify(inventoryService, times(1)).registerMovement(
                 eq(product), eq(warehouse), eq(new BigDecimal("-50")), eq("WASTE"), isNull(), isNull(), anyString(), isNull()

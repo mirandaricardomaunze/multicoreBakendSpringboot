@@ -282,7 +282,6 @@ public class PosCheckoutAndPaymentService {
         entry.setIdempotencyKey(req.idempotencyKey());
         entry.setRequestFingerprint(req.idempotencyKey() == null ? null : paymentRequestFingerprint(req));
         entry.setPaidAt(LocalDateTime.now());
-        entry.setCreatedBy("SYSTEM");
         paymentEntryRepository.save(entry);
 
         String desc = "Venda POS " + invoice.getInvoiceNumber() + " — " + method + " — " + client.getName();

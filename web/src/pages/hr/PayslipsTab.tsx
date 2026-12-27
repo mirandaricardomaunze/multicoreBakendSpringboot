@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { HiOutlinePlus, HiOutlineCalculator, HiOutlineArrowDownTray } from 'react-icons/hi2';
 import { Button, ConfirmDialog, DataTable, FormGrid, Input, Modal, ReasonDialog, Select, StatusBadge, Textarea, type Column } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useSelfApproval } from '@/hooks/useAccess';
 import { hrPayrollApi } from '@/api/modules/hrPayroll';
 import { fmtDate, fmtMoney } from '@/lib/format';
 import type { BankPaymentFileDTO, CreatePayslipRequest, PayrollRunDTO, PayslipDTO, ThirteenthMonthDTO } from '@/contracts/generated';
@@ -26,6 +27,7 @@ export default function PayslipsTab() {
   const [bankFile, setBankFile] = useState<BankPaymentFileDTO | null>(null);
   const [thirteenthOpen, setThirteenthOpen] = useState(false);
   const printer = useSensitivePrint();
+  const selfApproval = useSelfApproval();
 
   const approve = useAction((p: PayslipDTO) => hrPayrollApi.approvePayslip(p.id!), {
     success: (r) => `Recibo ${r?.payslipNumber ?? ''} aprovado.`, invalidate: [[...HR]], onSuccess: () => setApproving(null),
@@ -65,7 +67,7 @@ export default function PayslipsTab() {
       key: 'actions', header: '', align: 'right', sortable: false, render: (p) => (
         <RowMenu items={[
           { label: 'Imprimir PDF', onClick: () => print(p) },
-          { label: 'Aprovar recibo', onClick: () => setApproving(p), hidden: p.status !== 'DRAFT' },
+          { label: 'Aprovar recibo', onClick: () => setApproving(p), hidden: p.status !== 'DRAFT', disabledReason: selfApproval(p.createdBy) },
           { label: 'Marcar pago', onClick: () => setPaying(p), hidden: p.status === 'PAID' || p.status === 'CANCELLED' },
           { label: 'Anular recibo', onClick: () => setCancelling(p), hidden: p.status === 'PAID' || p.status === 'CANCELLED' },
         ]} />

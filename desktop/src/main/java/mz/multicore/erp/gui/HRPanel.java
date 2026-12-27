@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.SelfApprovalGuard;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.ActionMenuButton;
 import mz.multicore.erp.gui.components.ModernButton;
@@ -314,6 +315,8 @@ public class HRPanel extends JPanel {
             payslipsTable.getColumnModel().getColumn(column).setCellRenderer(TableCellRenderers.money());
         }
         payslipsTable.getColumnModel().getColumn(6).setCellRenderer(TableCellRenderers.status());
+        SelfApprovalGuard.bind(payslipsTable, row -> "DRAFT".equals(payslipsList.get(row).status())
+                ? payslipsList.get(row).createdBy() : null, actionsBtn.actionsNamed("Aprovar Recibo"));
         JScrollPane scroll = new JScrollPane(payslipsTable);
         UIHelper.styleScrollPane(scroll);
 

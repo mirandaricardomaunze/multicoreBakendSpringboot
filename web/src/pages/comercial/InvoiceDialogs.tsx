@@ -5,11 +5,12 @@
 import { useEffect, useState } from 'react';
 import { Button, Checkbox, DetailList, Input, Loading, Modal, Select, StatusBadge } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useIsAdmin } from '@/hooks/useAccess';
 import { comercialCoreApi } from '@/api/modules/comercialCore';
 import { comercialInvoicesApi } from '@/api/modules/comercialInvoices';
 import { fmtDate, fmtMoney, fmtNumber } from '@/lib/format';
 import type { InvoiceDTO, WarehouseDTO } from '@/contracts/generated';
-import { docRef, PAYMENT_METHODS, toNum, useIsManager } from './shared';
+import { docRef, PAYMENT_METHODS, toNum } from './shared';
 import { LinesTable } from './OrderDialogs';
 
 /** InvoiceDTO.outstandingAmount() do contrato Java. */
@@ -116,15 +117,16 @@ const RETURN_REASONS = [
 ];
 /** Devolução de venda → nota de crédito. O backend exige o armazém onde a mercadoria reentra (SalesReturnWizardRequest.warehouseId). */
 export function SalesReturnModal({ invoice, warehouses, onClose }: { invoice: InvoiceDTO | null; warehouses: WarehouseDTO[]; onClose: () => void }) {
-  const manager = useIsManager();
+  // A manager's credit note waits for another manager or an administrator (PERMISSOES_PROFISSIONAIS_SPEC §3.5).
+  const admin = useIsAdmin();
   const lines = useApi(['comercial', 'invoices', 'returnable', invoice?.id], () => comercialInvoicesApi.getReturnableInvoiceLines(invoice!.id!), { enabled: !!invoice });
   const [qty, setQty] = useState<Record<number, string>>({});
   const [restock, setRestock] = useState<Record<number, boolean>>({});
   const [reason, setReason] = useState('RETURN');
   const [desc, setDesc] = useState('');
-  const [autoApprove, setAutoApprove] = useState(manager);
+  const [autoApprove, setAutoApprove] = useState(admin);
   const [warehouseId, setWarehouseId] = useState('');
-  useEffect(() => { setQty({}); setRestock({}); setReason('RETURN'); setDesc(''); setAutoApprove(manager); }, [invoice?.id, manager]);
+  useEffect(() => { setQty({}); setRestock({}); setReason('RETURN'); setDesc(''); setAutoApprove(admin); }, [invoice?.id, admin]);
   useEffect(() => { if (!warehouseId && warehouses.length) setWarehouseId(String(warehouses[0].id)); }, [warehouses, warehouseId]);
 
   const submit = useAction(() => {
@@ -135,7 +137,7 @@ export function SalesReturnModal({ invoice, warehouses, onClose }: { invoice: In
     const over = (lines.data ?? []).find((l) => toNum(qty[l.invoiceLineId!]) > (l.returnableQuantity ?? 0));
     if (over) throw new Error(`A quantidade a devolver de ${over.productName} excede o disponível (${fmtNumber(over.returnableQuantity)}).`);
     return comercialInvoicesApi.processSalesReturn(invoice!.id!, {
-      invoiceId: invoice!.id, reason, warehouseId: Number(warehouseId), autoApprove: manager && autoApprove, description: desc.trim(), lines: req,
+      invoiceId: invoice!.id, reason, warehouseId: Number(warehouseId), autoApprove: admin && autoApprove, description: desc.trim(), lines: req,
     });
   }, {
     success: (r) => r.message ?? `${docRef('Nota de crédito', r.creditNoteNumber)} emitida (${fmtMoney(r.totalCredited)}).`,
@@ -162,7 +164,7 @@ export function SalesReturnModal({ invoice, warehouses, onClose }: { invoice: In
         <Select label="Motivo" value={reason} onChange={(e) => setReason(e.target.value)} options={RETURN_REASONS} />
         <Input label="Observações" value={desc} onChange={(e) => setDesc(e.target.value)} />
       </div>
-      <div className="mt-3"><Checkbox label="Aprovação Imediata da Nota de Crédito" checked={manager && autoApprove} disabled={!manager} onChange={setAutoApprove} /></div>
+      <div className="mt-3"><Checkbox label="Aprovação Imediata da Nota de Crédito" checked={admin && autoApprove} disabled={!admin} onChange={setAutoApprove} /></div>
     </Modal>
   );
 }
