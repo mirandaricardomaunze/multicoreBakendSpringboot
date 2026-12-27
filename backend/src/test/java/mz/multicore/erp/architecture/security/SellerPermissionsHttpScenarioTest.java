@@ -100,6 +100,24 @@ class SellerPermissionsHttpScenarioTest {
         assertThat(call(get("/api/finance/accounts"), token).getResponse().getStatus()).isEqualTo(403);
     }
 
+    @Test
+    void aSellerRegistersAClientButNeverGivesItCredit() throws Exception {
+        String token = login("joao");
+        String nuit = String.valueOf(400_000_000 + (System.nanoTime() % 99_999_999));
+        MvcResult withCredit = call(post("/api/comercial/clients").contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":"Cliente com crédito (teste)","taxId":"%s","creditLimit":1000000,"paymentTermsDays":90}"""
+                .formatted(nuit)), token);
+        assertThat(withCredit.getResponse().getStatus()).isEqualTo(403);
+        assertThat(message(withCredit)).isEqualTo("Sem permissão. O seu perfil não pode dar crédito nem prazo de pagamento"
+                + " a um cliente. Peça a um Gestor ou Administrador.");
+
+        JsonNode plain = read(call(post("/api/comercial/clients").contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":"Cliente a pronto (teste)","taxId":"%s"}""".formatted(nuit)), token));
+        assertThat(plain.get("paymentTermsDays").asInt()).isZero();
+        assertThat(plain.get("creditLimit").decimalValue()).as("no credit until a manager sets it, not unlimited")
+                .isEqualByComparingTo("0");
+    }
+
     private void setJoaoRole(String role) {
         jdbc.update("update app_user_companies set role = ? where company_id = ? and user_id = "
                 + "(select id from app_users where username = 'joao')", role, companyId());

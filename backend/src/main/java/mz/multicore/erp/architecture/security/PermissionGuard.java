@@ -18,7 +18,7 @@ public final class PermissionGuard {
     private static final Set<String> MONITORING_ROLES = Set.of("ADMIN", SUPERADMIN_ROLE);
     private static final Set<String> SUPERADMIN_ROLES = Set.of(SUPERADMIN_ROLE);
     private static final Set<String> SELLER_ROLES = Set.of("SELLER", "MANAGER", "ADMIN");
-    static final String MANAGER_OR_ADMIN = "um Gestor ou Administrador";
+    public static final String MANAGER_OR_ADMIN = "um Gestor ou Administrador";
 
     private PermissionGuard() {
     }
