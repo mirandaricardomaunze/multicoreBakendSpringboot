@@ -61,7 +61,8 @@ export async function launch({ outDir, onEvent = () => {} }) {
   const settle = async (max = 8000) => {
     const t0 = Date.now(); let quiet = 0; await sleep(400);
     while (Date.now() - t0 < max) {
-      const busy = await evaluate(`!!document.querySelector('.animate-spin, .animate-pulse')`).catch(() => false);
+      // Also busy while the page is still blank: on a cold dev server the module's chunk takes seconds to compile.
+      const busy = await evaluate(`!!document.querySelector('.animate-spin, .animate-pulse') || (document.querySelector('main') && !document.querySelector('main').innerText.trim())`).catch(() => false);
       // Exige 3 leituras calmas seguidas: as páginas lazy só pedem dados depois de o chunk carregar.
       quiet = !busy && inflight.size === 0 ? quiet + 1 : 0;
       if (quiet >= 3) return;

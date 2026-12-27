@@ -52,7 +52,8 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
 - Tabelas largas: número, cliente, estado e total ficam sempre à vista; as colunas secundárias (impressões, origem,
   negócio, tipo…) levam `wideOnly` e só aparecem quando a tabela inteira cabe no cartão (a tabela mede-se: `components/ui/tableFit.ts`,
   segue o espaço real deixado pelo menu lateral, 2026-12-26), para não haver colunas fora do ecrã; continuam
-  na ficha "Ver detalhes". O agente de browser acusa colunas fora do ecrã (`npm run agent -- --viewports=short`,
+  na ficha "Ver detalhes". Se mesmo sem as colunas secundárias a tabela não couber (tablet), passa à lista de cartões
+  do telemóvel, com todos os campos à vista; volta a tabela quando o cartão tiver a largura que ela precisava (2026-12-27). O agente de browser acusa colunas fora do ecrã (`npm run agent -- --viewports=short`,
   janela de 980×535).
 - Cabeçalho e indicadores compactos: `PageHeader` baixo (sem subtítulo abaixo de 700 px de altura) e `KpiGrid` numa só
   linha a partir de 768 px, para a tabela ou o formulário começarem alto num ecrã baixo.
