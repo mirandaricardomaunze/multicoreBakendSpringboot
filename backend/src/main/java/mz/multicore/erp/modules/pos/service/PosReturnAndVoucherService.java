@@ -118,7 +118,7 @@ public class PosReturnAndVoucherService {
         if (key != null) {
             noteCommands.markCreditNotePosReturn(created.id(), key, fingerprint);
         }
-        CreditNoteDTO approved = creditNoteService.approve(created.id());
+        CreditNoteDTO approved = creditNoteService.approveWithinOperation(created.id());
         StoreVoucher voucher = applyRefund(request, approved, invoice);
         auditLogService.logCurrent("POS_RETURN",
                 "Devolução POS da fatura " + invoice.getInvoiceNumber()

@@ -6,6 +6,7 @@ import mz.multicore.erp.desktop.client.ApprovalApiClient;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.PrintApiClient;
 import mz.multicore.erp.desktop.client.StockTransferApiClient;
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.modules.approvals.dto.ApprovalRequestDTO;
 
 import javax.swing.*;
@@ -57,12 +58,24 @@ public final class ApprovalDetailsDialog extends JDialog {
         UIHelper.applyStandardModalBounds(this, 920, 610);
 
         JPanel body = new JPanel(new BorderLayout(0, Spacing.MD)); body.setOpaque(false);
-        body.add(buildAmountStrip(), BorderLayout.NORTH);
+        body.add(buildDecisionSummary(), BorderLayout.NORTH);
         body.add(buildContentTabs(), BorderLayout.CENTER);
         setContentPane(DialogChrome.frame(resolveIcon(request.documentType()),
                 humanType(request.documentType()) + " #" + request.documentId(),
                 "Pedido de Aprovação #" + request.id() + " • Submetido por " + (request.submitter() == null || request.submitter().isBlank() ? "—" : request.submitter()),
                 body, buildActionsBar()));
+    }
+
+    /** The amount strip, plus the reason when the signed-in user created the document and may not decide it. */
+    private JPanel buildDecisionSummary() {
+        String reason = SignedInUser.selfApprovalReason(request.createdBy());
+        if (reason == null) return buildAmountStrip();
+        JPanel summary = new JPanel(new BorderLayout(0, Spacing.SM)); summary.setOpaque(false);
+        JLabel reasonLbl = new JLabel(reason, UIHelper.icon("fas-user-lock", 14, UIHelper.PENDING_YELLOW), SwingConstants.LEFT);
+        reasonLbl.setFont(Typography.EMPHASIS); reasonLbl.setForeground(UIHelper.TEXT_LIGHT);
+        reasonLbl.setBorder(new EmptyBorder(0, Spacing.LG, 0, 0));
+        summary.add(buildAmountStrip(), BorderLayout.NORTH); summary.add(reasonLbl, BorderLayout.SOUTH);
+        return summary;
     }
 
     /** Amount and required role: what the approver decides on, right under the shared header. */
@@ -106,6 +119,8 @@ public final class ApprovalDetailsDialog extends JDialog {
         ModernButton approveBtn = ButtonStyles.main(UIHelper.createPrimaryButton("Aprovar Documento"));
         approveBtn.setIcon(UIHelper.icon("fas-check-circle", 14)); approveBtn.addActionListener(e -> handleApprove(approveBtn));
 
+        SelfApprovalGuard.apply(rejectBtn, true, request.createdBy());
+        SelfApprovalGuard.apply(approveBtn, true, request.createdBy());
         return DialogChrome.footer(closeBtn, rejectBtn, approveBtn);
     }
 

@@ -63,7 +63,9 @@ No fluxo comercial e logístico em Moçambique, a devolução de artigos faturad
     - Valida permissões e existência da fatura.
     - Valida que `quantity <= returnableQuantity`.
     - Invoca `CreditNoteService.create(...)`.
-    - Se `autoApprove == true` e o utilizador tiver perfil de gestão/admin, invoca `CreditNoteService.approve(...)`.
+    - Se `autoApprove == true` e o utilizador for Administrador, invoca `CreditNoteService.approve(...)`. A nota criada
+      por um Gestor fica pendente para outro Gestor ou um Administrador
+      ([PERMISSOES_PROFISSIONAIS_SPEC.md](PERMISSOES_PROFISSIONAIS_SPEC.md) §3.5).
 - `SalesReturnController`:
   - `GET /api/comercial/invoices/{id}/returnable-lines`
   - `POST /api/comercial/invoices/{id}/sales-return`

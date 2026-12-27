@@ -122,7 +122,8 @@ public class DeliveryGuideQueryService {
                 lineDTOs,
                 buId,
                 buName,
-                g.getInvoiceNumber()
+                g.getInvoiceNumber(),
+                g.getCreatedBy()
         );
     }
 }

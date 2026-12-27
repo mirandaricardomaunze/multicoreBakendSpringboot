@@ -26,6 +26,14 @@ class CodeCommentLanguageHarnessTest {
     private static final List<Path> ROOTS = List.of(
             Path.of("../contracts/src"), Path.of("src"), Path.of("../desktop/src"));
 
+    private static final List<Path> WEB_ROOTS = List.of(Path.of("../web/src"), Path.of("../web/scripts"));
+
+    private static final Pattern JAVA_SOURCES = Pattern.compile("\\.java$");
+    private static final Pattern WEB_SOURCES = Pattern.compile("\\.(?:tsx?|mjs|css)$");
+
+    /** Portuguese comments the web already had when the rule reached it; the number may shrink, never grow. */
+    private static final int LEGACY_WEB_COMMENTS = 348;
+
     /** Files whose comments quote Portuguese domain text on purpose; each entry needs a reason in the SPEC. */
     private static final Set<String> ALLOWED = Set.of();
 
@@ -45,20 +53,37 @@ class CodeCommentLanguageHarnessTest {
     @DisplayName("CCL-01: nenhum comentário de código em português (Javadoc, // e /* */)")
     void commentsAreEnglish() {
         TreeMap<String, List<String>> offenders = new TreeMap<>();
-        for (Path root : ROOTS) {
-            if (!Files.isDirectory(root)) continue;
-            try (Stream<Path> files = Files.walk(root)) {
-                files.filter(p -> p.toString().endsWith(".java")).forEach(file -> {
-                    String rel = root.relativize(file).toString().replace('\\', '/');
-                    if (ALLOWED.contains(rel)) return;
-                    List<String> found = portugueseComments(read(file));
-                    if (!found.isEmpty()) offenders.put(root + "/" + rel, found);
-                });
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        }
+        for (Path root : ROOTS) offenders.putAll(offendersIn(root, JAVA_SOURCES));
         assertThat(offenders).as("comments must be English; translate them or drop redundant ones").isEmpty();
+    }
+
+    @Test
+    @DisplayName("CCL-02: a web não ganha comentários em português; os antigos só podem diminuir")
+    void webCommentsDoNotGainPortuguese() {
+        TreeMap<String, Integer> perFile = new TreeMap<>();
+        for (Path root : WEB_ROOTS) {
+            offendersIn(root, WEB_SOURCES).forEach((file, comments) -> perFile.put(file, comments.size()));
+        }
+        int total = perFile.values().stream().mapToInt(Integer::intValue).sum();
+        assertThat(total)
+                .as("new web comments must be English; lower the limit after translating old ones. Per file: %s", perFile)
+                .isLessThanOrEqualTo(LEGACY_WEB_COMMENTS);
+    }
+
+    private static TreeMap<String, List<String>> offendersIn(Path root, Pattern sources) {
+        TreeMap<String, List<String>> offenders = new TreeMap<>();
+        if (!Files.isDirectory(root)) return offenders;
+        try (Stream<Path> files = Files.walk(root)) {
+            files.filter(p -> sources.matcher(p.toString()).find()).forEach(file -> {
+                String rel = root.relativize(file).toString().replace('\\', '/');
+                if (ALLOWED.contains(rel)) return;
+                List<String> found = portugueseComments(read(file));
+                if (!found.isEmpty()) offenders.put(root + "/" + rel, found);
+            });
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return offenders;
     }
 
     /** Quoted screen text and {@code} fragments are domain data, not prose (SPEC rule 3). */

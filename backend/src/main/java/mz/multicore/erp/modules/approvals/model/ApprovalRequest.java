@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.approvals.model;
 
 import mz.multicore.erp.architecture.BaseEntity;
+import mz.multicore.erp.architecture.security.ApprovableDocument;
 import mz.multicore.erp.modules.company.model.Company;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -12,7 +13,7 @@ import java.math.BigDecimal;
 @Table(name = "approval_requests")
 @Getter
 @Setter
-public class ApprovalRequest extends BaseEntity {
+public class ApprovalRequest extends BaseEntity implements ApprovableDocument {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

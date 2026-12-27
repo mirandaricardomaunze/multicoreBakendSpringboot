@@ -27,6 +27,10 @@ public final class CommercialNotesOperationsCoordinator {
 
     private CommercialNotesOperationsCoordinator() {}
 
+    static String creatorIfPending(CreditNoteDTO note) { return isPending(note.status()) ? note.createdBy() : null; }
+    static String creatorIfPending(DebitNoteDTO note) { return isPending(note.status()) ? note.createdBy() : null; }
+    private static boolean isPending(String status) { return "PENDING_APPROVAL".equals(status) || "PENDING".equals(status); }
+
     public static void approveCredit(Component owner, CreditNoteDTO note, CreditNoteApiClient client,
                                      Runnable onDone, Consumer<Throwable> onError) {
         if (note == null) return;

@@ -6,9 +6,10 @@ import mz.multicore.erp.architecture.pricing.LineCalculator;
 import mz.multicore.erp.architecture.quantity.LogisticsLoadCalculator;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
+import mz.multicore.erp.architecture.security.SegregationOfDuties;
 import mz.multicore.erp.modules.approvals.dto.ApprovalRequestDTO;
 import mz.multicore.erp.modules.approvals.service.ApprovalService;
-import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.modules.audit.service.AuditTrail;
 import mz.multicore.erp.modules.comercial.dto.*;
 import mz.multicore.erp.modules.comercial.model.*;
 import mz.multicore.erp.modules.comercial.repository.*;
@@ -50,7 +51,7 @@ public class ComercialOrderLifecycleService {
     private final ApprovalService approvalService;
     private final WalkInClientProvider walkInClientProvider;
     private final DocumentNumberService documentNumberService;
-    private final AuditLogService auditLogService;
+    private final AuditTrail auditTrail;
     private final ReceivablesService receivablesService;
     private final OrderRiskEvaluator orderRiskEvaluator;
     private final ComercialClientAndCreditService clientAndCreditService;
@@ -71,7 +72,7 @@ public class ComercialOrderLifecycleService {
             @Lazy ApprovalService approvalService,
             WalkInClientProvider walkInClientProvider,
             DocumentNumberService documentNumberService,
-            AuditLogService auditLogService,
+            AuditTrail auditTrail,
             ReceivablesService receivablesService,
             OrderRiskEvaluator orderRiskEvaluator,
             ComercialClientAndCreditService clientAndCreditService,
@@ -91,7 +92,7 @@ public class ComercialOrderLifecycleService {
         this.approvalService = approvalService;
         this.walkInClientProvider = walkInClientProvider;
         this.documentNumberService = documentNumberService;
-        this.auditLogService = auditLogService;
+        this.auditTrail = auditTrail;
         this.receivablesService = receivablesService;
         this.orderRiskEvaluator = orderRiskEvaluator != null ? orderRiskEvaluator : new OrderRiskEvaluator(invoiceRepository);
         this.clientAndCreditService = clientAndCreditService;
@@ -158,7 +159,7 @@ public class ComercialOrderLifecycleService {
         order = orderRepository.saveAndFlush(order);
         if (kind.requiresApproval() && !amendingSeparation) submitForApproval(order);
         if (!changes.isEmpty() && separationAdjustments != null) separationAdjustments.record(order, previousStatus, changes);
-        auditLogService.logCurrent("ORDER_UPDATE", "Encomenda " + order.getOrderNumber() + " actualizada com "
+        auditTrail.logCurrent("ORDER_UPDATE", "Encomenda " + order.getOrderNumber() + " actualizada com "
                 + DisplayCounts.of(order.getLines().size(), "linha", "linhas") + (amendingSeparation ? " depois de entrar em separação." : "."));
         return toDTO(order);
     }
@@ -408,18 +409,12 @@ public class ComercialOrderLifecycleService {
         order.setStatus(OrderStatus.CANCELLED.name());
         order.releaseReservation();
         orderRepository.save(order);
-        auditLogService.logCurrent("ORDER_CANCEL", "Encomenda " + order.getOrderNumber() + " cancelada. Motivo: " + reason);
+        auditTrail.logCurrent("ORDER_CANCEL", "Encomenda " + order.getOrderNumber() + " cancelada. Motivo: " + reason);
     }
 
     public OrderDTO approveOrder(Long orderId, String comments) {
         PermissionGuard.requireManagerOrAdmin("aprovar encomenda");
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new BusinessRuleException("Encomenda não encontrada."));
-        CurrentUserContext.requireCompany(order.getCompany().getId());
-        if (!OrderStatus.is(order.getStatus(), OrderStatus.PENDING_APPROVAL)) {
-            throw new BusinessRuleException("Apenas encomendas no estado \"Pendente de Aprovação\" podem ser aprovadas. Estado actual: "
-                    + OrderStatusLabel.of(order.getStatus()) + ".");
-        }
+        Order order = requireDecidableOrder(orderId, "aprovadas");
         Long reqId = approvalService.findPendingRequestId("ORDER", orderId).orElse(null);
         if (reqId != null) {
             approvalService.approveRequest(reqId, comments != null && !comments.isBlank() ? comments : "Aprovado via Central Comercial.");
@@ -427,8 +422,7 @@ public class ComercialOrderLifecycleService {
             order.setStatus(OrderStatus.PENDING.name());
             order = orderRepository.save(order);
         }
-        auditLogService.logCurrent("ORDER_APPROVE",
-                "Encomenda " + order.getOrderNumber() + " aprovada por " + CurrentUserContext.getUsername() + ".");
+        auditTrail.recordApproval("ORDER_APPROVE", "Encomenda " + order.getOrderNumber() + " aprovada.", order);
         return toDTO(orderRepository.findById(orderId).orElse(order));
     }
 
@@ -437,13 +431,7 @@ public class ComercialOrderLifecycleService {
         if (reason == null || reason.isBlank()) {
             throw new BusinessRuleException("É obrigatório indicar o motivo da rejeição da encomenda.");
         }
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new BusinessRuleException("Encomenda não encontrada."));
-        CurrentUserContext.requireCompany(order.getCompany().getId());
-        if (!OrderStatus.is(order.getStatus(), OrderStatus.PENDING_APPROVAL)) {
-            throw new BusinessRuleException("Apenas encomendas no estado \"Pendente de Aprovação\" podem ser rejeitadas. Estado actual: "
-                    + OrderStatusLabel.of(order.getStatus()) + ".");
-        }
+        Order order = requireDecidableOrder(orderId, "rejeitadas");
         Long reqId = approvalService.findPendingRequestId("ORDER", orderId).orElse(null);
         if (reqId != null) {
             approvalService.rejectRequest(reqId, reason);
@@ -451,9 +439,22 @@ public class ComercialOrderLifecycleService {
             order.setStatus(OrderStatus.CANCELLED.name());
             order = orderRepository.save(order);
         }
-        auditLogService.logCurrent("ORDER_REJECT",
+        auditTrail.logCurrent("ORDER_REJECT",
                 "Encomenda " + order.getOrderNumber() + " rejeitada por " + CurrentUserContext.getUsername() + ". Motivo: " + reason);
         return toDTO(orderRepository.findById(orderId).orElse(order));
+    }
+
+    /** Order awaiting approval that the current user may decide: never one they created, unless an administrator. */
+    private Order requireDecidableOrder(Long orderId, String decision) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new BusinessRuleException("Encomenda não encontrada."));
+        CurrentUserContext.requireCompany(order.getCompany().getId());
+        if (!OrderStatus.is(order.getStatus(), OrderStatus.PENDING_APPROVAL)) {
+            throw new BusinessRuleException("Apenas encomendas no estado \"Pendente de Aprovação\" podem ser " + decision
+                    + ". Estado actual: " + OrderStatusLabel.of(order.getStatus()) + ".");
+        }
+        SegregationOfDuties.requireMayApprove(order, CurrentUserContext.getCurrentUser());
+        return order;
     }
 
     public List<OrderDTO> getPendingOrdersByCompany(Long companyId) {
@@ -570,7 +571,7 @@ public class ComercialOrderLifecycleService {
                 order.getBusinessUnit() == null ? null : order.getBusinessUnit().getName(),
                 order.getNotes(),
                 originOrDesktop(order).name(), OrderOrigin.label(order.getOrigin(), order.getOriginName()),
-                order.getContactPhone(), order.getFulfilmentLabel(), order.getDeliveryAddress());
+                order.getContactPhone(), order.getFulfilmentLabel(), order.getDeliveryAddress(), order.getCreatedBy());
     }
 
     private static OrderOrigin originOrDesktop(Order order) {

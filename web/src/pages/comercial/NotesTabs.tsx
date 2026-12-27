@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { HiOutlineArrowPath, HiOutlinePlus, HiOutlinePrinter, HiOutlineXMark, HiOutlineCheck, HiOutlineTrash } from 'react-icons/hi2';
 import { Button, ConfirmDialog, DataTable, Input, Modal, ReasonDialog, SearchInput, Select, StatusBadge, type Column, SelectionBar, FilterBar } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useSelfApproval } from '@/hooks/useAccess';
 import { comercialCoreApi } from '@/api/modules/comercialCore';
 import { comercialInvoicesApi } from '@/api/modules/comercialInvoices';
 import { comercialCreditNotesApi, comercialDebitNotesApi } from '@/api/modules/comercialNotes';
@@ -77,7 +78,7 @@ export function CreditNotesTab({ lookups }: { lookups: CommercialLookups }) {
   return (
     <>
       <NotesToolbar title="Notas de Crédito" onRefresh={() => void list.refetch()} onCreate={() => setCreating(true)}
-        sel={sel?.noteNumber} pending={pending}
+        sel={sel} pending={pending}
         onPrint={() => void sp.print('CREDIT_NOTE', sel!.id!, `Nota de crédito ${sel!.noteNumber}`, () => comercialCreditNotesApi.render(sel!.id!), () => void list.refetch())}
         onReject={() => setRejecting(true)} onApprove={() => setApproving(true)} f={f} reasons={CREDIT_REASONS} />
       <DataTable details={creditNoteDetails} columns={columns} rows={f.rows} loading={list.isLoading} search={false} onRowClick={setSel} selectedKey={sel?.id ?? null} rowKey={(n) => n.id!} />
@@ -93,9 +94,10 @@ export function CreditNotesTab({ lookups }: { lookups: CommercialLookups }) {
 }
 
 function NotesToolbar({ title, onRefresh, onCreate, sel, pending, onPrint, onReject, onApprove, f, reasons }: {
-  title: string; onRefresh: () => void; onCreate: () => void; sel?: string | null; pending: boolean; onPrint: () => void; onReject: () => void; onApprove: () => void;
+  title: string; onRefresh: () => void; onCreate: () => void; sel: AnyNote | null; pending: boolean; onPrint: () => void; onReject: () => void; onApprove: () => void;
   f: ReturnType<typeof useNoteFilters>; reasons: Record<string, string>;
 }) {
+  const ownNote = useSelfApproval()(sel?.createdBy);
   return (
     <>
       {/* The tab label already names the screen: the title stays for screen readers and its buttons join the filter bar, so the table starts higher (WEB_UI_CONSISTENCY_SPEC §5). */}
@@ -103,9 +105,9 @@ function NotesToolbar({ title, onRefresh, onCreate, sel, pending, onPrint, onRej
       <NoteFilters f={f} reasons={reasons} actions={<>
           <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={onRefresh}>Actualizar</Button>
           <Button variant="success" icon={<HiOutlinePlus />} onClick={onCreate}>Emitir Nota</Button>
-      <SelectionBar inline primary={<Button size="sm" variant="success" disabled={!sel || !pending} icon={<HiOutlineCheck />} onClick={onApprove}>Aprovar</Button>} label={sel ? <>Seleccionada: <b>{sel}</b></> : 'Seleccione uma nota na tabela.'}>
+      <SelectionBar inline primary={<Button size="sm" variant="success" disabled={!sel || !pending} disabledReason={ownNote} icon={<HiOutlineCheck />} onClick={onApprove}>Aprovar</Button>} label={sel ? <>Seleccionada: <b>{sel.noteNumber}</b></> : 'Seleccione uma nota na tabela.'}>
         <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlinePrinter />} onClick={onPrint}>Imprimir PDF</Button>
-        <Button size="sm" variant="outline" disabled={!sel || !pending} icon={<HiOutlineXMark />} onClick={onReject}>Rejeitar</Button>
+        <Button size="sm" variant="outline" disabled={!sel || !pending} disabledReason={ownNote} icon={<HiOutlineXMark />} onClick={onReject}>Rejeitar</Button>
       </SelectionBar></>} />
     </>
   );
@@ -199,7 +201,7 @@ export function DebitNotesTab() {
   ];
   return (
     <>
-      <NotesToolbar title="Notas de Débito" onRefresh={() => void list.refetch()} onCreate={() => setCreating(true)} sel={sel?.noteNumber} pending={pending}
+      <NotesToolbar title="Notas de Débito" onRefresh={() => void list.refetch()} onCreate={() => setCreating(true)} sel={sel} pending={pending}
         onPrint={() => void sp.print('DEBIT_NOTE', sel!.id!, `Nota de débito ${sel!.noteNumber}`, () => comercialDebitNotesApi.render(sel!.id!), () => void list.refetch())}
         onReject={() => setRejecting(true)} onApprove={() => setApproving(true)} f={f} reasons={DEBIT_REASONS} />
       <DataTable details={debitNoteDetails} columns={columns} rows={f.rows} loading={list.isLoading} search={false} onRowClick={setSel} selectedKey={sel?.id ?? null} rowKey={(n) => n.id!} />

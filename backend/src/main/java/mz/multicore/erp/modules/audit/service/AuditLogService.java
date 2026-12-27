@@ -2,7 +2,9 @@ package mz.multicore.erp.modules.audit.service;
 
 import mz.multicore.erp.modules.audit.model.AuditLog;
 import mz.multicore.erp.modules.audit.repository.AuditLogRepository;
+import mz.multicore.erp.architecture.security.ApprovableDocument;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.security.SegregationOfDuties;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,7 +22,7 @@ import java.util.List;
  * variants take the user and company from the current request.
  */
 @Service
-public class AuditLogService {
+public class AuditLogService implements AuditTrail {
 
     private final AuditLogRepository auditLogRepository;
 
@@ -40,14 +42,28 @@ public class AuditLogService {
         auditLogRepository.save(log);
     }
 
+    @Override
     @Transactional
     public void logEvent(String username, Long companyId, String action, String details) {
         logEvent(username, companyId, action, details, null);
     }
 
+    @Override
     @Transactional
     public void logCurrent(String action, String details) {
         logEvent(CurrentUserContext.getUsername(), CurrentUserContext.getCurrentCompanyId(), action, details, null);
+    }
+
+    @Override
+    @Transactional
+    public void recordApproval(String action, String details, ApprovableDocument document) {
+        logCurrent(action, details + (details.endsWith(".") ? " " : ". ") + creatorOf(document)
+                + ", aprovado por " + CurrentUserContext.getUsername() + ".");
+    }
+
+    private static String creatorOf(ApprovableDocument document) {
+        String creator = document.getCreatedBy();
+        return SegregationOfDuties.hasRealCreator(creator) ? "Criado por " + creator.trim() : "Criador não registado";
     }
 
     @Transactional

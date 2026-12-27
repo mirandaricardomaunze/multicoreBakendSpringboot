@@ -69,7 +69,7 @@ class OrderEditorHarnessTest {
         assertThat(service).contains("request.version() != order.getVersion()")
                 .contains("OrderStatus.isEditable(order.getStatus())")
                 .contains("revalidateReservation(order, warehouse, replacement)")
-                .contains("auditLogService.logCurrent(\"ORDER_UPDATE\"");
+                .contains("auditTrail.logCurrent(\"ORDER_UPDATE\"");
     }
 
     @Test

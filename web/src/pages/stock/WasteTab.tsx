@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { HiOutlineCheck, HiOutlineCube, HiOutlineCurrencyDollar, HiOutlineExclamationTriangle, HiOutlinePlus, HiOutlinePrinter, HiOutlineReceiptPercent, HiOutlineTrash, HiOutlineXMark } from 'react-icons/hi2';
 import { Badge, Button, Card, DataTable, Input, KpiCard, KpiGrid, Modal, Select, Tabs, Textarea, type Column } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useSelfApproval } from '@/hooks/useAccess';
 import { errorText, openBlob } from '@/api/http';
 import { stockWasteApi } from '@/api/modules/stockWaste';
 import type { ExpiringBatchAlertDTO, StockWasteDTO, WasteReason } from '@/contracts/generated';
@@ -37,6 +38,7 @@ function Records({ onRegister }: { onRegister: () => void }) {
   const [status, setStatus] = useState('');
   const [reason, setReason] = useState('');
   const [bu, setBu] = useState('');
+  const selfApproval = useSelfApproval();
   const [deciding, setDeciding] = useState<{ w: StockWasteDTO; approve: boolean } | null>(null);
   const [notes, setNotes] = useState('');
   const list = q.data ?? [];
@@ -60,8 +62,8 @@ function Records({ onRegister }: { onRegister: () => void }) {
     { key: 'businessUnitName', header: 'Negócio', wideOnly: true, value: (w) => w.businessUnitName || '—' },
     { key: 'a', header: '', sortable: false, render: (w) => w.status === 'PENDING_APPROVAL' && manager && (
       <div className="flex gap-1">
-        <Button size="xs" variant="success" icon={<HiOutlineCheck />} onClick={() => { setNotes(''); setDeciding({ w, approve: true }); }}>Aprovar</Button>
-        <Button size="xs" variant="danger" icon={<HiOutlineXMark />} onClick={() => { setNotes(''); setDeciding({ w, approve: false }); }}>Rejeitar</Button>
+        <Button size="xs" variant="success" icon={<HiOutlineCheck />} disabledReason={selfApproval(w.registeredBy)} onClick={() => { setNotes(''); setDeciding({ w, approve: true }); }}>Aprovar</Button>
+        <Button size="xs" variant="danger" icon={<HiOutlineXMark />} disabledReason={selfApproval(w.registeredBy)} onClick={() => { setNotes(''); setDeciding({ w, approve: false }); }}>Rejeitar</Button>
       </div>
     ) },
   ];
@@ -83,7 +85,7 @@ function Records({ onRegister }: { onRegister: () => void }) {
         </>} />
       <Modal open={!!deciding} onClose={() => setDeciding(null)} title={deciding?.approve ? 'Aprovar Registo de Quebra' : 'Rejeitar Registo de Quebra'} size="sm"
         footer={<><Button variant="outline" onClick={() => setDeciding(null)}>Cancelar</Button>
-          <Button variant={deciding?.approve ? 'success' : 'danger'} loading={decide.isPending} onClick={() => decide.mutate()}>{deciding?.approve ? 'Aprovar' : 'Rejeitar'}</Button></>}>
+          <Button variant={deciding?.approve ? 'success' : 'danger'} loading={decide.isPending} disabledReason={selfApproval(deciding?.w.registeredBy)} onClick={() => decide.mutate()}>{deciding?.approve ? 'Aprovar' : 'Rejeitar'}</Button></>}>
         <p className="mb-2 text-sm text-muted">Quebra de {fmtNumber(deciding?.w.quantity)} × «{deciding?.w.productName}». {deciding?.approve ? 'O stock será abatido no sistema.' : ''}</p>
         <Textarea label={deciding?.approve ? 'Notas (opcional)' : 'Motivo da rejeição'} required={!deciding?.approve} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </Modal>

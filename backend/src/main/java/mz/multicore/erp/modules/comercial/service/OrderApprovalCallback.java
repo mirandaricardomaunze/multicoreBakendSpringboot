@@ -1,11 +1,14 @@
 package mz.multicore.erp.modules.comercial.service;
 
+import mz.multicore.erp.architecture.security.ApprovableDocument;
 import mz.multicore.erp.modules.approvals.service.ApprovalCallback;
 import mz.multicore.erp.modules.comercial.model.Order;
 import mz.multicore.erp.modules.comercial.model.OrderStatus;
 import mz.multicore.erp.modules.comercial.repository.OrderRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
 
 /**
  * Connects the Approvals Engine to the order lifecycle. An order is born in
@@ -25,6 +28,11 @@ public class OrderApprovalCallback implements ApprovalCallback {
     @Override
     public boolean supports(String documentType) {
         return "ORDER".equalsIgnoreCase(documentType);
+    }
+
+    @Override
+    public Optional<ApprovableDocument> findApprovable(Long documentId) {
+        return orderRepository.findById(documentId).map(ApprovableDocument.class::cast);
     }
 
     @Override

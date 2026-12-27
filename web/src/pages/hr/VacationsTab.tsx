@@ -40,8 +40,9 @@ export default function VacationsTab() {
     {
       key: 'actions', header: '', align: 'right', sortable: false, render: (v) => (
         <RowMenu items={[
-          { label: 'Aprovar', onClick: () => setApproving(v), hidden: v.status !== 'PENDING' },
-          { label: 'Rejeitar', danger: true, onClick: () => setRejecting(v), hidden: v.status !== 'PENDING' },
+          // Leave requests are outside segregation of duties (docs/PERMISSOES_PROFISSIONAIS_SPEC.md §3.3).
+          { label: 'Aprovar', onClick: () => setApproving(v), hidden: v.status !== 'PENDING' }, // harness-allow: SD-UI-01 leave request
+          { label: 'Rejeitar', danger: true, onClick: () => setRejecting(v), hidden: v.status !== 'PENDING' }, // harness-allow: SD-UI-01 leave request
           { label: 'Subsídio de férias', onClick: () => setAllowance(v) },
         ]} />
       ),

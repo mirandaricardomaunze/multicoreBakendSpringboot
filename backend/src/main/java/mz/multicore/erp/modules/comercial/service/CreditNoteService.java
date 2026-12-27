@@ -51,14 +51,11 @@ public class CreditNoteService {
             AuditLogService auditLogService,
             ApplicationEventPublisher eventPublisher
     ) {
-        CreditNoteQueryService qService = new CreditNoteQueryService(creditNoteRepository, invoiceRepository);
-        CreditNoteCreationService cService = new CreditNoteCreationService(
-                creditNoteRepository, invoiceRepository, warehouseLookup, documentNumberService, qService, java.util.List.of());
-        CreditNoteLifecycleService lService = new CreditNoteLifecycleService(
-                creditNoteRepository, inventoryService, auditLogService, eventPublisher, qService, invoiceRepository);
-        this.creationService = cService;
-        this.lifecycleService = lService;
-        this.queryService = qService;
+        this.queryService = new CreditNoteQueryService(creditNoteRepository, invoiceRepository);
+        this.creationService = new CreditNoteCreationService(
+                creditNoteRepository, invoiceRepository, warehouseLookup, documentNumberService, queryService, List.of());
+        this.lifecycleService = new CreditNoteLifecycleService(
+                creditNoteRepository, inventoryService, auditLogService, eventPublisher, queryService, invoiceRepository);
     }
 
     @Transactional
@@ -70,6 +67,10 @@ public class CreditNoteService {
     public CreditNoteDTO approve(Long id) {
         return lifecycleService.approve(id);
     }
+
+    /** Only for operations that issue the note as their consequence, never for a user's decision on a note. */
+    @Transactional
+    public CreditNoteDTO approveWithinOperation(Long id) { return lifecycleService.approveWithinOperation(id); }
 
     @Transactional
     public CreditNoteDTO reject(Long id, String rejectionReason) {

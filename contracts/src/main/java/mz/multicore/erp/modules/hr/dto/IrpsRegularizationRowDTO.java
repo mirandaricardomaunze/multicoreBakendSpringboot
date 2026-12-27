@@ -21,5 +21,7 @@ public record IrpsRegularizationRowDTO(
         BigDecimal due,
         BigDecimal difference,
         String status,
-        String refundPayslipNumber
+        String refundPayslipNumber,
+        /** Whoever created the origin payslip, who may not approve its refund unless an administrator. */
+        String createdBy
 ) {}

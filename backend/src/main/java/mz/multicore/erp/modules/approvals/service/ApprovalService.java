@@ -52,7 +52,7 @@ public class ApprovalService {
 
     private static ApprovalLifecycleService buildLifecycle(ApprovalRequestRepository reqRepo, ApprovalHistoryRepository histRepo,
                                                           List<ApprovalCallback> cb, CompanyLookup companyLookup) {
-        return new ApprovalLifecycleService(reqRepo, histRepo, cb, companyLookup, new ApprovalEscalationPolicy());
+        return new ApprovalLifecycleService(reqRepo, histRepo, cb, companyLookup, new ApprovalEscalationPolicy(), null);
     }
 
     private static ApprovalQueryService buildQuery(ApprovalRequestRepository reqRepo, ApprovalHistoryRepository histRepo,

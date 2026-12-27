@@ -227,7 +227,7 @@ public class CustomerAdvanceService {
         CreditNoteDTO created = creditNoteService.create(new CreateCreditNoteRequest(advanceInvoice.getId(),
                 CreditNoteReason.CANCELLATION.name(), null, "Devolução do sinal ao cliente: " + request.reason().trim(),
                 List.of(new CreateCreditNoteLineRequest(line.getId(), line.getQuantity()))));
-        CreditNoteDTO note = creditNoteService.approve(created.id());
+        CreditNoteDTO note = creditNoteService.approveWithinOperation(created.id());
         comercialService.cancelReceipt(advance.getReceipt().getId(), "Devolução do sinal ao cliente: " + request.reason().trim());
         advance.setStatus(CustomerAdvanceStatus.REFUNDED);
         advance.setCreditNote(noteLookup.findCreditNote(note.id()).orElseThrow());
@@ -266,7 +266,7 @@ public class CustomerAdvanceService {
                 CreditNoteReason.CANCELLATION.name(), null,
                 "Regularização de adiantamento aplicado na fatura " + target.getInvoiceNumber(),
                 List.of(new CreateCreditNoteLineRequest(line.getId(), line.getQuantity()))));
-        return creditNoteService.approve(created.id());
+        return creditNoteService.approveWithinOperation(created.id());
     }
 
     private Order requireClientOrder(ReceiveAdvanceRequest request, Client client) {

@@ -14,7 +14,7 @@ Guardar documentos informativos gerados pelo Assistente de Gestao com historico 
 - **DL-02** Cada regeneracao cria uma versao nova; versoes anteriores nao sao alteradas.
 - **DL-03** Apenas MANAGER ou ADMIN cria, regenera, submete ou arquiva documentos.
 - **DL-04** Apenas ADMIN aprova ou rejeita.
-- **DL-05** O autor nao pode aprovar nem rejeitar o proprio documento.
+- **DL-05** O autor nao aprova nem rejeita o proprio documento, excepto o Administrador, que decide sempre (separacao de funcoes, PERMISSOES_PROFISSIONAIS_SPEC §3, decisao de 2026-12-27).
 - **DL-06** A rejeicao exige motivo claro.
 - **DL-07** Todas as leituras e escritas validam o tenant activo.
 - **DL-08** Criacao, nova versao, submissao, decisao, arquivo e exportacao sao auditados sem gravar conteudo nem PDF no log.

@@ -2,7 +2,7 @@ package mz.multicore.erp.modules.inventory.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
-import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.modules.audit.service.AuditTrail;
 import mz.multicore.erp.modules.comercial.model.Product;
 import mz.multicore.erp.modules.comercial.service.ProductLookup;
 import mz.multicore.erp.modules.company.model.Company;
@@ -24,12 +24,12 @@ public class StockTransferDraftService {
     private final CompanyLookup companies;
     private final ProductLookup products;
     private final DocumentNumberService numbers;
-    private final AuditLogService audit;
+    private final AuditTrail audit;
     private final StockTransferValidator validator;
 
     public StockTransferDraftService(StockTransferRepository transfers, WarehouseRepository warehouses,
                                      CompanyLookup companies, ProductLookup products,
-                                     DocumentNumberService numbers, AuditLogService audit,
+                                     DocumentNumberService numbers, AuditTrail audit,
                                      StockTransferValidator validator) {
         this.transfers=transfers; this.warehouses=warehouses; this.companies=companies;
         this.products=products; this.numbers=numbers; this.audit=audit; this.validator=validator;

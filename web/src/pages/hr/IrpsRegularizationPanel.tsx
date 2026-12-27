@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Badge, Button, ConfirmDialog, DataTable, type Column } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useSelfApproval } from '@/hooks/useAccess';
 import { hrPayrollApi } from '@/api/modules/hrPayroll';
 import { fmtMoney } from '@/lib/format';
 import type { IrpsRegularizationRowDTO } from '@/contracts/generated';
@@ -18,7 +19,11 @@ export default function IrpsRegularizationPanel() {
   const rows = useApi(KEY, hrPayrollApi.getIrpsRegularization);
   const [picked, setPicked] = useState<number[]>([]);
   const [confirming, setConfirming] = useState(false);
-  const open = (rows.data ?? []).filter((r) => r.status === 'TO_APPROVE');
+  const selfApproval = useSelfApproval();
+  const toApprove = (rows.data ?? []).filter((r) => r.status === 'TO_APPROVE');
+  const open = toApprove.filter((r) => !selfApproval(r.createdBy));
+  // Refunds of the user's own payslips cannot be picked; when nothing else is left, the button says why.
+  const onlyOwn = toApprove.length > 0 && open.length === 0 ? selfApproval(toApprove[0].createdBy) : null;
   const chosen = open.filter((r) => picked.includes(r.payslipId!));
   const total = chosen.reduce((s, r) => s + (r.difference ?? 0), 0);
   const approve = useAction(() => hrPayrollApi.approveIrpsRefunds(chosen.map((r) => r.payslipId!)), {
@@ -32,7 +37,8 @@ export default function IrpsRegularizationPanel() {
     {
       key: 'pick', header: '', sortable: false,
       render: (r) => (r.status === 'TO_APPROVE'
-        ? <input type="checkbox" aria-label={`Seleccionar ${r.payslipNumber}`} checked={picked.includes(r.payslipId!)} onChange={() => toggle(r.payslipId!)} />
+        ? <input type="checkbox" aria-label={`Seleccionar ${r.payslipNumber}`} checked={picked.includes(r.payslipId!)}
+            disabled={!!selfApproval(r.createdBy)} title={selfApproval(r.createdBy) ?? undefined} onChange={() => toggle(r.payslipId!)} />
         : null),
     },
     { key: 'employeeName', header: 'Colaborador' },
@@ -61,7 +67,7 @@ export default function IrpsRegularizationPanel() {
           <Button variant="outline" disabled={open.length === 0} onClick={() => setPicked(picked.length === open.length ? [] : open.map((r) => r.payslipId!))}>
             {picked.length === open.length && open.length > 0 ? 'Limpar selecção' : 'Seleccionar todos por aprovar'}
           </Button>
-          <Button disabled={chosen.length === 0} onClick={() => setConfirming(true)}>Aprovar devolução ({chosen.length})</Button>
+          <Button disabled={chosen.length === 0 && !onlyOwn} disabledReason={onlyOwn} onClick={() => setConfirming(true)}>Aprovar devolução ({chosen.length})</Button>
         </>} />
       <ConfirmDialog open={confirming} tone="primary" title="Aprovar devolução de IRPS" confirmLabel="Aprovar"
         message={`Vai aprovar a devolução de ${fmtMoney(total)} em ${chosen.length} ${chosen.length === 1 ? 'recibo' : 'recibos'}. O valor entra no próximo recibo de cada colaborador e não pode ser aprovado de novo.`}

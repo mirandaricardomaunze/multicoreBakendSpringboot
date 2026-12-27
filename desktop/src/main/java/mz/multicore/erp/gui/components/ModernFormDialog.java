@@ -206,6 +206,15 @@ public class ModernFormDialog {
         return this;
     }
 
+    /** Disables the confirm button and shows why; Ctrl+S and {@link #submit()} do nothing. A null reason changes nothing. */
+    public ModernFormDialog setConfirmBlocked(String reason) {
+        if (reason == null) return this;
+        saveBtn.setEnabled(false);
+        saveBtn.setToolTipText(reason);
+        feedbackPanel.show(FeedbackType.WARNING, "Precisa da decisão de outra pessoa", reason, null, null);
+        return this;
+    }
+
     /** Personaliza o botão de cancelamento (texto + ícone). */
     public ModernFormDialog setCancelButton(String label, String iconCode) {
         cancelBtn.setText(label);

@@ -56,15 +56,19 @@ export function MenuPanel({ pos, onClose, children, className }: { pos: MenuPosi
 }
 
 /** Item de menu canónico (ícone + texto + tom). */
-export function MenuItem({ icon, children, onClick, disabled, tone, iconColor, trailing }: {
+export function MenuItem({ icon, children, onClick, disabled, disabledReason, tone, iconColor, trailing }: {
   icon?: ReactNode; children: ReactNode; onClick: (e: React.MouseEvent) => void; disabled?: boolean; tone?: 'danger' | 'success'; iconColor?: string; trailing?: ReactNode;
+  /** Shown under the text; the item is expected to be disabled as well. */ disabledReason?: string | null;
 }) {
   return (
     <button type="button" role="menuitem" disabled={disabled} onClick={onClick}
-      className={cn('flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+      className={cn('flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed', disabledReason ? 'disabled:opacity-70' : 'disabled:opacity-40',
         tone === 'danger' ? 'text-red-600 hover:bg-red-500/10 dark:text-red-400' : tone === 'success' ? 'text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-400' : 'text-fg hover:bg-chrome-fill')}>
       <span className={cn('flex w-4 shrink-0 justify-center [&>svg]:h-4 [&>svg]:w-4', !tone && !iconColor && 'text-muted')} style={iconColor ? { color: iconColor } : undefined}>{icon}</span>
-      <span className="flex-1 truncate">{children}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate">{children}</span>
+        {disabledReason && <span className="block whitespace-normal text-xs text-muted">{disabledReason}</span>}
+      </span>
       {trailing}
     </button>
   );

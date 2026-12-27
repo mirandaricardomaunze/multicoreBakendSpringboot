@@ -187,7 +187,6 @@ public class ComercialProductCatalogService {
         if (taxRateId != null) {
             product.setTaxRate(taxRateLookup.requireForCompany(taxRateId, companyId));
         }
-        product.setCreatedBy("SYSTEM");
         product.getCompanies().add(companyLookup.reference(companyId));
         return toDTO(productRepository.save(product));
     }

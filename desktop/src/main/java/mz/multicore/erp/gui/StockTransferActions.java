@@ -14,8 +14,15 @@ import java.util.TreeSet;
 
 /** Fluxo de criação, decisão e impressão de transferências de stock. */
 final class StockTransferActions {
+    private static final Set<String> UNDECIDED = Set.of("AWAITING_SEPARATION", "IN_SEPARATION", "SEPARATED", "PENDING_APPROVAL");
     private final StockPanel owner;
     StockTransferActions(StockPanel owner) { this.owner = owner; }
+
+    /** Creator of the transfer at a model row, or null when it can no longer (or not yet) be approved or rejected. */
+    String creatorWhileUndecided(int row) {
+        StockTransferDTO transfer = owner.transfersList.get(row);
+        return transfer.status() != null && UNDECIDED.contains(transfer.status()) ? transfer.createdBy() : null;
+    }
 
     void openCreateEditor() {
         if (owner.warehousesList.size() < 2) {

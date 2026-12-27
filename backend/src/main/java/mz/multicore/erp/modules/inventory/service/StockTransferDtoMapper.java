@@ -99,7 +99,8 @@ public final class StockTransferDtoMapper {
                 t.getDispatchedAt(),
                 t.getReceivedBy(),
                 t.getReceivedAt(),
-                t.getReceiptNotes()
+                t.getReceiptNotes(),
+                t.getCreatedBy()
         );
     }
 }

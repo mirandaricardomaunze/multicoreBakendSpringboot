@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { HiOutlineCheckCircle, HiOutlineXCircle } from 'react-icons/hi2';
 import { Badge, Button, Card, ConfirmDialog, Modal, ReasonDialog, Tabs } from '@/components/ui';
 import { useAction } from '@/hooks/api';
+import { useSelfApproval } from '@/hooks/useAccess';
 import { approvalsApi } from '@/api/modules/approvals';
 import type { ApprovalRequestDTO } from '@/contracts/generated';
 import { fmtMoney } from '@/lib/format';
@@ -13,6 +14,7 @@ export function ApprovalDetailsDialog({ request, onClose }: { request: ApprovalR
   const [tab, setTab] = useState('doc');
   const [confirmApprove, setConfirmApprove] = useState(false);
   const [rejecting, setRejecting] = useState(false);
+  const ownDocument = useSelfApproval()(request?.createdBy);
   const label = request ? `${humanType(request.documentType)} #${request.documentId}` : '';
 
   const approve = useAction(
@@ -42,13 +44,14 @@ export function ApprovalDetailsDialog({ request, onClose }: { request: ApprovalR
           <div className="text-xs font-normal text-muted">Pedido de Aprovação #{request.id} • Submetido por {submitter}</div></div>}
         footer={<>
           <Button variant="outline" onClick={onClose}>Fechar</Button>
-          <Button variant="danger" icon={<HiOutlineXCircle />} onClick={() => setRejecting(true)}>Rejeitar</Button>
-          <Button icon={<HiOutlineCheckCircle />} onClick={() => setConfirmApprove(true)}>Aprovar Documento</Button>
+          <Button variant="danger" icon={<HiOutlineXCircle />} disabledReason={ownDocument} onClick={() => setRejecting(true)}>Rejeitar</Button>
+          <Button icon={<HiOutlineCheckCircle />} disabledReason={ownDocument} onClick={() => setConfirmApprove(true)}>Aprovar Documento</Button>
         </>}>
         <div className="mb-4 flex flex-wrap items-center gap-4">
           <span className="text-2xl font-bold text-emerald-600">{fmtMoney(request.amount ?? 0)}</span>
           <Badge tone="blue">Perfil Requerido: {humanRole(request.requiredRole ?? 'MANAGER')}</Badge>
         </div>
+        {ownDocument && <p className="mb-3 text-sm text-amber-600">{ownDocument}</p>}
         <Tabs active={tab} onChange={setTab} tabs={[{ id: 'doc', label: 'Artigos & Documento' }, { id: 'just', label: 'Parecer & Justificação' }]} />
         {tab === 'doc' ? <ApprovalDocumentDetailsView request={request} /> : (
           <Card title="Descrição do Solicitante e Parecer do Circuito de Aprovação">

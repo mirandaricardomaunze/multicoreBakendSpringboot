@@ -69,7 +69,8 @@ public class DebitNoteQueryService {
                 n.getRejectionReason(),
                 lineDTOs,
                 buId,
-                buName
+                buName,
+                n.getCreatedBy()
         );
     }
 }

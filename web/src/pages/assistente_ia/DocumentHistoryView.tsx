@@ -5,6 +5,7 @@ import {
 } from 'react-icons/hi2';
 import { Button, DataTable, Input, Modal, ReasonDialog, StatusBadge, type Column, ActionMenu } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useSelfApproval } from '@/hooks/useAccess';
 import { openBlob } from '@/api/http';
 import { aiAssistantApi } from '@/api/modules/aiAssistant';
 import type { AiDocumentVersionDTO, AiManagedDocumentDTO, AiProfessionalDocumentRequest } from '@/contracts/generated';
@@ -17,6 +18,7 @@ export function DocumentHistoryView({ buildCurrentRequest }: { buildCurrentReque
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<AiManagedDocumentDTO | null>(null);
+  const ownDocument = useSelfApproval()(selected?.authorUsername);
   const [feedback, setFeedback] = useState<FeedbackMsg | null>(null);
   const [rejecting, setRejecting] = useState(false);
   const [compare, setCompare] = useState<[AiDocumentVersionDTO, AiDocumentVersionDTO] | null>(null);
@@ -84,8 +86,8 @@ export function DocumentHistoryView({ buildCurrentRequest }: { buildCurrentReque
         <div className="ml-auto flex flex-wrap gap-1">
           <ActionMenu label="Acções">
             <Button size="sm" variant="outline" icon={<HiOutlinePaperAirplane />} onClick={() => run('submeter', aiAssistantApi.submitDocument)}>Submeter para revisão</Button>
-            <Button size="sm" variant="success" icon={<HiOutlineCheck />} onClick={() => run('aprovar', aiAssistantApi.approveDocument)}>Aprovar</Button>
-            <Button size="sm" variant="danger" icon={<HiOutlineXMark />} onClick={() => need() && setRejecting(true)}>Rejeitar</Button>
+            <Button size="sm" variant="success" icon={<HiOutlineCheck />} disabledReason={ownDocument} onClick={() => run('aprovar', aiAssistantApi.approveDocument)}>Aprovar</Button>
+            <Button size="sm" variant="danger" icon={<HiOutlineXMark />} disabledReason={ownDocument} onClick={() => need() && setRejecting(true)}>Rejeitar</Button>
             <Button size="sm" variant="outline" icon={<HiOutlineArchiveBox />} onClick={() => run('arquivar', aiAssistantApi.archiveDocument)}>Arquivar</Button>
             <Button size="sm" variant="outline" icon={<HiOutlineDocumentText />} loading={busy} onClick={openPdf}>Abrir PDF</Button>
             <Button size="sm" variant="outline" icon={<HiOutlineDocumentDuplicate />} onClick={newVersion}>Criar nova versão</Button>

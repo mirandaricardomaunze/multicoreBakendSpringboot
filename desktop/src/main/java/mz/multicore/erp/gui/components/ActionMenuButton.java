@@ -60,5 +60,19 @@ public class ActionMenuButton extends ModernButton {
     public JMenuItem actionAt(int index) {
         return (JMenuItem) popup.getComponent(index);
     }
+
+    /** The actions with these labels, in the given order; an unknown label is a programming error. */
+    public JMenuItem[] actionsNamed(String... labels) {
+        JMenuItem[] found = new JMenuItem[labels.length];
+        for (int i = 0; i < labels.length; i++) found[i] = actionNamed(labels[i]);
+        return found;
+    }
+
+    private JMenuItem actionNamed(String label) {
+        for (int i = 0; i < actionCount(); i++) {
+            if (label.equals(actionAt(i).getText())) return actionAt(i);
+        }
+        throw new IllegalArgumentException("O menu não tem a acção «" + label + "».");
+    }
 }
 

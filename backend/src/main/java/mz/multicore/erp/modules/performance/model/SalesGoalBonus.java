@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import mz.multicore.erp.architecture.BaseEntity;
+import mz.multicore.erp.architecture.security.ApprovableDocument;
 import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.hr.model.Employee;
 import mz.multicore.erp.modules.hr.model.Payslip;
@@ -15,7 +16,7 @@ import java.math.BigDecimal;
 @Table(name = "sales_goal_bonuses")
 @Getter
 @Setter
-public class SalesGoalBonus extends BaseEntity {
+public class SalesGoalBonus extends BaseEntity implements ApprovableDocument {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

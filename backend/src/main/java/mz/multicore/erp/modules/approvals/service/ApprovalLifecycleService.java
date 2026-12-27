@@ -2,12 +2,15 @@ package mz.multicore.erp.modules.approvals.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.security.PermissionGuard;
+import mz.multicore.erp.architecture.security.SegregationOfDuties;
 import mz.multicore.erp.modules.approvals.dto.ApprovalRequestDTO;
 import mz.multicore.erp.modules.approvals.model.ApprovalHistory;
 import mz.multicore.erp.modules.approvals.model.ApprovalRequest;
 import mz.multicore.erp.modules.approvals.model.ApprovalStatus;
 import mz.multicore.erp.modules.approvals.repository.ApprovalHistoryRepository;
 import mz.multicore.erp.modules.approvals.repository.ApprovalRequestRepository;
+import mz.multicore.erp.modules.audit.service.AuditTrail;
 import mz.multicore.erp.modules.company.service.CompanyLookup;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Transactional lifecycle of approval requests: submission with threshold, approval with hierarchical-role
@@ -25,29 +29,32 @@ public class ApprovalLifecycleService {
 
     private final ApprovalRequestRepository requestRepository;
     private final ApprovalHistoryRepository historyRepository;
-    private final List<ApprovalCallback> callbacks;
+    private final ApprovalCallbackRouter router;
     private final CompanyLookup companyLookup;
     private final ApprovalEscalationPolicy escalationPolicy;
+    /** Null only in the legacy constructors of {@link ApprovalService}, used by unit tests. */
+    private final AuditTrail auditTrail;
 
     public ApprovalLifecycleService(
             ApprovalRequestRepository requestRepository,
             ApprovalHistoryRepository historyRepository,
             List<ApprovalCallback> callbacks,
             CompanyLookup companyLookup,
-            ApprovalEscalationPolicy escalationPolicy
+            ApprovalEscalationPolicy escalationPolicy,
+            AuditTrail auditTrail
     ) {
         this.requestRepository = requestRepository;
         this.historyRepository = historyRepository;
-        this.callbacks = callbacks != null ? callbacks : List.of();
+        this.router = new ApprovalCallbackRouter(callbacks);
         this.companyLookup = companyLookup;
         this.escalationPolicy = escalationPolicy != null ? escalationPolicy : new ApprovalEscalationPolicy();
+        this.auditTrail = auditTrail;
     }
 
     @Transactional
     public ApprovalRequestDTO submitRequest(String documentType, Long documentId, BigDecimal amount, String description) {
         ApprovalEscalationPolicy.EscalationDecision decision = escalationPolicy.evaluate(amount, description);
-        BigDecimal amt = amount != null ? amount : BigDecimal.ZERO;
-        return submitRequest(documentType, documentId, amt, description, decision.requiredRole(), decision.autoApproved());
+        return submitRequest(documentType, documentId, amount, description, decision.requiredRole(), decision.autoApproved());
     }
 
     @Transactional
@@ -67,7 +74,7 @@ public class ApprovalLifecycleService {
             existing.setAmount(amount != null ? amount : BigDecimal.ZERO);
             existing.setDescription(description);
             String role = requiredRole == null || requiredRole.isBlank() ? "MANAGER" : requiredRole.toUpperCase(java.util.Locale.ROOT);
-            if (roleRank(role) > roleRank(existing.getRequiredRole())) existing.setRequiredRole(role); // raise, never lower
+            if (ApprovalEscalationPolicy.isStricter(role, existing.getRequiredRole())) existing.setRequiredRole(role); // raise, never lower
             return toDTO(requestRepository.save(existing));
         }
 
@@ -86,7 +93,7 @@ public class ApprovalLifecycleService {
             request = requestRepository.save(request);
 
             logHistory(request, "SUBMIT", description != null ? description : "Auto-aprovado pela Matriz Corporativa");
-            triggerCallback(request, true, null);
+            router.triggerCallback(request, true, null);
         } else {
             String role = requiredRole != null && !requiredRole.isBlank() ? requiredRole.toUpperCase(java.util.Locale.ROOT) : "MANAGER";
             request.setStatus(ApprovalStatus.PENDING);
@@ -102,10 +109,8 @@ public class ApprovalLifecycleService {
     @Transactional
     public ApprovalRequestDTO approveRequest(Long requestId, String comments) {
         ApprovalRequest request = pendingForDecision(requestId, "");
-        String userRole = CurrentUserContext.getRole();
-        // Segregation of duties: whoever requested does not approve. ADMIN is exempt so a store with a single manager still works.
-        if (!"ADMIN".equalsIgnoreCase(userRole) && request.getSubmitter() != null
-                && request.getSubmitter().equalsIgnoreCase(CurrentUserContext.getUsername())) {
+        // Whoever submitted a colleague's document does not approve it either. ADMIN is exempt so a store with a single manager still works.
+        if (!PermissionGuard.isAdmin() && CurrentUserContext.getUsername().equalsIgnoreCase(request.getSubmitter())) {
             throw new BusinessRuleException("Não pode aprovar um pedido que submeteu. Peça a outro gerente ou a um administrador.");
         }
 
@@ -114,7 +119,8 @@ public class ApprovalLifecycleService {
         request = requestRepository.save(request);
 
         logHistory(request, "APPROVE", comments != null ? comments : "Aprovado com sucesso.");
-        triggerCallback(request, true, null);
+        recordApproval(request);
+        router.triggerCallback(request, true, null);
 
         return toDTO(request);
     }
@@ -132,7 +138,7 @@ public class ApprovalLifecycleService {
         request = requestRepository.save(request);
 
         logHistory(request, "REJECT", reason);
-        triggerCallback(request, false, reason);
+        router.triggerCallback(request, false, reason);
 
         return toDTO(request);
     }
@@ -149,7 +155,7 @@ public class ApprovalLifecycleService {
     }
 
     @Transactional(readOnly = true)
-    public java.util.Optional<Long> findPendingRequestId(String documentType, Long documentId) {
+    public Optional<Long> findPendingRequestId(String documentType, Long documentId) {
         return pendingFor(documentType, documentId).stream().map(ApprovalRequest::getId).findFirst();
     }
 
@@ -172,7 +178,16 @@ public class ApprovalLifecycleService {
             throw new BusinessRuleException("Utilizador não autorizado" + action + ". Perfil requerido: "
                     + request.getRequiredRole() + ", Perfil actual: " + role);
         }
+        SegregationOfDuties.requireMayApprove(router.approvableOf(request), CurrentUserContext.getCurrentUser());
         return request;
+    }
+
+    /** The queue decides types that write no audit entry of their own (expenses, invoices, orders decided here). */
+    private void recordApproval(ApprovalRequest request) {
+        if (auditTrail == null) return;
+        String subject = request.getDescription() == null || request.getDescription().isBlank()
+                ? "documento " + request.getDocumentId() : request.getDescription().trim();
+        auditTrail.recordApproval("APPROVAL_REQUEST_APPROVE", "Pedido de aprovação aceite: " + subject, router.approvableOf(request));
     }
 
     private List<ApprovalRequest> pendingFor(String documentType, Long documentId) {
@@ -183,7 +198,8 @@ public class ApprovalLifecycleService {
     public ApprovalRequestDTO toDTO(ApprovalRequest request) {
         return new ApprovalRequestDTO(request.getId(), request.getDocumentType(), request.getDocumentId(),
                 request.getAmount(), request.getSubmitter(), request.getStatus(), request.getRequiredRole(),
-                request.getDescription(), request.getRejectionReason(), request.getCreatedAt());
+                request.getDescription(), request.getRejectionReason(), request.getCreatedAt(),
+                request.getStatus() == ApprovalStatus.PENDING ? router.approvableOf(request).getCreatedBy() : null);
     }
 
     private void logHistory(ApprovalRequest request, String action, String comments) {
@@ -194,22 +210,5 @@ public class ApprovalLifecycleService {
         history.setRole(CurrentUserContext.getRole());
         history.setComments(comments);
         historyRepository.save(history);
-    }
-
-    private void triggerCallback(ApprovalRequest request, boolean approved, String reason) {
-        for (ApprovalCallback callback : callbacks) {
-            if (callback.supports(request.getDocumentType())) {
-                if (approved) {
-                    callback.onApproved(request.getDocumentId());
-                } else {
-                    callback.onRejected(request.getDocumentId(), reason);
-                }
-                return;
-            }
-        }
-    }
-
-    private static int roleRank(String role) {
-        return "ADMIN".equalsIgnoreCase(role) ? 2 : "MANAGER".equalsIgnoreCase(role) ? 1 : 0;
     }
 }

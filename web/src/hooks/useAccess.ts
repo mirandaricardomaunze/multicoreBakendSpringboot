@@ -34,3 +34,14 @@ export function useCanChangeRecords(): boolean {
 export function useUsername(): string | null {
   return useSession((s) => s.username) ?? null;
 }
+
+const SELF_APPROVAL_REASON = 'Criado por si: tem de ser aprovado por outro Gestor ou por um Administrador.';
+/**
+ * Why the signed-in user may not approve nor reject a document, given its creator, or null when nothing stops them
+ * (docs/PERMISSOES_PROFISSIONAIS_SPEC.md §3.6). It goes in `disabledReason`; the server enforces the rule.
+ */
+export function useSelfApproval(): (creator?: string | null) => string | null {
+  const admin = useIsAdmin();
+  const me = useUsername()?.trim().toLowerCase();
+  return (creator) => (!admin && !!me && creator?.trim().toLowerCase() === me ? SELF_APPROVAL_REASON : null);
+}

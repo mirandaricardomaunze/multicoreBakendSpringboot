@@ -3,8 +3,10 @@ package mz.multicore.erp.modules.inventory.service;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.security.PermissionGuard;
+import mz.multicore.erp.architecture.security.SegregationOfDuties;
 import mz.multicore.erp.modules.approvals.service.ApprovalService;
-import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.modules.audit.service.AuditTrail;
 import mz.multicore.erp.modules.comercial.model.Product;
 import mz.multicore.erp.modules.comercial.service.ProductLookup;
 import mz.multicore.erp.modules.company.model.Company;
@@ -44,7 +46,7 @@ public class StockWasteLifecycleService {
     private final ProductBatchRepository batchRepository;
     private final InventoryService inventoryService;
     private final CompanyLookup companyLookup;
-    private final AuditLogService auditLogService;
+    private final AuditTrail auditTrail;
     private final ApprovalService approvalService;
 
     public StockWasteLifecycleService(
@@ -54,7 +56,7 @@ public class StockWasteLifecycleService {
             ProductBatchRepository batchRepository,
             InventoryService inventoryService,
             CompanyLookup companyLookup,
-            AuditLogService auditLogService,
+            AuditTrail auditTrail,
             ApprovalService approvalService
     ) {
         this.wasteRepository = wasteRepository;
@@ -63,7 +65,7 @@ public class StockWasteLifecycleService {
         this.batchRepository = batchRepository;
         this.inventoryService = inventoryService;
         this.companyLookup = companyLookup;
-        this.auditLogService = auditLogService;
+        this.auditTrail = auditTrail;
         this.approvalService = approvalService;
     }
 
@@ -126,8 +128,6 @@ public class StockWasteLifecycleService {
         BigDecimal totalCost = unitCost.multiply(req.quantity()).setScale(2, RoundingMode.HALF_UP);
 
         String username = CurrentUserContext.getUsername();
-        String role = CurrentUserContext.getRole() != null ? CurrentUserContext.getRole().toUpperCase() : "";
-        boolean isManagerOrAdmin = role.contains("ADMIN") || role.contains("MANAGER") || role.contains("GERENTE");
 
         StockWaste waste = new StockWaste();
         waste.setCompany(company);
@@ -143,7 +143,8 @@ public class StockWasteLifecycleService {
         waste.setRequestFingerprint(fingerprint);
         waste.setRegisteredBy(username != null && !username.isBlank() ? username : "SISTEMA");
 
-        if (totalCost.compareTo(APPROVAL_THRESHOLD) <= 0 || isManagerOrAdmin) {
+        // A manager's waste above the threshold waits for someone else (PERMISSOES_PROFISSIONAIS_SPEC §3.5).
+        if (totalCost.compareTo(APPROVAL_THRESHOLD) <= 0 || PermissionGuard.isAdmin()) {
             waste.setStatus(WasteStatus.APPROVED);
             waste.setApprovedBy(waste.getRegisteredBy());
             waste.setApprovedAt(LocalDateTime.now());
@@ -167,8 +168,8 @@ public class StockWasteLifecycleService {
                     false
             );
         }
-        if (auditLogService != null) {
-            auditLogService.logEvent(saved.getRegisteredBy(), company.getId(), "STOCK_WASTE_REGISTER",
+        if (auditTrail != null) {
+            auditTrail.logEvent(saved.getRegisteredBy(), company.getId(), "STOCK_WASTE_REGISTER",
                     "Registo de quebra de stock #" + saved.getId() + " (" + product.getSku() + " - " + product.getName()
                             + "): quantidade=" + DisplayNumbers.qty(req.quantity()) + ", total=" + DisplayNumbers.money(totalCost) + " MT, motivo=" + req.reason()
                             + ", estado=" + saved.getStatus());
@@ -184,16 +185,17 @@ public class StockWasteLifecycleService {
         if (waste.getStatus() != WasteStatus.PENDING_APPROVAL) {
             throw new BusinessRuleException("Este registo já foi processado (estado actual: " + waste.getStatus() + ").");
         }
+        SegregationOfDuties.requireMayApprove(waste, CurrentUserContext.getCurrentUser());
 
         String approver = CurrentUserContext.getUsername();
         if (approver == null || approver.isBlank()) {
             approver = "GESTOR";
         }
 
+        waste.setApprovedBy(approver);
+        waste.setApprovedAt(LocalDateTime.now());
         if (req != null && req.approved()) {
             waste.setStatus(WasteStatus.APPROVED);
-            waste.setApprovedBy(approver);
-            waste.setApprovedAt(LocalDateTime.now());
 
             if (req.notes() != null && !req.notes().isBlank()) {
                 String existing = waste.getNotes() != null ? waste.getNotes() + " | " : "";
@@ -205,8 +207,6 @@ public class StockWasteLifecycleService {
             waste.setStockMovement(movement);
         } else {
             waste.setStatus(WasteStatus.REJECTED);
-            waste.setApprovedBy(approver);
-            waste.setApprovedAt(LocalDateTime.now());
 
             if (req != null && req.notes() != null && !req.notes().isBlank()) {
                 String existing = waste.getNotes() != null ? waste.getNotes() + " | " : "";
@@ -218,12 +218,16 @@ public class StockWasteLifecycleService {
         if (approvalService != null) {
             approvalService.cancelPendingForDocument("STOCK_WASTE", id, "Decidido directamente na gestão de quebras.");
         }
-        if (auditLogService != null) {
-            String action = (req != null && req.approved()) ? "STOCK_WASTE_APPROVE" : "STOCK_WASTE_REJECT";
-            auditLogService.logEvent(approver, saved.getCompany().getId(), action,
-                    "Quebra de stock #" + saved.getId() + " (" + saved.getProduct().getSku() + ") "
-                            + (saved.getStatus() == WasteStatus.APPROVED ? "aprovada" : "rejeitada")
-                            + " por " + approver + ", quantidade=" + DisplayNumbers.qty(saved.getQuantity()) + ", valor=" + DisplayNumbers.money(saved.getTotalCost()) + " MT");
+        if (auditTrail != null) {
+            String subject = "Quebra de stock #" + saved.getId() + " (" + saved.getProduct().getSku() + ")";
+            String figures = ", quantidade=" + DisplayNumbers.qty(saved.getQuantity())
+                    + ", valor=" + DisplayNumbers.money(saved.getTotalCost()) + " MT";
+            if (saved.getStatus() == WasteStatus.APPROVED) {
+                auditTrail.recordApproval("STOCK_WASTE_APPROVE", subject + " aprovada" + figures, saved);
+            } else {
+                auditTrail.logEvent(approver, saved.getCompany().getId(), "STOCK_WASTE_REJECT",
+                        subject + " rejeitada por " + approver + figures);
+            }
         }
         return StockWasteQueryService.toDTO(saved);
     }

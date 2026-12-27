@@ -25,6 +25,9 @@ public final class SignedInUser {
 
     public static final String SUPERADMIN = "SUPERADMIN";
 
+    private static final String SELF_APPROVAL_REASON =
+            "Criado por si: tem de ser aprovado por outro Gestor ou por um Administrador.";
+
     private SignedInUser() {
     }
 
@@ -54,6 +57,17 @@ public final class SignedInUser {
      */
     public static boolean canChangeRecords() {
         return !"SELLER".equals(role());
+    }
+
+    /**
+     * Why the signed-in user may not approve nor reject a document, given its creator, or null when nothing stops them
+     * (docs/PERMISSOES_PROFISSIONAIS_SPEC.md §3.6). An administrator always decides.
+     */
+    public static String selfApprovalReason(String creator) {
+        CurrentUserContext.UserSession session = CurrentUserContext.findCurrentUser();
+        if (session == null || session.username() == null || creator == null || isAdmin()) return null;
+        String author = creator.trim();
+        return !author.isEmpty() && author.equalsIgnoreCase(session.username().trim()) ? SELF_APPROVAL_REASON : null;
     }
 
     public static boolean canNavigate(String role, String cardName) {

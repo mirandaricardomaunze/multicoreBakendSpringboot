@@ -89,6 +89,7 @@ public final class CommercialNotesPanel {
                 .addAction("Imprimir PDF", UIHelper.icon("fas-print", 14, UIHelper.ACCENT_BLUE), this::printCredit)
                 .addAction("Rejeitar", UIHelper.icon("fas-times", 14, UIHelper.REJECTED_RED), this::rejectCredit)
                 .addAction("Aprovar", UIHelper.icon("fas-check", 14, UIHelper.APPROVED_GREEN), this::approveCredit);
+        SelfApprovalGuard.bind(creditTable, row -> CommercialNotesOperationsCoordinator.creatorIfPending(creditNotes.get(row)), more.actionsNamed("Rejeitar", "Aprovar"));
         return buildTab("Notas de Crédito", creditTable,
                 CREDIT_REASONS, 4, 7,
                 UIHelper.createRefreshButton(this::loadCredits), more, create);
@@ -104,6 +105,7 @@ public final class CommercialNotesPanel {
                 .addAction("Imprimir PDF", UIHelper.icon("fas-print", 14, UIHelper.ACCENT_BLUE), this::printDebit)
                 .addAction("Rejeitar", UIHelper.icon("fas-times", 14, UIHelper.REJECTED_RED), this::rejectDebit)
                 .addAction("Aprovar", UIHelper.icon("fas-check", 14, UIHelper.APPROVED_GREEN), this::approveDebit);
+        SelfApprovalGuard.bind(debitTable, row -> CommercialNotesOperationsCoordinator.creatorIfPending(debitNotes.get(row)), more.actionsNamed("Rejeitar", "Aprovar"));
         return buildTab("Notas de Débito", debitTable,
                 new String[]{"FREIGHT", "SURCHARGE", "CORRECTION", "OTHER"}, 4, 6,
                 UIHelper.createRefreshButton(this::loadDebits), more, create);

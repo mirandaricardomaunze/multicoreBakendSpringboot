@@ -352,6 +352,7 @@ public class StockPanel extends JPanel {
         transferTable = new JTable(transferModel);
         UIHelper.styleTable(transferTable);
         transferTable.getColumnModel().getColumn(7).setCellRenderer(TableCellRenderers.status());
+        SelfApprovalGuard.bind(transferTable, transferActions::creatorWhileUndecided, transferMenu.actionsNamed("Aprovar", "Rejeitar"));
         JScrollPane transferScroll = new JScrollPane(transferTable);
         UIHelper.styleScrollPane(transferScroll);
 

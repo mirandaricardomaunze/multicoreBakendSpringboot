@@ -61,8 +61,21 @@ sempre**, como já estava decidido no projecto.
    de entrega, transferências de stock, quebras de stock, medições de granel, aprovações genéricas (compras),
    recibos de salário, prémios de desempenho, devoluções de IRPS e documentos do assistente de IA. Um documento
    aprovável novo entra na regra sem a alterar (implementa a mesma porta).
+   - Na fila de aprovações, um tipo que não expõe o documento (despesas, faturas, crédito e, no futuro, compras) usa
+     o criador do pedido, que nasce com o documento. Hoje nenhuma compra passa pela fila.
+   - A devolução de IRPS é calculada a partir de um recibo de salário: conta o criador desse recibo.
+   - Prémios e documentos do assistente de IA continuam a ser decididos só pelo Administrador, incluindo os que ele
+     próprio criou.
 4. **Registo.** A auditoria de cada aprovação grava quem criou e quem aprovou.
-5. **Ecrã (web e desktop):** quando o utilizador é o criador e não é Administrador, o botão de aprovar aparece
+5. **Operações que criam e aprovam no mesmo passo** (decisão do responsável, 2026-12-27):
+   - **Ficam pendentes** para outro Gestor ou um Administrador: a nota de crédito do assistente de devolução de
+     faturas criada por um Gestor (a opção "Aprovação Imediata" deixa de aprovar para o Gestor) e a quebra de stock
+     acima de 2.500 MT registada por um Gestor.
+   - **Continuam num só passo**, com registo na auditoria: a devolução no POS e aplicar ou devolver um sinal, porque
+     a nota de crédito é consequência automática da operação. Estes fluxos não passam pela verificação.
+   - O Administrador continua a fazer tudo num só passo, e as aprovações automáticas por valor (quebras até
+     2.500 MT) ficam como estão.
+6. **Ecrã (web e desktop):** quando o utilizador é o criador e não é Administrador, o botão de aprovar aparece
    desactivado com a explicação "Criado por si: tem de ser aprovado por outro Gestor ou por um Administrador."
 
 ## 4. Registo de recusas (GOAL-023)

@@ -13,6 +13,7 @@ import {
   Button, ConfirmDialog, DataTable, DetailList, Input, Loading, Modal, ReasonDialog, SearchInput, Select, StatusBadge, Tabs, Textarea, type Column, SelectionBar, FilterBar,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useSelfApproval } from '@/hooks/useAccess';
 import { comercialDeliveryGuidesApi } from '@/api/modules/comercialDeliveryGuides';
 import { fmtDateTime, fmtMoney, fmtNumber } from '@/lib/format';
 import type { DeliveryGuideDTO, ProductDTO } from '@/contracts/generated';
@@ -51,6 +52,7 @@ function GuidesList({ lookups, focusGuide }: { lookups: CommercialLookups; focus
   const [period, setPeriod] = useState('');
   const manager = useIsManager();
   const [sel, setSel] = useState<DeliveryGuideDTO | null>(null);
+  const ownGuide = useSelfApproval()(sel?.createdBy);
   const [details, setDetails] = useState<number | null>(null);
   const [delivery, setDelivery] = useState<{ kind: 'schedule' | 'confirm' | 'not' | 'return' | 'receive'; guide: DeliveryGuideDTO } | null>(null);
   // "Abrir guia" na agenda: seleccionar a guia na lista (DeliveryAgendaPanel → DeliveryGuidesPanel.select).
@@ -110,8 +112,8 @@ function GuidesList({ lookups, focusGuide }: { lookups: CommercialLookups; focus
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlinePrinter />}
               onClick={() => void sp.print('DELIVERY_GUIDE', sel!.id!, `Guia de remessa ${sel!.guideNumber}`, () => comercialDeliveryGuidesApi.renderDeliveryGuide(sel!.id!), () => void list.refetch())}>Imprimir</Button>
             <Button size="sm" variant="outline" disabled={!sel || s !== 'PENDING_APPROVAL'} icon={<HiOutlineNoSymbol />} onClick={() => setConfirm('cancel')}>Cancelar</Button>
-            <Button size="sm" variant="outline" disabled={!sel || s !== 'PENDING_APPROVAL'} icon={<HiOutlineXMark />} onClick={() => setRejecting(true)}>Rejeitar</Button>
-            <Button size="sm" variant="secondary" disabled={!sel || s !== 'PENDING_APPROVAL'} icon={<HiOutlineCheck />} onClick={() => setConfirm('approve')}>Aprovar</Button>
+            <Button size="sm" variant="outline" disabled={!sel || s !== 'PENDING_APPROVAL'} disabledReason={ownGuide} icon={<HiOutlineXMark />} onClick={() => setRejecting(true)}>Rejeitar</Button>
+            <Button size="sm" variant="secondary" disabled={!sel || s !== 'PENDING_APPROVAL'} disabledReason={ownGuide} icon={<HiOutlineCheck />} onClick={() => setConfirm('approve')}>Aprovar</Button>
             <span className="mx-1 h-5 w-px bg-slate-300 dark:bg-slate-600" />
             <span className="text-xs font-medium text-muted">Entrega:</span>
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlineCalendarDays />} onClick={() => setDelivery({ kind: 'schedule', guide: sel! })}>Agendar entrega</Button>

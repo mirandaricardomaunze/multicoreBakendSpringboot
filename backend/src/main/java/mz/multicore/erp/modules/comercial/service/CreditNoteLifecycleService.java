@@ -4,7 +4,8 @@ import mz.multicore.erp.architecture.events.CreditNoteApprovedEvent;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
-import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.architecture.security.SegregationOfDuties;
+import mz.multicore.erp.modules.audit.service.AuditTrail;
 import mz.multicore.erp.modules.comercial.dto.CreditNoteDTO;
 import mz.multicore.erp.modules.comercial.model.CreditNote;
 import mz.multicore.erp.modules.comercial.model.CreditNoteLine;
@@ -30,7 +31,7 @@ public class CreditNoteLifecycleService {
 
     private final CreditNoteRepository creditNoteRepository;
     private final InventoryService inventoryService;
-    private final AuditLogService auditLogService;
+    private final AuditTrail auditTrail;
     private final ApplicationEventPublisher eventPublisher;
     private final CreditNoteQueryService queryService;
     private final InvoiceRepository invoiceRepository;
@@ -39,21 +40,34 @@ public class CreditNoteLifecycleService {
     public CreditNoteLifecycleService(
             CreditNoteRepository creditNoteRepository,
             InventoryService inventoryService,
-            AuditLogService auditLogService,
+            AuditTrail auditTrail,
             ApplicationEventPublisher eventPublisher,
             CreditNoteQueryService queryService,
             InvoiceRepository invoiceRepository
     ) {
         this.creditNoteRepository = creditNoteRepository;
         this.inventoryService = inventoryService;
-        this.auditLogService = auditLogService;
+        this.auditTrail = auditTrail;
         this.eventPublisher = eventPublisher;
         this.queryService = queryService;
         this.invoiceRepository = invoiceRepository;
     }
 
+    /** Decision on an issued note: never by whoever created it, unless an administrator. */
     @Transactional
     public CreditNoteDTO approve(Long id) {
+        CreditNote note = lockForApproval(id);
+        SegregationOfDuties.requireMayApprove(note, CurrentUserContext.getCurrentUser());
+        return settle(note);
+    }
+
+    /** Note that a single-step operation issues as its consequence: POS return, customer advance (SPEC §3.5). */
+    @Transactional
+    public CreditNoteDTO approveWithinOperation(Long id) {
+        return settle(lockForApproval(id));
+    }
+
+    private CreditNote lockForApproval(Long id) {
         PermissionGuard.requireManagerOrAdmin("aprovar nota de crédito");
         // Lock the invoice before loading the note, so its balance is read fresh and updated by one approval at a time.
         if (invoiceRepository != null) creditNoteRepository.findInvoiceIdByIdAndCompanyId(id, CurrentUserContext.getCurrentCompanyId())
@@ -65,7 +79,10 @@ public class CreditNoteLifecycleService {
             throw new BusinessRuleException("Apenas notas em rascunho ou pendentes podem ser aprovadas.");
         }
         CommercialNoteRules.requireValidInvoice(note.getInvoice());
+        return note;
+    }
 
+    private CreditNoteDTO settle(CreditNote note) {
         // Note proposed by the reception of an on-site return: the stock has already come back (ENTREGAS_AGENDA_PROVA_SPEC §3.3).
         if (note.getReason() == CreditNoteReason.RETURN && !note.isStockAlreadyReturned()) {
             returnStockForApprovedNote(note);
@@ -90,7 +107,7 @@ public class CreditNoteLifecycleService {
                     saved.getTaxAmount(), saved.getTotalAmount(), returnedCost,
                     CommercialNoteRules.warehouseIdOf(saved.getWarehouse(), saved.getInvoice())));
         }
-        auditLogService.logCurrent("CREDIT_NOTE_APPROVE", "Nota de crédito " + saved.getNoteNumber() + " aprovada.");
+        auditTrail.recordApproval("CREDIT_NOTE_APPROVE", "Nota de crédito " + saved.getNoteNumber() + " aprovada.", saved);
         return queryService.toDTO(saved);
     }
 
@@ -103,12 +120,13 @@ public class CreditNoteLifecycleService {
             throw new BusinessRuleException("Uma nota já aprovada não pode ser rejeitada — emita uma nota de débito para reverter.");
         }
         CommercialNoteRules.requirePending(note.getStatus());
+        SegregationOfDuties.requireMayApprove(note, CurrentUserContext.getCurrentUser());
         note.setStatus(NoteStatus.REJECTED);
         note.setRejectionReason(rejectionReason);
         note.setApprovedBy(CurrentUserContext.getUsername());
         note.setApprovedAt(LocalDateTime.now());
         CreditNote saved = creditNoteRepository.save(note);
-        auditLogService.logCurrent("CREDIT_NOTE_REJECT",
+        auditTrail.logCurrent("CREDIT_NOTE_REJECT",
                 "Nota de crédito " + saved.getNoteNumber() + " rejeitada. Motivo: " + rejectionReason);
         return queryService.toDTO(saved);
     }
@@ -124,7 +142,7 @@ public class CreditNoteLifecycleService {
         CommercialNoteRules.requirePending(note.getStatus());
         note.setStatus(NoteStatus.CANCELLED);
         CreditNote saved = creditNoteRepository.save(note);
-        auditLogService.logCurrent("CREDIT_NOTE_CANCEL", "Nota de crédito " + saved.getNoteNumber() + " cancelada.");
+        auditTrail.logCurrent("CREDIT_NOTE_CANCEL", "Nota de crédito " + saved.getNoteNumber() + " cancelada.");
         return queryService.toDTO(saved);
     }
 
@@ -138,15 +156,8 @@ public class CreditNoteLifecycleService {
                 note.getInvoice() != null ? note.getInvoice().getInvoiceNumber() : "—");
 
         for (CreditNoteLine line : note.getLines()) {
-            inventoryService.registerMovement(
-                    line.getProduct(),
-                    warehouse,
-                    line.getQuantity(),
-                    "RETURN",
-                    line.getBatchNumber(),
-                    null,
-                    description
-            );
+            inventoryService.registerMovement(line.getProduct(), warehouse, line.getQuantity(), "RETURN",
+                    line.getBatchNumber(), null, description);
         }
     }
 }

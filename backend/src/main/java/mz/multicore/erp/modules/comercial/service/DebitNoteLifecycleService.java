@@ -3,7 +3,8 @@ package mz.multicore.erp.modules.comercial.service;
 import mz.multicore.erp.architecture.events.DebitNoteApprovedEvent;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
-import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.architecture.security.SegregationOfDuties;
+import mz.multicore.erp.modules.audit.service.AuditTrail;
 import mz.multicore.erp.modules.comercial.dto.CreateDebitNoteRequest;
 import mz.multicore.erp.modules.comercial.dto.DebitNoteDTO;
 import mz.multicore.erp.modules.comercial.model.DebitNote;
@@ -29,7 +30,7 @@ public class DebitNoteLifecycleService {
     private final DebitNoteRepository debitNoteRepository;
     private final InvoiceRepository invoiceRepository;
     private final DocumentNumberService documentNumberService;
-    private final AuditLogService auditLogService;
+    private final AuditTrail auditTrail;
     private final ApplicationEventPublisher eventPublisher;
     private final DebitNoteQueryService queryService;
     private final mz.multicore.erp.modules.fiscal.service.TaxRateLookup taxRateLookup;
@@ -37,7 +38,7 @@ public class DebitNoteLifecycleService {
     public DebitNoteLifecycleService(DebitNoteRepository debitNoteRepository,
                                      InvoiceRepository invoiceRepository,
                                      DocumentNumberService documentNumberService,
-                                     AuditLogService auditLogService,
+                                     AuditTrail auditTrail,
                                      ApplicationEventPublisher eventPublisher,
                                      DebitNoteQueryService queryService,
                                      @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -45,7 +46,7 @@ public class DebitNoteLifecycleService {
         this.debitNoteRepository = debitNoteRepository;
         this.invoiceRepository = invoiceRepository;
         this.documentNumberService = documentNumberService;
-        this.auditLogService = auditLogService;
+        this.auditTrail = auditTrail;
         this.eventPublisher = eventPublisher;
         this.queryService = queryService;
         this.taxRateLookup = taxRateLookup;
@@ -91,6 +92,7 @@ public class DebitNoteLifecycleService {
             throw new BusinessRuleException("Apenas notas em rascunho ou pendentes podem ser aprovadas.");
         }
         CommercialNoteRules.requireValidInvoice(note.getInvoice());
+        SegregationOfDuties.requireMayApprove(note, CurrentUserContext.getCurrentUser());
         note.setStatus(NoteStatus.APPROVED);
         note.setApprovedBy(CurrentUserContext.getUsername());
         note.setApprovedAt(LocalDateTime.now());
@@ -101,8 +103,7 @@ public class DebitNoteLifecycleService {
                 saved.getIssueDate().toLocalDate(), saved.getTotalBeforeTax(),
                 saved.getTaxAmount(), saved.getTotalAmount(),
                 CommercialNoteRules.warehouseIdOf(null, saved.getInvoice())));
-        auditLogService.logCurrent("DEBIT_NOTE_APPROVE",
-                "Nota de débito " + saved.getNoteNumber() + " aprovada.");
+        auditTrail.recordApproval("DEBIT_NOTE_APPROVE", "Nota de débito " + saved.getNoteNumber() + " aprovada.", saved);
         return queryService.toDTO(saved);
     }
 
@@ -113,12 +114,13 @@ public class DebitNoteLifecycleService {
             throw new BusinessRuleException("Notas aprovadas não podem ser rejeitadas.");
         }
         CommercialNoteRules.requirePending(note.getStatus());
+        SegregationOfDuties.requireMayApprove(note, CurrentUserContext.getCurrentUser());
         note.setStatus(NoteStatus.REJECTED);
         note.setRejectionReason(rejectionReason);
         note.setApprovedBy(CurrentUserContext.getUsername());
         note.setApprovedAt(LocalDateTime.now());
         DebitNote saved = debitNoteRepository.save(note);
-        auditLogService.logCurrent("DEBIT_NOTE_REJECT",
+        auditTrail.logCurrent("DEBIT_NOTE_REJECT",
                 "Nota de débito " + saved.getNoteNumber() + " rejeitada. Motivo: " + rejectionReason);
         return queryService.toDTO(saved);
     }
@@ -132,7 +134,7 @@ public class DebitNoteLifecycleService {
         CommercialNoteRules.requirePending(note.getStatus());
         note.setStatus(NoteStatus.CANCELLED);
         DebitNote saved = debitNoteRepository.save(note);
-        auditLogService.logCurrent("DEBIT_NOTE_CANCEL",
+        auditTrail.logCurrent("DEBIT_NOTE_CANCEL",
                 "Nota de débito " + saved.getNoteNumber() + " cancelada.");
         return queryService.toDTO(saved);
     }

@@ -97,6 +97,8 @@ public class BonusTab extends JPanel {
         table = new JTable(tableModel);
         UIHelper.styleTable(table);
         UIHelper.ensureHeadersFit(table);
+        SelfApprovalGuard.bind(table, row -> loadedBonuses.get(row).status() == BonusStatus.PAID
+                ? null : loadedBonuses.get(row).createdBy(), btnApprove);
 
         TableQuickPeekController.install(table, card, (peek, mr) -> {
             int row = mr; // the controller already delivers the model row

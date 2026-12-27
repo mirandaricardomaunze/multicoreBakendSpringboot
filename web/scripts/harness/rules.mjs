@@ -47,7 +47,7 @@ export const RULES = [
   {
     id: 'DRY-01', spec: ARQ, title: 'Ajudas canónicas definidas uma só vez (permissões, números, período, filtros, abas, menus)',
     check({ files, report }) {
-      const CANON = { useIsAdmin: 'hooks/useAccess.ts', useIsManager: 'hooks/useAccess.ts', useCompanyId: 'hooks/useAccess.ts', useIsSeller: 'hooks/useAccess.ts',
+      const CANON = { useIsAdmin: 'hooks/useAccess.ts', useIsManager: 'hooks/useAccess.ts', useCompanyId: 'hooks/useAccess.ts', useIsSeller: 'hooks/useAccess.ts', useSelfApproval: 'hooks/useAccess.ts',
         toNum: 'lib/number.ts', round2: 'lib/number.ts', inPeriod: 'lib/period.ts', periodRange: 'lib/period.ts', matchesPeriod: 'lib/period.ts', PERIOD_OPTIONS: 'lib/period.ts',
         FilterBar: 'components/ui/filters.tsx', Tabs: 'components/ui/tabs.tsx', Modal: 'components/ui/dialogs.tsx', ActionMenu: 'components/ui/menu.tsx', DataTable: 'components/ui/table.tsx' };
       for (const f of files) {
@@ -229,6 +229,39 @@ export const RULES = [
           const w = word(m[1]);
           if (!verbs.has(w) && !VALUES.has(w) && /[a-z]/.test(w)) report(this, f, lineAt(f, m.index), `botão "${m[1].trim()}" sem ícone — dar icon ou juntar "${w}" a buttonIcons.tsx`);
         }
+      }
+    },
+  },
+  {
+    id: 'SD-UI-01', spec: 'docs/PERMISSOES_PROFISSIONAIS_SPEC.md', title: 'Aprovar e rejeitar ficam desactivados, com a explicação, para quem criou o documento (disabledReason + useSelfApproval)',
+    check({ ts, files, report }) {
+      const REASON = 'Criado por si: tem de ser aprovado por outro Gestor ou por um Administrador.';
+      const HOME = 'hooks/useAccess.ts';
+      const DECISION = /^(Aprovar|Rejeitar)\b/;
+      for (const f of files) {
+        if (f.rel === HOME && !f.text.includes(REASON)) report(this, f, 0, `falta a explicação da SPEC §3.6: "${REASON}"`);
+        if (f.rel !== HOME && f.text.includes('Criado por si:')) report(this, f, 0, `explicação repetida — usar useSelfApproval de src/${HOME}`);
+        // The kit must keep the explanation reachable: a tooltip on the button and a line in the menus.
+        if (/^components\/ui\/(button|menu)\.tsx$/.test(f.rel) && !/\bdisabledReason\b/.test(f.text)) report(this, f, 0, 'o kit deixou de mostrar disabledReason');
+        if (!/^(pages|components\/domain)\//.test(f.rel) || !f.rel.endsWith('.tsx')) continue;
+        const literals = (n) => (ts.isJsxText(n) || ts.isStringLiteralLike(n) ? [n.text.trim()] : n.getChildren().flatMap(literals));
+        const missing = (n, label) => report(this, f, lineAt(f, n.getStart()), `"${label}" sem disabledReason — quem criou o documento não o decide`);
+        const visit = (n) => {
+          if ((ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n)) && (n.openingElement ?? n).tagName.getText() === 'Button') {
+            const attrs = (n.openingElement ?? n).attributes.properties;
+            const attr = (name) => attrs.find((a) => a.name?.getText() === name);
+            const texts = [...(n.children ?? []).flatMap(literals), ...(attr('title')?.initializer ? literals(attr('title').initializer) : [])];
+            const label = texts.find((t) => DECISION.test(t));
+            if (label && !attr('disabledReason')) missing(n, label);
+          }
+          if (ts.isObjectLiteralExpression(n)) {
+            const prop = (name) => n.properties.find((p) => p.name?.getText() === name);
+            const label = prop('label')?.initializer;
+            if (label && ts.isStringLiteralLike(label) && DECISION.test(label.text) && prop('onClick') && !prop('disabledReason')) missing(n, label.text);
+          }
+          ts.forEachChild(n, visit);
+        };
+        visit(f.ast());
       }
     },
   },

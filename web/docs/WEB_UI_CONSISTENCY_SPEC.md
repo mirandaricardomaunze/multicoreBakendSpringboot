@@ -44,6 +44,11 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
   inactiva. Continua fora das linhas (2026-12-25: quase tudo obrigava a abrir o menu). Nas tabelas sem selecção
   própria é automático: o primeiro botão `primary`/`success` activo da coluna de acções da linha seleccionada (Pagar,
   Receber, Encomendar, Faturar) fica à vista ao lado de "Acções ▾" e sai do menu.
+- **SD-UI-01** Uma acção que o utilizador não pode fazer por uma razão que ele deve conhecer leva `disabledReason`: o
+  `Button` fica inactivo com a razão como dica, e no menu "Acções" a razão aparece por baixo do texto. Aprovar e
+  rejeitar usam sempre `disabledReason={selfApproval(criador)}` (`useSelfApproval`, `hooks/useAccess.ts`), porque quem
+  criou o documento não o decide (`docs/PERMISSOES_PROFISSIONAIS_SPEC.md` §3.6). `disabled` fica para "não se aplica"
+  (nada seleccionado, outro estado) e, nesse caso, a razão não aparece.
 - Destrutivas a vermelho com verbo explícito; confirmação com `ConfirmDialog`/`ReasonDialog`.
 - **UI-02** Nunca `window.confirm/alert/prompt`.
 

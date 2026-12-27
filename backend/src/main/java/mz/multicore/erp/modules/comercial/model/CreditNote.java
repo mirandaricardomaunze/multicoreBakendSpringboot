@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.comercial.model;
 
 import mz.multicore.erp.architecture.BaseEntity;
+import mz.multicore.erp.architecture.security.ApprovableDocument;
 import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.inventory.model.Warehouse;
 import jakarta.persistence.*;
@@ -17,7 +18,7 @@ import java.util.List;
         name = "uk_credit_notes_company_number", columnNames = {"company_id", "note_number"}))
 @Getter
 @Setter
-public class CreditNote extends BaseEntity {
+public class CreditNote extends BaseEntity implements ApprovableDocument {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

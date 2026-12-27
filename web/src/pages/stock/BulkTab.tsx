@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { HiOutlineCheck, HiOutlineCog6Tooth, HiOutlinePlus, HiOutlineXMark } from 'react-icons/hi2';
 import { Badge, Button, ConfirmDialog, DataTable, Input, Modal, ReasonDialog, Select } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useSelfApproval } from '@/hooks/useAccess';
 import { stockBulkApi } from '@/api/modules/stockBulk';
 import type { BulkMeasurementDTO, BulkMeasurementMethod, BulkMeasurementRequest } from '@/contracts/generated';
 import { fmtDateTime, fmtNumber, fmtPercent } from '@/lib/format';
@@ -17,6 +18,7 @@ const tone = (s?: string | null) => (s === 'PENDING_APPROVAL' ? 'amber' : s === 
 export default function BulkTab() {
   const companyId = useCompanyId();
   const manager = useIsManager();
+  const selfApproval = useSelfApproval();
   const settings = useApi(['stock', 'bulk', 'settings'], () => stockBulkApi.settings(companyId), { enabled: companyId > 0 });
   const q = useApi(['stock', 'bulk', 'measurements'], () => stockBulkApi.measurements(companyId), { enabled: companyId > 0 });
   const [status, setStatus] = useState('');
@@ -56,8 +58,8 @@ export default function BulkTab() {
           { key: 'status', header: 'Estado', render: (m) => <Badge tone={tone(m.status)}>{m.statusLabel ?? m.status}</Badge> },
           { key: 'a', header: '', sortable: false, render: (m) => m.status === 'PENDING_APPROVAL' && manager && (
             <div className="flex gap-1">
-              <Button size="xs" variant="success" icon={<HiOutlineCheck />} onClick={() => setApproving(m)}>Aprovar</Button>
-              <Button size="xs" variant="danger" icon={<HiOutlineXMark />} onClick={() => setRejecting(m)}>Rejeitar</Button>
+              <Button size="xs" variant="success" icon={<HiOutlineCheck />} disabledReason={selfApproval(m.measuredBy)} onClick={() => setApproving(m)}>Aprovar</Button>
+              <Button size="xs" variant="danger" icon={<HiOutlineXMark />} disabledReason={selfApproval(m.measuredBy)} onClick={() => setRejecting(m)}>Rejeitar</Button>
             </div>
           ) },
         ]} />

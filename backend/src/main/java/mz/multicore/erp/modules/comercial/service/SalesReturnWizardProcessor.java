@@ -3,6 +3,7 @@ package mz.multicore.erp.modules.comercial.service;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.security.SegregationOfDuties;
 import mz.multicore.erp.modules.comercial.dto.CreateCreditNoteLineRequest;
 import mz.multicore.erp.modules.comercial.dto.CreateCreditNoteRequest;
 import mz.multicore.erp.modules.comercial.dto.CreditNoteDTO;
@@ -97,16 +98,16 @@ public class SalesReturnWizardProcessor {
         );
 
         CreditNoteDTO finalNote = creditNoteService.create(createRequest);
-        if (request.autoApprove()) {
-            try {
-                finalNote = creditNoteService.approve(finalNote.id());
-            } catch (Exception ignored) {}
-        }
+        boolean approvedNow = request.autoApprove()
+                && SegregationOfDuties.mayApprove(CurrentUserContext.getUsername(), CurrentUserContext.getCurrentUser());
+        if (approvedNow) finalNote = creditNoteService.approve(finalNote.id());
 
         return new SalesReturnWizardResultDTO(
                 finalNote.id(), finalNote.noteNumber(), invoice.getId(), invoice.getInvoiceNumber(),
                 finalNote.status(), finalNote.totalAmount(), restockedCount, LocalDateTime.now(),
-                "Nota de Crédito " + finalNote.noteNumber() + " processada com sucesso."
+                "Nota de Crédito " + finalNote.noteNumber() + " da fatura " + invoice.getInvoiceNumber() + (approvedNow
+                        ? " emitida e aprovada."
+                        : " emitida. Falta ser aprovada por outro Gestor ou por um Administrador.")
         );
     }
 }

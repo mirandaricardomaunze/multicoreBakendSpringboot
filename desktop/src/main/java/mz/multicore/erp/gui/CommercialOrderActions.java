@@ -5,6 +5,7 @@ import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.PrintApiClient;
 import mz.multicore.erp.desktop.client.ProductionApiClient;
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.commercial.CommercialProductionOrderDialog;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -61,7 +62,7 @@ final class CommercialOrderActions {
 
         if (!"SEPARATED".equalsIgnoreCase(statusStr) && !(!"PENDING".equalsIgnoreCase(statusStr) ? false : !kind.usesSeparationFlow())) {
             if ("PENDING_APPROVAL".equalsIgnoreCase(statusStr)) {
-                boolean choice = ModernMessageDialog.confirm(
+                boolean choice = selfApprovalReason(panel, orderId) != null || ModernMessageDialog.confirm(
                         SwingUtilities.getWindowAncestor(panel),
                         FeedbackType.INFO,
                         "Aprovação de Encomenda Pendente",
@@ -109,7 +110,19 @@ final class CommercialOrderActions {
         }, error -> panel.showCommercialError("faturar encomenda", error));
     }
 
+    private static String selfApprovalReason(ComercialPanel panel, Long orderId) {
+        OrderDTO order = CommercialOrderOperations.findCachedOrder(panel, orderId);
+        return order == null ? null : SignedInUser.selfApprovalReason(order.createdBy());
+    }
+
     static void promptApproveOrRejectOrder(ComercialPanel panel, Long orderId, String orderNum) {
+        String blocked = selfApprovalReason(panel, orderId);
+        if (blocked != null) {
+            ModernMessageDialog.showBlocked(panel, "Aprovação de Encomenda — " + orderNum,
+                    "A encomenda " + orderNum + " está à espera de aprovação antes de ser separada e faturada.",
+                    "Aprovar Encomenda", blocked);
+            return;
+        }
         boolean approveChoice = ModernMessageDialog.confirm(
                 SwingUtilities.getWindowAncestor(panel),
                 FeedbackType.INFO,

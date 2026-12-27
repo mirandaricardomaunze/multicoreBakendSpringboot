@@ -2,6 +2,7 @@ package mz.multicore.erp.modules.comercial.model;
 
 import mz.multicore.erp.architecture.BaseEntity;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.security.ApprovableDocument;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -25,7 +26,7 @@ import java.util.Optional;
 @EntityListeners({OrderStatusChangePublisher.class, OrderReservationWatcher.class})
 @Getter
 @Setter
-public class Order extends BaseEntity {
+public class Order extends BaseEntity implements ApprovableDocument {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -3,7 +3,8 @@ package mz.multicore.erp.modules.hr.service;
 import mz.multicore.erp.architecture.events.PayslipPaidEvent;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
-import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.architecture.security.SegregationOfDuties;
+import mz.multicore.erp.modules.audit.service.AuditTrail;
 import mz.multicore.erp.modules.financeira.service.FinanceService;
 import mz.multicore.erp.modules.hr.dto.PayslipDTO;
 import mz.multicore.erp.modules.hr.model.Employee;
@@ -26,7 +27,7 @@ public class HrPayslipLifecycleService {
 
     private final PayslipRepository payslipRepository;
     private final HrAccessGuard guard;
-    private final AuditLogService auditLogService;
+    private final AuditTrail auditTrail;
     private final FinanceService financeService;
     private final PayrollLiabilityService payrollLiabilityService;
     private final PayrollDeductionService payrollDeductionService;
@@ -36,7 +37,7 @@ public class HrPayslipLifecycleService {
     public HrPayslipLifecycleService(
             PayslipRepository payslipRepository,
             HrAccessGuard guard,
-            AuditLogService auditLogService,
+            AuditTrail auditTrail,
             @Lazy FinanceService financeService,
             @Lazy PayrollLiabilityService payrollLiabilityService,
             @Lazy PayrollDeductionService payrollDeductionService,
@@ -45,7 +46,7 @@ public class HrPayslipLifecycleService {
     ) {
         this.payslipRepository = payslipRepository;
         this.guard = guard;
-        this.auditLogService = auditLogService;
+        this.auditTrail = auditTrail;
         this.financeService = financeService;
         this.payrollLiabilityService = payrollLiabilityService;
         this.payrollDeductionService = payrollDeductionService;
@@ -54,19 +55,15 @@ public class HrPayslipLifecycleService {
     }
 
     public PayslipDTO approvePayslip(Long id) {
-        guard.ensureHrManager();
-        Payslip p = payslipRepository.findByIdWithEmployeeAndCompanyId(id, guard.currentCompanyId())
-                .orElseThrow(() -> new BusinessRuleException("Recibo não encontrado."));
-        requirePeriodOpen(p);
+        Payslip p = changeablePayslip(id);
+        SegregationOfDuties.requireMayApprove(p, CurrentUserContext.getCurrentUser());
         if (!"DRAFT".equals(p.getStatus())) {
             throw new BusinessRuleException("Apenas recibos em rascunho podem ser aprovados.");
         }
         p.setStatus("APPROVED");
         Payslip saved = payslipRepository.save(p);
-        auditLogService.logCurrent("PAYSLIP_APPROVE", String.format(
-                "Recibo %s de %s aprovado por %s, líquido %s",
-                saved.getPayslipNumber(), saved.getEmployee().getName(),
-                CurrentUserContext.getUsername(), saved.getNetPay()));
+        auditTrail.recordApproval("PAYSLIP_APPROVE", String.format("Recibo %s de %s aprovado, líquido %s",
+                saved.getPayslipNumber(), saved.getEmployee().getName(), saved.getNetPay()), saved);
         return PayslipMapper.toDTO(saved);
     }
 
@@ -76,10 +73,7 @@ public class HrPayslipLifecycleService {
 
     /** Pays the net salary from the chosen treasury account (bank transfer or cash); none chosen: the cash account. */
     public PayslipDTO markPayslipPaid(Long id, Long financeAccountId) {
-        guard.ensureHrManager();
-        Payslip p = payslipRepository.findByIdWithEmployeeAndCompanyId(id, guard.currentCompanyId())
-                .orElseThrow(() -> new BusinessRuleException("Recibo não encontrado."));
-        requirePeriodOpen(p);
+        Payslip p = changeablePayslip(id);
         if (!"APPROVED".equals(p.getStatus())) {
             throw new BusinessRuleException(
                     "Só se paga um recibo aprovado. Aprove-o primeiro — é a segunda vista sobre os "
@@ -104,17 +98,14 @@ public class HrPayslipLifecycleService {
                 saved.getAbsenceDeduction(), saved.getIrpsDeduction(), saved.getInssDeduction(),
                 saved.getEmployerInss(), saved.getOtherDeductions(), saved.getNetPay(), cash, saved.getIrpsRefund()));
 
-        auditLogService.logCurrent("PAYSLIP_PAID", String.format(
+        auditTrail.logCurrent("PAYSLIP_PAID", String.format(
                 "Recibo %s pago a %s, líquido %s",
                 saved.getPayslipNumber(), saved.getEmployee().getName(), saved.getNetPay()));
         return PayslipMapper.toDTO(saved);
     }
 
     public PayslipDTO cancelPayslip(Long id) {
-        guard.ensureHrManager();
-        Payslip p = payslipRepository.findByIdWithEmployeeAndCompanyId(id, guard.currentCompanyId())
-                .orElseThrow(() -> new BusinessRuleException("Recibo não encontrado."));
-        requirePeriodOpen(p);
+        Payslip p = changeablePayslip(id);
         if ("PAID".equals(p.getStatus())) {
             throw new BusinessRuleException("Não é possível cancelar um recibo já pago.");
         }
@@ -126,7 +117,7 @@ public class HrPayslipLifecycleService {
             eventPublisher.publishEvent(new mz.multicore.erp.architecture.events.PayslipCancelledEvent(
                     guard.currentCompanyId(), saved.getId()));
         }
-        auditLogService.logCurrent("PAYSLIP_CANCEL", String.format(
+        auditTrail.logCurrent("PAYSLIP_CANCEL", String.format(
                 "Recibo %s cancelado (%s)", saved.getPayslipNumber(), saved.getEmployee().getName()));
         return PayslipMapper.toDTO(saved);
     }
@@ -150,7 +141,11 @@ public class HrPayslipLifecycleService {
     }
 
     /** FP-05: a closed payroll month refuses approving, paying and cancelling its payslips, not only issuing them. */
-    private void requirePeriodOpen(Payslip payslip) {
+    private Payslip changeablePayslip(Long id) {
+        guard.ensureHrManager();
+        Payslip payslip = payslipRepository.findByIdWithEmployeeAndCompanyId(id, guard.currentCompanyId())
+                .orElseThrow(() -> new BusinessRuleException("Recibo não encontrado."));
         if (payrollPeriodService != null) payrollPeriodService.ensureOpen(payslip.getYear(), payslip.getMonth());
+        return payslip;
     }
 }

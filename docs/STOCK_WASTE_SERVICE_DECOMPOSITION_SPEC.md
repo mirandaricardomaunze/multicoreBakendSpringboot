@@ -14,7 +14,7 @@ A decomposição segregou as responsabilidades em 3 colaboradores especializados
 1. **`StockWasteLifecycleService.java`** (275 linhas $\le 285$):
    - Registo transacional de quebras (`registerWaste`) com idempotência SHA-256 (`wasteFingerprint`).
    - Apuração do custo unitário do artigo (`resolveUnitCost`).
-   - Avaliação da alçada de aprovação (<= 2.500 MZN ou perfil Gerente/Admin -> auto-aprova).
+   - Avaliação da alçada de aprovação (<= 2.500 MZN ou perfil Administrador -> auto-aprova; acima, a quebra de um Gestor fica pendente, PERMISSOES_PROFISSIONAIS_SPEC §3.5).
    - Abate físico de stock (`deductStockForWaste`) e tramitação para aprovação administrativa.
    - Decisão de aprovação ou rejeição (`approveWaste`) com cancelamento de pedidos pendentes e auditoria formal.
 

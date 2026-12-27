@@ -1,8 +1,12 @@
 package mz.multicore.erp.modules.inventory.service;
 
+import mz.multicore.erp.architecture.security.ApprovableDocument;
 import mz.multicore.erp.modules.approvals.service.ApprovalCallback;
+import mz.multicore.erp.modules.inventory.repository.StockTransferRepository;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
+
+import java.util.Optional;
 
 /**
  * Callback of the central approvals workflow for stock transfer notes.
@@ -13,9 +17,17 @@ import org.springframework.stereotype.Component;
 public class StockTransferApprovalCallback implements ApprovalCallback {
 
     private final StockTransferService stockTransferService;
+    private final StockTransferRepository transferRepository;
 
-    public StockTransferApprovalCallback(@Lazy StockTransferService stockTransferService) {
+    public StockTransferApprovalCallback(@Lazy StockTransferService stockTransferService,
+                                         StockTransferRepository transferRepository) {
         this.stockTransferService = stockTransferService;
+        this.transferRepository = transferRepository;
+    }
+
+    @Override
+    public Optional<ApprovableDocument> findApprovable(Long documentId) {
+        return transferRepository.findById(documentId).map(ApprovableDocument.class::cast);
     }
 
     @Override

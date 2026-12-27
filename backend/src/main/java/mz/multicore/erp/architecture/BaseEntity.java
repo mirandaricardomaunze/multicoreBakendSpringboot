@@ -6,6 +6,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import lombok.Getter;
 import lombok.Setter;
+import mz.multicore.erp.architecture.security.CreatorStamp;
 
 import java.time.LocalDateTime;
 
@@ -27,7 +28,7 @@ public abstract class BaseEntity {
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
         if (this.createdBy == null) {
-            this.createdBy = "SYSTEM";
+            this.createdBy = CreatorStamp.current();
         }
     }
 
