@@ -2,6 +2,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Spinner } from './feedback';
+import { defaultButtonIcon } from './buttonIcons';
 
 /* ───────────────────────── Botões e campos ───────────────────────── */
 
@@ -27,11 +28,14 @@ const SIZES: Record<Size, string> = {
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Sem icon, um texto que começa por uma acção conhecida recebe o ícone dela (buttonIcons.tsx); icon={null} tira-o. */
   variant?: Variant; size?: Size; loading?: boolean; icon?: ReactNode;
 }
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size = 'md', loading, icon, className, children, disabled, type = 'button', ...rest }, ref,
+  { variant = 'primary', size = 'md', loading, icon: given, className, children, disabled, type = 'button', ...rest }, ref,
 ) {
+  const Auto = given === undefined && typeof children === 'string' ? defaultButtonIcon(children) : null;
+  const icon = Auto ? <Auto /> : given;
   const iconOnly = !children && !!icon;
   // Com ícone e texto simples, o texto fica marcado (btn-label): numa barra .btn-collapse o telemóvel mostra só o ícone,
   // e o texto continua para leitores de ecrã e como dica (title).
@@ -40,7 +44,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button ref={ref} type={type} disabled={disabled || loading} title={rest.title ?? (label ? String(children) : undefined)}
       className={cn('inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-medium transition-all duration-150',
         'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 disabled:pointer-events-none disabled:opacity-50',
-        VARIANTS[variant], SIZES[size], iconOnly && (size === 'md' || size === 'sm' ? 'w-control px-0' : size === 'xs' ? 'w-7 px-0' : 'w-12 px-0'), className)}
+        VARIANTS[variant], SIZES[size], size === 'xs' && 'btn-xs', iconOnly && 'btn-icon', iconOnly && (size === 'md' || size === 'sm' ? 'w-control px-0' : size === 'xs' ? 'w-7 px-0' : 'w-12 px-0'), className)}
       {...rest}>
       {loading ? <Spinner className="h-4 w-4" /> : icon && <span className="flex shrink-0 items-center [&>svg]:h-[1.1em] [&>svg]:w-[1.1em]">{icon}</span>}
       {label ? <span className="btn-label">{children}</span> : children}

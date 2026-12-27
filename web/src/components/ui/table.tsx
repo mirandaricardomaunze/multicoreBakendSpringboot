@@ -122,7 +122,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, search = true,
   const actionCols = columns.filter((c) => isActionCol(c) && !menuCols.includes(c));
   const shownCols = columns.filter((c) => !menuCols.includes(c));
   const span = shownCols.length;
-  const { box, wideClass } = useWideColumnsFit(shownCols.some((c) => c.wideOnly));
+  const { box, wideClass, cards } = useWideColumnsFit(shownCols.some((c) => c.wideOnly));
   const showTop = search || toolbar || filters || title || rowMenu;
 
   const emptyNode = empty ?? <EmptyState title={q ? 'Nenhum resultado para a pesquisa.' : 'Sem registos.'} description={q ? 'Experimente outro termo ou limpe a pesquisa.' : undefined} />;
@@ -135,13 +135,13 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, search = true,
           {search && <SearchInput value={q} onChange={setQ} placeholder={searchPlaceholder} className="w-full lg:w-72" />}
           {filters && <div className="flex flex-wrap items-end gap-2 [&>*]:min-w-[150px] [&>*]:flex-1 lg:[&>*]:flex-none">{filters}</div>}
           {/* Below lg the bar wraps: the row menu goes first, so it never ends up alone on a line of its own. */}
-          {(toolbar || rowMenu) && <div className="flex flex-wrap items-end gap-2 lg:ml-auto">{toolbar}{rowMenu && <div className="order-first lg:order-none">{rowMenu}</div>}</div>}
+          {(toolbar || rowMenu) && <div className="btn-collapse flex flex-wrap items-end gap-2 lg:ml-auto">{toolbar}{rowMenu && <div className="order-first lg:order-none">{rowMenu}</div>}</div>}
         </div>
       )}
 
       {/* Tabela — md e acima */}
       <div ref={box} className="hidden overflow-x-auto md:block">
-        <table className="min-w-full text-sm">
+        <table className={cn('min-w-full text-sm', cards && 'hidden')}>
           <thead className="sticky top-0 z-[1] bg-thead">
             <tr className="border-b border-hairline">
               {shownCols.map((c) => {
@@ -190,8 +190,8 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, search = true,
         </table>
       </div>
 
-      {/* Lista de cartões — telemóvel */}
-      <div className="md:hidden">
+      {/* Lista de cartões — telemóvel, e tablet quando a tabela não cabe no cartão (tableFit.ts) */}
+      <div className={cn(!cards && 'md:hidden')}>
         {loading ? <Loading rows={4} /> : visible.length === 0 ? emptyNode : (
           <ul className="divide-y divide-hairline">
             {visible.map((row, i) => {

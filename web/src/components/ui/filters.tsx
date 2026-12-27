@@ -12,7 +12,7 @@ export function FilterBar({ children, actions, className }: { children?: ReactNo
   return (
     <div className={cn('grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap [&>.search-field]:col-span-2 [&>input:not([type=date]):not([type=number]):not([type=checkbox])]:col-span-2 [&>*]:min-w-0', className)}>
       {children}
-      {actions && <div className="col-span-2 flex flex-wrap items-end gap-2 sm:ml-auto">{actions}</div>}
+      {actions && <div className="btn-collapse col-span-2 flex flex-wrap items-end gap-2 sm:ml-auto">{actions}</div>}
     </div>
   );
 }
@@ -21,8 +21,8 @@ export function FilterBar({ children, actions, className }: { children?: ReactNo
 export function DateRangeFields({ from, to, onFrom, onTo }: { from: string; to: string; onFrom: (v: string) => void; onTo: (v: string) => void }) {
   return (
     <div className="col-span-2 flex items-end gap-2">
-      <Input type="date" label="De" value={from} onChange={(e) => onFrom(e.target.value)} containerClassName="w-40" />
-      <Input type="date" label="Até" value={to} onChange={(e) => onTo(e.target.value)} containerClassName="w-40" />
+      <Input type="date" label="De" value={from} onChange={(e) => onFrom(e.target.value)} containerClassName="min-w-0 flex-1 sm:w-40 sm:flex-none" />
+      <Input type="date" label="Até" value={to} onChange={(e) => onTo(e.target.value)} containerClassName="min-w-0 flex-1 sm:w-40 sm:flex-none" />
     </div>
   );
 }

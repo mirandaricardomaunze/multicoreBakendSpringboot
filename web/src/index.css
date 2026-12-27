@@ -111,9 +111,10 @@
      inputs ficam lado a lado em vez de cada um ocupar a linha inteira. Especificidade (0,1,0): as utilidades
      w-* / flex-1 continuam a mandar; em flex-col o alinhamento "stretch" continua a dar a largura toda. */
   :where(.flex, .inline-flex) > .field:where(select, input:not([type=checkbox]):not([type=radio])) { width: auto; min-width: 9rem; }
-  /* Telemóvel: os campos de uma linha que quebra crescem e dividem a linha por igual (dois por linha). */
-  @media (max-width: 639px) {
-    :where(.flex-wrap) > .field:where(select, input:not([type=checkbox]):not([type=radio])) { flex: 1 1 10rem; }
+  /* Telemóvel e tablet: os campos de uma linha que quebra (com ou sem rótulo) crescem e dividem a linha por igual,
+     em vez de cada um ter a largura do seu texto e ficarem uns grandes e outros pequenos. */
+  @media (max-width: 1023px) {
+    :where(.flex-wrap) > :is(.field:where(select, input:not([type=checkbox]):not([type=radio])), div:has(> .field:where(select, input:not([type=checkbox]):not([type=radio])))) { flex: 1 1 10rem; }
   }
   /* Formulário canónico (WEB_UI_CONSISTENCY_SPEC §6): uma grelha de colunas iguais que se ajusta ao espaço —
      uma coluna no telemóvel, duas no tablet, três a cinco no desktop. Todos os campos simples têm a mesma largura
@@ -133,6 +134,12 @@
     .btn-collapse button:has(> .btn-label) { width: var(--control-h, 2.5rem); padding-left: 0; padding-right: 0; gap: 0; }
     .btn-collapse button > .btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .btn-collapse button:has(> .btn-label) > span:first-child > svg { width: 1.25rem; height: 1.25rem; }
+  }
+  /* Telemóvel e tablet (ecrã estreito ou dedo): os botões pequenos (xs) ganham a altura do campo, para que botões,
+     selects e inputs de uma barra fiquem todos do mesmo tamanho e sejam fáceis de tocar. */
+  @media (max-width: 1023px), (pointer: coarse) {
+    .btn-xs { height: var(--control-h); padding-left: 0.75rem; padding-right: 0.75rem; font-size: 13px; }
+    .btn-xs.btn-icon { width: var(--control-h); padding-left: 0; padding-right: 0; }
   }
   .card { @apply rounded-card border border-hairline bg-surface shadow-card; }
   .tabular { font-variant-numeric: tabular-nums; }

@@ -214,11 +214,8 @@ public class ModernButton extends JButton {
         return d == null ? pref : new Dimension(Math.max(d.width, pref.width), Math.max(d.height, pref.height));
     }
 
-    @Override
-    public void removeNotify() {
-        super.removeNotify();
-        if (hoverTimer != null && hoverTimer.isRunning()) hoverTimer.stop();
-    }
+    @Override public void addNotify() { super.addNotify(); ButtonIconDefaults.applyTo(this); } // icon from the action verb
+    @Override public void removeNotify() { super.removeNotify(); if (hoverTimer != null && hoverTimer.isRunning()) hoverTimer.stop(); }
 
     @Override
     protected void paintComponent(Graphics g) {
