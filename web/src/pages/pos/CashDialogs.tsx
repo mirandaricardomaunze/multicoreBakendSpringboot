@@ -9,7 +9,7 @@ import { Badge, Button, DataTable, Input, Modal, Select, Textarea, type Column }
 import { useAction, useApi } from '@/hooks/api';
 import { errorText } from '@/api/http';
 import { posApi } from '@/api/modules/pos';
-import type { PosSessionSummaryDTO, PosZReportDTO, ShiftReconciliationDTO, TillSessionDTO, TreasuryAccountDTO } from '@/contracts/generated';
+import type { PosSessionSummaryDTO, PosZReportDTO, ShiftReconciliationDTO, TillSessionDTO, PosPaymentAccountDTO } from '@/contracts/generated';
 import { fmtDateTime, fmtMoney } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { parseDecimal } from './cart';
@@ -156,7 +156,7 @@ function DiffLabel({ diff, exact = 'Caixa Bate Certo' }: { diff: number; exact?:
 /* ───────────────────────── Fecho cego ───────────────────────── */
 
 export function BlindCloseDialog({ open, onClose, session, accounts, onClosed }: {
-  open: boolean; onClose: () => void; session: TillSessionDTO | null; accounts: TreasuryAccountDTO[]; onClosed: () => void;
+  open: boolean; onClose: () => void; session: TillSessionDTO | null; accounts: PosPaymentAccountDTO[]; onClosed: () => void;
 }) {
   const [b, setB] = useState<Breakdown>(emptyBreakdown);
   const [notes, setNotes] = useState('');

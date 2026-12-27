@@ -4389,6 +4389,13 @@ export interface POSCheckoutRequest {
 export type PosContingencyStatus = 'PENDING_SYNC' | 'SYNCED' | 'REVISION_NEEDED';
 export const PosContingencyStatusValues = ['PENDING_SYNC', 'SYNCED', 'REVISION_NEEDED'] as const;
 
+/** mz/multicore/erp/modules/pos/dto/PosPaymentAccountDTO.java */
+export interface PosPaymentAccountDTO {
+  id?: number | null;
+  name?: string | null;
+  accountType?: TreasuryAccountType | null;
+}
+
 /** mz/multicore/erp/modules/pos/dto/PosPaymentRequest.java */
 export interface PosPaymentRequest {
   method?: string | null;

@@ -85,6 +85,21 @@ class SellerPermissionsHttpScenarioTest {
         board.get("lots").forEach(l -> assertThat(l.get("costValue").isNull()).isTrue());
     }
 
+    @Test
+    void aSellerSellsAtThePosWithTheAccountNamesButNoBalances() throws Exception {
+        String token = login("joao");
+        JsonNode accounts = read(call(get("/api/pos/payment-accounts"), token));
+        assertThat(accounts.size()).as("the seller can pick where a card or M-Pesa payment goes").isPositive();
+        accounts.forEach(a -> {
+            assertThat(a.get("name").asText()).isNotBlank();
+            assertThat(a.has("balance")).as("no balances for a seller").isFalse();
+        });
+
+        read(call(get("/api/comercial/pos-sales/summary?companyId=" + companyId()), token));
+        read(call(get("/api/comercial/pos-sales/page?companyId=" + companyId()), token));
+        assertThat(call(get("/api/finance/accounts"), token).getResponse().getStatus()).isEqualTo(403);
+    }
+
     private void setJoaoRole(String role) {
         jdbc.update("update app_user_companies set role = ? where company_id = ? and user_id = "
                 + "(select id from app_users where username = 'joao')", role, companyId());

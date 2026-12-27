@@ -199,6 +199,10 @@ public final class ApiRolePolicy {
             }
             return seller;
         }
+        if (matches(uri, "/api/comercial/pos-sales")) {
+            // The POS sales list and its day totals (no costs): the seller's own counter screen.
+            return "GET".equalsIgnoreCase(method) ? seller : manager;
+        }
         if (matches(uri, "/api/comercial/invoices")) {
             return "GET".equalsIgnoreCase(method) ? seller : manager;
         }

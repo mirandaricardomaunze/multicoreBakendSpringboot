@@ -10,7 +10,7 @@ import type {
   OpenSessionRequest, PageResponse, POSCatalogItemDTO, POSCheckoutRequest, PosPaymentRequest, POSReturnRequest,
   POSReturnResultDTO, POSSalesSummaryDTO, PosSalePaymentSummaryDTO, PosSessionSummaryDTO, PosZReportDTO, ProductDTO,
   QuotationDTO, ReprintAuthorizationRequest, ResolvedPriceDTO, SensitiveDocumentType, ShiftHandoverRequest,
-  ShiftReconciliationDTO, StoreVoucherDTO, TillMovementDTO, TillSessionDTO, TreasuryAccountDTO, UnitBarcodeItemDTO,
+  ShiftReconciliationDTO, StoreVoucherDTO, TillMovementDTO, TillSessionDTO, PosPaymentAccountDTO, UnitBarcodeItemDTO,
   WarehouseDTO,
   Request as DiscountAuthorizationRequest, Response as DiscountAuthorizationResponse,
 } from '@/contracts/generated';
@@ -69,7 +69,8 @@ export const posApi = {
 
   // ── Armazéns e contas (InventoryApiClient / FinanceApiClient) ──────────
   getSalesWarehousesByCompany: (companyId: number) => http.get<WarehouseDTO[]>('/api/inventory/warehouses/sales', { query: { companyId } }),
-  getAllAccounts: () => http.get<TreasuryAccountDTO[]>('/api/finance/accounts'),
+  // Name and type only, for every sales role: the balances stay in Finanças (management).
+  getAllAccounts: () => http.get<PosPaymentAccountDTO[]>('/api/pos/payment-accounts'),
 
   // ── Promoções, preços por sector e unidades ─────────────────────────────
   bestPromotion: async (companyId: number, productId: number, categoryId: number | null | undefined, quantity: number) =>
