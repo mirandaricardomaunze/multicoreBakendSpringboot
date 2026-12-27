@@ -54,7 +54,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             }
             // A portal token only opens the portal routes (PORTAL_GESTOR_SPEC §3.2, PG-05).
             if (session.portal() && !PortalTokenScope.allows(RequestPaths.withinApplication(request))) {
-                response.sendError(HttpServletResponse.SC_FORBIDDEN, PortalTokenScope.OUT_OF_SCOPE_MESSAGE);
+                JsonErrorResponses.refuse(response, HttpServletResponse.SC_FORBIDDEN, PortalTokenScope.OUT_OF_SCOPE_MESSAGE);
                 return;
             }
             var authentication = new UsernamePasswordAuthenticationToken(

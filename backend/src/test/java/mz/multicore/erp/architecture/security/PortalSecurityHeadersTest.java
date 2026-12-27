@@ -83,7 +83,7 @@ class PortalSecurityHeadersTest {
             MockHttpServletResponse response = run(filter, path, false, null);
 
             assertThat(response.getStatus()).as(path).isEqualTo(403);
-            assertThat(response.getErrorMessage()).as(path).isEqualTo(PortalHttpsOnlyFilter.HTTPS_REQUIRED_MESSAGE);
+            assertThat(response.getContentAsString()).as(path).contains(PortalHttpsOnlyFilter.HTTPS_REQUIRED_MESSAGE);
         }
         assertThat(run(filter, "/portal/index.html", false, "http").getStatus()).isEqualTo(403);
     }

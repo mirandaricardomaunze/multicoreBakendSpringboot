@@ -57,6 +57,16 @@ class DesktopSellerRoleHarnessTest {
     }
 
     @Test
+    @DisplayName("SV-55: o vendedor abre todos os modulos que o seu menu mostra (antes o clique nao fazia nada)")
+    void sellerOpensEverySectorModuleOfItsMenu() {
+        for (String card : new String[] {SectorModules.PICKUPS, SectorModules.PROJECTS, SectorModules.BUTCHERY,
+                SectorModules.EXPIRY, SectorModules.PRODUCTION_PLAN, SectorModules.CUSTOM_ORDERS,
+                SectorModules.CONSIGNMENT, SectorModules.RETURNABLES, SectorModules.WEIGHBRIDGE, "notifications"}) {
+            assertTrue(SignedInUser.canNavigate("SELLER", card), card);
+        }
+    }
+
+    @Test
     @DisplayName("SV-54: colaborador tem navegacao minima")
     void employeeNavigation_isMinimal() {
         assertTrue(SignedInUser.canNavigate("EMPLOYEE", "dashboard"));

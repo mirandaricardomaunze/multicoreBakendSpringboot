@@ -67,10 +67,11 @@ class TenantAccessServiceTest {
         TenantAccessService access = mock(TenantAccessService.class);
         SecurityInterceptor interceptor = new SecurityInterceptor(access, mock(AuthSessionService.class), new PortalLoginPolicy());
         HttpServletRequest request = mock(HttpServletRequest.class);
-        HttpServletResponse response = mock(HttpServletResponse.class);
+        org.springframework.mock.web.MockHttpServletResponse response = new org.springframework.mock.web.MockHttpServletResponse();
 
         assertFalse(interceptor.preHandle(request, response, new Object()));
-        verify(response).sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token é obrigatório.");
+        assertEquals(HttpServletResponse.SC_UNAUTHORIZED, response.getStatus());
+        assertTrue(response.getContentAsString().contains("Token é obrigatório."));
         verify(access, never()).requireAccess(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
     }
 

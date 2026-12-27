@@ -75,7 +75,7 @@ class PortalHttpIntegrationTest {
         String token = login.get("token").asText();
 
         ResultActions refused = call(get("/api/approvals/pending"), token, mz).andExpect(status().isForbidden());
-        assertThat(refused.andReturn().getResponse().getErrorMessage())
+        assertThat(objectMapper.readTree(refused.andReturn().getResponse().getContentAsString()).get("message").asText())
                 .isEqualTo(PortalLoginPolicy.COMPANY_REFUSED_MESSAGE);
     }
 

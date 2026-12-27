@@ -64,8 +64,11 @@ public final class SignedInUser {
             return true;
         }
         if ("SELLER".equalsIgnoreCase(role)) {
-            return java.util.Set.of("dashboard", "pos", "comercial", "clientes", "crm", "notifications")
-                    .contains(cardName);
+            // Every module the seller's menu shows (MainFrameSidebarBuilder), sector ones included: before, a click on
+            // Levantamentos, Obras, Talho and the like was refused here, so the menu seemed to do nothing.
+            return java.util.Set.of("dashboard", "pos", "comercial", "clientes", "crm", "notifications",
+                    "levantamentos", "obras", "talho", "validades", "plano-producao", "agenda-encomendas",
+                    "consignacao", "vasilhame", "bascula").contains(cardName);
         }
         return java.util.Set.of("dashboard", "notifications").contains(cardName);
     }

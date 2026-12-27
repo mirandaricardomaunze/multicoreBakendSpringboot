@@ -1,5 +1,7 @@
 package mz.multicore.erp.modules.licensing.controller;
 
+import mz.multicore.erp.architecture.security.JsonErrorResponses;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
@@ -31,8 +33,7 @@ public class LicenseAcceptanceInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         Long companyId = CurrentUserContext.getCurrentCompanyId();
         if (!enforce || companyId == null || licenseService.isAccepted(companyId)) return true;
-        response.sendError(HttpServletResponse.SC_FORBIDDEN,
-                "A empresa ainda não aceitou o contrato de licença em vigor. Um gestor tem de o aceitar no programa.");
+        JsonErrorResponses.refuse(response, HttpServletResponse.SC_FORBIDDEN, "A empresa ainda não aceitou o contrato de licença em vigor. Um gestor tem de o aceitar no programa.");
         return false;
     }
 }
