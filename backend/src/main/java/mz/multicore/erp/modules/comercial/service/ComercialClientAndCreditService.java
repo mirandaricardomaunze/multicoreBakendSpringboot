@@ -1,7 +1,6 @@
 package mz.multicore.erp.modules.comercial.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
-import mz.multicore.erp.architecture.exception.PermissionDeniedException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.architecture.validation.TaxIdValidator;
@@ -51,11 +50,6 @@ public class ComercialClientAndCreditService {
     }
 
     public ClientDTO createClient(SaveClientRequest request) {
-        boolean grantsCredit = PermissionGuard.isManagerOrAdmin();
-        if (!grantsCredit && (positive(request.creditLimit()) || request.effectivePaymentTermsDays() > 0)) {
-            // Credit is a credit-control decision (2026-12-26): a seller registers the client, a manager grants credit.
-            throw new PermissionDeniedException("dar crédito nem prazo de pagamento a um cliente", PermissionGuard.MANAGER_OR_ADMIN);
-        }
         String taxId = request.taxId();
         TaxIdValidator.validate(taxId);
         Long companyId = CurrentUserContext.getCurrentCompanyId();
@@ -74,15 +68,10 @@ public class ComercialClientAndCreditService {
         client.setEmail(request.email());
         client.setAddress(request.address());
         client.setPaymentTermsDays(request.effectivePaymentTermsDays());
-        // Null means unlimited credit, so a client registered by a seller starts with none (zero) instead.
-        client.setCreditLimit(grantsCredit ? request.creditLimit() : BigDecimal.ZERO);
+        client.setCreditLimit(ClientCreditGrantPolicy.creditLimitForNewClient(request)); // refuses a seller granting credit
         client.setCreatedBy("SYSTEM");
         client.getCompanies().add(companyLookup.reference(companyId));
         return toDTO(clientRepository.save(client));
-    }
-
-    private static boolean positive(BigDecimal value) {
-        return value != null && value.signum() > 0;
     }
 
     public ClientDTO updateClient(Long id, SaveClientRequest request) {
