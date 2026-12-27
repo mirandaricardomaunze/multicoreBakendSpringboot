@@ -28,6 +28,8 @@ final class CommercialOrderLifecycleCoordinator {
         }
         Long orderId = (Long) owner.ordersTableModel.getValueAt(row, ComercialPanel.ORDERS_COL_ID);
         UIHelper.loadAsync(owner, () -> owner.comercialApiClient.getOrderById(orderId), order -> {
+            // A seller creates orders but never changes a saved one (decision 2026-12-26): details only.
+            if (!SignedInUser.canChangeRecords()) { owner.orderDetailsDialog.open(order.id()); return; }
             if (isAmendableInSeparation(order.status()) && SignedInUser.isManagerOrAdmin()) {
                 CommercialOrderEditorActions.load(owner, order);
                 owner.showCommercialNotice(FeedbackType.WARNING, "Encomenda já com o armazém",

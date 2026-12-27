@@ -237,10 +237,11 @@ final class SectorModules {
         ExpiryPanel panel = new ExpiryPanel(expiryApi, comercialApi);
         ModulePage page = new ModulePage("fas-hourglass-half", UIHelper.PENDING_YELLOW, "Validades",
                 "Lotes vencidos e por vencer, remarcação automática no POS e abate do que venceu, sem perder de vista o valor.",
-                new String[][]{{"Vencido em stock", "Valor a custo a abater", "fas-skull-crossbones", "red"},
+                SellerReadOnly.withoutIndicators(new String[][]{{"Vencido em stock", "Valor a custo a abater", "fas-skull-crossbones", "red"},
                         {"Em risco (7 dias)", "Valor a custo a vender já", "fas-hourglass-half", "amber"},
                         {"Lotes remarcados", "Com desconto hoje", "fas-tag", "blue"},
-                        {"Perdas no mês", "Abatido por validade", "fas-chart-line", null}}, panel);
+                        {"Perdas no mês", "Abatido por validade", "fas-chart-line", null}},
+                        "Vencido em stock", "Em risco (7 dias)", "Perdas no mês"), panel);
         panel.onLoaded(board -> {
             page.setIndicator("Vencido em stock", UIHelper.formatMzn(board.expiredCostValue()));
             page.setIndicator("Em risco (7 dias)", UIHelper.formatMzn(board.atRiskCostValue()));
@@ -255,10 +256,10 @@ final class SectorModules {
         ProductionPlanPanel panel = new ProductionPlanPanel(planApi, productionApi, comercialApi, inventoryApi);
         ModulePage page = new ModulePage("fas-bread-slice", UIHelper.ACCENT_ORANGE, "Plano de Produção",
                 "Plano do dia pelas vendas, matéria-prima em falta, lotes tirados do forno com custo real e fecho com sobras.",
-                new String[][]{{"Receitas no plano", "Produtos a fazer hoje", "fas-clipboard-list", "blue"},
+                SellerReadOnly.withoutIndicators(new String[][]{{"Receitas no plano", "Produtos a fazer hoje", "fas-clipboard-list", "blue"},
                         {"Produzido", "Unidades tiradas do forno", "fas-bread-slice", "green"},
                         {"Por produzir", "Ainda falta fazer", "fas-hourglass-half", "amber"},
-                        {"Custo produzido", "Ingredientes e mão-de-obra", "fas-coins", null}}, panel);
+                        {"Custo produzido", "Ingredientes e mão-de-obra", "fas-coins", null}}, "Custo produzido"), panel);
         panel.onLoaded(plan -> {
             BigDecimal produced = plan.lines().stream().map(l -> l.producedQty()).reduce(BigDecimal.ZERO, BigDecimal::add);
             BigDecimal remaining = plan.lines().stream().map(l -> l.remainingQty()).reduce(BigDecimal.ZERO, BigDecimal::add);

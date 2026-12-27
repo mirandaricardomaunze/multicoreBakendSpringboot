@@ -97,6 +97,7 @@ public class ConsignmentPanel extends JPanel {
         settleBtn.setIcon(UIHelper.icon("fas-balance-scale", 14));
         settleBtn.setToolTipText("Conta o que voltou e fatura ao revendedor só o vendido (gestão)");
         settleBtn.addActionListener(e -> openSettle());
+        SellerReadOnly.hide(newBtn, settleBtn);
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());
         card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));

@@ -296,7 +296,7 @@ public class POSPanel extends JPanel {
             if (sessionBanner != null) { sessionBanner.setBackground(mz.multicore.erp.gui.components.ThemeColors.highlightSurface()); sessionBanner.repaint(); }
             openSessionBtn.setVisible(false);
             closeSessionBtn.setVisible(true);
-            cashMoveBtn.setVisible(true);
+            cashMoveBtn.setVisible(mz.multicore.erp.desktop.session.SignedInUser.canChangeRecords());
             shiftHandoverBtn.setVisible(true);
             if (addToCartBtn != null) { addToCartBtn.setEnabled(true); addToCartBtn.setToolTipText(null); }
         } else {

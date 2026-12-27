@@ -86,6 +86,7 @@ public class ButcheryPanel extends JPanel {
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.getColumnModel().getColumn(6).setCellRenderer(TableCellRenderers.money());
         table.getColumnModel().getColumn(7).setCellRenderer(TableCellRenderers.status());
+        SellerReadOnly.hideColumns(table, 6); // the carcass cost is management's
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) showDetail();
         });
@@ -105,6 +106,8 @@ public class ButcheryPanel extends JPanel {
         cancelBtn.setToolTipText("Repõe a carcaça e retira os cortes (só gestão; recusa se já houve venda)");
         cancelBtn.addActionListener(e -> cancelSelected());
         ModernButton refreshBtn = UIHelper.createRefreshButton(this::reload);
+        SellerReadOnly.hide(newBtn, cancelBtn);
+        filters.add(SellerReadOnly.note());
 
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());
@@ -118,9 +121,10 @@ public class ButcheryPanel extends JPanel {
     private JComponent buildDetail() {
         ModernPanel empty = new ModernPanel(16);
         empty.setLayout(new GridBagLayout());
-        JLabel hint = new JLabel("<html><div style='text-align:center;width:320px'><b>Quanto custa cada kg</b><br>"
-                + "Escolha uma desmancha para ver os cortes, o custo por kg de cada um, o rendimento comparado com o "
-                + "modelo e a margem ao preço de venda actual.</div></html>",
+        JLabel hint = new JLabel("<html><div style='text-align:center;width:320px'><b>" + (SellerReadOnly.active() ? "Cortes da desmancha" : "Quanto custa cada kg") + "</b><br>"
+                + (SellerReadOnly.active() ? "Escolha uma desmancha para ver os cortes, o rendimento comparado com o modelo e o preço de venda."
+                : "Escolha uma desmancha para ver os cortes, o custo por kg de cada um, o rendimento comparado com o "
+                + "modelo e a margem ao preço de venda actual.") + "</div></html>",
                 UIHelper.icon("fas-drumstick-bite", 36, UIHelper.REJECTED_RED), SwingConstants.CENTER);
         hint.setHorizontalTextPosition(SwingConstants.CENTER);
         hint.setVerticalTextPosition(SwingConstants.BOTTOM);
@@ -130,6 +134,7 @@ public class ButcheryPanel extends JPanel {
         UIHelper.styleTable(cutTable);
         cutTable.getColumnModel().getColumn(4).setCellRenderer(TableCellRenderers.money());
         cutTable.getColumnModel().getColumn(5).setCellRenderer(TableCellRenderers.money());
+        SellerReadOnly.hideColumns(cutTable, 4, 6); // cost per kg and margin
         JScrollPane scroll = new JScrollPane(cutTable);
         UIHelper.styleScrollPane(scroll);
         detailTitle.setFont(Typography.TITLE);
@@ -166,6 +171,7 @@ public class ButcheryPanel extends JPanel {
         newBtn.addActionListener(e -> openTemplate(null));
         editTemplateBtn.setIcon(UIHelper.icon("fas-edit", 14));
         editTemplateBtn.addActionListener(e -> openTemplate(selectedTemplate()));
+        SellerReadOnly.hide(newBtn, editTemplateBtn);
         JLabel note = new JLabel("Cada modelo diz que cortes uma carcaça deve dar e quanto se aceita perder.");
         note.setForeground(UIHelper.TEXT_MUTED);
         ModernPanel card = new ModernPanel(16);
@@ -235,7 +241,7 @@ public class ButcheryPanel extends JPanel {
         BigDecimal avgCost = b.costPerSaleableKg() == null ? BigDecimal.ZERO : b.costPerSaleableKg();
         detailTotals.setText("Entrada " + kg(b.inputKg()) + " kg  ·  Cortes " + kg(b.outputKg()) + " kg  ·  Perda " + kg(b.lossKg())
                 + " kg (" + pct(b.lossPct()) + (b.lossTolerancePct() == null ? "" : ", aceite " + pct(b.lossTolerancePct())) + ")"
-                + "  ·  Custo médio " + UIHelper.formatMzn(avgCost) + "/kg vendável");
+                + (SellerReadOnly.active() ? "" : "  ·  Custo médio " + UIHelper.formatMzn(avgCost) + "/kg vendável"));
         detailTotals.setForeground(b.lossAboveTolerance() ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN);
         cards.show(detail, "detail");
     }

@@ -74,7 +74,7 @@ public class CreditRiskPanel extends JPanel {
         pdfBtn.setPreferredSize(new Dimension(175, UIHelper.FORM_CONTROL_HEIGHT));
         pdfBtn.setEnabled(false);
         pdfBtn.addActionListener(e -> emitDebtCollectionNoticePdf());
-        exceptionBtn = UIHelper.createSuccessButton("Pedir Excepção");
+        exceptionBtn = RoleVisibility.changeOnly(UIHelper.createSuccessButton("Pedir Excepção"));
         exceptionBtn.setIcon(UIHelper.icon("fas-unlock-alt", 14));
         exceptionBtn.setPreferredSize(new Dimension(145, UIHelper.FORM_CONTROL_HEIGHT));
         exceptionBtn.setEnabled(false);

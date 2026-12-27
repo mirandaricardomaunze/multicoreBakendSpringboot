@@ -40,6 +40,10 @@ de gestor e escapar à revisão da matriz.
 - Uma recusa é **403** com a mensagem "Sem permissão. O seu perfil não pode <acção>. Peça a um Gestor ou
   Administrador." (ou "a um Administrador" quando nem o Gestor pode). Vale para as recusas por rota
   (`PermissionDenialMessage`) e para as do serviço (`PermissionGuard` → `PermissionDeniedException`).
+- Os ecrãs não oferecem ao Vendedor o que o servidor lhe recusa: na web `useCanChangeRecords()`, no desktop
+  `SignedInUser.canChangeRecords()` e `RoleVisibility.changeOnly(...)`; nos módulos sectoriais do desktop
+  `SellerReadOnly` esconde as acções e as colunas de custo e mostra "Consulta: o seu perfil não altera dados neste
+  módulo."
 - Renovar e pagar a subscrição da empresa é só do Administrador; todos continuam a consultá-la.
 - Exportar uma listagem em PDF é permitido ao Vendedor (imprime as linhas que já vê no ecrã).
 - O preço de compra e os custos (artigos, lotes e totais de validades, produções do plano, contagem de inventário,

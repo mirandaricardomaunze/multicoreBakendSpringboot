@@ -44,7 +44,7 @@ public class ProductionPlanPanel extends JPanel {
     private final JComboBox<String> warehouse = new JComboBox<>();
     private final JLabel status = new JLabel(" ");
     private final DefaultTableModel planModel = new DefaultTableModel(PLAN_COLUMNS, 0) {
-        @Override public boolean isCellEditable(int r, int c) { return c == 3 && open(); }
+        @Override public boolean isCellEditable(int r, int c) { return c == 3 && open() && !SellerReadOnly.active(); }
     };
     private final JTable planTable = new JTable(planModel);
     private final DefaultTableModel needModel = readOnly(NEED_COLUMNS);
@@ -134,6 +134,7 @@ public class ProductionPlanPanel extends JPanel {
         planTable.putClientProperty("terminateEditOnFocusLost", Boolean.TRUE);
         planTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         planTable.getColumnModel().getColumn(7).setCellRenderer(TableCellRenderers.money());
+        SellerReadOnly.hideColumns(planTable, 7); // the server sends no cost to a seller
         planTable.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) updateActions();
         });
@@ -157,6 +158,8 @@ public class ProductionPlanPanel extends JPanel {
         left.setOpaque(false);
         left.add(suggestBtn);
         left.add(addBtn);
+        left.add(SellerReadOnly.note());
+        SellerReadOnly.hide(suggestBtn, addBtn, closeBtn, runBtn, saveBtn); // a seller only consults the plan
         return card("Plano do Dia", scroll, new JComponent[]{left, closeBtn, runBtn, saveBtn});
     }
 
@@ -167,7 +170,7 @@ public class ProductionPlanPanel extends JPanel {
                 BomFormDialog.show(SwingUtilities.getWindowAncestor(this), products, productionApi, feedback, this::loadDay),
                 error -> feedback.show(FeedbackType.ERROR, "Não foi possível carregar os artigos", error.getMessage(), null, null)));
         return card("Receitas (fichas técnicas)", table(recipeModel, new int[]{5}, new int[]{3}, -1),
-                new JComponent[]{newBtn}); // the day toolbar above already has "Actualizar" (2026-12-05)
+                SellerReadOnly.active() ? new JComponent[0] : new JComponent[]{newBtn}); // the day toolbar above already has "Actualizar" (2026-12-05)
     }
 
     public void reload() {
@@ -424,6 +427,8 @@ public class ProductionPlanPanel extends JPanel {
         JTable table = new JTable(model);
         UIHelper.styleTable(table);
         for (int c : moneyColumns) table.getColumnModel().getColumn(c).setCellRenderer(TableCellRenderers.money());
+        // Every money column of these lists is a cost, which the server does not send to a seller.
+        SellerReadOnly.hideColumns(table, moneyColumns);
         if (alertColumn >= 0) {
             table.getColumnModel().getColumn(alertColumn).setCellRenderer(new javax.swing.table.DefaultTableCellRenderer() {
                 @Override

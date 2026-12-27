@@ -241,6 +241,7 @@ public class PickupsPanel extends JPanel {
         cancelBtn.setIcon(UIHelper.icon("fas-ban", 14));
         cancelBtn.setToolTipText("Só gestão. A quantidade volta ao saldo do cliente.");
         cancelBtn.addActionListener(e -> cancelSelected());
+        cancelBtn.setVisible(SignedInUser.canChangeRecords()); // voiding a slip is refused to a seller (2026-12-26)
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());
         card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));

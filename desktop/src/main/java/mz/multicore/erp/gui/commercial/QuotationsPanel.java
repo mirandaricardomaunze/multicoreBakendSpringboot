@@ -160,12 +160,13 @@ public final class QuotationsPanel extends JPanel {
         UIHelper.loadAsync(this, () -> apiClient.getQuotationById(id), quotation -> {
             editorForm.setOptions(clients.get(), products.get(), warehouses.get());
             editorForm.load(quotation);
-            boolean editable = "DRAFT".equals(quotation.status());
+            String readOnly = QuotationSellerAccess.readOnlyReason(quotation);
+            boolean editable = readOnly == null;
             editorHost.setEditorTitle((editable ? "Editar Cotação " : "Consultar Cotação ") + quotation.quotationNumber());
             editorHost.setSaveText("Guardar alterações");
             editorHost.setSaveEnabled(editable);
             pages.show(this, "EDITOR");
-            if (!editable) showNotice(FeedbackType.INFO, "Cotação protegida", "Depois do envio, a cotação fica apenas para consulta. Use as operações próprias do estado.");
+            if (!editable) showNotice(FeedbackType.INFO, "Cotação protegida", readOnly);
         }, error -> showError("carregar a cotação", error));
     }
 

@@ -75,6 +75,7 @@ public class ExpiryPanel extends JPanel {
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.getColumnModel().getColumn(0).setCellRenderer(new StageRenderer());
         table.getColumnModel().getColumn(6).setCellRenderer(TableCellRenderers.money());
+        SellerReadOnly.hideColumns(table, 6); // the server sends no cost to a seller
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) updateActions();
         });
@@ -102,8 +103,14 @@ public class ExpiryPanel extends JPanel {
         applyBtn.addActionListener(e -> applyRules());
         ModernButton refreshBtn = UIHelper.createRefreshButton(this::reload);
         // Markdown is its own capability (SA-C14): a pharmacy tracks expiry without discounting near-expiry lots.
-        ActivityCapabilities.bindVisible(applyBtn, ActivityCapabilities.MARKDOWNS);
-        ActivityCapabilities.bindVisible(markdownBtn, ActivityCapabilities.MARKDOWNS);
+        // A seller only consults (SellerWritePolicy): the capability binding would show the buttons again.
+        if (SellerReadOnly.active()) {
+            SellerReadOnly.hide(applyBtn, markdownBtn, writeOffBtn);
+            filters.add(SellerReadOnly.note());
+        } else {
+            ActivityCapabilities.bindVisible(applyBtn, ActivityCapabilities.MARKDOWNS);
+            ActivityCapabilities.bindVisible(markdownBtn, ActivityCapabilities.MARKDOWNS);
+        }
 
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());
@@ -129,6 +136,7 @@ public class ExpiryPanel extends JPanel {
         editRuleBtn.setIcon(UIHelper.icon("fas-edit", 14));
         editRuleBtn.setEnabled(false);
         editRuleBtn.addActionListener(e -> openRule(selectedRule()));
+        SellerReadOnly.hide(newBtn, editRuleBtn);
         JLabel note = new JLabel("Ex.: carne a 1 dia da validade com 40%; pão do dia anterior com 50%. A regra da categoria manda.");
         note.setForeground(UIHelper.TEXT_MUTED);
         ModernPanel card = new ModernPanel(16);

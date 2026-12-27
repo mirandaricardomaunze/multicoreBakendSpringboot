@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.ModernPanel;
@@ -38,8 +39,10 @@ public class PosShortcutBar extends ModernPanel {
         add(createChip("F5", "Desconto", "fas-percent", UIHelper.PENDING_YELLOW, () -> PosKeyboardShortcutsHandler.applyDiscountPrompt(posPanel)));
         add(createChip("F6", "Qtd", "fas-sort-numeric-up", UIHelper.ACCENT_ORANGE, () -> PosKeyboardShortcutsHandler.editQuantity(posPanel)));
         add(createChip("F7", "Cotação", "fas-file-import", UIHelper.ACCENT_CYAN, () -> PosKeyboardShortcutsHandler.openQuotationImport(posPanel)));
-        add(createChip("F8", "Devolução", "fas-undo", UIHelper.ACCENT_SKY, () -> PosKeyboardShortcutsHandler.openReturn(posPanel)));
-        add(createChip("F9", "Caixa", "fas-cash-register", UIHelper.PENDING_YELLOW, () -> PosKeyboardShortcutsHandler.manageCash(posPanel)));
+        if (SignedInUser.canChangeRecords()) { // a seller does not do returns or cash movements (2026-12-26)
+            add(createChip("F8", "Devolução", "fas-undo", UIHelper.ACCENT_SKY, () -> PosKeyboardShortcutsHandler.openReturn(posPanel)));
+            add(createChip("F9", "Caixa", "fas-cash-register", UIHelper.PENDING_YELLOW, () -> PosKeyboardShortcutsHandler.manageCash(posPanel)));
+        }
         add(createChip("F10", "Pagar", "fas-check-circle", UIHelper.APPROVED_GREEN, () -> PosKeyboardShortcutsHandler.checkout(posPanel), true));
         add(createChip("F11", "Histórico", "fas-history", UIHelper.ACCENT, () -> PosKeyboardShortcutsHandler.toggleView(posPanel)));
         add(createChip("F12", "Fecho", "fas-lock", UIHelper.REJECTED_RED, () -> PosKeyboardShortcutsHandler.closeSession(posPanel)));

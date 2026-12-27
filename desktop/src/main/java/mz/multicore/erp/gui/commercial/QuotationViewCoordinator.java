@@ -40,6 +40,7 @@ public final class QuotationViewCoordinator {
         };
         table.getSelectionModel().addListSelectionListener(e -> { if (!e.getValueIsAdjusting()) update.run(); });
         model.addTableModelListener(e -> SwingUtilities.invokeLater(update));
+        QuotationSellerAccess.hideForSeller(manage, decision);
     }
 
     public static void applyQuotations(DefaultTableModel model, JComboBox<String> buCombo, List<QuotationDTO> quotations) {

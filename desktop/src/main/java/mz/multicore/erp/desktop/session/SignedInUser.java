@@ -48,6 +48,14 @@ public final class SignedInUser {
         return "SELLER".equals(role) || "MANAGER".equals(role) || "ADMIN".equals(role);
     }
 
+    /**
+     * Whether to show actions that change, delete, cancel, void or approve records (decision 2026-12-26). A seller
+     * only creates sales documents; the server refuses the rest (SellerWritePolicy), so the button is not drawn.
+     */
+    public static boolean canChangeRecords() {
+        return !"SELLER".equals(role());
+    }
+
     public static boolean canNavigate(String role, String cardName) {
         if ("SUPERADMIN".equalsIgnoreCase(role)) {
             return "plataforma".equals(cardName);

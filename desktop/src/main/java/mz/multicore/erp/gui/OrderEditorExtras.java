@@ -78,7 +78,10 @@ public final class OrderEditorExtras {
         g.gridy = 0;
         g.gridx = 0; g.weightx = 0.35; row.add(block("Entregar em (dias):", deliveryDays), g);
         g.gridx = 1; g.weightx = 1.2; row.add(block("Condições de entrega:", deliveryTerms), g);
-        g.gridx = 2; g.weightx = 1.2; row.add(block("Obra / projecto:", projectRow), g);
+        // A seller does not create projects nor attach orders to them (decision 2026-12-26): the block is not drawn.
+        if (mz.multicore.erp.desktop.session.SignedInUser.canChangeRecords()) {
+            g.gridx = 2; g.weightx = 1.2; row.add(block("Obra / projecto:", projectRow), g);
+        }
         g.gridx = 3; g.weightx = 1.0; g.insets = new Insets(0, 0, 0, 0); row.add(block("Preços aplicados:", priceBadge), g);
         clientChanged();
         return row;
