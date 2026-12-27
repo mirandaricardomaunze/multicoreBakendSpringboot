@@ -107,8 +107,9 @@ export function ClientDirectory({ onOpenStatement }: { onOpenStatement?: (client
       taxId: form.taxId.trim(),
       email: form.email.trim() || null,
       address: form.address.trim(),
-      paymentTermsDays: Number(form.terms || '0'),
-      creditLimit: parseAmount(form.creditLimit),
+      // A seller never grants credit (the server refuses it): the client starts at cash payment with no credit.
+      paymentTermsDays: canChange ? Number(form.terms || '0') : 0,
+      creditLimit: canChange ? parseAmount(form.creditLimit) : 0,
     });
   };
 
@@ -164,12 +165,13 @@ export function ClientDirectory({ onOpenStatement }: { onOpenStatement?: (client
               <Input label="Email" type="email" value={form.email} onChange={set('email')} error={errors.email} hint="Opcional." />
             </FormGrid>
             <Input label="Endereço" value={form.address} onChange={set('address')} />
-            <FormGrid>
+            {!canChange && <p className="text-xs text-muted">O cliente fica a pronto pagamento, sem crédito. O prazo e o limite de crédito são definidos por um Gestor ou Administrador.</p>}
+            {canChange && <FormGrid>
               <Input label="Prazo de pagamento (dias)" type="number" min={0} max={365} value={form.terms} onChange={set('terms')} error={errors.terms}
                 hint="0 = pronto pagamento. Define o vencimento das faturas futuras deste cliente." />
               <Input label="Limite de crédito (MT)" inputMode="decimal" value={form.creditLimit} onChange={set('creditLimit')} error={errors.creditLimit}
                 hint="Em branco = sem limite. Zero = não vende a crédito." />
-            </FormGrid>
+            </FormGrid>}
           </div>
         )}
       </Modal>
