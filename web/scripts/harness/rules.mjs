@@ -211,5 +211,26 @@ export const RULES = [
       }
     },
   },
+  {
+    id: 'UI-12', spec: UI, title: 'Todo o botão com texto tem ícone (explícito ou o da acção, components/ui/buttonIcons.tsx)',
+    check({ files, report }) {
+      const vocab = files.find((f) => f.rel === 'components/ui/buttonIcons.tsx');
+      if (!vocab) return;
+      const body = vocab.text.slice(vocab.text.indexOf('BY_VERB'));
+      const verbs = new Set([...body.matchAll(/(?:^|[\s,{])'?([a-z-]+)'?:\s*HiOutline/gm)].map((m) => m[1]));
+      const word = (l) => (l.trim().split(/\s+/)[0] ?? '').normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase().replace(/[^a-z-]/g, '');
+      // Valores e escolhas, não acções: ficam só com o texto (WEB_UI_CONSISTENCY_SPEC §6).
+      const VALUES = new Set(['hoje', 'tudo', 'exacto', 'exato', 'contagem', 'introducao', '']);
+      for (const f of files) {
+        if (!f.rel.endsWith('.tsx')) continue;
+        for (const m of f.text.matchAll(/>([^<{}>]+)<\/Button>/g)) {
+          const open = f.text.lastIndexOf('<Button', m.index);
+          if (open < 0 || /\bicon=/.test(f.text.slice(open, m.index))) continue;
+          const w = word(m[1]);
+          if (!verbs.has(w) && !VALUES.has(w) && /[a-z]/.test(w)) report(this, f, lineAt(f, m.index), `botão "${m[1].trim()}" sem ícone — dar icon ou juntar "${w}" a buttonIcons.tsx`);
+        }
+      }
+    },
+  },
   ...LANDING_RULES,
 ];

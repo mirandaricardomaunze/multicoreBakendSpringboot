@@ -76,8 +76,15 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
 - Textos em PT-MZ (ortografia pré-1990: Acção, Actualizar, Seleccione). Códigos de enum traduzidos por `lib/enumLabels`.
 - **UI-06** Sem emojis em nenhum ficheiro da aplicação — ícones `react-icons/hi2`; avisos com `toastWarning()` (§12).
 - Ícones responsivos: o ícone de um botão acompanha o tamanho da letra do botão (1.1em). Nas barras de acções
-  (`.btn-collapse`: cabeçalho da página), abaixo de 640px os botões com ícone e texto ficam só com o ícone; o texto
-  continua para leitores de ecrã e como dica (`title`).
+  (`.btn-collapse`: cabeçalho da página, cabeçalho dos cartões e secções, acções da `FilterBar`), abaixo de 640px os
+  botões com ícone e texto ficam só com o ícone; o texto continua para leitores de ecrã e como dica (`title`).
+- **UI-12** Todo o botão com texto tem ícone (2026-12-27). Sem `icon`, o `Button` usa o ícone da acção que a primeira
+  palavra do texto nomeia (`components/ui/buttonIcons.tsx`, o mesmo vocabulário do desktop `ButtonIconDefaults`);
+  `icon={null}` tira-o. Um texto literal que começa por uma palavra fora do vocabulário precisa de `icon` explícito
+  ou de entrar no vocabulário. Excepções: valores e escolhas, não acções ("Hoje", "+1", "Tudo", "Exacto").
+- Tamanhos iguais no telemóvel e tablet: abaixo de 1024px (ou em ecrã táctil) os botões `xs` ganham a altura dos
+  campos (`--control-h`), para botões, selects e inputs de uma barra ficarem do mesmo tamanho; `DateRangeFields`
+  divide a linha em partes iguais no telemóvel.
 
 ## §8 Detalhes de um registo
 - "Ver detalhes" (menu Acções ou duplo clique) abre a **ficha de detalhes** — a da página, quando ela tem a sua

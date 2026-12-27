@@ -135,7 +135,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, search = true,
           {search && <SearchInput value={q} onChange={setQ} placeholder={searchPlaceholder} className="w-full lg:w-72" />}
           {filters && <div className="flex flex-wrap items-end gap-2 [&>*]:min-w-[150px] [&>*]:flex-1 lg:[&>*]:flex-none">{filters}</div>}
           {/* Below lg the bar wraps: the row menu goes first, so it never ends up alone on a line of its own. */}
-          {(toolbar || rowMenu) && <div className="flex flex-wrap items-end gap-2 lg:ml-auto">{toolbar}{rowMenu && <div className="order-first lg:order-none">{rowMenu}</div>}</div>}
+          {(toolbar || rowMenu) && <div className="btn-collapse flex flex-wrap items-end gap-2 lg:ml-auto">{toolbar}{rowMenu && <div className="order-first lg:order-none">{rowMenu}</div>}</div>}
         </div>
       )}
 

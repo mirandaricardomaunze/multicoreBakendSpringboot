@@ -20,7 +20,7 @@ export function Card({ title, actions, children, className, bodyClassName, icon,
               {subtitle && <p className="truncate text-xs text-muted">{subtitle}</p>}
             </div>
           </div>
-          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+          {actions && <div className="btn-collapse flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
       <div className={cn('p-4', bodyClassName)}>{children}</div>
@@ -61,7 +61,7 @@ export function Section({ title, description, children, actions }: { title: Reac
     <section className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div><h2 className="text-sm font-semibold text-fg">{title}</h2>{description && <p className="text-xs text-muted">{description}</p>}</div>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+        {actions && <div className="btn-collapse flex flex-wrap gap-2">{actions}</div>}
       </div>
       {children}
     </section>
