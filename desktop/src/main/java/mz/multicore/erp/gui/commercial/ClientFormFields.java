@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.FormField;
 import mz.multicore.erp.gui.components.IntegerField;
 import mz.multicore.erp.gui.components.MoneyField;
@@ -55,7 +56,11 @@ final class ClientFormFields {
                 "Em branco = sem limite. Zero = não vende a crédito.");
     }
 
+    /** A seller registers the client but never grants credit (2026-12-26): no term or credit fields for it. */
     JPanel form() {
+        if (!SignedInUser.canChangeRecords()) {
+            return UIHelper.createDialogForm("", nameForm, "", taxForm, "", emailForm, "", addressForm);
+        }
         return UIHelper.createDialogForm(
                 "", nameForm, "", taxForm, "", emailForm, "", addressForm, "", termsForm, "", creditForm);
     }
@@ -86,10 +91,11 @@ final class ClientFormFields {
     }
 
     int paymentTermsDays() {
-        return termsField.value();
+        return SignedInUser.canChangeRecords() ? termsField.value() : 0;
     }
 
+    /** Null is unlimited credit, so a seller's client starts with zero (cash payment) instead. */
     BigDecimal creditLimit() {
-        return creditField.optionalValue();
+        return SignedInUser.canChangeRecords() ? creditField.optionalValue() : BigDecimal.ZERO;
     }
 }

@@ -47,6 +47,9 @@ de gestor e escapar à revisão da matriz.
 - Para vender, o Vendedor lê as contas de pagamento do POS em `GET /api/pos/payment-accounts` (só nome e tipo, sem
   número nem saldo); `/api/finance` continua só da gestão. Lê também as vendas do POS e os totais do dia
   (`GET /api/comercial/pos-sales/**`, sem custos).
+- O Vendedor regista clientes novos, mas não lhes dá crédito: um pedido com limite de crédito ou prazo de pagamento
+  é recusado com 403, e o cliente fica a pronto pagamento com limite zero (nulo seria crédito sem limite). O crédito
+  é definido depois por um Gestor ou Administrador.
 - Renovar e pagar a subscrição da empresa é só do Administrador; todos continuam a consultá-la.
 - Exportar uma listagem em PDF é permitido ao Vendedor (imprime as linhas que já vê no ecrã).
 - O preço de compra e os custos (artigos, lotes e totais de validades, produções do plano, contagem de inventário,
