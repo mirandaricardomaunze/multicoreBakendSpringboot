@@ -425,7 +425,7 @@ public class MainFrame extends JFrame {
     private void navigate(String cardName) {
         if (!SignedInUser.canNavigate(CurrentUserContext.getRole(), cardName)) {
             ToastManager.show(this, FeedbackType.WARNING,
-                    "Esta área requer perfil de gestor ou administrador. Peça apoio ao responsável da loja.");
+                    "Sem permissão para ver esta página. Peça a um Gestor ou Administrador.");
             return;
         }
         if ("risco_credito".equals(cardName)) {

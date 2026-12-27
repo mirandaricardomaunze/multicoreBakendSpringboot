@@ -42,7 +42,7 @@ public class PortalHttpsOnlyFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         if (!isHttps(request)) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN, HTTPS_REQUIRED_MESSAGE);
+            JsonErrorResponses.refuse(response, HttpServletResponse.SC_FORBIDDEN, HTTPS_REQUIRED_MESSAGE);
             return;
         }
         filterChain.doFilter(request, response);

@@ -118,6 +118,31 @@ class SellerPermissionsHttpScenarioTest {
                 .isEqualByComparingTo("0");
     }
 
+    @Test
+    void theSellerDashboardRefreshes() throws Exception {
+        String token = login("joao");
+        long company = companyId();
+        MvcResult opened = call(post("/api/pos/sessions/open").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"operator\":\"joao\",\"openingBalance\":0,\"companyId\":" + company + "}"), token);
+        assertThat(opened.getResponse().getStatus()).as(opened.getResponse().getContentAsString()).isIn(200, 400);
+        MvcResult active = call(get("/api/pos/sessions/active?operator=joao&companyId=" + company), token);
+        assertThat(active.getResponse().getStatus()).as(active.getResponse().getContentAsString()).isIn(200, 204);
+        if (active.getResponse().getStatus() == 200) {
+            read(call(get("/api/pos/sessions/" + read(active).get("id").asLong() + "/z-report"), token));
+        }
+        read(call(get("/api/comercial/orders/pending?companyId=" + company), token));
+        read(call(get("/api/comercial/quotations/open?companyId=" + company), token));
+    }
+
+    @Test
+    void everyRefusalSaysWhy() throws Exception {
+        // A request for another company (a page still loading the active company after a refresh) was refused with
+        // an empty body, so the screens could only say "O servidor recusou o pedido."
+        MvcResult otherCompany = call(get("/api/comercial/quotations/open?companyId=999999"), login("joao"));
+        assertThat(otherCompany.getResponse().getStatus()).isEqualTo(403);
+        assertThat(message(otherCompany)).isNotBlank();
+    }
+
     private void setJoaoRole(String role) {
         jdbc.update("update app_user_companies set role = ? where company_id = ? and user_id = "
                 + "(select id from app_users where username = 'joao')", role, companyId());

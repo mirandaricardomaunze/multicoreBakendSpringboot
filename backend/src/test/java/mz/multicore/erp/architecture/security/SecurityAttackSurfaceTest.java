@@ -1,5 +1,6 @@
 package mz.multicore.erp.architecture.security;
 
+import org.springframework.mock.web.MockHttpServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
@@ -105,7 +106,7 @@ class SecurityAttackSurfaceTest {
         TenantAccessService access = mock(TenantAccessService.class);
         SecurityInterceptor interceptor = new SecurityInterceptor(access, sessions, new PortalLoginPolicy());
         HttpServletRequest request = mock(HttpServletRequest.class);
-        HttpServletResponse response = mock(HttpServletResponse.class);
+        MockHttpServletResponse response = new MockHttpServletResponse();
         AppUser seller = user("vendedor", "SELLER", 1L);
         String token = sessions.create(seller).token();
         when(request.getRequestURI()).thenReturn("/api/monitoring/tenants-health");
@@ -114,7 +115,8 @@ class SecurityAttackSurfaceTest {
         when(access.requireAccess("vendedor", 1L)).thenReturn(seller);
 
         assertFalse(interceptor.preHandle(request, response, new Object()));
-        verify(response).sendError(eq(403), anyString());
+        assertEquals(403, response.getStatus());
+        assertTrue(response.getContentAsString().contains("\"message\""));
         assertEquals("", CurrentUserContext.getRole());
 
         CompanyRepository companyRepo = mock(CompanyRepository.class);
@@ -147,10 +149,11 @@ class SecurityAttackSurfaceTest {
         denied.addHeader("Authorization", "Bearer " + token);
         denied.addHeader("X-Company-Id", "1");
         denied.addParameter("companyId", "2");
-        HttpServletResponse deniedResponse = mock(HttpServletResponse.class);
+        MockHttpServletResponse deniedResponse = new MockHttpServletResponse();
 
         assertFalse(interceptor.preHandle(denied, deniedResponse, new Object()));
-        verify(deniedResponse).sendError(eq(403), anyString());
+        assertEquals(403, deniedResponse.getStatus());
+        assertTrue(deniedResponse.getContentAsString().contains("\"message\""));
         assertNull(CurrentUserContext.findCurrentUser());
         assertNull(CurrentUserContext.findCurrentCompanyId());
 

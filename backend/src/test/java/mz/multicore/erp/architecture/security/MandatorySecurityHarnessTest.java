@@ -146,7 +146,7 @@ class MandatorySecurityHarnessTest {
         AuthSessionService sessions = new AuthSessionService();
         String token = sessions.create(user, true).token();
         var request = mock(jakarta.servlet.http.HttpServletRequest.class);
-        var response = mock(jakarta.servlet.http.HttpServletResponse.class);
+        var response = new org.springframework.mock.web.MockHttpServletResponse();
         when(request.getHeader("Authorization")).thenReturn("Bearer " + token);
         when(request.getHeader("X-Company-Id")).thenReturn("1");
         when(request.getRequestURI()).thenReturn("/api/comercial/products");
@@ -154,7 +154,8 @@ class MandatorySecurityHarnessTest {
         boolean allowed = new SecurityInterceptor(mock(TenantAccessService.class), sessions, new PortalLoginPolicy()).preHandle(request, response, new Object());
 
         assertThat(allowed).isFalse();
-        verify(response).sendError(eq(403), contains("segurança da conta"));
+        assertThat(response.getStatus()).isEqualTo(403);
+        assertThat(response.getContentAsString()).contains("segurança da conta");
     }
 
     @Test

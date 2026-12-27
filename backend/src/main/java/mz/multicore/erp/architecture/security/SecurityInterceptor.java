@@ -54,7 +54,7 @@ public class SecurityInterceptor implements HandlerInterceptor {
         }
 
         if (authorization == null || !authorization.startsWith("Bearer ")) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token é obrigatório.");
+            JsonErrorResponses.refuse(response, HttpServletResponse.SC_UNAUTHORIZED, "Token é obrigatório.");
             return false;
         }
 
@@ -87,9 +87,9 @@ public class SecurityInterceptor implements HandlerInterceptor {
             TenantRequestBoundaryGuard.validateUrlCompany(request.getParameter("companyId"), pathVariables);
             return true;
         } catch (NumberFormatException ex) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Empresa inválida.");
+            JsonErrorResponses.refuse(response, HttpServletResponse.SC_BAD_REQUEST, "Empresa inválida.");
         } catch (RuntimeException ex) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
+            JsonErrorResponses.refuse(response, HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
         }
         return false;
     }
@@ -109,7 +109,7 @@ public class SecurityInterceptor implements HandlerInterceptor {
     private boolean handlePlatform(HttpServletRequest request, HttpServletResponse response, String authorization)
             throws Exception {
         if (authorization == null || !authorization.startsWith("Bearer ")) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token é obrigatório.");
+            JsonErrorResponses.refuse(response, HttpServletResponse.SC_UNAUTHORIZED, "Token é obrigatório.");
             return false;
         }
         try {
@@ -119,7 +119,7 @@ public class SecurityInterceptor implements HandlerInterceptor {
             updateSecurityContextAuthority(user.getUsername(), PermissionGuard.SUPERADMIN_ROLE);
             return true;
         } catch (RuntimeException ex) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
+            JsonErrorResponses.refuse(response, HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
             return false;
         }
     }
@@ -127,7 +127,7 @@ public class SecurityInterceptor implements HandlerInterceptor {
     private boolean handleMonitoring(HttpServletRequest request, HttpServletResponse response, String authorization)
             throws Exception {
         if (authorization == null || !authorization.startsWith("Bearer ")) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token é obrigatório.");
+            JsonErrorResponses.refuse(response, HttpServletResponse.SC_UNAUTHORIZED, "Token é obrigatório.");
             return false;
         }
         try {
@@ -141,13 +141,12 @@ public class SecurityInterceptor implements HandlerInterceptor {
                 var user = tenantAccessService.requireAccess(username, companyId);
                 String role = user.getRoleForCompany(companyId);
                 if (!"ADMIN".equalsIgnoreCase(role)) {
-                    response.sendError(HttpServletResponse.SC_FORBIDDEN, "A monitorização exige perfil ADMIN.");
+                    JsonErrorResponses.refuse(response, HttpServletResponse.SC_FORBIDDEN, "A monitorização exige perfil ADMIN.");
                     return false;
                 }
                 String uri = request.getRequestURI();
                 if (uri != null && (uri.endsWith("/incidents") || uri.endsWith("/test-email-alert"))) {
-                    response.sendError(HttpServletResponse.SC_FORBIDDEN,
-                            "Esta operação exige administrador da plataforma.");
+                    JsonErrorResponses.refuse(response, HttpServletResponse.SC_FORBIDDEN, "Esta operação exige administrador da plataforma.");
                     return false;
                 }
                 CurrentUserContext.setCurrentUser(user.getUsername(), role);
@@ -156,10 +155,10 @@ public class SecurityInterceptor implements HandlerInterceptor {
             }
             return true;
         } catch (NumberFormatException ex) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Empresa inválida.");
+            JsonErrorResponses.refuse(response, HttpServletResponse.SC_BAD_REQUEST, "Empresa inválida.");
             return false;
         } catch (RuntimeException ex) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
+            JsonErrorResponses.refuse(response, HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
             return false;
         }
     }
