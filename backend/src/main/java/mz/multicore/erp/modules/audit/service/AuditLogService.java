@@ -32,13 +32,20 @@ public class AuditLogService implements AuditTrail {
 
     @Transactional
     public void logEvent(String username, Long companyId, String action, String details, String ipAddress) {
+        logPastEvent(username, companyId, action, details, ipAddress, LocalDateTime.now());
+    }
+
+    /** Event written after it happened, with the time it happened. */
+    @Transactional
+    public void logPastEvent(String username, Long companyId, String action, String details, String ipAddress,
+                             LocalDateTime eventTime) {
         AuditLog log = new AuditLog();
         log.setUsername(username != null ? username : "SYSTEM");
         log.setCompanyId(companyId);
         log.setAction(action);
         log.setDetails(details);
         log.setIpAddress(ipAddress);
-        log.setEventTime(LocalDateTime.now());
+        log.setEventTime(eventTime);
         auditLogRepository.save(log);
     }
 
@@ -75,9 +82,13 @@ public class AuditLogService implements AuditTrail {
     @Transactional(readOnly = true)
     public PageResponse<AuditLogDTO> getLogPage(Long companyId, String text, Integer page, Integer size) {
         if (companyId == null) return PageResponse.single(List.of());
-        String needle = text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
-        return PageResponseMapper.from(auditLogRepository.findPage(companyId, needle, PageQuery.of(page, size)),
+        return PageResponseMapper.from(auditLogRepository.findPage(companyId, searchText(text), PageQuery.of(page, size)),
                 AuditLogService::toDto);
+    }
+
+    /** Search text as the repository expects it: lower case, and empty for no search. */
+    static String searchText(String text) {
+        return text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
     }
 
     public static AuditLogDTO toDto(AuditLog l) {

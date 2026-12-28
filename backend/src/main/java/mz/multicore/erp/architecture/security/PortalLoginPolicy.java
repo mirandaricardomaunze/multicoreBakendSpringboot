@@ -1,6 +1,7 @@
 package mz.multicore.erp.architecture.security;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.exception.PermissionDeniedException;
 import mz.multicore.erp.modules.users.model.AppUser;
 import org.springframework.stereotype.Component;
 
@@ -47,7 +48,7 @@ public class PortalLoginPolicy {
     /** PG-06: a portal request only enters a company where the profile is ADMIN or MANAGER. */
     public void requireCompanyRole(String companyRole) {
         if (!allowsCompanyRole(companyRole)) {
-            throw new BusinessRuleException(COMPANY_REFUSED_MESSAGE);
+            throw new PermissionDeniedException(COMPANY_REFUSED_MESSAGE);
         }
     }
 

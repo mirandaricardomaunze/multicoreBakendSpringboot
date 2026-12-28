@@ -207,6 +207,7 @@ final class AuditActionCatalog {
             entry("USER_COMPANY_ACCESS_REVOKE", "Utilizador: acesso à empresa removido"),
             entry("USER_2FA_RESET", "Utilizador: verificação em dois passos reposta"),
             entry("USER_PIN_SET", "Utilizador: PIN definido"),
+            entry("PERMISSION_DENIED", "Permissão: pedido recusado"),
             entry("LICENSE_ACCEPTED", "Licença: termos aceites"),
             entry("BACKUP_AUTO", "Cópia de segurança: automática"),
             entry("BACKUP_MANUAL", "Cópia de segurança: manual"),

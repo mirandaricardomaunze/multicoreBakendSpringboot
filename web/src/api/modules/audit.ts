@@ -1,4 +1,4 @@
-/** Espelha desktop/client/ForensicAuditApiClient.java e desktop/client/AuditApiClient.java */
+/** Mirrors desktop/client/ForensicAuditApiClient.java and desktop/client/AuditApiClient.java. */
 import { http } from '@/api/http';
 import type { AuditLogDTO, ForensicAuditSummaryDTO, ForensicCategory, ForensicSeverity, PageResponse } from '@/contracts/generated';
 
@@ -23,10 +23,15 @@ export const forensicAuditApi = {
   getPdf: (f: ForensicFilters) => http.getBlob('/api/audit/forensic/pdf', 'application/pdf', { query: forensicQuery(f) }),
 };
 
+const pageQuery = (page: number, size: number, search?: string) => ({ page, size, q: search?.trim() || undefined });
+
 export const auditApi = {
-  /** A empresa vem do X-Company-Id. */
+  /** The company comes from the X-Company-Id header. */
   getLogsByCompany: () => http.get<AuditLogDTO[]>('/api/audit/logs'),
   getLogsMentioning: (reference: string) => http.get<AuditLogDTO[]>('/api/audit/logs/reference', { query: { ref: reference ?? '' } }),
   getLogPage: (page: number, size: number, search?: string) =>
-    http.get<PageResponse<AuditLogDTO>>('/api/audit/logs/page', { query: { page, size, q: search?.trim() || undefined } }),
+    http.get<PageResponse<AuditLogDTO>>('/api/audit/logs/page', { query: pageQuery(page, size, search) }),
+  /** Requests refused for lack of permission; the server answers 403 to anyone but the administrator. */
+  getPermissionDenialPage: (page: number, size: number, search?: string) =>
+    http.get<PageResponse<AuditLogDTO>>('/api/audit/permission-denials', { query: pageQuery(page, size, search) }),
 };

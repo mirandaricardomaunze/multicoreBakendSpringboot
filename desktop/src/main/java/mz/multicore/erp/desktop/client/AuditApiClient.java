@@ -32,10 +32,19 @@ public class AuditApiClient {
     }
 
     /** One page of the log, most recent first; {@code search} searches the entire history. */
-    @SuppressWarnings("unchecked")
     public PageResponse<AuditLogDTO> getLogPage(int page, int size, String search) {
+        return fetchPage("/api/audit/logs/page", page, size, search);
+    }
+
+    /** Requests refused for lack of permission; the server answers 403 to anyone but the administrator. */
+    public PageResponse<AuditLogDTO> getPermissionDenialPage(int page, int size, String search) {
+        return fetchPage("/api/audit/permission-denials", page, size, search);
+    }
+
+    @SuppressWarnings("unchecked")
+    private PageResponse<AuditLogDTO> fetchPage(String path, int page, int size, String search) {
         String q = search == null || search.isBlank() ? "" : "&q=" + URLEncoder.encode(search.trim(), StandardCharsets.UTF_8);
-        return clientFactory.authenticatedClient().getGeneric("/api/audit/logs/page?page=" + page + "&size=" + size + q,
+        return clientFactory.authenticatedClient().getGeneric(path + "?page=" + page + "&size=" + size + q,
                 PageResponse.class, AuditLogDTO.class);
     }
 }

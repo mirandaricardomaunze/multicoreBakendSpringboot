@@ -1,6 +1,7 @@
 package mz.multicore.erp.architecture.security;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.exception.CompanyAccessDeniedException;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -53,7 +54,7 @@ public final class TenantRequestBoundaryGuard {
 
     private static void requireSameCompany(Long requestedCompanyId) {
         if (!CurrentUserContext.requireCurrentCompanyId().equals(requestedCompanyId)) {
-            throw new BusinessRuleException("Operação recusada: os dados pertencem a outra empresa.");
+            throw new CompanyAccessDeniedException("Operação recusada: os dados pertencem a outra empresa.");
         }
     }
 }

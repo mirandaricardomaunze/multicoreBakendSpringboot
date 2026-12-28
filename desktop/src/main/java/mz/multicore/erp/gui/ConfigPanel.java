@@ -1,6 +1,7 @@
 package mz.multicore.erp.gui;
 
 import mz.multicore.erp.desktop.client.*;
+import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.gui.users.UserManagementPanel;
 import mz.multicore.erp.modules.audit.dto.AuditLogDTO;
@@ -46,6 +47,9 @@ public class ConfigPanel extends JPanel {
     private JTable auditTable;
     private TablePager auditPager;
     private JTextField auditSearch;
+    /** Reads the administrator's own route (AR-UI-02); nobody else sees the choice. */
+    private static final String DENIALS_VIEW = "Recusas de permissão";
+    private JComboBox<String> auditView;
 
     // TAB 5: SUPORTE À PLATAFORMA (compatibilidade retroativa)
     DefaultTableModel supportModel;
@@ -267,12 +271,15 @@ public class ConfigPanel extends JPanel {
 
         auditSearch = TableFilter.searchField("Utilizador, acção ou detalhe… (Enter procura em todo o histórico)");
         auditSearch.addActionListener(e -> loadAuditLogs());
+        auditView = TableFilter.combo("Todos os registos", DENIALS_VIEW);
+        auditView.setVisible(SignedInUser.isAdmin());
+        auditView.addActionListener(e -> loadAuditLogs());
         JComboBox<String> auditPeriodo = TableFilter.periodCombo();
         TableFilter.install(auditTable, auditSearch,
                 List.of(),
                 List.of(new TableFilter.PeriodFilter(auditPeriodo, 0)));
         ModernButton refreshBtn = UIHelper.createRefreshButton(this::loadAuditLogs);
-        JPanel auditToolbar = TableFilter.bar(auditSearch, TableFilter.label("Data:", "fas-calendar-alt"), auditPeriodo);
+        JPanel auditToolbar = TableFilter.bar(auditSearch, auditView, TableFilter.label("Data:", "fas-calendar-alt"), auditPeriodo);
         auditToolbar.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
         card.add(UIHelper.tableCardTop("Registo de Auditoria de Acções Críticas", auditToolbar, refreshBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
@@ -303,6 +310,7 @@ public class ConfigPanel extends JPanel {
     }
 
     public void onPanelSelected() {
+        auditView.setVisible(SignedInUser.isAdmin()); // the role may change with the active company
         loadAuditLogs();
         if (backupsPanel != null) backupsPanel.refresh();
         if (usersPanel != null) usersPanel.refreshDataAsync();
@@ -322,10 +330,18 @@ public class ConfigPanel extends JPanel {
     /** The trail comes a page at a time; the search box (Enter) filters the whole history on the server. */
     private void loadAuditPage(int page, int size) {
         String search = auditSearch == null ? "" : auditSearch.getText();
-        UIHelper.loadAsync(this, () -> auditApiClient.getLogPage(page, size, search), response -> {
+        boolean denialsOnly = showsDenialsOnly();
+        UIHelper.loadAsync(this, () -> denialsOnly
+                ? auditApiClient.getPermissionDenialPage(page, size, search)
+                : auditApiClient.getLogPage(page, size, search), response -> {
+            if (denialsOnly != showsDenialsOnly()) return; // late answer of the view the user already left
             auditPager.apply(response);
             applyAuditLogs(response.items());
         }, error -> showConfigError("registo de auditoria", error));
+    }
+
+    private boolean showsDenialsOnly() {
+        return SignedInUser.isAdmin() && DENIALS_VIEW.equals(auditView.getSelectedItem());
     }
 
     private void applyAuditLogs(List<AuditLogDTO> logs) {

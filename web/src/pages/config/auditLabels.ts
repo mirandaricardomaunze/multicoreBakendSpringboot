@@ -1,4 +1,4 @@
-/** Gerado a partir de AuditActionCatalog.java + AuditActionLabels.java do desktop: código de acção → texto legível. */
+/** Generated from AuditActionCatalog.java and AuditActionLabels.java of the desktop: action code to readable text. */
 const CATALOG: Record<string, string> = {
   QUOTATION_CREATE: "Cotação: criação",
   QUOTATION_UPDATE: "Cotação: alteração",
@@ -185,6 +185,7 @@ const CATALOG: Record<string, string> = {
   USER_COMPANY_ACCESS_REVOKE: "Utilizador: acesso à empresa removido",
   USER_2FA_RESET: "Utilizador: verificação em dois passos reposta",
   USER_PIN_SET: "Utilizador: PIN definido",
+  PERMISSION_DENIED: "Permissão: pedido recusado",
   LICENSE_ACCEPTED: "Licença: termos aceites",
   BACKUP_AUTO: "Cópia de segurança: automática",
   BACKUP_MANUAL: "Cópia de segurança: manual",

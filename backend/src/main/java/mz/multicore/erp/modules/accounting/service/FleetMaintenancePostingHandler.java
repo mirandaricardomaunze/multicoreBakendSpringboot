@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Fleet maintenance (decision 2026-12-04), posted like fuel: D 6222 Conservação e reparação da frota / C Caixa.
+ * Fleet maintenance (decision 2026-12-04), posted like fuel: D 6222 "Conservação e reparação da frota" / C "Caixa".
  * Synchronous, in the transaction that recorded the maintenance; posted once per maintenance.
  */
 @Service

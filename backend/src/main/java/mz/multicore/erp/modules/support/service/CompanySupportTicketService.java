@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.support.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.exception.CompanyAccessDeniedException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.support.dto.CreateTicketRequest;
 import mz.multicore.erp.modules.support.dto.SupportMessageDTO;
@@ -81,7 +82,7 @@ public class CompanySupportTicketService {
     private void requireSameCompany(SupportTicket ticket) {
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
         if (!companyId.equals(ticket.getCompanyId())) {
-            throw new BusinessRuleException("O pedido pertence a outra empresa.");
+            throw new CompanyAccessDeniedException("O pedido pertence a outra empresa.");
         }
     }
 

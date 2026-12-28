@@ -1,6 +1,7 @@
 package mz.multicore.erp.architecture.security;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.exception.CompanyAccessDeniedException;
 
 import java.util.function.Supplier;
 
@@ -11,8 +12,7 @@ import java.util.function.Supplier;
  * <p><b>Fail-closed.</b> Without context there is no role or company: {@link #getRole()} returns empty,
  * causing the backend {@code PermissionGuard} to reject access, and {@link #getCurrentCompanyId()}
  * throws. Earlier versions invented {@code ("SYSTEM", "ADMIN")} and company {@code 1}, silently
- * granting maximum privileges against the wrong tenant. Work that must run without a user, such as
- * scheduled jobs or startup tasks, declares this through {@link #runAsSystem(Runnable)}.
+ * granting maximum privileges against the wrong tenant. Work without a user uses {@link #runAsSystem(Runnable)}.
  *
  * <p>{@link #findCurrentUser()} and {@link #findCurrentCompanyId()} return {@code null} without
  * throwing for infrastructure that legitimately runs without a tenant, such as background-thread
@@ -89,7 +89,7 @@ public final class CurrentUserContext {
 
     public static void requireCompany(Long companyId) {
         if (companyId == null || !requireCurrentCompanyId().equals(companyId)) {
-            throw new BusinessRuleException("Operação recusada: o documento pertence a outra empresa.");
+            throw new CompanyAccessDeniedException("Operação recusada: o documento pertence a outra empresa.");
         }
     }
 

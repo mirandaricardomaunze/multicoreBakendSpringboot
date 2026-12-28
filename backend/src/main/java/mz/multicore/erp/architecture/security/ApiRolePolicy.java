@@ -81,7 +81,7 @@ public final class ApiRolePolicy {
             return false;
         }
         if (matches(uri, "/api/backup") || matches(uri, "/api/data-import") || matches(uri, "/api/integrations")
-                || matches(uri, "/api/online-shop/settings")
+                || matches(uri, "/api/online-shop/settings") || matches(uri, "/api/audit/permission-denials")
                 || (matches(uri, "/api/users")
                 && !"/api/users/verify-pin".equals(uri))) {
             return false;

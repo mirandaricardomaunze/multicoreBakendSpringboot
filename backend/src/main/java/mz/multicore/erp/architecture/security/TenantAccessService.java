@@ -1,6 +1,8 @@
 package mz.multicore.erp.architecture.security;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.exception.CompanyAccessDeniedException;
+import mz.multicore.erp.architecture.exception.PermissionDeniedException;
 import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.users.model.AppUser;
 import mz.multicore.erp.modules.users.service.AppUserLookup;
@@ -43,7 +45,7 @@ public class TenantAccessService {
     public AppUser requireSuperAdmin(String username) {
         AppUser user = requireActiveUser(username);
         if (!user.isPlatformAdmin()) {
-            throw new BusinessRuleException("Acesso restrito ao administrador da plataforma.");
+            throw new PermissionDeniedException("Acesso restrito ao administrador da plataforma.");
         }
         return user;
     }
@@ -52,7 +54,7 @@ public class TenantAccessService {
     public AppUser requireAccess(String username, Long companyId) {
         AppUser user = requireActiveUser(username);
         if (!user.hasCompany(companyId)) {
-            throw new BusinessRuleException("O utilizador não tem acesso à empresa seleccionada.");
+            throw new CompanyAccessDeniedException("O utilizador não tem acesso à empresa seleccionada.");
         }
         Company company = user.findCompanyAccess(companyId).orElseThrow().getCompany();
         if (!company.isActive() || (subscriptionService != null && !subscriptionService.allowsLogin(companyId))) {

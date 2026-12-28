@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Internal endpoints behind Configurações › Integrações › Loja online (docs/LOJA_ONLINE_SPEC.md §3.5, LO-UI-01):
+ * Internal endpoints behind "Configurações › Integrações › Loja online" (docs/LOJA_ONLINE_SPEC.md §3.5, LO-UI-01):
  * the ADMIN reads and saves the online shop settings of the active company. {@code ApiRolePolicy} refuses every
  * other role; the service keeps its own ADMIN guard and the LO-01 validation messages.
  */

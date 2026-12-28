@@ -38,7 +38,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * UI harness for the online shop on the desktop (docs/LOJA_ONLINE_SPEC.md §3.5).
- * LO-UI-01: Configurações › Integrações gains, after "Webhooks", the "Loja online" section (card, icon via
+ * LO-UI-01: "Configurações › Integrações" gains, after "Webhooks", the "Loja online" section (card, icon via
  * {@code UIHelper.icon}) with "Loja activa", "Código público" and the {@code /loja/{código}} preview, one checkbox
  * per sales warehouse under "Lojas de levantamento", "Zonas de entrega" table (Nome, Taxa em MT) with "Adicionar zona" and
  * "Remover zona", "Telefone de contacto" and "Prazo de cancelamento (dias)" with 7 by default; reads and saves via

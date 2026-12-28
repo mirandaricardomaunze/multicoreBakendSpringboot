@@ -8,9 +8,9 @@
 | ID | Garantia | Teste |
 |---|---|---|
 | PP-ENG-01 | Perfil de qualidade do projecto verde (camadas, SRP, desacoplamento, diff-guard) | `CleanArchitectureHarnessTest`, `ModuleDecouplingHarnessTest`, `MultiModuleArchitectureHarnessTest` |
-| PP-ENG-02 | Classes novas de autorização: ≤ 150 linhas, nomes em inglês, regra pura sem Spring/HTTP/JPA | `PermissionEngineeringHarnessTest` |
-| PP-ENG-03 | Efeitos secundários da autorização só por eventos ou portas; nenhum módulo chama o Service interno de outro para isso. Quem aplica a separação de funções só conhece a porta `AuditTrail` e regista cada aprovação com `recordApproval` | `PermissionEngineeringHarnessTest` |
-| PP-ENG-04 | Comentários de código em inglês: nenhum em português no Java (servidor, contratos, desktop); na web os 348 antigos estão congelados e o total só pode diminuir | `CodeCommentLanguageHarnessTest` (CCL-01, CCL-02) |
+| PP-ENG-02 | Classes novas de autorização: ≤ 150 linhas, nomes em inglês, regra pura sem Spring/HTTP/JPA. Inclui as classes de recusa em qualquer pacote (nome com `Denial`/`Denied` ou uso do `PermissionDeniedEvent`) | `PermissionEngineeringHarnessTest` |
+| PP-ENG-03 | Efeitos secundários da autorização só por eventos ou portas; nenhum módulo chama o Service interno de outro para isso. Quem aplica a separação de funções só conhece a porta `AuditTrail` e regista cada aprovação com `recordApproval`. Nas recusas, só a segurança publica o `PermissionDeniedEvent`, a auditoria ouve-o, e as classes de recusa dos dois lados só partilham esse evento | `PermissionEngineeringHarnessTest` |
+| PP-ENG-04 | Comentários de código em inglês: nenhum em português no Java (servidor, contratos, desktop); na web os 348 antigos estão congelados e o total só pode diminuir. Cada linha é também avaliada sozinha, para uma frase em português não se esconder num comentário em inglês | `CodeCommentLanguageHarnessTest` (CCL-01, CCL-02, CCL-03) |
 | PP-ENG-05 | Web: tipos verificados e harness da web verde | `web/scripts/harness/rules.mjs` (gate: `tsc -b` + `npm run harness`) |
 
 ## Separação de funções (GOAL-022)
@@ -32,14 +32,14 @@
 
 | ID | Garantia | Teste |
 |---|---|---|
-| AR-01 | Recusa por rota, `PermissionGuard`, outra empresa e separação de funções publica um evento de recusa | `PermissionDenialEventTest` |
-| AR-02 | O módulo de auditoria grava utilizador, perfil, empresa, método, rota, motivo, IP e hora | `PermissionDenialAuditHttpScenarioTest` |
-| AR-03 | Nunca grava corpo, tokens, senhas nem parâmetros com dados pessoais | `PermissionDenialAuditHttpScenarioTest` |
-| AR-04 | A mesma recusa repetida em 1 minuto conta uma vez com o número de repetições | `PermissionDenialDeduplicationTest` |
-| AR-05 | O registo não muda o estado nem a mensagem da resposta recusada | `PermissionDenialAuditHttpScenarioTest` |
-| AR-06 | Só o Administrador consulta as recusas | `ApiRolePolicyTest` |
-| AR-UI-01 | Web: filtro "Recusas de permissão" na Auditoria | `web/scripts/harness/rules.mjs` |
-| AR-UI-02 | Desktop: o mesmo filtro na Auditoria | `PermissionDenialAuditUiHarnessTest` |
+| AR-01 | Recusa por rota (incluindo plataforma, monitorização e portal), `PermissionGuard`, outra empresa (cabeçalho, endereço, corpo ou documento) e separação de funções publica exactamente um `PermissionDeniedEvent`; pedidos aceites e outros erros não publicam nada; um ouvinte que falha não chega a quem fez o pedido | `PermissionDenialEventTest` |
+| AR-02 | O módulo de auditoria grava (acção `PERMISSION_DENIED`) utilizador, perfil, empresa, método, rota, motivo, IP e hora da primeira recusa, com o número de repetições; uma entrada que falhe não perde as outras e ao encerrar gravam-se as contagens abertas | `PermissionDenialAuditHttpScenarioTest` |
+| AR-03 | Nunca grava corpo, tokens, senhas nem parâmetros com dados pessoais; da rota ficam o modelo e os números internos, sem nomes de utilizador, códigos nem texto de rotas que não existem | `PermissionDenialAuditHttpScenarioTest` |
+| AR-04 | A mesma recusa (utilizador, empresa, método e rota) repetida em 1 minuto conta uma vez com o número de repetições; a entrada só é entregue com a contagem fechada, e a regra entrega também as contagens abertas quando o servidor encerra | `PermissionDenialDeduplicationTest` |
+| AR-05 | O registo não muda o estado, o código nem a mensagem da resposta recusada, mesmo que falhe: recusa pela rota, por outra empresa, pela plataforma e decidida no serviço (403 pelo perfil, 400 por documento de outra empresa) | `PermissionDenialAuditHttpScenarioTest` |
+| AR-06 | Só o Administrador consulta as recusas (`GET /api/audit/permission-denials`, da empresa activa, com pesquisa); na auditoria geral (lista, páginas com totais e histórico de um registo) o Gestor vê tudo menos as recusas | `ApiRolePolicyTest`, `PermissionDenialAuditHttpScenarioTest` |
+| AR-UI-01 | Web: filtro "Recusas de permissão" na Auditoria (Configurações → Log de Auditoria Geral), que usa `GET /api/audit/permission-denials` e só aparece ao Administrador | `web/scripts/harness/rules.mjs` (regra AR-UI-01) |
+| AR-UI-02 | Desktop: o mesmo filtro que AR-UI-01 (Configurações → Log de Auditoria Geral), pela mesma rota e com a pesquisa escrita; o Gestor não o vê e nunca pede as recusas; uma resposta atrasada da vista anterior é ignorada | `PermissionDenialAuditUiHarnessTest` |
 
 ## Perfis configuráveis (GOAL-024)
 

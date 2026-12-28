@@ -22,12 +22,25 @@ public interface AuditLogRepository extends Repository<AuditLog, Long> {
 
     /** Events of one company whose description mentions a fragment (a document number such as FT-2026/2). */
     List<AuditLog> findTop200ByCompanyIdAndDetailsContainingOrderByEventTimeDesc(Long companyId, String fragment);
-    /** Newest first, one page at a time; {@code text} (lower case, empty for all) matches user, action or details. */
-    @Query(value = "SELECT a FROM AuditLog a WHERE a.companyId = :companyId AND (:text = ''"
+
+    String MATCHING = " FROM AuditLog a WHERE a.companyId = :companyId AND (:text = ''"
             + " OR LOWER(a.username) LIKE CONCAT('%', :text, '%') OR LOWER(a.action) LIKE CONCAT('%', :text, '%')"
-            + " OR LOWER(a.details) LIKE CONCAT('%', :text, '%')) ORDER BY a.eventTime DESC, a.id DESC",
-            countQuery = "SELECT count(a) FROM AuditLog a WHERE a.companyId = :companyId AND (:text = ''"
-                    + " OR LOWER(a.username) LIKE CONCAT('%', :text, '%') OR LOWER(a.action) LIKE CONCAT('%', :text, '%')"
-                    + " OR LOWER(a.details) LIKE CONCAT('%', :text, '%'))")
+            + " OR LOWER(a.details) LIKE CONCAT('%', :text, '%'))";
+    String NEWEST_FIRST = " ORDER BY a.eventTime DESC, a.id DESC";
+
+    /** Newest first, one page at a time; {@code text} (lower case, empty for all) matches user, action or details. */
+    @Query(value = "SELECT a" + MATCHING + NEWEST_FIRST, countQuery = "SELECT count(a)" + MATCHING)
     Page<AuditLog> findPage(@Param("companyId") Long companyId, @Param("text") String text, Pageable pageable);
+
+    /** Like {@link #findPage}, with the events of one action only. */
+    @Query(value = "SELECT a" + MATCHING + " AND a.action = :action" + NEWEST_FIRST,
+            countQuery = "SELECT count(a)" + MATCHING + " AND a.action = :action")
+    Page<AuditLog> findPageOfAction(@Param("companyId") Long companyId, @Param("text") String text,
+                                    @Param("action") String action, Pageable pageable);
+
+    /** Like {@link #findPage}, leaving out the events of one action. */
+    @Query(value = "SELECT a" + MATCHING + " AND a.action <> :action" + NEWEST_FIRST,
+            countQuery = "SELECT count(a)" + MATCHING + " AND a.action <> :action")
+    Page<AuditLog> findPageWithoutAction(@Param("companyId") Long companyId, @Param("text") String text,
+                                         @Param("action") String action, Pageable pageable);
 }

@@ -82,12 +82,19 @@ sempre**, como já estava decidido no projecto.
 
 1. Toda a recusa de permissão (política por rota, `PermissionGuard`, pedido para outra empresa, separação de
    funções) fica na auditoria: utilizador, perfil, empresa, método, rota, motivo e IP, com data e hora.
-2. Nunca se grava o corpo do pedido, tokens, senhas nem parâmetros com dados pessoais.
+2. Nunca se grava o corpo do pedido, tokens, senhas nem parâmetros com dados pessoais. Da rota grava-se o modelo com os
+   números internos (`/api/comercial/invoices/57`), anos e meses; qualquer outro valor escrito no endereço fica só com o
+   nome (`/api/users/{username}/role`, `/api/pos/vouchers/{code}`). Uma rota que não existe fica como `/api/**`.
 3. A mesma recusa (utilizador, método e rota) repetida dentro de 1 minuto conta uma vez, com o número de
-   repetições, para não encher a auditoria.
+   repetições, para não encher a auditoria. O minuto conta da primeira recusa. Como a auditoria não se altera depois
+   de gravada, a entrada é escrita quando o minuto acaba (ou ao encerrar o servidor), com a hora da primeira recusa.
+   A mesma rota recusada em empresas diferentes dá uma entrada em cada empresa. Conta a rota tal como fica gravada: dois
+   códigos de vale diferentes no mesmo minuto são a mesma recusa.
 4. O registo não atrasa nem altera a resposta: a recusa publica um evento, e o módulo de auditoria grava-o.
 5. **Ecrã (web e desktop):** na Auditoria, o filtro "Recusas de permissão" mostra estas entradas, só ao
-   Administrador.
+   Administrador. No servidor, `GET /api/audit/permission-denials` (paginado, com pesquisa) devolve só as recusas e
+   responde 403 aos outros perfis. O Gestor continua a consultar a auditoria geral, mas sem as recusas, nem nos
+   resultados nem nos totais; o Administrador vê-as também na auditoria geral.
 6. Fora de âmbito: alertas automáticos por excesso de recusas (decisão futura do responsável).
 
 ## 5. Perfis configuráveis (GOAL-024)

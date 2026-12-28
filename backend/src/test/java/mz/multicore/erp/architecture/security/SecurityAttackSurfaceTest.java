@@ -104,7 +104,7 @@ class SecurityAttackSurfaceTest {
     @Test
     void monitoringUsesRealRoleAndCompanyScope() throws Exception {
         TenantAccessService access = mock(TenantAccessService.class);
-        SecurityInterceptor interceptor = new SecurityInterceptor(access, sessions, new PortalLoginPolicy());
+        SecurityInterceptor interceptor = new SecurityInterceptor(access, sessions, new PortalLoginPolicy(), mock(PermissionDenialPublisher.class));
         HttpServletRequest request = mock(HttpServletRequest.class);
         MockHttpServletResponse response = new MockHttpServletResponse();
         AppUser seller = user("vendedor", "SELLER", 1L);
@@ -140,7 +140,7 @@ class SecurityAttackSurfaceTest {
     @Test
     void rejectedTenantRequestClearsContextBeforeThreadReuse() throws Exception {
         TenantAccessService access = mock(TenantAccessService.class);
-        SecurityInterceptor interceptor = new SecurityInterceptor(access, sessions, new PortalLoginPolicy());
+        SecurityInterceptor interceptor = new SecurityInterceptor(access, sessions, new PortalLoginPolicy(), mock(PermissionDenialPublisher.class));
         AppUser manager = user("manager-a", "MANAGER", 1L);
         String token = sessions.create(manager).token();
         when(access.requireAccess("manager-a", 1L)).thenReturn(manager);

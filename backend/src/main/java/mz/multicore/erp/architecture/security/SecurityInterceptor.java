@@ -1,12 +1,14 @@
 package mz.multicore.erp.architecture.security;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.exception.PermissionDeniedException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.HandlerMapping;
 
+import java.io.IOException;
 import java.util.Map;
 
 @Component
@@ -19,12 +21,14 @@ public class SecurityInterceptor implements HandlerInterceptor {
     private final TenantAccessService tenantAccessService;
     private final AuthSessionService authSessionService;
     private final PortalLoginPolicy portalLoginPolicy;
+    private final PermissionDenialPublisher denials;
 
     public SecurityInterceptor(TenantAccessService tenantAccessService, AuthSessionService authSessionService,
-                               PortalLoginPolicy portalLoginPolicy) {
+                               PortalLoginPolicy portalLoginPolicy, PermissionDenialPublisher denials) {
         this.tenantAccessService = tenantAccessService;
         this.authSessionService = authSessionService;
         this.portalLoginPolicy = portalLoginPolicy;
+        this.denials = denials;
     }
 
     @Override
@@ -43,6 +47,10 @@ public class SecurityInterceptor implements HandlerInterceptor {
 
     private boolean authorizeRequest(HttpServletRequest request, HttpServletResponse response) throws Exception {
         String authorization = request.getHeader("Authorization");
+        if (authorization == null || !authorization.startsWith("Bearer ")) {
+            JsonErrorResponses.refuse(response, HttpServletResponse.SC_UNAUTHORIZED, "Token é obrigatório.");
+            return false;
+        }
 
         // Platform endpoints are managed by the superadmin: token required, but no company.
         String uri = request.getRequestURI();
@@ -51,11 +59,6 @@ public class SecurityInterceptor implements HandlerInterceptor {
         }
         if (uri != null && uri.startsWith("/api/monitoring/")) {
             return handleMonitoring(request, response, authorization);
-        }
-
-        if (authorization == null || !authorization.startsWith("Bearer ")) {
-            JsonErrorResponses.refuse(response, HttpServletResponse.SC_UNAUTHORIZED, "Token é obrigatório.");
-            return false;
         }
 
         try {
@@ -70,16 +73,17 @@ public class SecurityInterceptor implements HandlerInterceptor {
             Long requestedCompanyId = Long.parseLong(companyId);
             var user = tenantAccessService.requireAccess(session.username(), requestedCompanyId);
             String role = user.getRoleForCompany(requestedCompanyId);
+            CurrentUserContext.setCurrentUser(user.getUsername(), role);
+            CurrentUserContext.setCurrentCompanyId(requestedCompanyId);
             if (session.portal()) {
                 portalLoginPolicy.requireCompanyRole(role); // PG-06
             }
             if (!ApiRolePolicy.allows(role, request.getMethod(), uri)) {
-                JsonErrorResponses.write(response, HttpServletResponse.SC_FORBIDDEN, "PERMISSION_DENIED",
-                        PermissionDenialMessage.forRequest(request.getMethod(), uri));
+                String reason = PermissionDenialMessage.forRequest(request.getMethod(), uri);
+                denials.publish(request, reason);
+                JsonErrorResponses.write(response, HttpServletResponse.SC_FORBIDDEN, "PERMISSION_DENIED", reason);
                 return false;
             }
-            CurrentUserContext.setCurrentUser(user.getUsername(), role);
-            CurrentUserContext.setCurrentCompanyId(requestedCompanyId);
             updateSecurityContextAuthority(user.getUsername(), role);
             @SuppressWarnings("unchecked")
             Map<String, String> pathVariables = (Map<String, String>) request.getAttribute(
@@ -89,49 +93,44 @@ public class SecurityInterceptor implements HandlerInterceptor {
         } catch (NumberFormatException ex) {
             JsonErrorResponses.refuse(response, HttpServletResponse.SC_BAD_REQUEST, "Empresa inválida.");
         } catch (RuntimeException ex) {
-            JsonErrorResponses.refuse(response, HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
+            forbid(request, response, ex);
         }
         return false;
     }
 
-    private String usableSessionUser(String authorization) {
-        return usableSession(authorization).username();
+    private void forbid(HttpServletRequest request, HttpServletResponse response, RuntimeException ex) throws IOException {
+        denials.publishIfDenied(request, ex);
+        JsonErrorResponses.refuse(response, HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
     }
 
+    /** Also names the user in the context, still without a role, so an early refusal has an author. */
     private AuthSessionService.AuthSession usableSession(String authorization) {
         var session = authSessionService.requireValid(authorization.substring(7).trim());
         if (session.restricted()) {
             throw new BusinessRuleException("Conclua primeiro a segurança da conta: senha e dupla autenticação.");
         }
+        CurrentUserContext.setCurrentUser(session.username(), "");
         return session;
     }
 
     private boolean handlePlatform(HttpServletRequest request, HttpServletResponse response, String authorization)
             throws Exception {
-        if (authorization == null || !authorization.startsWith("Bearer ")) {
-            JsonErrorResponses.refuse(response, HttpServletResponse.SC_UNAUTHORIZED, "Token é obrigatório.");
-            return false;
-        }
         try {
-            String username = usableSessionUser(authorization);
+            String username = usableSession(authorization).username();
             var user = tenantAccessService.requireSuperAdmin(username);
             CurrentUserContext.setCurrentUser(user.getUsername(), PermissionGuard.SUPERADMIN_ROLE);
             updateSecurityContextAuthority(user.getUsername(), PermissionGuard.SUPERADMIN_ROLE);
             return true;
         } catch (RuntimeException ex) {
-            JsonErrorResponses.refuse(response, HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
+            forbid(request, response, ex);
             return false;
         }
     }
 
     private boolean handleMonitoring(HttpServletRequest request, HttpServletResponse response, String authorization)
             throws Exception {
-        if (authorization == null || !authorization.startsWith("Bearer ")) {
-            JsonErrorResponses.refuse(response, HttpServletResponse.SC_UNAUTHORIZED, "Token é obrigatório.");
-            return false;
-        }
         try {
-            String username = usableSessionUser(authorization);
+            String username = usableSession(authorization).username();
             String companyHeader = request.getHeader("X-Company-Id");
             if (companyHeader == null || companyHeader.isBlank()) {
                 var user = tenantAccessService.requireSuperAdmin(username);
@@ -140,17 +139,15 @@ public class SecurityInterceptor implements HandlerInterceptor {
                 Long companyId = Long.parseLong(companyHeader);
                 var user = tenantAccessService.requireAccess(username, companyId);
                 String role = user.getRoleForCompany(companyId);
+                CurrentUserContext.setCurrentUser(user.getUsername(), role);
+                CurrentUserContext.setCurrentCompanyId(companyId);
                 if (!"ADMIN".equalsIgnoreCase(role)) {
-                    JsonErrorResponses.refuse(response, HttpServletResponse.SC_FORBIDDEN, "A monitorização exige perfil ADMIN.");
-                    return false;
+                    throw new PermissionDeniedException("A monitorização exige perfil ADMIN.");
                 }
                 String uri = request.getRequestURI();
                 if (uri != null && (uri.endsWith("/incidents") || uri.endsWith("/test-email-alert"))) {
-                    JsonErrorResponses.refuse(response, HttpServletResponse.SC_FORBIDDEN, "Esta operação exige administrador da plataforma.");
-                    return false;
+                    throw new PermissionDeniedException("Esta operação exige administrador da plataforma.");
                 }
-                CurrentUserContext.setCurrentUser(user.getUsername(), role);
-                CurrentUserContext.setCurrentCompanyId(companyId);
                 updateSecurityContextAuthority(user.getUsername(), role);
             }
             return true;
@@ -158,7 +155,7 @@ public class SecurityInterceptor implements HandlerInterceptor {
             JsonErrorResponses.refuse(response, HttpServletResponse.SC_BAD_REQUEST, "Empresa inválida.");
             return false;
         } catch (RuntimeException ex) {
-            JsonErrorResponses.refuse(response, HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
+            forbid(request, response, ex);
             return false;
         }
     }

@@ -70,6 +70,23 @@ class CodeCommentLanguageHarnessTest {
                 .isLessThanOrEqualTo(LEGACY_WEB_COMMENTS);
     }
 
+    @Test
+    @DisplayName("CCL-03: uma frase em português não se esconde atrás do resto do comentário em inglês")
+    void portugueseLineInsideEnglishCommentIsFound() {
+        String english = """
+                /**
+                 * One refusal ready for the audit trail.
+                 *
+                 * @param first       the refusal that opened the minute
+                 * @param repetitions how many times it was repeated within that minute, not counting the first
+                 */
+                """;
+        String mixed = english.replace("One refusal ready for the audit trail.", "Uma recusa que ainda não foi gravada.");
+
+        assertThat(portugueseComments(english)).isEmpty();
+        assertThat(portugueseComments(mixed)).hasSize(1);
+    }
+
     private static TreeMap<String, List<String>> offendersIn(Path root, Pattern sources) {
         TreeMap<String, List<String>> offenders = new TreeMap<>();
         if (!Files.isDirectory(root)) return offenders;
@@ -89,10 +106,15 @@ class CodeCommentLanguageHarnessTest {
     /** Quoted screen text and {@code} fragments are domain data, not prose (SPEC rule 3). */
     private static final Pattern QUOTED = Pattern.compile("\"[^\"\\n]*\"|\\{@code [^}]*}");
 
+    /** Each line is also judged alone: English text around a Portuguese sentence must not outweigh it. */
     static boolean isPortuguese(String text) {
         String comment = QUOTED.matcher(text).replaceAll(" ");
-        int pt = count(PORTUGUESE, comment);
-        return pt >= 2 && pt > count(ENGLISH, comment);
+        return readsAsPortuguese(comment) || comment.lines().anyMatch(CodeCommentLanguageHarnessTest::readsAsPortuguese);
+    }
+
+    private static boolean readsAsPortuguese(String prose) {
+        int pt = count(PORTUGUESE, prose);
+        return pt >= 2 && pt > count(ENGLISH, prose);
     }
 
     /** Walks the source skipping string, text-block and char literals, so only real comments are checked. */
