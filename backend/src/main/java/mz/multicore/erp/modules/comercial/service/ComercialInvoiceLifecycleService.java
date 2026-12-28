@@ -8,6 +8,7 @@ import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.paging.PageQuery;
 import mz.multicore.erp.architecture.paging.PageResponse;
 import mz.multicore.erp.architecture.paging.PageResponseMapper;
+import mz.multicore.erp.architecture.pricing.DiscountPercent;
 import mz.multicore.erp.architecture.pricing.LineCalculator;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
@@ -169,10 +170,7 @@ public class ComercialInvoiceLifecycleService {
             line.setQuantity(lineReq.quantity());
             line.setUnitPrice(unitPrice);
             line.setTaxRate(taxRate);
-            BigDecimal discountPct = lineReq.discountPercentage() == null ? BigDecimal.ZERO : lineReq.discountPercentage();
-            if (discountPct.signum() < 0 || discountPct.compareTo(BigDecimal.valueOf(100)) > 0) {
-                throw new BusinessRuleException("O desconto da linha deve estar entre 0 e 100 por cento.");
-            }
+            BigDecimal discountPct = DiscountPercent.require(lineReq.discountPercentage());
             line.setDiscountPercentage(discountPct);
             if (discountPct.compareTo(BigDecimal.valueOf(10)) > 0) hasHighDiscount = true;
             line.setBatchNumber(lineReq.batchNumber());

@@ -10,6 +10,7 @@ import { sectorPromotionApi } from '@/api/modules/sectorPricing';
 import { companyId } from '@/api/modules/sectorLookups';
 import type { CreatePromotionRequest, PromotionDTO } from '@/contracts/generated';
 import { fmtDate, today } from '@/lib/format';
+import { discountInput } from '@/lib/discount';
 import { parseNum, useCategories, useProducts } from '@/components/sector/shared';
 import { SearchPicker } from '@/components/sector/SearchPicker';
 import { PROMOTIONS_KEY } from './keys';
@@ -151,7 +152,7 @@ function PromotionFormModal({ onClose }: { onClose: () => void }) {
           onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
           options={(categories.data ?? []).filter((c) => c.id != null).map((c) => ({ value: c.id!, label: c.name ?? '' }))} />
         <div className="form-flow">
-          <Input label="Desconto (%)" inputMode="decimal" disabled={!percent} value={percentValue} onChange={(e) => setPercentValue(e.target.value)} />
+          <Input label="Desconto (%)" inputMode="decimal" disabled={!percent} value={percentValue} onChange={(e) => setPercentValue(discountInput(e.target.value))} />
           <Input label="Leve (X)" inputMode="numeric" disabled={percent} value={buy} onChange={(e) => setBuy(e.target.value)} />
           <Input label="Pague (Y)" inputMode="numeric" disabled={percent} value={pay} onChange={(e) => setPay(e.target.value)} />
         </div>

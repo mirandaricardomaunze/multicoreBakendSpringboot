@@ -32,7 +32,7 @@ final class CommercialOrdersView {
 
         // Editors reused only by the grid cells
         owner.orderProductCombo = new ProductSearchComboBox();
-        owner.orderDiscountField = new DecimalField("0", 2, false);
+        owner.orderDiscountField = new DiscountField("0");
         owner.orderSerialField = new JTextField();
         UIHelper.styleTextField(owner.orderSerialField);
 

@@ -43,7 +43,7 @@ final class CommercialInvoicesView {
         owner.productCombo = new ProductSearchComboBox();
 
         // Editors reused only by the grid cells.
-        owner.discountField = new DecimalField("0", 2, false);
+        owner.discountField = new DiscountField("0");
         owner.serialField = new JTextField();
         UIHelper.styleTextField(owner.serialField);
 

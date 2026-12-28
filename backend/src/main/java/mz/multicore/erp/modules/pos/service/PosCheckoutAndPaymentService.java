@@ -3,6 +3,7 @@ package mz.multicore.erp.modules.pos.service;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.events.SaleRegisteredEvent;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.pricing.DiscountPercent;
 import mz.multicore.erp.architecture.pricing.LineCalculator;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
@@ -166,13 +167,11 @@ public class PosCheckoutAndPaymentService {
             line.setUnitPrice(unitPrice);
             BigDecimal taxRate = product.effectiveTaxRate();
             line.setTaxRate(taxRate);
-            if (lineReq.discountPercentage() != null && lineReq.discountPercentage().compareTo(BigDecimal.valueOf(100)) > 0) {
-                throw new BusinessRuleException("O desconto da linha não pode exceder 100 por cento.");
+            BigDecimal discount = DiscountPercent.require(lineReq.discountPercentage());
+            if (discount.signum() > 0) {
+                line.setDiscountPercentage(discount);
             }
-            if (lineReq.discountPercentage() != null && lineReq.discountPercentage().compareTo(BigDecimal.ZERO) > 0) {
-                line.setDiscountPercentage(lineReq.discountPercentage());
-            }
-            LineCalculator.LineAmounts amounts = LineCalculator.compute(unitPrice, lineReq.quantity(), lineReq.discountPercentage(), taxRate);
+            LineCalculator.LineAmounts amounts = LineCalculator.compute(unitPrice, lineReq.quantity(), discount, taxRate);
             line.setLineTotal(amounts.total());
             line.setBatchNumber(lineReq.batchNumber());
             line.setSerialNumber(lineReq.serialNumber());

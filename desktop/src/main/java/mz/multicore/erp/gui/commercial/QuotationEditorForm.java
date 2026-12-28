@@ -1,10 +1,12 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.architecture.pricing.DiscountPercent;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.BarcodeScanField;
 import mz.multicore.erp.gui.components.ClientTablePagination;
 import mz.multicore.erp.gui.components.DecimalField;
+import mz.multicore.erp.gui.components.DiscountField;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernButton;
 import mz.multicore.erp.gui.components.ModernPanel;
@@ -129,8 +131,7 @@ final class QuotationEditorForm {
             CreateQuotationLineRequest line = draftLines.get(row);
             if (findProduct(line.productId()) == null) throw new RuntimeException("Seleccione o produto da linha " + (row + 1) + ".");
             if (line.quantity().signum() <= 0) throw new RuntimeException("A quantidade da linha " + (row + 1) + " deve ser positiva.");
-            BigDecimal discount = line.discountPercentage() == null ? BigDecimal.ZERO : line.discountPercentage();
-            if (discount.signum() < 0 || discount.compareTo(BigDecimal.valueOf(100)) > 0) {
+            if (!DiscountPercent.isValid(line.discountPercentage())) {
                 throw new RuntimeException("O desconto da linha " + (row + 1) + " deve ficar entre 0 e 100.");
             }
         }
@@ -143,7 +144,7 @@ final class QuotationEditorForm {
 
         productCombo = new ProductSearchComboBox();
         quantityField = new QuantityField("1", true);
-        discountField = new DecimalField("0", 2, false);
+        discountField = new DiscountField("0");
         barcodeScanField = new BarcodeScanField("Bipar código / SKU (F2)...", this::handleBarcodeScanned);
         addButton = UIHelper.createSuccessButton("Adicionar linha"); addButton.setIcon(UIHelper.icon("fas-plus", 14)); addButton.addActionListener(e -> addBlankLine());
         removeButton = UIHelper.createDangerButton("Remover item"); removeButton.setIcon(UIHelper.icon("fas-trash", 14)); removeButton.addActionListener(e -> removeSelectedLine());

@@ -11,6 +11,7 @@ import { useApi } from '@/hooks/api';
 import { errorText, openBlob } from '@/api/http';
 import { comercialCoreApi } from '@/api/modules/comercialCore';
 import { toNumOr0 as toNum } from '@/lib/number';
+import { DISCOUNT_OUT_OF_RANGE, discountInput, isValidDiscount } from '@/lib/discount';
 import { useIsManager, useUsername } from '@/hooks/useAccess';
 import { fmtMoney, fmtNumber } from '@/lib/format';
 import type { ClientDTO, ProductDTO, SensitiveDocumentType } from '@/contracts/generated';
@@ -113,7 +114,7 @@ export function validateLines(lines: DraftLine[], products: ProductDTO[], what: 
     if (!products.some((p) => p.id === l.productId)) return `Seleccione o produto da linha ${i + 1}.`;
     if (toNum(l.quantity) <= 0) return `A quantidade da linha ${i + 1} deve ser positiva.`;
     const d = toNum(l.discountPercentage);
-    if (d < 0 || d > 100) return `O desconto da linha ${i + 1} deve ficar entre 0 e 100.`;
+    if (!isValidDiscount(d)) return `Linha ${i + 1}: ${DISCOUNT_OUT_OF_RANGE}`;
   }
   return null;
 }
@@ -227,7 +228,7 @@ export function LineItemsEditor({ lines, onChange, products, showSerial = true, 
                   {showWeights && <td className="px-2 py-1.5 text-muted">{fmtNumber(f.weight)}</td>}
                   <td className="whitespace-nowrap px-2 py-1.5">{fmtMoney(f.price)}</td>
                   <td className="px-2 py-1.5">{Math.round(f.rate * 100)}%</td>
-                  <td className="w-24 px-2 py-1.5"><Input type="number" min={0} max={100} step="any" disabled={disabled} value={l.discountPercentage} onChange={(e) => set(l.key, { discountPercentage: e.target.value })} /></td>
+                  <td className="w-24 px-2 py-1.5"><Input type="number" min={0} max={100} step="any" disabled={disabled} value={l.discountPercentage} onChange={(e) => set(l.key, { discountPercentage: discountInput(e.target.value) })} /></td>
                   {showSerial && <td className="w-32 px-2 py-1.5"><Input disabled={disabled} value={l.serialNumber} onChange={(e) => set(l.key, { serialNumber: e.target.value })} /></td>}
                   <td className="whitespace-nowrap px-2 py-1.5 text-right font-medium">{fmtMoney(f.total)}</td>
                   <td className="px-2 py-1.5 text-right">

@@ -5,6 +5,7 @@ import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.gui.components.DecimalField;
+import mz.multicore.erp.gui.components.DiscountField;
 import mz.multicore.erp.gui.components.ModernButton;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.QuantityField;
@@ -163,7 +164,7 @@ public final class QuotationEditorDialog {
 
         quantityField = new QuantityField("1", true);
         UIHelper.styleTextField(quantityField);
-        discountField = new DecimalField("0", 2, false);
+        discountField = new DiscountField("0");
         UIHelper.styleTextField(discountField);
 
         ModernButton addBtn = UIHelper.createSuccessButton("Adicionar Linha");
@@ -231,9 +232,6 @@ public final class QuotationEditorDialog {
         BigDecimal discount;
         try {
             discount = discountField.value();
-            if (discount.signum() < 0 || discount.compareTo(BigDecimal.valueOf(100)) > 0) {
-                throw new NumberFormatException();
-            }
         } catch (RuntimeException e) {
             showNotice(FeedbackType.ERROR, "Desconto inválido", "O desconto deve ser um número entre 0 e 100.");
             return;

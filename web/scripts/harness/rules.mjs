@@ -301,5 +301,17 @@ export const RULES = [
       if (!found) report(this, tab, 0, `falta o filtro "${LABEL}"`);
     },
   },
+  {
+    id: 'DSC-UI-01', spec: '../docs/DESCONTOS_SPEC.md', title: 'Campos de desconto passam por discountInput: nunca aceitam o sinal menos',
+    check({ files, report }) {
+      for (const f of files) {
+        if (!f.rel.startsWith('pages/')) continue;
+        for (const m of f.text.matchAll(/<Input\b[\s\S]*?\/>/g)) {
+          const discount = /label="Desconto|discountPercentage|setPercentValue/.test(m[0]);
+          if (discount && !m[0].includes('discountInput(')) report(this, f, lineAt(f, m.index), 'campo de desconto sem discountInput (lib/discount.ts)');
+        }
+      }
+    },
+  },
   ...LANDING_RULES,
 ];

@@ -19,6 +19,7 @@ import { companyId, requestKey } from '@/api/modules/sectorLookups';
 import { useCapabilities } from '@/layout/useMenuModules';
 import type { ExpiryLotDTO, MarkdownRuleDTO, SaveMarkdownRuleRequest } from '@/contracts/generated';
 import { fmtDate, fmtMoney, fmtNumber } from '@/lib/format';
+import { discountInput } from '@/lib/discount';
 import { parseNum, useCategories } from '@/components/sector/shared';
 
 const STAGES: Record<string, { label: string; tone: Tone }> = {
@@ -156,7 +157,7 @@ function MarkdownDialog({ lot, onClose }: { lot: ExpiryLotDTO; onClose: () => vo
       <div className="space-y-3 text-sm">
         <p><b>{lot.productName}</b> · lote {lot.batchNumber}<br />Validade {fmtDate(lot.expirationDate)}{daysText(lot.daysLeft)} · {fmtNumber(lot.quantity)} em stock</p>
         <p className="text-muted">O POS aplica o desconto sozinho até ao fim da validade. Como a venda sai do lote mais antigo, este lote sai primeiro.</p>
-        <Input label="Desconto (%)" required hint="Entre 1 e 90" inputMode="decimal" value={percent} onChange={(e) => setPercent(e.target.value)} />
+        <Input label="Desconto (%)" required hint="Entre 1 e 90" inputMode="decimal" value={percent} onChange={(e) => setPercent(discountInput(e.target.value))} />
       </div>
     </Modal>
   );
@@ -206,7 +207,7 @@ function RuleDialog({ existing, onClose }: { existing: MarkdownRuleDTO | null; o
         <Select label="Categoria" value={categoryId ?? ''} onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
           placeholder="Todos os perecíveis" options={(categories.data ?? []).filter((c) => c.id != null).map((c) => ({ value: c.id!, label: c.name ?? '' }))} />
         <Input label="Dias antes da validade (0 = no próprio dia)" type="number" min={0} max={60} value={days} onChange={(e) => setDays(e.target.value)} />
-        <Input label="Desconto (%)" inputMode="decimal" value={percent} onChange={(e) => setPercent(e.target.value)} />
+        <Input label="Desconto (%)" inputMode="decimal" value={percent} onChange={(e) => setPercent(discountInput(e.target.value))} />
         <Checkbox label="Regra activa" checked={active} onChange={setActive} />
       </div>
     </Modal>

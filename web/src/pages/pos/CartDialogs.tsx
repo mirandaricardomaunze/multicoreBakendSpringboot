@@ -11,6 +11,7 @@ import { errorText } from '@/api/http';
 import { posApi } from '@/api/modules/pos';
 import type { QuotationDTO } from '@/contracts/generated';
 import { fmtDate, fmtDateTime, fmtMoney } from '@/lib/format';
+import { DISCOUNT_OUT_OF_RANGE, discountInput, isValidDiscount } from '@/lib/discount';
 import { fmtQty, parseDecimal, type CartItem } from './cart';
 import type { SuspendedSale } from './suspended';
 
@@ -52,7 +53,7 @@ export function DiscountDialog({ item, isManager, onClose, onApply }: {
 
   const apply = () => {
     const pct = parseDecimal(value);
-    if (Number.isNaN(pct) || pct < 0 || pct > 100) return toast.error('O desconto deve estar entre 0 e 100%.');
+    if (!isValidDiscount(pct)) return toast.error(DISCOUNT_OUT_OF_RANGE);
     if (pct > CASHIER_DISCOUNT_LIMIT && !isManager) { setPinStep(pct); return; }
     onApply(pct, null);
   };
@@ -83,7 +84,7 @@ export function DiscountDialog({ item, isManager, onClose, onApply }: {
       {pinStep == null ? (
         <>
           <Input label="Desconto da linha (%)" inputMode="decimal" autoFocus value={value} className="h-14 text-2xl font-bold"
-            onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && apply()} onFocus={(e) => e.target.select()} />
+            onChange={(e) => setValue(discountInput(e.target.value))} onKeyDown={(e) => e.key === 'Enter' && apply()} onFocus={(e) => e.target.select()} />
           <div className="mt-3 flex flex-wrap gap-2">
             {[0, 5, 10, 15, 20].map((p) => <Button key={p} variant="outline" onClick={() => setValue(String(p))}>{p}%</Button>)}
           </div>
