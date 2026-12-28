@@ -7,8 +7,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Message of a request {@link ApiRolePolicy} refuses: "Sem permissão. O seu perfil não pode cancelar cotações. Peça a
- * um Gestor ou Administrador." The action comes from the method and the last path segment, the area from the path.
+ * Message of a request {@link ApiRolePolicy} refuses:
+ * "Sem permissão. O seu perfil não pode cancelar cotações. Peça a um Gestor ou Administrador."
+ * The action comes from the method and the last path segment, the area from the path.
  */
 final class PermissionDenialMessage {
 
@@ -44,6 +45,7 @@ final class PermissionDenialMessage {
         AREAS.put("/api/subscription", "a subscrição da empresa");
         AREAS.put("/api/users", "utilizadores");
         AREAS.put("/api/approvals", "aprovações");
+        AREAS.put("/api/audit/permission-denials", "as recusas de permissão");
     }
 
     private PermissionDenialMessage() {}

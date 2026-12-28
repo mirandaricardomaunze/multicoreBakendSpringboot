@@ -265,5 +265,41 @@ export const RULES = [
       }
     },
   },
+  {
+    id: 'AR-UI-01', spec: 'docs/PERMISSOES_PROFISSIONAIS_SPEC.md', title: 'Auditoria: o filtro "Recusas de permissão" usa a rota própria e só aparece ao Administrador (useIsAdmin)',
+    check({ ts, files, report }) {
+      const LABEL = 'Recusas de permissão';
+      const API = 'api/modules/audit.ts';
+      const TAB = 'pages/config/AuditLogTab.tsx';
+      const api = files.find((f) => f.rel === API);
+      const tab = files.find((f) => f.rel === TAB);
+      if (!api) report(this, { rel: API, lines: [] }, 0, 'falta o cliente da Auditoria');
+      if (!tab) report(this, { rel: TAB, lines: [] }, 0, 'falta o ecrã da Auditoria');
+      if (!api || !tab) return;
+      const method = api.text.match(/(\w+):\s*\([^)]*\)\s*=>\s*http\.get<[^(]*\('\/api\/audit\/permission-denials'/)?.[1];
+      if (!method) report(this, api, 0, 'o cliente não chama /api/audit/permission-denials');
+      else if (!tab.text.includes(`auditApi.${method}`)) report(this, tab, 0, `o filtro não usa auditApi.${method}`);
+      const admin = tab.text.match(/const (\w+) = useIsAdmin\(\)/)?.[1];
+      if (!admin) report(this, tab, 0, 'o ecrã não verifica o Administrador com useIsAdmin');
+      // The option must sit in a branch rendered only when the administrator check holds.
+      const adminOnly = (n) => {
+        for (let child = n, p = n.parent; p; child = p, p = p.parent) {
+          if (ts.isConditionalExpression(p) && p.whenTrue === child && p.condition.getText() === admin) return true;
+          if (ts.isBinaryExpression(p) && p.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken && p.right === child && p.left.getText() === admin) return true;
+        }
+        return false;
+      };
+      let found = false;
+      const visit = (n) => {
+        if ((ts.isJsxText(n) || ts.isStringLiteralLike(n)) && n.text.trim() === LABEL) {
+          found = true;
+          if (!adminOnly(n)) report(this, tab, lineAt(tab, n.getStart()), `"${LABEL}" aparece a quem não é Administrador`);
+        }
+        ts.forEachChild(n, visit);
+      };
+      visit(tab.ast());
+      if (!found) report(this, tab, 0, `falta o filtro "${LABEL}"`);
+    },
+  },
   ...LANDING_RULES,
 ];

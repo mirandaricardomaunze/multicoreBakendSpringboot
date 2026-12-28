@@ -1,14 +1,14 @@
 /**
- * Contexto do utilizador na sessão (SignedInUser / CurrentUserContext do desktop).
- * Fonte única das verificações de papel — as páginas nunca comparam papéis à mão.
+ * The signed-in user of the session (SignedInUser / CurrentUserContext on the desktop).
+ * Single source of the role checks: pages never compare roles themselves.
  */
 import { isManagerRole, useActiveRole, useSession } from '@/auth/session';
 
-/** Empresa activa (0 quando ainda não há empresa escolhida). */
+/** Active company, or 0 while none is chosen. */
 export function useCompanyId(): number {
   return useSession((s) => s.activeCompanyId ?? 0);
 }
-/** SignedInUser.isAdmin() — o super-administrador da plataforma também conta. */
+/** SignedInUser.isAdmin(): the platform super administrator also counts. */
 export function useIsAdmin(): boolean {
   const role = useActiveRole();
   const superAdmin = useSession((s) => s.superAdmin);

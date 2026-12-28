@@ -73,6 +73,17 @@ class ApiRolePolicyTest {
         assertTrue(ApiRolePolicy.isExplicitlyClassified("POST", "/api/data-import/clients/commit"));
     }
 
+    /** AR-06: management reads the audit trail, but only the administrator reads the refused requests. */
+    @Test
+    void permissionDenials_areReadByTheAdministratorOnly() {
+        for (String role : new String[] {"MANAGER", "SELLER", "EMPLOYEE", ""}) {
+            assertFalse(ApiRolePolicy.allows(role, "GET", "/api/audit/permission-denials"), role);
+        }
+        assertTrue(ApiRolePolicy.allows("ADMIN", "GET", "/api/audit/permission-denials"));
+        assertTrue(ApiRolePolicy.allows("MANAGER", "GET", "/api/audit/logs/page"));
+        assertTrue(ApiRolePolicy.isExplicitlyClassified("GET", "/api/audit/permission-denials"));
+    }
+
     @Test
     void classification_distinguishesDeniedFromForgottenEndpoint() {
         assertTrue(ApiRolePolicy.isExplicitlyClassified("GET", "/api/finance/accounts"));

@@ -10,8 +10,8 @@ public class PermissionDeniedException extends BusinessRuleException {
         super(message(operation, whomToAsk));
     }
 
-    /** For refusals that do not depend on the profile and carry their own full message. */
-    protected PermissionDeniedException(String fullMessage) {
+    /** For refusals that carry their own full message, which is what the user reads. */
+    public PermissionDeniedException(String fullMessage) {
         super(fullMessage);
     }
 
