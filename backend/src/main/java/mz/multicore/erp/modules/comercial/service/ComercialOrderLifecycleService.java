@@ -2,6 +2,7 @@ package mz.multicore.erp.modules.comercial.service;
 
 import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.pricing.DiscountPercent;
 import mz.multicore.erp.architecture.pricing.LineCalculator;
 import mz.multicore.erp.architecture.quantity.LogisticsLoadCalculator;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
@@ -181,10 +182,7 @@ public class ComercialOrderLifecycleService {
             if (request.quantity() == null || request.quantity().signum() <= 0) {
                 throw new BusinessRuleException("A quantidade da linha deve ser positiva.");
             }
-            BigDecimal discount = request.discountPercentage() == null ? BigDecimal.ZERO : request.discountPercentage();
-            if (discount.signum() < 0 || discount.compareTo(BigDecimal.valueOf(100)) > 0) {
-                throw new BusinessRuleException("O desconto da linha deve estar entre 0 e 100 por cento.");
-            }
+            BigDecimal discount = DiscountPercent.require(request.discountPercentage());
             Product product = productRepository.findByIdAndCompaniesId(request.productId(), companyId)
                     .orElseThrow(() -> new BusinessRuleException("Produto não encontrado ID: " + request.productId()));
             BigDecimal unitPrice = PriceResolutionService.unitPrice(priceResolver, pricing, product, request.quantity());

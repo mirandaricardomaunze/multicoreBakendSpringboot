@@ -2,6 +2,7 @@ package mz.multicore.erp.modules.comercial.service;
 
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.pricing.DiscountPercent;
 import mz.multicore.erp.architecture.pricing.LineCalculator;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
@@ -240,15 +241,7 @@ public class QuotationLifecycleService {
         for (CreateQuotationLineRequest lineReq : lineRequests) {
             Product product = productRepository.findByIdAndCompaniesId(lineReq.productId(), companyId)
                     .orElseThrow(() -> new BusinessRuleException("Produto não encontrado ID: " + lineReq.productId()));
-            BigDecimal discount = lineReq.discountPercentage() == null
-                    ? BigDecimal.ZERO : lineReq.discountPercentage();
-            if (isUpdate) {
-                if (discount.signum() < 0 || discount.compareTo(BigDecimal.valueOf(100)) > 0) {
-                    throw new BusinessRuleException("O desconto de linha deve ficar entre 0 e 100%.");
-                }
-            } else if (discount.compareTo(BigDecimal.valueOf(100)) > 0) {
-                throw new BusinessRuleException("O desconto de linha não pode exceder 100%.");
-            }
+            BigDecimal discount = DiscountPercent.require(lineReq.discountPercentage());
             BigDecimal unitPrice = PriceResolutionService.unitPrice(priceResolver, pricing, product, lineReq.quantity());
             BigDecimal taxRate = product.effectiveTaxRate();
             LineCalculator.LineAmounts amounts = LineCalculator.compute(

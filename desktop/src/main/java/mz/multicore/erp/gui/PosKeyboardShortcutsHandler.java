@@ -2,6 +2,8 @@ package mz.multicore.erp.gui;
 
 import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
+import mz.multicore.erp.architecture.pricing.DiscountPercent;
+import mz.multicore.erp.gui.components.DiscountField;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.gui.components.ModernMessageDialog;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
@@ -171,9 +173,8 @@ public final class PosKeyboardShortcutsHandler {
 
         POSPanel.CartItem item = panel.cartItems.get(selectedModel);
 
-        JTextField discountPercentField = new JTextField(item.discount != null && item.discount.signum() > 0
+        DiscountField discountPercentField = new DiscountField(item.discount != null && item.discount.signum() > 0
                 ? item.discount.stripTrailingZeros().toPlainString() : "0");
-        UIHelper.styleTextField(discountPercentField);
 
         JPanel form = UIHelper.createDialogForm(
                 "Artigo:", readOnlyField(item.product.name()),
@@ -231,8 +232,8 @@ public final class PosKeyboardShortcutsHandler {
         } catch (NumberFormatException ex) {
             throw new IllegalArgumentException("Introduza uma percentagem válida (ex: 5 ou 10).");
         }
-        if (percent.signum() < 0 || percent.compareTo(new BigDecimal("100")) > 0) {
-            throw new IllegalArgumentException("O desconto deve estar entre 0% e 100%.");
+        if (!DiscountPercent.isValid(percent)) {
+            throw new IllegalArgumentException(DiscountPercent.OUT_OF_RANGE);
         }
         return percent;
     }

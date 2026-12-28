@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.pricing.DiscountPercent;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
@@ -231,9 +232,7 @@ final class CommercialOrderSubmission {
             if (line.quantity() == null || line.quantity().signum() <= 0) {
                 throw new RuntimeException("A quantidade da linha " + (row + 1) + " deve ser positiva.");
             }
-            var discount = line.discountPercentage() == null ? java.math.BigDecimal.ZERO
-                    : line.discountPercentage();
-            if (discount.signum() < 0 || discount.compareTo(java.math.BigDecimal.valueOf(100)) > 0) {
+            if (!DiscountPercent.isValid(line.discountPercentage())) {
                 throw new RuntimeException("O desconto da linha " + (row + 1) + " deve ficar entre 0 e 100.");
             }
         }

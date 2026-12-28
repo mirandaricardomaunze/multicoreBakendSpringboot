@@ -42,7 +42,7 @@ final class PromotionFormDialog {
         productCombo.setProducts(products);
         for (ProductCategoryDTO c : categories) categoryCombo.addItem(c.name());
 
-        MoneyField percentField = new MoneyField();
+        DiscountField percentField = new DiscountField("");
         QuantityField buyField = new QuantityField("", true);
         QuantityField payField = new QuantityField("", true);
         DateField startField = new DateField(LocalDate.now());

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.pricing.DiscountPercent;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.CustomerCreditValidator;
@@ -255,8 +256,7 @@ final class CommercialInvoiceDraftActions {
             boolean productExists = panel.productsList.stream().anyMatch(product -> product.id().equals(line.productId()));
             if (!productExists) throw new RuntimeException("Seleccione o produto da linha " + (row + 1) + ".");
             if (line.quantity().signum() <= 0) throw new RuntimeException("A quantidade da linha " + (row + 1) + " deve ser positiva.");
-            BigDecimal discount = line.discountPercentage() == null ? BigDecimal.ZERO : line.discountPercentage();
-            if (discount.signum() < 0 || discount.compareTo(BigDecimal.valueOf(100)) > 0) {
+            if (!DiscountPercent.isValid(line.discountPercentage())) {
                 throw new RuntimeException("O desconto da linha " + (row + 1) + " deve ficar entre 0 e 100.");
             }
         }

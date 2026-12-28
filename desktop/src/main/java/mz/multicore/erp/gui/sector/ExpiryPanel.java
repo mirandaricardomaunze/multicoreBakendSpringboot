@@ -216,7 +216,7 @@ public class ExpiryPanel extends JPanel {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (lot == null || companyId == null) return;
         BigDecimal start = lot.suggestedPct() != null ? lot.suggestedPct() : new BigDecimal("20");
-        DecimalField percent = new DecimalField(start.stripTrailingZeros().toPlainString(), 2, true);
+        DiscountField percent = new DiscountField(start.stripTrailingZeros().toPlainString());
         JLabel info = new JLabel("<html><div style='width:340px'><b>" + lot.productName() + "</b> · lote " + lot.batchNumber()
                 + "<br>Validade " + UIHelper.formatDate(lot.expirationDate()) + daysText(lot.daysLeft()) + " · "
                 + TableCellRenderers.format(lot.quantity(), 3, "") + " em stock<br><br>O POS aplica o desconto sozinho até ao fim "
@@ -281,7 +281,7 @@ public class ExpiryPanel extends JPanel {
             for (int i = 0; i < categories.size(); i++) if (categories.get(i).id().equals(existing.categoryId())) category.setSelectedIndex(i + 1);
         }
         JSpinner days = new JSpinner(new SpinnerNumberModel(existing == null ? 1 : existing.daysBefore(), 0, 60, 1));
-        DecimalField percent = new DecimalField(existing == null ? "30" : existing.percent().stripTrailingZeros().toPlainString(), 2, true);
+        DiscountField percent = new DiscountField(existing == null ? "30" : existing.percent().stripTrailingZeros().toPlainString());
         JCheckBox active = new JCheckBox("Regra activa", existing == null || existing.active());
         active.setOpaque(false);
         active.setForeground(UIHelper.TEXT_LIGHT);
