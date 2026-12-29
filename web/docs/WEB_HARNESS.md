@@ -28,6 +28,7 @@ npm run build     # type-check + regras + build (falha se alguma regra falhar)
 | UI-10 | avisos no canto inferior esquerdo | WEB_UI_CONSISTENCY_SPEC §12 |
 | UI-11 | tabela + detalhe: escolher uma linha mostra o detalhe (`useRevealDetail`) | WEB_UI_CONSISTENCY_SPEC §5 |
 | SD-UI-01 | aprovar e rejeitar inactivos, com a explicação, para quem criou o documento | WEB_UI_CONSISTENCY_SPEC §4 |
+| PC-UI-01 | perfis: matriz área × acção vinda do servidor, só do Administrador, com a origem e as diferenças | `docs/PERMISSOES_PROFISSIONAIS_SPEC.md` §5.6 |
 | NET-01 | gravações sem rede respondem com erro | WEB_ARCHITECTURE_SPEC §7 |
 | MENU-01 | menus abertos ao deslocar o próprio menu | WEB_ARCHITECTURE_SPEC §8 |
 | LAND-01 | `index.html` gerado de `landing/` (fonte única) | WEB_ARCHITECTURE_SPEC §6.1 |

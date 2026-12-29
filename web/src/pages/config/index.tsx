@@ -10,7 +10,7 @@ import { Button, Card, PageHeader, Tabs, useTab } from '@/components/ui';
 import { useSession } from '@/auth/session';
 import { AuditLogTab } from './AuditLogTab';
 import { BackupsTab } from './BackupsTab';
-import { UsersTab } from './UsersTab';
+import { AccessTab } from './AccessTab';
 import { DocumentsTab } from './DocumentsTab';
 import { SupportTab } from './SupportTab';
 import { SubscriptionTab } from './SubscriptionTab';
@@ -47,7 +47,7 @@ export default function ConfigPage() {
       <Tabs tabs={tabs} active={current} onChange={setTab} />
       {current === 'auditoria' && <AuditLogTab />}
       {current === 'backups' && superAdmin && <BackupsTab />}
-      {current === 'utilizadores' && admin && <UsersTab />}
+      {current === 'utilizadores' && admin && <AccessTab />}
       {current === 'documentos' && <DocumentsTab />}
       {current === 'suporte' && <SupportTab />}
       {current === 'assinatura' && <SubscriptionTab />}

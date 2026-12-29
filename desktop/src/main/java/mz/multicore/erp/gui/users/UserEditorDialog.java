@@ -5,11 +5,12 @@ import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.desktop.client.UserApiClient;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.UIHelper;
+import mz.multicore.erp.modules.authorization.dto.CompanyRoleDTO;
 import mz.multicore.erp.modules.users.dto.AppUserDTO;
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.util.List;
 
 /**
  * Modal dialog for creating and editing users and assigning access profiles.
@@ -19,12 +20,15 @@ public class UserEditorDialog {
     private final Component parent;
     private final UserApiClient userApiClient;
     private final AppUserDTO existingUser;
+    private final List<CompanyRoleDTO> companyRoles;
     private final Runnable onSuccess;
 
-    public UserEditorDialog(Component parent, UserApiClient userApiClient, AppUserDTO existingUser, Runnable onSuccess) {
+    public UserEditorDialog(Component parent, UserApiClient userApiClient, AppUserDTO existingUser,
+                            List<CompanyRoleDTO> companyRoles, Runnable onSuccess) {
         this.parent = parent;
         this.userApiClient = userApiClient;
         this.existingUser = existingUser;
+        this.companyRoles = companyRoles;
         this.onSuccess = onSuccess;
     }
 
@@ -71,19 +75,22 @@ public class UserEditorDialog {
         gbc.gridx = 0; gbc.gridy = isEdit ? 2 : 3; gbc.weightx = 0.3;
         form.add(createLabel("Perfil de Acesso (Role):"), gbc);
         gbc.gridx = 1; gbc.weightx = 0.7;
-        JComboBox<String> roleCombo = UIHelper.createComboBox(
-                new String[]{"SELLER", "EMPLOYEE", "MANAGER", "ADMIN"}, UIHelper::humanRole);
-        if (isEdit && existingUser.role() != null) {
-            roleCombo.setSelectedItem(existingUser.role().toUpperCase());
-        }
+        JComboBox<UserRoleOption> roleCombo = UIHelper.createComboBox(
+                UserRoleOption.choicesFor(existingUser, companyRoles).toArray(UserRoleOption[]::new), UserRoleOption::label);
+        if (isEdit) roleCombo.setSelectedItem(UserRoleOption.of(existingUser, companyRoles));
         form.add(roleCombo, gbc);
+        if (!isEdit && companyRoles.stream().anyMatch(role -> !role.builtIn())) {
+            gbc.gridy++;
+            form.add(PermissionMatrixView.caption(
+                    "Um perfil da empresa escolhe-se ao editar o utilizador, depois de criado."), gbc);
+        }
 
         Window win = parent instanceof Window ? (Window) parent : (parent != null ? SwingUtilities.getWindowAncestor(parent) : null);
         ModernFormDialog dialog = new ModernFormDialog(win, title, icon, "Preencha os dados do utilizador", form);
         dialog.setOnSaveAsync(() -> {
             String username = usernameField.getText().trim();
             String name = nameField.getText().trim();
-            String role = (String) roleCombo.getSelectedItem();
+            UserRoleOption role = (UserRoleOption) roleCombo.getSelectedItem();
             String pass = !isEdit ? new String(passwordField.getPassword()).trim() : null;
 
             if (username.isBlank()) throw FieldValidationException.of(usernameField, "O username é obrigatório.");
@@ -95,10 +102,9 @@ public class UserEditorDialog {
 
             return () -> {
                 if (!isEdit) {
-                    userApiClient.createUser(username, name, pass, role);
+                    userApiClient.createUser(username, name, pass, role.baseRole());
                 } else {
-                    userApiClient.updateUserName(username, name);
-                    userApiClient.updateCompanyRole(username, role);
+                    saveChanges(name, role);
                 }
 
                 if (onSuccess != null) {
@@ -109,6 +115,15 @@ public class UserEditorDialog {
         });
 
         dialog.showDialog();
+    }
+
+    /** Touches the role only when it changed: a role change ends the user's sessions. */
+    void saveChanges(String name, UserRoleOption chosen) {
+        String username = existingUser.username();
+        userApiClient.updateUserName(username, name);
+        if (chosen.equals(UserRoleOption.of(existingUser, companyRoles))) return;
+        if (chosen.companyRoleId() == null) userApiClient.updateCompanyRole(username, chosen.baseRole());
+        else userApiClient.assignCompanyRole(username, chosen.companyRoleId());
     }
 
     private JLabel createLabel(String text) {

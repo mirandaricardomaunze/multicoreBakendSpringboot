@@ -1,7 +1,7 @@
 package mz.multicore.erp.modules.users.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
-import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.modules.users.model.AppUser;
 
 /**
@@ -14,7 +14,7 @@ public final class UserAdminGuard {
     }
 
     public static void requireAdmin() {
-        if (!"ADMIN".equalsIgnoreCase(CurrentUserContext.getRole())) {
+        if (!PermissionGuard.isAdmin()) {
             throw new BusinessRuleException("Apenas administradores podem gerir utilizadores.");
         }
     }

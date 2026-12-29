@@ -3,7 +3,6 @@ package mz.multicore.erp.architecture.security;
 import mz.multicore.erp.architecture.BaseEntity;
 import mz.multicore.erp.architecture.exception.PermissionDeniedException;
 import mz.multicore.erp.architecture.exception.SelfApprovalDeniedException;
-import mz.multicore.erp.architecture.security.CurrentUserContext.UserSession;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;

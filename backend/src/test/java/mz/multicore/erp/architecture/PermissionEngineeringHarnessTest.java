@@ -15,8 +15,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -24,15 +28,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Engineering rules for authorization code (docs/PERMISSOES_PROFISSIONAIS_SPEC.md §1, PP-ENG-02 and PP-ENG-03). Every
  * class in the authorization packages, every class that handles refusals, wherever it lives, and every service that
- * applies the segregation rule is checked, so a new one is covered without being listed here.
+ * applies the segregation rule is checked, so a new one is covered without being listed here. Every other class is
+ * checked for decisions that belong to the authorization packages.
  */
 class PermissionEngineeringHarnessTest {
 
     private static final Path SOURCES =
             CrossModuleRepositoryScanner.ROOT.resolve(Path.of("backend", "src", "main", "java", "mz", "multicore", "erp"));
     private static final Path SECURITY = SOURCES.resolve(Path.of("architecture", "security"));
-    /** Arrives with GOAL-024; matches nothing until then. */
     private static final Path AUTHORIZATION_MODULE = SOURCES.resolve(Path.of("modules", "authorization"));
+    /** Holds the permission rule next to the stored roles; only the stored ones may know the database. */
+    private static final Path AUTHORIZATION_MODEL = AUTHORIZATION_MODULE.resolve("model");
     private static final Path EXCEPTIONS = SOURCES.resolve(Path.of("architecture", "exception"));
     private static final Path AUDIT_MODULE = SOURCES.resolve(Path.of("modules", "audit"));
 
@@ -52,6 +58,7 @@ class PermissionEngineeringHarnessTest {
             SECURITY.resolve("CreatorStamp.java"),
             SECURITY.resolve("PermissionGuard.java"),
             SECURITY.resolve("CurrentUserContext.java"),
+            SECURITY.resolve("UserSession.java"),
             EXCEPTIONS.resolve("SelfApprovalDeniedException.java"));
 
     /** What a refusal is and how repeated ones are counted; publishing and storing them is framework code. */
@@ -61,6 +68,8 @@ class PermissionEngineeringHarnessTest {
             EXCEPTIONS.resolve("CompanyAccessDeniedException.java"),
             AUDIT_MODULE.resolve(Path.of("service", "PermissionDenialDeduplicator.java")),
             AUDIT_MODULE.resolve(Path.of("service", "RepeatedDenial.java")));
+
+    private static final Pattern ENTITY = Pattern.compile("@(?:jakarta\\.persistence\\.)?Entity\\b");
 
     private static final Pattern DENIAL_CLASS_NAME = Pattern.compile("Denial|Denied");
     private static final Pattern DENIAL_EVENT_REFERENCE = Pattern.compile("\\bPermissionDeniedEvent\\b");
@@ -83,6 +92,22 @@ class PermissionEngineeringHarnessTest {
     private static final Pattern AREA =
             Pattern.compile("\\bmz\\.multicore\\.erp\\.(architecture\\.security|modules\\.\\w+)");
 
+    /** Reading the role of the current user, or asking the framework for it: the first step of a decision by role. */
+    private static final Pattern ROLE_READ = Pattern.compile(
+            "\\bCurrentUserContext\\s*(?:\\.|::)\\s*getRole\\b|\\bgetCurrentUser\\(\\)\\s*\\.\\s*role\\b"
+                    + "|\\b(?:SecurityContextHolder|PreAuthorize|Secured|RolesAllowed|isUserInRole)\\b");
+    /** Storing the role in a history entry, or naming it in a message, decides nothing. */
+    private static final Pattern ROLE_RECORDED = Pattern.compile(
+            "\\.set\\w*Role\\(\\s*CurrentUserContext\\.getRole\\(\\)\\s*\\)|\\+\\s*CurrentUserContext\\.getRole\\(\\)");
+    private static final Pattern MODULE_TYPE = Pattern.compile("\\bmodules\\.(\\w+\\.\\w+\\.(?:\\w+|\\*))");
+    /** What other modules may know of the authorization module, besides its DTOs. */
+    private static final Set<String> AUTHORIZATION_PORTS = Set.of(
+            "authorization.service.CompanyRoleLookup", "authorization.service.CompanyRoleUsage",
+            "authorization.model.CompanyRoleRules", "authorization.model.LastAdministratorRule");
+    /** What the authorization module may know of the others. */
+    private static final Set<String> AUTHORIZATION_DEPENDENCIES = Set.of(
+            "company.model.Company", "company.service.CompanyLookup", "audit.service.AuditTrail");
+
     /** Text blocks, strings, chars and comments; literals come first so that "//" inside a string is not a comment. */
     private static final Pattern LITERAL_OR_COMMENT = Pattern.compile(
             "\"\"\"[\\s\\S]*?\"\"\"|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'|//[^\\n]*|/\\*[\\s\\S]*?\\*/");
@@ -95,7 +120,9 @@ class PermissionEngineeringHarnessTest {
             "criado", "utilizador", "usuario", "empresa", "perfil", "perfis", "permissao", "permissoes", "gestor",
             "administrador", "vendedor", "funcionario", "documento", "encomenda", "nota", "guia", "transferencia",
             "quebra", "compra", "salario", "premio", "regra", "separacao", "funcoes", "auditoria", "registo", "senha",
-            "pedido", "rota", "motivo", "pode", "deve", "eh", "nao", "sem", "para", "ver", "alterar", "apagar");
+            "pedido", "rota", "motivo", "pode", "deve", "eh", "nao", "sem", "para", "ver", "alterar", "apagar",
+            "accao", "accoes", "anular", "cancelar", "catalogo", "chave", "credito", "custo", "custos", "exportar",
+            "matriz");
 
     @Test
     @DisplayName("PP-ENG-02: classes de autorização com no máximo 150 linhas")
@@ -137,6 +164,27 @@ class PermissionEngineeringHarnessTest {
     }
 
     @Test
+    @DisplayName("PP-ENG-02: a regra dos perfis não depende de Spring, HTTP, JPA nem de outros módulos")
+    void permissionRuleIsPure() {
+        List<Path> rule = permissionRule();
+        assertThat(rule).as("scanner must find the permission rule").contains(
+                AUTHORIZATION_MODEL.resolve("PermissionCatalog.java"), AUTHORIZATION_MODEL.resolve("BuiltInRole.java"));
+        assertPure(rule);
+
+        Set<String> entities = entityNames();
+        Map<String, Set<String>> offenders = new TreeMap<>();
+        for (Path file : rule) {
+            String source = read(file);
+            Set<String> found = foreignAreas(source);
+            found.addAll(namedTypes(source, entities));
+            if (!found.isEmpty()) {
+                offenders.put(file.getFileName().toString(), found);
+            }
+        }
+        assertThat(offenders).as("the rule receives plain permissions, never entities or other modules").isEmpty();
+    }
+
+    @Test
     @DisplayName("PP-ENG-02: as classes de recusa são verificadas em qualquer pacote")
     void denialClassesAreCoveredWhereverTheyLive() {
         assertThat(authorizationClasses()).containsAll(DENIAL_RULE);
@@ -154,6 +202,10 @@ class PermissionEngineeringHarnessTest {
         assertThat(frameworkReferences("import org.springframework.http.HttpStatus;\n@jakarta.persistence.Entity class A {}"))
                 .containsExactlyInAnyOrder("org.springframework.http.HttpStatus", "jakarta.persistence.Entity");
         assertThat(frameworkReferences("/** See org.springframework.http.HttpStatus. */ import java.util.Set;")).isEmpty();
+        assertThat(isEntity("@Entity\n@Table(name = \"x\")\nclass A {}")).isTrue();
+        assertThat(isEntity("/** Not an @Entity. */ @EntityListeners(B.class) class A {}")).isFalse();
+        assertThat(namedTypes("boolean allows(CompanyRole role) {} // Other", Set.of("CompanyRole", "Other")))
+                .containsExactly("CompanyRole");
     }
 
     @Test
@@ -250,6 +302,87 @@ class PermissionEngineeringHarnessTest {
                 + "import mz.multicore.erp.modules.audit.model.AuditLog;")).containsExactly("architecture.security");
     }
 
+    @Test
+    @DisplayName("PP-ENG-03: só a segurança e o módulo de autorização decidem pelo perfil do utilizador")
+    void onlySecurityAndAuthorizationDecideByRole() {
+        assertThat(offendersOutsideAuthorization(PermissionEngineeringHarnessTest::roleDecisions))
+                .as("ask PermissionGuard instead of comparing the role").isEmpty();
+    }
+
+    @Test
+    @DisplayName("PP-ENG-03: os outros módulos só conhecem as portas do módulo de autorização")
+    void otherModulesOnlyKnowTheAuthorizationPorts() {
+        assertThat(offendersOutsideAuthorization(PermissionEngineeringHarnessTest::authorizationInternals))
+                .as("use CompanyRoleLookup, CompanyRoleUsage or PermissionGuard").isEmpty();
+    }
+
+    @Test
+    @DisplayName("PP-ENG-03: o módulo de autorização só conhece a empresa e a porta de auditoria")
+    void authorizationModuleOnlyKnowsItsDeclaredDependencies() {
+        assertThat(offenders(javaFiles(AUTHORIZATION_MODULE), PermissionEngineeringHarnessTest::undeclaredDependencies))
+                .as("declare a port in the authorization module").isEmpty();
+    }
+
+    @Test
+    @DisplayName("PP-ENG-03: o próprio harness detecta decisões pelo perfil e o acoplamento à autorização")
+    void scannersDetectScatteredDecisions() {
+        assertThat(roleDecisions("String role = CurrentUserContext.getRole();")).isNotEmpty();
+        assertThat(roleDecisions("import static a.CurrentUserContext.getRole;")).isNotEmpty();
+        assertThat(roleDecisions("Supplier<String> role = CurrentUserContext::getRole;")).isNotEmpty();
+        assertThat(roleDecisions("CurrentUserContext.getCurrentUser().role().equals(x)")).isNotEmpty();
+        assertThat(roleDecisions("@PreAuthorize(\"hasRole('ADMIN')\") void a() {}")).isNotEmpty();
+        assertThat(roleDecisions("event.setActorRole(CurrentUserContext.getRole());")).isEmpty();
+        assertThat(roleDecisions("fail(\"Perfil actual: \" + CurrentUserContext.getRole()); // PreAuthorize")).isEmpty();
+
+        assertThat(authorizationInternals("import mz.multicore.erp.modules.authorization.service.CompanyRoleService;\n"
+                + "import mz.multicore.erp.modules.authorization.model.*;\n"
+                + "import mz.multicore.erp.modules.authorization.service.CompanyRoleLookup;\n"
+                + "import mz.multicore.erp.modules.authorization.dto.CompanyRoleDTO;"))
+                .containsExactlyInAnyOrder("authorization.service.CompanyRoleService", "authorization.model.*");
+        assertThat(undeclaredDependencies("import mz.multicore.erp.modules.users.service.AppUserLookup;\n"
+                + "import mz.multicore.erp.modules.authorization.model.Permission;\n"
+                + "import mz.multicore.erp.modules.audit.service.AuditTrail;"))
+                .containsExactly("users.service.AppUserLookup");
+    }
+
+    private static Map<String, Set<String>> offendersOutsideAuthorization(Function<String, Set<String>> scanner) {
+        List<Path> others = javaFiles(SOURCES).stream()
+                .filter(file -> !file.startsWith(SECURITY) && !file.startsWith(AUTHORIZATION_MODULE)).toList();
+        return offenders(others, scanner);
+    }
+
+    private static Map<String, Set<String>> offenders(List<Path> files, Function<String, Set<String>> scanner) {
+        Map<String, Set<String>> offenders = new TreeMap<>();
+        for (Path file : files) {
+            Set<String> found = scanner.apply(read(file));
+            if (!found.isEmpty()) {
+                offenders.put(file.getFileName().toString(), found);
+            }
+        }
+        return offenders;
+    }
+
+    private static Set<String> roleDecisions(String source) {
+        String unrecorded = ROLE_RECORDED.matcher(codeOnly(source)).replaceAll(" ");
+        return ROLE_READ.matcher(unrecorded).results().map(MatchResult::group)
+                .collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    private static Set<String> authorizationInternals(String source) {
+        return moduleTypes(source, type -> type.startsWith("authorization.")
+                && !type.startsWith("authorization.dto.") && !AUTHORIZATION_PORTS.contains(type));
+    }
+
+    private static Set<String> undeclaredDependencies(String source) {
+        return moduleTypes(source, type -> !type.startsWith("authorization.")
+                && !AUTHORIZATION_DEPENDENCIES.contains(type));
+    }
+
+    private static Set<String> moduleTypes(String source, Predicate<String> selected) {
+        return MODULE_TYPE.matcher(codeOnly(source)).results().map(match -> match.group(1)).filter(selected)
+                .collect(Collectors.toCollection(TreeSet::new));
+    }
+
     private static List<Path> filesMatching(Pattern pattern) {
         return javaFiles(SOURCES).stream().filter(file -> pattern.matcher(codeOnly(read(file))).find()).toList();
     }
@@ -283,6 +416,25 @@ class PermissionEngineeringHarnessTest {
             }
         }
         assertThat(offenders).as("pure rule: move framework code to the service or controller").isEmpty();
+    }
+
+    /** Every class of the authorization model that is not a stored role, so a new one is covered without being listed. */
+    private static List<Path> permissionRule() {
+        return javaFiles(AUTHORIZATION_MODEL).stream().filter(file -> !isEntity(read(file))).toList();
+    }
+
+    private static Set<String> entityNames() {
+        return javaFiles(AUTHORIZATION_MODEL).stream().filter(file -> isEntity(read(file)))
+                .map(file -> file.getFileName().toString().replace(".java", "")).collect(Collectors.toSet());
+    }
+
+    private static boolean isEntity(String source) {
+        return ENTITY.matcher(codeOnly(source)).find();
+    }
+
+    private static Set<String> namedTypes(String source, Set<String> types) {
+        return IDENTIFIER.matcher(codeOnly(source)).results().map(MatchResult::group).filter(types::contains)
+                .collect(Collectors.toCollection(TreeSet::new));
     }
 
     /** Services outside the audit module that apply the segregation rule to a document. */

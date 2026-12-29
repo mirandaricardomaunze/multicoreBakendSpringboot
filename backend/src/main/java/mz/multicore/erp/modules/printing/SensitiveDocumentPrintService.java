@@ -9,6 +9,7 @@ import mz.multicore.erp.modules.printing.dto.SensitiveDocumentType;
 import mz.multicore.erp.modules.printing.model.DocumentPrintControl;
 import mz.multicore.erp.modules.printing.repository.DocumentPrintControlRepository;
 import mz.multicore.erp.modules.users.model.AppUser;
+import mz.multicore.erp.modules.users.model.AppUserCompanyAccess;
 import mz.multicore.erp.modules.users.service.AppUserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -76,9 +77,7 @@ public class SensitiveDocumentPrintService {
                 request.approverUsername().trim(), request.approverPassword());
         var access = approver.findCompanyAccess(companyId);
         boolean authorised = approver.isPlatformAdmin() || access
-                .map(companyAccess -> "MANAGER".equalsIgnoreCase(companyAccess.getRole())
-                        || "ADMIN".equalsIgnoreCase(companyAccess.getRole()))
-                .orElse(false);
+                .map(AppUserCompanyAccess::mayAuthoriseOthers).orElse(false);
         if (!authorised) {
             throw new BusinessRuleException("O autorizador deve ser gerente ou administrador.");
         }

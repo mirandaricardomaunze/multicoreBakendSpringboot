@@ -73,7 +73,7 @@ public class OrderPickingCoordinator {
         AppUser approver = appUserService.authenticate(request.approverUsername(), request.approverPassword());
         AppUserCompanyAccess access = approver.findCompanyAccess(CurrentUserContext.requireCurrentCompanyId())
                 .orElseThrow(() -> new BusinessRuleException("O autorizador nao pertence a empresa activa."));
-        if (!"MANAGER".equalsIgnoreCase(access.getRole()) && !"ADMIN".equalsIgnoreCase(access.getRole())) {
+        if (!access.mayAuthoriseOthers()) {
             throw new BusinessRuleException("O autorizador deve ser gerente ou administrador.");
         }
         byte[] document = printService.render(id, true);

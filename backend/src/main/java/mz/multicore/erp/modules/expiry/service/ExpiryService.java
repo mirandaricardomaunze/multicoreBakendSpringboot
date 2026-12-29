@@ -92,7 +92,7 @@ public class ExpiryService {
             else if (lot.daysLeft() <= 7) atRisk = atRisk.add(costValue);
             if (lot.markdownPct() != null && lot.markdownPct().signum() > 0) markedDown++;
         }
-        boolean seesCost = PermissionGuard.isManagerOrAdmin(); // cost totals are management's, like each lot's cost
+        boolean seesCost = PermissionGuard.mayViewCosts(); // hides the totals too, like each lot's cost
         return new ExpiryBoardDTO(lots, seesCost ? expired : null, seesCost ? atRisk : null, markedDown,
                 seesCost ? lossesThisMonth(companyId, today) : null);
     }
@@ -220,7 +220,7 @@ public class ExpiryService {
         long daysLeft = ExpiryRules.daysLeft(today, b.expirationDate());
         BigDecimal qty = b.quantity() == null ? BigDecimal.ZERO : b.quantity();
         BigDecimal cost = product.getPurchasePrice() == null ? BigDecimal.ZERO : product.getPurchasePrice();
-        boolean seesCost = PermissionGuard.isManagerOrAdmin(); // the purchase cost is management's (2026-12-26)
+        boolean seesCost = PermissionGuard.mayViewCosts();
         BigDecimal price = product.getUnitPrice() == null ? BigDecimal.ZERO : product.getUnitPrice();
         Long categoryId = product.getCategory() == null ? null : product.getCategory().getId();
         return new ExpiryLotDTO(b.id(), product.getId(), product.getName(), product.getSku(),

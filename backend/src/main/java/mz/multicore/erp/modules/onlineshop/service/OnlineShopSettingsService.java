@@ -49,7 +49,7 @@ public class OnlineShopSettingsService {
 
     @Transactional(readOnly = true)
     public OnlineShopSettingsDTO get() {
-        OnlineShopSettingsRules.requireAdmin(PermissionGuard.isAdmin());
+        OnlineShopSettingsRules.requireAdmin(PermissionGuard.mayDoAdminOperation());
         return repository.findByCompanyId(CurrentUserContext.requireCurrentCompanyId())
                 .map(OnlineShopSettingsService::toDTO)
                 .orElseGet(() -> new OnlineShopSettingsDTO(false, null, List.of(), List.of(), null,
@@ -58,7 +58,7 @@ public class OnlineShopSettingsService {
 
     @Transactional
     public OnlineShopSettingsDTO save(SaveOnlineShopSettingsRequest request) {
-        OnlineShopSettingsRules.requireAdmin(PermissionGuard.isAdmin());
+        OnlineShopSettingsRules.requireAdmin(PermissionGuard.mayDoAdminOperation());
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
         boolean enabled = request.enabled();
         String code = OnlineShopSettingsRules.publicCode(request.publicCode(), enabled);

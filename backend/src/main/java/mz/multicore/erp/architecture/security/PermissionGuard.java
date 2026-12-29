@@ -1,24 +1,39 @@
 package mz.multicore.erp.architecture.security;
 
 import mz.multicore.erp.architecture.exception.PermissionDeniedException;
+import mz.multicore.erp.modules.authorization.model.BuiltInRole;
+import mz.multicore.erp.modules.authorization.model.Permission;
+import mz.multicore.erp.modules.authorization.model.PermissionAction;
+import mz.multicore.erp.modules.authorization.model.PermissionArea;
 
 import java.util.Locale;
 import java.util.Set;
 
 /**
  * Centralises simple role checks for sensitive rules.
- * Granular permissions can replace this guard without changing the Services.
+ * What a company grants separately, such as seeing costs, is asked as a permission.
  */
 public final class PermissionGuard {
 
     public static final String SUPERADMIN_ROLE = "SUPERADMIN";
 
-    private static final Set<String> MANAGER_ROLES = Set.of("MANAGER", "ADMIN");
+    /**
+     * A user with a company's own role, during a request of the administrator's that the role was granted
+     * (docs/PERMISSOES_PROFISSIONAIS_SPEC.md §5.4). It passes the guard of that operation, but is no administrator:
+     * it does not approve its own documents, for example.
+     */
+    public static final String DELEGATED_ADMIN_ROLE = "DELEGATED_ADMIN";
+
+    private static final Set<String> MANAGER_ROLES = Set.of("MANAGER", "ADMIN", DELEGATED_ADMIN_ROLE);
     private static final Set<String> ADMIN_ROLES = Set.of("ADMIN");
+    private static final Set<String> ADMIN_OPERATION_ROLES = Set.of("ADMIN", DELEGATED_ADMIN_ROLE);
     private static final Set<String> MONITORING_ROLES = Set.of("ADMIN", SUPERADMIN_ROLE);
     private static final Set<String> SUPERADMIN_ROLES = Set.of(SUPERADMIN_ROLE);
-    private static final Set<String> SELLER_ROLES = Set.of("SELLER", "MANAGER", "ADMIN");
+    private static final Set<String> SELLER_ROLES = Set.of("SELLER", "MANAGER", "ADMIN", DELEGATED_ADMIN_ROLE);
     public static final String MANAGER_OR_ADMIN = "um Gestor ou Administrador";
+
+    private static final Permission VIEW_COSTS = new Permission(PermissionArea.COSTS, PermissionAction.VIEW);
+    private static final Permission GRANT_CREDIT = new Permission(PermissionArea.CLIENTS, PermissionAction.GRANT_CREDIT);
 
     private PermissionGuard() {
     }
@@ -28,7 +43,12 @@ public final class PermissionGuard {
     }
 
     public static void requireAdmin(String operation) {
-        requireAny(ADMIN_ROLES, operation, "um Administrador");
+        requireAny(ADMIN_OPERATION_ROLES, operation, "um Administrador");
+    }
+
+    /** Same rule as {@link #requireAdmin}, for services with their own refusal message. */
+    public static boolean mayDoAdminOperation() {
+        return ADMIN_OPERATION_ROLES.contains(normalizedRole());
     }
 
     public static void requireMonitoringAdmin(String operation) {
@@ -53,6 +73,26 @@ public final class PermissionGuard {
 
     public static boolean isManagerOrAdmin() {
         return MANAGER_ROLES.contains(normalizedRole());
+    }
+
+    /** Exactly a seller, who is limited to their own work; not somebody who may do at least what a seller does. */
+    public static boolean isSeller() {
+        return BuiltInRole.SELLER.name().equals(normalizedRole());
+    }
+
+    /** The platform's administrator, who belongs to no company. */
+    public static boolean isSuperAdmin() {
+        return SUPERADMIN_ROLES.contains(normalizedRole());
+    }
+
+    /** Purchase costs and margins ({@code costs.view}); without it a service leaves them out of what it returns. */
+    public static boolean mayViewCosts() {
+        return CurrentUserContext.getCurrentUser().has(VIEW_COSTS);
+    }
+
+    /** Giving a client a credit limit or a payment term ({@code clients.grantCredit}). */
+    public static boolean mayGrantCredit() {
+        return CurrentUserContext.getCurrentUser().has(GRANT_CREDIT);
     }
 
     /** Refused with HTTP 403 and a message that names the operation and whom to ask. */

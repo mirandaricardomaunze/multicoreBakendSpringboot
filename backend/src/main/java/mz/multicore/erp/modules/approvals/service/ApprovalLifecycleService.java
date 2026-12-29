@@ -173,10 +173,10 @@ public class ApprovalLifecycleService {
         if (request.getStatus() != ApprovalStatus.PENDING) {
             throw new BusinessRuleException("Este pedido já foi finalizado com estado: " + request.getStatus());
         }
-        String role = CurrentUserContext.getRole();
-        if (!"ADMIN".equalsIgnoreCase(role) && !("MANAGER".equalsIgnoreCase(role) && "MANAGER".equalsIgnoreCase(request.getRequiredRole()))) {
+        if (!PermissionGuard.isAdmin()
+                && !(PermissionGuard.isManagerOrAdmin() && "MANAGER".equalsIgnoreCase(request.getRequiredRole()))) {
             throw new BusinessRuleException("Utilizador não autorizado" + action + ". Perfil requerido: "
-                    + request.getRequiredRole() + ", Perfil actual: " + role);
+                    + request.getRequiredRole() + ", Perfil actual: " + CurrentUserContext.getRole());
         }
         SegregationOfDuties.requireMayApprove(router.approvableOf(request), CurrentUserContext.getCurrentUser());
         return request;

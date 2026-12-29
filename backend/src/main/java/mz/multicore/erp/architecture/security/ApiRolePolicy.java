@@ -42,6 +42,8 @@ public final class ApiRolePolicy {
             "/api/shop",
             // Integrations (API keys, webhooks): ADMIN only (API_PUBLICA_WEBHOOKS_SPEC §3.1.1, §4.1).
             "/api/integrations",
+            // The company's own roles: ADMIN only (PERMISSOES_PROFISSIONAIS_SPEC §5.6).
+            "/api/company-roles",
             // Online shop back office: settings ADMIN only (LO-UI-01); product publication like products (LO-UI-02);
             // unbilled online orders read by the sales roles (LO-UI-03).
             "/api/online-shop");
@@ -82,6 +84,7 @@ public final class ApiRolePolicy {
         }
         if (matches(uri, "/api/backup") || matches(uri, "/api/data-import") || matches(uri, "/api/integrations")
                 || matches(uri, "/api/online-shop/settings") || matches(uri, "/api/audit/permission-denials")
+                || matches(uri, "/api/company-roles")
                 || (matches(uri, "/api/users")
                 && !"/api/users/verify-pin".equals(uri))) {
             return false;
@@ -127,13 +130,7 @@ public final class ApiRolePolicy {
         if (matches(uri, "/api/license") || matches(uri, "/api/subscription") || matches(uri, "/api/changes")) {
             return !normalized.isBlank();
         }
-        if (matches(uri, "/api/dashboard")) {
-            return seller;
-        }
-        if (matches(uri, "/api/crm")) {
-            return seller;
-        }
-        if (matches(uri, "/api/support/tickets")) {
+        if (matches(uri, "/api/dashboard") || matches(uri, "/api/crm") || matches(uri, "/api/support/tickets")) {
             return seller;
         }
         if (READ_SELLER_WRITE_MANAGER_AREAS.stream().anyMatch(area -> matches(uri, area))) {

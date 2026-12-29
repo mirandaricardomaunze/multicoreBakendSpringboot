@@ -105,14 +105,62 @@ Decisões por omissão desta SPEC (o responsável pode alterá-las antes de o go
    O catálogo de permissões está no código (`PermissionCatalog`), com chaves em inglês (`orders.approve`).
 2. **Perfis de base:** Funcionário, Vendedor, Gestor e Administrador passam a ser perfis de base com exactamente as
    permissões de hoje. A matriz actual de `ApiRolePolicyTest` continua a passar sem alterações (sem regressões).
+   - Conta o acesso efectivo: onde o serviço é mais exigente do que a rota (pedidos de suporte, aprovação de prémios e
+     de documentos de IA, crédito a clientes), vale o serviço.
+   - O que qualquer utilizador faz por si (recibos e férias próprios, contagem física, licença) não é uma permissão.
+   - Operações só do Administrador dentro de uma área que o Gestor altera (reabrir um mês fechado, trancar o stock)
+     mantêm a guarda própria e não se ligam por perfil.
 3. **Perfis da empresa:** o Administrador cria perfis próprios a partir de um perfil de base e liga ou desliga
    permissões. Os perfis de base não se editam. O Administrador tem sempre todas as permissões, e cada empresa
    mantém pelo menos um Administrador activo.
+   - Só o Administrador consulta e gere os perfis. O nome (até 60 caracteres) não se repete na empresa nem usa o de um
+     perfil de base, sem distinguir maiúsculas.
+   - O perfil de origem não muda depois de criado. O perfil grava todas as suas permissões, e não as diferenças: uma
+     permissão que o perfil de base ganhe mais tarde não passa sozinha para os perfis da empresa.
+   - O último Administrador activo não perde o perfil, o acesso nem a conta, por nenhum caminho, incluindo a
+     administração da plataforma. Um Administrador com a conta inactiva não conta.
 4. **Aplicação:** o servidor decide pela permissão do perfil do utilizador na empresa. A visibilidade de custos e
    o crédito a clientes passam a ser permissões (`costs.view`, `clients.grantCredit`).
+   - Os perfis de base continuam a seguir a política actual. Para um perfil da empresa, cada rota tem a sua permissão em
+     `authorization/route-permissions.txt`; uma rota que falte nessa lista é recusada.
+   - O perfil é lido em cada pedido: uma permissão desligada deixa de valer no pedido seguinte, sem novo login.
+   - Durante o pedido, os serviços tratam o utilizador como o perfil de base mais baixo que tem essa permissão. Assim, a
+     permissão abre a sua operação e nada mais. Enquanto não houver permissão própria para isso, no POS um perfil da
+     empresa pede autorização para dar desconto e só opera a sua sessão, como o Vendedor.
+   - `costs.view` decide quem recebe o preço de compra dos produtos e os custos das validades, da desmancha e dos planos
+     de produção. Sem ela, esses valores vão vazios e alterar um produto mantém o preço de compra gravado, mesmo que o
+     pedido traga outro. Os ecrãs em que o custo faz parte da própria operação (compras, quebras e contagens de stock,
+     fichas e ordens de produção, relatórios) continuam a depender só da permissão da sua área.
+   - `clients.grantCredit` decide quem define o limite de crédito e o prazo de pagamento. Sem ela, um cliente novo fica a
+     pronto pagamento com limite zero, e na ficha de um cliente existente altera-se tudo menos esses dois valores; um
+     pedido que os mude é recusado com 403.
+   - O que é de todos (recibos e férias próprios, contagem física) continua aberto; sem a permissão da área, só se vê e
+     se trata do que é próprio.
+   - Um perfil da empresa nunca é Administrador, mesmo com todas as permissões: não aprova o que criou, não gere
+     utilizadores nem perfis, e não faz as operações reservadas (reabrir um mês, trancar o stock, alterar as tabelas de
+     imposto dos salários, reimprimir documentos controlados).
+   - Autorizar com PIN ou senha o pedido de outra pessoa continua a ser só de quem tem o perfil de base Gestor ou
+     Administrador.
 5. **Auditoria:** criar, alterar ou apagar um perfil, e mudar o perfil de um utilizador, ficam registados.
+   - Ficam o autor, a empresa, o nome do perfil e as permissões ligadas e desligadas: em relação ao perfil de base ao criar
+     e ao apagar, e em relação ao que estava gravado ao alterar. Gravar sem mudar nada não deixa registo. Uma alteração que
+     não cabe numa entrada reparte-se por várias.
+   - Na mudança de perfil de um utilizador ficam o anterior e o novo, na auditoria da empresa em causa; um perfil da
+     empresa aparece pelo nome. Conceder de novo o acesso a quem já o tem é uma mudança de perfil: também fica registado e
+     termina as sessões abertas.
+   - Só o Administrador apaga um perfil, e só depois de nenhum utilizador o ter, contando os inactivos: ninguém muda de
+     acesso sem o Administrador lhe escolher outro perfil.
 6. **Ecrã (web e desktop):** em Configurações → Utilizadores & Permissões → Perfis, a matriz área × acção, com o
    perfil de base de origem e as diferenças assinaladas.
+   - Rotas, todas só do Administrador e nunca ligadas por perfil: `GET /api/company-roles` (perfis de base e da empresa),
+     `POST` para criar, `PUT` e `DELETE /api/company-roles/{id}` para alterar e apagar, e `GET /api/company-roles/matrix`
+     (áreas, acções e os seus textos). Os ecrãs desenham a matriz com essa resposta, sem cópia própria do catálogo.
+     Atribuir um perfil continua em `PATCH /api/users/{username}/company-role`.
+   - A matriz diz que áreas são só do Administrador (`administratorOnly`: utilizadores e perfis). Num perfil da empresa,
+     o ecrã mostra-as sem caixas e não as conta nas diferenças, porque ligá-las não abre nada.
+   - Os perfis de base abrem só para consulta. Ao criar, escolher outro perfil de origem repõe as permissões dele.
+   - `GET /api/users` diz o perfil da empresa de cada utilizador (`companyRoleId`, vazio num perfil de base). O perfil
+     da empresa escolhe-se ao editar o utilizador; gravar sem mudar o perfil não o altera nem termina as sessões.
 
 ## 6. Decidido sem goal na fila
 

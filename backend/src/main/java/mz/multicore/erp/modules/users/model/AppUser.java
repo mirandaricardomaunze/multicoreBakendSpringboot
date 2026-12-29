@@ -80,6 +80,17 @@ public class AppUser extends BaseEntity {
                 .orElse(role);
     }
 
+    /** The company's own role that decides what the user may do there; empty with a base role. */
+    public Optional<Long> findCompanyRoleId(Long companyId) {
+        return findCompanyAccess(companyId).map(AppUserCompanyAccess::getCompanyRoleId);
+    }
+
+    /** See {@link AppUserCompanyAccess#mayAuthoriseOthers()}. */
+    public boolean mayAuthoriseOthersIn(Long companyId) {
+        return findCompanyAccess(companyId).map(AppUserCompanyAccess::mayAuthoriseOthers)
+                .orElseGet(() -> UserRole.isManagement(role));
+    }
+
     public void grantCompany(Company company, String companyRole) {
         String normalizedRole = UserRole.normalize(companyRole);
         companyAccesses.stream()

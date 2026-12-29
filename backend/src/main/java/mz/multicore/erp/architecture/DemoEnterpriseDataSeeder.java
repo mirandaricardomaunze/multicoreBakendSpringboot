@@ -1,6 +1,7 @@
 package mz.multicore.erp.architecture;
 
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.security.UserSession;
 import mz.multicore.erp.modules.comercial.model.Client;
 import mz.multicore.erp.modules.comercial.model.Product;
 import mz.multicore.erp.modules.comercial.service.ClientCommandService;
@@ -273,7 +274,7 @@ public class DemoEnterpriseDataSeeder {
     }
 
     private void submitExpenseAs(String username, String role, CreateExpenseClaimRequest request) {
-        CurrentUserContext.UserSession seeder = CurrentUserContext.findCurrentUser();
+        UserSession seeder = CurrentUserContext.findCurrentUser();
         CurrentUserContext.setCurrentUser(username, role);
         try {
             hrService.submitExpense(request);

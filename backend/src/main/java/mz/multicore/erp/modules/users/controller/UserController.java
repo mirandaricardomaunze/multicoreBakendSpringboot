@@ -6,9 +6,11 @@ import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.users.dto.AppUserDTO;
 import mz.multicore.erp.modules.users.model.AppUser;
 import mz.multicore.erp.modules.users.service.AppUserService;
+import mz.multicore.erp.modules.users.service.CompanyRoleAssignmentService;
 import mz.multicore.erp.modules.users.dto.UserSecurityRequestsDTOs;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,11 +31,13 @@ import java.util.List;
 public class UserController {
 
     private final AppUserService appUserService;
+    private final CompanyRoleAssignmentService companyRoleAssignment;
     private final mz.multicore.erp.architecture.security.ClientIpResolver clientIpResolver;
 
-    public UserController(AppUserService appUserService,
+    public UserController(AppUserService appUserService, CompanyRoleAssignmentService companyRoleAssignment,
                           mz.multicore.erp.architecture.security.ClientIpResolver clientIpResolver) {
         this.appUserService = appUserService;
+        this.companyRoleAssignment = companyRoleAssignment;
         this.clientIpResolver = clientIpResolver;
     }
 
@@ -55,6 +59,11 @@ public class UserController {
     @PatchMapping("/{username}/role")
     public AppUserDTO updateRole(@PathVariable String username, @RequestBody @Valid RoleRequest request) {
         return toDto(appUserService.updateCompanyRole(username, request.role()));
+    }
+
+    @PatchMapping("/{username}/company-role")
+    public AppUserDTO assignCompanyRole(@PathVariable String username, @RequestBody @Valid CompanyRoleRequest request) {
+        return toDto(companyRoleAssignment.assign(username, request.companyRoleId()));
     }
 
     @PostMapping("/{username}/pin")
@@ -84,13 +93,16 @@ public class UserController {
         Long companyId = CurrentUserContext.getCurrentCompanyId();
         String role = companyId != null ? u.getRoleForCompany(companyId) : u.getRole();
         boolean hasPin = u.getManagerPinHash() != null && !u.getManagerPinHash().isBlank();
-        return new AppUserDTO(u.getId(), u.getUsername(), u.getName(), role, u.isActive(), hasPin, u.getEmail());
+        return new AppUserDTO(u.getId(), u.getUsername(), u.getName(), role, u.isActive(), hasPin, u.getEmail(),
+                u.findCompanyRoleId(companyId).orElse(null));
     }
 
     public record CreateUserRequest(@NotBlank @Size(max = 255) String username, @NotBlank @Size(max = 255) String name,
                                     @NotBlank @Size(max = 128) String password, @NotBlank @Size(max = 255) String role) {}
 
     public record NameRequest(@NotBlank @Size(max = 255) String name) {}
+
+    public record CompanyRoleRequest(@NotNull(message = "Escolha o perfil.") Long companyRoleId) {}
 
     public record RoleRequest(@NotBlank @Size(max = 255) String role) {}
 }

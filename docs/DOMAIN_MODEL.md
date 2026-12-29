@@ -12,6 +12,7 @@ Cada modulo e dono das suas entidades, regras e invariantes. Outros modulos deve
 |--------|------------------|---------------------|
 | `company` | Empresa activa, dados legais, configuracoes por tenant | Empresa, tenant, contexto fiscal |
 | `users` | Utilizadores, roles e acesso por empresa | `AppUser`, roles, acesso multi-empresa |
+| `authorization` | Catálogo de permissões (área × acção), perfis de base e perfis da empresa | `PermissionCatalog`, `Permission`, `BuiltInRole`, `CompanyRole`, `LastAdministratorRule` |
 | `approvals` | Pedidos de aprovacao para operacoes sensiveis | Aprovacoes, estados, aprovador |
 | `audit` | Registo de eventos importantes | Logs de login, anulacoes, aprovacoes |
 | `comercial` | Clientes, produtos, encomendas, facturas, notas | Cliente, produto, factura, encomenda, NC, ND |

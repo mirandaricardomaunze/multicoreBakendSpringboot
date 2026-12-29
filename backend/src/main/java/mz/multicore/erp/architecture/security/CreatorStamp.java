@@ -17,7 +17,7 @@ public final class CreatorStamp {
     }
 
     /** Creator for the given session; a missing session or a blank username yields {@link #SYSTEM}. */
-    public static String resolve(CurrentUserContext.UserSession session) {
+    public static String resolve(UserSession session) {
         if (session == null || session.username() == null || session.username().isBlank()) {
             return SYSTEM;
         }

@@ -74,7 +74,7 @@ public class AppUserService {
                 new UserAuthenticationService(appUserRepository, passwordEncoder),
                 new ManagerPinService(appUserRepository, passwordEncoder, managerPinRateLimiter, auditLogService),
                 new UserAccountAdministrationService(appUserRepository, passwordEncoder, companyLookup,
-                        companyAccessRepository, auditLogService, authSessionService));
+                        companyAccessRepository, auditLogService, authSessionService, null));
     }
 
     @Transactional(readOnly = true)

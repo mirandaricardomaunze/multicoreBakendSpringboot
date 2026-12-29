@@ -311,6 +311,7 @@ export interface AppUserDTO {
   active: boolean;
   hasManagerPin: boolean;
   email?: string | null;
+  companyRoleId?: number | null;
 }
 
 /** mz/multicore/erp/modules/assets/model/AssetCategory.java */
@@ -366,6 +367,15 @@ export interface AuditLogDTO {
   action?: string | null;
   details?: string | null;
   ipAddress?: string | null;
+}
+
+/** mz/multicore/erp/modules/authorization/dto/CompanyRoleDTO.java */
+export interface AuthorizationCompanyRoleDTO {
+  id?: number | null;
+  name?: string | null;
+  baseRole?: string | null;
+  builtIn: boolean;
+  permissions?: string[] | null;
 }
 
 /** mz/multicore/erp/modules/backup/dto/BackupStatusDTO.java */
@@ -1100,13 +1110,6 @@ export interface CompanyProfile {
   contactPhone?: string | null;
 }
 
-/** mz/multicore/erp/modules/platform/dto/PlatformUserDTO.java */
-export interface CompanyRoleDTO {
-  companyId?: number | null;
-  companyName?: string | null;
-  role?: string | null;
-}
-
 /** mz/multicore/erp/modules/comercial/dto/CompleteOrderPickingRequest.java */
 export interface CompleteOrderPickingRequest {
   orderId?: number | null;
@@ -1300,6 +1303,13 @@ export interface CreateCompanyRequest {
   address?: string | null;
   phone?: string | null;
   profile?: CompanyProfile | null;
+}
+
+/** mz/multicore/erp/modules/authorization/dto/CreateCompanyRoleRequest.java */
+export interface CreateCompanyRoleRequest {
+  name?: string | null;
+  baseRole?: string | null;
+  permissions?: string[] | null;
 }
 
 /** mz/multicore/erp/modules/hr/dto/CreateContractRequest.java */
@@ -4183,6 +4193,26 @@ export interface PerformanceReportDTO {
 export type PeriodUnit = 'DAYS' | 'MONTHS';
 export const PeriodUnitValues = ['DAYS', 'MONTHS'] as const;
 
+/** mz/multicore/erp/modules/authorization/dto/PermissionMatrixDTO.java */
+export interface PermissionActionDTO {
+  key?: string | null;
+  label?: string | null;
+}
+
+/** mz/multicore/erp/modules/authorization/dto/PermissionMatrixDTO.java */
+export interface PermissionAreaDTO {
+  key?: string | null;
+  label?: string | null;
+  actions?: string[] | null;
+  administratorOnly: boolean;
+}
+
+/** mz/multicore/erp/modules/authorization/dto/PermissionMatrixDTO.java */
+export interface PermissionMatrixDTO {
+  actions?: PermissionActionDTO[] | null;
+  areas?: PermissionAreaDTO[] | null;
+}
+
 /** mz/multicore/erp/modules/backup/dto/PhysicalBackupResultDTO.java */
 export interface PhysicalBackupResultDTO {
   filePath?: string | null;
@@ -4313,6 +4343,13 @@ export interface PlatformCompanyDTO {
 }
 
 /** mz/multicore/erp/modules/platform/dto/PlatformUserDTO.java */
+export interface PlatformPlatformUserDTOCompanyRoleDTO {
+  companyId?: number | null;
+  companyName?: string | null;
+  role?: string | null;
+}
+
+/** mz/multicore/erp/modules/platform/dto/PlatformUserDTO.java */
 export interface PlatformUserDTO {
   id?: number | null;
   username?: string | null;
@@ -4320,7 +4357,7 @@ export interface PlatformUserDTO {
   role?: string | null;
   active: boolean;
   platformAdmin: boolean;
-  companies?: CompanyRoleDTO[] | null;
+  companies?: PlatformPlatformUserDTOCompanyRoleDTO[] | null;
 }
 
 /** mz/multicore/erp/modules/portal/dto/PortalOpenTillDTO.java */
@@ -6469,6 +6506,12 @@ export interface UpdateCompanyRequest {
   address?: string | null;
   phone?: string | null;
   profile?: CompanyProfile | null;
+}
+
+/** mz/multicore/erp/modules/authorization/dto/UpdateCompanyRoleRequest.java */
+export interface UpdateCompanyRoleRequest {
+  name?: string | null;
+  permissions?: string[] | null;
 }
 
 /** mz/multicore/erp/modules/crm/dto/UpdateCrmSettingsRequest.java */

@@ -9,6 +9,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -36,9 +37,30 @@ public class AppUserCompanyAccess {
     @Column(name = "role", nullable = false, length = 30)
     private String role;
 
+    /** The company's own role that decides what the user may do; null when it is the base role in {@link #role}. */
+    @Setter(AccessLevel.NONE)
+    @Column(name = "company_role_id")
+    private Long companyRoleId;
+
     public AppUserCompanyAccess(AppUser user, Company company, String role) {
         this.user = user;
         this.company = company;
         this.role = role;
+    }
+
+    /** Gives a base role, which replaces any own role the user had. */
+    public void setRole(String role) {
+        assignRole(role, null);
+    }
+
+    /** @param baseRole where the own role started, never the administrator */
+    public void assignRole(String baseRole, Long ownRoleId) {
+        this.role = baseRole;
+        this.companyRoleId = ownRoleId;
+    }
+
+    /** Whether this user's PIN or password authorises a request of somebody else: only the base roles of management. */
+    public boolean mayAuthoriseOthers() {
+        return companyRoleId == null && UserRole.isManagement(role);
     }
 }
