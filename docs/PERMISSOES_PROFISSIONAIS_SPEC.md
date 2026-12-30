@@ -164,6 +164,23 @@ Decisões por omissão desta SPEC (o responsável pode alterá-las antes de o go
 
 ## 6. Decidido sem goal na fila
 
-- **Visibilidade do Vendedor:** o Vendedor vê só os documentos que criou (cotações, encomendas, vendas do POS,
-  faturas); o Gestor e o Administrador vêem tudo. Fica para um goal próprio quando o responsável o pedir.
 - **Desconto no POS:** o Vendedor não dá desconto sem a autorização de um Gestor (como hoje).
+
+## 7. Visibilidade do Vendedor (GOAL-025)
+
+Decisão do responsável de 2026-12-27: **o Vendedor vê só os documentos que criou; o Gestor e o Administrador vêem
+tudo.** Pormenores por omissão desta SPEC (o responsável pode alterá-los antes de o goal começar):
+
+1. **Documentos abrangidos:** cotações, encomendas de cliente, vendas do POS e faturas (listas, pesquisa, detalhe,
+   impressão e PDF, exportações).
+2. **Dono:** o criador real gravado no documento (SPEC §3.1). Documentos antigos com criador `SYSTEM` ou vazio não
+   aparecem ao Vendedor.
+3. **Pedido directo a um documento de outro:** responde como se não existisse ("Documento não encontrado."), para
+   não revelar documentos alheios.
+4. **Totais e painel do Vendedor:** contam só os documentos dele.
+5. **Perfis da empresa (§5):** um perfil criado a partir do Vendedor segue a mesma regra; a permissão
+   `documents.viewAll` dá-lhe a visão completa.
+6. **Um só sítio:** a regra é aplicada no servidor, numa classe pura (`OwnDocumentsScope`) usada pelas consultas;
+   a web e o desktop não filtram nada sozinhos, só mostram o que o servidor devolve.
+7. **Ecrã (web e desktop):** o Vendedor vê na lista o aviso "A mostrar só os documentos criados por si."
+
