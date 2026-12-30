@@ -56,3 +56,17 @@
 | PC-09 | Migração compatível com PostgreSQL: sem sintaxe de outro dialecto; a `V190` aceita todos os perfis de base com o catálogo completo, recusa um perfil de base desconhecido e um nome repetido na empresa, e pode correr outra vez sem perder perfis. A comparação com as entidades num PostgreSQL real só corre no guião `scripts/verify-backup-restore.ps1` e no job `postgres-parity` do CI (por confirmar para a `V190` e a `V191`) | `MigrationPostgresDialectHarnessTest`, `CompanyRoleMigrationTest`, `PostgresSchemaParityHarnessTest` |
 | PC-UI-01 | Web: matriz área × acção em Configurações → Utilizadores & Permissões → Perfis, só do Administrador, desenhada com a resposta do servidor (nenhuma permissão escrita no ecrã), com o perfil de origem e as diferenças assinaladas; o perfil da empresa vê-se e escolhe-se no utilizador; o servidor envia o perfil da empresa de cada utilizador e as áreas só do Administrador, que são exactamente as que não abrem nenhuma rota | `web/scripts/harness/rules.mjs` (regra PC-UI-01), `CompanyRoleHttpScenarioTest`, `RoutePermissionCoverageHarnessTest` |
 | PC-UI-02 | Desktop: a mesma matriz que PC-UI-01, na aba Perfis, desenhada com a resposta do servidor (nenhuma permissão escrita no ecrã), com o perfil de origem e as diferenças assinaladas por cor, sinal e dica; os perfis de base só se consultam; quem não é Administrador não pede os perfis; o perfil da empresa vê-se e escolhe-se no utilizador, e gravar só o nome não toca no perfil | `ConfigurableRolesUiHarnessTest` |
+
+## Visibilidade do Vendedor (GOAL-025)
+
+| ID | Garantia | Teste |
+|---|---|---|
+| VS-01 | Regra pura: o Vendedor vê só os documentos que criou; Gestor, Administrador e `documents.viewAll` vêem tudo; criador `SYSTEM` ou vazio não é do Vendedor | `OwnDocumentsScopeTest` |
+| VS-02 | Cotações e encomendas: listas, pesquisa e detalhe só com os documentos do Vendedor; o de outro responde "Documento não encontrado." | `SellerVisibilityHttpScenarioTest` |
+| VS-03 | Vendas do POS e faturas: o mesmo que VS-02 | `SellerVisibilityHttpScenarioTest` |
+| VS-04 | Impressão, PDF e exportações respeitam VS-02 e VS-03 | `SellerVisibilityHttpScenarioTest` |
+| VS-05 | Totais e painel do Vendedor contam só os documentos dele | `SellerVisibilityHttpScenarioTest` |
+| VS-06 | Perfil da empresa derivado do Vendedor segue a regra; `documents.viewAll` dá a visão completa | `SellerVisibilityHttpScenarioTest` |
+| VS-UI-01 | Web: aviso "A mostrar só os documentos criados por si." nas listas do Vendedor; nenhum filtro de dono feito no ecrã | `web/scripts/harness/rules.mjs` |
+| VS-UI-02 | Desktop: o mesmo que VS-UI-01 | `SellerVisibilityUiHarnessTest` |
+
