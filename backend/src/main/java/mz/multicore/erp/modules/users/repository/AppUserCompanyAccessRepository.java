@@ -24,4 +24,6 @@ public interface AppUserCompanyAccessRepository
                                        @Param("role") String role);
 
     long countByCompanyId(Long companyId);
+
+    long countByCompanyRoleId(Long companyRoleId);
 }

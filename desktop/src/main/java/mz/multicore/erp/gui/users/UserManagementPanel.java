@@ -1,7 +1,9 @@
 package mz.multicore.erp.gui.users;
 
+import mz.multicore.erp.desktop.client.CompanyRoleApiClient;
 import mz.multicore.erp.desktop.client.UserApiClient;
 import mz.multicore.erp.gui.components.*;
+import mz.multicore.erp.modules.authorization.dto.CompanyRoleDTO;
 import mz.multicore.erp.modules.users.dto.AppUserDTO;
 
 import javax.swing.*;
@@ -17,6 +19,8 @@ import java.util.List;
 public class UserManagementPanel extends JPanel {
 
     private final UserApiClient userApiClient;
+    /** Null in the older constructor: only the base roles are known. */
+    private final CompanyRoleApiClient companyRoleApiClient;
 
     private JTable usersTable;
     private DefaultTableModel tableModel;
@@ -27,9 +31,15 @@ public class UserManagementPanel extends JPanel {
     private JLabel pinsConfiguredKpi;
 
     private List<AppUserDTO> loadedUsers = new ArrayList<>();
+    private List<CompanyRoleDTO> companyRoles = List.of();
 
     public UserManagementPanel(UserApiClient userApiClient) {
+        this(userApiClient, null);
+    }
+
+    public UserManagementPanel(UserApiClient userApiClient, CompanyRoleApiClient companyRoleApiClient) {
         this.userApiClient = userApiClient;
+        this.companyRoleApiClient = companyRoleApiClient;
         initUi();
         refreshDataAsync();
     }
@@ -57,10 +67,10 @@ public class UserManagementPanel extends JPanel {
 
         ModernButton createBtn = UIHelper.createSuccessButton("Novo Utilizador");
         createBtn.setIcon(UIHelper.icon("fas-user-plus", 14, Color.WHITE));
-        createBtn.addActionListener(e -> new UserEditorDialog(this, userApiClient, null, this::refreshDataAsync).show());
+        createBtn.addActionListener(e -> new UserEditorDialog(this, userApiClient, null, companyRoles, this::refreshDataAsync).show());
 
         ActionMenuButton actionsMenu = UIHelper.createActionMenuButton("Gerir Utilizador")
-                .addAction("Editar", UIHelper.icon("fas-user-edit", 14), () -> UserOperationsCoordinator.openEditDialog(this, userApiClient, getSelectedUser(), this::refreshDataAsync))
+                .addAction("Editar", UIHelper.icon("fas-user-edit", 14), () -> UserOperationsCoordinator.openEditDialog(this, userApiClient, getSelectedUser(), companyRoles, this::refreshDataAsync))
                 .addAction("PIN Gestor", UIHelper.icon("fas-key", 14), () -> UserOperationsCoordinator.openSetPinDialog(this, userApiClient, getSelectedUser(), this::refreshDataAsync))
                 .addAction("Redefinir Senha", UIHelper.icon("fas-lock", 14), () -> UserOperationsCoordinator.openResetPassword(this, userApiClient, getSelectedUser(), this::refreshDataAsync))
                 .addAction("Activar / Desactivar", UIHelper.icon("fas-power-off", 14), () -> UserOperationsCoordinator.toggleStatus(this, userApiClient, getSelectedUser(), this::refreshDataAsync));
@@ -87,10 +97,8 @@ public class UserManagementPanel extends JPanel {
         RowDetailsInspector.install(usersTable);
         TableFilter.install(usersTable, searchField, new TableFilter.ColumnFilter(estadoCombo, 4));
 
-        TableQuickPeekController.install(usersTable, card, (peek, mr) -> {
-            int row = mr; // the controller already delivers the model row
-            UserOperationsCoordinator.populateQuickPeek(peek, tableModel, row);
-        });
+        TableQuickPeekController.install(usersTable, card,
+                (peek, modelRow) -> UserOperationsCoordinator.populateQuickPeek(peek, tableModel, modelRow));
 
         JScrollPane scroll = new JScrollPane(usersTable);
         UIHelper.styleScrollPane(scroll);
@@ -106,8 +114,11 @@ public class UserManagementPanel extends JPanel {
         }
 
         new SwingWorker<List<AppUserDTO>, Void>() {
+            private List<CompanyRoleDTO> roles = List.of();
+
             @Override
             protected List<AppUserDTO> doInBackground() {
+                if (companyRoleApiClient != null) roles = companyRoleApiClient.list();
                 if (userApiClient != null) {
                     return userApiClient.getAllUsers();
                 }
@@ -117,14 +128,21 @@ public class UserManagementPanel extends JPanel {
             @Override
             protected void done() {
                 try {
-                    loadedUsers = get();
-                    UserOperationsCoordinator.updateTableAndKpis(tableModel, loadedUsers, totalUsersKpi, totalManagersKpi, activeUsersKpi, pinsConfiguredKpi);
+                    showUsers(get(), roles);
                 } catch (Exception ex) {
                     UserErrors.toast(UserManagementPanel.this, "carregar utilizadores", ex);
                 }
             }
         }.execute();
     }
+
+    void showUsers(List<AppUserDTO> users, List<CompanyRoleDTO> roles) {
+        loadedUsers = users;
+        companyRoles = roles;
+        UserOperationsCoordinator.updateTableAndKpis(tableModel, users, roles, totalUsersKpi, totalManagersKpi, activeUsersKpi, pinsConfiguredKpi);
+    }
+
+    String managerCount() { return totalManagersKpi.getText(); }
 
     private AppUserDTO getSelectedUser() {
         return UserOperationsCoordinator.getSelectedUser(usersTable, loadedUsers, this);

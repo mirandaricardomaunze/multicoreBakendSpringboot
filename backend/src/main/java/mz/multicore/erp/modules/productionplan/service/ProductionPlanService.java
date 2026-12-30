@@ -366,7 +366,7 @@ public class ProductionPlanService {
     }
 
     private ProductionPlanDTO toDto(ProductionPlan plan) {
-        boolean seesCost = PermissionGuard.isManagerOrAdmin(); // production costs are management's (2026-12-26)
+        boolean seesCost = PermissionGuard.mayViewCosts();
         List<ProductionRun> runs = plan.getId() == null ? List.of() : runRepository.findByPlan(plan.getId());
         List<ProductionPlanLineDTO> lines = plan.getLines().stream().map(l -> {
             List<BigDecimal> last = l.getProduct().getId() == null ? List.of()
@@ -383,7 +383,7 @@ public class ProductionPlanService {
     }
 
     static ProductionRunDTO toDto(ProductionRun r) {
-        boolean seesCost = PermissionGuard.isManagerOrAdmin();
+        boolean seesCost = PermissionGuard.mayViewCosts();
         return new ProductionRunDTO(r.getId(), r.getLine().getId(), r.getLine().getProduct().getName(), r.getQuantity(),
                 r.getBatchNumber(), r.getExpirationDate(), seesCost ? r.getIngredientCost() : null,
                 seesCost ? r.getTotalCost() : null, seesCost ? r.getUnitCost() : null, r.getCreatedBy(), r.getCreatedAt());

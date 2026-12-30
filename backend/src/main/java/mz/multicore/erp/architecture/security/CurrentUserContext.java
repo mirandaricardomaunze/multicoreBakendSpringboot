@@ -26,13 +26,15 @@ public final class CurrentUserContext {
     private static final ThreadLocal<UserSession> userSessionThreadLocal = new ThreadLocal<>();
     private static final ThreadLocal<Long> companyIdThreadLocal = new ThreadLocal<>();
 
-    public record UserSession(String username, String role) {}
-
     private CurrentUserContext() {
     }
 
     public static void setCurrentUser(String username, String role) {
-        userSessionThreadLocal.set(new UserSession(username, role));
+        setCurrentUser(new UserSession(username, role));
+    }
+
+    static void setCurrentUser(UserSession session) {
+        userSessionThreadLocal.set(session);
     }
 
     /** Active session, or {@code null} when absent. Does not throw, allowing context propagation. */
@@ -132,16 +134,11 @@ public final class CurrentUserContext {
     public static <T> T runAs(String username, String role, Long companyId, Supplier<T> task) {
         UserSession previousUser = userSessionThreadLocal.get();
         Long previousCompanyId = companyIdThreadLocal.get();
-        setCurrentUser(username, role);
-        if (companyId != null) {
-            setCurrentCompanyId(companyId);
-        } else {
-            companyIdThreadLocal.remove();
-        }
+        bind(new UserSession(username, role), companyId);
         try {
             return task.get();
         } finally {
-            restore(previousUser, previousCompanyId);
+            bind(previousUser, previousCompanyId);
         }
     }
 
@@ -152,7 +149,7 @@ public final class CurrentUserContext {
         };
     }
 
-    private static void restore(UserSession user, Long companyId) {
+    private static void bind(UserSession user, Long companyId) {
         if (user == null) {
             userSessionThreadLocal.remove();
         } else {

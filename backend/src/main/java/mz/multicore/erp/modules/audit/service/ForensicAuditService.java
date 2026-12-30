@@ -58,7 +58,7 @@ public class ForensicAuditService {
             ForensicCategory categoryFilter,
             String operatorFilter
     ) {
-        if (PermissionGuard.SUPERADMIN_ROLE.equalsIgnoreCase(CurrentUserContext.getRole())) {
+        if (PermissionGuard.isSuperAdmin()) {
             if (companyId == null) {
                 throw new BusinessRuleException("Seleccione uma empresa para consultar a auditoria forense.");
             }

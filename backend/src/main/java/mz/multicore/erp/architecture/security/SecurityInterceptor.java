@@ -10,6 +10,7 @@ import org.springframework.web.servlet.HandlerMapping;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.Optional;
 
 @Component
 public class SecurityInterceptor implements HandlerInterceptor {
@@ -22,13 +23,16 @@ public class SecurityInterceptor implements HandlerInterceptor {
     private final AuthSessionService authSessionService;
     private final PortalLoginPolicy portalLoginPolicy;
     private final PermissionDenialPublisher denials;
+    private final RequestRoleResolver roles;
 
     public SecurityInterceptor(TenantAccessService tenantAccessService, AuthSessionService authSessionService,
-                               PortalLoginPolicy portalLoginPolicy, PermissionDenialPublisher denials) {
+                               PortalLoginPolicy portalLoginPolicy, PermissionDenialPublisher denials,
+                               RequestRoleResolver roles) {
         this.tenantAccessService = tenantAccessService;
         this.authSessionService = authSessionService;
         this.portalLoginPolicy = portalLoginPolicy;
         this.denials = denials;
+        this.roles = roles;
     }
 
     @Override
@@ -78,13 +82,15 @@ public class SecurityInterceptor implements HandlerInterceptor {
             if (session.portal()) {
                 portalLoginPolicy.requireCompanyRole(role); // PG-06
             }
-            if (!ApiRolePolicy.allows(role, request.getMethod(), uri)) {
+            Optional<UserSession> granted = roles.resolve(request, user, requestedCompanyId);
+            if (granted.isEmpty()) {
                 String reason = PermissionDenialMessage.forRequest(request.getMethod(), uri);
                 denials.publish(request, reason);
                 JsonErrorResponses.write(response, HttpServletResponse.SC_FORBIDDEN, "PERMISSION_DENIED", reason);
                 return false;
             }
-            updateSecurityContextAuthority(user.getUsername(), role);
+            CurrentUserContext.setCurrentUser(granted.get());
+            SecurityContextAuthority.set(user.getUsername(), granted.get().role());
             @SuppressWarnings("unchecked")
             Map<String, String> pathVariables = (Map<String, String>) request.getAttribute(
                     HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
@@ -119,7 +125,7 @@ public class SecurityInterceptor implements HandlerInterceptor {
             String username = usableSession(authorization).username();
             var user = tenantAccessService.requireSuperAdmin(username);
             CurrentUserContext.setCurrentUser(user.getUsername(), PermissionGuard.SUPERADMIN_ROLE);
-            updateSecurityContextAuthority(user.getUsername(), PermissionGuard.SUPERADMIN_ROLE);
+            SecurityContextAuthority.set(user.getUsername(), PermissionGuard.SUPERADMIN_ROLE);
             return true;
         } catch (RuntimeException ex) {
             forbid(request, response, ex);
@@ -148,7 +154,7 @@ public class SecurityInterceptor implements HandlerInterceptor {
                 if (uri != null && (uri.endsWith("/incidents") || uri.endsWith("/test-email-alert"))) {
                     throw new PermissionDeniedException("Esta operação exige administrador da plataforma.");
                 }
-                updateSecurityContextAuthority(user.getUsername(), role);
+                SecurityContextAuthority.set(user.getUsername(), role);
             }
             return true;
         } catch (NumberFormatException ex) {
@@ -165,17 +171,5 @@ public class SecurityInterceptor implements HandlerInterceptor {
         CurrentUserContext.clear();
         mz.multicore.erp.architecture.warnings.OperationWarnings.clear();
         org.springframework.security.core.context.SecurityContextHolder.clearContext();
-    }
-
-    private void updateSecurityContextAuthority(String username, String role) {
-        if (role == null || role.isBlank()) {
-            return;
-        }
-        String authority = role.startsWith("ROLE_")
-                ? role.toUpperCase(java.util.Locale.ROOT)
-                : "ROLE_" + role.toUpperCase(java.util.Locale.ROOT);
-        var auth = new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                username, null, java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority(authority)));
-        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(auth);
     }
 }

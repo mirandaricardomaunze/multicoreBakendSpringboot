@@ -10,6 +10,10 @@ public enum UserRole {
     MANAGER,
     ADMIN;
 
+    static boolean isManagement(String value) {
+        return MANAGER.name().equalsIgnoreCase(value) || ADMIN.name().equalsIgnoreCase(value);
+    }
+
     public static String normalize(String value) {
         if (value == null || value.isBlank()) {
             throw new BusinessRuleException("Perfil do utilizador é obrigatório.");

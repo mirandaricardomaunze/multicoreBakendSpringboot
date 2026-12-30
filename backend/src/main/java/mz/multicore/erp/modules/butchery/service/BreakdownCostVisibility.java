@@ -5,8 +5,8 @@ import mz.multicore.erp.modules.butchery.dto.CarcassBreakdownDTO;
 import mz.multicore.erp.modules.butchery.dto.CarcassBreakdownLineDTO;
 
 /**
- * The purchase cost is management's (decision 2026-12-26): whoever is not a manager or an administrator receives a
- * breakdown with its weights, yield and sale prices, but without the carcass cost and the cost carried by each cut.
+ * The purchase cost needs the {@code costs.view} permission, which a seller does not have (decision 2026-12-26):
+ * without it, a breakdown keeps its weights, yield and sale prices, but not the carcass cost nor the cost of each cut.
  */
 final class BreakdownCostVisibility {
 
@@ -14,7 +14,7 @@ final class BreakdownCostVisibility {
     }
 
     static CarcassBreakdownDTO forViewer(CarcassBreakdownDTO b) {
-        if (PermissionGuard.isManagerOrAdmin()) {
+        if (PermissionGuard.mayViewCosts()) {
             return b;
         }
         var lines = b.lines().stream().map(l -> new CarcassBreakdownLineDTO(l.productId(), l.productName(), l.kg(),

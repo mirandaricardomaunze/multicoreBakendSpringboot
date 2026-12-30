@@ -38,6 +38,12 @@ public class UserApiClient {
                 .patch("/api/users/" + username + "/role", Map.of("role", role), AppUserDTO.class);
     }
 
+    /** Gives the user one of the company's own roles; a base role goes through {@link #updateCompanyRole}. */
+    public AppUserDTO assignCompanyRole(String username, Long companyRoleId) {
+        return clientFactory.authenticatedClient().patch("/api/users/" + username + "/company-role",
+                Map.of("companyRoleId", companyRoleId), AppUserDTO.class);
+    }
+
     public void setManagerPin(String username, String pin) {
         clientFactory.authenticatedClient()
                 .post("/api/users/" + username + "/pin", Map.of("pin", pin), Void.class);

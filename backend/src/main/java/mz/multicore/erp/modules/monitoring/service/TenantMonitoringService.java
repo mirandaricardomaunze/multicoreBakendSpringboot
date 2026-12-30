@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.monitoring.service;
 
+import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.modules.audit.dto.ForensicAuditSummaryDTO;
 import mz.multicore.erp.modules.audit.service.ForensicAuditService;
@@ -55,11 +56,9 @@ public class TenantMonitoringService {
     public List<TenantHealthDTO> getTenantsHealth() {
         PermissionGuard.requireMonitoringAdmin("consultar estado operacional multi-tenant");
 
-        List<Company> companies = PermissionGuard.SUPERADMIN_ROLE.equalsIgnoreCase(
-                mz.multicore.erp.architecture.security.CurrentUserContext.getRole())
+        List<Company> companies = PermissionGuard.isSuperAdmin()
                 ? companyLookup.findAll()
-                : companyLookup.find(
-                        mz.multicore.erp.architecture.security.CurrentUserContext.requireCurrentCompanyId())
+                : companyLookup.find(CurrentUserContext.requireCurrentCompanyId())
                         .map(List::of).orElseGet(List::of);
         List<TenantHealthDTO> result = new ArrayList<>();
         LocalDate now = LocalDate.now();

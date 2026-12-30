@@ -5,6 +5,8 @@ import mz.multicore.erp.architecture.security.AuthSessionService;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.PasswordPolicy;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
+import mz.multicore.erp.modules.authorization.dto.CompanyRoleDTO;
+import mz.multicore.erp.modules.authorization.service.CompanyRoleLookup;
 import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.company.service.CompanyLookup;
 import mz.multicore.erp.modules.users.model.AppUser;
@@ -38,7 +40,8 @@ public class UserAccountAdministrationService {
                                             CompanyLookup companyLookup,
                                             AppUserCompanyAccessRepository companyAccessRepository,
                                             AuditLogService auditLogService,
-                                            AuthSessionService authSessionService) {
+                                            AuthSessionService authSessionService,
+                                            CompanyRoleLookup companyRoles) {
         this.appUserRepository = appUserRepository;
         this.passwordEncoder = passwordEncoder;
         this.companyLookup = companyLookup;
@@ -46,7 +49,7 @@ public class UserAccountAdministrationService {
         this.auditLogService = auditLogService;
         this.authSessionService = authSessionService;
         this.companyAccess = new UserCompanyAccessOperations(appUserRepository, companyLookup,
-                companyAccessRepository, auditLogService, authSessionService);
+                companyAccessRepository, auditLogService, authSessionService, companyRoles);
     }
 
     @Transactional(readOnly = true)
@@ -107,6 +110,12 @@ public class UserAccountAdministrationService {
     public AppUser updateCompanyRole(String username, String role) {
         UserAdminGuard.requireAdmin();
         return companyAccess.updateRole(findUser(username), CurrentUserContext.requireCurrentCompanyId(), role);
+    }
+
+    @Transactional
+    public AppUser assignCompanyRole(String username, CompanyRoleDTO role) {
+        UserAdminGuard.requireAdmin();
+        return companyAccess.assignCompanyRole(findUser(username), CurrentUserContext.requireCurrentCompanyId(), role);
     }
 
     @Transactional

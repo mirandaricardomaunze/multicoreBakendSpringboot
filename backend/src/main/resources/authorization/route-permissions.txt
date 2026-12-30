@@ -1,0 +1,805 @@
+# The permission each request of a company's own role needs (docs/PERMISSOES_PROFISSIONAIS_SPEC.md 5.4).
+# One line per route, exactly as its controller declares it; a route missing here is refused to those roles.
+# Format: METHOD route = permission
+#   permission?  open to every user; holding the permission widens what the service shows or accepts
+#   everyone     open to every user: it shows no data of any area
+#   reserved     only for the base roles, which keep their own guard
+
+# everyone
+GET /api/changes = everyone
+GET /api/license/current = everyone
+POST /api/license/accept = everyone
+GET /api/print/status/{type} = everyone
+GET /api/print/status/{type}/{documentId} = everyone
+POST /api/print/table = everyone
+
+# reserved
+POST /api/accounting/periods/{year}/{month}/reopen = reserved
+POST /api/hr/payroll/tax-config = reserved
+POST /api/inventory/stock-count-lock = reserved
+POST /api/print/{type}/{documentId}/reprint = reserved
+GET /api/users = reserved
+POST /api/users = reserved
+PUT /api/users/{username}/name = reserved
+POST /api/users/{username}/pin = reserved
+POST /api/users/{username}/reset-password = reserved
+PATCH /api/users/{username}/role = reserved
+PATCH /api/users/{username}/company-role = reserved
+PATCH /api/users/{username}/status = reserved
+GET /api/company-roles = reserved
+GET /api/company-roles/matrix = reserved
+POST /api/company-roles = reserved
+PUT /api/company-roles/{id} = reserved
+DELETE /api/company-roles/{id} = reserved
+
+# dashboard
+GET /api/dashboard/operational-pulse = dashboard.view
+
+# clients
+GET /api/comercial/clients = clients.view
+POST /api/comercial/clients = clients.create
+DELETE /api/comercial/clients/{id} = clients.cancel
+PUT /api/comercial/clients/{id} = clients.update
+GET /api/comercial/clients/{id}/credit-eligibility = clients.view
+
+# crm
+GET /api/crm/settings = crm.view
+PUT /api/crm/settings = crm.update
+GET /api/crm/tickets = crm.view
+POST /api/crm/tickets = crm.create
+PUT /api/crm/tickets/{id} = crm.update
+POST /api/crm/tickets/{id}/status = crm.update
+GET /api/crm/worksheets = crm.view
+POST /api/crm/worksheets = crm.create
+PUT /api/crm/worksheets/{id} = crm.update
+POST /api/crm/worksheets/{id}/bill = invoices.create
+POST /api/crm/worksheets/{id}/void = crm.cancel
+GET /api/print/work-sheet/{workSheetId} = crm.update
+
+# quotations
+GET /api/comercial/quotations = quotations.view
+POST /api/comercial/quotations = quotations.create
+GET /api/comercial/quotations/open = quotations.view
+GET /api/comercial/quotations/{id} = quotations.view
+PUT /api/comercial/quotations/{id} = quotations.update
+POST /api/comercial/quotations/{id}/accept = quotations.approve
+POST /api/comercial/quotations/{id}/cancel = quotations.cancel
+POST /api/comercial/quotations/{id}/convert = orders.create
+POST /api/comercial/quotations/{id}/convert-to-invoice = invoices.create
+POST /api/comercial/quotations/{id}/extend = quotations.update
+POST /api/comercial/quotations/{id}/reject = quotations.approve
+POST /api/comercial/quotations/{id}/send = quotations.update
+GET /api/print/quotation/{quotationId} = quotations.export
+GET /api/print/quotation/{quotationId}/thermal = quotations.export
+
+# orders
+GET /api/comercial/orders = orders.view
+POST /api/comercial/orders = orders.create
+GET /api/comercial/orders/cancellable/search = orders.view
+POST /api/comercial/orders/fulfillment = orders.create
+GET /api/comercial/orders/page = orders.view
+GET /api/comercial/orders/pending = orders.view
+GET /api/comercial/orders/pending/search = orders.view
+GET /api/comercial/orders/{id} = orders.view
+PUT /api/comercial/orders/{id} = orders.update
+POST /api/comercial/orders/{id}/approve = orders.approve
+POST /api/comercial/orders/{id}/bill = invoices.create
+POST /api/comercial/orders/{id}/cancel = orders.cancel
+GET /api/comercial/orders/{id}/events = orders.view
+POST /api/comercial/orders/{id}/fulfillment-bill = invoices.create
+POST /api/comercial/orders/{id}/picking-confirm = orders.update
+GET /api/comercial/orders/{id}/picking-details = orders.view
+POST /api/comercial/orders/{id}/picking-print = orders.update
+POST /api/comercial/orders/{id}/picking-reprint = orders.update
+POST /api/comercial/orders/{id}/picking-sheet-a4 = orders.update
+POST /api/comercial/orders/{id}/print = orders.export
+POST /api/comercial/orders/{id}/reject = orders.approve
+POST /api/comercial/orders/{id}/separate = orders.update
+GET /api/comercial/orders/{id}/separation-adjustment-sheet = orders.view
+POST /api/comercial/orders/{id}/transfer = orders.update
+GET /api/print/order/{orderId} = orders.export
+
+# invoices
+GET /api/comercial/invoices = invoices.view
+POST /api/comercial/invoices = invoices.create
+GET /api/comercial/invoices/outstanding = invoices.view
+GET /api/comercial/invoices/page = invoices.view
+GET /api/comercial/invoices/search = invoices.view
+GET /api/comercial/invoices/{id:\d+} = invoices.view
+POST /api/comercial/invoices/{id}/cancel = invoices.cancel
+GET /api/comercial/invoices/{id}/returnable-lines = invoices.view
+POST /api/comercial/invoices/{id}/sales-return = creditNotes.create
+GET /api/comercial/invoices/{invoiceId}/installments = invoices.view
+POST /api/comercial/invoices/{invoiceId}/installments = invoices.update
+POST /api/comercial/invoices/{invoiceId}/installments/pay = receivables.update
+GET /api/online-shop/orders/unbilled = invoices.view
+GET /api/print/invoice/{invoiceId} = invoices.export
+GET /api/print/invoice/{invoiceId}/thermal = invoices.export
+
+# creditNotes
+GET /api/credit-notes = creditNotes.view
+POST /api/credit-notes = creditNotes.create
+GET /api/credit-notes/returned-quantities = creditNotes.view
+GET /api/credit-notes/{id} = creditNotes.view
+POST /api/credit-notes/{id}/approve = creditNotes.approve
+POST /api/credit-notes/{id}/cancel = creditNotes.cancel
+POST /api/credit-notes/{id}/reject = creditNotes.approve
+GET /api/print/credit-note/{id} = creditNotes.export
+
+# debitNotes
+GET /api/debit-notes = debitNotes.view
+POST /api/debit-notes = debitNotes.create
+GET /api/debit-notes/{id} = debitNotes.view
+POST /api/debit-notes/{id}/approve = debitNotes.approve
+POST /api/debit-notes/{id}/cancel = debitNotes.cancel
+POST /api/debit-notes/{id}/reject = debitNotes.approve
+GET /api/print/debit-note/{id} = debitNotes.export
+
+# deliveryGuides
+GET /api/comercial/delivery-guides = deliveryGuides.view
+POST /api/comercial/delivery-guides = deliveryGuides.create
+GET /api/comercial/delivery-guides/agenda = deliveryGuides.view
+GET /api/comercial/delivery-guides/site-returns/credit-note-issues = deliveryGuides.view
+POST /api/comercial/delivery-guides/site-returns/{returnId}/cancel = deliveryGuides.cancel
+POST /api/comercial/delivery-guides/site-returns/{returnId}/receive = deliveryGuides.update
+POST /api/comercial/delivery-guides/standalone = deliveryGuides.create
+GET /api/comercial/delivery-guides/{id} = deliveryGuides.view
+POST /api/comercial/delivery-guides/{id}/approve = deliveryGuides.approve
+POST /api/comercial/delivery-guides/{id}/bill = invoices.create
+POST /api/comercial/delivery-guides/{id}/cancel = deliveryGuides.cancel
+POST /api/comercial/delivery-guides/{id}/deliver = deliveryGuides.update
+POST /api/comercial/delivery-guides/{id}/not-delivered = deliveryGuides.update
+GET /api/comercial/delivery-guides/{id}/proof = deliveryGuides.view
+POST /api/comercial/delivery-guides/{id}/reject = deliveryGuides.approve
+POST /api/comercial/delivery-guides/{id}/schedule = deliveryGuides.update
+GET /api/comercial/delivery-guides/{id}/site-returns = deliveryGuides.view
+POST /api/comercial/delivery-guides/{id}/site-returns = deliveryGuides.update
+GET /api/print/delivery-guide/{guideId} = deliveryGuides.export
+GET /api/print/guide/{invoiceId} = deliveryGuides.export
+
+# receipts
+GET /api/comercial/receipts = receipts.view
+POST /api/comercial/receipts = receipts.create
+POST /api/comercial/receipts/{id}/cancel = receipts.cancel
+POST /api/finance/pay-invoice = receipts.create
+GET /api/print/receipt/document/{receiptId} = receipts.export
+GET /api/print/receipt/{invoiceId} = receipts.export
+
+# receivables
+GET /api/comercial/credit-risk/clients = receivables.view
+POST /api/comercial/credit-risk/exception-request = receivables.create
+GET /api/comercial/credit-risk/notice = receivables.view
+GET /api/comercial/credit-risk/notice/pdf = receivables.export
+GET /api/comercial/credit-risk/summary = receivables.view
+GET /api/comercial/radar/invoices/{id}/reminder = receivables.view
+GET /api/comercial/radar/items = receivables.view
+GET /api/comercial/radar/summary = receivables.view
+GET /api/comercial/receivables/aging = receivables.view
+GET /api/comercial/statements/customer = receivables.view
+POST /api/comercial/statements/customer/email = receivables.export
+GET /api/comercial/statements/customer/pdf = receivables.export
+
+# advances
+GET /api/advances = advances.view
+POST /api/advances = advances.create
+POST /api/advances/{id}/apply = advances.update
+POST /api/advances/{id}/refund = advances.cancel
+
+# recurringContracts
+GET /api/recurring-contracts = recurringContracts.view
+POST /api/recurring-contracts = recurringContracts.create
+GET /api/recurring-contracts/auto-billing = recurringContracts.view
+PUT /api/recurring-contracts/auto-billing = recurringContracts.update
+POST /api/recurring-contracts/batch-billing = recurringContracts.update
+GET /api/recurring-contracts/{id} = recurringContracts.view
+GET /api/recurring-contracts/{id}/missed-periods = recurringContracts.view
+PATCH /api/recurring-contracts/{id}/status = recurringContracts.update
+GET /api/recurring/contracts = recurringContracts.view
+POST /api/recurring/contracts = recurringContracts.create
+GET /api/recurring/contracts/auto-billing = recurringContracts.view
+PUT /api/recurring/contracts/auto-billing = recurringContracts.update
+POST /api/recurring/contracts/batch-billing = recurringContracts.update
+GET /api/recurring/contracts/{id} = recurringContracts.view
+GET /api/recurring/contracts/{id}/missed-periods = recurringContracts.view
+PATCH /api/recurring/contracts/{id}/status = recurringContracts.update
+
+# projects
+GET /api/projects = projects.view
+PUT /api/projects = projects.create
+DELETE /api/projects/orders/{orderId} = projects.cancel
+GET /api/projects/orders/{orderId} = projects.view
+PUT /api/projects/{id}/orders/{orderId} = projects.update
+GET /api/projects/{id}/statement = projects.view
+
+# customOrders
+GET /api/custom-orders/agenda = customOrders.view
+PUT /api/custom-orders/{orderId} = customOrders.create
+GET /api/custom-orders/{orderId}/image = customOrders.view
+POST /api/custom-orders/{orderId}/send-to-plan = customOrders.update
+GET /api/custom-orders/{orderId}/sheet = customOrders.view
+POST /api/custom-orders/{orderId}/stage = customOrders.update
+
+# consignments
+GET /api/consignments = consignments.view
+POST /api/consignments = consignments.create
+POST /api/consignments/{id}/settle = consignments.update
+
+# pickups
+GET /api/pickups/accounts = pickups.view
+POST /api/pickups/accounts = pickups.create
+GET /api/pickups/accounts/{id} = pickups.view
+GET /api/pickups/eligible-invoices = pickups.view
+GET /api/pickups/incidents/review-needed = pickups.update
+POST /api/pickups/incidents/{id}/resolve = pickups.update
+GET /api/pickups/pending-stock = pickups.view
+POST /api/pickups/slips = pickups.create
+POST /api/pickups/slips/{id}/cancel = pickups.cancel
+GET /api/pickups/slips/{id}/pdf = pickups.view
+
+# promotions
+GET /api/promotions = promotions.view
+POST /api/promotions = promotions.create
+GET /api/promotions/best = promotions.view
+POST /api/promotions/{id}/active = promotions.update
+
+# priceLists
+PUT /api/pricing/clients = priceLists.update
+GET /api/pricing/clients/{clientId} = priceLists.view
+PUT /api/pricing/items = priceLists.update
+DELETE /api/pricing/items/{itemId} = priceLists.cancel
+GET /api/pricing/lists = priceLists.view
+PUT /api/pricing/lists = priceLists.update
+DELETE /api/pricing/lists/{id} = priceLists.cancel
+GET /api/pricing/lists/{id}/clients = priceLists.view
+GET /api/pricing/lists/{id}/items = priceLists.view
+GET /api/pricing/resolve = priceLists.view
+
+# pos
+GET /api/comercial/pos-sales = pos.view
+GET /api/comercial/pos-sales/page = pos.view
+GET /api/comercial/pos-sales/summary = pos.view
+POST /api/pos/checkout = pos.create
+POST /api/pos/discount-authorization = pos.create
+POST /api/pos/invoices/{invoiceId}/late-payment = pos.create
+GET /api/pos/mobile-payment/availability = pos.view
+POST /api/pos/mobile-payment/initiate = pos.create
+POST /api/pos/mobile-payment/{transactionId}/simulate-complete = pos.create
+GET /api/pos/mobile-payment/{transactionId}/status = pos.view
+GET /api/pos/payment-accounts = pos.view
+POST /api/pos/returns = pos.cancel
+GET /api/pos/sales/payments = pos.view
+GET /api/pos/sessions = pos.view
+GET /api/pos/sessions/active = pos.view
+GET /api/pos/sessions/history = pos.view
+POST /api/pos/sessions/open = pos.create
+POST /api/pos/sessions/{sessionId}/close = pos.create
+GET /api/pos/sessions/{sessionId}/movements = pos.view
+POST /api/pos/sessions/{sessionId}/movements = pos.update
+POST /api/pos/sessions/{sessionId}/shift-handover = pos.create
+GET /api/pos/sessions/{sessionId}/shift-reconciliations = pos.view
+GET /api/pos/sessions/{sessionId}/z-report = pos.view
+GET /api/pos/sessions/{sessionId}/z-report/pdf = pos.export
+GET /api/pos/vouchers/{code} = pos.view
+GET /api/print/pos-voucher/code/{code} = pos.export
+GET /api/print/pos-voucher/{voucherId} = pos.export
+GET /api/print/pos-z-report/{sessionId} = pos.export
+POST /api/users/verify-pin = pos.approve
+
+# commercialMovements
+GET /api/movimentos = commercialMovements.view
+
+# customerPortal
+GET /api/portal/summary = customerPortal.view
+
+# products
+GET /api/comercial/products = products.view
+POST /api/comercial/products = products.create
+GET /api/comercial/products/by-barcode = products.view
+GET /api/comercial/products/page = products.view
+GET /api/comercial/products/pos-catalog/by-barcode = products.view
+GET /api/comercial/products/pos-catalog/page = products.view
+GET /api/comercial/products/sellable = products.view
+PUT /api/comercial/products/{id} = products.update
+POST /api/comercial/products/{id}/image = products.update
+GET /api/online-shop/products/{productId}/published = products.view
+PUT /api/online-shop/products/{productId}/published = products.update
+GET /api/print/product-label = products.export
+GET /api/product-categories = products.view
+POST /api/product-categories = products.create
+PUT /api/product-categories/{id} = products.update
+POST /api/product-categories/{id}/activate = products.update
+POST /api/product-categories/{id}/deactivate = products.cancel
+GET /api/units = products.view
+POST /api/units = products.create
+GET /api/units/barcode = products.view
+PUT /api/units/products = products.update
+PUT /api/units/products/base = products.update
+DELETE /api/units/products/units/{productUnitId} = products.update
+GET /api/units/products/{productId} = products.view
+GET /api/units/products/{productId}/convert = products.view
+GET /api/variants/families = products.view
+POST /api/variants/families = products.create
+PUT /api/variants/families/{id}/price = products.update
+POST /api/variants/families/{id}/values = products.update
+
+# inventory
+GET /api/inventory/batches = inventory.view
+GET /api/inventory/batches/expiring = inventory.view
+GET /api/inventory/batches/next-fefo = inventory.view
+GET /api/inventory/out-of-stock = inventory.view
+GET /api/inventory/stock-count-lock = inventory.view
+GET /api/inventory/stocks = inventory.view
+GET /api/inventory/warehouses = inventory.view
+POST /api/inventory/warehouses = inventory.create
+GET /api/inventory/warehouses/all = inventory.update
+GET /api/inventory/warehouses/sales = inventory.view
+PUT /api/inventory/warehouses/{id} = inventory.update
+PATCH /api/inventory/warehouses/{id}/active = inventory.update
+
+# stockMovements
+POST /api/inventory/adjustments = stockMovements.create
+GET /api/inventory/movements = stockMovements.view
+POST /api/inventory/movements = stockMovements.create
+GET /api/inventory/movements/page = stockMovements.view
+GET /api/print/inventory = stockMovements.export
+
+# stockCounts
+GET /api/inventory/counts = stockCounts.view
+POST /api/inventory/counts = stockCounts.create
+GET /api/inventory/counts/{id} = stockCounts.view
+POST /api/inventory/counts/{id}/apply = stockCounts.approve
+POST /api/inventory/counts/{id}/cancel = stockCounts.cancel
+PUT /api/inventory/counts/{id}/counts = stockCounts.update
+GET /api/inventory/physical-counting = stockCounts.view?
+POST /api/inventory/physical-counting = stockCounts.create
+GET /api/inventory/physical-counting/{id} = stockCounts.view?
+POST /api/inventory/physical-counting/{id}/cancel = stockCounts.cancel
+POST /api/inventory/physical-counting/{id}/close = stockCounts.approve
+GET /api/inventory/physical-counting/{id}/close-preview = stockCounts.view
+POST /api/inventory/physical-counting/{id}/count = stockCounts.update?
+GET /api/inventory/physical-counting/{id}/pdf = stockCounts.export
+POST /api/inventory/physical-counting/{id}/start = stockCounts.update
+GET /api/print/inventory-count-sheet = stockCounts.export
+
+# stockTransfers
+GET /api/inventory/transfers = stockTransfers.view
+POST /api/inventory/transfers = stockTransfers.create
+GET /api/inventory/transfers/in-transit = stockTransfers.view
+GET /api/inventory/transfers/{id} = stockTransfers.view
+PUT /api/inventory/transfers/{id} = stockTransfers.update
+POST /api/inventory/transfers/{id}/approve = stockTransfers.approve
+POST /api/inventory/transfers/{id}/cancel = stockTransfers.cancel
+POST /api/inventory/transfers/{id}/complete-separation = stockTransfers.update
+POST /api/inventory/transfers/{id}/order = stockTransfers.update
+POST /api/inventory/transfers/{id}/receive = stockTransfers.update
+POST /api/inventory/transfers/{id}/reject = stockTransfers.approve
+POST /api/inventory/transfers/{id}/submit = stockTransfers.update
+GET /api/print/stock-transfer/{transferId} = stockTransfers.export
+GET /api/print/stock-transfer/{transferId}/picking = stockTransfers.export
+
+# stockWaste
+POST /api/expiry/write-offs = stockWaste.create
+GET /api/inventory/waste = stockWaste.view
+POST /api/inventory/waste = stockWaste.create
+GET /api/inventory/waste/radar = stockWaste.view
+GET /api/inventory/waste/report/pdf = stockWaste.export
+GET /api/inventory/waste/summary = stockWaste.view
+POST /api/inventory/waste/{id}/approve = stockWaste.approve
+
+# expiry
+GET /api/expiry/board = expiry.view
+POST /api/expiry/markdowns = expiry.create
+POST /api/expiry/markdowns/apply-rules = expiry.create
+GET /api/expiry/rules = expiry.view
+PUT /api/expiry/rules = expiry.update
+
+# bulkStock
+GET /api/bulk-stock/measurements = bulkStock.view
+POST /api/bulk-stock/measurements = bulkStock.create
+POST /api/bulk-stock/measurements/preview = bulkStock.view
+POST /api/bulk-stock/measurements/{id}/approve = bulkStock.approve
+POST /api/bulk-stock/measurements/{id}/reject = bulkStock.approve
+GET /api/bulk-stock/settings = bulkStock.view
+PUT /api/bulk-stock/settings = bulkStock.update
+
+# weighbridge
+GET /api/weighbridge/tickets = weighbridge.view
+POST /api/weighbridge/tickets = weighbridge.create
+GET /api/weighbridge/tickets/{id}/pdf = weighbridge.view
+POST /api/weighbridge/tickets/{id}/second = weighbridge.update
+
+# returnables
+GET /api/returnables/balances = returnables.view
+POST /api/returnables/charges = returnables.update
+GET /api/returnables/items = returnables.view
+PUT /api/returnables/items = returnables.update
+GET /api/returnables/movements = returnables.view
+POST /api/returnables/movements = returnables.create
+
+# butchery
+GET /api/butchery/breakdowns = butchery.view
+POST /api/butchery/breakdowns = butchery.create
+POST /api/butchery/breakdowns/{id}/cancel = butchery.cancel
+GET /api/butchery/templates = butchery.view
+PUT /api/butchery/templates = butchery.update
+
+# purchases
+GET /api/print/purchase-order/{orderId} = purchases.export
+GET /api/print/purchase/{purchaseId} = purchases.export
+GET /api/purchases = purchases.view
+POST /api/purchases = purchases.create
+GET /api/purchases/discrepancies = purchases.view
+GET /api/purchases/discrepancies/by-supplier = purchases.view
+GET /api/purchases/discrepancies/open = purchases.view
+POST /api/purchases/discrepancies/{id}/resolve = purchases.approve
+POST /api/purchases/landed-costs = purchases.update
+POST /api/purchases/landed-costs/preview = purchases.update
+GET /api/purchases/orders = purchases.view
+POST /api/purchases/orders = purchases.create
+PUT /api/purchases/orders/{id} = purchases.update
+POST /api/purchases/orders/{id}/cancel = purchases.cancel
+POST /api/purchases/orders/{id}/receive = purchases.update
+POST /api/purchases/orders/{id}/receive-partial = purchases.update
+GET /api/purchases/payables = purchases.view
+GET /api/purchases/payables/aging = purchases.view
+GET /api/purchases/reorder-suggestions = purchases.view
+GET /api/purchases/returns = purchases.view
+POST /api/purchases/{id}/pay = purchases.update
+POST /api/purchases/{id}/returns = purchases.cancel
+POST /api/purchases/{id}/supplier-refund = purchases.cancel
+
+# suppliers
+GET /api/purchases/statements/supplier = suppliers.view
+GET /api/purchases/statements/supplier/pdf = suppliers.export
+GET /api/purchases/suppliers = suppliers.view
+POST /api/purchases/suppliers = suppliers.create
+GET /api/purchases/suppliers/search = suppliers.view
+PUT /api/purchases/suppliers/{id} = suppliers.update
+PATCH /api/purchases/suppliers/{id}/active = suppliers.update
+
+# costs
+GET /api/inventory/valuation = costs.view
+GET /api/print/valued-inventory-book = costs.view
+
+# recipes
+GET /api/manufacturing/boms = recipes.view
+POST /api/manufacturing/boms = recipes.create
+GET /api/manufacturing/boms/{id} = recipes.view
+
+# manufacturing
+GET /api/manufacturing/orders = manufacturing.view
+POST /api/manufacturing/orders = manufacturing.create
+GET /api/manufacturing/orders/{id} = manufacturing.view
+POST /api/manufacturing/orders/{id}/cancel = manufacturing.cancel
+POST /api/manufacturing/orders/{id}/complete = manufacturing.update
+POST /api/manufacturing/orders/{id}/start = manufacturing.update
+
+# productionPlans
+PUT /api/production-plans = productionPlans.update
+GET /api/production-plans/day = productionPlans.view
+POST /api/production-plans/runs = productionPlans.create
+GET /api/production-plans/suggestions = productionPlans.view
+POST /api/production-plans/{id}/close = productionPlans.update
+GET /api/production-plans/{id}/requirements = productionPlans.view
+
+# fleet
+POST /api/fleet/fuel = fleet.create
+GET /api/fleet/maintenance = fleet.view
+POST /api/fleet/maintenance = fleet.create
+GET /api/fleet/maintenance/service-status = fleet.view
+GET /api/fleet/manifests = fleet.view
+POST /api/fleet/manifests = fleet.create
+GET /api/fleet/manifests/{id} = fleet.view
+GET /api/fleet/manifests/{id}/pdf = fleet.view
+PATCH /api/fleet/manifests/{id}/status = fleet.update
+GET /api/fleet/vehicles = fleet.view
+POST /api/fleet/vehicles = fleet.create
+GET /api/fleet/vehicles/{id} = fleet.view
+GET /api/fleet/vehicles/{id}/fuel = fleet.view
+PUT /api/fleet/vehicles/{id}/service-plan = fleet.update
+PATCH /api/fleet/vehicles/{id}/status = fleet.update
+
+# protectiveEquipment
+GET /api/quality/assignments = protectiveEquipment.view
+POST /api/quality/assignments = protectiveEquipment.create
+GET /api/quality/assignments/{id}/delivery-sheet = protectiveEquipment.export
+POST /api/quality/assignments/{id}/renew = protectiveEquipment.update
+POST /api/quality/assignments/{id}/return = protectiveEquipment.update
+GET /api/quality/equipments = protectiveEquipment.view
+POST /api/quality/equipments = protectiveEquipment.create
+GET /api/quality/equipments/active = protectiveEquipment.view
+GET /api/quality/equipments/{id} = protectiveEquipment.view
+PUT /api/quality/equipments/{id} = protectiveEquipment.update
+GET /api/quality/expired-workers = protectiveEquipment.view
+GET /api/quality/kpis = protectiveEquipment.view
+
+# assets
+GET /api/assets = assets.view
+POST /api/assets = assets.create
+POST /api/assets/depreciate = assets.update
+GET /api/assets/{id} = assets.view
+GET /api/assets/{id}/depreciations = assets.view
+
+# finance
+GET /api/finance/accounts = finance.view
+POST /api/finance/accounts = finance.create
+GET /api/finance/forecast = finance.view
+GET /api/finance/forecast/pdf = finance.export
+POST /api/finance/reconciliation/items/expense = finance.create
+POST /api/finance/reconciliation/items/match = finance.update
+POST /api/finance/reconciliation/items/{id}/unmatch = finance.cancel
+GET /api/finance/reconciliation/statements = finance.view
+POST /api/finance/reconciliation/statements/import = finance.create
+GET /api/finance/reconciliation/statements/{id} = finance.view
+POST /api/finance/reconciliation/statements/{id}/auto-match = finance.update
+POST /api/finance/reconciliation/statements/{id}/close = finance.update
+GET /api/finance/reconciliation/statements/{id}/items = finance.view
+GET /api/finance/reconciliation/statements/{id}/pdf = finance.export
+GET /api/finance/reconciliation/summary = finance.view
+GET /api/finance/transactions = finance.view
+GET /api/finance/transactions/page = finance.view
+GET /api/hr/expenses = finance.view
+POST /api/hr/expenses = finance.create
+
+# accounting
+GET /api/accounting/accounts = accounting.view
+POST /api/accounting/accounts = accounting.create
+POST /api/accounting/accounts/seed = accounting.create
+GET /api/accounting/balance-sheet = accounting.view
+GET /api/accounting/budgets = accounting.view
+PUT /api/accounting/budgets = accounting.update
+GET /api/accounting/budgets/alerts = accounting.view
+POST /api/accounting/budgets/copy-previous-year = accounting.update
+GET /api/accounting/budgets/variance = accounting.view
+GET /api/accounting/cost-center-result = accounting.view
+GET /api/accounting/cost-centers = accounting.view
+POST /api/accounting/cost-centers = accounting.create
+DELETE /api/accounting/cost-centers/{id} = accounting.cancel
+PUT /api/accounting/cost-centers/{id} = accounting.update
+PUT /api/accounting/cost-centers/{id}/default = accounting.update
+GET /api/accounting/income-statement = accounting.view
+POST /api/accounting/inventory-adjustment = accounting.create
+GET /api/accounting/journal = accounting.view
+POST /api/accounting/journal = accounting.create
+GET /api/accounting/ledger/{accountCode} = accounting.view
+GET /api/accounting/periods = accounting.view
+POST /api/accounting/periods/{year}/{month}/close = accounting.update
+GET /api/accounting/trial-balance = accounting.view
+GET /api/print/asset-depreciation-map = accounting.export
+
+# fiscal
+GET /api/comercial/vat-rates = fiscal.view
+GET /api/fiscal/iva-summary = fiscal.view
+GET /api/fiscal/saft = fiscal.view
+GET /api/fiscal/saft/export = fiscal.export
+GET /api/fiscal/saft/validate = fiscal.view
+GET /api/fiscal/tax-rates = fiscal.view
+POST /api/fiscal/tax-rates = fiscal.create
+PUT /api/fiscal/tax-rates/{id} = fiscal.update
+POST /api/fiscal/tax-rates/{id}/activate = fiscal.update
+POST /api/fiscal/tax-rates/{id}/deactivate = fiscal.update
+GET /api/fiscal/withholdings = fiscal.view
+POST /api/fiscal/withholdings = fiscal.create
+DELETE /api/fiscal/withholdings/{id} = fiscal.cancel
+POST /api/fiscal/withholdings/{id}/deliver = fiscal.update
+GET /api/print/iva-declaration = fiscal.export
+
+# employees
+GET /api/hr/contracts = employees.view
+POST /api/hr/contracts = employees.create
+GET /api/hr/contracts/alerts = employees.view
+GET /api/hr/contracts/employee/{employeeId} = employees.view
+POST /api/hr/contracts/{id}/activate = employees.update
+POST /api/hr/contracts/{id}/renew = employees.update
+POST /api/hr/contracts/{id}/terminate = employees.cancel
+GET /api/hr/employee-documents = employees.view
+POST /api/hr/employee-documents = employees.create
+GET /api/hr/employee-documents/employee/{employeeId} = employees.view
+GET /api/hr/employee-documents/expiring = employees.view
+DELETE /api/hr/employee-documents/{id} = employees.cancel
+GET /api/hr/employees = employees.view
+POST /api/hr/employees = employees.create
+PUT /api/hr/employees/{id} = employees.update
+POST /api/hr/employees/{id}/status = employees.update
+GET /api/hr/terminations = employees.view
+POST /api/hr/terminations = employees.cancel
+POST /api/hr/terminations/preview = employees.cancel
+POST /api/hr/terminations/{id}/pay = employees.cancel
+GET /api/print/employment-contract/{contractId} = employees.export
+GET /api/print/termination-settlement/{terminationId} = employees.export
+GET /api/print/work-certificate/{terminationId} = employees.export
+
+# attendance
+GET /api/hr/absences = attendance.view
+POST /api/hr/absences = attendance.create
+DELETE /api/hr/absences/{id} = attendance.cancel
+POST /api/hr/absences/{id}/justify = attendance.update
+POST /api/hr/timesheet/entries = attendance.create
+DELETE /api/hr/timesheet/entries/{id} = attendance.cancel
+GET /api/hr/timesheet/{year}/{month} = attendance.view
+POST /api/hr/timesheet/{year}/{month}/close = attendance.update
+GET /api/hr/timesheet/{year}/{month}/entries = attendance.view
+POST /api/hr/timesheet/{year}/{month}/reopen = attendance.update
+GET /api/hr/vacations = attendance.view?
+POST /api/hr/vacations = attendance.create?
+POST /api/hr/vacations/{id}/decide = attendance.approve
+
+# payroll
+GET /api/fiscal/payroll/configs = payroll.view
+POST /api/fiscal/payroll/configs = payroll.update
+GET /api/fiscal/payroll/{year}/{month} = payroll.view
+GET /api/hr/deductions = payroll.view
+POST /api/hr/deductions = payroll.create
+GET /api/hr/deductions/employee/{employeeId} = payroll.view
+GET /api/hr/deductions/employee/{employeeId}/outstanding = payroll.view
+GET /api/hr/deductions/payslip/{payslipId}/lines = payroll.view
+DELETE /api/hr/deductions/{id} = payroll.cancel
+GET /api/hr/employees/{employeeId}/salary-history = payroll.view
+GET /api/hr/irps-regularization = payroll.view
+POST /api/hr/irps-regularization/approve = payroll.approve
+GET /api/hr/overtime-rates = payroll.view
+POST /api/hr/overtime-rates = payroll.create
+DELETE /api/hr/overtime-rates/{id} = payroll.cancel
+GET /api/hr/payroll/bank-file/{year}/{month} = payroll.export
+GET /api/hr/payroll/cost/{year}/{month} = payroll.view
+GET /api/hr/payroll/fiscal-summary/{year}/{month} = payroll.view
+GET /api/hr/payroll/liabilities = payroll.view
+POST /api/hr/payroll/liabilities/accrue/{year}/{month} = payroll.create
+GET /api/hr/payroll/liabilities/alerts = payroll.view
+POST /api/hr/payroll/liabilities/{id}/deliver = payroll.update
+GET /api/hr/payroll/periods = payroll.view
+POST /api/hr/payroll/periods/{year}/{month}/close = payroll.update
+POST /api/hr/payroll/periods/{year}/{month}/reopen = payroll.update
+GET /api/hr/payroll/policy = payroll.view
+POST /api/hr/payroll/policy = payroll.update
+DELETE /api/hr/payroll/policy/{id} = payroll.update
+GET /api/hr/payroll/tax-config = payroll.view
+GET /api/hr/payroll/thirteenth-month/{year} = payroll.view
+POST /api/hr/payroll/thirteenth-month/{year}/pay = payroll.update
+GET /api/hr/payroll/vacation-allowance/{vacationId} = payroll.view
+POST /api/hr/payroll/vacation-allowance/{vacationId}/pay = payroll.update
+GET /api/hr/payslips = payroll.view?
+POST /api/hr/payslips = payroll.create
+POST /api/hr/payslips/process/{year}/{month} = payroll.create
+POST /api/hr/payslips/{id}/approve = payroll.approve
+POST /api/hr/payslips/{id}/cancel = payroll.cancel
+POST /api/hr/payslips/{id}/mark-paid = payroll.update
+POST /api/hr/salary-changes = payroll.update
+GET /api/print/payroll-fiscal-map = payroll.export
+GET /api/print/payslip/{payslipId} = payroll.export
+
+# occupationalHealth
+POST /api/hr/occupational-health = occupationalHealth.create
+GET /api/hr/occupational-health/costs = occupationalHealth.view
+GET /api/hr/occupational-health/employee/{employeeId} = occupationalHealth.view
+GET /api/hr/occupational-health/employee/{employeeId}/summary = occupationalHealth.view?
+GET /api/hr/occupational-health/exam/{id}/attachment = occupationalHealth.view
+GET /api/hr/occupational-health/expiring = occupationalHealth.view
+GET /api/hr/occupational-health/missing = occupationalHealth.view
+GET /api/hr/occupational-health/providers = occupationalHealth.view
+POST /api/hr/occupational-health/{id}/pay = occupationalHealth.update
+
+# performance
+GET /api/performance/bonuses = performance.view
+POST /api/performance/bonuses/{id}/adjust = performance.approve
+POST /api/performance/bonuses/{id}/approve = performance.approve
+POST /api/performance/bonuses/{id}/integrate-payroll = performance.approve
+GET /api/performance/goals = performance.view
+POST /api/performance/goals = performance.create
+GET /api/performance/goals/active-summary = performance.view
+DELETE /api/performance/goals/{id} = performance.cancel
+GET /api/performance/goals/{id} = performance.view
+PUT /api/performance/goals/{id} = performance.update
+GET /api/performance/goals/{id}/progress = performance.view
+GET /api/performance/ranking = performance.view
+GET /api/performance/report = performance.export
+GET /api/print/performance-report = performance.export
+POST /api/print/performance-report = performance.export
+
+# approvals
+GET /api/approvals = approvals.view
+GET /api/approvals/pending = approvals.view
+POST /api/approvals/{id}/approve = approvals.approve
+POST /api/approvals/{id}/reject = approvals.approve
+
+# reports
+GET /api/reports/daily-store = reports.export
+GET /api/reports/store-dashboard = reports.view
+
+# exceptions
+GET /api/exceptions = exceptions.view
+GET /api/exceptions/pdf = exceptions.export
+
+# aiAssistant
+GET /api/intelligence/documents = aiAssistant.view
+POST /api/intelligence/documents = aiAssistant.create
+POST /api/intelligence/documents/{id}/approve = aiAssistant.approve
+POST /api/intelligence/documents/{id}/archive = aiAssistant.cancel
+POST /api/intelligence/documents/{id}/reject = aiAssistant.approve
+POST /api/intelligence/documents/{id}/submit = aiAssistant.update
+GET /api/intelligence/documents/{id}/versions = aiAssistant.view
+POST /api/intelligence/documents/{id}/versions = aiAssistant.update
+GET /api/intelligence/documents/{id}/versions/{version}/document.pdf = aiAssistant.export
+POST /api/intelligence/management-assistant/ask = aiAssistant.create
+POST /api/intelligence/management-assistant/document.pdf = aiAssistant.export
+POST /api/intelligence/management-assistant/operational-draft = aiAssistant.create
+POST /api/intelligence/management-assistant/report.pdf = aiAssistant.export
+
+# audit
+GET /api/audit/forensic = audit.view
+GET /api/audit/forensic/pdf = audit.export
+GET /api/audit/logs = audit.view
+GET /api/audit/logs/page = audit.view
+GET /api/audit/logs/reference = audit.view
+
+# permissionDenials
+GET /api/audit/permission-denials = permissionDenials.view
+
+# support
+GET /api/support/tickets = support.view
+POST /api/support/tickets = support.create
+GET /api/support/tickets/{id}/messages = support.view
+POST /api/support/tickets/{id}/messages = support.create
+
+# businessUnits
+GET /api/business-units = businessUnits.view
+POST /api/business-units = businessUnits.create
+GET /api/business-units/active = businessUnits.view
+GET /api/business-units/{id} = businessUnits.view
+PUT /api/business-units/{id} = businessUnits.update
+POST /api/business-units/{id}/toggle-active = businessUnits.update
+
+# companySettings
+GET /api/activity/catalog = companySettings.view
+GET /api/activity/company = companySettings.view
+PUT /api/activity/company = companySettings.update
+GET /api/documents/columns = documentSettings.view
+PUT /api/documents/columns = companySettings.update
+
+# documentSettings
+GET /api/documents/template = documentSettings.view
+PUT /api/documents/template = documentSettings.update
+POST /api/documents/template/preview = documentSettings.update
+
+# exchangeRates
+GET /api/exchange-rates = exchangeRates.view
+POST /api/exchange-rates = exchangeRates.create
+GET /api/exchange-rates/base-currency = exchangeRates.view
+PUT /api/exchange-rates/base-currency = exchangeRates.update
+GET /api/exchange-rates/proposal = exchangeRates.view
+PUT /api/exchange-rates/{id} = exchangeRates.update
+
+# onlineShop
+GET /api/online-shop/settings = onlineShop.view
+PUT /api/online-shop/settings = onlineShop.update
+
+# subscription
+POST /api/subscription/confirm-payment/{transactionId} = subscription.update
+GET /api/subscription/me = subscription.view
+GET /api/subscription/plans = subscription.view
+POST /api/subscription/renew = subscription.update
+
+# integrations
+GET /api/integrations/api-keys = integrations.view
+POST /api/integrations/api-keys = integrations.create
+POST /api/integrations/api-keys/{id}/revoke = integrations.cancel
+GET /api/integrations/webhooks = integrations.view
+POST /api/integrations/webhooks = integrations.create
+GET /api/integrations/webhooks/alerts = integrations.view
+POST /api/integrations/webhooks/deliveries/{deliveryId}/resend = integrations.update
+POST /api/integrations/webhooks/{id}/activate = integrations.update
+POST /api/integrations/webhooks/{id}/deactivate = integrations.update
+GET /api/integrations/webhooks/{id}/deliveries = integrations.view
+
+# dataImport
+POST /api/data-import/{entity}/commit = dataImport.create
+POST /api/data-import/{entity}/preview = dataImport.create
+GET /api/data-import/{entity}/template = dataImport.view
+
+# backup
+POST /api/backup/auto-run = backup.create
+GET /api/backup/files = backup.view
+POST /api/backup/logical = backup.create
+POST /api/backup/physical = backup.create
+GET /api/backup/status = backup.view
+POST /api/backup/verify = backup.create

@@ -80,8 +80,7 @@ public class ManagerPinService {
 
         for (AppUser u : users) {
             if (u.isActive() && u.getManagerPinHash() != null) {
-                String role = u.getRoleForCompany(companyId);
-                if (("ADMIN".equalsIgnoreCase(role) || "MANAGER".equalsIgnoreCase(role))
+                if (u.mayAuthoriseOthersIn(companyId)
                         && passwordEncoder.matches(pin.trim(), u.getManagerPinHash())) {
                     managerPinRateLimiter.recordSuccess(companyId, clientIp);
                     return new VerifyManagerPinResponse(true, u.getName(),

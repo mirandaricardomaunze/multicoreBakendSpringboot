@@ -2,6 +2,7 @@ package mz.multicore.erp.gui.users;
 
 import mz.multicore.erp.desktop.client.UserApiClient;
 import mz.multicore.erp.gui.components.*;
+import mz.multicore.erp.modules.authorization.dto.CompanyRoleDTO;
 import mz.multicore.erp.modules.users.dto.AppUserDTO;
 
 import javax.swing.*;
@@ -17,7 +18,7 @@ public final class UserOperationsCoordinator {
 
     private UserOperationsCoordinator() {}
 
-    public static void updateTableAndKpis(DefaultTableModel tableModel, List<AppUserDTO> users,
+    public static void updateTableAndKpis(DefaultTableModel tableModel, List<AppUserDTO> users, List<CompanyRoleDTO> roles,
                                           JLabel totalUsersKpi, JLabel totalManagersKpi,
                                           JLabel activeUsersKpi, JLabel pinsConfiguredKpi) {
         tableModel.setRowCount(0);
@@ -26,19 +27,18 @@ public final class UserOperationsCoordinator {
         int pins = 0;
 
         for (AppUserDTO u : users) {
-            boolean isManager = "ADMIN".equalsIgnoreCase(u.role()) || "MANAGER".equalsIgnoreCase(u.role());
-            if (isManager) managers++;
+            UserRoleOption role = UserRoleOption.of(u, roles);
+            if (role.isManagement()) managers++;
             if (u.active()) active++;
             if (u.hasManagerPin()) pins++;
 
             String statusStr = u.active() ? "ATIVO" : "INATIVO";
             String pinStr = u.hasManagerPin() ? "CONFIGURADO" : "—";
-
             tableModel.addRow(new Object[]{
                     u.id(),
                     u.username(),
                     u.name(),
-                    u.role() != null ? u.role().toUpperCase() : "—",
+                    role.label(),
                     statusStr,
                     pinStr
             });
@@ -72,9 +72,9 @@ public final class UserOperationsCoordinator {
         return loadedUsers.get(row);
     }
 
-    public static void openEditDialog(Component parent, UserApiClient client, AppUserDTO selected, Runnable onDone) {
+    public static void openEditDialog(Component parent, UserApiClient client, AppUserDTO selected, List<CompanyRoleDTO> roles, Runnable onDone) {
         if (selected != null) {
-            new UserEditorDialog(parent, client, selected, onDone).show();
+            new UserEditorDialog(parent, client, selected, roles, onDone).show();
         }
     }
 

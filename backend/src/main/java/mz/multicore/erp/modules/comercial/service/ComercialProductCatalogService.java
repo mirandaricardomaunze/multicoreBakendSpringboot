@@ -237,7 +237,9 @@ public class ComercialProductCatalogService {
         product.setBarcode(cleanBarcode);
         product.setName(name);
         product.setUnitPrice(unitPrice);
-        product.setPurchasePrice(purchasePrice);
+        if (PermissionGuard.mayViewCosts()) { // whoever cannot see the stored cost would overwrite it unknowingly
+            product.setPurchasePrice(purchasePrice);
+        }
         product.setMinStock(minStock);
         assignPackaging(product, unitsPerBox, null, null);
         product.setWholesalePrice(wholesalePrice);
@@ -336,8 +338,8 @@ public class ComercialProductCatalogService {
         return new ProductDTO(
                 p.getId(), p.getSku(), p.getReference(), p.getBarcode(), p.getName(),
                 p.getUnitPrice(),
-                // The purchase price is management's: a seller never receives it (decision 2026-12-26).
-                !PermissionGuard.isManagerOrAdmin() ? null : p.getPurchasePrice() != null ? p.getPurchasePrice() : BigDecimal.ZERO,
+                // Never sent without costs.view, which a seller does not have (decision 2026-12-26).
+                !PermissionGuard.mayViewCosts() ? null : p.getPurchasePrice() != null ? p.getPurchasePrice() : BigDecimal.ZERO,
                 p.getMinStock() != null ? p.getMinStock() : BigDecimal.ZERO,
                 p.getWholesalePrice(), p.getWholesaleMinQty(),
                 packaging.unitsPerBox(), packaging.packagesPerBox(), packaging.unitsPerPackage(),

@@ -60,7 +60,7 @@ class SecurityEnterpriseHardeningHarnessTest {
                 authSessionService
         );
 
-        securityInterceptor = new SecurityInterceptor(tenantAccessService, authSessionService, new PortalLoginPolicy(), mock(PermissionDenialPublisher.class));
+        securityInterceptor = new SecurityInterceptor(tenantAccessService, authSessionService, new PortalLoginPolicy(), mock(PermissionDenialPublisher.class), new RequestRoleResolver(null));
 
         CurrentUserContext.setCurrentUser("admin", "ADMIN");
         CurrentUserContext.setCurrentCompanyId(1L);

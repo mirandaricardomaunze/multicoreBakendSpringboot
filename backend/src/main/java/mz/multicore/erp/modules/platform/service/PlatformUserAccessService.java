@@ -1,10 +1,12 @@
 package mz.multicore.erp.modules.platform.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.modules.authorization.model.LastAdministratorRule;
 import mz.multicore.erp.modules.company.model.Company;
 import mz.multicore.erp.modules.platform.dto.GrantAccessRequest;
 import mz.multicore.erp.modules.platform.dto.PlatformUserDTO;
 import mz.multicore.erp.modules.users.model.AppUser;
+import mz.multicore.erp.modules.users.model.AppUserCompanyAccess;
 import mz.multicore.erp.modules.users.model.UserRole;
 import mz.multicore.erp.modules.users.service.AppUserCommandService;
 import mz.multicore.erp.modules.users.service.AppUserLookup;
@@ -33,6 +35,7 @@ public class PlatformUserAccessService {
         AppUser user = accountService.requireUser(username);
         Company company = accountService.requireCompany(request.companyId());
         String role = UserRole.normalize(request.role());
+        requireAnotherAdministrator(user, company.getId(), role);
         user.grantCompany(company, role);
         userCommands.saveUser(user);
         accountService.audit(username, "PLATFORM_USER_GRANT",
@@ -43,18 +46,19 @@ public class PlatformUserAccessService {
     public PlatformUserDTO revokeAccess(String username, Long companyId) {
         AppUser user = accountService.requireUser(username);
         Company company = accountService.requireCompany(companyId);
-        boolean removingAdmin = user.findCompanyAccess(companyId)
-                .map(access -> "ADMIN".equalsIgnoreCase(access.getRole()))
-                .orElse(false);
-        if (removingAdmin && user.isActive()
-                && userLookup.countActiveByCompanyAndRole(companyId, "ADMIN") <= 1) {
-            throw new BusinessRuleException("A empresa deve manter pelo menos um administrador.");
-        }
+        requireAnotherAdministrator(user, companyId, null);
         if (!user.revokeCompany(companyId)) {
             throw new BusinessRuleException("O utilizador não tem acesso a essa empresa.");
         }
         userCommands.saveUser(user);
         accountService.audit(username, "PLATFORM_USER_REVOKE", "Acesso a '" + company.getName() + "' revogado.");
         return accountService.toDto(user);
+    }
+
+    /** @param nextRole null when the user loses access to the company */
+    private void requireAnotherAdministrator(AppUser user, Long companyId, String nextRole) {
+        String currentRole = user.findCompanyAccess(companyId).map(AppUserCompanyAccess::getRole).orElse(null);
+        LastAdministratorRule.requireAnotherAdministrator(user.isActive(), currentRole, nextRole,
+                () -> userLookup.countActiveByCompanyAndRole(companyId, UserRole.ADMIN.name()));
     }
 }

@@ -302,6 +302,50 @@ export const RULES = [
     },
   },
   {
+    id: 'PC-UI-01', spec: 'docs/PERMISSOES_PROFISSIONAIS_SPEC.md', title: 'Perfis: matriz área × acção desenhada com a resposta do servidor, só do Administrador, com a origem e as diferenças assinaladas',
+    check({ ts, files, report }) {
+      const API = 'api/modules/companyRoles.ts';
+      const USERS_API = 'api/modules/users.ts';
+      const CONFIG = 'pages/config/index.tsx';
+      const ACCESS = 'pages/config/AccessTab.tsx';
+      const TAB = 'pages/config/RolesTab.tsx';
+      const EDITOR = 'pages/config/RoleEditorDialog.tsx';
+      const MATRIX = 'pages/config/PermissionMatrix.tsx';
+      const USERS_TAB = 'pages/config/UsersTab.tsx';
+      const expected = {
+        [API]: [
+          [/http\.get<[^(]*\('\/api\/company-roles'\)/, 'não lista os perfis'],
+          [/http\.get<[^(]*\('\/api\/company-roles\/matrix'\)/, 'não pede a matriz ao servidor'],
+          [/http\.post<[^(]*\('\/api\/company-roles'/, 'não cria perfis'],
+          [/http\.put<[^(]*\(`\/api\/company-roles\/\$\{id\}`/, 'não altera perfis'],
+          [/http\.delete\(`\/api\/company-roles\/\$\{id\}`\)/, 'não apaga perfis'],
+        ],
+        [USERS_API]: [[/\/company-role`, \{ companyRoleId \}/, 'não atribui um perfil da empresa a um utilizador']],
+        [CONFIG]: [[/current === 'utilizadores' && admin && <AccessTab \/>/, 'Utilizadores & Permissões não abre só ao Administrador']],
+        [ACCESS]: [[/label: 'Perfis'/, 'falta a aba "Perfis"'], [/<RolesTab \/>/, 'a aba "Perfis" não mostra os perfis']],
+        [TAB]: [[/companyRolesApi\.list\b/, 'não lê os perfis'], [/companyRolesApi\.delete\b/, 'não apaga perfis'], [/<RoleEditorDialog\b/, 'não abre a matriz']],
+        [EDITOR]: [[/companyRolesApi\.create\(/, 'não cria perfis'], [/companyRolesApi\.update\(/, 'não grava perfis'], [/<PermissionMatrix\b/, 'não mostra a matriz'], [/label="Perfil de base/, 'não mostra o perfil de base de origem']],
+        [MATRIX]: [[/matrix\.areas/, 'as linhas não vêm do servidor'], [/matrix\.actions/, 'as colunas não vêm do servidor'], [/differsFromBase\(/, 'não assinala as diferenças do perfil de base'], [/administratorOnly/, 'não distingue as áreas só do Administrador']],
+        [USERS_TAB]: [[/usersApi\.assignCompanyRole\(/, 'não deixa escolher um perfil da empresa'], [/\.companyRoleId/, 'não mostra o perfil da empresa de cada utilizador']],
+      };
+      for (const [rel, checks] of Object.entries(expected)) {
+        const f = files.find((x) => x.rel === rel);
+        if (!f) { report(this, { rel, lines: [] }, 0, 'ficheiro em falta'); continue; }
+        for (const [pattern, message] of checks) if (!pattern.test(f.text)) report(this, f, 0, message);
+      }
+      // A second copy of the catalogue would drift from the server: no permission key is written on the role screens.
+      const KEY = /^[a-z][a-zA-Z]*\.(view|create|update|cancel|approve|export|grantCredit)$/;
+      for (const f of files) {
+        if (!f.rel.startsWith('pages/config/')) continue;
+        const visit = (n) => {
+          if (ts.isStringLiteralLike(n) && KEY.test(n.text)) report(this, f, lineAt(f, n.getStart()), `permissão "${n.text}" escrita no ecrã — usar a matriz do servidor`);
+          ts.forEachChild(n, visit);
+        };
+        visit(f.ast());
+      }
+    },
+  },
+  {
     id: 'DSC-UI-01', spec: '../docs/DESCONTOS_SPEC.md', title: 'Campos de desconto passam por discountInput: nunca aceitam o sinal menos',
     check({ files, report }) {
       for (const f of files) {

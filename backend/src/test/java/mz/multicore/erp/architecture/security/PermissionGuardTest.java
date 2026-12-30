@@ -3,8 +3,11 @@ package mz.multicore.erp.architecture.security;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -60,5 +63,18 @@ class PermissionGuardTest {
     @Test
     void isManagerOrAdmin_semContexto_devolveFalse() {
         assertFalse(PermissionGuard.isManagerOrAdmin());
+        assertFalse(PermissionGuard.isSeller());
+        assertFalse(PermissionGuard.isSuperAdmin());
+    }
+
+    /** PP-ENG-03: the questions the modules ask instead of comparing the role; each is true for one role only. */
+    @ParameterizedTest
+    @ValueSource(strings = {"EMPLOYEE", "SELLER", "MANAGER", "ADMIN", "SUPERADMIN", PermissionGuard.DELEGATED_ADMIN_ROLE})
+    void sellerAndSuperAdminAreExactRoles(String role) {
+        CurrentUserContext.setCurrentUser("someone", role);
+
+        assertEquals("SELLER".equals(role), PermissionGuard.isSeller());
+        assertEquals("SUPERADMIN".equals(role), PermissionGuard.isSuperAdmin());
+        assertEquals("ADMIN".equals(role), PermissionGuard.isAdmin());
     }
 }

@@ -89,7 +89,7 @@ public class HrAccessGuard {
      * as in the approvals engine, where self-approval by the administrator is deliberate.
      */
     public void ensureNotDecidingOwn(Employee employee, String operation) {
-        if ("ADMIN".equalsIgnoreCase(CurrentUserContext.getRole())) return;
+        if (PermissionGuard.isAdmin()) return;
         boolean own = findSelfEmployee().map(self -> self.getId().equals(employee.getId())).orElse(false);
         if (own) throw new BusinessRuleException("Não pode " + operation + " em causa própria: peça a outro gestor ou ao administrador.");
     }

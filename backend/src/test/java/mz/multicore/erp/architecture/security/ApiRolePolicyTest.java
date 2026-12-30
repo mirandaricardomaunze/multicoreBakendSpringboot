@@ -63,6 +63,19 @@ class ApiRolePolicyTest {
     }
 
     @Test
+    void companyRoles_areAdminOnlyAndClassified() {
+        for (String role : new String[] {"MANAGER", "SELLER", "EMPLOYEE"}) {
+            assertFalse(ApiRolePolicy.allows(role, "GET", "/api/company-roles"));
+            assertFalse(ApiRolePolicy.allows(role, "GET", "/api/company-roles/matrix"));
+            assertFalse(ApiRolePolicy.allows(role, "POST", "/api/company-roles"));
+            assertFalse(ApiRolePolicy.allows(role, "PUT", "/api/company-roles/7"));
+            assertFalse(ApiRolePolicy.allows(role, "DELETE", "/api/company-roles/7"));
+        }
+        assertTrue(ApiRolePolicy.allows("ADMIN", "DELETE", "/api/company-roles/7"));
+        assertTrue(ApiRolePolicy.isExplicitlyClassified("DELETE", "/api/company-roles/7"));
+    }
+
+    @Test
     void dataImport_isAdminOnlyAndClassified() {
         for (String role : new String[] {"MANAGER", "SELLER", "EMPLOYEE"}) {
             assertFalse(ApiRolePolicy.allows(role, "GET", "/api/data-import/clients/template"));

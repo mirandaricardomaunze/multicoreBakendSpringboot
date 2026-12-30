@@ -195,7 +195,7 @@ public class PosSessionAndShiftService {
     }
 
     public void requireOwnOperatorForSeller(String operator) {
-        if ("SELLER".equalsIgnoreCase(CurrentUserContext.getRole())
+        if (PermissionGuard.isSeller()
                 && (operator == null || !operator.equalsIgnoreCase(CurrentUserContext.getUsername()))) {
             throw new BusinessRuleException("O vendedor só pode operar a sua própria sessão de caixa.");
         }

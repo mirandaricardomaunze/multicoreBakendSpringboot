@@ -2,6 +2,7 @@ package mz.multicore.erp.modules.hr.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.modules.company.service.CompanyLookup;
 import mz.multicore.erp.modules.hr.dto.PayrollTaxConfigDTO;
 import mz.multicore.erp.modules.hr.dto.SavePayrollTaxConfigRequest;
@@ -76,7 +77,7 @@ public class PayrollTaxConfigService {
     }
 
     private void ensureAdmin() {
-        if (!"ADMIN".equalsIgnoreCase(CurrentUserContext.getRole())) {
+        if (!PermissionGuard.isAdmin()) {
             throw new BusinessRuleException("Apenas administradores podem alterar configurações fiscais salariais.");
         }
     }

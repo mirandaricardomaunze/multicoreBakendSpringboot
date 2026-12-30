@@ -10,7 +10,7 @@ final class WebhookAdmin {
     }
 
     static void require() {
-        if (!PermissionGuard.isAdmin()) {
+        if (!PermissionGuard.mayDoAdminOperation()) {
             throw new BusinessRuleException("Só o administrador gere os webhooks.");
         }
     }

@@ -2,7 +2,7 @@ package mz.multicore.erp.modules.pos.service;
 
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
-import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import mz.multicore.erp.modules.comercial.model.Product;
 import mz.multicore.erp.modules.comercial.model.Quotation;
@@ -57,8 +57,7 @@ public class PosPriceGuard {
 
     public void requireAuthorized(POSCheckoutRequest request) {
         logTypedWeights(request);
-        String role = CurrentUserContext.getRole();
-        if ("ADMIN".equalsIgnoreCase(role) || "MANAGER".equalsIgnoreCase(role)) return;
+        if (PermissionGuard.isManagerOrAdmin()) return;
 
         List<QuotationLine> quoted = quotedLines(request);
         PriceResolutionService.PriceSelection pricing = priceResolver == null || request.clientId() == null

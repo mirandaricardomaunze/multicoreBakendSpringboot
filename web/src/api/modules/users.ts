@@ -10,6 +10,7 @@ export const usersApi = {
     http.post<AppUserDTO>('/api/users', { username, name, password, role }),
   updateUserName: (username: string, name: string) => http.put<AppUserDTO>(`${u(username)}/name`, { name }),
   updateCompanyRole: (username: string, role: string) => http.patch<AppUserDTO>(`${u(username)}/role`, { role }),
+  assignCompanyRole: (username: string, companyRoleId: number) => http.patch<AppUserDTO>(`${u(username)}/company-role`, { companyRoleId }),
   setManagerPin: (username: string, pin: string) => http.post(`${u(username)}/pin`, { pin }),
   verifyManagerPin: (pin: string) => http.post<VerifyManagerPinResponse>('/api/users/verify-pin', { pin }),
   resetPassword: (username: string, newPassword: string) => http.post(`${u(username)}/reset-password`, { newPassword }),

@@ -6,25 +6,37 @@ import {
 import { Badge, Button, ConfirmDialog, DataTable, FormGrid, Input, KpiCard, KpiGrid, Modal, Select, type Column } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { usersApi } from '@/api/modules/users';
-import type { AppUserDTO } from '@/contracts/generated';
+import { companyRolesApi } from '@/api/modules/companyRoles';
+import type { AppUserDTO, AuthorizationCompanyRoleDTO } from '@/contracts/generated';
 import { ROLE_LABELS } from '@/lib/labels';
 
 const ROLES = ['SELLER', 'EMPLOYEE', 'MANAGER', 'ADMIN'];
 const roleLabel = (r?: string | null) => (r ? ROLE_LABELS[r.toUpperCase()] ?? r : '—');
 
+/** Options of the role select: the code of a base role, or the id of a company role behind this prefix. */
+const COMPANY_ROLE_PREFIX = 'company:';
+const companyRoleOption = (id?: number | null) => `${COMPANY_ROLE_PREFIX}${id}`;
+const roleOptionOf = (user: AppUserDTO | null) => (user?.companyRoleId ? companyRoleOption(user.companyRoleId) : (user?.role ?? 'SELLER').toUpperCase());
+const changeRole = (username: string, option: string) => (option.startsWith(COMPANY_ROLE_PREFIX)
+  ? usersApi.assignCompanyRole(username, Number(option.slice(COMPANY_ROLE_PREFIX.length)))
+  : usersApi.updateCompanyRole(username, option));
+
 export function UsersTab() {
   const q = useApi(['config', 'users'], usersApi.getAllUsers);
+  const rolesQuery = useApi(['config', 'roles'], companyRolesApi.list);
+  const companyRoles = (rolesQuery.data ?? []).filter((r) => !r.builtIn);
+  const userRoleLabel = (u: AppUserDTO) => (u.companyRoleId ? companyRoles.find((r) => r.id === u.companyRoleId)?.name ?? 'Perfil da empresa' : roleLabel(u.role));
   const [estado, setEstado] = useState('');
   const [dialog, setDialog] = useState<{ kind: 'new' | 'edit' | 'pin' | 'password' | 'toggle'; user: AppUserDTO | null } | null>(null);
 
   const users = useMemo(() => q.data ?? [], [q.data]);
   const rows = useMemo(() => users.filter((u) => !estado || (estado === 'ACTIVE') === u.active), [users, estado]);
-  const managers = users.filter((u) => ['ADMIN', 'MANAGER'].includes((u.role ?? '').toUpperCase())).length;
+  const managers = users.filter((u) => !u.companyRoleId && ['ADMIN', 'MANAGER'].includes((u.role ?? '').toUpperCase())).length;
 
   const columns: Column<AppUserDTO>[] = [
     { key: 'username', header: 'Nome de Utilizador' },
     { key: 'name', header: 'Nome Completo' },
-    { key: 'role', header: 'Perfil / Role', value: (u) => roleLabel(u.role) },
+    { key: 'role', header: 'Perfil / Role', value: userRoleLabel },
     { key: 'active', header: 'Estado', render: (u) => <Badge tone={u.active ? 'green' : 'red'}>{u.active ? 'Activo' : 'Suspenso'}</Badge> },
     { key: 'hasManagerPin', header: 'PIN Gestor', value: (u) => (u.hasManagerPin ? 'Configurado' : '—') },
     {
@@ -54,7 +66,7 @@ export function UsersTab() {
           <Button size="sm" variant="outline" icon={<HiArrowPath />} onClick={() => q.refetch()}>Actualizar</Button>
           <Button size="sm" variant="success" icon={<HiOutlineUserPlus />} onClick={() => setDialog({ kind: 'new', user: null })}>Novo Utilizador</Button>
         </>} />
-      {(dialog?.kind === 'new' || dialog?.kind === 'edit') && <UserEditorDialog user={dialog.user} onClose={close} />}
+      {(dialog?.kind === 'new' || dialog?.kind === 'edit') && <UserEditorDialog user={dialog.user} companyRoles={companyRoles} onClose={close} />}
       {dialog?.kind === 'pin' && dialog.user && <SecretDialog user={dialog.user} kind="pin" onClose={close} />}
       {dialog?.kind === 'password' && dialog.user && <SecretDialog user={dialog.user} kind="password" onClose={close} />}
       {dialog?.kind === 'toggle' && dialog.user && <ToggleDialog user={dialog.user} onClose={close} />}
@@ -62,13 +74,22 @@ export function UsersTab() {
   );
 }
 
-function UserEditorDialog({ user, onClose }: { user: AppUserDTO | null; onClose: () => void }) {
+function UserEditorDialog({ user, companyRoles, onClose }: { user: AppUserDTO | null; companyRoles: AuthorizationCompanyRoleDTO[]; onClose: () => void }) {
   const isEdit = !!user;
-  const [f, setF] = useState({ username: user?.username ?? '', name: user?.name ?? '', password: '', role: (user?.role ?? 'SELLER').toUpperCase() });
+  const currentRole = roleOptionOf(user);
+  const roleOptions = [
+    ...ROLES.map((r) => ({ value: r, label: roleLabel(r) })),
+    ...(isEdit ? companyRoles.map((r) => ({ value: companyRoleOption(r.id), label: r.name ?? '' })) : []),
+  ];
+  const [f, setF] = useState({ username: user?.username ?? '', name: user?.name ?? '', password: '', role: currentRole });
   const [error, setError] = useState('');
   const save = useAction(async () => {
     if (!isEdit) await usersApi.createUser(f.username.trim(), f.name.trim(), f.password.trim(), f.role);
-    else { await usersApi.updateUserName(f.username, f.name.trim()); await usersApi.updateCompanyRole(f.username, f.role); }
+    else {
+      await usersApi.updateUserName(f.username, f.name.trim());
+      // Only a real change: a role change ends the user's sessions, and saving the name must not touch the role.
+      if (f.role !== currentRole) await changeRole(f.username, f.role);
+    }
   }, { success: isEdit ? 'Utilizador actualizado.' : 'Utilizador criado.', invalidate: [['config', 'users']], onSuccess: onClose });
   const submit = () => {
     if (!f.username.trim()) return setError('O username é obrigatório.');
@@ -84,7 +105,8 @@ function UserEditorDialog({ user, onClose }: { user: AppUserDTO | null; onClose:
         <Input label="Nome de Utilizador (Username)" value={f.username} disabled={isEdit} onChange={(e) => setF({ ...f, username: e.target.value })} autoComplete="off" />
         <Input label="Nome Completo / Operador" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
         {!isEdit && <Input label="Senha Inicial" type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} autoComplete="new-password" />}
-        <Select label="Perfil de Acesso (Role)" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })} options={ROLES.map((r) => ({ value: r, label: roleLabel(r) }))} />
+        <Select label="Perfil de Acesso (Role)" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })} options={roleOptions}
+          hint={!isEdit && companyRoles.length > 0 ? 'Um perfil da empresa escolhe-se ao editar o utilizador, depois de criado.' : undefined} />
       </FormGrid>
       {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
     </Modal>

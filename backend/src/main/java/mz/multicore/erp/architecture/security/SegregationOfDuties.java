@@ -1,7 +1,6 @@
 package mz.multicore.erp.architecture.security;
 
 import mz.multicore.erp.architecture.exception.SelfApprovalDeniedException;
-import mz.multicore.erp.architecture.security.CurrentUserContext.UserSession;
 
 /**
  * Segregation of duties (docs/PERMISSOES_PROFISSIONAIS_SPEC.md §3.2): whoever creates a document does not approve

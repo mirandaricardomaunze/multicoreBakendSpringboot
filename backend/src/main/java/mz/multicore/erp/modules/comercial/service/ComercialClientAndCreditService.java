@@ -68,7 +68,7 @@ public class ComercialClientAndCreditService {
         client.setEmail(request.email());
         client.setAddress(request.address());
         client.setPaymentTermsDays(request.effectivePaymentTermsDays());
-        client.setCreditLimit(ClientCreditGrantPolicy.creditLimitForNewClient(request)); // refuses a seller granting credit
+        client.setCreditLimit(ClientCreditGrantPolicy.creditLimitForNewClient(request)); // refuses credit without the permission
         client.getCompanies().add(companyLookup.reference(companyId));
         return toDTO(clientRepository.save(client));
     }
@@ -85,8 +85,8 @@ public class ComercialClientAndCreditService {
         }
         BigDecimal oldLimit = client.getCreditLimit();
         BigDecimal newLimit = request.creditLimit();
-        boolean creditLimitChanged = (oldLimit == null && newLimit != null)
-                || (oldLimit != null && (newLimit == null || oldLimit.compareTo(newLimit) != 0));
+        boolean creditLimitChanged = !ClientCreditGrantPolicy.sameLimit(oldLimit, newLimit);
+        ClientCreditGrantPolicy.requireMayChangeCredit(client, request);
 
         client.setName(request.name());
         client.setTaxId(taxId);

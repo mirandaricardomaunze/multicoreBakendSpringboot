@@ -91,7 +91,7 @@ public class SystemMonitoringService {
             return highlights;
         }
         try {
-            var logs = (PermissionGuard.SUPERADMIN_ROLE.equalsIgnoreCase(CurrentUserContext.getRole())
+            var logs = (PermissionGuard.isSuperAdmin()
                     ? auditLogService.getAllLogs()
                     : auditLogService.getLogsByCompany(CurrentUserContext.requireCurrentCompanyId()))
                     .stream().limit(20).toList();

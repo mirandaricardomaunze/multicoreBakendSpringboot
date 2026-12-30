@@ -38,7 +38,7 @@ public class PermissionDenialPublisher {
 
     public void publish(HttpServletRequest request, String reason) {
         try {
-            CurrentUserContext.UserSession user = CurrentUserContext.getCurrentUser();
+            UserSession user = CurrentUserContext.getCurrentUser();
             events.publishEvent(new PermissionDeniedEvent(user.username(), user.role(), companyOf(request),
                     request.getMethod(), PermissionDenialPath.of(request), reason,
                     clientIpResolver.resolve(request), OffsetDateTime.now()));

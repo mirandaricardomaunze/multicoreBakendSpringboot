@@ -44,6 +44,7 @@ final class PermissionDenialMessage {
         AREAS.put("/api/crm", "a assistência técnica");
         AREAS.put("/api/subscription", "a subscrição da empresa");
         AREAS.put("/api/users", "utilizadores");
+        AREAS.put("/api/company-roles", "perfis");
         AREAS.put("/api/approvals", "aprovações");
         AREAS.put("/api/audit/permission-denials", "as recusas de permissão");
     }
