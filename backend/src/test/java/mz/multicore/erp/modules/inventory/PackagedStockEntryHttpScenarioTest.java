@@ -136,6 +136,58 @@ class PackagedStockEntryHttpScenarioTest {
                 .formatted(product, warehouseId(), boxes, packagesPerBox, unitsPerPackage, loosePackages, looseUnits));
     }
 
+    /**
+     * CADASTRO_POR_CAIXAS_SPEC §6 point 4: stock is kept in units, so a sale never has to complete a box. 2 boxes of
+     * 6 × 12 come in (144 un); 5 loose units and then 1 box + 3 units (75 un) go out at 100 MT + 16% IVA each.
+     */
+    @Test
+    @DisplayName("Vende-se em unidades soltas, sem completar caixa, e o stock e os totais batem certo")
+    void looseUnitsAreSoldAndEverythingAddsUp() throws Exception {
+        long product = createProduct(6, 12);
+        ok(send(post(ENTRY).contentType(MediaType.APPLICATION_JSON).content("""
+                {"productId":%d,"warehouseId":%d,"boxes":2,"packagesPerBox":6,"unitsPerPackage":12}"""
+                .formatted(product, warehouseId())), ADMIN));
+        long client = createClient();
+
+        JsonNode loose = ok(send(invoice(client, product, "5"), ADMIN));
+        assertThat(loose.get("totalBeforeTax").decimalValue()).isEqualByComparingTo("500.00");
+        assertThat(loose.get("taxAmount").decimalValue()).isEqualByComparingTo("80.00");
+        assertThat(loose.get("totalAmount").decimalValue()).isEqualByComparingTo("580.00");
+        assertThat(stockOf(product)).isEqualByComparingTo("139");
+
+        JsonNode boxAndUnits = ok(send(invoice(client, product, "75"), ADMIN));
+        assertThat(boxAndUnits.get("totalBeforeTax").decimalValue()).isEqualByComparingTo("7500.00");
+        assertThat(boxAndUnits.get("totalAmount").decimalValue()).isEqualByComparingTo("8700.00");
+        // 64 units left: no full box, 5 packages of 12 and 4 loose units.
+        assertThat(stockOf(product)).isEqualByComparingTo("64");
+
+        MvcResult tooMuch = send(invoice(client, product, "65"), ADMIN);
+        assertThat(tooMuch.getResponse().getStatus()).isBetween(400, 499);
+        assertThat(stockOf(product)).isEqualByComparingTo("64");
+    }
+
+    private MockHttpServletRequestBuilder invoice(long client, long product, String units) {
+        return post("/api/comercial/invoices").contentType(MediaType.APPLICATION_JSON).content("""
+                {"clientId":%d,"companyId":%d,"warehouseId":%d,
+                 "lines":[{"productId":%d,"quantity":%s,"taxRate":0.16,"discountPercentage":0}]}"""
+                .formatted(client, companyId(), warehouseId(), product, units));
+    }
+
+    private java.math.BigDecimal stockOf(long product) throws Exception {
+        for (JsonNode stock : ok(send(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .get("/api/inventory/stocks?warehouseId=" + warehouseId()), ADMIN))) {
+            if (stock.get("productId").asLong() == product) return stock.get("quantity").decimalValue();
+        }
+        return java.math.BigDecimal.ZERO;
+    }
+
+    private long createClient() throws Exception {
+        int taxId = java.util.concurrent.ThreadLocalRandom.current().nextInt(100_000_000, 999_999_999);
+        return ok(send(post("/api/comercial/clients").contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":"Loja %1$d","taxId":"%1$d","address":"Matola","paymentTermsDays":0}""".formatted(taxId)), ADMIN))
+                .get("id").asLong();
+    }
+
     private long createProduct(int packagesPerBox, int unitsPerPackage) throws Exception {
         MockHttpServletRequestBuilder create = post("/api/comercial/products").contentType(MediaType.APPLICATION_JSON)
                 .content("""

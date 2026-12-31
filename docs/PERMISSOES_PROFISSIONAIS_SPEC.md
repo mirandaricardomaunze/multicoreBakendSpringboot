@@ -165,6 +165,12 @@ Decisões por omissão desta SPEC (o responsável pode alterá-las antes de o go
 ## 6. Decidido sem goal na fila
 
 - **Desconto no POS:** o Vendedor não dá desconto sem a autorização de um Gestor (como hoje).
+- **Encomenda do Vendedor (2026-12-31):** a encomenda formal criada por quem não pode aprovar encomendas
+  (`orders.approve`), como o Vendedor, fica sempre "Pendente de aprovação" até um Gestor decidir, seja qual for o valor;
+  as regras de valor do motor de aprovações já não a aprovam sozinhas. O pedido de separação (`PICKING_REQUEST`) continua
+  sem aprovação: só reserva stock, e a fatura, que tem os seus próprios controlos, é emitida por um Gestor.
+  O Vendedor nunca factura, nunca emite guias de entrega nem transferências e nunca mexe no stock nem nas compras.
+  Teste: `SellerPermissionsHttpScenarioTest` (`aSellersOrderWaitsForAManager`, `aSellerNeverInvoicesIssuesGuidesOrMovesStock`).
 
 ## 7. Visibilidade do Vendedor (GOAL-025)
 

@@ -15,6 +15,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -132,6 +135,65 @@ class SellerPermissionsHttpScenarioTest {
         }
         read(call(get("/api/comercial/orders/pending?companyId=" + company), token));
         read(call(get("/api/comercial/quotations/open?companyId=" + company), token));
+    }
+
+    /** A seller's formal order waits for a manager; the seller can neither decide it nor change it afterwards. */
+    @Test
+    void aSellersOrderWaitsForAManager() throws Exception {
+        String admin = login("ana");
+        long client = read(call(post("/api/comercial/clients").contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":"Obra Matola %1$d","taxId":"%1$d","address":"Matola","paymentTermsDays":30}"""
+                .formatted(ThreadLocalRandom.current().nextInt(100_000_000, 999_999_999))), admin)).get("id").asLong();
+        long product = read(call(post("/api/comercial/products").contentType(MediaType.APPLICATION_JSON).content("""
+                {"sku":"SP-%d","name":"Cimento (teste)","unitPrice":100,"purchasePrice":80,"minStock":0,
+                 "unitsPerBox":1,"saleType":"UNIT","stockTracked":true}""".formatted(System.nanoTime())), admin)).get("id").asLong();
+        read(call(post("/api/inventory/movements").contentType(MediaType.APPLICATION_JSON).content("""
+                {"productId":%d,"warehouseId":%d,"quantity":5,"movementType":"ENTRY"}""".formatted(product, warehouseId())), admin));
+
+        String seller = login("joao");
+        JsonNode order = read(call(post("/api/comercial/orders").contentType(MediaType.APPLICATION_JSON).content("""
+                {"clientId":%d,"companyId":%d,"warehouseId":%d,
+                 "lines":[{"productId":%d,"quantity":1,"taxRate":0.16,"discountPercentage":0}]}"""
+                .formatted(client, companyId(), warehouseId(), product)), seller));
+        assertThat(order.get("status").asText()).isEqualTo("PENDING_APPROVAL");
+
+        String path = "/api/comercial/orders/" + order.get("id").asLong();
+        for (MockHttpServletRequestBuilder decision : List.of(post(path + "/approve"), post(path + "/reject"),
+                post(path + "/bill"), post(path + "/cancel"), post(path + "/transfer"), put(path))) {
+            assertRefused(decision, seller);
+        }
+        assertThat(jdbc.queryForObject("select status from customer_orders where id = ?", String.class,
+                order.get("id").asLong())).isEqualTo("PENDING_APPROVAL");
+    }
+
+    /** A seller sells; invoicing, delivery and transfer guides, stock and purchases belong to management. */
+    @Test
+    void aSellerNeverInvoicesIssuesGuidesOrMovesStock() throws Exception {
+        String seller = login("joao");
+        for (String route : List.of(
+                "/api/comercial/invoices", "/api/comercial/quotations/999999/convert-to-invoice",
+                "/api/comercial/orders/999999/fulfillment-bill", "/api/comercial/orders/999999/picking-confirm",
+                "/api/comercial/orders/999999/separate",
+                "/api/comercial/delivery-guides", "/api/comercial/delivery-guides/standalone",
+                "/api/comercial/delivery-guides/999999/approve", "/api/comercial/delivery-guides/999999/bill",
+                "/api/comercial/delivery-guides/999999/deliver",
+                "/api/inventory/transfers", "/api/inventory/transfers/999999/approve",
+                "/api/inventory/transfers/999999/receive",
+                "/api/inventory/movements", "/api/inventory/movements/packaged", "/api/inventory/adjustments",
+                "/api/purchases/orders", "/api/credit-notes", "/api/comercial/receipts")) {
+            assertRefused(post(route), seller);
+        }
+    }
+
+    private void assertRefused(MockHttpServletRequestBuilder request, String token) throws Exception {
+        MvcResult result = call(request.contentType(MediaType.APPLICATION_JSON).content("{}"), token);
+        assertThat(result.getResponse().getStatus()).as(result.getRequest().getMethod() + " " + result.getRequest().getRequestURI())
+                .isEqualTo(403);
+        assertThat(message(result)).as(result.getRequest().getRequestURI()).startsWith("Sem permissão.");
+    }
+
+    private long warehouseId() {
+        return jdbc.queryForObject("select min(id) from warehouses where company_id = ?", Long.class, companyId());
     }
 
     @Test

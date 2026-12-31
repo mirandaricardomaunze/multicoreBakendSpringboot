@@ -35,6 +35,7 @@ public final class PermissionGuard {
     private static final Permission VIEW_COSTS = new Permission(PermissionArea.COSTS, PermissionAction.VIEW);
     private static final Permission GRANT_CREDIT = new Permission(PermissionArea.CLIENTS, PermissionAction.GRANT_CREDIT);
     private static final Permission UPDATE_PRODUCTS = new Permission(PermissionArea.PRODUCTS, PermissionAction.UPDATE);
+    private static final Permission APPROVE_ORDERS = new Permission(PermissionArea.ORDERS, PermissionAction.APPROVE);
 
     private PermissionGuard() {
     }
@@ -92,6 +93,11 @@ public final class PermissionGuard {
     }
 
     /** Giving a client a credit limit or a payment term ({@code clients.grantCredit}). */
+    /** Whoever may not approve orders (a seller) never has one approved by the rules alone: a manager decides it. */
+    public static boolean mayApproveOrders() {
+        return CurrentUserContext.getCurrentUser().has(APPROVE_ORDERS);
+    }
+
     public static boolean mayGrantCredit() {
         return CurrentUserContext.getCurrentUser().has(GRANT_CREDIT);
     }
