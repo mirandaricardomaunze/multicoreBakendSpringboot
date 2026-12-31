@@ -94,7 +94,7 @@ class QuotationEditorFormDecompositionHarnessTest {
         assertThat(form)
                 .contains("stopCellEditing()")
                 .contains("for (int row = 0; row < draftLines.size(); row++)")
-                .contains("packagesPerBox()", "unitsPerPackage()", "multiply(unitsPerBox)")
+                .contains("ProductPackaging.of(product)", "multiply(unitsPerBox)")
                 .contains("installDocumentGridShortcuts(linesTable")
                 .contains("return tableEditable && (column <= 3 || column == 6)")
                 .contains("syncLineFromGrid")

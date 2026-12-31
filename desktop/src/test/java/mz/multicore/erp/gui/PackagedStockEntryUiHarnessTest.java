@@ -31,19 +31,29 @@ class PackagedStockEntryUiHarnessTest {
         }
     }
 
-    /** Purchases and transfers read the card through ProductPackaging, never by multiplying the card's fields. */
+    /** Sales, purchases and transfers read the card through ProductPackaging, never by multiplying the card's fields. */
     private static final java.util.List<String> CARD_READERS = java.util.List.of(
             "PurchaseOrdersPanel.java", "PurchaseMetadataCoordinator.java", "StockTransferEditorRowCalculator.java",
-            "StockTransferCreateModalDialog.java", "StockTransferReplenishmentHelper.java");
+            "StockTransferCreateModalDialog.java", "StockTransferReplenishmentHelper.java",
+            "commercial/QuotationEditorForm.java", "commercial/QuotationEditorRowCalculator.java",
+            "CommercialInvoiceDraftActions.java", "CommercialOrderEditorActions.java");
 
     @Test
-    @DisplayName("CX-UI-02: compras e transferências lêem a composição da ficha num só sítio (ProductPackaging)")
+    @DisplayName("CX-UI-02: vendas, compras e transferências lêem a composição da ficha num só sítio (ProductPackaging)")
     void purchasesAndTransfersReadTheCardInOnePlace() throws Exception {
         for (String file : CARD_READERS) {
             String source = Files.readString(GUI.resolve(file));
             assertThat(source).as(file).containsPattern("ProductPackaging\\.of|setCard\\(")
                     .doesNotContainPattern("packagesPerBox\\(\\)\\)? ?\\*|setUnitsPerBox\\(");
         }
-        assertThat(Files.readString(GUI.resolve("PurchaseOrderReceivingDialog.java"))).contains("PackagingBreakdown.of(");
+        assertThat(Files.readString(GUI.resolve("PurchaseOrderReceivingDialog.java")))
+                .contains("new PackagingQuantityRenderer(", "PackagingQuantityDialog.ask(", "COL_DAMAGED, COL_MISSING");
+        assertThat(Files.readString(GUI.resolve("StockTransferEditorGridConfigurator.java")))
+                .as("transferências: caixas inteiras, leitura em caixas e «Em caixas»")
+                .contains("new WholeNumberCellEditor(\"As caixas\")", "new WholeNumberCellEditor(\"As embalagens\")",
+                        "new PackagingQuantityRenderer(", "StockTransferBoxesAction.button(");
+        assertThat(Files.readString(GUI.resolve("StockTransferBoxesAction.java"))).contains("PackagingQuantityDialog.ask(");
+        assertThat(Files.readString(GUI.resolve("StockTransferCreateModalDialog.java"))).contains("StockTransferBoxesAction.button(");
+        assertThat(Files.readString(GUI.resolve("commercial/SiteReturnForm.java"))).contains("PackagingBreakdown.of(");
     }
 }

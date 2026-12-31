@@ -16,6 +16,8 @@ public final class PackagingBreakdown {
         BigDecimal whole = units.stripTrailingZeros();
         if (whole.scale() > 0) return "";
         PackagingQuantity quantity = PackagingQuantity.fromTotal(whole.longValueExact(), composition);
+        // A box of units only (N × 1): its "packages" are the units themselves.
+        if (composition.unitsPerPackage() == 1) return quantity.boxes() + " cx · " + quantity.packages() + " un";
         return quantity.boxes() + " cx · " + quantity.packages() + " emb · " + quantity.looseUnits() + " un";
     }
 }

@@ -19,7 +19,7 @@ export const wholeNumber = (text: string): number => {
 };
 
 /** The product's composition; older cards that only know units per box read as N × 1. */
-export function compositionOf(product: ProductDTO | null | undefined): Pick<PackagingEntry, 'packagesPerBox' | 'unitsPerPackage'> {
+export function compositionOf(product: Partial<Pick<ProductDTO, 'packagesPerBox' | 'unitsPerPackage' | 'unitsPerBox'>> | null | undefined): Pick<PackagingEntry, 'packagesPerBox' | 'unitsPerPackage'> {
   const packages = product?.packagesPerBox ?? 0, units = product?.unitsPerPackage ?? 0, perBox = product?.unitsPerBox ?? 1;
   return packages > 0 && units > 0 && packages * units === perBox
     ? { packagesPerBox: packages, unitsPerPackage: units }

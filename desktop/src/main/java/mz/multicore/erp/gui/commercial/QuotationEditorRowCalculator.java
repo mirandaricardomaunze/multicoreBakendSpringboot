@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.gui.components.ProductPackaging;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
 
 import javax.swing.JLabel;
@@ -19,9 +20,8 @@ final class QuotationEditorRowCalculator {
 
     static LineValues calculate(ProductDTO product, BigDecimal quantity, BigDecimal discount) {
         if (discount == null) discount = BigDecimal.ZERO;
-        int unitsPerPackage = product == null ? 1 : Math.max(1, product.unitsPerPackage());
-        BigDecimal unitsPerBox = BigDecimal.valueOf(product == null ? 1L
-                : (long) Math.max(1, product.packagesPerBox()) * unitsPerPackage);
+        int unitsPerPackage = ProductPackaging.of(product).unitsPerPackage();
+        BigDecimal unitsPerBox = BigDecimal.valueOf(ProductPackaging.of(product).unitsPerBox());
         BigDecimal unitPrice = product == null || product.unitPrice() == null ? BigDecimal.ZERO : product.unitPrice();
 
         BigDecimal net = unitPrice.multiply(quantity).multiply(BigDecimal.ONE.subtract(discount.movePointLeft(2)));

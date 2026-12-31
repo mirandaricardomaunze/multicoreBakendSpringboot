@@ -85,3 +85,29 @@ Substitui "caixas + soltas" acima onde houver diferença.
 - **Desktop:** a encomenda de compra deixou de perder a composição (passava a N × 1); compras e transferências lêem a
   ficha num só sítio (`ProductPackaging`), também nas fichas antigas.
 - O servidor de compras e transferências continua a receber unidades: as quantidades destes ecrãs não mexem na ficha.
+
+### 6.2 Grelhas: recepção, transferências e devoluções (2026-12-31, 1.0.15)
+
+- **Uma só leitura da ficha:** vendas, compras e transferências do desktop lêem a composição em `ProductPackaging`
+  (fichas antigas N × 1 incluídas); nenhum ecrã multiplica os campos da ficha à mão.
+- **"Em caixas" (desktop):** na conferência da recepção (boas, danificado ou falta definitiva, conforme a célula
+  seleccionada) e nas duas grelhas de transferência abre `PackagingQuantityDialog`: os mesmos campos da introdução de
+  stock, com a composição da ficha bloqueada e cada nível validado; a linha recebe o total em unidades.
+- **Leitura em caixas:** as células de quantidade mostram "749,00 · 10 cx · 2 emb · 5 un" (`PackagingQuantityRenderer`);
+  numa caixa só de unidades (N × 1), "2 cx · 2 un".
+- **Caixas e embalagens inteiras:** nas grelhas de transferência as colunas Emb. e Cx. só aceitam números inteiros
+  (`WholeNumberCellEditor`); uma caixa incompleta escreve-se com "Em caixas".
+- **Web:** na conferência da recepção boas, danificado e falta definitiva escrevem-se em caixas; na devolução na obra
+  também, com a composição da ficha do artigo.
+
+### 6.3 Importação de artigos
+
+O modelo de artigos traz `embalagens_por_caixa` e `unidades_por_embalagem` (opcionais, inteiros maiores que zero, as duas
+juntas). A quantidade por caixa é o produto das duas; sem elas o artigo fica com 1 unidade por caixa
+([IMPORTACAO_DADOS_SPEC §4.3](IMPORTACAO_DADOS_SPEC.md)).
+
+| ID | Critério | Teste |
+|----|----------|-------|
+| CX-03 | A importação traz a composição; incompleta ou inválida é `ERRO` da linha | `ProductImportServiceTest` |
+| CX-UI-03 | Desktop: "Em caixas", caixas inteiras e leitura em caixas na recepção, transferências e devolução | `PackagedStockEntryUiHarnessTest`, `WholeNumberCellEditorTest`, `PackagingEntryPanelTest`, `PackagingBreakdownTest` |
+| CX-UI-04 | Web: recepção (boas, danificado, falta) e devolução na obra em caixas | `web/scripts/harness/rules.mjs` (CX-UI-01) |

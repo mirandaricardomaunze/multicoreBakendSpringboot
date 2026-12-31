@@ -1,6 +1,8 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.architecture.quantity.PackagingComposition;
 import mz.multicore.erp.gui.components.FieldValidationException;
+import mz.multicore.erp.gui.components.PackagingBreakdown;
 import mz.multicore.erp.gui.components.FormField;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -74,13 +76,24 @@ final class SiteReturnForm {
     int lineCount() { return quantities.size(); }
     JSpinner quantitySpinner(int index) { return quantities.get(index); }
 
+    /** The returned quantity read in boxes of the guide line (CADASTRO_POR_CAIXAS_SPEC §6.2). */
+    private static JLabel boxesLabel(JSpinner spinner, int unitsPerBox) {
+        JLabel label = muted(" ");
+        PackagingComposition box = PackagingComposition.legacy(Math.max(1, unitsPerBox));
+        Runnable refresh = () -> label.setText(PackagingBreakdown.of(
+                BigDecimal.valueOf(((Number) spinner.getValue()).doubleValue()), box));
+        spinner.addChangeListener(event -> refresh.run());
+        refresh.run();
+        return label;
+    }
+
     private JComponent linesGrid() {
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setOpaque(false);
         GridBagConstraints c = new GridBagConstraints();
         c.insets = new Insets(Spacing.XS, Spacing.XS, Spacing.XS, Spacing.XS);
         c.anchor = GridBagConstraints.WEST;
-        String[] headers = {"Produto", "Lote", "Entregue", "Devolvida"};
+        String[] headers = {"Produto", "Lote", "Entregue", "Devolvida", "Em caixas"};
         for (int col = 0; col < headers.length; col++) {
             c.gridx = col;
             c.gridy = 0;
@@ -101,6 +114,8 @@ final class SiteReturnForm {
             grid.add(new JLabel(plain(line.quantity())), c);
             c.gridx = 3;
             grid.add(quantities.get(i), c);
+            c.gridx = 4;
+            grid.add(boxesLabel(quantities.get(i), line.unitsPerBox()), c);
         }
         JScrollPane scroll = new JScrollPane(grid);
         UIHelper.styleScrollPane(scroll);

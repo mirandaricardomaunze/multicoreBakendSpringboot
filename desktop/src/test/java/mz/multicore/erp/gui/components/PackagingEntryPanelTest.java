@@ -69,4 +69,17 @@ class PackagingEntryPanelTest {
         assertThat(panel.unitsPerPackage.isEditable()).isFalse();
         assertThat(panel.boxes.isEditable()).isTrue();
     }
+
+    @Test
+    @DisplayName("Uma quantidade em unidades abre desdobrada em caixas, embalagens e unidades")
+    void aTotalOpensSplitIntoBoxes() {
+        PackagingEntryPanel panel = new PackagingEntryPanel();
+        panel.showComposition(6, 12, 72);
+        panel.fill(749);
+
+        assertThat(panel.boxes.getText()).isEqualTo("10");
+        assertThat(panel.loosePackages.getText()).isEqualTo("2");
+        assertThat(panel.looseUnits.getText()).isEqualTo("5");
+        assertThat(panel.totalUnits()).isEqualTo(749);
+    }
 }

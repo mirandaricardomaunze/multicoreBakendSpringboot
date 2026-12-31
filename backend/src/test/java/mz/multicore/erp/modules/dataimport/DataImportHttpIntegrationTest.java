@@ -65,7 +65,8 @@ class DataImportHttpIntegrationTest {
     @DisplayName("IMP-09: modelo de artigos com as colunas da SPEC §4.3")
     void productTemplateHasSpecColumns() throws Exception {
         assertTemplate("products", "modelo-artigos.csv",
-                "sku;nome;preco_venda;iva;categoria;codigo_barras;referencia;preco_grosso;unidade;descricao");
+                "sku;nome;preco_venda;iva;categoria;codigo_barras;referencia;preco_grosso;unidade;descricao;"
+                        + "embalagens_por_caixa;unidades_por_embalagem");
     }
 
     @Test

@@ -62,6 +62,7 @@ final class StockTransferEditorForm {
     private final ModernButton removeButton = UIHelper.createDangerButton("Remover item");
     private final DefaultTableModel linesModel;
     private final JTable linesTable;
+    private final ModernButton boxesButton;
     private final JLabel totalLinesLabel = new JLabel("Itens: 0 | Qtd Total: 0");
     private final JLabel totalValueLabel = new JLabel("Total da Transferência: 0,00 MT");
 
@@ -108,7 +109,7 @@ final class StockTransferEditorForm {
         UIHelper.ensureHeadersFit(linesTable);
         UIHelper.installDocumentGridShortcuts(linesTable, this::addLineAndStartEditing,
                 this::removeSelectedLine, owner::saveTransferEditor, this::openProductCatalogLookup);
-        StockTransferEditorGridConfigurator.configure(linesTable, productCellEditor);
+        boxesButton = StockTransferEditorGridConfigurator.configure(linesTable, productCellEditor);
         barcodeScanField = new BarcodeScanField("Bipar código / SKU (F2)...", this::handleBarcodeScanned);
         content.add(buildLinesSection(), BorderLayout.CENTER);
         installListeners();
@@ -217,7 +218,7 @@ final class StockTransferEditorForm {
         JPanel tableArea = new JPanel(new BorderLayout(0, 8));
         tableArea.setOpaque(false);
         tableArea.add(UIHelper.tableCardTop("Itens da Transferência", instruction,
-                barcodeScanField, searchCatalogButton, suggestReplenishmentButton, addButton, removeButton), BorderLayout.NORTH);
+                barcodeScanField, searchCatalogButton, suggestReplenishmentButton, boxesButton, addButton, removeButton), BorderLayout.NORTH);
         tableArea.add(scroll, BorderLayout.CENTER);
 
         totalLinesLabel.setForeground(UIHelper.TEXT_MUTED);
@@ -360,11 +361,10 @@ final class StockTransferEditorForm {
 
     private void setEditable(boolean editable) {
         tableEditable = editable;
-        for (JComponent c : List.of(originCombo, destinationCombo, requiresReceiptCheck, addButton, removeButton)) c.setEnabled(editable);
+        for (JComponent c : List.of(originCombo, destinationCombo, requiresReceiptCheck, addButton, removeButton,
+                searchCatalogButton, suggestReplenishmentButton, boxesButton)) c.setEnabled(editable);
         for (JTextField f : List.of(driverField, plateField, responsibleField, vehicleField, notesField)) f.setEditable(editable);
         if (barcodeScanField != null) barcodeScanField.setEnabled(editable);
-        if (searchCatalogButton != null) searchCatalogButton.setEnabled(editable);
-        if (suggestReplenishmentButton != null) suggestReplenishmentButton.setEnabled(editable);
         linesTable.repaint();
     }
 

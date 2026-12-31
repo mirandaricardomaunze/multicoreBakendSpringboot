@@ -1,7 +1,6 @@
 package mz.multicore.erp.gui;
 
-import mz.multicore.erp.gui.components.FeedbackType;
-import mz.multicore.erp.gui.components.TableFilter;
+import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.comercial.dto.CreateInvoiceLineRequest;
 import mz.multicore.erp.modules.comercial.dto.OrderDTO;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
@@ -111,8 +110,8 @@ final class CommercialOrderEditorActions {
             final Long prevId = previous.productId();
             product = owner.productsList.stream().filter(p -> prevId.equals(p.id())).findFirst().orElse(null);
         }
-        int unitsPerPackage = product == null ? 1 : Math.max(1, product.unitsPerPackage());
-        BigDecimal unitsPerBox = BigDecimal.valueOf(product == null ? 1L : (long) Math.max(1, product.packagesPerBox()) * unitsPerPackage);
+        int unitsPerPackage = ProductPackaging.of(product).unitsPerPackage();
+        BigDecimal unitsPerBox = BigDecimal.valueOf(ProductPackaging.of(product).unitsPerBox());
         BigDecimal quantity;
         if (column == 2) quantity = decimal(owner.orderLinesTableModel.getValueAt(row, 2)).multiply(BigDecimal.valueOf(unitsPerPackage));
         else if (column == 3) quantity = decimal(owner.orderLinesTableModel.getValueAt(row, 3)).multiply(unitsPerBox);
@@ -160,8 +159,8 @@ final class CommercialOrderEditorActions {
                 subTotal = subTotal.subtract(subTotal.multiply(discount).divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP));
                 BigDecimal tax = subTotal.multiply(product == null ? line.taxRate() : product.effectiveTaxRate());
                 BigDecimal total = subTotal.add(tax).setScale(2, RoundingMode.HALF_UP);
-                int unitsPerPackage = product == null ? 1 : Math.max(1, product.unitsPerPackage());
-                BigDecimal unitsPerBox = BigDecimal.valueOf(product == null ? 1L : (long) Math.max(1, product.packagesPerBox()) * unitsPerPackage);
+                int unitsPerPackage = ProductPackaging.of(product).unitsPerPackage();
+                BigDecimal unitsPerBox = BigDecimal.valueOf(ProductPackaging.of(product).unitsPerBox());
                 BigDecimal packages = line.quantity().divide(BigDecimal.valueOf(unitsPerPackage), 2, RoundingMode.HALF_UP);
                 BigDecimal boxes = line.quantity().divide(unitsPerBox, 2, RoundingMode.HALF_UP);
                 BigDecimal boxPercentage = line.quantity().multiply(BigDecimal.valueOf(100)).divide(unitsPerBox, 1, RoundingMode.HALF_UP);

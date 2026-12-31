@@ -24,7 +24,7 @@ class PhcInlineDocumentGridHarnessTest {
                 .contains("Adicionar linha", "Edição directa na grelha")
                 .doesNotContain("editItemBtn");
         assertThat(actions).contains("static void syncLineFromGrid", "static void addBlankLine")
-                .contains("product.packagesPerBox()", "product.unitsPerPackage()");
+                .contains("ProductPackaging.of(product)"); // the card is read in one place (CADASTRO_POR_CAIXAS_SPEC §6)
     }
 
     @Test

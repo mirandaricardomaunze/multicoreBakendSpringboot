@@ -72,6 +72,18 @@ public class ImportValueParser {
                 "valor não numérico «" + value + "» (use 1.234,56 ou 1234.56).");
     }
 
+    /** Optional whole number greater than zero, such as the box composition of a product (empty cell: null). */
+    public Integer parsePositiveWhole(String raw, int lineNumber, String column) {
+        String value = parseText(raw);
+        if (value == null) {
+            return null;
+        }
+        if (!value.matches("\\d{1,6}") || Integer.parseInt(value) <= 0) {
+            throw new ImportValueException(lineNumber, column, "deve ser um número inteiro maior que zero.");
+        }
+        return Integer.parseInt(value);
+    }
+
     /** Date in {@code dd/mm/aaaa} or {@code aaaa-mm-dd}; non-existent dates (31/02) are an error. */
     public LocalDate parseDate(String raw, int lineNumber, String column) {
         String value = parseText(raw);
