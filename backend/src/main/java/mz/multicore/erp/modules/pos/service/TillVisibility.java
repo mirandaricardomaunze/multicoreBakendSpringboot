@@ -4,6 +4,7 @@ import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.architecture.security.OwnDocumentsGuard;
 import mz.multicore.erp.architecture.security.OwnDocumentsScope;
+import mz.multicore.erp.modules.pos.model.TillMovement;
 import mz.multicore.erp.modules.pos.model.TillSession;
 import mz.multicore.erp.modules.pos.repository.ShiftReconciliationRepository;
 import mz.multicore.erp.modules.pos.repository.TillSessionRepository;
@@ -35,6 +36,20 @@ public class TillVisibility {
             throw notFound();
         }
         return session;
+    }
+
+    /** Locks the till of the active company for a change; one the current user may not see is as good as missing. */
+    public TillSession lock(Long sessionId) {
+        return sessions.lockByIdAndCompanyId(sessionId, CurrentUserContext.requireCurrentCompanyId())
+                .filter(this::isVisible).orElseThrow(TillVisibility::notFound);
+    }
+
+    /** A till that does not exist has no movements, so one the current user may not see answers the same. */
+    public List<TillMovement> movements(List<TillMovement> movements) {
+        if (movements.isEmpty()) return movements;
+        TillSession session = movements.getFirst().getTillSession();
+        CurrentUserContext.requireCompany(session.getCompany().getId());
+        return isVisible(session) ? movements : List.of();
     }
 
     public boolean isVisible(Long sessionId) {

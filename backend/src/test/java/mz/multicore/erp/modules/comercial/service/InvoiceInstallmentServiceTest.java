@@ -51,6 +51,7 @@ class InvoiceInstallmentServiceTest {
         invoice.setAmountPaid(BigDecimal.ZERO);
 
         CurrentUserContext.setCurrentCompanyId(1L);
+        CurrentUserContext.setCurrentUser("gestor", "MANAGER"); // sees every invoice (PERMISSOES SPEC §7)
         when(invoiceRepository.findById(10L)).thenReturn(Optional.of(invoice));
         when(installmentRepository.save(any(InvoiceInstallment.class))).thenAnswer(inv -> {
             InvoiceInstallment inst = inv.getArgument(0);

@@ -53,8 +53,7 @@ public class InstallmentPlanGenerator {
         }
 
         final Long currentCompId = companyId;
-        Invoice invoice = invoiceRepository.findById(request.invoiceId())
-                .filter(VisibleDocuments::isVisible)
+        Invoice invoice = invoiceRepository.findById(request.invoiceId()).filter(VisibleDocuments::isVisible)
                 .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada."));
 
         if (!invoice.getCompany().getId().equals(currentCompId)) {

@@ -61,19 +61,10 @@ public class PosSessionAndShiftService {
         return visibility.visible(companyId, tillSessionRepository.findByCompanyId(companyId));
     }
 
-    /** Locks the till for a change; one the current user may not see is as good as missing. */
-    public TillSession lockSession(Long sessionId) {
-        return tillSessionRepository.lockByIdAndCompanyId(sessionId, CurrentUserContext.requireCurrentCompanyId())
-                .filter(visibility::isVisible).orElseThrow(TillVisibility::notFound);
-    }
+    public TillSession lockSession(Long sessionId) { return visibility.lock(sessionId); }
 
-    /** A till that does not exist has no movements, so one the current user may not see answers the same. */
     public List<TillMovement> getMovementsBySession(Long sessionId) {
-        List<TillMovement> movements = tillMovementRepository.findByTillSessionId(sessionId);
-        if (movements.isEmpty()) return movements;
-        TillSession session = movements.getFirst().getTillSession();
-        CurrentUserContext.requireCompany(session.getCompany().getId());
-        return visibility.isVisible(session) ? movements : List.of();
+        return visibility.movements(tillMovementRepository.findByTillSessionId(sessionId));
     }
 
     public BigDecimal computeExpectedCash(Long sessionId, BigDecimal openingBalance) {
