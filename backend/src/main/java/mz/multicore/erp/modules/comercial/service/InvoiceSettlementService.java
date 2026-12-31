@@ -33,6 +33,15 @@ public class InvoiceSettlementService {
         this.financeService = financeService;
     }
 
+    /** A receipt asked for directly: the invoice must be one the current user may see (PERMISSOES_PROFISSIONAIS_SPEC §7). */
+    @Transactional
+    public ReceiptDTO receive(Long invoiceId, Long accountId, String method, BigDecimal amount) {
+        invoiceRepository.findByIdAndCompanyId(invoiceId, CurrentUserContext.requireCurrentCompanyId())
+                .filter(VisibleDocuments::isVisible)
+                .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada."));
+        return comercialService.createReceipt(invoiceId, accountId, method, amount);
+    }
+
     /** Receives {@code amount} (null: everything still owed) into the account and issues the receipt. */
     @Transactional
     public ReceiptDTO settle(Long invoiceId, Long accountId, BigDecimal amount) {
@@ -40,6 +49,7 @@ public class InvoiceSettlementService {
         if (accountId == null) throw new BusinessRuleException("Indique a conta onde o dinheiro entrou.");
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
         Invoice invoice = invoiceRepository.lockByIdAndCompanyId(invoiceId, companyId)
+                .filter(VisibleDocuments::isVisible)
                 .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada."));
         if (!invoice.getStatus().isCollectable()) {
             throw new BusinessRuleException("Apenas faturas por cobrar podem ser liquidadas. Estado actual: " + invoice.getStatus());

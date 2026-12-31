@@ -23,4 +23,14 @@ public final class CreatorStamp {
         }
         return session.username();
     }
+
+    /** Legacy documents carry no creator, or {@link #SYSTEM}: they belong to nobody in particular. */
+    public static boolean hasRealCreator(String creator) {
+        return creator != null && !creator.isBlank() && !SYSTEM.equals(creator.trim());
+    }
+
+    /** Whether this user created the record, however the username is spelled. */
+    static boolean isCreatedBy(String creator, String username) {
+        return hasRealCreator(creator) && username != null && creator.trim().equalsIgnoreCase(username.trim());
+    }
 }

@@ -4,6 +4,7 @@ import mz.multicore.erp.architecture.concurrency.ConcurrencyRetry;
 import mz.multicore.erp.architecture.paging.PageResponse;
 import mz.multicore.erp.modules.comercial.dto.*;
 import mz.multicore.erp.modules.comercial.service.ComercialService;
+import mz.multicore.erp.modules.comercial.service.InvoiceSettlementService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,12 +19,15 @@ public class ComercialController {
     private final ComercialService comercialService;
     private final ConcurrencyRetry concurrencyRetry;
     private final mz.multicore.erp.modules.comercial.service.InternalReplenishmentService replenishmentService;
+    private final InvoiceSettlementService settlementService;
 
     public ComercialController(ComercialService comercialService, ConcurrencyRetry concurrencyRetry,
-            mz.multicore.erp.modules.comercial.service.InternalReplenishmentService replenishmentService) {
+            mz.multicore.erp.modules.comercial.service.InternalReplenishmentService replenishmentService,
+            InvoiceSettlementService settlementService) {
         this.comercialService = comercialService;
         this.concurrencyRetry = concurrencyRetry;
         this.replenishmentService = replenishmentService;
+        this.settlementService = settlementService;
     }
 
     @GetMapping("/clients")
@@ -275,7 +279,7 @@ public class ComercialController {
 
     @PostMapping("/receipts")
     public ResponseEntity<ReceiptDTO> createReceipt(@RequestBody @Valid CreateReceiptRequest request) {
-        return ResponseEntity.ok(comercialService.createReceipt(
+        return ResponseEntity.ok(settlementService.receive(
                 request.invoiceId(), request.treasuryAccountId(), request.paymentMethod(), request.amountPaid()));
     }
 

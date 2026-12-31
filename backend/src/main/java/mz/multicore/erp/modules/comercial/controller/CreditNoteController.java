@@ -4,6 +4,7 @@ import mz.multicore.erp.modules.comercial.dto.CreateCreditNoteRequest;
 import mz.multicore.erp.modules.comercial.dto.CreditNoteDTO;
 import mz.multicore.erp.modules.comercial.dto.RejectionReasonRequest;
 import mz.multicore.erp.modules.comercial.dto.ReturnedQtyDTO;
+import mz.multicore.erp.modules.comercial.service.VisibleInvoiceCreditNotes;
 import mz.multicore.erp.modules.comercial.service.CreditNoteService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -17,9 +18,11 @@ import java.util.Map;
 public class CreditNoteController {
 
     private final CreditNoteService service;
+    private final VisibleInvoiceCreditNotes visibleInvoiceCreditNotes;
 
-    public CreditNoteController(CreditNoteService service) {
+    public CreditNoteController(CreditNoteService service, VisibleInvoiceCreditNotes visibleInvoiceCreditNotes) {
         this.service = service;
+        this.visibleInvoiceCreditNotes = visibleInvoiceCreditNotes;
     }
 
     @GetMapping
@@ -44,7 +47,7 @@ public class CreditNoteController {
 
     @PostMapping
     public ResponseEntity<CreditNoteDTO> create(@RequestBody @Valid CreateCreditNoteRequest request) {
-        return ResponseEntity.ok(service.create(request));
+        return ResponseEntity.ok(visibleInvoiceCreditNotes.create(request));
     }
 
     @PostMapping("/{id}/approve")

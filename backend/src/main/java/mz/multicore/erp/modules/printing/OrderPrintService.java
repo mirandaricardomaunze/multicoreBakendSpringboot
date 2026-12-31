@@ -28,7 +28,7 @@ public class OrderPrintService {
 
     @Transactional(readOnly = true)
     public byte[] render(Long orderId) {
-        Order order = orderLookup.requireOrder(orderId);
+        Order order = orderLookup.requireVisibleOrder(orderId);
         CurrentUserContext.requireCompany(order.getCompany().getId());
         return a4Renderer.render(order);
     }

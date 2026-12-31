@@ -178,8 +178,33 @@ tudo.** Pormenores por omissão desta SPEC (o responsável pode alterá-los ante
 3. **Pedido directo a um documento de outro:** responde como se não existisse ("Documento não encontrado."), para
    não revelar documentos alheios.
 4. **Totais e painel do Vendedor:** contam só os documentos dele.
+   - **Resumo das vendas do POS** (número, total e comparação com o período anterior): só as vendas que ele criou, para
+     bater com a lista do histórico.
+   - **Caixas:** o Vendedor vê as caixas em que foi operador: as que abriu, as que opera agora e as que recebeu ou
+     entregou numa passagem de turno. As outras não aparecem na lista de sessões, na caixa aberta nem no histórico de
+     fechos; o relatório Z (ecrã e PDF), os movimentos, as passagens de turno e o estado de impressão do Z respondem como
+     os de uma caixa que não existe.
+   - **Relatório Z de uma caixa partilhada:** mostra a caixa inteira, incluindo o que o colega vendeu nela, porque a
+     gaveta é uma só e o esperado tem de bater com o contado. É a única excepção à regra dos totais.
+   - **Painel:** "Vendas na sessão" e "Atendimentos" contam só as vendas do POS que ele criou desde a abertura da caixa,
+     mesmo que a tenha recebido de um colega a meio do dia. O número vem do servidor; o ecrã não o calcula a partir do Z.
+     "Encomendas pendentes" e "Cotações abertas" já vêm das listas filtradas.
+   - **Obras de cliente:** a obra continua visível, mas o número de encomendas, os totais e as linhas do extracto contam só
+     as encomendas dele. A fatura de uma encomenda dele só aparece, com o valor e a dívida, se também for dele (§7.2).
+     A obra de uma encomenda de outro responde como a de uma encomenda sem obra. As regras da obra (por exemplo, não
+     mudar de cliente quando já tem encomendas) continuam a contar todas.
+   - **Não mudam:** os sinais (`/api/advances`), que são recibos e ficam fora do âmbito, e o aviso do sino das encomendas
+     da loja online, pedido para os perfis de vendas em LOJA_ONLINE_SPEC §3.5.
 5. **Perfis da empresa (§5):** um perfil criado a partir do Vendedor segue a mesma regra; a permissão
    `documents.viewAll` dá-lhe a visão completa.
+   - No catálogo é a área "Documentos de venda", com a única acção "Ver os de todos": não abre nenhum ecrã, só alarga o que
+     as cotações, encomendas, vendas do POS e faturas mostram. É a única área sem a acção "ver". O Gestor e o
+     Administrador têm-na de base; o Vendedor não.
+   - Conta a permissão gravada no perfil, qualquer que seja o perfil de origem. Pela regra de §5.3, um perfil da empresa
+     criado antes desta permissão não a recebe sozinho: o Administrador liga-a na matriz.
+   - Vale também para as acções: sem `documents.viewAll`, anular, receber, criar prestações, emitir nota de crédito ou
+     de débito, devolver, transferir ou ligar a uma obra o documento de outro responde como um que não existe. As
+     devoluções no POS e os sinais seguem os seus próprios fluxos.
 6. **Um só sítio:** a regra é aplicada no servidor, numa classe pura (`OwnDocumentsScope`) usada pelas consultas;
    a web e o desktop não filtram nada sozinhos, só mostram o que o servidor devolve.
 7. **Ecrã (web e desktop):** o Vendedor vê na lista o aviso "A mostrar só os documentos criados por si."

@@ -118,6 +118,12 @@ public class POSApiClient {
                 mz.multicore.erp.modules.pos.dto.PosZReportDTO.class);
     }
 
+    /** The current user's own sales since the till was opened; the Z report counts the whole till. */
+    public mz.multicore.erp.modules.pos.dto.PosOwnSalesDTO getOwnSales(Long sessionId) {
+        return clientFactory.authenticatedClient().get("/api/pos/sessions/" + sessionId + "/own-sales",
+                mz.multicore.erp.modules.pos.dto.PosOwnSalesDTO.class);
+    }
+
     /** History of the company's cash sessions. */
     public java.util.List<mz.multicore.erp.modules.pos.dto.PosSessionSummaryDTO> getSessionsHistory(Long companyId) {
         mz.multicore.erp.modules.pos.dto.PosSessionSummaryDTO[] arr = clientFactory.authenticatedClient().get(

@@ -43,6 +43,7 @@ public class InvoiceInstallmentService {
 
     @Transactional(readOnly = true)
     public List<InvoiceInstallmentDTO> getInstallments(Long companyId, Long invoiceId) {
+        planGenerator.requireVisibleInvoice(companyId, invoiceId);
         return paymentAmortizer.getInstallments(companyId, invoiceId);
     }
 

@@ -2,6 +2,7 @@
  * Pedidos & Separação — CommercialOrdersView + CommercialOrderOperations + CommercialOrderActions + CustomerOrderFulfillmentActions.
  */
 import { useMemo, useState } from 'react';
+import { OwnDocumentsNotice } from '@/components/domain/OwnDocumentsNotice';
 import toast from 'react-hot-toast';
 import {
   HiOutlineArrowPath, HiOutlineDocumentText, HiOutlinePencil, HiOutlinePrinter, HiOutlineClock, HiOutlineArchiveBox,
@@ -176,6 +177,7 @@ export default function OrdersTab({ lookups, onInvoiced }: { lookups: Commercial
     <>
       {/* The tab label already names the screen: the title stays for screen readers and its buttons join the filter bar, so the table starts higher (WEB_UI_CONSISTENCY_SPEC §5). */}
       <h2 className="sr-only">{manager ? 'Central de Pedidos e Separação' : 'Central de Pedidos'}</h2>
+      <OwnDocumentsNotice />
       <FilterBar className="mb-3" actions={<>
           <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={refresh}>Actualizar</Button>
           <Button variant="success" icon={<HiOutlinePlus />} disabled={lookups.warehouses.length === 0} onClick={() => setEditor({ order: null })}>Novo Pedido de Cliente</Button>

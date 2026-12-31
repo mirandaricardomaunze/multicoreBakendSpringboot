@@ -118,6 +118,7 @@ public class ReplenishmentOrderConversionService {
 
     private Order requireOrder(Long id) {
         Order order = orderRepository.findById(id)
+                .filter(VisibleDocuments::isVisible)
                 .orElseThrow(() -> new BusinessRuleException("Encomenda não encontrada."));
         CurrentUserContext.requireCompany(order.getCompany().getId());
         order.getLines().size();

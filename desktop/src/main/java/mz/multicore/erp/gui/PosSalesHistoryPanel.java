@@ -100,8 +100,9 @@ final class PosSalesHistoryPanel {
         ModernPanel tableCard = new ModernPanel(16);
         tableCard.setLayout(new BorderLayout(0, 6));
         tableCard.setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
-        tableCard.add(UIHelper.tableCardTop("Vendas Registadas", shBar,
-                UIHelper.createRefreshButton(this::refresh), returnBtn, reprintBtn), BorderLayout.NORTH);
+        tableCard.add(OwnDocumentsNotice.above(UIHelper.tableCardTop("Vendas Registadas", shBar,
+                UIHelper.createRefreshButton(this::refresh), returnBtn, reprintBtn),
+                () -> owner.comercialApiClient == null ? null : owner.comercialApiClient.getDocumentScope()), BorderLayout.NORTH);
         tableCard.add(scroll, BorderLayout.CENTER);
         tableCard.add(pager, BorderLayout.SOUTH);
         UIHelper.installQuickPeek(owner.salesHistoryTable, tableCard);

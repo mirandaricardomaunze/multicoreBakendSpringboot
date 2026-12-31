@@ -61,6 +61,7 @@ public class DebitNoteLifecycleService {
         }
 
         Invoice invoice = invoiceRepository.lockByIdAndCompanyId(request.invoiceId(), CurrentUserContext.requireCurrentCompanyId())
+                .filter(VisibleDocuments::isVisible)
                 .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada."));
 
         CurrentUserContext.requireCompany(invoice.getCompany().getId());

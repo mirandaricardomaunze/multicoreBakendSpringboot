@@ -288,11 +288,12 @@ final class CommercialOrdersView {
         owner.ordersTable.putClientProperty(ClientTablePagination.DISABLED, Boolean.TRUE);
         owner.ordersPager = new TablePager(owner::loadOrdersPage);
         listCard.add(owner.ordersPager, BorderLayout.SOUTH);
-        listCard.add(mz.multicore.erp.desktop.session.SignedInUser.isManagerOrAdmin()
+        listCard.add(OwnDocumentsNotice.above(mz.multicore.erp.desktop.session.SignedInUser.isManagerOrAdmin()
                 ? UIHelper.tableCardTop("Central de Pedidos e Separação", ecFilters,
                         refreshBtn, moreBtn, convertMenu, newOrderBtn)
                 : UIHelper.tableCardTop("Central de Pedidos", ecFilters,
-                        refreshBtn, moreBtn, newOrderBtn), BorderLayout.NORTH);
+                        refreshBtn, moreBtn, newOrderBtn),
+                () -> owner.comercialApiClient == null ? null : owner.comercialApiClient.getDocumentScope()), BorderLayout.NORTH);
 
         panel.add(listCard, BorderLayout.CENTER);
 

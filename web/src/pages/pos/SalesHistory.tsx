@@ -3,6 +3,7 @@
  * PosReturnCoordinator e PosVoucherResultDialog do desktop.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { OwnDocumentsNotice } from '@/components/domain/OwnDocumentsNotice';
 import toast from 'react-hot-toast';
 import { HiArrowPath, HiArrowUturnLeft, HiOutlineClipboard, HiOutlinePrinter } from 'react-icons/hi2';
 import { Button, DataTable, Input, KpiCard, Modal, Pager, Select, StatusBadge, type Column } from '@/components/ui';
@@ -67,6 +68,7 @@ export function SalesHistory({ companyId, operator, warehouses, accounts }: {
   const s = summary.data;
   return (
     <div>
+      <OwnDocumentsNotice />
       <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard label="Vendas no Período" value={String(s?.count ?? 0)} hint={s?.previousCount != null ? `Período anterior: ${s.previousCount}` : undefined} tone="blue" />
         <KpiCard label="Total POS" value={fmtMoney(s?.totalAmount ?? 0)} tone="green" />

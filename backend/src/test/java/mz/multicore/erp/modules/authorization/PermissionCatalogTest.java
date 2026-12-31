@@ -33,7 +33,8 @@ class PermissionCatalogTest {
     @DisplayName("PC-01: contém as permissões que a SPEC nomeia")
     void containsThePermissionsNamedByTheSpec() {
         assertThat(PermissionCatalog.all()).extracting(Permission::key)
-                .contains("orders.approve", "quotations.approve", "costs.view", "clients.grantCredit");
+                .contains("orders.approve", "quotations.approve", "costs.view", "clients.grantCredit",
+                        "documents.viewAll");
     }
 
     @Test
@@ -43,8 +44,19 @@ class PermissionCatalogTest {
             Set<PermissionAction> listed = PermissionCatalog.all().stream()
                     .filter(permission -> permission.area() == area)
                     .map(Permission::action).collect(Collectors.toSet());
-            assertThat(listed).as(area.key()).isEqualTo(area.actions()).contains(PermissionAction.VIEW);
+            assertThat(listed).as(area.key()).isEqualTo(area.actions());
+            if (area != PermissionArea.DOCUMENTS) {
+                assertThat(listed).as(area.key()).contains(PermissionAction.VIEW);
+            }
         }
+    }
+
+    @Test
+    @DisplayName("PC-01: ver os documentos de todos é a única acção da área documents e só existe nela")
+    void viewAllOnlyExistsForDocuments() {
+        assertThat(PermissionArea.DOCUMENTS.actions()).containsExactly(PermissionAction.VIEW_ALL);
+        assertThat(PermissionCatalog.all()).filteredOn(p -> p.action() == PermissionAction.VIEW_ALL)
+                .extracting(Permission::key).containsExactly("documents.viewAll");
     }
 
     @Test

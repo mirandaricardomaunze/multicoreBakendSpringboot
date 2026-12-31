@@ -334,7 +334,7 @@ export const RULES = [
         for (const [pattern, message] of checks) if (!pattern.test(f.text)) report(this, f, 0, message);
       }
       // A second copy of the catalogue would drift from the server: no permission key is written on the role screens.
-      const KEY = /^[a-z][a-zA-Z]*\.(view|create|update|cancel|approve|export|grantCredit)$/;
+      const KEY = /^[a-z][a-zA-Z]*\.(view|create|update|cancel|approve|export|grantCredit|viewAll)$/;
       for (const f of files) {
         if (!f.rel.startsWith('pages/config/')) continue;
         const visit = (n) => {
@@ -353,6 +353,24 @@ export const RULES = [
         for (const m of f.text.matchAll(/<Input\b[\s\S]*?\/>/g)) {
           const discount = /label="Desconto|discountPercentage|setPercentValue/.test(m[0]);
           if (discount && !m[0].includes('discountInput(')) report(this, f, lineAt(f, m.index), 'campo de desconto sem discountInput (lib/discount.ts)');
+        }
+      }
+    },
+  },
+  {
+    id: 'VS-UI-01', spec: '../docs/PERMISSOES_PROFISSIONAIS_SPEC.md', title: 'Listas de venda avisam quando só mostram os documentos do utilizador; nenhum ecrã filtra pelo criador',
+    check({ files, report }) {
+      const lists = ['pages/comercial/QuotationsTab.tsx', 'pages/comercial/OrdersTab.tsx', 'pages/comercial/InvoicesTab.tsx', 'pages/pos/SalesHistory.tsx'];
+      for (const rel of lists) {
+        const f = files.find((file) => file.rel === rel);
+        if (!f) report(this, { rel }, 1, 'lista de venda em falta: actualizar a regra VS-UI-01');
+        else if (!f.text.includes('<OwnDocumentsNotice />')) report(this, f, 1, 'lista de venda sem <OwnDocumentsNotice /> (SPEC §7.7)');
+      }
+      for (const f of files) {
+        // Sales screens only; useSelfApproval (separation of duties, SPEC §3.6) reads the creator for another reason.
+        if (!/^(pages\/(comercial|pos|dashboard)|components\/domain)\//.test(f.rel)) continue;
+        for (const m of f.text.matchAll(/^(?!.*selfApproval).*?(?:createdBy[^;\n]*\b(?:username|useUsername)\b|\b(?:username|useUsername)\b[^;\n]*createdBy|\.filter\([^;\n]*createdBy)/gm)) {
+          report(this, f, lineAt(f, m.index), 'filtro pelo criador no ecrã: é o servidor que decide (OwnDocumentsScope)');
         }
       }
     },

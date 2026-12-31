@@ -2,6 +2,7 @@ package mz.multicore.erp.modules.pos.service;
 
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.security.OwnDocumentsGuard;
 import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import mz.multicore.erp.modules.comercial.model.Product;
@@ -97,8 +98,10 @@ public class PosPriceGuard {
 
     private List<QuotationLine> quotedLines(POSCheckoutRequest request) {
         if (request.quotationId() == null) return List.of();
-        // Only a quotation still convertible (open, within validity) and of this client grants its agreed terms.
+        // Only a quotation the cashier may see, still convertible (open, within validity) and of this client grants its
+        // agreed terms.
         return orderLookup.findQuotationWithLines(request.quotationId(), request.companyId())
+                .filter(quotation -> OwnDocumentsGuard.scope().includes(quotation.getCreatedBy()))
                 .filter(quotation -> quotation.isConvertible(PosSaleMoment.dayOf(request)))
                 .filter(quotation -> quotation.getClient() == null || quotation.getClient().getId().equals(request.clientId()))
                 .map(Quotation::getLines).orElse(List.of());

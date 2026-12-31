@@ -1,7 +1,6 @@
 package mz.multicore.erp.modules.comercial.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
-import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.comercial.dto.ReturnableInvoiceLineDTO;
 import mz.multicore.erp.modules.comercial.model.Invoice;
 import mz.multicore.erp.modules.comercial.model.InvoiceLine;
@@ -34,10 +33,7 @@ public class ReturnableInvoiceLineCalculator {
 
     public List<ReturnableInvoiceLineDTO> getReturnableLines(Long invoiceId) {
         if (invoiceId == null) throw new BusinessRuleException("ID da fatura obrigatório.");
-        Invoice invoice = invoiceRepository.findById(invoiceId)
-                .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada: " + invoiceId));
-
-        CurrentUserContext.requireCompany(invoice.getCompany().getId());
+        Invoice invoice = VisibleDocuments.require(invoiceRepository.findById(invoiceId), Invoice::getCompany);
 
         List<ReturnableInvoiceLineDTO> result = new ArrayList<>();
         for (InvoiceLine line : invoice.getLines()) {

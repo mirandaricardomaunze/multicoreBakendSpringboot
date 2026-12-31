@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.comercial.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.comercial.model.DeliveryGuide;
 import mz.multicore.erp.modules.comercial.model.Order;
 import mz.multicore.erp.modules.comercial.model.OrderOrigin;
@@ -44,6 +45,11 @@ public class OrderLookup {
     /** Order by id; {@code BusinessRuleException("Encomenda não encontrada.")} if it does not exist. */
     public Order requireOrder(Long id) {
         return findOrder(id).orElseThrow(() -> new BusinessRuleException(ORDER_NOT_FOUND));
+    }
+
+    /** Order of the active company that the current user may see; any other answers as if it did not exist. */
+    public Order requireVisibleOrder(Long id) {
+        return VisibleDocuments.require(findOrder(id), Order::getCompany);
     }
 
     public Optional<Order> findOrder(Long id) {
@@ -106,6 +112,12 @@ public class OrderLookup {
     /** Company quotation with its lines already loaded (printing, POS prices). */
     public Optional<Quotation> findQuotationWithLines(Long id, Long companyId) {
         return quotationRepository.findByIdWithLinesAndCompanyId(id, companyId);
+    }
+
+    /** Quotation of the active company, with its lines, that the current user may see; any other answers as missing. */
+    public Quotation requireVisibleQuotation(Long id) {
+        return VisibleDocuments.require(
+                findQuotationWithLines(id, CurrentUserContext.getCurrentCompanyId()), Quotation::getCompany);
     }
 
     // ---- Guias de entrega ----

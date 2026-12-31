@@ -11,10 +11,12 @@ import static mz.multicore.erp.modules.authorization.model.PermissionAction.EXPO
 import static mz.multicore.erp.modules.authorization.model.PermissionAction.GRANT_CREDIT;
 import static mz.multicore.erp.modules.authorization.model.PermissionAction.UPDATE;
 import static mz.multicore.erp.modules.authorization.model.PermissionAction.VIEW;
+import static mz.multicore.erp.modules.authorization.model.PermissionAction.VIEW_ALL;
 
 /**
- * The parts of the ERP a role is granted separately: the rows of the permission matrix. Every area can be viewed; the
- * constants list the other actions that exist in it. Keys are stored with the roles, so an existing key never changes.
+ * The parts of the ERP a role is granted separately: the rows of the permission matrix. Every area but
+ * {@link #DOCUMENTS} can be viewed; the constants list the other actions that exist in it. Keys are stored with the
+ * roles, so an existing key never changes.
  */
 public enum PermissionArea {
 
@@ -23,6 +25,8 @@ public enum PermissionArea {
     // Sales
     CLIENTS("clients", "Clientes", CREATE, UPDATE, CANCEL, EXPORT, GRANT_CREDIT),
     CRM("crm", "CRM e assistência", CREATE, UPDATE, CANCEL),
+    /** Opens no route: widens what quotations, orders, invoices and POS sales show to the documents of every user. */
+    DOCUMENTS("documents", "Documentos de venda", EnumSet.of(VIEW_ALL)),
     QUOTATIONS("quotations", "Cotações", CREATE, UPDATE, CANCEL, APPROVE, EXPORT),
     ORDERS("orders", "Encomendas", CREATE, UPDATE, CANCEL, APPROVE, EXPORT),
     INVOICES("invoices", "Faturas", CREATE, UPDATE, CANCEL, EXPORT),
@@ -103,9 +107,13 @@ public enum PermissionArea {
     private final Set<PermissionAction> actions;
 
     PermissionArea(String key, String label, PermissionAction... besidesView) {
+        this(key, label, EnumSet.of(VIEW, besidesView));
+    }
+
+    PermissionArea(String key, String label, Set<PermissionAction> actions) {
         this.key = key;
         this.label = label;
-        this.actions = Collections.unmodifiableSet(EnumSet.of(VIEW, besidesView));
+        this.actions = Collections.unmodifiableSet(actions);
     }
 
     /** Stable identifier, the first half of a permission key. */
@@ -118,7 +126,7 @@ public enum PermissionArea {
         return label;
     }
 
-    /** The actions that exist in this area, in matrix order; always includes {@link PermissionAction#VIEW}. */
+    /** The actions that exist in this area, in matrix order. */
     public Set<PermissionAction> actions() {
         return actions;
     }

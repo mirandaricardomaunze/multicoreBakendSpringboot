@@ -7,6 +7,7 @@
 import { http } from '@/api/http';
 import { useSession } from '@/auth/session';
 import type {
+  DocumentScopeDTO,
   BusinessUnitDTO, ClientCreditEligibilityDTO, ClientDTO, DocumentPrintStatusDTO, PageResponse, POSCatalogItemDTO,
   ProductDTO, ReprintAuthorizationRequest, SensitiveDocumentType, TableExportRequest, TaxRateDTO, TreasuryAccountDTO, WarehouseDTO,
 } from '@/contracts/generated';
@@ -15,6 +16,8 @@ import type {
 export const activeCompanyId = () => useSession.getState().activeCompanyId ?? undefined;
 
 export const comercialCoreApi = {
+  /** Whether the sales lists hold only the documents the user created (PERMISSOES_PROFISSIONAIS_SPEC §7.7). */
+  getDocumentScope: () => http.get<DocumentScopeDTO>('/api/comercial/document-scope'),
   // CommercialClientApiClient
   getClients: () => http.get<ClientDTO[]>('/api/comercial/clients'),
   getClientCreditEligibility: (clientId: number) =>

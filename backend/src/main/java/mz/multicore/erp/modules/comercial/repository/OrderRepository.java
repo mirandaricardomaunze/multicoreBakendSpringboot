@@ -18,6 +18,17 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             @org.springframework.data.repository.query.Param("companyId") Long companyId,
             org.springframework.data.domain.Pageable pageable);
 
+    /** Same page, only with the orders of one creator ({@code creator} trimmed and in lower case; empty = none). */
+    @org.springframework.data.jpa.repository.Query(
+            value = "SELECT o FROM Order o LEFT JOIN FETCH o.client LEFT JOIN FETCH o.businessUnit WHERE o.company.id = :companyId"
+                    + " AND :creator <> '' AND LOWER(TRIM(o.createdBy)) = :creator ORDER BY o.createdAt DESC",
+            countQuery = "SELECT count(o) FROM Order o WHERE o.company.id = :companyId"
+                    + " AND :creator <> '' AND LOWER(TRIM(o.createdBy)) = :creator")
+    org.springframework.data.domain.Page<Order> findPageByCompanyIdAndCreator(
+            @org.springframework.data.repository.query.Param("companyId") Long companyId,
+            @org.springframework.data.repository.query.Param("creator") String creator,
+            org.springframework.data.domain.Pageable pageable);
+
     /** Orders not yet invoiced - used by the "Faturar Encomenda" dialog. */
     List<Order> findByCompanyIdAndStatusAndInvoiceIdIsNull(Long companyId, String status);
     /** Orders still to invoice in the given statuses, filtered by number or customer name ({@code term} in lower case; empty = all). */

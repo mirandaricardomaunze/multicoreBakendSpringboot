@@ -205,7 +205,8 @@ final class CommercialInvoicesView {
                 TableFilter.label("Negócio:"), owner.invBusinessUnitCombo,
                 TableFilter.label("Estado:"), invEstado,
                 TableFilter.label("Período:", "fas-calendar-alt"), invPeriodo);
-        listCard.add(UIHelper.tableCardTop("Faturas Recentes", invFilters, refreshBtn, moreBtn, issueBtn), BorderLayout.NORTH);
+        listCard.add(OwnDocumentsNotice.above(UIHelper.tableCardTop("Faturas Recentes", invFilters, refreshBtn, moreBtn, issueBtn),
+                () -> owner.comercialApiClient == null ? null : owner.comercialApiClient.getDocumentScope()), BorderLayout.NORTH);
 
         // The table comes paginated from the server; the footer is reserved exclusively for pagination.
         owner.invoicesPager = new TablePager(owner::loadInvoicesPage);

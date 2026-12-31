@@ -87,6 +87,7 @@ class PosSalePaymentQueryServiceTest {
     private static PaymentEntry entry(Long invoiceId, PaymentMethod method, String amount, String tendered, String change) {
         Invoice invoice = new Invoice();
         invoice.setId(invoiceId);
+        invoice.setCreatedBy("caixa1");
         PaymentEntry entry = new PaymentEntry();
         entry.setInvoice(invoice);
         entry.setMethod(method);

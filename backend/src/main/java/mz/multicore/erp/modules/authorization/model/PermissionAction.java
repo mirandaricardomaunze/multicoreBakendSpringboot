@@ -10,7 +10,9 @@ public enum PermissionAction {
     CANCEL("cancel", "Cancelar ou anular"),
     APPROVE("approve", "Aprovar"),
     EXPORT("export", "Exportar"),
-    GRANT_CREDIT("grantCredit", "Dar crédito");
+    GRANT_CREDIT("grantCredit", "Dar crédito"),
+    /** Seeing what every user created, and not only one's own. */
+    VIEW_ALL("viewAll", "Ver os de todos");
 
     private final String key;
     private final String label;

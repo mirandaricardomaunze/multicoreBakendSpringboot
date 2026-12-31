@@ -42,7 +42,8 @@ esperado; o Z é da **gaveta**, não do total de vendas (esse é o relatório di
 
 ## Regras / limites
 
-- **Permissão:** ler/imprimir o Z é tenant-scoped (não exige gerente); fechar caixa com diferença
+- **Permissão:** ler/imprimir o Z é tenant-scoped (não exige gerente), mas o Vendedor só o lê nas
+  caixas em que foi operador (PERMISSOES_PROFISSIONAIS_SPEC §7.4, VS-05); fechar caixa com diferença
   continua a exigir MANAGER/ADMIN (regra já existente no `closeSession`).
 - **Reimpressão a partir do histórico de sessões** não está nesta iteração (não há lista de sessões
   no desktop) — `buildZReport` já suporta qualquer sessão, falta só o ecrã. Passo futuro.

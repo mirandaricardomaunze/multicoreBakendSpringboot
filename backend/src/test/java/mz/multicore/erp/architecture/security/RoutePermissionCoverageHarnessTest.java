@@ -97,7 +97,10 @@ class RoutePermissionCoverageHarnessTest {
         Set<PermissionArea> opened = catalog.all().values().stream().map(RoutePermission::permission)
                 .filter(Objects::nonNull).map(Permission::area).collect(Collectors.toSet());
 
-        assertThat(PermissionArea.values()).filteredOn(area -> !opened.contains(area))
+        // Opens no route either, but widens what the routes of the sales documents show (SPEC §7.5).
+        assertThat(opened).doesNotContain(PermissionArea.DOCUMENTS);
+        assertThat(PermissionArea.values())
+                .filteredOn(area -> !opened.contains(area) && area != PermissionArea.DOCUMENTS)
                 .containsExactlyElementsOf(Arrays.stream(PermissionArea.values())
                         .filter(PermissionArea::isAdministratorOnly).toList());
     }

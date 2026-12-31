@@ -36,33 +36,44 @@ public class PosSessionAndShiftService {
     private final ShiftReconciliationRepository shiftReconciliationRepository;
     private final AuditLogService auditLogService;
     private final PosIncomingOperatorCheck incomingOperatorCheck;
+    private final TillVisibility visibility;
 
     public PosSessionAndShiftService(TillSessionRepository tillSessionRepository,
                                      TillMovementRepository tillMovementRepository,
                                      ShiftReconciliationRepository shiftReconciliationRepository,
-                                     AuditLogService auditLogService, PosIncomingOperatorCheck incomingOperatorCheck) {
+                                     AuditLogService auditLogService, PosIncomingOperatorCheck incomingOperatorCheck,
+                                     TillVisibility visibility) {
         this.tillSessionRepository = tillSessionRepository;
         this.tillMovementRepository = tillMovementRepository;
         this.shiftReconciliationRepository = shiftReconciliationRepository;
         this.auditLogService = auditLogService;
         this.incomingOperatorCheck = incomingOperatorCheck;
+        this.visibility = visibility;
     }
 
     public Optional<TillSession> getActiveSession(String operator, Long companyId) {
         CurrentUserContext.requireCompany(companyId);
-        return tillSessionRepository.findActiveSessionForOperator(operator, "OPEN", companyId);
+        return tillSessionRepository.findActiveSessionForOperator(operator, "OPEN", companyId).filter(visibility::isVisible);
     }
 
     public List<TillSession> getSessionsByCompany(Long companyId) {
         CurrentUserContext.requireCompany(companyId);
-        return tillSessionRepository.findByCompanyId(companyId);
+        return visibility.visible(companyId, tillSessionRepository.findByCompanyId(companyId));
     }
 
+    /** Locks the till for a change; one the current user may not see is as good as missing. */
+    public TillSession lockSession(Long sessionId) {
+        return tillSessionRepository.lockByIdAndCompanyId(sessionId, CurrentUserContext.requireCurrentCompanyId())
+                .filter(visibility::isVisible).orElseThrow(TillVisibility::notFound);
+    }
+
+    /** A till that does not exist has no movements, so one the current user may not see answers the same. */
     public List<TillMovement> getMovementsBySession(Long sessionId) {
         List<TillMovement> movements = tillMovementRepository.findByTillSessionId(sessionId);
-        movements.stream().findFirst().ifPresent(m ->
-                CurrentUserContext.requireCompany(m.getTillSession().getCompany().getId()));
-        return movements;
+        if (movements.isEmpty()) return movements;
+        TillSession session = movements.getFirst().getTillSession();
+        CurrentUserContext.requireCompany(session.getCompany().getId());
+        return visibility.isVisible(session) ? movements : List.of();
     }
 
     public BigDecimal computeExpectedCash(Long sessionId, BigDecimal openingBalance) {
@@ -80,8 +91,7 @@ public class PosSessionAndShiftService {
     }
 
     public TillMovement addCashMovement(Long sessionId, String type, BigDecimal amount, String description) {
-        TillSession session = tillSessionRepository.lockByIdAndCompanyId(sessionId, CurrentUserContext.requireCurrentCompanyId())
-                .orElseThrow(() -> new BusinessRuleException("Sessão de caixa não encontrada."));
+        TillSession session = lockSession(sessionId);
         requireOwnOperatorForSeller(session.getCurrentOperator() != null ? session.getCurrentOperator() : session.getOperator());
 
         if (!"OPEN".equals(session.getStatus())) {
@@ -125,8 +135,7 @@ public class PosSessionAndShiftService {
 
     public ShiftReconciliationDTO performShiftHandover(ShiftHandoverRequest request) {
         PermissionGuard.requireSeller("passagem de turno");
-        TillSession session = tillSessionRepository.lockByIdAndCompanyId(request.sessionId(), CurrentUserContext.requireCurrentCompanyId())
-                .orElseThrow(() -> new BusinessRuleException("Sessão de caixa não encontrada."));
+        TillSession session = lockSession(request.sessionId());
 
         if (!"OPEN".equals(session.getStatus())) {
             throw new BusinessRuleException("Impossível realizar passagem de turno numa sessão fechada.");
@@ -187,9 +196,7 @@ public class PosSessionAndShiftService {
     }
 
     public List<ShiftReconciliationDTO> getShiftReconciliations(Long sessionId) {
-        TillSession session = tillSessionRepository.findById(sessionId)
-                .orElseThrow(() -> new BusinessRuleException("Sessão de caixa não encontrada."));
-        CurrentUserContext.requireCompany(session.getCompany().getId());
+        visibility.require(sessionId);
         return shiftReconciliationRepository.findByTillSessionIdOrderByReconciledAtAsc(sessionId)
                 .stream().map(this::toDTO).toList();
     }

@@ -126,7 +126,8 @@ class TableActionPlacementHarnessTest {
         String source = Files.readString(sourcePath);
 
         // Common header (docs/ECRA_CAMINHO_E_MENU_SPEC.md): title, filters and actions at the top of the same card.
-        assertThat(source).contains("listCard.add(UIHelper.tableCardTop(\"Faturas Recentes\", invFilters, refreshBtn, moreBtn, issueBtn), BorderLayout.NORTH)");
+        // The own-documents notice (PERMISSOES_PROFISSIONAIS_SPEC §7.7) sits above that header, in the same card.
+        assertThat(source).contains("listCard.add(OwnDocumentsNotice.above(UIHelper.tableCardTop(\"Faturas Recentes\", invFilters, refreshBtn, moreBtn, issueBtn),");
         assertThat(source).doesNotContain("panel.add(headerBar, BorderLayout.NORTH)");
         assertThat(source).doesNotContain("new JComponent[]{moreBtn, cancelInvoiceBtn, payInvoiceBtn}");
     }

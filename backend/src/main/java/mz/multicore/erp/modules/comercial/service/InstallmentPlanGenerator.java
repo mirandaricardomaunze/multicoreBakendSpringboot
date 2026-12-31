@@ -33,6 +33,11 @@ public class InstallmentPlanGenerator {
         this.invoiceRepository = invoiceRepository;
     }
 
+    /** Refuses the plan of an invoice that does not exist or that the current user may not see. */
+    void requireVisibleInvoice(Long companyId, Long invoiceId) {
+        VisibleDocuments.require(invoiceRepository.findByIdAndCompanyId(invoiceId, companyId), Invoice::getCompany);
+    }
+
     public List<InvoiceInstallmentDTO> createInstallmentPlan(Long companyId, CreateInstallmentPlanRequest request) {
         if (companyId == null) {
             companyId = CurrentUserContext.getCurrentCompanyId();
@@ -49,7 +54,8 @@ public class InstallmentPlanGenerator {
 
         final Long currentCompId = companyId;
         Invoice invoice = invoiceRepository.findById(request.invoiceId())
-                .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada: " + request.invoiceId()));
+                .filter(VisibleDocuments::isVisible)
+                .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada."));
 
         if (!invoice.getCompany().getId().equals(currentCompId)) {
             throw new BusinessRuleException("A fatura não pertence à empresa activa.");

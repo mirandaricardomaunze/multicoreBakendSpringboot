@@ -3,6 +3,8 @@ package mz.multicore.erp.gui;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.POSApiClient;
 import mz.multicore.erp.gui.components.KpiCard;
+import mz.multicore.erp.modules.pos.dto.PosOwnSalesDTO;
+import mz.multicore.erp.modules.pos.dto.TillSessionDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -11,15 +13,20 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import java.awt.Component;
 import java.awt.Container;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @DisplayName("Harness da experiência do Vendedor (UXV-01 a UXV-05)")
 class SellerExperienceHarnessTest {
@@ -48,6 +55,21 @@ class SellerExperienceHarnessTest {
         assertFalse(all.contains("fiscal"));
         assertFalse(all.contains("salário"));
         assertFalse(all.contains("aprovação"));
+    }
+
+    @Test
+    @DisplayName("VS-05: as vendas da sessão são as do próprio Vendedor, dadas pelo servidor, e não as do relatório Z")
+    void sellerDashboard_readsOwnSalesAndNotTheZReport() {
+        POSApiClient pos = mock(POSApiClient.class);
+        when(pos.getActiveSession("joao", 1L)).thenReturn(Optional.of(
+                new TillSessionDTO(7L, "maria", 1L, BigDecimal.ZERO, null, null, null, null, null, "OPEN")));
+        when(pos.getOwnSales(7L)).thenReturn(new PosOwnSalesDTO(new BigDecimal("232"), 2));
+
+        var snapshot = SellerDashboardViewCoordinator.loadSnapshot(mock(ComercialApiClient.class), pos, 1L, "joao");
+
+        assertEquals(new BigDecimal("232"), snapshot.sales());
+        assertEquals(2, snapshot.saleCount());
+        verify(pos, never()).getZReport(7L);
     }
 
     @Test

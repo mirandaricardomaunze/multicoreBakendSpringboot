@@ -316,7 +316,7 @@ class ConfigurableRolesUiHarnessTest {
         try (Stream<Path> files = Files.list(gui("users"))) {
             for (Path file : files.toList()) {
                 assertThat(Files.readString(file)).as(file.getFileName().toString())
-                        .doesNotContainPattern("\"[a-z][A-Za-z]*\\.(view|create|update|cancel|approve|export|grantCredit)\"");
+                        .doesNotContainPattern("\"[a-z][A-Za-z]*\\.(view|create|update|cancel|approve|export|grantCredit|viewAll)\"");
             }
         }
     }

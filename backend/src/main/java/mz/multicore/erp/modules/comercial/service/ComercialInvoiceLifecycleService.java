@@ -222,6 +222,7 @@ public class ComercialInvoiceLifecycleService {
             throw new BusinessRuleException("É necessário indicar o motivo da anulação.");
         }
         Invoice invoice = invoiceRepository.lockByIdAndCompanyId(invoiceId, CurrentUserContext.requireCurrentCompanyId())
+                .filter(VisibleDocuments::isVisible)
                 .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada."));
         if (invoice.getStatus() == InvoiceStatus.CANCELLED) {
             throw new BusinessRuleException("Esta fatura já se encontra anulada.");
@@ -307,8 +308,11 @@ public class ComercialInvoiceLifecycleService {
     }
 
     public List<InvoiceDTO> getAllInvoices() {
-        return invoiceRepository.findByCompanyId(CurrentUserContext.getCurrentCompanyId())
-                .stream().map(this::toDTO).collect(Collectors.toList());
+        return visible(invoiceRepository.findByCompanyId(CurrentUserContext.getCurrentCompanyId()));
+    }
+
+    private List<InvoiceDTO> visible(List<Invoice> invoices) {
+        return VisibleDocuments.of(invoices).stream().map(this::toDTO).toList();
     }
 
     public List<Receipt> getAllReceipts() {
@@ -317,62 +321,59 @@ public class ComercialInvoiceLifecycleService {
 
     public PageResponse<InvoiceDTO> getInvoicePage(Long companyId, Integer page, Integer size) {
         CurrentUserContext.requireCompany(companyId);
-        return PageResponseMapper.from(
-                invoiceRepository.findByCompanyIdOrderByCreatedAtDesc(companyId, PageQuery.of(page, size)),
-                this::toDTO);
+        return PageResponseMapper.from(VisibleDocuments.page(
+                () -> invoiceRepository.findByCompanyIdOrderByCreatedAtDesc(companyId, PageQuery.of(page, size)),
+                creator -> invoiceRepository.findPageByCompanyIdAndCreator(companyId, creator, PageQuery.of(page, size))), this::toDTO);
     }
 
     public PageResponse<InvoiceDTO> getPOSSalesPage(Long companyId, Integer page, Integer size, LocalDate from, LocalDate to) {
         CurrentUserContext.requireCompany(companyId);
         LocalDateTime fromDateTime = from == null ? null : from.atStartOfDay();
         LocalDateTime toDateTime = to == null ? null : to.plusDays(1).atStartOfDay().minusNanos(1);
-        return PageResponseMapper.from(
-                invoiceRepository.findSalesPage(companyId, SalesChannel.POS, fromDateTime, toDateTime, PageQuery.of(page, size)),
-                this::toDTO);
+        return PageResponseMapper.from(VisibleDocuments.page(
+                () -> invoiceRepository.findSalesPage(companyId, SalesChannel.POS, fromDateTime, toDateTime, PageQuery.of(page, size)),
+                creator -> invoiceRepository.findSalesPageByCreator(companyId, SalesChannel.POS, creator, fromDateTime, toDateTime,
+                        PageQuery.of(page, size))), this::toDTO);
     }
 
     public POSSalesSummaryDTO getPOSSalesSummary(Long companyId, LocalDate from, LocalDate to) {
         CurrentUserContext.requireCompany(companyId);
         LocalDateTime fromDateTime = from == null ? null : from.atStartOfDay();
         LocalDateTime toDateTime = to == null ? null : to.plusDays(1).atStartOfDay().minusNanos(1);
-        long count = invoiceRepository.countSales(companyId, SalesChannel.POS, fromDateTime, toDateTime);
-        BigDecimal total = invoiceRepository.sumSalesTotal(companyId, SalesChannel.POS, fromDateTime, toDateTime);
+        PosSalesTotals current = PosSalesTotals.visible(invoiceRepository, companyId, fromDateTime, toDateTime);
         if (from == null || to == null) {
-            return new POSSalesSummaryDTO(count, total, null, null, null, null);
+            return new POSSalesSummaryDTO(current.count(), current.amount(), null, null, null, null);
         }
         long days = ChronoUnit.DAYS.between(from, to) + 1;
         LocalDate previousTo = from.minusDays(1);
         LocalDate previousFrom = previousTo.minusDays(days - 1);
         LocalDateTime previousFromDateTime = previousFrom.atStartOfDay();
         LocalDateTime previousToDateTime = previousTo.plusDays(1).atStartOfDay().minusNanos(1);
-        long previousCount = invoiceRepository.countSales(companyId, SalesChannel.POS, previousFromDateTime, previousToDateTime);
-        BigDecimal previousTotal = invoiceRepository.sumSalesTotal(companyId, SalesChannel.POS, previousFromDateTime, previousToDateTime);
-        return new POSSalesSummaryDTO(count, total, previousCount, previousTotal,
-                percentVariation(BigDecimal.valueOf(count), BigDecimal.valueOf(previousCount)),
-                percentVariation(total, previousTotal));
+        PosSalesTotals previous = PosSalesTotals.visible(invoiceRepository, companyId, previousFromDateTime, previousToDateTime);
+        return new POSSalesSummaryDTO(current.count(), current.amount(), previous.count(), previous.amount(),
+                percentVariation(BigDecimal.valueOf(current.count()), BigDecimal.valueOf(previous.count())),
+                percentVariation(current.amount(), previous.amount()));
     }
 
     public List<InvoiceDTO> getInvoicesByCompany(Long companyId) {
         CurrentUserContext.requireCompany(companyId);
-        return invoiceRepository.findByCompanyId(companyId).stream().map(this::toDTO).collect(Collectors.toList());
+        return visible(invoiceRepository.findByCompanyId(companyId));
     }
 
     public List<InvoiceDTO> searchInvoices(String query) {
         Long companyId = CurrentUserContext.getCurrentCompanyId();
-        return invoiceRepository.findByCompanyId(companyId).stream()
-                .filter(i -> matches(i.getInvoiceNumber(), query) || (i.getClient() != null && matches(i.getClient().getName(), query)))
-                .map(this::toDTO).collect(Collectors.toList());
+        return visible(invoiceRepository.findByCompanyId(companyId).stream()
+                .filter(i -> matches(i.getInvoiceNumber(), query) || (i.getClient() != null && matches(i.getClient().getName(), query))).toList());
     }
 
     public List<InvoiceDTO> getPOSSalesByCompany(Long companyId) {
         CurrentUserContext.requireCompany(companyId);
-        return invoiceRepository.findByCompanyIdAndSalesChannelOrderByCreatedAtDesc(companyId, SalesChannel.POS)
-                .stream().map(this::toDTO).collect(Collectors.toList());
+        return visible(invoiceRepository.findByCompanyIdAndSalesChannelOrderByCreatedAtDesc(companyId, SalesChannel.POS));
     }
 
     public List<InvoiceDTO> getOutstandingInvoicesByCompany(Long companyId) {
         CurrentUserContext.requireCompany(companyId);
-        return invoiceRepository.findByCompanyId(companyId).stream()
+        return VisibleDocuments.of(invoiceRepository.findByCompanyId(companyId)).stream()
                 .filter(i -> i.getStatus().isCollectable() && i.outstandingAmount().signum() > 0)
                 .map(this::toDTO)
                 .sorted(Comparator.comparingInt(InvoiceDTO::daysOverdue).reversed())

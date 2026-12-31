@@ -95,7 +95,7 @@ class DocumentTemplateRenderingTest {
     void facturaA4_usaCorLogotipoNotasEContasDoModelo() throws Exception {
         Invoice invoice = withLogo(invoice(client()));
         InvoiceLookup lookup = mock(InvoiceLookup.class);
-        when(lookup.require(10L)).thenReturn(invoice);
+        when(lookup.requireVisible(10L)).thenReturn(invoice);
 
         byte[] pdf = new InvoicePrintService(lookup, lineRowMapper, config).render(10L);
 
@@ -152,7 +152,7 @@ class DocumentTemplateRenderingTest {
     void facturaTermica_usaSoLogotipoNotasERodape() throws Exception {
         Invoice invoice = withLogo(invoice(client()));
         InvoiceLookup lookup = mock(InvoiceLookup.class);
-        when(lookup.require(10L)).thenReturn(invoice);
+        when(lookup.requireVisible(10L)).thenReturn(invoice);
 
         assertTemplatedThermal(new InvoicePrintService(lookup, lineRowMapper, config).renderThermal(10L));
     }
@@ -224,7 +224,7 @@ class DocumentTemplateRenderingTest {
         Invoice old = withLogo(invoice(client()));
         old.setCreatedAt(LocalDateTime.of(2024, 3, 1, 9, 0));
         InvoiceLookup lookup = mock(InvoiceLookup.class);
-        when(lookup.require(10L)).thenReturn(old);
+        when(lookup.requireVisible(10L)).thenReturn(old);
         InvoicePrintService service = new InvoicePrintService(lookup, lineRowMapper, config);
 
         byte[] before = service.render(10L);
@@ -247,7 +247,7 @@ class DocumentTemplateRenderingTest {
         Invoice old = withLogo(invoice(client()));
         old.setCreatedAt(LocalDateTime.of(2024, 3, 1, 9, 0));
         InvoiceLookup lookup = mock(InvoiceLookup.class);
-        when(lookup.require(10L)).thenReturn(old);
+        when(lookup.requireVisible(10L)).thenReturn(old);
         InvoicePrintService service = new InvoicePrintService(lookup, lineRowMapper, config);
 
         String withFirst = fiscalText(service.render(10L), NOTES, BANK_LINE);

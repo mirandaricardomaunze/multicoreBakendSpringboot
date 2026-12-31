@@ -2,6 +2,8 @@ package mz.multicore.erp.modules.projects.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.security.OwnDocumentsGuard;
+import mz.multicore.erp.architecture.security.OwnDocumentsScope;
 import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import mz.multicore.erp.modules.comercial.model.Client;
@@ -96,6 +98,7 @@ public class CustomerProjectService {
         CustomerProject project = requireProject(companyId, projectId);
         if (!project.isActive()) throw new BusinessRuleException("A obra " + project.getName() + " está fechada.");
         Order order = orderLookup.findOrderForCompany(orderId, companyId)
+                .filter(found -> OwnDocumentsGuard.scope().includes(found.getCreatedBy()))
                 .orElseThrow(() -> new BusinessRuleException("Encomenda não encontrada nesta empresa."));
         if (order.getClient() == null || !order.getClient().getId().equals(project.getClient().getId())) {
             throw new BusinessRuleException("A encomenda " + order.getOrderNumber() + " é de outro cliente; a obra "
@@ -129,6 +132,7 @@ public class CustomerProjectService {
         CurrentUserContext.requireCompany(companyId);
         return linkRepository.findByOrderId(orderId)
                 .filter(l -> l.getProject().getCompany().getId().equals(companyId))
+                .filter(l -> OwnDocumentsGuard.scope().includes(l.getOrder().getCreatedBy()))
                 .map(l -> toDto(l.getProject(), statementLines(l.getProject())));
     }
 
@@ -142,11 +146,15 @@ public class CustomerProjectService {
         return new ProjectStatementDTO(toDto(project, lines), lines, ordered, invoiced, outstanding);
     }
 
+    /** Only the orders and invoices the current user may see (docs/PERMISSOES_PROFISSIONAIS_SPEC.md §7.4). */
     private List<ProjectStatementLineDTO> statementLines(CustomerProject project) {
+        OwnDocumentsScope scope = OwnDocumentsGuard.scope();
         List<ProjectStatementLineDTO> lines = new ArrayList<>();
         for (CustomerProjectOrder link : linkRepository.findByProjectWithOrder(project.getId())) {
             Order order = link.getOrder();
-            Invoice invoice = invoiceLookup.find(order.getInvoiceId()).orElse(null);
+            if (!scope.includes(order.getCreatedBy())) continue;
+            Invoice invoice = invoiceLookup.find(order.getInvoiceId())
+                    .filter(found -> scope.includes(found.getCreatedBy())).orElse(null);
             boolean realised = invoice != null && invoice.getStatus().isRealisedSale();
             lines.add(new ProjectStatementLineDTO(order.getId(), order.getOrderNumber(),
                     order.getCreatedAt() == null ? null : order.getCreatedAt().toLocalDate(), order.getStatus(),

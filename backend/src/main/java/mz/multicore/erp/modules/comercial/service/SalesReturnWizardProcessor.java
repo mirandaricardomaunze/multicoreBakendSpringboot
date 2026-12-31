@@ -49,7 +49,8 @@ public class SalesReturnWizardProcessor {
         }
 
         Invoice invoice = invoiceRepository.findById(request.invoiceId())
-                .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada: " + request.invoiceId()));
+                .filter(VisibleDocuments::isVisible)
+                .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada."));
 
         CurrentUserContext.requireCompany(invoice.getCompany().getId());
 
