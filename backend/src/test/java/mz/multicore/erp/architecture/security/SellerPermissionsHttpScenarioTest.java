@@ -186,6 +186,22 @@ class SellerPermissionsHttpScenarioTest {
                 + "and document_id = ? and status = 'PENDING'", Integer.class, big.get("id").asLong())).isEqualTo(1);
     }
 
+    /** The same limit holds when a seller converts a big quotation into an invoice. */
+    @Test
+    void aSellersBigQuotationInvoiceWaitsForApproval() throws Exception {
+        long product = createStockedProduct(600);
+        String seller = login("joao");
+        long quotation = read(call(post("/api/comercial/quotations").contentType(MediaType.APPLICATION_JSON).content("""
+                {"clientId":%d,"companyId":%d,"warehouseId":%d,"validityDays":15,
+                 "lines":[{"productId":%d,"quantity":500,"discountPercentage":0}]}"""
+                .formatted(createClient(), companyId(), warehouseId(), product)), seller)).get("id").asLong();
+
+        JsonNode invoice = read(call(post("/api/comercial/quotations/" + quotation + "/convert-to-invoice"), seller));
+        assertThat(invoice.get("status").asText()).isEqualTo("PENDING_APPROVAL");
+        assertThat(invoice.get("invoiceNumber").isNull()).isTrue();
+        assertThat(stockOf(product)).isEqualByComparingTo("600");
+    }
+
     /** A seller issues a delivery guide; it waits for a manager, and the seller cannot decide it. */
     @Test
     void aSellerIssuesAGuideThatAManagerApproves() throws Exception {

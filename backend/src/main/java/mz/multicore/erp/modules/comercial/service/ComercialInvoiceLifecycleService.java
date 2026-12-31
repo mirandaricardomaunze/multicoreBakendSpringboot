@@ -63,6 +63,7 @@ public class ComercialInvoiceLifecycleService {
     private final ReceiptRepository receiptRepository;
     private final FinanceService financeService;
     private final ApprovalService approvalService;
+    private final InvoiceApprovalHold approvalHold;
     private final WalkInClientProvider walkInClientProvider;
     private final DocumentNumberService documentNumberService;
     private final AuditLogService auditLogService;
@@ -98,6 +99,7 @@ public class ComercialInvoiceLifecycleService {
         this.receiptRepository = receiptRepository;
         this.financeService = financeService;
         this.approvalService = approvalService;
+        this.approvalHold = new InvoiceApprovalHold(invoiceRepository, approvalService);
         this.walkInClientProvider = walkInClientProvider;
         this.documentNumberService = documentNumberService;
         this.auditLogService = auditLogService;
@@ -191,16 +193,7 @@ public class ComercialInvoiceLifecycleService {
         receivablesService.assertCreditAvailable(client, invoice.creditExposure());
         invoice.setCreatedBy(CurrentUserContext.getUsername());
 
-        if (hasHighDiscount) {
-            invoice.setStatus(InvoiceStatus.PENDING_DISCOUNT_APPROVAL);
-            invoice = invoiceRepository.save(invoice);
-            // Decision 2026-12-03: no FT number until approved, so a rejected invoice leaves no gap in the series.
-            String approvalDesc = String.format("Fatura (rascunho #%d) para %s - Total: %s MT (Aprovação de Desconto Especial >10%%)",
-                    invoice.getId(), client.getName(), invoice.getTotalAmount());
-            approvalService.submitRequest("INVOICE", invoice.getId(), invoice.getTotalAmount(), approvalDesc, "MANAGER", false);
-        } else if (SellerInvoiceLimit.approverFor(invoice.getTotalAmount()).isPresent()) {
-            holdForApproval(invoice = invoiceRepository.save(invoice), client.getName());
-        } else {
+        if (!approvalHold.holdIfNeeded(invoice, hasHighDiscount, client.getName())) {
             invoice.setInvoiceNumber(documentNumberService.next(DocumentSeries.INVOICE));
             invoice.setStatus(InvoiceStatus.APPROVED);
             invoice = invoiceRepository.save(invoice);
@@ -289,7 +282,7 @@ public class ComercialInvoiceLifecycleService {
         invoice.setTaxAmount(quotation.getTaxAmount());
         invoice.setTotalAmount(quotation.getTotalAmount());
         invoice.setCreatedBy(CurrentUserContext.getUsername() != null ? CurrentUserContext.getUsername() : "SYSTEM");
-        boolean held = SellerInvoiceLimit.approverFor(invoice.getTotalAmount()).isPresent();
+        boolean held = InvoiceApprovalHold.needed(invoice, false);
         if (!held) invoice.setInvoiceNumber(documentNumberService.next(DocumentSeries.INVOICE));
 
         for (QuotationLine quotedLine : quotation.getLines()) {
@@ -303,25 +296,12 @@ public class ComercialInvoiceLifecycleService {
             invoiceLine.setUnitCost(quotedLine.getProduct().getPurchasePrice());
             invoice.addLine(invoiceLine);
         }
-        if (held) {
-            holdForApproval(invoice = invoiceRepository.save(invoice), quotation.clientLabel());
-            return toDTO(invoice);
-        }
+        if (held && approvalHold.holdIfNeeded(invoice, false, quotation.clientLabel())) return toDTO(invoice);
         saleStockIssuer.issue(invoice, quotation.getWarehouse(), String.format("Saída Fatura %s (Cotação %s) - Cliente %s",
                 invoice.getInvoiceNumber(), quotation.getQuotationNumber(), quotation.clientLabel()));
         invoice = invoiceRepository.save(invoice);
         publishSale(invoice, BigDecimal.ZERO, false);
         return toDTO(invoice);
-    }
-
-    /** SellerInvoiceLimit: no number and no stock-out until the approver decides (InvoiceApprovalCallback). */
-    private void holdForApproval(Invoice invoice, String clientName) {
-        invoice.setStatus(InvoiceStatus.PENDING_APPROVAL);
-        invoiceRepository.save(invoice);
-        approvalService.submitRequest("INVOICE", invoice.getId(), invoice.getTotalAmount(), String.format(
-                "Fatura (rascunho #%d) para %s - Total: %s MT%s", invoice.getId(), clientName,
-                invoice.getTotalAmount(), SellerInvoiceLimit.REASON),
-                SellerInvoiceLimit.approverFor(invoice.getTotalAmount()).orElseThrow(), false);
     }
 
     public List<InvoiceDTO> getAllInvoices() {
