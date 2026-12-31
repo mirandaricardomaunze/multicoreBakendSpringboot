@@ -1,7 +1,10 @@
 package mz.multicore.erp.modules.approvals.controller;
 
 import mz.multicore.erp.modules.approvals.dto.ApprovalActionDTO;
+import mz.multicore.erp.modules.approvals.dto.ApprovalLimitsDTO;
 import mz.multicore.erp.modules.approvals.dto.ApprovalRequestDTO;
+import mz.multicore.erp.modules.approvals.dto.UpdateApprovalLimitsRequest;
+import mz.multicore.erp.modules.approvals.service.ApprovalLimitsService;
 import mz.multicore.erp.modules.approvals.service.ApprovalService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -14,9 +17,21 @@ import java.util.List;
 public class ApprovalController {
 
     private final ApprovalService approvalService;
+    private final ApprovalLimitsService limitsService;
 
-    public ApprovalController(ApprovalService approvalService) {
+    public ApprovalController(ApprovalService approvalService, ApprovalLimitsService limitsService) {
         this.approvalService = approvalService;
+        this.limitsService = limitsService;
+    }
+
+    @GetMapping("/limits")
+    public ResponseEntity<ApprovalLimitsDTO> getLimits() {
+        return ResponseEntity.ok(limitsService.get());
+    }
+
+    @PutMapping("/limits")
+    public ResponseEntity<ApprovalLimitsDTO> updateLimits(@RequestBody @Valid UpdateApprovalLimitsRequest request) {
+        return ResponseEntity.ok(limitsService.update(request));
     }
 
     @GetMapping("/pending")

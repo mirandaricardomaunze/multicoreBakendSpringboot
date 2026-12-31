@@ -5,8 +5,8 @@
  */
 import { http } from '@/api/http';
 import type {
-  ApprovalActionDTO, ApprovalRequestDTO, DocumentPrintStatusDTO, InvoiceDTO, OrderDTO, ReprintAuthorizationRequest,
-  SensitiveDocumentType, StockTransferDTO,
+  ApprovalActionDTO, ApprovalLimitsDTO, ApprovalRequestDTO, DocumentPrintStatusDTO, InvoiceDTO, OrderDTO, ReprintAuthorizationRequest,
+  SensitiveDocumentType, StockTransferDTO, UpdateApprovalLimitsRequest,
 } from '@/contracts/generated';
 
 export const approvalsApi = {
@@ -16,6 +16,10 @@ export const approvalsApi = {
     http.post<ApprovalRequestDTO>(`/api/approvals/${id}/approve`, { comments } satisfies ApprovalActionDTO),
   rejectRequest: (id: number, reason: string) =>
     http.post<ApprovalRequestDTO>(`/api/approvals/${id}/reject`, { comments: reason } satisfies ApprovalActionDTO),
+  /** ApprovalApiClient.getLimits: the company's approval limits. */
+  getLimits: () => http.get<ApprovalLimitsDTO>('/api/approvals/limits'),
+  /** ApprovalApiClient.updateLimits: administrator only. */
+  updateLimits: (req: UpdateApprovalLimitsRequest) => http.put<ApprovalLimitsDTO>('/api/approvals/limits', req),
 
   /** StockTransferApiClient.findById */
   getTransfer: (id: number) => http.get<StockTransferDTO>(`/api/inventory/transfers/${id}`),

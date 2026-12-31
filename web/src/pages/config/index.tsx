@@ -18,18 +18,21 @@ import { ActivityTab } from './ActivityTab';
 import { DataImportTab } from './DataImportTab';
 import { IntegrationsTab } from './IntegrationsTab';
 import { LicenseTab } from './LicenseTab';
-import { useIsAdmin } from '@/hooks/useAccess';
+import { useIsAdmin, useIsManager } from '@/hooks/useAccess';
+import { ApprovalLimitsTab } from './ApprovalLimitsTab';
 import { SystemMonitoringDialog } from '@/components/domain/SystemMonitoringDialog';
 
 export default function ConfigPage() {
   const superAdmin = useSession((s) => s.superAdmin);
   const admin = useIsAdmin(); // a gestão de utilizadores é só de administradores (AppUserService.requireAdmin)
+  const manager = useIsManager();
   const [tab, setTab] = useTab('auditoria');
   const [monitoring, setMonitoring] = useState(false);
   const tabs = [
     { id: 'auditoria', label: 'Log de Auditoria Geral', icon: <HiOutlineClipboardDocumentList /> },
     ...(superAdmin ? [{ id: 'backups', label: 'Cópias de Segurança e Integridade', icon: <HiOutlineCircleStack /> }] : []),
     ...(admin ? [{ id: 'utilizadores', label: 'Utilizadores & Permissões', icon: <HiOutlineShieldCheck /> }] : []),
+    ...(manager ? [{ id: 'aprovacoes', label: 'Limites de Aprovação', icon: <HiOutlineScale /> }] : []),
     { id: 'documentos', label: 'Colunas dos Documentos', icon: <HiOutlineTableCells /> },
     { id: 'suporte', label: 'Suporte à Plataforma', icon: <HiOutlineChatBubbleLeftRight /> },
     { id: 'assinatura', label: 'A Minha Assinatura', icon: <HiOutlineIdentification /> },
@@ -48,6 +51,7 @@ export default function ConfigPage() {
       {current === 'auditoria' && <AuditLogTab />}
       {current === 'backups' && superAdmin && <BackupsTab />}
       {current === 'utilizadores' && admin && <AccessTab />}
+      {current === 'aprovacoes' && manager && <ApprovalLimitsTab />}
       {current === 'documentos' && <DocumentsTab />}
       {current === 'suporte' && <SupportTab />}
       {current === 'assinatura' && <SubscriptionTab />}

@@ -702,6 +702,8 @@ POST /api/print/performance-report = performance.export
 # approvals
 GET /api/approvals = approvals.view
 GET /api/approvals/pending = approvals.view
+GET /api/approvals/limits = approvals.view
+PUT /api/approvals/limits = companySettings.update
 POST /api/approvals/{id}/approve = approvals.approve
 POST /api/approvals/{id}/reject = approvals.approve
 

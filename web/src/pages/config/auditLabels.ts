@@ -169,6 +169,7 @@ const CATALOG: Record<string, string> = {
   PAYSLIP_PAID: "Recibo de salário: pago",
   PAYSLIP_OVERTIME_OVERRIDE: "Recibo de salário: horas extra corrigidas à mão",
   APPROVAL_REQUEST_APPROVE: "Fila de aprovações: pedido aprovado",
+  APPROVAL_LIMITS_UPDATE: "Aprovações: limites alterados",
   BONUS_APPROVED: "Prémio de desempenho: aprovação",
   BONUS_13TH_PAY: "Salários: 13.º mês pago",
   BONUS_VACATION_PAY: "Salários: subsídio de férias pago",

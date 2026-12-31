@@ -122,7 +122,7 @@ public class ComercialInvoiceLifecycleService {
 
     public InvoiceDTO createInvoice(CreateInvoiceRequest request) {
         CurrentUserContext.requireCompany(request.companyId());
-        PermissionGuard.requireSeller("emitir fatura"); // 2026-12-31: a seller invoices (SellerInvoiceLimit)
+        PermissionGuard.requireSeller("emitir fatura"); // 2026-12-31: a seller invoices (InvoiceApprovalHold)
         Client client = request.clientId() != null
                 ? clientRepository.findByIdAndCompaniesId(request.clientId(), request.companyId())
                         .orElseThrow(() -> new BusinessRuleException("Cliente não encontrado."))
@@ -282,7 +282,7 @@ public class ComercialInvoiceLifecycleService {
         invoice.setTaxAmount(quotation.getTaxAmount());
         invoice.setTotalAmount(quotation.getTotalAmount());
         invoice.setCreatedBy(CurrentUserContext.getUsername() != null ? CurrentUserContext.getUsername() : "SYSTEM");
-        boolean held = InvoiceApprovalHold.needed(invoice, false);
+        boolean held = approvalHold.needed(invoice, false);
         if (!held) invoice.setInvoiceNumber(documentNumberService.next(DocumentSeries.INVOICE));
 
         for (QuotationLine quotedLine : quotation.getLines()) {

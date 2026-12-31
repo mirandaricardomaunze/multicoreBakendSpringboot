@@ -1,7 +1,9 @@
 package mz.multicore.erp.desktop.client;
 
 import mz.multicore.erp.modules.approvals.dto.ApprovalActionDTO;
+import mz.multicore.erp.modules.approvals.dto.ApprovalLimitsDTO;
 import mz.multicore.erp.modules.approvals.dto.ApprovalRequestDTO;
+import mz.multicore.erp.modules.approvals.dto.UpdateApprovalLimitsRequest;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -33,6 +35,16 @@ public class ApprovalApiClient {
     public ApprovalRequestDTO approveRequest(Long id, String comments) {
         return clientFactory.authenticatedClient().post(
                 "/api/approvals/" + id + "/approve", new ApprovalActionDTO(comments), ApprovalRequestDTO.class);
+    }
+
+    /** The active company's approval limits. */
+    public ApprovalLimitsDTO getLimits() {
+        return clientFactory.authenticatedClient().get("/api/approvals/limits", ApprovalLimitsDTO.class);
+    }
+
+    /** Administrator only: the server refuses anyone else. */
+    public ApprovalLimitsDTO updateLimits(UpdateApprovalLimitsRequest request) {
+        return clientFactory.authenticatedClient().put("/api/approvals/limits", request, ApprovalLimitsDTO.class);
     }
 
     public ApprovalRequestDTO rejectRequest(Long id, String reason) {

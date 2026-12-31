@@ -186,6 +186,59 @@ class SellerPermissionsHttpScenarioTest {
                 + "and document_id = ? and status = 'PENDING'", Integer.class, big.get("id").asLong())).isEqualTo(1);
     }
 
+    /**
+     * Decision 2027-01-01: each company sets the approvals engine's limits (automatic and manager's); only the
+     * administrator changes them, so a manager never raises the limit of what they approve themselves.
+     */
+    @Test
+    void theAdministratorSetsTheApprovalLimitsThatASellersInvoiceFollows() throws Exception {
+        String admin = login("ana");
+        JsonNode defaults = read(call(get("/api/approvals/limits"), admin));
+        assertThat(defaults.get("autoApproveLimit").decimalValue()).isEqualByComparingTo("50000");
+        assertThat(defaults.get("managerLimit").decimalValue()).isEqualByComparingTo("250000");
+        assertThat(defaults.get("companyDefined").asBoolean()).isFalse();
+
+        assertRefused(limits(1000, 5000), login("joao"));
+        setJoaoRole("MANAGER");
+        try {
+            MvcResult byManager = call(limits(1000, 5000), login("joao"));
+            assertThat(byManager.getResponse().getStatus()).isEqualTo(403);
+            assertThat(message(byManager)).contains("Administrador");
+        } finally {
+            setJoaoRole("SELLER");
+        }
+        MvcResult inverted = call(limits(2000, 1000), admin);
+        assertThat(inverted.getResponse().getStatus()).isEqualTo(400);
+        assertThat(message(inverted)).contains("limite do Gestor não pode ser inferior");
+        assertThat(call(limits(-1, 1000), admin).getResponse().getStatus()).isEqualTo(400);
+
+        try {
+            JsonNode saved = read(call(limits(1000, 5000), admin));
+            assertThat(saved.get("companyDefined").asBoolean()).isTrue();
+            long client = createClient();
+            long product = createStockedProduct(100);
+            String seller = login("joao");
+            JsonNode small = read(call(invoice(client, product, 5), seller)); // 580 MT
+            assertThat(small.get("status").asText()).isEqualTo("APPROVED");
+            JsonNode forManager = read(call(invoice(client, product, 10), seller)); // 1 160 MT
+            JsonNode forAdmin = read(call(invoice(client, product, 50), seller)); // 5 800 MT
+            assertThat(requiredRole(forManager.get("id").asLong())).isEqualTo("MANAGER");
+            assertThat(requiredRole(forAdmin.get("id").asLong())).isEqualTo("ADMIN");
+        } finally {
+            read(call(limits(50000, 250000), admin));
+        }
+    }
+
+    private MockHttpServletRequestBuilder limits(int automatic, int manager) {
+        return put("/api/approvals/limits").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"autoApproveLimit\":%d,\"managerLimit\":%d}".formatted(automatic, manager));
+    }
+
+    private String requiredRole(long invoiceId) {
+        return jdbc.queryForObject("select required_role from approval_requests where document_type = 'INVOICE' "
+                + "and document_id = ? and status = 'PENDING'", String.class, invoiceId);
+    }
+
     /** The same limit holds when a seller converts a big quotation into an invoice. */
     @Test
     void aSellersBigQuotationInvoiceWaitsForApproval() throws Exception {

@@ -201,6 +201,7 @@ final class AuditActionCatalog {
             entry("OCCUPATIONAL_HEALTH_ATTACHMENT_ACCESS", "Saúde ocupacional: anexo consultado"),
             // Sistema
             entry("APPROVAL_REQUEST_APPROVE", "Fila de aprovações: pedido aprovado"),
+            entry("APPROVAL_LIMITS_UPDATE", "Aprovações: limites alterados"),
             entry("USER_CREATE", "Utilizador: criação"),
             entry("USER_PASSWORD_RESET", "Utilizador: senha reposta"),
             entry("USER_STATUS_CHANGE", "Utilizador: mudança de estado"),
