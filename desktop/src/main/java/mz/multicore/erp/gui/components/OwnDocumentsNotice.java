@@ -21,7 +21,7 @@ public final class OwnDocumentsNotice extends JPanel {
     private OwnDocumentsNotice() {
         super(new BorderLayout());
         setOpaque(false);
-        setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0));
+        setBorder(BorderFactory.createEmptyBorder(0, 0, Spacing.SM, 0));
         JLabel label = new JLabel(TEXT, UIHelper.icon("fas-info-circle", 14, UIHelper.ACCENT_BLUE), JLabel.LEADING);
         label.setIconTextGap(8);
         add(label, BorderLayout.CENTER);
