@@ -5,6 +5,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Button, Input, Modal, Select } from '@/components/ui';
+import { PackagingQuantityFields } from '@/components/domain/packaging';
+import { compositionOf, fromTotal, totalUnits, type PackagingEntry } from '@/lib/packaging';
 import { useApi } from '@/hooks/api';
 import { errorText, openBlob } from '@/api/http';
 import { stockProductsApi } from '@/api/modules/stockProducts';
@@ -100,29 +102,17 @@ export function WarehouseSelect({ warehouses, value, onChange, label = 'Armazém
   );
 }
 
-/** PackageQuantityEditor: caixas + embalagens + unidades → total em unidades. */
-export function PackageQuantityInput({ product, value, onChange, label = 'Quantidade (unidades)' }: {
+/**
+ * Quantity of a document line by boxes (CADASTRO_POR_CAIXAS_SPEC §6): the composition comes from the
+ * product card (read-only here) and the total, in units, is what the line keeps. Typing the total splits it back.
+ */
+export function PackageQuantityInput({ product, value, onChange, label = 'Total de unidades' }: {
   product: ProductDTO | null | undefined; value: string; onChange: (units: string) => void; label?: string;
 }) {
-  const [boxes, setBoxes] = useState('');
-  const [packs, setPacks] = useState('');
-  const upp = Math.max(1, product?.unitsPerPackage ?? 1);
-  const upb = Math.max(1, product?.unitsPerBox ?? 1);
-  useEffect(() => { setBoxes(''); setPacks(''); }, [product?.id]);
-  const apply = (b: string, p: string) => {
-    const total = (toNum(b) ?? 0) * upb + (toNum(p) ?? 0) * upp;
-    if (total > 0) onChange(String(total));
-  };
-  return (
-    <div className="space-y-1">
-      <div className="form-flow">
-        <Input label="Caixas" inputMode="decimal" value={boxes} onChange={(e) => { setBoxes(e.target.value); apply(e.target.value, packs); }} disabled={upb <= 1} />
-        <Input label="Embalagens" inputMode="decimal" value={packs} onChange={(e) => { setPacks(e.target.value); apply(boxes, e.target.value); }} disabled={upp <= 1} />
-        <Input label={label} required inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} />
-      </div>
-      {product && <p className="text-xs text-muted">{product.packagesPerBox} emb/cx × {product.unitsPerPackage} un/emb = {product.unitsPerBox} un/cx</p>}
-    </div>
-  );
+  const composition = compositionOf(product);
+  const entry = fromTotal(toNum(value) ?? 0, composition);
+  const change = (next: PackagingEntry) => onChange(String(totalUnits({ ...next, ...composition })));
+  return <PackagingQuantityFields value={entry} onChange={change} compositionEditable={false} onTotalTyped={onChange} totalLabel={label} totalText={value} />;
 }
 
 /* ───────────── etiquetas (ShelfLabelsDialog → PDF do servidor) ───────────── */

@@ -61,9 +61,13 @@ class PhcDocumentEditorHomologationHarnessTest {
         String quotation = gui(Path.of("commercial", "QuotationEditorForm.java").toString());
         String transfer = gui("StockTransferEditorForm.java") + gui("StockTransferEditorRowCalculator.java");
 
-        for (String source : new String[]{orders, invoices, purchase, quotation, transfer}) {
+        for (String source : new String[]{orders, invoices, quotation}) {
             assertThat(source).contains("packagesPerBox()", "unitsPerPackage()")
                     .contains("multiply(unitsPerBox)");
+        }
+        // Purchases and transfers read the card through ProductPackaging (CADASTRO_POR_CAIXAS_SPEC §6).
+        for (String source : new String[]{purchase, transfer}) {
+            assertThat(source).contains("ProductPackaging.of(").contains("multiply(unitsPerBox)");
         }
     }
 

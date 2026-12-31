@@ -255,8 +255,8 @@ final class PurchaseOrdersPanel {
     void syncPoLineFromGrid(int row, int column) {
         if (row < 0 || row >= owner.poDraftLines.size()) return;
         ProductDTO product = owner.poLinesModel.getValueAt(row, 0) instanceof ProductDTO p ? p : null;
-        int unitsPerPackage = product == null ? 1 : Math.max(1, product.unitsPerPackage());
-        BigDecimal unitsPerBox = BigDecimal.valueOf(product == null ? 1L : (long) Math.max(1, product.packagesPerBox()) * unitsPerPackage);
+        int unitsPerPackage = ProductPackaging.of(product).unitsPerPackage();
+        BigDecimal unitsPerBox = BigDecimal.valueOf(ProductPackaging.of(product).unitsPerBox());
         BigDecimal units = editor.decimalAt(row, 1);
         BigDecimal packages = editor.decimalAt(row, 2).multiply(BigDecimal.valueOf(unitsPerPackage));
         BigDecimal boxes = editor.decimalAt(row, 3).multiply(unitsPerBox);
@@ -295,7 +295,7 @@ final class PurchaseOrdersPanel {
     private void refreshPackagingFactor() {
         if (poPackageEditor == null) return;
         ProductDTO p = owner.poProductCombo != null ? owner.poProductCombo.selectedProduct() : null;
-        if (p != null) poPackageEditor.setUnitsPerBox(p.unitsPerBox());
+        if (p != null) poPackageEditor.setCard(p.packagesPerBox(), p.unitsPerPackage(), p.unitsPerBox());
     }
 
     private void recomputePoTotal() {
@@ -362,7 +362,7 @@ final class PurchaseOrdersPanel {
             owner.showPurchaseNotice(FeedbackType.WARNING, "Recepção indisponível", "Só encomendas por receber podem ser recebidas.");
             return;
         }
-        PurchaseOrderReceivingDialog.show(SwingUtilities.getWindowAncestor(owner), sel, req -> operations.receivePartial(sel, req));
+        PurchaseOrderReceivingDialog.show(SwingUtilities.getWindowAncestor(owner), sel, id -> ProductPackaging.of(owner.productsList, id), req -> operations.receivePartial(sel, req));
     }
 
     public static List<ProductDTO> extractReceivedProducts(PurchaseOrderDTO order) {

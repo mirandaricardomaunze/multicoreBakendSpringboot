@@ -8,6 +8,8 @@ import { purchasesApi } from '@/api/modules/purchases';
 import type { CreatePurchaseOrderLineRequest, ProductDTO, PurchaseOrderDTO, PurchaseOrderLineDTO, PurchasesReceivePurchaseOrderRequestReceiveLine } from '@/contracts/generated';
 import { fmtDate, fmtDateTime, fmtMoney, fmtNumber } from '@/lib/format';
 import { LabelsDialog, PackageQuantityInput, ProductPicker, WarehouseSelect, round2, toNum, useCompanyId, useIsManager, useProducts, useWarehouses, uuid } from '@/components/domain/inventory';
+import { PackagingCountCell, compositionText } from '@/components/domain/packaging';
+import { compositionOf } from '@/lib/packaging';
 import { CurrencyField, EMPTY_INVOICE, SupplierInvoiceInputs, useBaseCurrency, useSuppliers, type CurrencyValue, type InvoiceValue } from './shared';
 import { purchaseOrderDetails } from '@/components/domain/documentDetails';
 import { addOrMergeLine, sumQty } from '@/components/domain/lines';
@@ -219,6 +221,7 @@ function ReceivingModal({ order, onClose, onLabels }: { order: PurchaseOrderDTO;
   const [invoice, setInvoice] = useState<InvoiceValue>(EMPTY_INVOICE);
   const set = (i: number, patch: Partial<RecvRow>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const pos = (s: string) => Math.max(0, toNum(s) ?? 0);
+  const productOf = (id: number | null | undefined) => (products.data ?? []).find((p) => p.id === id);
 
   const save = useAction(() => {
     const out: PurchasesReceivePurchaseOrderRequestReceiveLine[] = [];
@@ -261,11 +264,11 @@ function ReceivingModal({ order, onClose, onLabels }: { order: PurchaseOrderDTO;
           <tbody className="divide-y divide-hairline">
             {lines.map((l, i) => (
               <tr key={l.id ?? i}>
-                <td className="px-2 py-1">{l.productName}</td>
+                <td className="px-2 py-1">{l.productName}<div className="text-xs text-muted">{compositionText(compositionOf(productOf(l.productId)))}</div></td>
                 <td className="px-2 text-right">{fmtNumber(l.quantity)}</td>
                 <td className="px-2 text-right">{fmtNumber(l.receivedQuantity ?? 0)}</td>
                 <td className="px-2 text-right">{fmtNumber(outstanding(l))}</td>
-                <td className="px-2"><Input className="w-24 text-right" value={rows[i].good} onChange={(e) => set(i, { good: e.target.value })} /></td>
+                <td className="px-2"><PackagingCountCell label="A receber (boas)" composition={compositionOf(productOf(l.productId))} value={rows[i].good} onChange={(good) => set(i, { good })} /></td>
                 <td className="px-2"><Input className="w-24 text-right" value={rows[i].damaged} onChange={(e) => set(i, { damaged: e.target.value })} /></td>
                 <td className="px-2"><Input className="w-24 text-right" value={rows[i].missing} onChange={(e) => set(i, { missing: e.target.value })} /></td>
                 <td className="px-2"><Input value={rows[i].notes} onChange={(e) => set(i, { notes: e.target.value })} /></td>

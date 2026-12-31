@@ -1,5 +1,7 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.quantity.PackagingComposition;
+import mz.multicore.erp.gui.components.ProductPackaging;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.quantity.LogisticsLoadCalculator;
 import mz.multicore.erp.gui.components.ProductSearchComboBox;
@@ -32,9 +34,9 @@ final class StockTransferEditorRowCalculator {
     static void recalculate(DefaultTableModel model, ProductSearchComboBox productCellEditor, int row, int editedColumn) {
         if (row < 0 || row >= model.getRowCount()) return;
         ProductDTO product = productCellEditor.resolve(model.getValueAt(row, COL_PRODUCT));
-        int pkgsPerBox = product == null ? 1 : Math.max(1, product.packagesPerBox());
-        int unitsPerPkg = product == null ? 1 : Math.max(1, product.unitsPerPackage());
-        BigDecimal unitsPerBox = BigDecimal.valueOf((long) pkgsPerBox * unitsPerPkg);
+        PackagingComposition card = ProductPackaging.of(product);
+        int unitsPerPkg = card.unitsPerPackage();
+        BigDecimal unitsPerBox = BigDecimal.valueOf(card.unitsPerBox());
 
         BigDecimal quantity;
         if (editedColumn == COL_PACKAGES) {

@@ -1,6 +1,8 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.quantity.PackagingComposition;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
+import mz.multicore.erp.gui.components.PackagingBreakdown;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.MoneyField;
@@ -25,6 +27,7 @@ import javax.swing.JTable;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
@@ -33,6 +36,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Canonical dialog for physical verification and receipt of supplier orders.
@@ -50,6 +54,12 @@ public class PurchaseOrderReceivingDialog {
     public static final int COL_NOTES = 7;
 
     public static void show(Window parent, PurchaseOrderDTO order, Consumer<ReceivePurchaseOrderRequest> onConfirm) {
+        show(parent, order, productId -> PackagingComposition.of(1, 1), onConfirm);
+    }
+
+    /** With each product's box composition, so the goods received also read in boxes (CADASTRO_POR_CAIXAS_SPEC §6). */
+    public static void show(Window parent, PurchaseOrderDTO order, Function<Long, PackagingComposition> compositionOf,
+                            Consumer<ReceivePurchaseOrderRequest> onConfirm) {
         if (order == null || order.lines() == null || order.lines().isEmpty()) return;
 
         JPanel content = new JPanel(new BorderLayout(0, 12));
@@ -117,12 +127,21 @@ public class PurchaseOrderReceivingDialog {
         table.getColumnModel().getColumn(COL_ORDERED).setCellRenderer(TableCellRenderers.quantity());
         table.getColumnModel().getColumn(COL_RECEIVED).setCellRenderer(TableCellRenderers.quantity());
         table.getColumnModel().getColumn(COL_OUTSTANDING).setCellRenderer(TableCellRenderers.quantity());
-        table.getColumnModel().getColumn(COL_TO_RECEIVE).setCellRenderer(TableCellRenderers.quantity());
+        table.getColumnModel().getColumn(COL_TO_RECEIVE).setCellRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+            private final javax.swing.table.TableCellRenderer units = TableCellRenderers.quantity();
+            @Override public Component getTableCellRendererComponent(JTable t, Object value, boolean selected, boolean focus, int row, int column) {
+                Component cell = units.getTableCellRendererComponent(t, value, selected, focus, row, column);
+                String boxes = PackagingBreakdown.of(value instanceof BigDecimal units ? units : null,
+                        compositionOf.apply(lines.get(t.convertRowIndexToModel(row)).productId()));
+                if (cell instanceof JLabel label && !boxes.isEmpty()) label.setText(label.getText() + " · " + boxes);
+                return cell;
+            }
+        });
         table.getColumnModel().getColumn(COL_DAMAGED).setCellRenderer(TableCellRenderers.quantity());
         table.getColumnModel().getColumn(COL_MISSING).setCellRenderer(TableCellRenderers.quantity());
 
         table.getColumnModel().getColumn(COL_PRODUCT).setPreferredWidth(200);
-        table.getColumnModel().getColumn(COL_TO_RECEIVE).setPreferredWidth(120);
+        table.getColumnModel().getColumn(COL_TO_RECEIVE).setPreferredWidth(220);
         table.getColumnModel().getColumn(COL_DAMAGED).setPreferredWidth(100);
         table.getColumnModel().getColumn(COL_MISSING).setPreferredWidth(110);
         table.getColumnModel().getColumn(COL_NOTES).setPreferredWidth(160);

@@ -111,7 +111,7 @@ final class PurchaseMetadataCoordinator {
         if (owner.purchasePackageEditor == null || owner.productCombo == null) return;
         ProductDTO product = owner.productCombo.selectedProduct();
         if (product != null) {
-            owner.purchasePackageEditor.setPackaging(product.packagesPerBox(), product.unitsPerPackage());
+            owner.purchasePackageEditor.setCard(product.packagesPerBox(), product.unitsPerPackage(), product.unitsPerBox());
         }
     }
 

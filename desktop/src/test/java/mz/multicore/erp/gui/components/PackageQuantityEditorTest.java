@@ -26,6 +26,23 @@ class PackageQuantityEditorTest {
     }
 
     @Test
+    void theCompositionOfTheCardIsShownAndOlderCardsReadAsUnitsPerBox() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            PackageQuantityEditor editor = new PackageQuantityEditor();
+            editor.setCard(6, 12, 72);
+            assertEquals("6 emb/cx × 12 un/emb = 72 un/cx", editor.compositionCaption().getText());
+            editor.boxesField().setText("10");
+            editor.packagesField().setText("2");
+            editor.looseUnitsField().setText("5");
+            assertEquals("749", editor.totalField().getText());
+
+            editor.setCard(1, 1, 24);
+            assertEquals("24 emb/cx × 1 un/emb = 24 un/cx", editor.compositionCaption().getText());
+            assertEquals(24, editor.unitsPerBox());
+        });
+    }
+
+    @Test
     void resetRemovesResidualLooseUnits() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             PackageQuantityEditor editor = new PackageQuantityEditor();
