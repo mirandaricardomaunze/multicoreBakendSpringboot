@@ -5150,6 +5150,22 @@ export interface RegisterMovementRequest {
   idempotencyKey?: string | null;
 }
 
+/** mz/multicore/erp/modules/inventory/dto/RegisterPackagedEntryRequest.java */
+export interface RegisterPackagedEntryRequest {
+  productId?: number | null;
+  warehouseId?: number | null;
+  boxes: number;
+  packagesPerBox: number;
+  unitsPerPackage: number;
+  loosePackages: number;
+  looseUnits: number;
+  batchNumber?: string | null;
+  serialNumber?: string | null;
+  description?: string | null;
+  expirationDate?: string | null;
+  idempotencyKey?: string | null;
+}
+
 /** mz/multicore/erp/modules/comercial/dto/RegisterSiteReturnRequest.java */
 export interface RegisterSiteReturnRequest {
   reason?: string | null;

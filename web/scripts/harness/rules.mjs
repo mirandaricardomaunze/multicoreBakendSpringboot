@@ -375,5 +375,18 @@ export const RULES = [
       }
     },
   },
+  {
+    id: 'CX-UI-01', spec: '../docs/CADASTRO_POR_CAIXAS_SPEC.md', title: 'Entradas de stock por caixas usam PackagingQuantityFields e deixam a conta ao servidor',
+    check({ files, report }) {
+      const entries = { 'pages/stock/LevelsTab.tsx': 'registerPackagedEntry(' };
+      for (const [rel, call] of Object.entries(entries)) {
+        const f = files.find((file) => file.rel === rel);
+        if (!f) { report(this, { rel }, 1, 'ecrã de entrada em falta: actualizar a regra CX-UI-01'); continue; }
+        if (!f.text.includes('<PackagingQuantityFields')) report(this, f, 1, 'entrada de stock sem <PackagingQuantityFields> (SPEC §6)');
+        if (!f.text.includes(call)) report(this, f, 1, `entrada de stock sem ${call}: o servidor calcula e valida o total`);
+        for (const m of f.text.matchAll(/\*\s*upb\b|\bupb\s*\*/g)) report(this, f, lineAt(f, m.index), 'conta de caixas feita no ecrã: usar lib/packaging.ts');
+      }
+    },
+  },
   ...LANDING_RULES,
 ];

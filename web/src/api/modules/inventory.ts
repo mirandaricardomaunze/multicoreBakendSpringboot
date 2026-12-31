@@ -1,7 +1,7 @@
 /** Espelha desktop/client/InventoryApiClient.java (+ PrintApiClient usado no ecrã de stock). */
 import { http } from '@/api/http';
 import type {
-  CreateStockAdjustmentRequest, PageResponse, ProductBatchDTO, RegisterMovementRequest, StockAlertDTO, StockDTO,
+  CreateStockAdjustmentRequest, PageResponse, ProductBatchDTO, RegisterMovementRequest, RegisterPackagedEntryRequest, StockAlertDTO, StockDTO,
   StockMovementDTO, StockValuationDTO, TableExportRequest,
 } from '@/contracts/generated';
 import { warehousesApi } from './warehouses';
@@ -21,6 +21,8 @@ export const inventoryApi = {
   getMovementsPageByCompany: (companyId: number, page: number, size: number) =>
     http.get<PageResponse<StockMovementDTO>>('/api/inventory/movements/page', { query: { companyId, page, size } }),
   registerMovement: (req: RegisterMovementRequest) => http.post<StockMovementDTO>('/api/inventory/movements', req),
+  /** Stock entry by boxes (CADASTRO_POR_CAIXAS_SPEC §6): the server works out and checks the total units. */
+  registerPackagedEntry: (req: RegisterPackagedEntryRequest) => http.post<StockMovementDTO>('/api/inventory/movements/packaged', req),
   adjustStock: (req: CreateStockAdjustmentRequest) => http.post<StockMovementDTO>('/api/inventory/adjustments', req),
   findBatchesByCompany: (companyId: number) => http.get<ProductBatchDTO[]>('/api/inventory/batches', { query: { companyId } }),
   findExpiringBatches: (companyId: number, daysAhead: number) =>
