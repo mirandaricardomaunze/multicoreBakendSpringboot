@@ -7,6 +7,7 @@ import com.lowagie.text.pdf.PdfPTable;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.security.OwnDocumentsGuard;
 import mz.multicore.erp.modules.advances.AdvancePayments;
 import mz.multicore.erp.modules.comercial.model.Receipt;
 import mz.multicore.erp.modules.comercial.service.ReceiptLookup;
@@ -41,6 +42,8 @@ public class ReceiptDocumentPrintService {
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
         Receipt r = receiptLookup.find(receiptId)
                 .filter(x -> x.getCompany() != null && companyId.equals(x.getCompany().getId()))
+                // The receipt follows its invoice: a seller only prints the ones of invoices they see (PERMISSOES SPEC §7).
+                .filter(x -> OwnDocumentsGuard.scope().includes(x.getInvoice().getCreatedBy()))
                 .orElseThrow(() -> new BusinessRuleException("Recibo não encontrado."));
         boolean cancelled = "CANCELLED".equals(r.getStatus());
         boolean offset = AdvancePayments.isOffsetPayment(r.getPaymentMethod());

@@ -559,6 +559,26 @@ class SellerVisibilityHttpScenarioTest {
         assertThat(ok(send(get(scope), SELLER, null)).get("ownOnly").asBoolean()).isFalse();
     }
 
+    @Test
+    @DisplayName("VS-04: o recibo (RC) da fatura de outro Vendedor não se imprime; o da sua imprime-se")
+    void theReceiptOfAColleaguesInvoiceIsNotPrinted() throws Exception {
+        long own = receiptOf(sellAtThePos(SELLER));
+        long foreign = receiptOf(sellAtThePos(OTHER_SELLER));
+
+        assertSameAsMissing(id -> get(PRINT + "receipt/document/" + id), foreign, "Recibo não encontrado.");
+        assertPdf("receipt/document/" + foreign, ADMIN);
+        assertPdf("receipt/document/" + own, SELLER);
+    }
+
+    /** A receipt the administrator issues for the invoice, which is still the invoice creator's document. */
+    private long receiptOf(long invoiceId) throws Exception {
+        jdbc.update("update invoices set status = 'APPROVED', amount_paid = 0 where id = ?", invoiceId);
+        Long account = jdbc.queryForObject("select min(id) from treasury_accounts where company_id = ?", Long.class, companyId());
+        return ok(send(post("/api/comercial/receipts"), ADMIN, """
+                {"invoiceId":%d,"treasuryAccountId":%d,"paymentMethod":"CASH","amountPaid":1}""".formatted(invoiceId, account)))
+                .get("id").asLong();
+    }
+
     /** The message the seller gets is the one of an id that was never used, whatever the endpoint says for it. */
     private void assertAnswersLikeMissing(RequestById request, long foreignId) throws Exception {
         MvcResult missing = send(request.of(MISSING_ID), SELLER, null);
