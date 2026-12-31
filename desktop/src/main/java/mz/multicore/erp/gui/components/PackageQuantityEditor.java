@@ -8,7 +8,7 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Quantity of a document line by boxes, as in PHC (docs/CADASTRO_POR_CAIXAS_SPEC.md §6): total in units, full boxes,
+ * Quantity of a document line by boxes (docs/CADASTRO_POR_CAIXAS_SPEC.md §6): total in units, full boxes,
  * loose packages and loose units, with the product card's composition shown underneath.
  */
 public final class PackageQuantityEditor extends JPanel {

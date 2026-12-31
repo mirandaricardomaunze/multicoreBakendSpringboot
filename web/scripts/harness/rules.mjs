@@ -378,7 +378,7 @@ export const RULES = [
   {
     id: 'CX-UI-01', spec: '../docs/CADASTRO_POR_CAIXAS_SPEC.md', title: 'Entradas de stock por caixas usam PackagingQuantityFields e deixam a conta ao servidor',
     check({ files, report }) {
-      // Each stock-in screen and what it must use: the PHC fields and, for the manual entry, the server's sum.
+      // Each stock-in screen and what it must use: the box fields and, for the manual entry, the server's sum.
       const entries = {
         'pages/stock/LevelsTab.tsx': ['<PackagingQuantityFields', 'registerPackagedEntry('],
         'pages/compras/OrdersTab.tsx': ['<PackageQuantityInput', '<PackagingCountCell'],

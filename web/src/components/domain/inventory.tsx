@@ -103,7 +103,7 @@ export function WarehouseSelect({ warehouses, value, onChange, label = 'Armazém
 }
 
 /**
- * Quantity of a document line by boxes, as in PHC (CADASTRO_POR_CAIXAS_SPEC §6): the composition comes from the
+ * Quantity of a document line by boxes (CADASTRO_POR_CAIXAS_SPEC §6): the composition comes from the
  * product card (read-only here) and the total, in units, is what the line keeps. Typing the total splits it back.
  */
 export function PackageQuantityInput({ product, value, onChange, label = 'Total de unidades' }: {
