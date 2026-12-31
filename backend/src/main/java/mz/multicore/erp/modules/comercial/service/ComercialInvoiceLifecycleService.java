@@ -120,7 +120,7 @@ public class ComercialInvoiceLifecycleService {
 
     public InvoiceDTO createInvoice(CreateInvoiceRequest request) {
         CurrentUserContext.requireCompany(request.companyId());
-        PermissionGuard.requireManagerOrAdmin("emitir fatura");
+        PermissionGuard.requireSeller("emitir fatura"); // 2026-12-31: a seller invoices (SellerInvoiceLimit)
         Client client = request.clientId() != null
                 ? clientRepository.findByIdAndCompaniesId(request.clientId(), request.companyId())
                         .orElseThrow(() -> new BusinessRuleException("Cliente não encontrado."))
@@ -198,6 +198,8 @@ public class ComercialInvoiceLifecycleService {
             String approvalDesc = String.format("Fatura (rascunho #%d) para %s - Total: %s MT (Aprovação de Desconto Especial >10%%)",
                     invoice.getId(), client.getName(), invoice.getTotalAmount());
             approvalService.submitRequest("INVOICE", invoice.getId(), invoice.getTotalAmount(), approvalDesc, "MANAGER", false);
+        } else if (SellerInvoiceLimit.approverFor(invoice.getTotalAmount()).isPresent()) {
+            holdForApproval(invoice = invoiceRepository.save(invoice), client.getName());
         } else {
             invoice.setInvoiceNumber(documentNumberService.next(DocumentSeries.INVOICE));
             invoice.setStatus(InvoiceStatus.APPROVED);
@@ -287,7 +289,8 @@ public class ComercialInvoiceLifecycleService {
         invoice.setTaxAmount(quotation.getTaxAmount());
         invoice.setTotalAmount(quotation.getTotalAmount());
         invoice.setCreatedBy(CurrentUserContext.getUsername() != null ? CurrentUserContext.getUsername() : "SYSTEM");
-        invoice.setInvoiceNumber(documentNumberService.next(DocumentSeries.INVOICE));
+        boolean held = SellerInvoiceLimit.approverFor(invoice.getTotalAmount()).isPresent();
+        if (!held) invoice.setInvoiceNumber(documentNumberService.next(DocumentSeries.INVOICE));
 
         for (QuotationLine quotedLine : quotation.getLines()) {
             InvoiceLine invoiceLine = new InvoiceLine();
@@ -300,11 +303,25 @@ public class ComercialInvoiceLifecycleService {
             invoiceLine.setUnitCost(quotedLine.getProduct().getPurchasePrice());
             invoice.addLine(invoiceLine);
         }
+        if (held) {
+            holdForApproval(invoice = invoiceRepository.save(invoice), quotation.clientLabel());
+            return toDTO(invoice);
+        }
         saleStockIssuer.issue(invoice, quotation.getWarehouse(), String.format("Saída Fatura %s (Cotação %s) - Cliente %s",
                 invoice.getInvoiceNumber(), quotation.getQuotationNumber(), quotation.clientLabel()));
         invoice = invoiceRepository.save(invoice);
         publishSale(invoice, BigDecimal.ZERO, false);
         return toDTO(invoice);
+    }
+
+    /** SellerInvoiceLimit: no number and no stock-out until the approver decides (InvoiceApprovalCallback). */
+    private void holdForApproval(Invoice invoice, String clientName) {
+        invoice.setStatus(InvoiceStatus.PENDING_APPROVAL);
+        invoiceRepository.save(invoice);
+        approvalService.submitRequest("INVOICE", invoice.getId(), invoice.getTotalAmount(), String.format(
+                "Fatura (rascunho #%d) para %s - Total: %s MT%s", invoice.getId(), clientName,
+                invoice.getTotalAmount(), SellerInvoiceLimit.REASON),
+                SellerInvoiceLimit.approverFor(invoice.getTotalAmount()).orElseThrow(), false);
     }
 
     public List<InvoiceDTO> getAllInvoices() {

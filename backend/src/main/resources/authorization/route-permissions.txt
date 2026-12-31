@@ -53,7 +53,7 @@ POST /api/crm/tickets/{id}/status = crm.update
 GET /api/crm/worksheets = crm.view
 POST /api/crm/worksheets = crm.create
 PUT /api/crm/worksheets/{id} = crm.update
-POST /api/crm/worksheets/{id}/bill = invoices.create
+POST /api/crm/worksheets/{id}/bill = crm.update
 POST /api/crm/worksheets/{id}/void = crm.cancel
 GET /api/print/work-sheet/{workSheetId} = crm.update
 
@@ -87,7 +87,7 @@ POST /api/comercial/orders/{id}/approve = orders.approve
 POST /api/comercial/orders/{id}/bill = invoices.create
 POST /api/comercial/orders/{id}/cancel = orders.cancel
 GET /api/comercial/orders/{id}/events = orders.view
-POST /api/comercial/orders/{id}/fulfillment-bill = invoices.create
+POST /api/comercial/orders/{id}/fulfillment-bill = orders.update
 POST /api/comercial/orders/{id}/picking-confirm = orders.update
 GET /api/comercial/orders/{id}/picking-details = orders.view
 POST /api/comercial/orders/{id}/picking-print = orders.update
@@ -376,7 +376,7 @@ POST /api/inventory/transfers/{id}/complete-separation = stockTransfers.update
 POST /api/inventory/transfers/{id}/order = stockTransfers.update
 POST /api/inventory/transfers/{id}/receive = stockTransfers.update
 POST /api/inventory/transfers/{id}/reject = stockTransfers.approve
-POST /api/inventory/transfers/{id}/submit = stockTransfers.update
+POST /api/inventory/transfers/{id}/submit = stockTransfers.create
 GET /api/print/stock-transfer/{transferId} = stockTransfers.export
 GET /api/print/stock-transfer/{transferId}/picking = stockTransfers.export
 

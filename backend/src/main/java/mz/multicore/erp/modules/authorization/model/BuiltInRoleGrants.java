@@ -18,7 +18,10 @@ final class BuiltInRoleGrants {
     /** Own payslips, own vacations and stock counting belong to every user and are not permissions. */
     static final Set<Permission> EMPLOYEE = Set.of(new Permission(PermissionArea.SUBSCRIPTION, VIEW));
 
-    /** Sells and creates sales documents; never edits, cancels or approves (decision 2026-12-26). */
+    /**
+     * Sells and creates sales documents; never edits, cancels or approves (decision 2026-12-26). Since 2026-12-31 a
+     * seller also invoices, issues delivery guides and creates stock transfers, each decided by a manager when needed.
+     */
     static final Set<Permission> SELLER = union(EMPLOYEE,
             grant(VIEW,
                     PermissionArea.DASHBOARD, PermissionArea.CLIENTS, PermissionArea.CRM, PermissionArea.QUOTATIONS,
@@ -27,14 +30,17 @@ final class BuiltInRoleGrants {
                     PermissionArea.PROMOTIONS, PermissionArea.PRICE_LISTS, PermissionArea.POS, PermissionArea.PRODUCTS,
                     PermissionArea.INVENTORY, PermissionArea.EXPIRY, PermissionArea.BULK_STOCK,
                     PermissionArea.WEIGHBRIDGE, PermissionArea.RETURNABLES, PermissionArea.BUTCHERY,
-                    PermissionArea.RECIPES, PermissionArea.PRODUCTION_PLANS, PermissionArea.COMPANY_SETTINGS),
+                    PermissionArea.RECIPES, PermissionArea.PRODUCTION_PLANS, PermissionArea.COMPANY_SETTINGS,
+                    PermissionArea.DELIVERY_GUIDES, PermissionArea.STOCK_TRANSFERS),
             grant(CREATE,
                     PermissionArea.CLIENTS, PermissionArea.QUOTATIONS, PermissionArea.ORDERS, PermissionArea.PICKUPS,
-                    PermissionArea.POS),
+                    PermissionArea.POS, PermissionArea.INVOICES, PermissionArea.DELIVERY_GUIDES,
+                    PermissionArea.STOCK_TRANSFERS),
             // Receipts can be printed by a seller, although only management lists them.
             grant(EXPORT,
                     PermissionArea.CLIENTS, PermissionArea.QUOTATIONS, PermissionArea.ORDERS, PermissionArea.INVOICES,
-                    PermissionArea.RECEIPTS, PermissionArea.POS, PermissionArea.PRODUCTS, PermissionArea.INVENTORY));
+                    PermissionArea.RECEIPTS, PermissionArea.POS, PermissionArea.PRODUCTS, PermissionArea.INVENTORY,
+                    PermissionArea.DELIVERY_GUIDES, PermissionArea.STOCK_TRANSFERS));
 
     private static final Set<PermissionArea> ADMIN_AREAS = EnumSet.of(
             PermissionArea.PERMISSION_DENIALS, PermissionArea.ONLINE_SHOP, PermissionArea.USERS, PermissionArea.ROLES,
