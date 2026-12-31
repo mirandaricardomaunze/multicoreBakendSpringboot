@@ -1,6 +1,6 @@
 /**
- * Limites de aprovação da empresa (decisão de 2027-01-01) — ConfigApprovalLimitsPanel do desktop. O Gestor consulta;
- * só o Administrador altera, para que ninguém suba o limite do que aprova (PERMISSOES_PROFISSIONAIS_SPEC §6).
+ * The company's approval limits (decision 2027-01-01), the desktop's ApprovalLimitsPanel. A manager reads them; only
+ * the administrator changes them, so nobody raises the limit of what they approve (PERMISSOES_PROFISSIONAIS_SPEC §6).
  */
 import { useEffect, useState } from 'react';
 import { HiOutlineArrowUturnLeft, HiOutlineCheck } from 'react-icons/hi2';

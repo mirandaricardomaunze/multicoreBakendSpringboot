@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 /**
- * Configurações › Limites de Aprovação (PERMISSOES_PROFISSIONAIS_SPEC §6, decision 2027-01-01): a manager reads the
+ * The approval limits screen of the settings (PERMISSOES_PROFISSIONAIS_SPEC §6, decision 2027-01-01): a manager reads the
  * company's limits; only the administrator changes them.
  */
 class ApprovalLimitsPanelTest {

@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Configurações › Limites de Aprovação (decision 2027-01-01, PERMISSOES_PROFISSIONAIS_SPEC §6): up to the automatic
+ * The approval limits tab of the settings (decision 2027-01-01, PERMISSOES_PROFISSIONAIS_SPEC §6): up to the automatic
  * limit the approvals engine approves an order, or a seller's invoice, by itself; up to the manager's limit a manager
  * approves it, above that the administrator. A manager reads them; only the administrator changes them, so nobody raises
  * the limit of what they approve themselves. The server decides; this only hides what it would refuse.
