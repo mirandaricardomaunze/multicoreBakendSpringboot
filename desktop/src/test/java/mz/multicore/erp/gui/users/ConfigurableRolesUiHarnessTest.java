@@ -93,7 +93,7 @@ class ConfigurableRolesUiHarnessTest {
     @Test
     @DisplayName("PC-UI-02: a janela principal entrega às Configurações o cliente dos perfis")
     void mainWindowWiresTheRoles() throws Exception {
-        assertThat(source("MainFrame.java")).contains("onlineShopApiClient, companyRoleApiClient)");
+        assertThat(source("MainFrame.java")).contains("onlineShopApiClient, companyRoleApiClient, approvalApiClient)");
     }
 
     @Test
