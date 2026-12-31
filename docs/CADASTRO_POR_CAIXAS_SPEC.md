@@ -71,5 +71,17 @@ Substitui "caixas + soltas" acima onde houver diferença.
 |----|----------|-------|
 | CX-01 | Total e quantidade por caixa calculados pelo servidor; cada nível validado | `PackagedStockEntryHttpScenarioTest` |
 | CX-02 | A composição escrita fica na ficha; sem `products.update` é recusada sem mexer no stock | `PackagedStockEntryHttpScenarioTest` |
-| CX-UI-01 | Web: a introdução de stock usa `PackagingQuantityFields` e o endpoint por caixas | `web/scripts/harness/rules.mjs` |
-| CX-UI-02 | Desktop: a introdução de stock usa `PackagingEntryPanel` e o endpoint por caixas | `PackagedStockEntryUiHarnessTest` |
+| CX-UI-01 | Web: a introdução de stock usa `PackagingQuantityFields` e o endpoint por caixas; linhas de encomenda e factura de compra e transferências usam `PackageQuantityInput` (os mesmos campos, composição só de leitura); a conferência da recepção usa `PackagingCountCell` | `web/scripts/harness/rules.mjs` |
+| CX-UI-02 | Desktop: a introdução de stock usa `PackagingEntryPanel` e o endpoint por caixas; compras e transferências lêem a composição em `ProductPackaging` e a conferência da recepção mostra as caixas (`PackagingBreakdown`) | `PackagedStockEntryUiHarnessTest` |
+
+### 6.1 Compras e transferências (etapas 2 e 3)
+
+- **Linhas da encomenda de compra, factura de compra e transferências (web):** os mesmos campos do ponto 1 da §6, com a
+  composição tirada da ficha e só de leitura (a ficha muda-se na ficha ou na introdução de stock). O total em unidades
+  continua a poder ser escrito e é desdobrado em caixas, embalagens e unidades.
+- **Conferência da recepção:** na web, "A receber (boas)" escreve-se em caixas, embalagens soltas e unidades soltas, com
+  o total em unidades por baixo e a composição junto ao produto; no desktop a célula mostra o total e as caixas
+  ("749,00 · 10 cx · 2 emb · 5 un"). Danificado e falta definitiva ficam em unidades.
+- **Desktop:** a encomenda de compra deixou de perder a composição (passava a N × 1); compras e transferências lêem a
+  ficha num só sítio (`ProductPackaging`), também nas fichas antigas.
+- O servidor de compras e transferências continua a receber unidades: as quantidades destes ecrãs não mexem na ficha.

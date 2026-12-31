@@ -31,6 +31,14 @@ export const unitsPerBox = (entry: PackagingEntry): number => entry.packagesPerB
 export const totalUnits = (entry: PackagingEntry): number =>
   entry.boxes * unitsPerBox(entry) + entry.loosePackages * entry.unitsPerPackage + entry.looseUnits;
 
+/** Splits a whole number of units into full boxes and loose packages and units, as PackagingQuantity.fromTotal. */
+export function fromTotal(units: number, composition: Pick<PackagingEntry, 'packagesPerBox' | 'unitsPerPackage'>): PackagingEntry {
+  const perBox = composition.packagesPerBox * composition.unitsPerPackage;
+  const whole = Math.max(0, Math.floor(units));
+  const rest = whole % perBox;
+  return { ...composition, boxes: Math.floor(whole / perBox), loosePackages: Math.floor(rest / composition.unitsPerPackage), looseUnits: rest % composition.unitsPerPackage };
+}
+
 /** The first rule the entry breaks, with the server's own message, or null. */
 export function packagingError(entry: PackagingEntry): string | null {
   if (entry.packagesPerBox <= 0) return 'As embalagens por caixa devem ser maiores que zero.';

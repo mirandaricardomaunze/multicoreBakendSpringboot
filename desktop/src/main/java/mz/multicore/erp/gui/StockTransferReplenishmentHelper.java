@@ -4,6 +4,7 @@ import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernMessageDialog;
+import mz.multicore.erp.gui.components.ProductPackaging;
 import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
 import mz.multicore.erp.modules.inventory.dto.StockDTO;
@@ -83,9 +84,7 @@ final class StockTransferReplenishmentHelper {
             if (min != null && currentDest.compareTo(min) < 0) {
                 needed = min.subtract(currentDest);
             } else if (currentDest.compareTo(BigDecimal.ZERO) <= 0) {
-                int unitsPerBox = product.packagesPerBox() > 0 && product.unitsPerPackage() > 0
-                        ? product.packagesPerBox() * product.unitsPerPackage() : 1;
-                needed = BigDecimal.valueOf(unitsPerBox);
+                needed = BigDecimal.valueOf(ProductPackaging.of(product).unitsPerBox());
             }
 
             if (needed.compareTo(BigDecimal.ZERO) > 0) {

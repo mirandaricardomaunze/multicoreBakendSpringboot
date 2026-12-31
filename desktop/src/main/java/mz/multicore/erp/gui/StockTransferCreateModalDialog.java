@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.architecture.quantity.PackagingComposition;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
@@ -115,9 +116,9 @@ final class StockTransferCreateModalDialog {
                 } catch (Exception ignored) {}
 
                 if (product != null && qty.compareTo(BigDecimal.ZERO) > 0) {
-                    int pkgsPerBox = product.packagesPerBox() > 0 ? product.packagesPerBox() : 1;
-                    int unitsPerPkg = product.unitsPerPackage() > 0 ? product.unitsPerPackage() : 1;
-                    long unitsPerBox = (long) pkgsPerBox * unitsPerPkg;
+                    PackagingComposition card = ProductPackaging.of(product);
+                    int unitsPerPkg = card.unitsPerPackage();
+                    long unitsPerBox = card.unitsPerBox();
 
                     BigDecimal pkgs = qty.divide(BigDecimal.valueOf(unitsPerPkg), 2, RoundingMode.HALF_UP);
                     BigDecimal boxes = qty.divide(BigDecimal.valueOf(unitsPerBox), 2, RoundingMode.HALF_UP);
