@@ -18,6 +18,10 @@ import WasteTab from './WasteTab';
 import PhysicalInventoryTab from './PhysicalInventoryTab';
 import BulkTab from './BulkTab';
 import { useCompanyId, useStockLock } from './components';
+import { useIsSeller } from '@/hooks/useAccess';
+
+/** A seller sees stock levels and creates transfers (decision 2026-12-31); the rest of the stock control is management's. */
+const SELLER_TABS = ['niveis', 'transferencias'];
 
 const TABS = [
   { id: 'niveis', label: 'Níveis de Stock', icon: <HiOutlineCube /> },
@@ -31,7 +35,10 @@ const TABS = [
 ];
 
 export default function StockPage() {
-  const [tab, setTab] = useTab('niveis');
+  const [chosen, setTab] = useTab('niveis');
+  const seller = useIsSeller();
+  const tabs = seller ? TABS.filter((t) => SELLER_TABS.includes(t.id)) : TABS;
+  const tab = tabs.some((t) => t.id === chosen) ? chosen : 'niveis';
   const companyId = useCompanyId();
   const lock = useStockLock();
   const qc = useQueryClient();
@@ -54,7 +61,7 @@ export default function StockPage() {
           {lock.admin ? 'Stock trancado — os funcionários não veem quantidades. Como administrador, vê tudo.' : 'Stock trancado — quantidades visíveis apenas para administradores.'}
         </div>
       )}
-      <Tabs tabs={TABS} active={tab} onChange={setTab} />
+      <Tabs tabs={tabs} active={tab} onChange={setTab} />
       {tab === 'niveis' && <LevelsTab />}
       {tab === 'alertas' && <AlertsTab />}
       {tab === 'lotes' && <BatchesTab />}
