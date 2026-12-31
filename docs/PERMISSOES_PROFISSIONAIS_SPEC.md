@@ -172,7 +172,8 @@ Decisão do responsável de 2026-12-27: **o Vendedor vê só os documentos que c
 tudo.** Pormenores por omissão desta SPEC (o responsável pode alterá-los antes de o goal começar):
 
 1. **Documentos abrangidos:** cotações, encomendas de cliente, vendas do POS e faturas (listas, pesquisa, detalhe,
-   impressão e PDF, exportações).
+   impressão e PDF, exportações). O recibo (RC) segue a sua fatura: o Vendedor só imprime o recibo das faturas que vê
+   (decisão do responsável, 2026-12-31).
 2. **Dono:** o criador real gravado no documento (SPEC §3.1). Documentos antigos com criador `SYSTEM` ou vazio não
    aparecem ao Vendedor.
 3. **Pedido directo a um documento de outro:** responde como se não existisse ("Documento não encontrado."), para
