@@ -92,6 +92,9 @@ final class MainFrameSidebarBuilder {
             if (sectors != null) sectors.addSidebarItem(sb, SectorModules.RETURNABLES, true, navigate);
             if (sectors != null) sectors.addSidebarItem(sb, SectorModules.WEIGHBRIDGE, true, navigate);
             sb.addItem(UIHelper.icon("fas-headset", 16, UIHelper.MODULE_CRM), "CRM e Assistência", UIHelper.MODULE_CRM, () -> navigate.accept("crm"));
+            // 2026-12-31: a seller sees stock levels and creates transfers; a manager approves them.
+            sb.addSection("Stock");
+            sb.addItem(UIHelper.icon("fas-boxes", 16, UIHelper.MODULE_STOCK), "Stock e Transferências", UIHelper.MODULE_STOCK, () -> navigate.accept("stock"));
             sb.addSection("Avisos");
             sb.addItem(UIHelper.icon("fas-bell", 16, UIHelper.ACCENT_ORANGE), "Notificações", UIHelper.ACCENT_ORANGE, () -> navigate.accept("notifications"));
             return sb;

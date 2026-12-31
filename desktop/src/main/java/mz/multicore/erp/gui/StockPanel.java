@@ -156,6 +156,7 @@ public class StockPanel extends JPanel {
         if (physicalInventoryPanel != null) {
             stockTabs.addTab("Inventário Físico", UIHelper.icon("fas-clipboard-check", 16, UIHelper.APPROVED_GREEN), physicalInventoryPanel);
         }
+        SellerActions.keepTabs(stockTabs, "Níveis de Stock", "Transferências entre Armazéns");
         stockTabs.addChangeListener(e -> { if (stockTabs.getSelectedComponent() == wastePanel) wastePanel.reload(); });
         add(stockTabs, BorderLayout.CENTER);
     }
@@ -217,7 +218,8 @@ public class StockPanel extends JPanel {
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());
         card.setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
-        card.add(UIHelper.tableCardTop("Níveis de Stock", filtersRow, refreshLevelsBtn, printMenu, levelsMoreBtn, cardNewProductBtn), BorderLayout.NORTH);
+        card.add(UIHelper.tableCardTop("Níveis de Stock", filtersRow, refreshLevelsBtn, SellerActions.hidden(printMenu),
+                SellerActions.keep(levelsMoreBtn, "Ficha do Artigo"), SellerActions.hidden(cardNewProductBtn)), BorderLayout.NORTH);
 
         String[] stockCols = {"Código de Barras", "Referência", "Nome do Produto", "Negócio", "Qtd Unidades", "Qtd Caixas", "Preço", "Estado", "Validade"};
         stockModel = new DefaultTableModel(stockCols, 0) {
@@ -340,6 +342,8 @@ public class StockPanel extends JPanel {
                 .addAction("Confirmar Recepção", UIHelper.icon("fas-box-open", 14, UIHelper.APPROVED_GREEN), () -> transferActions.receiveSelectedTransfer())
                 .addAction("Registar Encomenda", UIHelper.icon("fas-clipboard-check", 14, UIHelper.ACCENT_BLUE), () -> transferActions.recordOrderForSelectedTransfer());
 
+        SellerActions.keep(transferMenu, "Editar / Consultar", "Submeter"); // 2026-12-31: a seller creates and submits
+        SellerActions.keep(transferDocuments, "Imprimir Guia (3 Vias)");
         ModernButton refreshTransfersBtn = UIHelper.createRefreshButton(this::loadTransfers);
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());
@@ -411,7 +415,7 @@ public class StockPanel extends JPanel {
         lockCoordinator.refreshStockLock();
         warehouseCoordinator.loadWarehouses();
         warehouseCoordinator.loadStocks();
-        movementsCoordinator.loadMovements();
+        if (mz.multicore.erp.desktop.session.SignedInUser.canChangeRecords()) movementsCoordinator.loadMovements(); // seller: no movements
         loadTransfers();
         batchesPanel.refresh(); alertsPanel.refresh(); categoriesPanel.refresh(); warehousesPanel.refresh();
     }

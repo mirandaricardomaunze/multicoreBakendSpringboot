@@ -187,9 +187,11 @@ final class CommercialInvoicesView {
         ActionMenuButton moreBtn = UIHelper.createActionMenuButton("Mais acções")
                 .addAction("Imprimir PDF", UIHelper.icon("fas-print", 14, UIHelper.ACCENT_BLUE), owner::printSelectedInvoice)
                 .addAction("Exportar Tabela", UIHelper.icon("fas-file-pdf", 14, UIHelper.REJECTED_RED), owner::exportInvoicesTable);
+        if (mz.multicore.erp.desktop.session.SignedInUser.isSellerOrAbove()) {
+            moreBtn.addAction("Imprimir Guia", UIHelper.icon("fas-truck", 14, UIHelper.ACCENT), owner::printSelectedGuide);
+        }
         if (mz.multicore.erp.desktop.session.SignedInUser.isManagerOrAdmin()) {
-            moreBtn.addAction("Imprimir Guia", UIHelper.icon("fas-truck", 14, UIHelper.ACCENT), owner::printSelectedGuide)
-                    .addAction("Anular Fatura", UIHelper.icon("fas-ban", 14, UIHelper.REJECTED_RED), owner::cancelSelectedInvoice)
+            moreBtn.addAction("Anular Fatura", UIHelper.icon("fas-ban", 14, UIHelper.REJECTED_RED), owner::cancelSelectedInvoice)
                     .addAction("Liquidar (RC)", UIHelper.icon("fas-money-bill-wave", 14, UIHelper.APPROVED_GREEN), owner::paySelectedInvoice);
         }
         ActionMenuButton issueBtn = UIHelper.createActionMenuButton("Emitir")
@@ -198,7 +200,7 @@ final class CommercialInvoicesView {
         issueBtn.setColors(UIHelper.APPROVED_GREEN, UIHelper.APPROVED_GREEN_HOVER);
         issueBtn.setToolTipText("Emitir uma nova fatura ou faturar uma encomenda pendente.");
 
-        if (!mz.multicore.erp.desktop.session.SignedInUser.isManagerOrAdmin()) {
+        if (!mz.multicore.erp.desktop.session.SignedInUser.isSellerOrAbove()) { // 2026-12-31: a seller invoices too
             issueBtn.setVisible(false);
         }
         JPanel invFilters = TableFilter.bar(invSearch,

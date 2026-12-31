@@ -82,7 +82,7 @@ public final class SignedInUser {
             // Levantamentos, Obras, Talho and the like was refused here, so the menu seemed to do nothing.
             return java.util.Set.of("dashboard", "pos", "comercial", "clientes", "crm", "notifications",
                     "levantamentos", "obras", "talho", "validades", "plano-producao", "agenda-encomendas",
-                    "consignacao", "vasilhame", "bascula").contains(cardName);
+                    "consignacao", "vasilhame", "bascula", "stock").contains(cardName); // stock: levels and transfers
         }
         return java.util.Set.of("dashboard", "notifications").contains(cardName);
     }

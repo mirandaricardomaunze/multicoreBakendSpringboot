@@ -5,8 +5,8 @@ import mz.multicore.erp.gui.components.ActionMenuButton;
 import mz.multicore.erp.modules.comercial.dto.QuotationDTO;
 
 /**
- * A seller creates quotations and converts them to orders, nothing else (decision 2026-12-26; the server refuses the
- * rest): marking as sent, extending, production orders and the client's decisions are not drawn, and a saved
+ * A seller creates quotations and converts them to orders or, since 2026-12-31, to invoices; nothing else (decision
+ * 2026-12-26; the server refuses the rest): marking as sent, extending, production orders and the client's decisions are not drawn, and a saved
  * quotation opens read-only.
  */
 final class QuotationSellerAccess {
@@ -18,7 +18,8 @@ final class QuotationSellerAccess {
         if (SignedInUser.canChangeRecords()) return;
         for (int i = 2; i < manage.actionCount(); i++) manage.actionAt(i).setVisible(false);
         for (int i = 0; i < decision.actionCount(); i++) {
-            if (!"Converter em Encomenda".equals(decision.actionAt(i).getText())) decision.actionAt(i).setVisible(false);
+            String action = decision.actionAt(i).getText();
+            if (!"Converter em Encomenda".equals(action) && !"Converter em Fatura".equals(action)) decision.actionAt(i).setVisible(false);
         }
     }
 

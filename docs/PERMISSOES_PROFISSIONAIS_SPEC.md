@@ -168,9 +168,23 @@ Decisões por omissão desta SPEC (o responsável pode alterá-las antes de o go
 - **Encomenda do Vendedor (2026-12-31):** a encomenda formal criada por quem não pode aprovar encomendas
   (`orders.approve`), como o Vendedor, fica sempre "Pendente de aprovação" até um Gestor decidir, seja qual for o valor;
   as regras de valor do motor de aprovações já não a aprovam sozinhas. O pedido de separação (`PICKING_REQUEST`) continua
-  sem aprovação: só reserva stock, e a fatura, que tem os seus próprios controlos, é emitida por um Gestor.
-  O Vendedor nunca factura, nunca emite guias de entrega nem transferências e nunca mexe no stock nem nas compras.
-  Teste: `SellerPermissionsHttpScenarioTest` (`aSellersOrderWaitsForAManager`, `aSellerNeverInvoicesIssuesGuidesOrMovesStock`).
+  sem aprovação: só reserva stock, e a sua fatura (depois da separação) é emitida por um Gestor (`orders.update`).
+- **Fatura, guias e transferências do Vendedor (2026-12-31):** o Vendedor factura (`invoices.create`: fatura directa,
+  encomenda aprovada, guia aprovada, cotação), emite guias de remessa (`deliveryGuides.create`) e cria e submete
+  transferências entre armazéns (`stockTransfers.create`). Os controlos:
+  - **Fatura de valor alto:** quem não pode aprovar faturas (`invoices.approve`, só Gestor e Administrador) emite sem
+    aprovação até ao limite automático do motor de aprovações (50 000 MT, total com IVA). Acima disso a fatura fica
+    "Pendente de aprovação", sem número FT e sem saída de stock, até um Gestor (até 250 000 MT) ou o Administrador
+    (acima) a aprovar; ao aprovar recebe o número e o stock sai (`SellerInvoiceLimit`, `InvoiceApprovalCallback`).
+  - **Guia de remessa:** nasce sempre "Pendente de aprovação"; aprovar, rejeitar, cancelar e registar a entrega são do
+    Gestor.
+  - **Transferência:** a submissão abre um pedido de aprovação para o Gestor; o stock só se move quando um Gestor a
+    aprova. Editar, concluir a separação, aprovar, rejeitar, cancelar e receber são do Gestor.
+  - O Vendedor continua sem anular faturas, sem notas de crédito ou débito, sem recibos, sem compras e sem mexer no
+    stock directamente (entradas, ajustes, movimentos). No ecrã vê as Guias e, em Stock, só os Níveis e as
+    Transferências.
+  Teste: `SellerPermissionsHttpScenarioTest` (`aSellersOrderWaitsForAManager`, `aSellerInvoicesAndABigInvoiceWaitsForApproval`,
+  `aSellerIssuesAGuideThatAManagerApproves`, `aSellersTransferWaitsForAManager`, `aSellerNeverApprovesOrMovesStockDirectly`).
 
 ## 7. Visibilidade do Vendedor (GOAL-025)
 
