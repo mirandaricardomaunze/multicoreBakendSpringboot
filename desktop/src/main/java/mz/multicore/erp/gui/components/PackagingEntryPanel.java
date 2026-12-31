@@ -71,6 +71,18 @@ public final class PackagingEntryPanel {
         }
     }
 
+    /** Opens a quantity in units split into full boxes and loose packages and units of the shown composition. */
+    public void fill(long units) {
+        PackagingQuantity split = PackagingQuantity.fromTotal(Math.max(0, units),
+                PackagingComposition.of(packagesPerBox(), unitsPerPackage()));
+        boxes.setText(String.valueOf(split.boxes()));
+        loosePackages.setText(String.valueOf(split.packages()));
+        looseUnits.setText(String.valueOf(split.looseUnits()));
+    }
+
+    /** The total in units; call only once {@link #error()} is empty. */
+    public long totalUnits() { return quantity().totalUnits(); }
+
     public int boxes() { return whole(boxes); }
     public int packagesPerBox() { return whole(packagesPerBox); }
     public int unitsPerPackage() { return whole(unitsPerPackage); }

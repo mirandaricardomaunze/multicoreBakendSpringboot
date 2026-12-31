@@ -1,8 +1,10 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.PackagingQuantityRenderer;
+import mz.multicore.erp.gui.components.PackagingQuantityDialog;
+import java.util.function.IntFunction;
 import mz.multicore.erp.architecture.quantity.PackagingComposition;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
-import mz.multicore.erp.gui.components.PackagingBreakdown;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.MoneyField;
@@ -27,7 +29,6 @@ import javax.swing.JTable;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
@@ -127,23 +128,15 @@ public class PurchaseOrderReceivingDialog {
         table.getColumnModel().getColumn(COL_ORDERED).setCellRenderer(TableCellRenderers.quantity());
         table.getColumnModel().getColumn(COL_RECEIVED).setCellRenderer(TableCellRenderers.quantity());
         table.getColumnModel().getColumn(COL_OUTSTANDING).setCellRenderer(TableCellRenderers.quantity());
-        table.getColumnModel().getColumn(COL_TO_RECEIVE).setCellRenderer(new javax.swing.table.DefaultTableCellRenderer() {
-            private final javax.swing.table.TableCellRenderer units = TableCellRenderers.quantity();
-            @Override public Component getTableCellRendererComponent(JTable t, Object value, boolean selected, boolean focus, int row, int column) {
-                Component cell = units.getTableCellRendererComponent(t, value, selected, focus, row, column);
-                String boxes = PackagingBreakdown.of(value instanceof BigDecimal units ? units : null,
-                        compositionOf.apply(lines.get(t.convertRowIndexToModel(row)).productId()));
-                if (cell instanceof JLabel label && !boxes.isEmpty()) label.setText(label.getText() + " · " + boxes);
-                return cell;
-            }
-        });
-        table.getColumnModel().getColumn(COL_DAMAGED).setCellRenderer(TableCellRenderers.quantity());
-        table.getColumnModel().getColumn(COL_MISSING).setCellRenderer(TableCellRenderers.quantity());
+        IntFunction<PackagingComposition> compositionOfRow = row -> compositionOf.apply(lines.get(row).productId());
+        for (int column : new int[]{COL_TO_RECEIVE, COL_DAMAGED, COL_MISSING}) {
+            table.getColumnModel().getColumn(column).setCellRenderer(new PackagingQuantityRenderer(compositionOfRow));
+        }
 
         table.getColumnModel().getColumn(COL_PRODUCT).setPreferredWidth(200);
         table.getColumnModel().getColumn(COL_TO_RECEIVE).setPreferredWidth(220);
-        table.getColumnModel().getColumn(COL_DAMAGED).setPreferredWidth(100);
-        table.getColumnModel().getColumn(COL_MISSING).setPreferredWidth(110);
+        table.getColumnModel().getColumn(COL_DAMAGED).setPreferredWidth(180);
+        table.getColumnModel().getColumn(COL_MISSING).setPreferredWidth(180);
         table.getColumnModel().getColumn(COL_NOTES).setPreferredWidth(160);
         UIHelper.ensureHeadersFit(table);
 
@@ -173,6 +166,12 @@ public class PurchaseOrderReceivingDialog {
             ShelfLabelsDialog.show(dlg.getDialog(), labelProducts);
         });
         dlg.addActionButton(printLabelsBtn);
+
+        ModernButton boxesBtn = UIHelper.createSecondaryButton("Em caixas");
+        boxesBtn.setIcon(UIHelper.icon("fas-boxes", 14, UIHelper.ACCENT_CYAN));
+        boxesBtn.setToolTipText("Escrever a quantidade da célula seleccionada em caixas, embalagens e unidades");
+        boxesBtn.addActionListener(e -> askInBoxes(dlg, table, model, lines, compositionOfRow));
+        dlg.addActionButton(boxesBtn);
 
         dlg.setOnSave(() -> {
             if (table.isEditing()) table.getCellEditor().stopCellEditing();
@@ -210,6 +209,23 @@ public class PurchaseOrderReceivingDialog {
         });
 
         dlg.showDialog();
+    }
+
+    /** The selected row's good, damaged or missing quantity typed in boxes (CADASTRO_POR_CAIXAS_SPEC §6.2). */
+    private static void askInBoxes(ModernFormDialog dlg, JTable table, DefaultTableModel model,
+                                   List<PurchaseOrderLineDTO> lines, IntFunction<PackagingComposition> compositionOfRow) {
+        if (table.isEditing()) table.getCellEditor().stopCellEditing();
+        int viewRow = table.getSelectedRow() < 0 && lines.size() == 1 ? 0 : table.getSelectedRow();
+        if (viewRow < 0) {
+            ToastManager.show(dlg.getDialog(), FeedbackType.WARNING, "Seleccione a linha a conferir em caixas.");
+            return;
+        }
+        int row = table.convertRowIndexToModel(viewRow);
+        int selected = table.convertColumnIndexToModel(Math.max(0, table.getSelectedColumn()));
+        int column = selected == COL_DAMAGED || selected == COL_MISSING ? selected : COL_TO_RECEIVE;
+        String title = column == COL_DAMAGED ? "Danificado em caixas" : column == COL_MISSING ? "Falta definitiva em caixas" : "A receber (boas) em caixas";
+        PackagingQuantityDialog.ask(dlg.getDialog(), title, lines.get(row).productName(), compositionOfRow.apply(row),
+                parseDecimal(model.getValueAt(row, column))).ifPresent(units -> model.setValueAt(BigDecimal.valueOf(units), row, column));
     }
 
     public static List<ProductDTO> extractLabelProducts(List<PurchaseOrderLineDTO> lines, DefaultTableModel model) {

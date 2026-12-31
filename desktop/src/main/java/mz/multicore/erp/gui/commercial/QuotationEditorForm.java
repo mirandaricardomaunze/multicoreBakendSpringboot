@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.gui.components.ProductPackaging;
 import mz.multicore.erp.architecture.pricing.DiscountPercent;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
@@ -289,8 +290,8 @@ final class QuotationEditorForm {
         Object cellProduct = linesModel.getValueAt(row, 0);
         ProductDTO product = QuotationEditorRowCalculator.resolveProduct(products, productCombo, cellProduct, previous.productId());
 
-        int unitsPerPackage = product == null ? 1 : Math.max(1, product.unitsPerPackage());
-        BigDecimal unitsPerBox = BigDecimal.valueOf(product == null ? 1L : (long) Math.max(1, product.packagesPerBox()) * unitsPerPackage);
+        int unitsPerPackage = ProductPackaging.of(product).unitsPerPackage();
+        BigDecimal unitsPerBox = BigDecimal.valueOf(ProductPackaging.of(product).unitsPerBox());
         BigDecimal quantity;
         if (column == 2) quantity = decimal(linesModel.getValueAt(row, 2)).multiply(BigDecimal.valueOf(unitsPerPackage));
         else if (column == 3) quantity = decimal(linesModel.getValueAt(row, 3)).multiply(unitsPerBox);

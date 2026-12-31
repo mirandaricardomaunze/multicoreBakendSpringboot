@@ -42,10 +42,12 @@ public class ProductImportService {
     static final String WHOLESALE_PRICE = "preco_grosso";
     static final String UNIT = "unidade";
     static final String DESCRIPTION = "descricao";
+    static final String PACKAGES_PER_BOX = "embalagens_por_caixa";
+    static final String UNITS_PER_PACKAGE = "unidades_por_embalagem";
 
     static final List<String> REQUIRED_COLUMNS = List.of(SKU, NAME, SALE_PRICE, VAT, CATEGORY);
     static final List<String> OPTIONAL_COLUMNS =
-            List.of(BARCODE, REFERENCE, WHOLESALE_PRICE, UNIT, DESCRIPTION);
+            List.of(BARCODE, REFERENCE, WHOLESALE_PRICE, UNIT, DESCRIPTION, PACKAGES_PER_BOX, UNITS_PER_PACKAGE);
     private static final Map<String, String> COLUMN_BY_PROPERTY = columnByProperty();
 
     private final CsvImportReader reader = new CsvImportReader();
@@ -127,13 +129,20 @@ public class ProductImportService {
         String category = requiredText(table, row, CATEGORY);
         Long categoryId = context.categories().existing(category).map(ProductCategory::getId).orElse(null);
         BigDecimal wholesalePrice = parser.parseDecimal(table.value(row, WHOLESALE_PRICE), line, WHOLESALE_PRICE);
+        Integer packagesPerBox = parser.parsePositiveWhole(table.value(row, PACKAGES_PER_BOX), line, PACKAGES_PER_BOX);
+        Integer unitsPerPackage = parser.parsePositiveWhole(table.value(row, UNITS_PER_PACKAGE), line, UNITS_PER_PACKAGE);
+        if ((packagesPerBox == null) != (unitsPerPackage == null)) {
+            throw new ImportValueException(line, packagesPerBox == null ? PACKAGES_PER_BOX : UNITS_PER_PACKAGE,
+                    "indique as embalagens por caixa e as unidades por embalagem, ou nenhuma das duas.");
+        }
+        int unitsPerBox = packagesPerBox == null ? 1 : Math.multiplyExact(packagesPerBox, unitsPerPackage);
         return new ProductLine(category, new CreateProductRequest(
                 sku,
                 parser.parseText(table.value(row, REFERENCE)),
                 parser.parseText(table.value(row, BARCODE)),
                 name,
                 salePrice,
-                null, null, 1, null, null,
+                null, null, unitsPerBox, packagesPerBox, unitsPerPackage, // §6.3: units per box always derived
                 categoryId, // null: new category, created only on confirmation
                 null, true,
                 vatRate.getId(),
@@ -194,6 +203,8 @@ public class ProductImportService {
         columns.put("reference", REFERENCE);
         columns.put("wholesalePrice", WHOLESALE_PRICE);
         columns.put("description", DESCRIPTION);
+        columns.put("packagesPerBox", PACKAGES_PER_BOX);
+        columns.put("unitsPerPackage", UNITS_PER_PACKAGE);
         return Collections.unmodifiableMap(columns); // keeps the template's column order
     }
 }

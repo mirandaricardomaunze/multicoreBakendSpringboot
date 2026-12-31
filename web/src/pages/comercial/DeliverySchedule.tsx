@@ -10,6 +10,9 @@ import { useAction, useApi } from '@/hooks/api';
 import { comercialDeliveryGuidesApi } from '@/api/modules/comercialDeliveryGuides';
 import { fmtDate, fmtNumber, today } from '@/lib/format';
 import type { DeliveryAgendaEntryDTO, DeliveryGuideDTO, VehicleDTO } from '@/contracts/generated';
+import { useProducts } from '@/components/domain/inventory';
+import { PackagingCountCell } from '@/components/domain/packaging';
+import { compositionOf } from '@/lib/packaging';
 import { toNum } from './shared';
 import { LinesTable } from './OrderDialogs';
 
@@ -198,6 +201,7 @@ export function ConfirmDeliveryModal({ guide, onClose }: { guide: DeliveryGuideD
 export function SiteReturnModal({ guide, onClose }: { guide: DeliveryGuideDTO | null; onClose: () => void }) {
   const full = useApi(['comercial', 'guides', 'detail', guide?.id], () => comercialDeliveryGuidesApi.getDeliveryGuideById(guide!.id!), { enabled: !!guide });
   const [reason, setReason] = useState('');
+  const products = useProducts();
   const [qty, setQty] = useState<Record<number, string>>({});
   useEffect(() => { if (guide) { setReason(''); setQty({}); } }, [guide]);
   const save = useAction(() => {
@@ -221,7 +225,8 @@ export function SiteReturnModal({ guide, onClose }: { guide: DeliveryGuideDTO | 
         {full.isLoading ? <Loading /> : (
           <LinesTable headers={['Produto', 'Lote', 'Entregue', 'Devolvida']}
             rows={(full.data?.lines ?? []).map((l) => [l.productName, l.batchNumber ?? '—', fmtNumber(l.quantity),
-              <Input key="q" type="number" min={0} max={l.quantity ?? undefined} step="any" className="w-28" value={qty[l.id!] ?? ''} onChange={(e) => setQty({ ...qty, [l.id!]: e.target.value })} />])} />
+              <PackagingCountCell key="q" label={`Devolvido de ${l.productName}`} composition={compositionOf(products.data?.find((p) => p.id === l.productId) ?? { unitsPerBox: l.unitsPerBox })}
+                value={qty[l.id!] ?? ''} onChange={(units) => setQty({ ...qty, [l.id!]: units })} />])} />
         )}
       </div>
     </Modal>

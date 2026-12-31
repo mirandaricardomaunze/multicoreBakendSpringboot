@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.dataimport.service;
 
+import mz.multicore.erp.modules.comercial.dto.CreateProductRequest;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
@@ -366,5 +367,30 @@ class ProductImportServiceTest {
     @Test
     void clientAndSupplierPreviewsHaveNoCategoriesToCreate() {
         assertThat(new ImportPreviewDTO(List.of(), List.of()).categoriesToCreate()).isEmpty();
+    }
+
+    /** CADASTRO_POR_CAIXAS_SPEC §6.3: the file may bring the box composition; the units per box are derived. */
+    @Test
+    void theBoxCompositionComesFromTheFile() {
+        String header = HEADER + ";embalagens_por_caixa;unidades_por_embalagem";
+        ImportPlan<ProductImportService.ProductLine> plan = service.plan(String.join("\n", header,
+                "ART-001;Arroz;350;16;Mercearia;;;;;;6;12",
+                "ART-002;Sal;20;16;Mercearia;;;;;;;").getBytes(StandardCharsets.UTF_8));
+
+        CreateProductRequest boxed = plan.lines().get(0).item().request();
+        assertThat(List.of(boxed.packagesPerBox(), boxed.unitsPerPackage(), boxed.unitsPerBox())).containsExactly(6, 12, 72);
+        CreateProductRequest single = plan.lines().get(1).item().request();
+        assertThat(single.unitsPerBox()).isEqualTo(1);
+        assertThat(single.packagesPerBox()).isNull();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"6;", ";12", "0;12", "6;1,5", "-6;12"})
+    void anIncompleteOrInvalidCompositionIsARowError(String composition) {
+        ImportPreviewDTO preview = preview(HEADER + ";embalagens_por_caixa;unidades_por_embalagem",
+                "ART-001;Arroz;350;16;Mercearia;;;;;;" + composition);
+
+        assertThat(preview.rows().get(0).status()).isEqualTo(ImportRowStatus.ERRO);
+        assertThat(preview.rows().get(0).message()).containsAnyOf("embalagens por caixa", "número inteiro maior que zero");
     }
 }

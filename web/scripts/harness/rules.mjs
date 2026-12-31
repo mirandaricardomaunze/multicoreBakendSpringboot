@@ -385,11 +385,15 @@ export const RULES = [
         'pages/compras/InvoicesTab.tsx': ['<PackageQuantityInput'],
         'pages/stock/TransfersTab.tsx': ['<PackageQuantityInput'],
         'components/domain/inventory.tsx': ['<PackagingQuantityFields'],
+        'pages/comercial/DeliverySchedule.tsx': ['<PackagingCountCell'],
       };
       for (const [rel, needs] of Object.entries(entries)) {
         const f = files.find((file) => file.rel === rel);
         if (!f) { report(this, { rel }, 1, 'ecrã de entrada em falta: actualizar a regra CX-UI-01'); continue; }
         for (const need of needs) if (!f.text.includes(need)) report(this, f, 1, `entrada de stock sem ${need} (CADASTRO_POR_CAIXAS_SPEC §6)`);
+        if (rel === 'pages/compras/OrdersTab.tsx' && (f.text.match(/<PackagingCountCell/g) ?? []).length < 3) {
+          report(this, f, 1, 'conferência da recepção: boas, danificado e falta definitiva escrevem-se em caixas (SPEC §6.2)');
+        }
         for (const m of f.text.matchAll(/\*\s*upb\b|\bupb\s*\*/g)) report(this, f, lineAt(f, m.index), 'conta de caixas feita no ecrã: usar lib/packaging.ts');
       }
     },

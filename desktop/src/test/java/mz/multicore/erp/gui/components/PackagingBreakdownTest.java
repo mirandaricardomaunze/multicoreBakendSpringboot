@@ -17,6 +17,11 @@ class PackagingBreakdownTest {
     }
 
     @Test
+    void aBoxOfUnitsOnlyShowsBoxesAndUnits() {
+        assertThat(PackagingBreakdown.of(new BigDecimal("50"), PackagingComposition.legacy(24))).isEqualTo("2 cx · 2 un");
+    }
+
+    @Test
     void fractionsAndSingleUnitCardsShowNoBreakdown() {
         assertThat(PackagingBreakdown.of(new BigDecimal("2.5"), PackagingComposition.of(6, 12))).isEmpty();
         assertThat(PackagingBreakdown.of(new BigDecimal("40"), PackagingComposition.of(1, 1))).isEmpty();

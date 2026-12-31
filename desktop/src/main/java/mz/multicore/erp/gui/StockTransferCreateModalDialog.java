@@ -194,7 +194,10 @@ final class StockTransferCreateModalDialog {
             int sel = TableFilter.selectedModelRow(linesTable);
             if (sel >= 0) linesModel.removeRow(sel);
         });
-        JPanel lineButtons = UIHelper.actionsBar(removeLineBtn, addLineBtn);
+        // Same "Em caixas" as the transfer editor: the quantity column is in units, the dialog splits it in boxes.
+        ModernButton boxesBtn = StockTransferBoxesAction.button(linesTable, row -> ProductPackaging.of(
+                linesModel.getValueAt(row, 0) instanceof ProductDTO product ? product : null));
+        JPanel lineButtons = UIHelper.actionsBar(removeLineBtn, boxesBtn, addLineBtn);
 
         linesModel.addRow(new Object[]{products.get(0), "1", "—", "—", "—", "", ""});
         originCombo.addActionListener(ev -> refreshTransferFEFO.run());

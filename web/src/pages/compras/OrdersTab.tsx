@@ -269,8 +269,8 @@ function ReceivingModal({ order, onClose, onLabels }: { order: PurchaseOrderDTO;
                 <td className="px-2 text-right">{fmtNumber(l.receivedQuantity ?? 0)}</td>
                 <td className="px-2 text-right">{fmtNumber(outstanding(l))}</td>
                 <td className="px-2"><PackagingCountCell label="A receber (boas)" composition={compositionOf(productOf(l.productId))} value={rows[i].good} onChange={(good) => set(i, { good })} /></td>
-                <td className="px-2"><Input className="w-24 text-right" value={rows[i].damaged} onChange={(e) => set(i, { damaged: e.target.value })} /></td>
-                <td className="px-2"><Input className="w-24 text-right" value={rows[i].missing} onChange={(e) => set(i, { missing: e.target.value })} /></td>
+                <td className="px-2"><PackagingCountCell label="Danificado" composition={compositionOf(productOf(l.productId))} value={rows[i].damaged} onChange={(damaged) => set(i, { damaged })} /></td>
+                <td className="px-2"><PackagingCountCell label="Falta definitiva" composition={compositionOf(productOf(l.productId))} value={rows[i].missing} onChange={(missing) => set(i, { missing })} /></td>
                 <td className="px-2"><Input value={rows[i].notes} onChange={(e) => set(i, { notes: e.target.value })} /></td>
               </tr>
             ))}

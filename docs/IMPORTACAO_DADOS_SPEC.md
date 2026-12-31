@@ -105,7 +105,11 @@ Colunas: `nome`\*, `nuit`\*, `email`, `telefone`, `morada`, `contacto`.
 ### 4.3 Artigos — chave: SKU
 
 Colunas: `sku`\*, `nome`\*, `preco_venda`\*, `iva`\*, `categoria`\*, `codigo_barras`, `referencia`,
-`preco_grosso`, `unidade`, `descricao`.
+`preco_grosso`, `unidade`, `descricao`, `embalagens_por_caixa`, `unidades_por_embalagem`.
+
+- `embalagens_por_caixa` e `unidades_por_embalagem`: a composição da caixa, números inteiros maiores que zero,
+  as duas juntas ou nenhuma (senão `ERRO`). A quantidade por caixa é sempre o produto das duas
+  ([CADASTRO_POR_CAIXAS_SPEC §6.3](CADASTRO_POR_CAIXAS_SPEC.md)); sem elas o artigo fica com 1 unidade por caixa.
 
 - `iva`: percentagem (ex.: `16`) ou código de uma taxa **já existente** na empresa. Inexistente ou
   ambígua (duas taxas com a mesma percentagem e sem código) → `ERRO`.
