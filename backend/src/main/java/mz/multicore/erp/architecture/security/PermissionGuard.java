@@ -34,6 +34,7 @@ public final class PermissionGuard {
 
     private static final Permission VIEW_COSTS = new Permission(PermissionArea.COSTS, PermissionAction.VIEW);
     private static final Permission GRANT_CREDIT = new Permission(PermissionArea.CLIENTS, PermissionAction.GRANT_CREDIT);
+    private static final Permission UPDATE_PRODUCTS = new Permission(PermissionArea.PRODUCTS, PermissionAction.UPDATE);
 
     private PermissionGuard() {
     }
@@ -93,6 +94,13 @@ public final class PermissionGuard {
     /** Giving a client a credit limit or a payment term ({@code clients.grantCredit}). */
     public static boolean mayGrantCredit() {
         return CurrentUserContext.getCurrentUser().has(GRANT_CREDIT);
+    }
+
+    /** Changing a product card ({@code products.update}), for example its box composition at a stock entry. */
+    public static void requireProductUpdate(String operation) {
+        if (!CurrentUserContext.getCurrentUser().has(UPDATE_PRODUCTS)) {
+            throw new PermissionDeniedException(operation, MANAGER_OR_ADMIN);
+        }
     }
 
     /** Refused with HTTP 403 and a message that names the operation and whom to ask. */

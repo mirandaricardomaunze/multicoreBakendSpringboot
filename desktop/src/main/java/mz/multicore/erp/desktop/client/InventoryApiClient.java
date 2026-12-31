@@ -90,6 +90,13 @@ public class InventoryApiClient {
                 .post("/api/inventory/movements", request, StockMovementDTO.class);
     }
 
+    /** Stock entry by boxes (CADASTRO_POR_CAIXAS_SPEC §6): the server works out and checks the total units. */
+    public StockMovementDTO registerPackagedEntry(
+            mz.multicore.erp.modules.inventory.dto.RegisterPackagedEntryRequest request) {
+        return clientFactory.authenticatedClient()
+                .post("/api/inventory/movements/packaged", request, StockMovementDTO.class);
+    }
+
     public StockMovementDTO adjustStock(CreateStockAdjustmentRequest request) {
         return clientFactory.authenticatedClient()
                 .post("/api/inventory/adjustments", request, StockMovementDTO.class);

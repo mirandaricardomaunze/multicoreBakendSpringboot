@@ -122,6 +122,7 @@ final class AuditActionCatalog {
             entry("WAREHOUSE_UPDATE", "Armazém: alteração"),
             entry("WAREHOUSE_STATUS", "Armazém: mudança de estado"),
             entry("PRODUCT_UPDATE", "Artigo: alteração"),
+            entry("PRODUCT_PACKAGING_UPDATE", "Artigo: composição da caixa alterada"),
             entry("PRODUCT_BASE_UNIT_SET", "Artigo: unidade base definida"),
             entry("PRODUCT_UNIT_CREATE", "Artigo: unidade de venda criada"),
             entry("PRODUCT_UNIT_UPDATE", "Artigo: unidade de venda alterada"),

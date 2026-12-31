@@ -1,16 +1,19 @@
 /** Níveis de Stock — StockPanel.buildLevelsTab, StockLevelsFilter, StockProductDetailDialog, StockBatchEntryDialog, StockReportsCoordinator. */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { HiOutlineIdentification, HiOutlinePencil, HiOutlinePlus, HiOutlinePrinter, HiOutlineTag, HiOutlineBookOpen, HiOutlineArchiveBoxArrowDown } from 'react-icons/hi2';
 import { Badge, Button, ConfirmDialog, DataTable, DetailList, Input, Modal, Select, Tabs, type Column, ActionMenu } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
+import { useIsManager } from '@/hooks/useAccess';
 import { errorText, openBlob } from '@/api/http';
 import { inventoryApi } from '@/api/modules/inventory';
 import type { ProductDTO, StockDTO } from '@/contracts/generated';
 import { fmtDate, fmtMoney, fmtNumber } from '@/lib/format';
 import { ProductFormModal } from './ProductForm';
+import { PackagingQuantityFields } from '@/components/domain/packaging';
+import { compositionOf, packagingError, totalUnits, type PackagingEntry } from '@/lib/packaging';
 import {
-  LabelsDialog, MASK, ProductPicker, WarehouseSelect, batchExpiry, batchNumber, daysUntil, toNum, useCompanyId, useProducts, useStockLock, useWarehouses, uuid,
+  LabelsDialog, MASK, ProductPicker, WarehouseSelect, batchExpiry, batchNumber, daysUntil, useCompanyId, useProducts, useStockLock, useWarehouses, uuid,
 } from './components';
 
 const stateOf = (s: StockDTO) => {
@@ -189,33 +192,31 @@ export function BatchEntryModal({ preselected, onClose }: { preselected: Product
   const warehouses = useWarehouses();
   const [productId, setProductId] = useState<number | null>(preselected?.id ?? null);
   const [warehouseId, setWarehouseId] = useState<number | null>(null);
-  const [boxes, setBoxes] = useState('0');
-  const [packs, setPacks] = useState('0');
-  const [loose, setLoose] = useState('0');
+  const [entry, setEntry] = useState<PackagingEntry>({ boxes: 0, loosePackages: 0, looseUnits: 0, ...compositionOf(preselected) });
+  const canChangeProducts = useIsManager();
   const [expiry, setExpiry] = useState('');
   const [batch, setBatch] = useState('');
   const [serial, setSerial] = useState('');
   const [desc, setDesc] = useState('Entrada de lote/validade');
   const p = products.data?.find((x) => x.id === productId) ?? null;
-  const upp = Math.max(1, p?.unitsPerPackage ?? 1), upb = Math.max(1, p?.unitsPerBox ?? 1), ppb = Math.max(1, p?.packagesPerBox ?? 1);
-  const int = (v: string) => Math.max(0, Number.parseInt(v, 10) || 0);
-  const total = int(boxes) * upb + int(packs) * upp + Math.max(0, toNum(loose) ?? 0);
+  // A product chosen later brings its own composition; the quantities typed so far stay.
+  useEffect(() => { if (p) setEntry((e) => ({ ...e, ...compositionOf(p) })); }, [p?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const total = totalUnits(entry);
   const wid = warehouseId ?? warehouses.data?.[0]?.id ?? null;
 
   const save = useAction(() => {
     if (!p || !wid) throw new Error('Seleccione o produto e o armazém.');
-    if (int(packs) >= p.packagesPerBox && p.packagesPerBox > 0) throw new Error('As embalagens soltas devem ser inferiores a uma caixa.');
-    if ((toNum(loose) ?? 0) >= p.unitsPerPackage && p.unitsPerPackage > 0) throw new Error('As unidades soltas devem ser inferiores a uma embalagem.');
-    if (total <= 0) throw new Error('Indique uma quantidade maior que zero em caixas, embalagens e/ou unidades.');
+    const invalid = packagingError(entry);
+    if (invalid) throw new Error(invalid);
     if (!expiry && p.tracksExpiry) throw new Error(`'${p.name}' é perecível. Introduza a validade.`);
     if (expiry && daysUntil(expiry) < 0) throw new Error('Não é possível dar entrada de um lote já vencido. Verifique a data de validade.');
-    return inventoryApi.registerMovement({
-      productId: p.id, warehouseId: wid, quantity: total, movementType: 'ENTRY', batchNumber: batch.trim() || null,
+    return inventoryApi.registerPackagedEntry({
+      productId: p.id, warehouseId: wid, ...entry, batchNumber: batch.trim() || null,
       serialNumber: serial.trim() || null, description: desc.trim(), expirationDate: expiry || null, idempotencyKey: `MOVEMENT-${uuid()}`,
     });
   }, {
     success: () => `Entrada de ${fmtNumber(total)} un de «${p?.name}» registada em ${warehouses.data?.find((w) => w.id === wid)?.name ?? ''}.`,
-    invalidate: [['inventory'], ['stock']], onSuccess: onClose,
+    invalidate: [['inventory'], ['stock'], ['products']], onSuccess: onClose,
   });
   return (
     <Modal open onClose={onClose} title="Adicionar Lote / Validade" size="md"
@@ -224,12 +225,7 @@ export function BatchEntryModal({ preselected, onClose }: { preselected: Product
       <div className="form-flow">
         <ProductPicker products={products.data ?? []} value={productId} onChange={(x) => setProductId(x?.id ?? null)} label="Produto" required />
         <WarehouseSelect warehouses={warehouses.data ?? []} value={wid} onChange={setWarehouseId} required />
-        <div className="form-flow">
-          <Input label="Nº de Caixas" inputMode="numeric" value={boxes} onChange={(e) => setBoxes(e.target.value)} />
-          <Input label="Embalagens soltas" inputMode="numeric" value={packs} onChange={(e) => setPacks(e.target.value)} />
-          <Input label="Unidades soltas" inputMode="decimal" value={loose} onChange={(e) => setLoose(e.target.value)} />
-        </div>
-        <p className="text-xs text-muted">Composição da caixa: {ppb} emb/cx × {upp} un/emb = {upb} un/cx · <b>Total: {fmtNumber(total)} unidades</b></p>
+        <PackagingQuantityFields value={entry} onChange={setEntry} compositionEditable={canChangeProducts} />
         <div className="form-flow">
           <Input label="Validade" type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} hint={p?.tracksExpiry ? 'Obrigatória (perecível)' : 'Opcional'} />
           <Input label="Nº Lote" placeholder="Gerado se vazio" value={batch} onChange={(e) => setBatch(e.target.value)} />

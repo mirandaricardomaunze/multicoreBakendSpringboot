@@ -342,6 +342,7 @@ PATCH /api/inventory/warehouses/{id}/active = inventory.update
 POST /api/inventory/adjustments = stockMovements.create
 GET /api/inventory/movements = stockMovements.view
 POST /api/inventory/movements = stockMovements.create
+POST /api/inventory/movements/packaged = stockMovements.create
 GET /api/inventory/movements/page = stockMovements.view
 GET /api/print/inventory = stockMovements.export
 

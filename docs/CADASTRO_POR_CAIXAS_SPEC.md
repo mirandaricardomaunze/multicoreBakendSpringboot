@@ -47,3 +47,29 @@ nem no IVA. O POS mantém-se por unidade (não é tocado).
 - Não converter o stock interno para caixas nem guardar caixas como unidade. A caixa é derivada.
 - Não tocar na recepção de compras (`ComprasPanel`) nesta iteração — fica em unidades por agora.
 - Não permitir caixas fracionadas (nº de caixas é inteiro; fracções entram como unidades soltas).
+
+## 6. Entrada por caixas: caixas, embalagens e unidades (decisão do responsável, 2026-12-31)
+
+Substitui "caixas + soltas" acima onde houver diferença.
+
+1. **Campos, iguais em todos os ecrãs que dão entrada de stock (web e desktop):** Caixas, Embalagens por caixa,
+   Unidades por embalagem, Quantidade por caixa (calculada), Embalagens soltas, Unidades soltas e Total de unidades
+   (calculado). As soltas servem para uma caixa incompleta e são opcionais.
+2. **Regra única:** quantidade por caixa = embalagens por caixa × unidades por embalagem, nunca escrita à mão.
+   Total = caixas × quantidade por caixa + embalagens soltas × unidades por embalagem + unidades soltas. As embalagens
+   soltas são menos que uma caixa e as unidades soltas menos que uma embalagem; a composição e o total são maiores que
+   zero. O servidor valida e calcula (`PackagingComposition`, `PackagingQuantity`); o ecrã só mostra a conta.
+3. **Ficha do artigo:** os campos da composição vêm preenchidos do artigo. Mudá-los na entrada actualiza a ficha, só
+   para quem pode alterar artigos (`products.update`); sem essa permissão a entrada com outra composição é recusada e o
+   stock não muda. A mudança fica na auditoria (`PRODUCT_PACKAGING_UPDATE`).
+4. **Stock em unidades:** o movimento guarda o total de unidades, como antes.
+5. **Etapas:** (1) introdução de stock — `POST /api/inventory/movements/packaged`; (2) compras: linhas da encomenda,
+   recepção e factura de compra; (3) transferências. A contagem física e a medição a granel ficam em unidades; as vendas
+   não mudam.
+
+| ID | Critério | Teste |
+|----|----------|-------|
+| CX-01 | Total e quantidade por caixa calculados pelo servidor; cada nível validado | `PackagedStockEntryHttpScenarioTest` |
+| CX-02 | A composição escrita fica na ficha; sem `products.update` é recusada sem mexer no stock | `PackagedStockEntryHttpScenarioTest` |
+| CX-UI-01 | Web: a introdução de stock usa `PackagingQuantityFields` e o endpoint por caixas | `web/scripts/harness/rules.mjs` |
+| CX-UI-02 | Desktop: a introdução de stock usa `PackagingEntryPanel` e o endpoint por caixas | `PackagedStockEntryUiHarnessTest` |
