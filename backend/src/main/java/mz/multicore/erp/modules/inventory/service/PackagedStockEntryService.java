@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 
 /**
- * Stock entry by boxes, as in PHC (docs/CADASTRO_POR_CAIXAS_SPEC.md §6). The units per box are always packages per
+ * Stock entry by boxes (docs/CADASTRO_POR_CAIXAS_SPEC.md §6). The units per box are always packages per
  * box × units per package; the total units come from the boxes and the loose packages and units, each level checked.
  * The stock itself stays in units, recorded as an ordinary entry movement.
  */
