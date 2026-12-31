@@ -61,6 +61,7 @@ class ReceiptPrintServiceTest {
         // The service resolves the company from the context. Outside an HTTP request there is no context, so it
         // is declared explicitly; before, the test passed because the context assumed company 1 on its own.
         CurrentUserContext.setCurrentCompanyId(1L);
+        CurrentUserContext.setCurrentUser("admin", "ADMIN");
         InvoiceRepository invoices = mock(InvoiceRepository.class);
         PaymentEntryRepository payments = mock(PaymentEntryRepository.class);
         DocumentConfigService config = mock(DocumentConfigService.class);

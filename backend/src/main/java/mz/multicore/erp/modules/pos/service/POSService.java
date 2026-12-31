@@ -136,10 +136,11 @@ public class POSService {
             ApplicationEventPublisher eventPublisher, StoreVoucherRepository storeVoucherRepository,
             InvoiceNoteLookup noteLookup, InvoiceNoteCommandService noteCommands,
             OrderCommandService orderCommands, ShiftReconciliationRepository shiftReconciliationRepository) {
+        TillVisibility visibility = new TillVisibility(tillSessionRepository, shiftReconciliationRepository);
         PosSessionAndShiftService sss = new PosSessionAndShiftService(
-                tillSessionRepository, tillMovementRepository, shiftReconciliationRepository, auditLogService, null);
-        PosZReportCalculator zrc = new PosZReportCalculator(
-                tillSessionRepository, tillMovementRepository, paymentEntryRepository, shiftReconciliationRepository, sss);
+                tillSessionRepository, tillMovementRepository, shiftReconciliationRepository, auditLogService, null, visibility);
+        PosZReportCalculator zrc = new PosZReportCalculator(tillSessionRepository, tillMovementRepository,
+                paymentEntryRepository, shiftReconciliationRepository, sss, visibility);
         PosReturnAndVoucherService rvs = new PosReturnAndVoucherService(
                 invoiceCommands, noteLookup, noteCommands, creditNoteService, storeVoucherRepository,
                 tillMovementRepository, financeService, auditLogService, sss, eventPublisher);
@@ -203,8 +204,7 @@ public class POSService {
     public TillSession closeSession(Long sessionId, BigDecimal closingBalanceReal, Long depositAccountId, String notes, String cashBreakdownJson) {
         PermissionGuard.requireSeller("fechar sessão de caixa");
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
-        TillSession session = tillSessionRepository.lockByIdAndCompanyId(sessionId, companyId)
-                .orElseThrow(() -> new BusinessRuleException("Sessão de caixa não encontrada."));
+        TillSession session = sessionAndShiftService.lockSession(sessionId);
         sessionAndShiftService.requireOwnOperatorForSeller(session.getCurrentOperator() != null
                 ? session.getCurrentOperator() : session.getOperator());
 

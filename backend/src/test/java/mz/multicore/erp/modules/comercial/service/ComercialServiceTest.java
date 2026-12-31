@@ -560,7 +560,7 @@ class ComercialServiceTest {
 
     @Test // OE-SEP-03
     void updateOrder_emSeparacao_vendedorNaoAltera() {
-        separatedOrder("IN_SEPARATION", new BigDecimal("2"), BigDecimal.ZERO);
+        separatedOrder("IN_SEPARATION", new BigDecimal("2"), BigDecimal.ZERO).setCreatedBy("vendedor");
         CurrentUserContext.setCurrentUser("vendedor", "SELLER");
 
         BusinessRuleException error = assertThrows(BusinessRuleException.class,

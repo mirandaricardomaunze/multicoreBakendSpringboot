@@ -1,6 +1,7 @@
 package mz.multicore.erp.modules.comercial.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
+import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.comercial.model.DeliveryGuide;
 import mz.multicore.erp.modules.comercial.model.Invoice;
 import mz.multicore.erp.modules.comercial.model.Order;
@@ -10,6 +11,7 @@ import mz.multicore.erp.modules.comercial.repository.DeliveryGuideRepository;
 import mz.multicore.erp.modules.comercial.repository.OrderRepository;
 import mz.multicore.erp.modules.comercial.repository.QuotationRepository;
 import mz.multicore.erp.modules.company.model.Company;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +34,11 @@ class OrderLookupTest {
     private final QuotationRepository quotations = mock(QuotationRepository.class);
     private final DeliveryGuideRepository guides = mock(DeliveryGuideRepository.class);
     private final OrderLookup lookup = new OrderLookup(orders, quotations, guides);
+
+    @AfterEach
+    void clearUser() {
+        CurrentUserContext.clear();
+    }
 
     private static Company company(long id) {
         Company c = new Company();
@@ -141,6 +148,8 @@ class OrderLookupTest {
         OrderCommandService commands = new OrderCommandService(orders, quotations);
         Quotation q = new Quotation();
         q.setStatus(QuotationStatus.SENT);
+        q.setCreatedBy("caixa");
+        CurrentUserContext.setCurrentUser("caixa", "SELLER");
         Invoice invoice = new Invoice();
         invoice.setId(77L);
         invoice.setInvoiceNumber("FT 1/2026");
@@ -156,11 +165,27 @@ class OrderLookupTest {
         verify(quotations).save(q);
     }
 
+    @Test // VS-02
+    void markQuotationConvertedByPos_quotationOfAnotherSeller_isLeftUntouched() {
+        OrderCommandService commands = new OrderCommandService(orders, quotations);
+        Quotation foreign = new Quotation();
+        foreign.setStatus(QuotationStatus.DRAFT);
+        foreign.setCreatedBy("maria");
+        CurrentUserContext.setCurrentUser("caixa", "SELLER");
+        when(quotations.findByIdAndCompanyId(3L, 5L)).thenReturn(Optional.of(foreign));
+
+        assertThat(commands.markQuotationConvertedByPos(3L, 5L, new Invoice())).isEmpty();
+        assertThat(foreign.getStatus()).isEqualTo(QuotationStatus.DRAFT);
+        verify(quotations, never()).save(foreign);
+    }
+
     @Test
     void markQuotationConvertedByPos_cotacaoJaConvertida_naoGrava() {
         OrderCommandService commands = new OrderCommandService(orders, quotations);
         Quotation q = new Quotation();
         q.setStatus(QuotationStatus.CONVERTED);
+        q.setCreatedBy("caixa");
+        CurrentUserContext.setCurrentUser("caixa", "SELLER");
         when(quotations.findByIdAndCompanyId(3L, 5L)).thenReturn(Optional.of(q));
 
         assertThat(commands.markQuotationConvertedByPos(3L, 5L, new Invoice())).isEmpty();

@@ -82,11 +82,18 @@ class PosQuotationPriceGuardTest {
         assertThrows(BusinessRuleException.class, () -> guard.requireAuthorized(sale(99L)));
     }
 
-    private void quotation(QuotationStatus status, LocalDate validUntil, Long clientId) {
+    @Test // VS-02
+    void quotationOfAnotherSeller_isAsGoodAsMissing() {
+        quotation(QuotationStatus.SENT, LocalDate.now().plusDays(5), 50L).setCreatedBy("maria");
+        assertThrows(BusinessRuleException.class, () -> guard.requireAuthorized(sale(50L)));
+    }
+
+    private Quotation quotation(QuotationStatus status, LocalDate validUntil, Long clientId) {
         Client client = new Client();
         client.setId(clientId);
         Quotation quotation = new Quotation();
         quotation.setId(300L);
+        quotation.setCreatedBy("joao");
         quotation.setStatus(status);
         quotation.setValidUntil(validUntil);
         quotation.setClient(client);
@@ -96,6 +103,7 @@ class PosQuotationPriceGuardTest {
         line.setDiscountPercentage(new BigDecimal("30"));
         quotation.getLines().add(line);
         when(orders.findQuotationWithLines(300L, 1L)).thenReturn(Optional.of(quotation));
+        return quotation;
     }
 
     /** 30% discount on the quoted product, no manager authorization. */

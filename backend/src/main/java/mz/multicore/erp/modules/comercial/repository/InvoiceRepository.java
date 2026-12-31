@@ -51,6 +51,18 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
     /** Page of the company's invoices, most recent to oldest. */
     Page<Invoice> findByCompanyIdOrderByCreatedAtDesc(Long companyId, Pageable pageable);
 
+    /** Same page, only with the invoices of one creator ({@code creator} trimmed and in lower case; empty = none). */
+    @Query("""
+            select i from Invoice i
+            where i.company.id = :companyId
+              and :creator <> '' and lower(trim(i.createdBy)) = :creator
+            order by i.createdAt desc
+            """)
+    Page<Invoice> findPageByCompanyIdAndCreator(
+            @Param("companyId") Long companyId,
+            @Param("creator") String creator,
+            Pageable pageable);
+
     /** Serialises settlement/cancellation of the same invoice and applies the tenant in the SELECT itself. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select i from Invoice i where i.id = :id and i.company.id = :companyId")
@@ -85,6 +97,24 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
             @Param("to") LocalDateTime to,
             Pageable pageable);
 
+    /** Same page, only with the sales of one creator ({@code creator} trimmed and in lower case; empty = none). */
+    @Query("""
+            select i from Invoice i
+            where i.company.id = :companyId
+              and i.salesChannel = :salesChannel
+              and :creator <> '' and lower(trim(i.createdBy)) = :creator
+              and (cast(:from as LocalDateTime) is null or i.createdAt >= :from)
+              and (cast(:to as LocalDateTime) is null or i.createdAt <= :to)
+            order by i.createdAt desc
+            """)
+    Page<Invoice> findSalesPageByCreator(
+            @Param("companyId") Long companyId,
+            @Param("salesChannel") SalesChannel salesChannel,
+            @Param("creator") String creator,
+            @Param("from") LocalDateTime from,
+            @Param("to") LocalDateTime to,
+            Pageable pageable);
+
     @Query("""
             select count(i) from Invoice i
             where i.company.id = :companyId
@@ -108,6 +138,38 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
     BigDecimal sumSalesTotal(
             @Param("companyId") Long companyId,
             @Param("salesChannel") SalesChannel salesChannel,
+            @Param("from") LocalDateTime from,
+            @Param("to") LocalDateTime to);
+
+    /** Same count, only with the sales of one creator ({@code creator} trimmed and in lower case; empty = none). */
+    @Query("""
+            select count(i) from Invoice i
+            where i.company.id = :companyId
+              and i.salesChannel = :salesChannel
+              and :creator <> '' and lower(trim(i.createdBy)) = :creator
+              and (cast(:from as LocalDateTime) is null or i.createdAt >= :from)
+              and (cast(:to as LocalDateTime) is null or i.createdAt <= :to)
+            """)
+    long countSalesByCreator(
+            @Param("companyId") Long companyId,
+            @Param("salesChannel") SalesChannel salesChannel,
+            @Param("creator") String creator,
+            @Param("from") LocalDateTime from,
+            @Param("to") LocalDateTime to);
+
+    /** Same total, only with the sales of one creator ({@code creator} trimmed and in lower case; empty = none). */
+    @Query("""
+            select coalesce(sum(i.totalAmount), 0) from Invoice i
+            where i.company.id = :companyId
+              and i.salesChannel = :salesChannel
+              and :creator <> '' and lower(trim(i.createdBy)) = :creator
+              and (cast(:from as LocalDateTime) is null or i.createdAt >= :from)
+              and (cast(:to as LocalDateTime) is null or i.createdAt <= :to)
+            """)
+    BigDecimal sumSalesTotalByCreator(
+            @Param("companyId") Long companyId,
+            @Param("salesChannel") SalesChannel salesChannel,
+            @Param("creator") String creator,
             @Param("from") LocalDateTime from,
             @Param("to") LocalDateTime to);
 

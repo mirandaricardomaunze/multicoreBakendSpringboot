@@ -1,7 +1,8 @@
 package mz.multicore.erp.modules.comercial.service;
 
-import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.security.OwnDocumentsGuard;
+import mz.multicore.erp.architecture.security.OwnDocumentsScope;
 import mz.multicore.erp.modules.comercial.dto.QuotationDTO;
 import mz.multicore.erp.modules.comercial.dto.QuotationLineDTO;
 import mz.multicore.erp.modules.comercial.model.Quotation;
@@ -16,7 +17,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Analytical queries and projection of commercial quotations to DTO.
+ * Analytical queries and projection of commercial quotations to DTO. Every read is limited to what the current user
+ * may see ({@link OwnDocumentsScope}).
  */
 @Service
 public class QuotationQueryService {
@@ -30,16 +32,20 @@ public class QuotationQueryService {
     @Transactional(readOnly = true)
     public List<QuotationDTO> findByCompany(Long companyId) {
         CurrentUserContext.requireCompany(companyId);
-        return quotationRepository.findByCompanyIdOrderByQuotationDateDesc(companyId)
-                .stream().map(this::toDTO).toList();
+        OwnDocumentsScope scope = OwnDocumentsGuard.scope();
+        return quotationRepository.findByCompanyIdOrderByQuotationDateDesc(companyId).stream()
+                .filter(q -> scope.includes(q.getCreatedBy()))
+                .map(this::toDTO)
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public List<QuotationDTO> findOpenByCompany(Long companyId) {
         CurrentUserContext.requireCompany(companyId);
         LocalDate today = LocalDate.now();
+        OwnDocumentsScope scope = OwnDocumentsGuard.scope();
         return quotationRepository.findOpenByCompanyIdWithLines(companyId).stream()
-                .filter(q -> !q.isExpired(today))
+                .filter(q -> scope.includes(q.getCreatedBy()) && !q.isExpired(today))
                 .map(this::toDTO)
                 .toList();
     }
@@ -49,10 +55,13 @@ public class QuotationQueryService {
         return toDTO(load(id));
     }
 
+    /** The quotation behind every action on it; one the user may not see is as good as missing. */
     public Quotation load(Long id) {
+        OwnDocumentsScope scope = OwnDocumentsGuard.scope();
         return quotationRepository
                 .findByIdWithLinesAndCompanyId(id, CurrentUserContext.getCurrentCompanyId())
-                .orElseThrow(() -> new BusinessRuleException("Cotação não encontrada."));
+                .filter(q -> scope.includes(q.getCreatedBy()))
+                .orElseThrow(OwnDocumentsGuard::notFound);
     }
 
     public QuotationDTO toDTO(Quotation q) {

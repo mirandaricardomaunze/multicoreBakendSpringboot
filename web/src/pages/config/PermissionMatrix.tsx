@@ -26,7 +26,7 @@ export function PermissionMatrix({ matrix, granted, base, onToggle }: Permission
         {base && <DifferenceLegend />}
       </div>
       <div className="max-h-[55vh] overflow-auto rounded-card border border-hairline">
-        {/* Seven actions do not fit a phone: the grid scrolls sideways with the area column fixed (web UI spec §5). */}
+        {/* The actions do not fit a phone: the grid scrolls sideways with the area column fixed (web UI spec §5). */}
         <table data-wide-grid className="min-w-full text-sm">
           <thead className="text-[11px] uppercase tracking-wide text-muted">
             <tr>

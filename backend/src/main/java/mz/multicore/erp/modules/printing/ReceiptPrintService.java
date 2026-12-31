@@ -50,7 +50,7 @@ public class ReceiptPrintService {
 
     @Transactional(readOnly = true)
     public byte[] render(Long invoiceId) {
-        Invoice invoice = invoiceLookup.require(invoiceId);
+        Invoice invoice = invoiceLookup.requireVisible(invoiceId);
         CurrentUserContext.requireCompany(invoice.getCompany().getId());
         DocumentColumnsDTO cols = documentConfigService.getColumns(invoice.getCompany().getId(), DocumentType.POS_RECEIPT);
         List<PaymentEntry> entries = paymentLookup.listForInvoice(invoice.getId());

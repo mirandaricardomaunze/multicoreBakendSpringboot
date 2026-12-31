@@ -7,7 +7,7 @@ import { http } from '@/api/http';
 import type {
   AppliedPromotionDTO, CashMovementRequest, ClientDTO, ClientPriceListDTO, CloseSessionRequest, DocumentPrintStatusDTO,
   InitiateMobilePaymentRequest, InvoiceDTO, MobilePaymentAvailabilityDTO, MobilePaymentResponse, MobilePaymentStatusResponse,
-  OpenSessionRequest, PageResponse, POSCatalogItemDTO, POSCheckoutRequest, PosPaymentRequest, POSReturnRequest,
+  OpenSessionRequest, PageResponse, POSCatalogItemDTO, POSCheckoutRequest, PosOwnSalesDTO, PosPaymentRequest, POSReturnRequest,
   POSReturnResultDTO, POSSalesSummaryDTO, PosSalePaymentSummaryDTO, PosSessionSummaryDTO, PosZReportDTO, ProductDTO,
   QuotationDTO, ReprintAuthorizationRequest, ResolvedPriceDTO, SensitiveDocumentType, ShiftHandoverRequest,
   ShiftReconciliationDTO, StoreVoucherDTO, TillMovementDTO, TillSessionDTO, PosPaymentAccountDTO, UnitBarcodeItemDTO,
@@ -38,6 +38,8 @@ export const posApi = {
   renderReceipt: (invoiceId: number) => http.getBlob(`/api/print/receipt/${invoiceId}`),
   renderZReport: (sessionId: number) => http.getBlob(`/api/print/pos-z-report/${sessionId}`),
   getZReport: (sessionId: number) => http.get<PosZReportDTO>(`/api/pos/sessions/${sessionId}/z-report`),
+  /** The current user's own sales since the till was opened; the Z report counts the whole till. */
+  getOwnSales: (sessionId: number) => http.get<PosOwnSalesDTO>(`/api/pos/sessions/${sessionId}/own-sales`),
   getSessionsHistory: (companyId: number) => http.get<PosSessionSummaryDTO[]>('/api/pos/sessions/history', { query: { companyId } }),
   initiateMobilePayment: (req: InitiateMobilePaymentRequest) => http.post<MobilePaymentResponse>('/api/pos/mobile-payment/initiate', req),
   getMobilePaymentStatus: (transactionId: string, companyId: number | null) =>

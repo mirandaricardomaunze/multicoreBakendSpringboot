@@ -3,6 +3,7 @@
  * Ciclo: DRAFT → SENT → ACCEPTED → CONVERTED (encomenda ou fatura) / REJECTED / CANCELLED.
  */
 import { useMemo, useState } from 'react';
+import { OwnDocumentsNotice } from '@/components/domain/OwnDocumentsNotice';
 import toast from 'react-hot-toast';
 import {
   HiOutlineArrowPath, HiOutlinePlus, HiOutlinePrinter, HiOutlinePencil, HiOutlinePaperAirplane, HiOutlineCalendarDays,
@@ -99,6 +100,7 @@ export default function QuotationsTab({ lookups }: { lookups: CommercialLookups 
     <>
       {/* The tab label already names the screen: the title stays for screen readers and its buttons join the filter bar, so the table starts higher (WEB_UI_CONSISTENCY_SPEC §5). */}
       <h2 className="sr-only">Cotações / Propostas</h2>
+      <OwnDocumentsNotice />
       <FilterBar className="mb-3" actions={<>
           <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => void list.refetch()}>Actualizar</Button>
           <Button variant="success" icon={<HiOutlinePlus />} onClick={() => setEditor({ q: null })}>Nova Cotação</Button>

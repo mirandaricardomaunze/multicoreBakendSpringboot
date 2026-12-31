@@ -31,7 +31,7 @@ class InvoiceReadServiceTest {
         InvoiceReadService service = new InvoiceReadService(repository, mock(ComercialInvoiceLifecycleService.class));
 
         assertThatThrownBy(() -> service.getInvoice(5L))
-                .isInstanceOf(BusinessRuleException.class).hasMessage("Fatura não encontrada.");
+                .isInstanceOf(BusinessRuleException.class).hasMessage("Documento não encontrado.");
         verify(repository).findByIdAndCompanyId(5L, 2L);
     }
 }

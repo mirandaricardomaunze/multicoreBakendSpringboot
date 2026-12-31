@@ -16,6 +16,7 @@ import mz.multicore.erp.modules.inventory.service.WarehouseLookup;
 import mz.multicore.erp.modules.inventory.service.InventoryService;
 import mz.multicore.erp.modules.numbering.service.DocumentNumberService;
 import mz.multicore.erp.modules.numbering.service.DocumentSeries;
+import mz.multicore.erp.modules.printing.PrintedDocumentVisibility;
 import mz.multicore.erp.modules.printing.SensitiveDocumentPrintService;
 import mz.multicore.erp.modules.printing.dto.SensitiveDocumentType;
 import mz.multicore.erp.modules.printing.model.DocumentPrintControl;
@@ -129,7 +130,8 @@ class OrderBillingAndReprintSecurityHarnessTest {
         printService = new SensitiveDocumentPrintService(
                 printControlRepository,
                 appUserService,
-                auditLogService
+                auditLogService,
+                mock(PrintedDocumentVisibility.class)
         );
     }
 
@@ -358,6 +360,7 @@ class OrderBillingAndReprintSecurityHarnessTest {
         Order order = new Order();
         order.setId(id);
         order.setOrderNumber(orderNumber);
+        order.setCreatedBy("operador.caixa");
         order.setStatus(status);
         order.setCompany(company);
         order.setClient(client);

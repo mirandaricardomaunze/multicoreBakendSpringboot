@@ -37,6 +37,7 @@ class SalesReturnServiceTest {
         creditNoteService = mock(CreditNoteService.class);
         salesReturnService = new SalesReturnService(invoiceRepository, creditNoteRepository, creditNoteService);
         CurrentUserContext.setCurrentCompanyId(1L);
+        CurrentUserContext.setCurrentUser("gerente", "MANAGER");
     }
 
     @AfterEach

@@ -37,6 +37,7 @@ class ZReportAfterHandoverTest {
     @Test
     void cardSaleByTheIncomingOperator_isInTheZReport_andCounted() {
         CurrentUserContext.setCurrentCompanyId(1L);
+        CurrentUserContext.setCurrentUser("gerente", "MANAGER");
         Company company = new Company();
         company.setId(1L);
         TillSession session = new TillSession();
@@ -59,7 +60,7 @@ class ZReportAfterHandoverTest {
                 .thenReturn(List.of(card(101L, "bruno", "300.00"), card(102L, "carla-outra-caixa", "999.00")));
 
         PosZReportDTO z = new PosZReportCalculator(sessions, mock(TillMovementRepository.class), payments, handovers,
-                mock(PosSessionAndShiftService.class)).buildZReport(7L);
+                mock(PosSessionAndShiftService.class), new TillVisibility(sessions, handovers)).buildZReport(7L);
 
         assertEquals(0, new BigDecimal("300.00").compareTo(z.cardSales()), "Venda do operador de entrada conta; a de outra caixa não.");
         assertEquals(1, z.saleCount(), "Uma venda com cartão também é uma venda.");

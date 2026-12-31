@@ -72,6 +72,7 @@ public class OrderSeparationAdjustmentService {
     public byte[] printLatest(Long orderId) {
         PermissionGuard.requireManagerOrAdmin("imprimir ajuste de separação");
         Order order = orderRepository.findById(orderId)
+                .filter(VisibleDocuments::isVisible)
                 .orElseThrow(() -> new BusinessRuleException("Encomenda não encontrada."));
         CurrentUserContext.requireCompany(order.getCompany().getId());
         int revision = adjustmentRepository.findLatestRevision(orderId);

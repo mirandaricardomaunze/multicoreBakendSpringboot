@@ -2,6 +2,8 @@ package mz.multicore.erp.modules.customorders.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.security.OwnDocumentsGuard;
+import mz.multicore.erp.architecture.security.OwnDocumentsScope;
 import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import mz.multicore.erp.modules.comercial.model.Order;
@@ -59,7 +61,9 @@ public class CustomOrderService {
         if (to.isBefore(from) || from.plusDays(62).isBefore(to)) {
             throw new BusinessRuleException("Escolha um período de até 2 meses.");
         }
-        List<Order> orders = agendaRepository.agenda(companyId, from, to);
+        OwnDocumentsScope scope = OwnDocumentsGuard.scope();
+        List<Order> orders = agendaRepository.agenda(companyId, from, to).stream()
+                .filter(order -> scope.includes(order.getCreatedBy())).toList();
         List<Long> ids = orders.stream().map(Order::getId).toList();
         Map<Long, OrderCustomization> custom = new HashMap<>();
         if (!ids.isEmpty()) customizationRepository.findByOrders(ids).forEach(c -> custom.put(c.getOrder().getId(), c));
@@ -160,6 +164,7 @@ public class CustomOrderService {
     @Transactional(readOnly = true)
     public byte[] image(Long orderId, Long companyId) {
         CurrentUserContext.requireCompany(companyId);
+        requireOrder(orderId, companyId);
         return customizationRepository.findByOrder(orderId, companyId).map(OrderCustomization::getImageData)
                 .orElseThrow(() -> new BusinessRuleException("A encomenda não tem fotografia de referência."));
     }
@@ -178,9 +183,11 @@ public class CustomOrderService {
 
     public record Sheet(Order order, OrderCustomization customization, CustomOrderDTO view) {}
 
+    /** Order of the company; one the current user may not see is as good as missing. */
     private Order requireOrder(Long orderId, Long companyId) {
-        return orderLookup.findOrderForCompany(orderId, companyId)
-                .orElseThrow(() -> new BusinessRuleException("Encomenda não encontrada."));
+        Order order = orderLookup.findOrderForCompany(orderId, companyId).orElseThrow(OwnDocumentsGuard::notFound);
+        OwnDocumentsGuard.requireVisible(order.getCreatedBy());
+        return order;
     }
 
     static byte[] decodeImage(String base64) {

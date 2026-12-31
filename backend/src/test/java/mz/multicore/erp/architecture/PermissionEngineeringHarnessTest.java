@@ -61,6 +61,13 @@ class PermissionEngineeringHarnessTest {
             SECURITY.resolve("UserSession.java"),
             EXCEPTIONS.resolve("SelfApprovalDeniedException.java"));
 
+    /** Which sales documents a user sees; the permission it asks for is covered with the permission rule. */
+    private static final List<Path> VISIBILITY_RULE = List.of(
+            SECURITY.resolve("OwnDocumentsScope.java"),
+            SECURITY.resolve("OwnDocumentsGuard.java"),
+            SECURITY.resolve("CreatorStamp.java"),
+            SECURITY.resolve("UserSession.java"));
+
     /** What a refusal is and how repeated ones are counted; publishing and storing them is framework code. */
     private static final List<Path> DENIAL_RULE = List.of(
             SOURCES.resolve(Path.of("architecture", "events", "PermissionDeniedEvent.java")),
@@ -99,6 +106,11 @@ class PermissionEngineeringHarnessTest {
     /** Storing the role in a history entry, or naming it in a message, decides nothing. */
     private static final Pattern ROLE_RECORDED = Pattern.compile(
             "\\.set\\w*Role\\(\\s*CurrentUserContext\\.getRole\\(\\)\\s*\\)|\\+\\s*CurrentUserContext\\.getRole\\(\\)");
+    /** Ways of deciding by hand who sees a sales document, which belongs to OwnDocumentsScope only. */
+    private static final Pattern VISIBILITY_DECISION = Pattern.compile(
+            "\\bisCreatedBy\\s*\\(|\\bOwnDocumentsScope\\s*\\.\\s*of\\s*\\(|\\bVIEW_ALL\\b"
+                    + "|getCreatedBy\\(\\)[^;{}\\n]*\\bgetUsername\\(\\)|\\bgetUsername\\(\\)[^;{}\\n]*getCreatedBy\\(\\)");
+    private static final Pattern VIEW_ALL_KEY = Pattern.compile("\"documents\\.viewAll\"");
     private static final Pattern MODULE_TYPE = Pattern.compile("\\bmodules\\.(\\w+\\.\\w+\\.(?:\\w+|\\*))");
     /** What other modules may know of the authorization module, besides its DTOs. */
     private static final Set<String> AUTHORIZATION_PORTS = Set.of(
@@ -155,6 +167,14 @@ class PermissionEngineeringHarnessTest {
     @DisplayName("PP-ENG-02: a regra de separação de funções não depende de Spring, HTTP nem JPA")
     void segregationRuleIsPure() {
         assertPure(SEGREGATION_RULE);
+    }
+
+    @Test
+    @DisplayName("PP-ENG-02: a regra de visibilidade do Vendedor não depende de Spring, HTTP nem JPA e recebe o utilizador")
+    void visibilityRuleIsPure() {
+        assertPure(VISIBILITY_RULE);
+        assertThat(namedTypes(read(SECURITY.resolve("OwnDocumentsScope.java")), Set.of("CurrentUserContext")))
+                .as("the rule receives the viewer; reading the current user belongs to the caller").isEmpty();
     }
 
     @Test
@@ -343,6 +363,34 @@ class PermissionEngineeringHarnessTest {
                 + "import mz.multicore.erp.modules.authorization.model.Permission;\n"
                 + "import mz.multicore.erp.modules.audit.service.AuditTrail;"))
                 .containsExactly("users.service.AppUserLookup");
+    }
+
+    @Test
+    @DisplayName("PP-ENG-03: só OwnDocumentsScope decide quem vê um documento de venda; os módulos só lhe perguntam")
+    void onlyOwnDocumentsScopeDecidesVisibility() {
+        assertThat(offendersOutsideAuthorization(PermissionEngineeringHarnessTest::visibilityDecisions))
+                .as("ask OwnDocumentsGuard.scope() instead of comparing the creator or reading documents.viewAll")
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("PP-ENG-03: o próprio harness detecta decisões de visibilidade fora da regra")
+    void scannersDetectScatteredVisibility() {
+        assertThat(visibilityDecisions("if (CreatorStamp.isCreatedBy(order.getCreatedBy(), name)) {")).isNotEmpty();
+        assertThat(visibilityDecisions("OwnDocumentsScope scope = OwnDocumentsScope.of(user);")).isNotEmpty();
+        assertThat(visibilityDecisions("new Permission(PermissionArea.DOCUMENTS, PermissionAction.VIEW_ALL)")).isNotEmpty();
+        assertThat(visibilityDecisions("boolean mine = o.getCreatedBy().equals(CurrentUserContext.getUsername());"))
+                .isNotEmpty();
+        assertThat(visibilityDecisions("guard.has(\"documents.viewAll\")")).isNotEmpty();
+        assertThat(visibilityDecisions("OwnDocumentsGuard.scope().includes(order.getCreatedBy())")).isEmpty();
+        assertThat(visibilityDecisions("audit(\"por \" + CurrentUserContext.getUsername()); o.getCreatedBy();")).isEmpty();
+    }
+
+    private static Set<String> visibilityDecisions(String source) {
+        Set<String> found = VISIBILITY_DECISION.matcher(codeOnly(source)).results().map(MatchResult::group)
+                .collect(Collectors.toCollection(TreeSet::new));
+        VIEW_ALL_KEY.matcher(source).results().map(MatchResult::group).forEach(found::add);
+        return found;
     }
 
     private static Map<String, Set<String>> offendersOutsideAuthorization(Function<String, Set<String>> scanner) {

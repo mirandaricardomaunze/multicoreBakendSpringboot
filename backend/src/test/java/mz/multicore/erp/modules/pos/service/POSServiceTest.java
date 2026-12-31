@@ -691,6 +691,7 @@ class POSServiceTest {
         Invoice invoice = new Invoice();
         invoice.setId(77L);
         invoice.setInvoiceNumber("FT 2026/77");
+        invoice.setCreatedBy(OPERATOR);
         invoice.setCompany(company);
         invoice.setClient(client(88L, "Cliente a crédito"));
         invoice.setTotalAmount(new BigDecimal("100.00"));

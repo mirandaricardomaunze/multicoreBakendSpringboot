@@ -2391,6 +2391,11 @@ export interface DocumentPrintStatusDTO {
   lastReason?: string | null;
 }
 
+/** mz/multicore/erp/modules/comercial/dto/DocumentScopeDTO.java */
+export interface DocumentScopeDTO {
+  ownOnly: boolean;
+}
+
 /** mz/multicore/erp/modules/documents/dto/DocumentTemplateDTO.java */
 export interface DocumentTemplateDTO {
   accentColor?: string | null;
@@ -4432,6 +4437,12 @@ export interface POSCheckoutRequest {
 /** mz/multicore/erp/modules/pos/dto/PosContingencyStatus.java */
 export type PosContingencyStatus = 'PENDING_SYNC' | 'SYNCED' | 'REVISION_NEEDED';
 export const PosContingencyStatusValues = ['PENDING_SYNC', 'SYNCED', 'REVISION_NEEDED'] as const;
+
+/** mz/multicore/erp/modules/pos/dto/PosOwnSalesDTO.java */
+export interface PosOwnSalesDTO {
+  totalSales?: number | null;
+  saleCount: number;
+}
 
 /** mz/multicore/erp/modules/pos/dto/PosPaymentAccountDTO.java */
 export interface PosPaymentAccountDTO {

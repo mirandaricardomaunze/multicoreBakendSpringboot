@@ -1,8 +1,5 @@
 package mz.multicore.erp.modules.printing;
 
-import mz.multicore.erp.architecture.exception.BusinessRuleException;
-import mz.multicore.erp.architecture.security.CurrentUserContext;
-import mz.multicore.erp.modules.comercial.model.Quotation;
 import mz.multicore.erp.modules.comercial.service.OrderLookup;
 import mz.multicore.erp.modules.documents.service.DocumentConfigService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,19 +30,11 @@ public class QuotationPrintService {
 
     @Transactional(readOnly = true)
     public byte[] render(Long quotationId) {
-        return a4Renderer.render(loadOwned(quotationId));
+        return a4Renderer.render(orderLookup.requireVisibleQuotation(quotationId));
     }
 
     @Transactional(readOnly = true)
     public byte[] renderThermal(Long quotationId) {
-        return thermalRenderer.render(loadOwned(quotationId));
-    }
-
-    private Quotation loadOwned(Long quotationId) {
-        Quotation quotation = orderLookup
-                .findQuotationWithLines(quotationId, CurrentUserContext.getCurrentCompanyId())
-                .orElseThrow(() -> new BusinessRuleException("Cotação não encontrada."));
-        CurrentUserContext.requireCompany(quotation.getCompany().getId());
-        return quotation;
+        return thermalRenderer.render(orderLookup.requireVisibleQuotation(quotationId));
     }
 }

@@ -6,6 +6,7 @@ import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.pricing.DiscountPercent;
 import mz.multicore.erp.architecture.pricing.LineCalculator;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.security.OwnDocumentsGuard;
 import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.modules.audit.service.AuditLogService;
 import mz.multicore.erp.modules.comercial.model.*;
@@ -233,8 +234,8 @@ public class PosCheckoutAndPaymentService {
     public Invoice registerLatePayment(Long invoiceId, PosPaymentRequest req) {
         PermissionGuard.requireSeller("registar pagamento posterior");
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
-        Invoice invoice = invoiceCommands.lockForCompany(invoiceId, companyId)
-                .orElseThrow(() -> new BusinessRuleException("Fatura não encontrada."));
+        Invoice invoice = invoiceCommands.lockForCompany(invoiceId, companyId).orElseThrow(OwnDocumentsGuard::notFound);
+        OwnDocumentsGuard.requireVisible(invoice.getCreatedBy());
         String key = req.idempotencyKey();
         String fingerprint = key == null ? null : paymentRequestFingerprint(req);
         if (key != null) {

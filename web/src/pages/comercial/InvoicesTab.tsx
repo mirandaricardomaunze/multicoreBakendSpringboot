@@ -4,6 +4,7 @@
  * mais prestações e devolução de venda (OutstandingAccountsOperationsCoordinator).
  */
 import { useMemo, useState } from 'react';
+import { OwnDocumentsNotice } from '@/components/domain/OwnDocumentsNotice';
 import toast from 'react-hot-toast';
 import {
   HiOutlineArrowPath, HiOutlinePrinter, HiOutlineTruck, HiOutlineNoSymbol, HiOutlineBanknotes, HiOutlineDocumentPlus,
@@ -99,6 +100,7 @@ export default function InvoicesTab({ lookups }: { lookups: CommercialLookups })
     <>
       {/* The tab label already names the screen: the title stays for screen readers and its buttons join the filter bar, so the table starts higher (WEB_UI_CONSISTENCY_SPEC §5). */}
       <h2 className="sr-only">Faturas Recentes</h2>
+      <OwnDocumentsNotice />
       <FilterBar className="mb-3" actions={<>
           <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => void list.refetch()}>Actualizar</Button>
           <Button variant="outline" icon={<HiOutlineDocumentArrowDown />} onClick={exportTable}>Exportar Tabela</Button>

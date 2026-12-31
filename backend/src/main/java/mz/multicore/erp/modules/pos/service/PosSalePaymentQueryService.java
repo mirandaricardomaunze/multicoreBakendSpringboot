@@ -2,6 +2,8 @@ package mz.multicore.erp.modules.pos.service;
 
 import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
+import mz.multicore.erp.architecture.security.OwnDocumentsGuard;
+import mz.multicore.erp.architecture.security.OwnDocumentsScope;
 import mz.multicore.erp.architecture.security.PermissionGuard;
 import mz.multicore.erp.modules.pos.dto.PosSalePaymentSummaryDTO;
 import mz.multicore.erp.modules.pos.model.PaymentEntry;
@@ -40,7 +42,9 @@ public class PosSalePaymentQueryService {
         if (ids.size() > MAX_INVOICES) {
             throw new BusinessRuleException("Consulte no máximo " + MAX_INVOICES + " vendas de cada vez.");
         }
-        return sumByInvoice(paymentEntryRepository.findByInvoiceCompanyIdAndInvoiceIdIn(companyId, ids));
+        OwnDocumentsScope scope = OwnDocumentsGuard.scope();
+        return sumByInvoice(paymentEntryRepository.findByInvoiceCompanyIdAndInvoiceIdIn(companyId, ids).stream()
+                .filter(entry -> scope.includes(entry.getInvoice().getCreatedBy())).toList());
     }
 
     static List<PosSalePaymentSummaryDTO> sumByInvoice(List<PaymentEntry> entries) {

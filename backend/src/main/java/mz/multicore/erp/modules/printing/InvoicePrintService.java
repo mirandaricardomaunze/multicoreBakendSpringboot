@@ -1,6 +1,5 @@
 package mz.multicore.erp.modules.printing;
 
-import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.comercial.model.Invoice;
 import mz.multicore.erp.modules.comercial.service.InvoiceLookup;
 import mz.multicore.erp.modules.documents.dto.DocumentColumnsDTO;
@@ -46,25 +45,19 @@ public class InvoicePrintService {
     /** A4 using the company's current template, also on 2nd copies of old documents (SPEC §3.3). */
     @Transactional(readOnly = true)
     public byte[] render(Long invoiceId) {
-        Invoice invoice = loadOwned(invoiceId);
+        Invoice invoice = invoiceLookup.requireVisible(invoiceId);
         return a4Renderer.render(invoice, INVOICE_COPIES, template(invoice));
     }
 
     /** Thermal receipt: from the template it only uses logo, notes and footer (SPEC §3.3). */
     @Transactional(readOnly = true)
     public byte[] renderThermal(Long invoiceId) {
-        Invoice invoice = loadOwned(invoiceId);
+        Invoice invoice = invoiceLookup.requireVisible(invoiceId);
         DocumentColumnsDTO columns = documentConfigService.getColumns(invoice.getCompany().getId(), DocumentType.COMMERCIAL);
         return thermalRenderer.render(invoice, template(invoice), columns == null ? null : columns.footer());
     }
 
     private DocumentTemplateDTO template(Invoice invoice) {
         return documentConfigService.getTemplate(invoice.getCompany().getId(), DocumentType.COMMERCIAL);
-    }
-
-    private Invoice loadOwned(Long invoiceId) {
-        Invoice invoice = invoiceLookup.require(invoiceId);
-        CurrentUserContext.requireCompany(invoice.getCompany().getId());
-        return invoice;
     }
 }

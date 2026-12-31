@@ -3,8 +3,8 @@ package mz.multicore.erp.modules.audit.service;
 import mz.multicore.erp.modules.audit.model.AuditLog;
 import mz.multicore.erp.modules.audit.repository.AuditLogRepository;
 import mz.multicore.erp.architecture.security.ApprovableDocument;
+import mz.multicore.erp.architecture.security.CreatorStamp;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
-import mz.multicore.erp.architecture.security.SegregationOfDuties;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -70,7 +70,7 @@ public class AuditLogService implements AuditTrail {
 
     private static String creatorOf(ApprovableDocument document) {
         String creator = document.getCreatedBy();
-        return SegregationOfDuties.hasRealCreator(creator) ? "Criado por " + creator.trim() : "Criador não registado";
+        return CreatorStamp.hasRealCreator(creator) ? "Criado por " + creator.trim() : "Criador não registado";
     }
 
     @Transactional

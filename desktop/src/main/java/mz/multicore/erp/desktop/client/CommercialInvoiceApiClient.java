@@ -57,6 +57,8 @@ public class CommercialInvoiceApiClient {
         return clientFactory.authenticatedClient().getGeneric(path, PageResponse.class, InvoiceDTO.class);
     }
 
+    public mz.multicore.erp.modules.comercial.dto.DocumentScopeDTO getDocumentScope() { return clientFactory.authenticatedClient().get("/api/comercial/document-scope", mz.multicore.erp.modules.comercial.dto.DocumentScopeDTO.class); }
+
     public POSSalesSummaryDTO getPOSSalesSummary(Long companyId, LocalDate from, LocalDate to) {
         String path = "/api/comercial/pos-sales/summary?companyId=" + companyId;
         if (from != null) path += "&from=" + from;

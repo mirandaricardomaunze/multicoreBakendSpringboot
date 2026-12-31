@@ -5,7 +5,7 @@ import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.POSApiClient;
 import mz.multicore.erp.gui.components.KpiCard;
 import mz.multicore.erp.gui.components.UIHelper;
-import mz.multicore.erp.modules.pos.dto.PosZReportDTO;
+import mz.multicore.erp.modules.pos.dto.PosOwnSalesDTO;
 import mz.multicore.erp.modules.pos.dto.TillSessionDTO;
 
 import javax.swing.*;
@@ -21,7 +21,7 @@ public final class SellerDashboardViewCoordinator {
 
     private SellerDashboardViewCoordinator() {}
 
-    public record SellerSnapshot(boolean cashOpen, BigDecimal sales, int saleCount,
+    public record SellerSnapshot(boolean cashOpen, BigDecimal sales, long saleCount,
                                  long pendingOrders, long openQuotations) {}
 
     public static String formatWelcome(String displayName) {
@@ -57,7 +57,7 @@ public final class SellerDashboardViewCoordinator {
                 "fas-cash-register", UIHelper.APPROVED_GREEN, "Abrir o POS", () -> onAction.accept("pos")));
         grid.add(KpiCard.createInteractiveCard("ATENDIMENTOS", salesCnt, "Vendas concluídas na sessão",
                 "fas-shopping-basket", UIHelper.ACCENT_CYAN, "Abrir o POS", () -> onAction.accept("pos")));
-        grid.add(KpiCard.createInteractiveCard("ENCOMENDAS PENDENTES", ordersVal, "Operação comercial da empresa",
+        grid.add(KpiCard.createInteractiveCard("ENCOMENDAS PENDENTES", ordersVal, "Criadas por si",
                 "fas-clipboard-list", UIHelper.ACCENT_BLUE, "Consultar encomendas", () -> onAction.accept("orders")));
         grid.add(KpiCard.createInteractiveCard("COTAÇÕES ABERTAS", quotesVal, "Propostas que exigem seguimento",
                 "fas-file-signature", UIHelper.PENDING_YELLOW, "Consultar cotações", () -> onAction.accept("quotations")));
@@ -67,11 +67,11 @@ public final class SellerDashboardViewCoordinator {
     public static SellerSnapshot loadSnapshot(ComercialApiClient comercialApiClient, POSApiClient posApiClient,
                                               Long companyId, String username) {
         Optional<TillSessionDTO> session = posApiClient.getActiveSession(username, companyId);
-        PosZReportDTO z = session.map(value -> posApiClient.getZReport(value.id())).orElse(null);
+        PosOwnSalesDTO own = session.map(value -> posApiClient.getOwnSales(value.id())).orElse(null);
         long pendingOrders = comercialApiClient.getPendingOrdersByCompany(companyId).size();
         long openQuotations = comercialApiClient.getOpenQuotationsByCompany(companyId).size();
-        return new SellerSnapshot(session.isPresent(), z == null ? BigDecimal.ZERO : z.totalSales(),
-                z == null ? 0 : z.saleCount(), pendingOrders, openQuotations);
+        return new SellerSnapshot(session.isPresent(), own == null ? BigDecimal.ZERO : own.totalSales(),
+                own == null ? 0 : own.saleCount(), pendingOrders, openQuotations);
     }
 
     public static void applySnapshot(SellerSnapshot value, JLabel salesValue, JLabel salesCount,

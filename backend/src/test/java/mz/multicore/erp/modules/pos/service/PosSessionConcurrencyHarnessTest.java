@@ -24,7 +24,10 @@ class PosSessionConcurrencyHarnessTest {
 
         String service = read("backend/src/main/java/mz/multicore/erp/modules/pos/service/POSService.java");
         int method = service.indexOf("public TillSession closeSession(Long sessionId, BigDecimal closingBalanceReal, Long depositAccountId, String notes");
-        int lock = service.indexOf("tillSessionRepository.lockByIdAndCompanyId", method);
+        // The lock goes through TillVisibility, which also hides a till the user may not see (PERMISSOES SPEC §7.4).
+        int lock = service.indexOf("sessionAndShiftService.lockSession(sessionId)", method);
+        assertThat(read("backend/src/main/java/mz/multicore/erp/modules/pos/service/TillVisibility.java"))
+                .contains("sessions.lockByIdAndCompanyId(sessionId, CurrentUserContext.requireCurrentCompanyId())");
         int statusCheck = service.indexOf("!\"OPEN\".equals(session.getStatus())", lock);
         int deposit = service.indexOf("financeService.registerTransaction", statusCheck);
         assertThat(method).isGreaterThanOrEqualTo(0);

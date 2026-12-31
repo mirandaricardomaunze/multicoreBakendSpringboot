@@ -127,7 +127,8 @@ public final class ApiRolePolicy {
             // Renewing and paying the company's subscription is the administrator's (ADMIN returned above).
             return false;
         }
-        if (matches(uri, "/api/license") || matches(uri, "/api/subscription") || matches(uri, "/api/changes")) {
+        if (matches(uri, "/api/license") || matches(uri, "/api/subscription") || matches(uri, "/api/changes")
+                || matches(uri, "/api/comercial/document-scope")) {
             return !normalized.isBlank();
         }
         if (matches(uri, "/api/dashboard") || matches(uri, "/api/crm") || matches(uri, "/api/support/tickets")) {

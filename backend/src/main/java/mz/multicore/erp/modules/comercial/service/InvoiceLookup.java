@@ -34,6 +34,11 @@ public class InvoiceLookup {
         return find(id).orElseThrow(() -> new BusinessRuleException(NOT_FOUND));
     }
 
+    /** Invoice of the active company that the current user may see; any other answers as if it did not exist. */
+    public Invoice requireVisible(Long id) {
+        return VisibleDocuments.require(find(id), Invoice::getCompany);
+    }
+
     public Optional<Invoice> find(Long id) {
         return id == null ? Optional.empty() : invoiceRepository.findById(id);
     }
@@ -41,6 +46,11 @@ public class InvoiceLookup {
     /** Company invoices created in the range [from, to] (all statuses, including cancelled). */
     public List<Invoice> listCreatedBetween(Long companyId, LocalDateTime from, LocalDateTime to) {
         return invoiceRepository.findByCompanyIdAndCreatedAtBetween(companyId, from, to);
+    }
+
+    /** POS sales the current user created in the period; an open end has no limit. */
+    public PosSalesTotals ownPosSales(Long companyId, LocalDateTime from, LocalDateTime to) {
+        return PosSalesTotals.own(invoiceRepository, companyId, from, to);
     }
 
     /** All company invoices (all statuses). */

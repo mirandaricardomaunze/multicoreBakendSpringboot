@@ -131,8 +131,7 @@ public class OrderPickingCoordinator {
     }
 
     public Order requireOrder(Long id) {
-        Order order = orderRepository.findById(id).orElseThrow(() -> new BusinessRuleException("Pedido nao encontrado."));
-        CurrentUserContext.requireCompany(order.getCompany().getId());
+        Order order = VisibleDocuments.require(orderRepository.findById(id), Order::getCompany);
         order.getLines().size();
         return order;
     }

@@ -97,7 +97,6 @@ public final class QuotationsPanel extends JPanel {
                 .addAction("Converter em Encomenda", UIHelper.icon("fas-exchange-alt", 14, UIHelper.ACCENT_BLUE), this::convert)
                 .addAction("Converter em Fatura", UIHelper.icon("fas-file-invoice-dollar", 14, UIHelper.APPROVED_GREEN), this::convertToInvoice);
         QuotationViewCoordinator.gateActions(table, model, COL_STATUS, more, decision);
-
         ModernButton peekToggleBtn = UIHelper.createSecondaryButton("");
         peekToggleBtn.setIcon(UIHelper.icon("fas-columns", 12));
         peekToggleBtn.setToolTipText("Espreitar detalhes da cotação (Espaço)");
@@ -107,7 +106,8 @@ public final class QuotationsPanel extends JPanel {
         JPanel filters = TableFilter.bar(search, TableFilter.label("Negócio:"), businessUnitCombo,
                 TableFilter.label("Estado:"), status, TableFilter.label("Data:"), periodo, peekToggleBtn);
         filters.setBorder(new EmptyBorder(0, 0, Spacing.SM, 0));
-        card.add(UIHelper.tableCardTop("Cotações", filters, UIHelper.createRefreshButton(this::refresh), more, decision, newBtn), BorderLayout.NORTH);
+        card.add(OwnDocumentsNotice.above(UIHelper.tableCardTop("Cotações", filters, UIHelper.createRefreshButton(this::refresh),
+                more, decision, newBtn), () -> apiClient == null ? null : apiClient.getDocumentScope()), BorderLayout.NORTH);
 
         UIHelper.ensureHeadersFit(table);
         TableQuickPeekController peek = TableQuickPeekController.install(table, card,

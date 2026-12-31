@@ -18,11 +18,11 @@ export default function SellerDashboard() {
   const companyId = activeCompanyId ?? 0;
   const snap = useApi(['dashboard', 'seller', username], async () => {
     const session = await posApi.getActiveSession(username ?? '', companyId);
-    const z = session?.id ? await posApi.getZReport(session.id) : null;
+    const own = session?.id ? await posApi.getOwnSales(session.id) : null;
     const [orders, quotations] = await Promise.all([
       dashboardApi.getPendingOrdersByCompany(companyId), dashboardApi.getOpenQuotationsByCompany(companyId),
     ]);
-    return { cashOpen: !!session, sales: Number(z?.totalSales ?? 0), saleCount: z?.saleCount ?? 0, pendingOrders: orders?.length ?? 0, openQuotations: quotations?.length ?? 0 };
+    return { cashOpen: !!session, sales: Number(own?.totalSales ?? 0), saleCount: own?.saleCount ?? 0, pendingOrders: orders?.length ?? 0, openQuotations: quotations?.length ?? 0 };
   });
   const s = snap.data;
   const name = displayName?.trim() || 'Vendedor';
@@ -45,7 +45,7 @@ export default function SellerDashboard() {
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {kpi('pos', 'Abrir o POS', { label: 'Vendas na sessão', value: fmtMoney(s?.sales ?? 0), hint: 'Apenas o seu caixa actual', icon: <HiOutlineCalculator />, tone: 'green' })}
         {kpi('pos', 'Abrir o POS', { label: 'Atendimentos', value: String(s?.saleCount ?? 0), hint: 'Vendas concluídas na sessão', icon: <HiOutlineShoppingBag />, tone: 'blue' })}
-        {kpi('comercial', 'Consultar encomendas', { label: 'Encomendas pendentes', value: String(s?.pendingOrders ?? 0), hint: 'Operação comercial da empresa', icon: <HiOutlineClipboardDocumentList />, tone: 'blue' })}
+        {kpi('comercial', 'Consultar encomendas', { label: 'Encomendas pendentes', value: String(s?.pendingOrders ?? 0), hint: 'Criadas por si', icon: <HiOutlineClipboardDocumentList />, tone: 'blue' })}
         {kpi('comercial', 'Consultar cotações', { label: 'Cotações abertas', value: String(s?.openQuotations ?? 0), hint: 'Propostas que exigem seguimento', icon: <HiOutlineDocumentText />, tone: 'amber' })}
       </div>
       <Card title="Acções rápidas do vendedor">

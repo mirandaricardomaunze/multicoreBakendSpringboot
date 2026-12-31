@@ -7,6 +7,7 @@
 
 # everyone
 GET /api/changes = everyone
+GET /api/comercial/document-scope = everyone
 GET /api/license/current = everyone
 POST /api/license/accept = everyone
 GET /api/print/status/{type} = everyone
@@ -275,6 +276,7 @@ POST /api/pos/sessions/open = pos.create
 POST /api/pos/sessions/{sessionId}/close = pos.create
 GET /api/pos/sessions/{sessionId}/movements = pos.view
 POST /api/pos/sessions/{sessionId}/movements = pos.update
+GET /api/pos/sessions/{sessionId}/own-sales = pos.view
 POST /api/pos/sessions/{sessionId}/shift-handover = pos.create
 GET /api/pos/sessions/{sessionId}/shift-reconciliations = pos.view
 GET /api/pos/sessions/{sessionId}/z-report = pos.view

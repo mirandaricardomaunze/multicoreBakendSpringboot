@@ -190,6 +190,8 @@ public class ComercialApiClient {
     public PageResponse<InvoiceDTO> getPOSSalesPage(Long companyId, int page, int size, LocalDate from, LocalDate to) {
         return invoiceApiClient.getPOSSalesPage(companyId, page, size, from, to);
     }
+    /** Whether the sales lists hold only the documents the user created (PERMISSOES_PROFISSIONAIS_SPEC §7.7). */
+    public mz.multicore.erp.modules.comercial.dto.DocumentScopeDTO getDocumentScope() { return invoiceApiClient.getDocumentScope(); }
     public POSSalesSummaryDTO getPOSSalesSummary(Long companyId, LocalDate from, LocalDate to) { return invoiceApiClient.getPOSSalesSummary(companyId, from, to); }
     public List<InvoiceDTO> getPOSSalesByCompany(Long companyId) { return invoiceApiClient.getPOSSalesByCompany(companyId); }
     public InvoiceDTO createInvoice(CreateInvoiceRequest request) { return invoiceApiClient.createInvoice(request); }

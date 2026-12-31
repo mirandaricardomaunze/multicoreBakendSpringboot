@@ -71,7 +71,7 @@ class BuiltInRolePermissionsTest {
     void sellerOnlyCreates() {
         assertThat(keys(BuiltInRole.SELLER.permissions()))
                 .contains("quotations.create", "orders.create", "clients.create", "pos.create")
-                .doesNotContain("costs.view", "clients.grantCredit")
+                .doesNotContain("costs.view", "clients.grantCredit", "documents.viewAll")
                 .noneMatch(key -> key.matches(".*\\.(update|cancel|approve)"));
     }
 

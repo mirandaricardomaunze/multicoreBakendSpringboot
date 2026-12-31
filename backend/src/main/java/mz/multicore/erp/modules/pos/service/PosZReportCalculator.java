@@ -1,6 +1,5 @@
 package mz.multicore.erp.modules.pos.service;
 
-import mz.multicore.erp.architecture.exception.BusinessRuleException;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.modules.comercial.model.SalesChannel;
 import mz.multicore.erp.modules.pos.dto.PosSessionSummaryDTO;
@@ -32,24 +31,28 @@ public class PosZReportCalculator {
     private final PaymentEntryRepository paymentEntryRepository;
     private final ShiftReconciliationRepository shiftReconciliationRepository;
     private final PosSessionAndShiftService sessionAndShiftService;
+    private final TillVisibility visibility;
 
     public PosZReportCalculator(TillSessionRepository tillSessionRepository,
                                 TillMovementRepository tillMovementRepository,
                                 PaymentEntryRepository paymentEntryRepository,
                                 ShiftReconciliationRepository shiftReconciliationRepository,
-                                PosSessionAndShiftService sessionAndShiftService) {
+                                PosSessionAndShiftService sessionAndShiftService, TillVisibility visibility) {
         this.tillSessionRepository = tillSessionRepository;
         this.tillMovementRepository = tillMovementRepository;
         this.paymentEntryRepository = paymentEntryRepository;
         this.shiftReconciliationRepository = shiftReconciliationRepository;
         this.sessionAndShiftService = sessionAndShiftService;
+        this.visibility = visibility;
     }
 
+    /** Always the whole till, colleagues' sales included: the drawer is one and expected must match counted. */
     public PosZReportDTO buildZReport(Long sessionId) {
-        TillSession session = tillSessionRepository.findById(sessionId)
-                .orElseThrow(() -> new BusinessRuleException("Sessão de caixa não encontrada."));
-        CurrentUserContext.requireCompany(session.getCompany().getId());
+        return buildZReport(visibility.require(sessionId));
+    }
 
+    private PosZReportDTO buildZReport(TillSession session) {
+        Long sessionId = session.getId();
         BigDecimal opening = session.getOpeningBalance() == null ? BigDecimal.ZERO : session.getOpeningBalance();
         BigDecimal cashSales = BigDecimal.ZERO;
         BigDecimal suprimentos = BigDecimal.ZERO;
@@ -136,8 +139,8 @@ public class PosZReportCalculator {
         List<TillSession> sessions = (from != null && to != null)
                 ? tillSessionRepository.findByCompanyIdAndOpenDateBetweenOrderByOpenDateDesc(companyId, from, to)
                 : tillSessionRepository.findByCompanyIdOrderByOpenDateDesc(companyId);
-        return sessions.stream().map(s -> {
-            PosZReportDTO z = buildZReport(s.getId());
+        return visibility.visible(companyId, sessions).stream().map(s -> {
+            PosZReportDTO z = buildZReport(s);
             return new PosSessionSummaryDTO(
                     s.getId(), s.getOperator(), s.getOpenDate(), s.getCloseDate(), s.getStatus(),
                     s.getOpeningBalance(), z.expectedCash(), s.getClosingBalanceReal(),

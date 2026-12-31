@@ -23,19 +23,24 @@ public class SensitiveDocumentPrintService {
     private final DocumentPrintControlRepository repository;
     private final AppUserService appUserService;
     private final AuditLogService auditLogService;
+    private final PrintedDocumentVisibility visibility;
 
     public SensitiveDocumentPrintService(DocumentPrintControlRepository repository,
                                          AppUserService appUserService,
-                                         AuditLogService auditLogService) {
+                                         AuditLogService auditLogService,
+                                         PrintedDocumentVisibility visibility) {
         this.repository = repository;
         this.appUserService = appUserService;
         this.auditLogService = auditLogService;
+        this.visibility = visibility;
     }
 
     @Transactional
     public byte[] firstPrint(SensitiveDocumentType type, Long documentId, String terminal,
                              Supplier<byte[]> renderer) {
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
+        // Before the print count: "already printed" would reveal that a colleague's document exists.
+        visibility.requireVisible(type, documentId);
         DocumentPrintControl control = repository
                 .findForUpdate(companyId, type, documentId)
                 .orElse(null);
@@ -64,6 +69,7 @@ public class SensitiveDocumentPrintService {
     public byte[] reprint(SensitiveDocumentType type, Long documentId,
                           ReprintAuthorizationRequest request, Supplier<byte[]> renderer) {
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
+        visibility.requireVisible(type, documentId);
         if (request == null || request.reason() == null || request.reason().isBlank()) {
             throw new BusinessRuleException("Indique o motivo da reimpressão.");
         }
@@ -100,10 +106,12 @@ public class SensitiveDocumentPrintService {
         return marked;
     }
 
+    /** A document the current user may not see reads as never printed, exactly like one that does not exist. */
     @Transactional(readOnly = true)
     public DocumentPrintStatusDTO status(SensitiveDocumentType type, Long documentId) {
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
         return repository.findByCompanyIdAndDocumentTypeAndDocumentId(companyId, type, documentId)
+                .filter(control -> visibility.isVisible(type, documentId))
                 .map(this::toDTO).orElseGet(() -> DocumentPrintStatusDTO.neverPrinted(type, documentId));
     }
 
@@ -112,6 +120,7 @@ public class SensitiveDocumentPrintService {
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
         if (ids == null || ids.isEmpty()) return List.of();
         var byId = repository.findByCompanyIdAndDocumentTypeAndDocumentIdIn(companyId, type, ids).stream()
+                .filter(control -> visibility.isVisible(type, control.getDocumentId()))
                 .collect(java.util.stream.Collectors.toMap(DocumentPrintControl::getDocumentId, this::toDTO));
         return ids.stream().distinct()
                 .map(id -> byId.getOrDefault(id, DocumentPrintStatusDTO.neverPrinted(type, id))).toList();

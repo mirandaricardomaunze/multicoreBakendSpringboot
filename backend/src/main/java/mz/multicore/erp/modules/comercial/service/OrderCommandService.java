@@ -1,5 +1,6 @@
 package mz.multicore.erp.modules.comercial.service;
 
+import mz.multicore.erp.architecture.security.OwnDocumentsGuard;
 import mz.multicore.erp.modules.comercial.model.Invoice;
 import mz.multicore.erp.modules.comercial.model.Order;
 import mz.multicore.erp.modules.comercial.model.Quotation;
@@ -35,10 +36,12 @@ public class OrderCommandService {
 
     /**
      * Marks as converted the company's open quotation that gave rise to the POS sale {@code invoice}.
-     * Returns the converted quotation, or empty if it does not exist or is no longer open (nothing is saved).
+     * Returns the converted quotation, or empty if it does not exist, the current user may not see it or it is no longer
+     * open (nothing is saved).
      */
     public Optional<Quotation> markQuotationConvertedByPos(Long quotationId, Long companyId, Invoice invoice) {
         return quotationRepository.findByIdAndCompanyId(quotationId, companyId)
+                .filter(quotation -> OwnDocumentsGuard.scope().includes(quotation.getCreatedBy()))
                 .filter(quotation -> quotation.getStatus().isOpen())
                 .map(quotation -> {
                     quotation.setStatus(QuotationStatus.CONVERTED);

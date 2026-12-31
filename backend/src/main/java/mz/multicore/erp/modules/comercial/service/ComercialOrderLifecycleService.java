@@ -31,7 +31,6 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
@@ -117,10 +116,8 @@ public class ComercialOrderLifecycleService {
 
     public OrderDTO updateOrder(Long orderId, UpdateOrderRequest request) {
         PermissionGuard.requireSeller("actualizar encomenda");
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new BusinessRuleException("Encomenda não encontrada."));
+        Order order = requireOrder(orderId);
         Long companyId = order.getCompany().getId();
-        CurrentUserContext.requireCompany(companyId);
         boolean amendingSeparation = OrderStatus.isAmendableInSeparation(order.getStatus());
         if (amendingSeparation) PermissionGuard.requireManagerOrAdmin("alterar encomenda já em separação");
         else requireEditableOrder(order);
@@ -163,6 +160,10 @@ public class ComercialOrderLifecycleService {
         auditTrail.logCurrent("ORDER_UPDATE", "Encomenda " + order.getOrderNumber() + " actualizada com "
                 + DisplayCounts.of(order.getLines().size(), "linha", "linhas") + (amendingSeparation ? " depois de entrar em separação." : "."));
         return toDTO(order);
+    }
+
+    private Order requireOrder(Long orderId) {
+        return VisibleDocuments.require(orderRepository.findById(orderId), Order::getCompany);
     }
 
     private void requireEditableOrder(Order order) {
@@ -311,10 +312,8 @@ public class ComercialOrderLifecycleService {
     }
 
     private Order lockOrder(Long orderId) {
-        Order order = orderRepository.findForUpdate(orderId, CurrentUserContext.requireCurrentCompanyId())
-                .orElseThrow(() -> new BusinessRuleException("Encomenda não encontrada."));
-        CurrentUserContext.requireCompany(order.getCompany().getId());
-        return order;
+        return VisibleDocuments.require(
+                orderRepository.findForUpdate(orderId, CurrentUserContext.requireCurrentCompanyId()), Order::getCompany);
     }
 
     private InvoiceDTO bill(Order order) {
@@ -376,7 +375,7 @@ public class ComercialOrderLifecycleService {
 
     public List<OrderDTO> getOrdersByCompany(Long companyId) {
         CurrentUserContext.requireCompany(companyId);
-        return orderRepository.findByCompanyId(companyId).stream().map(this::toDTO).collect(Collectors.toList());
+        return visible(orderRepository.findByCompanyId(companyId));
     }
 
     public List<OrderDTO> searchCancellableOrders(String query) {
@@ -389,9 +388,7 @@ public class ComercialOrderLifecycleService {
         if (reason == null || reason.isBlank()) {
             throw new BusinessRuleException("É necessário indicar o motivo do cancelamento.");
         }
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new BusinessRuleException("Encomenda não encontrada."));
-        CurrentUserContext.requireCompany(order.getCompany().getId());
+        Order order = requireOrder(orderId);
         if (OrderStatus.isBilled(order.getStatus())) {
             throw new BusinessRuleException("Encomenda já faturada — anule a fatura associada.");
         }
@@ -444,9 +441,7 @@ public class ComercialOrderLifecycleService {
 
     /** Order awaiting approval that the current user may decide: never one they created, unless an administrator. */
     private Order requireDecidableOrder(Long orderId, String decision) {
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new BusinessRuleException("Encomenda não encontrada."));
-        CurrentUserContext.requireCompany(order.getCompany().getId());
+        Order order = requireOrder(orderId);
         if (!OrderStatus.is(order.getStatus(), OrderStatus.PENDING_APPROVAL)) {
             throw new BusinessRuleException("Apenas encomendas no estado \"Pendente de Aprovação\" podem ser " + decision
                     + ". Estado actual: " + OrderStatusLabel.of(order.getStatus()) + ".");
@@ -457,8 +452,7 @@ public class ComercialOrderLifecycleService {
 
     public List<OrderDTO> getPendingOrdersByCompany(Long companyId) {
         CurrentUserContext.requireCompany(companyId);
-        return orderRepository.findByCompanyIdAndStatusAndInvoiceIdIsNull(companyId, OrderStatus.PENDING.name())
-                .stream().map(this::toDTO).collect(Collectors.toList());
+        return visible(orderRepository.findByCompanyIdAndStatusAndInvoiceIdIsNull(companyId, OrderStatus.PENDING.name()));
     }
 
     public List<OrderDTO> searchPendingOrders(String query) {
@@ -468,8 +462,11 @@ public class ComercialOrderLifecycleService {
     /** Searches in the database, not in memory: a company with years of orders does not load everything. */
     private List<OrderDTO> search(List<String> statuses, String query) {
         String term = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
-        return orderRepository.searchOpen(CurrentUserContext.requireCurrentCompanyId(), statuses, term)
-                .stream().map(this::toDTO).collect(Collectors.toList());
+        return visible(orderRepository.searchOpen(CurrentUserContext.requireCurrentCompanyId(), statuses, term));
+    }
+
+    private List<OrderDTO> visible(List<Order> orders) {
+        return VisibleDocuments.of(orders).stream().map(this::toDTO).toList();
     }
 
     private Warehouse resolveDestination(Long companyId, Long destinationWarehouseId, OrderKind kind, Warehouse origin) {
@@ -577,17 +574,13 @@ public class ComercialOrderLifecycleService {
     }
 
     public OrderDTO getOrderById(Long orderId) {
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new BusinessRuleException("Encomenda não encontrada."));
-        CurrentUserContext.requireCompany(order.getCompany().getId());
+        Order order = requireOrder(orderId);
         order.getLines().size();
         return toDTO(order);
     }
 
     public OrderDTO markOrderPrinted(Long orderId, String operator) {
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new BusinessRuleException("Encomenda não encontrada."));
-        CurrentUserContext.requireCompany(order.getCompany().getId());
+        Order order = requireOrder(orderId);
         order.setPrintCount(order.getPrintCount() + 1);
         order.setPrintedAt(LocalDateTime.now());
         order.setLastPrintedBy(operator == null || operator.isBlank() ? "SYSTEM" : operator);

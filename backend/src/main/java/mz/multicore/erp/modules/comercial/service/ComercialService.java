@@ -534,9 +534,9 @@ public class ComercialService {
     @Transactional(readOnly = true)
     public PageResponse<OrderDTO> getOrdersPageByCompany(Long companyId, Integer page, Integer size) {
         CurrentUserContext.requireCompany(companyId);
-        return PageResponseMapper.from(
-                orderRepository.findPageByCompanyId(companyId, PageQuery.of(page, size)),
-                this::toDTO);
+        return PageResponseMapper.from(VisibleDocuments.page(
+                () -> orderRepository.findPageByCompanyId(companyId, PageQuery.of(page, size)),
+                creator -> orderRepository.findPageByCompanyIdAndCreator(companyId, creator, PageQuery.of(page, size))), this::toDTO);
     }
 
     @Transactional(readOnly = true)

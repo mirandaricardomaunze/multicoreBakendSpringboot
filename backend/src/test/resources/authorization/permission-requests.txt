@@ -16,6 +16,8 @@ crm.view = GET /api/crm/tickets
 crm.create = POST /api/crm/tickets
 crm.update = PUT /api/crm/tickets/7
 crm.cancel = POST /api/crm/worksheets/7/void
+# No route of its own: the seller also lists documents, but only the ones they created.
+documents.viewAll = GET /api/comercial/quotations | MANAGER
 quotations.view = GET /api/comercial/quotations
 quotations.create = POST /api/comercial/quotations
 quotations.update = PUT /api/comercial/quotations/7
