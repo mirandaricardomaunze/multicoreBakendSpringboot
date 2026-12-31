@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DisplayName("Campos de entrada por caixas, como no PHC (CADASTRO_POR_CAIXAS_SPEC §6)")
+@DisplayName("Campos de entrada por caixas (CADASTRO_POR_CAIXAS_SPEC §6)")
 class PackagingEntryPanelTest {
 
     @Test

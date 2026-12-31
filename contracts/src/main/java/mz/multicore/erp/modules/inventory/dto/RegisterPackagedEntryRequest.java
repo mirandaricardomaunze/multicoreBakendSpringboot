@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 /**
- * Stock entry by boxes, as in PHC (docs/CADASTRO_POR_CAIXAS_SPEC.md §6): the server works out the units per box
+ * Stock entry by boxes (docs/CADASTRO_POR_CAIXAS_SPEC.md §6): the server works out the units per box
  * (packages per box × units per package) and the total units, and validates every level.
  */
 public record RegisterPackagedEntryRequest(

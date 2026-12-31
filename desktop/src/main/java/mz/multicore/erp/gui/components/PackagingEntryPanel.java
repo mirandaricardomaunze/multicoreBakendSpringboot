@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Quantity fields of every stock-in screen, as in PHC (docs/CADASTRO_POR_CAIXAS_SPEC.md §6): boxes, packages per box,
+ * Quantity fields of every stock-in screen (docs/CADASTRO_POR_CAIXAS_SPEC.md §6): boxes, packages per box,
  * units per package, the units per box and the total worked out, and loose packages and units for an incomplete box.
  * The sum uses the shared PackagingComposition and PackagingQuantity, so it shows what the server will check.
  */

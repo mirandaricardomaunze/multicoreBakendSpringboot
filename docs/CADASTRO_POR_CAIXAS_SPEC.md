@@ -48,7 +48,7 @@ nem no IVA. O POS mantém-se por unidade (não é tocado).
 - Não tocar na recepção de compras (`ComprasPanel`) nesta iteração — fica em unidades por agora.
 - Não permitir caixas fracionadas (nº de caixas é inteiro; fracções entram como unidades soltas).
 
-## 6. Entrada como no PHC: caixas, embalagens e unidades (decisão do responsável, 2026-12-31)
+## 6. Entrada por caixas: caixas, embalagens e unidades (decisão do responsável, 2026-12-31)
 
 Substitui "caixas + soltas" acima onde houver diferença.
 

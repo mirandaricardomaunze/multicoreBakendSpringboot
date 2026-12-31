@@ -1,5 +1,5 @@
 /**
- * Box composition and totals, as in PHC (docs/CADASTRO_POR_CAIXAS_SPEC.md §6). Mirrors PackagingComposition and
+ * Box composition and totals (docs/CADASTRO_POR_CAIXAS_SPEC.md §6). Mirrors PackagingComposition and
  * PackagingQuantity on the server, which validates and decides: the screens only show the sum.
  */
 import type { ProductDTO } from '@/contracts/generated';

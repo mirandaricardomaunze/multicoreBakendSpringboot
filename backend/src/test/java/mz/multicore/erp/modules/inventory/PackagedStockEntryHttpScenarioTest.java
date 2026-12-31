@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
- * Stock entry by boxes, as in PHC (docs/CADASTRO_POR_CAIXAS_SPEC.md §6): boxes, packages per box, units per package,
+ * Stock entry by boxes (docs/CADASTRO_POR_CAIXAS_SPEC.md §6): boxes, packages per box, units per package,
  * loose packages and loose units. The server works out the units per box and the total units, validates every level,
  * and keeps the new composition on the product card for whoever may change products.
  */
