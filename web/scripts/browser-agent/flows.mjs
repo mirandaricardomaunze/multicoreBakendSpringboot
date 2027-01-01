@@ -659,6 +659,58 @@ try {
     }
   });
 
+  // Decision 2027-01-01: only a manager discounts an order; the seller sells at the list price.
+  await flow('vendedor-desconto', 'Vendedor › Encomenda sem desconto; o Gestor dá o desconto', async (note) => {
+    const seller = { user: process.env.AGENT_SELLER_USER ?? 'agente.vendedor', password: process.env.AGENT_SELLER_PASSWORD ?? 'Vendedor#2026' };
+    const admin = { user: process.env.AGENT_USER ?? 'admin', password: process.env.AGENT_PASSWORD ?? 'admin' };
+    const product = 'Arroz Agulha';
+    const discountCell = `const sel = [...document.querySelectorAll('main select')].filter(vis).find((s) => s.selectedOptions[0]?.text.includes(${JSON.stringify(product)}));
+      return [...sel.closest('tr').querySelectorAll('input[type=number]')][1];`;
+    let order;
+    try {
+      const s = await login(page, { base: BASE, user: seller.user, password: seller.password });
+      if (!s.ok) throw new Error(`login do vendedor "${seller.user}" falhou: ${s.label}`);
+      note(`como vendedor: ${s.label}`);
+      const client = (await apiGet('/api/comercial/clients'))?.find((c) => c.taxId !== '000000000')?.name;
+      await go('/comercial?tab=pedidos');
+      await ui(`await click('Novo Pedido de Cliente'); await until(() => button('Guardar encomenda'), 'editor da encomenda');
+        await choose('Tipo de encomenda', 'Encomenda'); await choose('Cliente', ${JSON.stringify(client)}); await choose('Armazém');`);
+      await addLine({ product, qty: 2 });
+      const cell = await ui(`const d = (() => { ${discountCell} })(); return { disabled: d.disabled, title: d.title, value: d.value };`);
+      if (!cell.disabled) throw new Error('o vendedor consegue escrever no campo "Desc. %" da encomenda');
+      note(`campo "Desc. %" só de leitura (${cell.value}%), com a dica "${cell.title}"`);
+      await ui(`await click('Guardar encomenda');`);
+      note(await ui(`return await toast(/Encomenda|Pedido/);`));
+      order = await responseOf(/orders/i);
+      if (!order?.id || Number(order.lines?.[0]?.discountPercentage) !== 0) throw new Error(`encomenda gravada: ${JSON.stringify(order?.lines?.[0])}`);
+      note(`${order.orderNumber} gravada sem desconto, ${order.statusLabel}`);
+
+      // The screen is not the only guard: the same request with a discount, sent straight to the API, is refused.
+      const forged = await ui(`const st = JSON.parse(sessionStorage.getItem('multicore-web-session')).state;
+        const line = ${JSON.stringify(order.lines[0])};
+        const r = await fetch('/api/comercial/orders', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + st.token, 'X-Company-Id': String(st.activeCompanyId) },
+          body: JSON.stringify({ clientId: ${order.clientId}, companyId: st.activeCompanyId, warehouseId: ${order.warehouseId}, kind: 'FORMAL_ORDER',
+            lines: [{ productId: line.productId, quantity: 1, taxRate: line.taxRate, discountPercentage: 5 }] }) });
+        return { status: r.status, text: await r.text() };`);
+      if (forged.status !== 400 || !/Só um Gestor pode dar desconto/.test(forged.text)) throw new Error(`pedido directo com desconto: ${forged.status} ${forged.text.slice(0, 160)}`);
+      await page.settle(); expectRefusal(/\/api\/comercial\/orders/);
+      note('pedido directo à API com 5% de desconto: recusado (400) com "Só um Gestor pode dar desconto numa encomenda"');
+    } finally {
+      await login(page, { base: BASE, user: admin.user, password: admin.password });
+    }
+
+    await go('/comercial?tab=pedidos');
+    await ui(`const r = await row(${JSON.stringify(order.orderNumber)}); r.click(); await wait(300); await click('Editar / Consultar');
+      await until(() => button('Guardar alterações'), 'editor da encomenda (Gestor)');`);
+    const enabled = await ui(`const d = (() => { ${discountCell} })(); if (d.disabled) return false; setValue(d, '5'); await wait(200); return true;`);
+    if (!enabled) throw new Error('o Gestor não consegue dar desconto na encomenda');
+    await ui(`await click('Guardar alterações');`);
+    note(await ui(`return await toast(/Encomenda|Pedido|actualizad|guardad/);`));
+    const after = await apiGet(`/api/comercial/orders/${order.id}`);
+    if (Number(after?.lines?.[0]?.discountPercentage) !== 5) throw new Error(`desconto depois do Gestor: ${after?.lines?.[0]?.discountPercentage}`);
+    note(`o Gestor deu 5% em ${order.orderNumber}: total ${order.totalAmount} → ${after.totalAmount} MT`);
+  });
+
   await flow('limites-repor', 'Configurações › Limites de Aprovação: repor os de base', async (note) => {
     await go('/config?tab=aprovacoes');
     await ui(`await click('Repor limites de base'); await click('Guardar');`);
