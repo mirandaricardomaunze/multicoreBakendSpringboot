@@ -36,9 +36,10 @@ export default function ComercialPage() {
     { id: 'cotacoes', label: 'Cotações', icon: <HiOutlineDocumentText /> },
     { id: 'faturacao', label: 'Faturação', icon: <HiOutlineDocumentCurrencyDollar /> },
     { id: 'pedidos', label: 'Pedidos & Separação', icon: <HiOutlineClipboardDocumentCheck /> },
+    // 2026-12-31: a seller issues delivery guides, so the Guias tab is theirs too.
+    { id: 'guias', label: 'Guias', icon: <HiOutlineTruck /> },
     ...(seller ? [] : [
       { id: 'recibos', label: 'Recibos', icon: <HiOutlineReceiptPercent /> },
-      { id: 'guias', label: 'Guias', icon: <HiOutlineTruck /> },
       { id: 'notas-credito', label: 'Notas de Crédito', icon: <HiOutlineArrowUturnLeft /> },
       { id: 'notas-debito', label: 'Notas de Débito', icon: <HiOutlinePlusCircle /> },
       { id: 'movimentos', label: 'Movimentos', icon: <HiOutlineArrowsRightLeft /> },

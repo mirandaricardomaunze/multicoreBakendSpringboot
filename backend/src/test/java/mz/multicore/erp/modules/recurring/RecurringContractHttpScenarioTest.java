@@ -184,6 +184,8 @@ class RecurringContractHttpScenarioTest {
         Ctx c = context();
         LocalDate today = LocalDate.now();
         String start = today.minusMonths(3).withDayOfMonth(1).toString();
+        // The batch runs the day before: on the billing day itself the period starting today is due, not a missed one.
+        String batchDay = today.minusDays(1).toString();
 
         long skipClient = client(c);
         long skipId = contract(c, skipClient, "MONTHLY", 1, "500.00", start, null, true).get("id").asLong();
@@ -192,7 +194,7 @@ class RecurringContractHttpScenarioTest {
         getJson("/api/recurring-contracts/" + skipId + "/missed-periods", c).forEach(d -> missed.add(d.asText()));
         assertThat(missed).hasSizeGreaterThanOrEqualTo(3).allMatch(d -> LocalDate.parse(d).isBefore(today));
         setStatus(c, skipId, "ACTIVE");
-        batch(c, today.toString());
+        batch(c, batchDay);
         assertThat(invoicesOf(c, skipClient)).as("suspended months billed on reactivation").isZero();
         assertThat(LocalDate.parse(contract(c, skipId).get("nextBillingDate").asText())).isAfterOrEqualTo(today);
 
@@ -200,7 +202,7 @@ class RecurringContractHttpScenarioTest {
         long billId = contract(c, billClient, "MONTHLY", 1, "500.00", start, null, true).get("id").asLong();
         setStatus(c, billId, "SUSPENDED");
         json(mockMvc.perform(auth(patch("/api/recurring-contracts/" + billId + "/status?status=ACTIVE&billMissedPeriods=true"), c)));
-        batch(c, today.toString());
+        batch(c, batchDay);
         assertThat(invoicesOf(c, billClient)).as("missed months billed when asked").isEqualTo(missed.size());
     }
 

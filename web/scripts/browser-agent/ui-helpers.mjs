@@ -63,6 +63,9 @@ async function rowAction(text, action) {
   if (direct) { direct.click(); await wait(400); return; }
   if (r.getAttribute('aria-selected') !== 'true') { r.click(); await wait(300); }
   const card = r.closest('.card') || document.querySelector('main');
+  // The selected row's main action is promoted to the toolbar (next to "Nova …"), the rest go to "Acções".
+  const bar = [...card.querySelectorAll('button')].filter(enabled).find((b) => !r.contains(b) && norm(b.textContent) === action);
+  if (bar) { bar.click(); await wait(400); return; }
   const menu = await until(() => [...card.querySelectorAll('button[aria-haspopup=menu]')].find((b) => enabled(b) && /^Acç/.test(norm(b.textContent)))
     || [...document.querySelectorAll('main button[aria-haspopup=menu]')].find((b) => enabled(b) && /^Acç/.test(norm(b.textContent))), 'menu Acções da linha "' + text + '"');
   menu.click(); await wait(400);

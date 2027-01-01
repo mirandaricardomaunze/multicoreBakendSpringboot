@@ -288,11 +288,10 @@ final class CommercialOrdersView {
         owner.ordersTable.putClientProperty(ClientTablePagination.DISABLED, Boolean.TRUE);
         owner.ordersPager = new TablePager(owner::loadOrdersPage);
         listCard.add(owner.ordersPager, BorderLayout.SOUTH);
-        listCard.add(OwnDocumentsNotice.above(mz.multicore.erp.desktop.session.SignedInUser.isManagerOrAdmin()
-                ? UIHelper.tableCardTop("Central de Pedidos e Separação", ecFilters,
-                        refreshBtn, moreBtn, convertMenu, newOrderBtn)
-                : UIHelper.tableCardTop("Central de Pedidos", ecFilters,
-                        refreshBtn, moreBtn, newOrderBtn),
+        // 2026-12-31: a seller invoices an approved order and converts it to a guide; the rest of the process is management's.
+        listCard.add(OwnDocumentsNotice.above(UIHelper.tableCardTop(mz.multicore.erp.desktop.session.SignedInUser.isManagerOrAdmin()
+                ? "Central de Pedidos e Separação" : "Central de Pedidos", ecFilters, refreshBtn, moreBtn,
+                mz.multicore.erp.gui.components.SellerActions.keep(convertMenu, "Converter em Guia", "Faturar Encomenda"), newOrderBtn),
                 () -> owner.comercialApiClient == null ? null : owner.comercialApiClient.getDocumentScope()), BorderLayout.NORTH);
 
         panel.add(listCard, BorderLayout.CENTER);

@@ -266,6 +266,17 @@ export interface ApprovalActionDTO {
   comments?: string | null;
 }
 
+/** mz/multicore/erp/modules/approvals/dto/ApprovalLimitsDTO.java */
+export interface ApprovalLimitsDTO {
+  autoApproveLimit?: number | null;
+  managerLimit?: number | null;
+  baseAutoApproveLimit?: number | null;
+  baseManagerLimit?: number | null;
+  companyDefined: boolean;
+  updatedBy?: string | null;
+  updatedAt?: string | null;
+}
+
 /** mz/multicore/erp/modules/approvals/dto/ApprovalRequestDTO.java */
 export interface ApprovalRequestDTO {
   id?: number | null;
@@ -6509,6 +6520,12 @@ export interface UnitOfMeasureDTO {
   dimensionFactor?: number | null;
   decimals: number;
   system: boolean;
+}
+
+/** mz/multicore/erp/modules/approvals/dto/UpdateApprovalLimitsRequest.java */
+export interface UpdateApprovalLimitsRequest {
+  autoApproveLimit?: number | null;
+  managerLimit?: number | null;
 }
 
 /** mz/multicore/erp/modules/purchases/dto/UpdateBusinessUnitRequest.java */

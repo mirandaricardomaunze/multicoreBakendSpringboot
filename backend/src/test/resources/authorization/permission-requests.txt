@@ -34,6 +34,7 @@ invoices.view = GET /api/comercial/invoices
 invoices.create = POST /api/comercial/invoices
 invoices.update = POST /api/comercial/invoices/7/installments
 invoices.cancel = POST /api/comercial/invoices/7/cancel
+invoices.approve = POST /api/approvals/7/approve
 invoices.export = GET /api/print/invoice/7
 creditNotes.view = GET /api/credit-notes
 creditNotes.create = POST /api/credit-notes

@@ -109,4 +109,7 @@ public class ApprovalService {
     public List<ApprovalRequestDTO> getAllRequests() {
         return queryService.getAllRequests();
     }
+
+    /** What the engine decides for this amount in the active company, without opening a request. */
+    public ApprovalEscalationPolicy.EscalationDecision escalationFor(BigDecimal amount) { return lifecycleService.escalationFor(amount); }
 }

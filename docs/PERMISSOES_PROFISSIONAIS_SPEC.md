@@ -165,6 +165,33 @@ Decisões por omissão desta SPEC (o responsável pode alterá-las antes de o go
 ## 6. Decidido sem goal na fila
 
 - **Desconto no POS:** o Vendedor não dá desconto sem a autorização de um Gestor (como hoje).
+- **Encomenda do Vendedor (2026-12-31):** a encomenda formal criada por quem não pode aprovar encomendas
+  (`orders.approve`), como o Vendedor, fica sempre "Pendente de aprovação" até um Gestor decidir, seja qual for o valor;
+  as regras de valor do motor de aprovações já não a aprovam sozinhas. O pedido de separação (`PICKING_REQUEST`) continua
+  sem aprovação: só reserva stock, e a sua fatura (depois da separação) é emitida por um Gestor (`orders.update`).
+- **Fatura, guias e transferências do Vendedor (2026-12-31):** o Vendedor factura (`invoices.create`: fatura directa,
+  encomenda aprovada, guia aprovada, cotação), emite guias de remessa (`deliveryGuides.create`) e cria e submete
+  transferências entre armazéns (`stockTransfers.create`). Os controlos:
+  - **Fatura de valor alto:** quem não pode aprovar faturas (`invoices.approve`, só Gestor e Administrador) emite sem
+    aprovação até ao limite automático da empresa (total com IVA). Acima disso a fatura fica "Pendente de aprovação",
+    sem número FT e sem saída de stock, até um Gestor (até ao limite do Gestor) ou o Administrador (acima) a aprovar;
+    ao aprovar recebe o número e o stock sai (`InvoiceApprovalHold`, `InvoiceApprovalCallback`).
+  - **Guia de remessa:** nasce sempre "Pendente de aprovação"; aprovar, rejeitar, cancelar e registar a entrega são do
+    Gestor.
+  - **Transferência:** a submissão abre um pedido de aprovação para o Gestor; o stock só se move quando um Gestor a
+    aprova. Editar, concluir a separação, aprovar, rejeitar, cancelar e receber são do Gestor.
+  - O Vendedor continua sem anular faturas, sem notas de crédito ou débito, sem recibos, sem compras e sem mexer no
+    stock directamente (entradas, ajustes, movimentos). No ecrã vê as Guias e, em Stock, só os Níveis e as
+    Transferências.
+- **Limites de aprovação por empresa (2027-01-01):** o limite automático e o do Gestor do motor de aprovações são da
+  empresa (`approval_limits`, V192; Configurações › Limites de Aprovação, na web e no desktop). Sem limites gravados
+  valem os de base: 50 000 MT e 250 000 MT. Valem para as encomendas e para as faturas de quem não pode aprovar faturas.
+  O Gestor consulta-os; só o Administrador os altera (`PUT /api/approvals/limits`), para que ninguém suba o limite do
+  que aprova. O limite do Gestor nunca é inferior ao automático; cada alteração fica na auditoria
+  (`APPROVAL_LIMITS_UPDATE`). Teste: `theAdministratorSetsTheApprovalLimitsThatASellersInvoiceFollows`,
+  `ApprovalLimitsPanelTest`.
+  Teste: `SellerPermissionsHttpScenarioTest` (`aSellersOrderWaitsForAManager`, `aSellerInvoicesAndABigInvoiceWaitsForApproval`,
+  `aSellerIssuesAGuideThatAManagerApproves`, `aSellersTransferWaitsForAManager`, `aSellerNeverApprovesOrMovesStockDirectly`).
 
 ## 7. Visibilidade do Vendedor (GOAL-025)
 

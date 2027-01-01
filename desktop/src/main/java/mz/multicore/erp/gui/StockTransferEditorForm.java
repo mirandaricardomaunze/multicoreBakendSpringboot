@@ -169,7 +169,7 @@ final class StockTransferEditorForm {
             transfer.lines().forEach(line -> addLineRow(findProduct(line.productId()), line.quantity()));
         }
         loading = false;
-        setEditable("DRAFT".equals(transfer.status()));
+        setEditable("DRAFT".equals(transfer.status()) && mz.multicore.erp.desktop.session.SignedInUser.canChangeRecords());
         dirty = false;
         updateTotals();
     }

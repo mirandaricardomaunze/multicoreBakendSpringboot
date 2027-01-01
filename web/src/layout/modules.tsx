@@ -90,6 +90,8 @@ export function sidebarFor(role: string | null, superAdmin: boolean): SidebarSec
   if (role === 'SELLER') {
     return [
       { title: 'Vendas', cards: ['dashboard', 'pos', 'comercial', 'levantamentos', 'clientes', ...SECTOR_SELLER.filter((c) => c !== 'levantamentos'), 'crm'] },
+      // 2026-12-31: a seller sees stock levels and creates transfers; a manager approves them.
+      { title: 'Stock', cards: ['stock'] },
       { title: 'Avisos', cards: ['notifications', 'meu-perfil', 'ajuda'] },
     ];
   }

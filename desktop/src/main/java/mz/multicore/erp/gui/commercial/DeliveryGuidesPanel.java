@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
 
-/** List and approval flow of delivery guides. */
+/** List and approval flow of delivery guides; a seller issues, invoices and prints them, managers decide (2026-12-31). */
 public final class DeliveryGuidesPanel extends JPanel {
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private final ComercialApiClient apiClient;
@@ -96,15 +96,15 @@ public final class DeliveryGuidesPanel extends JPanel {
                         new TableFilter.ColumnFilter(guideBusinessUnitCombo, 10)),
                 List.of(new TableFilter.PeriodFilter(periodo, 2)));
         ModernButton refreshBtn = UIHelper.createRefreshButton(this::refresh);
-        ActionMenuButton more = UIHelper.createActionMenuButton("Mais acções")
+        ActionMenuButton more = SellerActions.keep(UIHelper.createActionMenuButton("Mais acções")
                 .addAction("Nova guia avulsa", UIHelper.icon("fas-plus", 14, UIHelper.APPROVED_GREEN), this::createStandalone)
                 .addAction("Ver caixas e unidades", UIHelper.icon("fas-boxes", 14), this::showPackages)
                 .addAction("Imprimir", UIHelper.icon("fas-print", 14), this::print)
                 .addAction("Cancelar", UIHelper.icon("fas-ban", 14), this::cancel)
-                .addAction("Rejeitar", UIHelper.icon("fas-times", 14), this::reject);
+                .addAction("Rejeitar", UIHelper.icon("fas-times", 14), this::reject), "Nova guia avulsa", "Ver caixas e unidades", "Imprimir");
         deliveryActions = new DeliveryScheduleActions(this, apiClient, this::selectedGuide, feedback, this::refresh);
-        ActionMenuButton delivery = deliveryActions.menu();
-        ModernButton approve = TableEmptyState.notANextStep(button("Aprovar", "fas-check", UIHelper.createSecondaryButton("Aprovar"), this::approve));
+        ActionMenuButton delivery = SellerActions.hidden(deliveryActions.menu());
+        ModernButton approve = SellerActions.hidden(TableEmptyState.notANextStep(button("Aprovar", "fas-check", UIHelper.createSecondaryButton("Aprovar"), this::approve)));
         ModernButton bill = button("Faturar", "fas-file-invoice-dollar", UIHelper.createPrimaryButton("Faturar"), this::bill);
         ModernButton peekToggleBtn = UIHelper.createSecondaryButton("");
         peekToggleBtn.setIcon(UIHelper.icon("fas-columns", 12));

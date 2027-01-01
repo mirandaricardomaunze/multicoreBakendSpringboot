@@ -7,7 +7,7 @@ import {
 } from 'react-icons/hi2';
 import { Badge, Button, Checkbox, ConfirmDialog, DataTable, Input, KpiCard, Modal, ReasonDialog, Select, Textarea, type Column } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
-import { useSelfApproval } from '@/hooks/useAccess';
+import { useCanChangeRecords, useSelfApproval } from '@/hooks/useAccess';
 import { errorText, openBlob } from '@/api/http';
 import { stockTransfersApi } from '@/api/modules/stockTransfers';
 import type { CreateStockTransferLineRequest, InventoryReceiveStockTransferRequestReceiveLine, StockTransferDTO } from '@/contracts/generated';
@@ -37,6 +37,8 @@ export default function TransfersTab() {
   const [receiving, setReceiving] = useState<StockTransferDTO | null>(null);
   const [askPrint, setAskPrint] = useState<StockTransferDTO | null>(null);
   const selfApproval = useSelfApproval();
+  // A seller creates and submits transfers (decision 2026-12-31); editing, separating and deciding stay with managers.
+  const decides = useCanChangeRecords();
   const list = q.data ?? [];
 
   const print = async (t: StockTransferDTO, picking = false) => {
@@ -123,17 +125,19 @@ export default function TransfersTab() {
         const s = t.status ?? '';
         return (
           <div className="flex flex-wrap justify-end gap-1">
-            <Button size="xs" variant="outline" icon={<HiOutlinePencil />} onClick={() => setEditor({ id: t.id! })}>{s === 'DRAFT' ? 'Editar' : 'Consultar'}</Button>
+            <Button size="xs" variant="outline" icon={<HiOutlinePencil />} onClick={() => setEditor({ id: t.id! })}>{s === 'DRAFT' && decides ? 'Editar' : 'Consultar'}</Button>
             {s === 'DRAFT' && <Button size="xs" variant="outline" icon={<HiOutlinePaperAirplane />} onClick={() => attempt(t, 'submit')}>Submeter</Button>}
+            {decides && <>
             {(s === 'AWAITING_SEPARATION' || s === 'IN_SEPARATION') && <>
               <Button size="xs" variant="ghost" icon={<HiOutlineClipboardDocumentList />} onClick={() => print(t, true)}>Separação</Button>
               <Button size="xs" variant="outline" icon={<HiOutlineCheckCircle />} onClick={() => attempt(t, 'separate')}>Concluir</Button>
             </>}
             {(s === 'SEPARATED' || s === 'PENDING_APPROVAL') && <Button size="xs" variant="success" icon={<HiOutlineCheck />} disabledReason={selfApproval(t.createdBy)} onClick={() => attempt(t, 'approve')}>Aprovar</Button>}
             {s === 'IN_TRANSIT' && <Button size="xs" variant="success" icon={<HiOutlineInboxArrowDown />} onClick={() => tryReceive(t)}>Receber</Button>}
+            </>}
             {['APPROVED', 'IN_TRANSIT', 'RECEIVED', 'RECEIVED_WITH_DISCREPANCY'].includes(s) && <Button size="xs" variant="ghost" icon={<HiOutlinePrinter />} onClick={() => tryPrint(t)} title="Imprimir Guia (3 Vias)" />}
-            {['RECEIVED', 'RECEIVED_WITH_DISCREPANCY', 'APPROVED'].includes(s) && t.orderId == null && <Button size="xs" variant="ghost" icon={<HiOutlineClipboardDocumentCheck />} onClick={() => attempt(t, 'order')} title="Registar Encomenda" />}
-            {!['IN_TRANSIT', 'RECEIVED', 'RECEIVED_WITH_DISCREPANCY', 'REJECTED', 'CANCELLED', 'APPROVED'].includes(s) && <>
+            {decides && ['RECEIVED', 'RECEIVED_WITH_DISCREPANCY', 'APPROVED'].includes(s) && t.orderId == null && <Button size="xs" variant="ghost" icon={<HiOutlineClipboardDocumentCheck />} onClick={() => attempt(t, 'order')} title="Registar Encomenda" />}
+            {decides && !['IN_TRANSIT', 'RECEIVED', 'RECEIVED_WITH_DISCREPANCY', 'REJECTED', 'CANCELLED', 'APPROVED'].includes(s) && <>
               <Button size="xs" variant="ghost" icon={<HiOutlineXMark />} disabledReason={selfApproval(t.createdBy)} onClick={() => tryReject(t)} title="Rejeitar" />
               <Button size="xs" variant="ghost" icon={<HiOutlineNoSymbol />} onClick={() => attempt(t, 'cancel')} title="Cancelar" />
             </>}
@@ -184,7 +188,8 @@ function TransferEditor({ id, onClose }: { id: number | null; onClose: () => voi
   const products = useProducts();
   const loaded = useApi(['inventory', 'transfer', id], () => stockTransfersApi.findById(id!), { enabled: id != null });
   const t = loaded.data;
-  const editable = id == null || t?.status === 'DRAFT';
+  const decides = useCanChangeRecords();
+  const editable = id == null || (decides && t?.status === 'DRAFT');
   const [h, setH] = useState<{ origin: number | null; dest: number | null; driver: string; plate: string; responsible: string; vehicle: string; notes: string; requiresReceipt: boolean } | null>(null);
   const [lines, setLines] = useState<Line[] | null>(null);
   const [productId, setProductId] = useState<number | null>(null);

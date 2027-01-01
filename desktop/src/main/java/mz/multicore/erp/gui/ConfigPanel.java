@@ -41,6 +41,7 @@ public class ConfigPanel extends JPanel {
     /** Public API keys (API-UI-01); {@code null} in legacy constructors. */
     private final mz.multicore.erp.gui.integrations.IntegrationsPanel integrationsPanel;
     private final AccessPanel accessPanel;
+    private final ApprovalLimitsPanel approvalLimitsPanel;
 
     // TAB 1: AUDIT LOGS
     private DefaultTableModel auditTableModel;
@@ -173,7 +174,29 @@ public class ConfigPanel extends JPanel {
                        mz.multicore.erp.desktop.client.WebhookApiClient webhookApiClient,
                        mz.multicore.erp.desktop.client.OnlineShopApiClient onlineShopApiClient,
                        CompanyRoleApiClient companyRoleApiClient) {
+        this(userApiClient, auditApiClient, backupApiClient, documentConfigApiClient, supportApiClient,
+                mySubscriptionApiClient, monitoringApiClient, activityApiClient, dataImportApiClient,
+                exchangeRateApiClient, accountingApiClient, apiKeyApiClient, webhookApiClient, onlineShopApiClient,
+                companyRoleApiClient, null);
+    }
+
+    /** With the company's approval limits too (PERMISSOES_PROFISSIONAIS_SPEC §6): "Limites de Aprovação", for managers. */
+    public ConfigPanel(UserApiClient userApiClient, AuditApiClient auditApiClient, BackupApiClient backupApiClient,
+                       DocumentConfigApiClient documentConfigApiClient, SupportApiClient supportApiClient,
+                       MySubscriptionApiClient mySubscriptionApiClient,
+                       SystemMonitoringApiClient monitoringApiClient,
+                       mz.multicore.erp.desktop.client.ActivityApiClient activityApiClient,
+                       DataImportApiClient dataImportApiClient,
+                       ExchangeRateApiClient exchangeRateApiClient,
+                       AccountingApiClient accountingApiClient,
+                       ApiKeyApiClient apiKeyApiClient,
+                       mz.multicore.erp.desktop.client.WebhookApiClient webhookApiClient,
+                       mz.multicore.erp.desktop.client.OnlineShopApiClient onlineShopApiClient,
+                       CompanyRoleApiClient companyRoleApiClient,
+                       mz.multicore.erp.desktop.client.ApprovalApiClient approvalApiClient) {
         this.accessPanel = new AccessPanel(userApiClient, companyRoleApiClient);
+        this.approvalLimitsPanel = approvalApiClient == null || !mz.multicore.erp.desktop.session.SignedInUser.isManagerOrAdmin()
+                ? null : new ApprovalLimitsPanel(approvalApiClient);
         this.integrationsPanel = apiKeyApiClient == null ? null
                 : new mz.multicore.erp.gui.integrations.IntegrationsPanel(apiKeyApiClient, webhookApiClient,
                 onlineShopApiClient);
@@ -210,6 +233,9 @@ public class ConfigPanel extends JPanel {
             tabbedPane.addTab("Cópias de Segurança e Integridade", UIHelper.icon("fas-database", 16, UIHelper.ACCENT_CYAN), backupsPanel.buildPanel());
         }
         tabbedPane.addTab("Utilizadores & Permissões", UIHelper.icon("fas-user-shield", 16, UIHelper.ACCENT), accessPanel);
+        if (approvalLimitsPanel != null) {
+            tabbedPane.addTab("Limites de Aprovação", UIHelper.icon("fas-balance-scale", 16, UIHelper.APPROVED_GREEN), approvalLimitsPanel);
+        }
         tabbedPane.addTab("Colunas dos Documentos", UIHelper.icon("fas-table", 16, UIHelper.PENDING_YELLOW), columnsPanel.buildPanel());
         tabbedPane.addTab("Suporte à Plataforma", UIHelper.icon("fas-headset", 16, UIHelper.ACCENT_SKY), supportPanel.buildPanel());
         tabbedPane.addTab("A Minha Assinatura", UIHelper.icon("fas-id-card", 16, UIHelper.APPROVED_GREEN), subscriptionPanel.buildPanel());

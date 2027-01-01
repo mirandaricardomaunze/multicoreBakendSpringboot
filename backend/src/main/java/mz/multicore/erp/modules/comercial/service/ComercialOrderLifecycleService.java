@@ -276,15 +276,18 @@ public class ComercialOrderLifecycleService {
         return toDTO(order);
     }
 
-    /** A discount above 10% always requires a manager, as on the direct invoice, regardless of the amount. */
+    /**
+     * A discount above 10% always requires a manager, as on the direct invoice, regardless of the amount; so does any
+     * order created by someone who may not approve orders, such as a seller (decision 2026-12-26).
+     */
     private void submitForApproval(Order order) {
         OrderRiskAssessment assessment = orderRiskEvaluator.evaluate(
                 order, order.getCompany() != null ? order.getCompany().getId() : CurrentUserContext.getCurrentCompanyId());
         boolean highDiscount = order.getLines().stream().anyMatch(line -> line.getDiscountPercentage() != null
                 && line.getDiscountPercentage().compareTo(BigDecimal.TEN) > 0);
-        if (highDiscount) {
-            approvalService.submitRequest("ORDER", order.getId(), order.getTotalAmount(),
-                    assessment.description() + " (Desconto especial >10%)", "MANAGER", false);
+        if (highDiscount || !PermissionGuard.mayApproveOrders()) {
+            approvalService.submitRequest("ORDER", order.getId(), order.getTotalAmount(), assessment.description()
+                    + (highDiscount ? " (Desconto especial >10%)" : " (Encomenda de vendedor)"), "MANAGER", false);
         } else {
             approvalService.submitRequest("ORDER", order.getId(), order.getTotalAmount(), assessment.description());
         }

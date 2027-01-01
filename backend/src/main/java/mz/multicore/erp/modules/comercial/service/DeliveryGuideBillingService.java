@@ -69,7 +69,7 @@ public class DeliveryGuideBillingService {
 
     @Transactional
     public InvoiceDTO bill(Long guideId) {
-        PermissionGuard.requireManagerOrAdmin("faturar guia de remessa");
+        PermissionGuard.requireSeller("faturar guia de remessa");
         Long companyId = CurrentUserContext.requireCurrentCompanyId();
         DeliveryGuide guide = guideRepository.findForUpdate(guideId, companyId)
                 .orElseThrow(() -> new BusinessRuleException("Guia de remessa não encontrada."));

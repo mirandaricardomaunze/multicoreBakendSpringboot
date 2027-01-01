@@ -35,20 +35,19 @@ public class ApprovalLifecycleService {
     /** Null only in the legacy constructors of {@link ApprovalService}, used by unit tests. */
     private final AuditTrail auditTrail;
 
-    public ApprovalLifecycleService(
-            ApprovalRequestRepository requestRepository,
-            ApprovalHistoryRepository historyRepository,
-            List<ApprovalCallback> callbacks,
-            CompanyLookup companyLookup,
-            ApprovalEscalationPolicy escalationPolicy,
-            AuditTrail auditTrail
-    ) {
+    public ApprovalLifecycleService(ApprovalRequestRepository requestRepository, ApprovalHistoryRepository historyRepository,
+                                    List<ApprovalCallback> callbacks, CompanyLookup companyLookup,
+                                    ApprovalEscalationPolicy escalationPolicy, AuditTrail auditTrail) {
         this.requestRepository = requestRepository;
         this.historyRepository = historyRepository;
         this.router = new ApprovalCallbackRouter(callbacks);
         this.companyLookup = companyLookup;
         this.escalationPolicy = escalationPolicy != null ? escalationPolicy : new ApprovalEscalationPolicy();
         this.auditTrail = auditTrail;
+    }
+
+    public ApprovalEscalationPolicy.EscalationDecision escalationFor(BigDecimal amount) {
+        return escalationPolicy.evaluate(amount, null);
     }
 
     @Transactional

@@ -125,11 +125,11 @@ function expectRefusal(re) {
 /** Emite uma cotação (1 linha) no editor "Nova Cotação". Devolve a cotação criada. */
 async function issueQuotation({ client, product, qty }, note) {
   await go('/comercial?tab=cotacoes');
-  await ui(`await click('Nova Cotação'); await until(() => button('Emitir Cotação'), 'editor da cotação');`);
+  await ui(`await click('Nova Cotação'); await until(() => button('Guardar Cotação'), 'editor da cotação');`);
   await ui(`await choose('Cliente', ${JSON.stringify(client)}); await choose('Armazém');`);
   await addLine({ product, qty });
-  await ui(`await click('Emitir Cotação');`);
-  note(await ui(`return await toast(/Cotação .+ emitida/);`));
+  await ui(`await click('Guardar Cotação');`);
+  note(await ui(`return await toast(/Cotação .+ guardada/);`));
   const quo = await responseOf(/quotation/i);
   if (!quo?.quotationNumber) throw new Error('a resposta da API não trouxe o número da cotação');
   return quo;
@@ -143,7 +143,8 @@ async function issueInvoice({ client, product, qty, discount }) {
   await ui(`await choose('Armazém de Expedição');`);
   await addLine({ product, qty, discount });
   await ui(`await click('Emitir Fatura');`);
-  const msg = await ui(`return await toast(/^Fatura.* emitida/);`);
+  // Issued at once, or waiting for an approver (discount above 10%, seller above the limit): no number then.
+  const msg = await ui(`return await toast(/^Fatura.* emitida|aguarda (a )?aprovação/);`);
   const inv = await responseOf(/invoice/i);
   return { msg, inv };
 }
@@ -176,7 +177,7 @@ try {
       await fill('SKU / Código (único)', '${sku}');
       await fill('Nome do Produto', '${ctx.product = `Agente Teste Produto ${tag}`}');
       await choose('Taxa de IVA');
-      await fill('Preço de Venda (MT, por caixa)', '125,50');
+      await fill('Preço de Venda sem IVA (MT, por caixa)', '125,50');
       await fill('Preço de Compra (MT)', '90');
       await fill('Embalagens por Caixa', '1');
       await fill('Unidades por Embalagem', '1');`);
@@ -402,7 +403,7 @@ try {
       const text = await until(() => [...dlg.querySelectorAll('tbody input:not([type=number])')].find(enabled), 'linha da nota');
       setValue(text, 'Agente Teste frete');
       const nums = [...text.closest('tr').querySelectorAll('input[type=number]')];
-      setValue(nums[0], '200'); setValue(nums[1], '0.16'); await wait(200);
+      setValue(nums[0], '200'); setValue(nums[1], '16'); await wait(200);
       await click('Emitir');`);
     note(await ui(`return await toast(/Nota .+ emitida/);`));
     const n = await responseOf(/debit-notes/i);
@@ -564,14 +565,104 @@ try {
       }
       if (!s.ok) throw new Error(`login do vendedor "${seller.user}" falhou: ${s.label}`);
       note(`como vendedor: ${s.label}`);
-      // Faturar no back office é de gestão (ApiRolePolicy); o vendedor faz a proposta, e não vê "Nova Fatura".
+      // Since 2026-12-31 a seller also invoices (a big invoice waits for approval: flow "vendedor-operacoes").
       const quo = await issueQuotation({ client: ctx.client ?? 'Tech Solutions', product: 'Arroz Agulha', qty: 1 }, note);
       await go('/comercial?tab=faturacao');
-      if (await ui(`return !!button('Nova Fatura');`)) throw new Error('o vendedor vê "Nova Fatura", que o servidor lhe recusa');
-      note(`${quo.quotationNumber} emitida pelo vendedor; "Nova Fatura" escondida, como o servidor exige`);
+      if (!(await ui(`return !!button('Nova Fatura');`))) throw new Error('o vendedor não vê "Nova Fatura"');
+      note(`${quo.quotationNumber} emitida pelo vendedor; "Nova Fatura" visível`);
     } finally {
       await login(page, { base: BASE, user: process.env.AGENT_USER ?? 'admin', password: process.env.AGENT_PASSWORD ?? 'admin' });
     }
+  });
+
+  // Decision 2027-01-01: each company sets its approval limits; only the administrator changes them.
+  await flow('limites', 'Configurações › Limites de Aprovação (Administrador)', async (note) => {
+    await go('/config?tab=aprovacoes');
+    await ui(`await fill('Aprovação automática até (MT)', '2000'); await fill('Gestor aprova até (MT)', '1000'); await wait(200);`);
+    if (await ui(`return !!button('Guardar');`)) throw new Error('"Guardar" activo com o limite do Gestor abaixo do automático');
+    note('limite do Gestor abaixo do automático: "Guardar" bloqueado, com o motivo no campo');
+    await ui(`await fill('Aprovação automática até (MT)', '1000'); await fill('Gestor aprova até (MT)', '5000'); await click('Guardar');`);
+    note(await ui(`return await toast(/Limites de aprovação guardados/);`));
+    const l = await apiGet('/api/approvals/limits');
+    if (Number(l?.autoApproveLimit) !== 1000 || Number(l?.managerLimit) !== 5000 || !l?.companyDefined) throw new Error(`limites gravados: ${JSON.stringify(l)}`);
+    note('limites da empresa: automática até 1 000 MT, Gestor até 5 000 MT');
+    ctx.autoApproveLimit = 1000;
+  });
+
+  // Decision 2026-12-31: a seller invoices, issues delivery guides and creates transfers; a manager decides.
+  await flow('vendedor-operacoes', 'Vendedor › Fatura (com aprovação acima do limite), guia e transferência', async (note) => {
+    const seller = { user: process.env.AGENT_SELLER_USER ?? 'agente.vendedor', password: process.env.AGENT_SELLER_PASSWORD ?? 'Vendedor#2026' };
+    const product = 'Arroz Agulha';
+    // A seller may not read the limits (403): the administrator's value, read before signing in as the seller.
+    const limit = ctx.autoApproveLimit ?? Number((await apiGet('/api/approvals/limits'))?.autoApproveLimit ?? 50000);
+    try {
+      const s = await login(page, { base: BASE, user: seller.user, password: seller.password });
+      if (!s.ok) throw new Error(`login do vendedor "${seller.user}" falhou: ${s.label}`);
+      note(`como vendedor: ${s.label}`);
+      const client = (await apiGet('/api/comercial/clients'))?.find((c) => c.taxId !== '000000000')?.name;
+      const price = Number((await apiGet('/api/comercial/products'))?.find((p) => p.name.startsWith(product))?.unitPrice);
+      if (!client || !price) throw new Error('sem cliente ou sem preço do artigo de teste');
+
+      const small = await issueInvoice({ client, product, qty: 1 });
+      if (small.inv?.status !== 'APPROVED' || !small.inv?.invoiceNumber) throw new Error(`fatura pequena ficou ${small.inv?.status}`);
+      note(`fatura pequena: ${small.msg}`);
+
+      const qty = Math.ceil((limit * 1.1) / (price * 1.16));
+      await go('/comercial?tab=faturacao');
+      await ui(`await click('Nova Fatura'); await until(() => button('Emitir Fatura'), 'editor da fatura');`);
+      await ui(`await choose('Cliente', ${JSON.stringify(client)}); await choose('Armazém de Expedição');`);
+      await addLine({ product, qty });
+      await ui(`await click('Emitir Fatura');`);
+      note(await ui(`return await toast(/aguarda aprovação/);`));
+      const big = await responseOf(/invoice/i);
+      if (big?.status !== 'PENDING_APPROVAL' || big?.invoiceNumber) throw new Error(`fatura acima do limite ficou ${big?.status} ${big?.invoiceNumber ?? ''}`);
+      note(`fatura de ${qty} un. acima de ${limit} MT: Pendente de aprovação, sem número`);
+
+      await go('/comercial?tab=guias');
+      await ui(`await click('Nova guia avulsa'); await choose('Cliente', ${JSON.stringify(client)}); await choose('Armazém de saída');
+        await fill('Responsável', 'Agente Teste'); await fill('Viatura / Matrícula', 'AGT-002-MC');
+        await click('Adicionar produto');
+        const r = await until(() => [...document.querySelectorAll('[role=dialog] tbody tr')].find((x) => x.textContent.includes(${JSON.stringify(product)})), 'artigo na pesquisa');
+        r.click(); await wait(200); await click('Adicionar 1'); await wait(300); await click('Criar guia');`);
+      note(await ui(`return await toast(/criada e submetida para aprovação/);`));
+      const guide = await responseOf(/delivery-guides/i);
+      if (guide?.status !== 'PENDING_APPROVAL') throw new Error(`guia ficou ${guide?.status}`);
+      await page.settle();
+      const guideButtons = await ui(`const r = await row(${JSON.stringify(guide.guideNumber)}); r.click(); await wait(300);
+        return ['Aprovar', 'Rejeitar', 'Cancelar', 'Agendar entrega'].filter((b) => button(b));`);
+      if (guideButtons.length) throw new Error(`o vendedor vê na guia: ${guideButtons.join(', ')}`);
+      note(`${guide.guideNumber} pendente de aprovação; sem Aprovar, Rejeitar, Cancelar nem entrega para o vendedor`);
+
+      await go('/stock?tab=transferencias');
+      await ui(`await click('Nova Transferência'); await until(() => button('Guardar Rascunho'), 'editor da transferência');
+        const o = await until(() => { const f = field('Armazém de Origem'); return f && f.options.length > 2 && f; }, 'dois armazéns');
+        const ws = [...o.options].filter((x) => x.value);
+        setValue(o, ws[0].value); await wait(150); setValue(field('Armazém de Destino'), ws[1].value); await wait(150);
+        await fill('Motorista', 'Agente Teste'); await fill('Matrícula', 'AGT-003-MC');
+        const sel = await until(() => { const s = document.querySelector('[role=dialog] select[aria-label="Produto"]'); return s && s.options.length > 1 && s; }, 'lista de produtos');
+        pick(sel, ${JSON.stringify(product)}); await wait(250);
+        await fill('Qtd (un)', '1'); await click('Adicionar'); await click('Guardar Rascunho');`);
+      note(await ui(`return await toast(/Rascunho .+ guardado/);`));
+      const t = await responseOf(/transfers/i);
+      if (!t?.transferNumber) throw new Error('a resposta da API não trouxe o número da guia de transferência');
+      await page.settle();
+      await ui(`await rowAction(${JSON.stringify(t.transferNumber)}, 'Submeter'); await click('Submeter Guia');`);
+      note(await ui(`return await toast(/submetida/);`));
+      await page.settle();
+      const transferButtons = await ui(`const r = await row(${JSON.stringify(t.transferNumber)});
+        return ['Aprovar', 'Concluir', 'Receber'].filter((b) => [...r.querySelectorAll('button')].some((x) => x.textContent.trim() === b));`);
+      if (transferButtons.length) throw new Error(`o vendedor vê na transferência: ${transferButtons.join(', ')}`);
+      const now = await apiGet(`/api/inventory/transfers/${t.id}`);
+      note(`${t.transferNumber} submetida (${now?.status}); sem Aprovar, Concluir nem Receber para o vendedor`);
+    } finally {
+      await login(page, { base: BASE, user: process.env.AGENT_USER ?? 'admin', password: process.env.AGENT_PASSWORD ?? 'admin' });
+    }
+  });
+
+  await flow('limites-repor', 'Configurações › Limites de Aprovação: repor os de base', async (note) => {
+    await go('/config?tab=aprovacoes');
+    await ui(`await click('Repor limites de base'); await click('Guardar');`);
+    note(await ui(`return await toast(/Limites de aprovação guardados/);`));
   });
 } catch (e) {
   console.error(`\nAgente interrompido: ${e.message}`);

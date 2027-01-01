@@ -5,7 +5,8 @@ import java.util.regex.Pattern;
 
 /**
  * What a SELLER may write (decision 2026-12-26): sell in the POS, create quotations, create orders (left pending for a
- * manager's approval), register new clients, plus the personal self-service of every user. A seller never edits,
+ * manager's approval), register new clients, plus the personal self-service of every user; since 2026-12-31 also
+ * invoices, delivery guides and stock transfers. A seller never edits,
  * deletes, cancels, voids or approves: any write not listed here is refused, whatever its area allows for reading.
  * Applied by {@link ApiRolePolicy#allows(String, String, String)} on top of the per-area matrix.
  */
@@ -28,6 +29,16 @@ final class SellerWritePolicy {
             // The screens create a client order through the fulfilment flow (it stays pending approval when needed).
             route("POST", "/api/comercial/orders/fulfillment"),
             route("POST", "/api/comercial/orders/\\d+/print"),
+            // Decision 2026-12-31: a seller invoices (a big invoice waits for a manager), issues delivery guides (born
+            // pending approval) and creates and submits stock transfers (only a manager's approval moves the stock).
+            route("POST", "/api/comercial/invoices"),
+            route("POST", "/api/comercial/orders/\\d+/bill"),
+            route("POST", "/api/comercial/quotations/\\d+/convert-to-invoice"),
+            route("POST", "/api/comercial/delivery-guides"),
+            route("POST", "/api/comercial/delivery-guides/standalone"),
+            route("POST", "/api/comercial/delivery-guides/\\d+/bill"),
+            route("POST", "/api/inventory/transfers"),
+            route("POST", "/api/inventory/transfers/\\d+/submit"),
             route("POST", "/api/comercial/clients"),
             // Pick-up slips are the sale's delivery document (Levantamentos).
             route("POST", "/api/pickups/accounts"),

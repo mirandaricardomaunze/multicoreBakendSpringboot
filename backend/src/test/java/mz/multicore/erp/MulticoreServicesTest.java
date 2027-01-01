@@ -319,7 +319,7 @@ public class MulticoreServicesTest {
         assertNotNull(order);
         // A low-risk order enters the Green Lane (up to 50,000 MT) and becomes invoiceable.
         assertEquals("PENDING", order.status());
-        assertTrue(order.orderNumber().startsWith("EC-2026/"));
+        assertTrue(order.orderNumber().startsWith("EC-" + java.time.Year.now() + "/"), order.orderNumber());
 
         // 3. Stock should NOT be deducted upon order creation
         BigDecimal stockAfterOrder = stockRepository.findByProductIdAndWarehouseId(product.getId(), warehouse.getId())
@@ -333,8 +333,8 @@ public class MulticoreServicesTest {
         
         // 5. Each series is numbered independently and gapless (AT/SAF-T):
         //    a encomenda mantém a série EC; a fatura recebe o seu próprio número FT.
-        assertTrue(order.orderNumber().startsWith("EC-2026/"));
-        assertTrue(invoice.invoiceNumber().startsWith("FT-2026/"));
+        assertTrue(order.orderNumber().startsWith("EC-" + java.time.Year.now() + "/"), order.orderNumber());
+        assertTrue(invoice.invoiceNumber().startsWith("FT-" + java.time.Year.now() + "/"), invoice.invoiceNumber());
 
         // 6. Stock should now be deducted by the ordered quantity (3)
         BigDecimal stockAfterBilling = stockRepository.findByProductIdAndWarehouseId(product.getId(), warehouse.getId())

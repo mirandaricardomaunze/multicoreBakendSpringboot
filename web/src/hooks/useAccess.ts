@@ -31,6 +31,14 @@ export function useIsSeller(): boolean {
 export function useCanChangeRecords(): boolean {
   return !useIsSeller();
 }
+/**
+ * Whether the profile issues invoices, delivery guides and stock transfers (decision 2026-12-31): managers and sellers.
+ * The server decides what needs approval (a seller's big invoice, every guide and transfer), never the screen.
+ */
+export function useCanIssueSalesDocuments(): boolean {
+  const manager = useIsManager();
+  return manager || useIsSeller();
+}
 export function useUsername(): string | null {
   return useSession((s) => s.username) ?? null;
 }

@@ -13,11 +13,11 @@ public final class ApiRolePolicy {
             "/api/fleet", "/api/performance", "/api/movimentos",
             "/api/comercial/receivables", "/api/comercial/credit-risk",
             "/api/comercial/statements", "/api/comercial/receipts",
-            "/api/comercial/delivery-guides", "/api/credit-notes",
+            "/api/credit-notes",
             "/api/debit-notes", "/api/recurring-contracts",
             "/api/recurring/contracts", "/api/inventory/counts",
             "/api/inventory/physical-counting", "/api/inventory/waste",
-            "/api/inventory/transfers", "/api/inventory/movements",
+            "/api/inventory/movements",
             "/api/inventory/warehouses/all", "/api/inventory/valuation", "/api/intelligence", "/api/hr", "/api/quality", "/api/portal");
 
     /** Roots that have a deliberate decision in this policy, even when the fine-grained decision is per method. */
@@ -122,6 +122,9 @@ public final class ApiRolePolicy {
             return manager;
         }
         boolean seller = "SELLER".equals(normalized) || manager;
+        if (matches(uri, "/api/comercial/delivery-guides") || matches(uri, "/api/inventory/transfers")) {
+            return seller; // 2026-12-31: a seller issues them (SellerWritePolicy: create only); a manager decides.
+        }
         // Change counter for auto-refresh: any authenticated role of the company may poll it.
         if (matches(uri, "/api/subscription") && !"GET".equalsIgnoreCase(method)) {
             // Renewing and paying the company's subscription is the administrator's (ADMIN returned above).
@@ -186,23 +189,20 @@ public final class ApiRolePolicy {
             return "GET".equalsIgnoreCase(method) ? seller : manager;
         }
         if (matches(uri, "/api/comercial/quotations")) {
-            return !uri.endsWith("/convert-to-invoice") ? seller : manager;
+            return seller;
         }
         if (matches(uri, "/api/pos")) {
             return seller && (!matches(uri, "/api/pos/returns") || manager);
         }
         if (matches(uri, "/api/comercial/orders")) {
-            if (uri.matches(".*/(approve|reject|cancel|bill|transfer)$")) {
-                return manager;
-            }
-            return seller;
+            return uri.matches(".*/(approve|reject|cancel|transfer)$") ? manager : seller;
         }
         if (matches(uri, "/api/comercial/pos-sales")) {
             // The POS sales list and its day totals (no costs): the seller's own counter screen.
             return "GET".equalsIgnoreCase(method) ? seller : manager;
         }
         if (matches(uri, "/api/comercial/invoices")) {
-            return "GET".equalsIgnoreCase(method) ? seller : manager;
+            return seller; // 2026-12-31: a seller invoices; SellerWritePolicy keeps cancelling and the rest to managers.
         }
         if (matches(uri, "/api/comercial/products") || matches(uri, "/api/product-categories")
                 || matches(uri, "/api/online-shop/products")) {
@@ -252,6 +252,7 @@ public final class ApiRolePolicy {
                 || matches(uri, "/api/print/pos-z-report")
                 || matches(uri, "/api/print/pos-voucher")
                 || matches(uri, "/api/print/product-label")
+                || uri.matches("/api/print/(delivery-guide|guide|stock-transfer)/.+") // 2026-12-31: guides a seller issues
                 || matches(uri, "/api/print/status");
     }
 

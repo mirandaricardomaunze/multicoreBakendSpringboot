@@ -29,7 +29,7 @@ public enum PermissionArea {
     DOCUMENTS("documents", "Documentos de venda", EnumSet.of(VIEW_ALL)),
     QUOTATIONS("quotations", "Cotações", CREATE, UPDATE, CANCEL, APPROVE, EXPORT),
     ORDERS("orders", "Encomendas", CREATE, UPDATE, CANCEL, APPROVE, EXPORT),
-    INVOICES("invoices", "Faturas", CREATE, UPDATE, CANCEL, EXPORT),
+    INVOICES("invoices", "Faturas", CREATE, UPDATE, CANCEL, APPROVE, EXPORT),
     CREDIT_NOTES("creditNotes", "Notas de crédito", CREATE, CANCEL, APPROVE, EXPORT),
     DEBIT_NOTES("debitNotes", "Notas de débito", CREATE, CANCEL, APPROVE, EXPORT),
     DELIVERY_GUIDES("deliveryGuides", "Guias de remessa", CREATE, UPDATE, CANCEL, APPROVE, EXPORT),

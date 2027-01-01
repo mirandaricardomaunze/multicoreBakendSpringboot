@@ -33,7 +33,16 @@ class ApiRolePolicyTest {
         assertTrue(ApiRolePolicy.allows("SELLER", "GET", "/api/promotions/best"));
         assertTrue(ApiRolePolicy.allows("SELLER", "GET", "/api/print/invoice/10"));
         assertFalse(ApiRolePolicy.allows("SELLER", "POST", "/api/promotions"));
-        assertFalse(ApiRolePolicy.allows("SELLER", "POST", "/api/comercial/quotations/10/convert-to-invoice"));
+        // Decision 2026-12-31: a seller invoices and issues guides and transfers; deciding them stays with managers.
+        assertTrue(ApiRolePolicy.allows("SELLER", "POST", "/api/comercial/quotations/10/convert-to-invoice"));
+        assertTrue(ApiRolePolicy.allows("SELLER", "POST", "/api/comercial/invoices"));
+        assertTrue(ApiRolePolicy.allows("SELLER", "POST", "/api/comercial/delivery-guides/standalone"));
+        assertTrue(ApiRolePolicy.allows("SELLER", "POST", "/api/inventory/transfers"));
+        assertTrue(ApiRolePolicy.allows("SELLER", "GET", "/api/print/stock-transfer/10"));
+        assertFalse(ApiRolePolicy.allows("SELLER", "POST", "/api/inventory/transfers/10/approve"));
+        assertFalse(ApiRolePolicy.allows("SELLER", "POST", "/api/comercial/delivery-guides/10/approve"));
+        assertFalse(ApiRolePolicy.allows("SELLER", "POST", "/api/comercial/invoices/10/cancel"));
+        assertFalse(ApiRolePolicy.allows("SELLER", "POST", "/api/comercial/orders/10/fulfillment-bill"));
         assertFalse(ApiRolePolicy.allows("SELLER", "POST", "/api/comercial/orders/10/approve"));
         assertFalse(ApiRolePolicy.allows("SELLER", "POST", "/api/pos/returns"));
         assertFalse(ApiRolePolicy.allows("SELLER", "GET", "/api/finance/accounts"));

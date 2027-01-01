@@ -111,6 +111,8 @@ function GuidesList({ lookups, focusGuide }: { lookups: CommercialLookups; focus
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlineCube />} onClick={() => setDetails(sel!.id!)}>Ver caixas e unidades</Button>
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlinePrinter />}
               onClick={() => void sp.print('DELIVERY_GUIDE', sel!.id!, `Guia de remessa ${sel!.guideNumber}`, () => comercialDeliveryGuidesApi.renderDeliveryGuide(sel!.id!), () => void list.refetch())}>Imprimir</Button>
+            {/* A seller issues, invoices and prints guides (decision 2026-12-31); deciding and the delivery stay with managers. */}
+            {manager && <>
             <Button size="sm" variant="outline" disabled={!sel || s !== 'PENDING_APPROVAL'} icon={<HiOutlineNoSymbol />} onClick={() => setConfirm('cancel')}>Cancelar</Button>
             <Button size="sm" variant="outline" disabled={!sel || s !== 'PENDING_APPROVAL'} disabledReason={ownGuide} icon={<HiOutlineXMark />} onClick={() => setRejecting(true)}>Rejeitar</Button>
             <Button size="sm" variant="secondary" disabled={!sel || s !== 'PENDING_APPROVAL'} disabledReason={ownGuide} icon={<HiOutlineCheck />} onClick={() => setConfirm('approve')}>Aprovar</Button>
@@ -120,7 +122,8 @@ function GuidesList({ lookups, focusGuide }: { lookups: CommercialLookups; focus
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlineClipboardDocumentCheck />} onClick={() => setDelivery({ kind: 'confirm', guide: sel! })}>Registar entrega</Button>
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlineExclamationTriangle />} onClick={() => setDelivery({ kind: 'not', guide: sel! })}>Não entregue</Button>
             <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlineArrowUturnLeft />} onClick={() => setDelivery({ kind: 'return', guide: sel! })}>Devolução na obra</Button>
-            {manager && <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlineBuildingStorefront />} onClick={() => setDelivery({ kind: 'receive', guide: sel! })}>Receber devolução</Button>}
+            <Button size="sm" variant="outline" disabled={!sel} icon={<HiOutlineBuildingStorefront />} onClick={() => setDelivery({ kind: 'receive', guide: sel! })}>Receber devolução</Button>
+            </>}
           </SelectionBar>
       </>}>
         <SearchInput value={q} onChange={setQ} placeholder="Nº guia, encomenda, cliente ou viatura…" className="w-72" />

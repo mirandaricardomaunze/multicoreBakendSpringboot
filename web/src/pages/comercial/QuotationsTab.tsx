@@ -13,14 +13,14 @@ import {
   Badge, Button, Card, ConfirmDialog, DataTable, FormGrid, Input, Modal, ReasonDialog, SearchInput, Select, StatusBadge, type Column, SelectionBar, FilterBar,
 } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
-import { useCanChangeRecords } from '@/hooks/useAccess';
+import { useCanChangeRecords, useCanIssueSalesDocuments } from '@/hooks/useAccess';
 import { errorText } from '@/api/http';
 import { activeCompanyId } from '@/api/modules/comercialCore';
 import { comercialQuotationsApi } from '@/api/modules/comercialQuotations';
 import { fmtDate, fmtMoney, today } from '@/lib/format';
 import type { CreateQuotationLineRequest, QuotationDTO } from '@/contracts/generated';
 import {
-  ChoiceDialog, LineItemsEditor, blankToNull, clientOptions, effectiveClientId, newLine, openPdf,
+  ChoiceDialog, LineItemsEditor, blankToNull, clientOptions, effectiveClientId, newLine, openPdf, pendingInvoiceMessage,
   toNum, validateLines, type CommercialLookups, type DraftLine,
 } from './shared';
 import { PERIOD_OPTIONS, inPeriod } from '@/lib/period';
@@ -35,6 +35,7 @@ const INV = [['comercial', 'quotations'], ['comercial', 'orders'], ['comercial',
 export default function QuotationsTab({ lookups }: { lookups: CommercialLookups }) {
   const list = useApi(['comercial', 'quotations'], comercialQuotationsApi.getQuotationsByCompany);
   // A seller creates quotations and converts them into orders, but never changes, decides or cancels one (2026-12-26).
+  const issues = useCanIssueSalesDocuments();
   const canChange = useCanChangeRecords();
   const [q, setQ] = useState('');
   const [bu, setBu] = useState('');
@@ -67,7 +68,11 @@ export default function QuotationsTab({ lookups }: { lookups: CommercialLookups 
       case 'reject': await comercialQuotationsApi.rejectQuotation(id, arg ?? ''); return `Cotação ${n} registada como recusada.`;
       case 'extend': { const u = await comercialQuotationsApi.extendQuotationValidity(id, arg ?? ''); return `Cotação ${n} válida até ${fmtDate(u.validUntil)}.`; }
       case 'convert': { const o = await comercialQuotationsApi.convertQuotation(id); return `Cotação ${n} convertida na encomenda ${o.orderNumber}; total ${fmtMoney(o.totalAmount)}, pendente de aprovação.`; }
-      case 'invoice': { const i = await comercialQuotationsApi.convertQuotationToInvoice(id); return `Cotação ${n} convertida na fatura ${i.invoiceNumber}; total ${fmtMoney(i.totalAmount)}.`; }
+      case 'invoice': {
+        const i = await comercialQuotationsApi.convertQuotationToInvoice(id);
+        const pending = pendingInvoiceMessage(i);
+        return pending ? `Cotação ${n} convertida. ${pending}` : `Cotação ${n} convertida na fatura ${i.invoiceNumber}; total ${fmtMoney(i.totalAmount)}.`;
+      }
     }
   }, { success: (m) => m, invalidate: INV, onSuccess: () => { setConfirm(null); setRejecting(false); setExtend(null); setSel(null); } });
   const run = (kind: OpKind, arg?: string) => op.mutate({ kind, arg });
@@ -114,8 +119,8 @@ export default function QuotationsTab({ lookups }: { lookups: CommercialLookups 
             <Button size="sm" variant="outline" disabled={dis || !open} icon={<HiOutlineXMark />} onClick={() => setRejecting(true)}>Recusada pelo cliente</Button>
             <Button size="sm" variant="outline" disabled={dis || !open} icon={<HiOutlineCheck />} onClick={() => run('accept')}>Aceite pelo cliente</Button>
             <Button size="sm" variant="outline" disabled={dis || !open} icon={<HiOutlineNoSymbol />} onClick={() => setConfirm('cancel')}>Cancelar cotação</Button>
-            <Button size="sm" variant="success" disabled={dis || !open} icon={<HiOutlineBanknotes />} onClick={() => setConfirm('invoice')}>Converter em Fatura</Button>
             </>}
+            {issues && <Button size="sm" variant="success" disabled={dis || !open} icon={<HiOutlineBanknotes />} onClick={() => setConfirm('invoice')}>Converter em Fatura</Button>}
           </SelectionBar>
       </>}>
         <SearchInput value={q} onChange={setQ} placeholder="Nº cotação, cliente ou NUIT…" className="w-64" />

@@ -4,6 +4,7 @@
  * mais prestações e devolução de venda (OutstandingAccountsOperationsCoordinator).
  */
 import { useMemo, useState } from 'react';
+import { useCanIssueSalesDocuments } from '@/hooks/useAccess';
 import { OwnDocumentsNotice } from '@/components/domain/OwnDocumentsNotice';
 import toast from 'react-hot-toast';
 import {
@@ -18,7 +19,7 @@ import { fmtDateTime, fmtMoney } from '@/lib/format';
 import { statusLabel } from '@/lib/labels';
 import type { InvoiceDTO } from '@/contracts/generated';
 import {
-  ChoiceDialog, LineItemsEditor, blankToNull, docRef, clientOptions, draftTotals, effectiveClientId, openPdf,
+  ChoiceDialog, LineItemsEditor, blankToNull, docRef, clientOptions, draftTotals, effectiveClientId, openPdf, pendingInvoiceMessage,
   toInvoiceLines, useIsManager, useSensitivePrint, validateLines, type CommercialLookups, type DraftLine,
 } from './shared';
 import { BillOrderModal } from './OrderDialogs';
@@ -33,6 +34,7 @@ const PAGE_SIZE = 50;
 
 export default function InvoicesTab({ lookups }: { lookups: CommercialLookups }) {
   const manager = useIsManager();
+  const issues = useCanIssueSalesDocuments();
   const [page, setPage] = useState(0);
   const list = useApi(['comercial', 'invoices', 'page', page], () => comercialInvoicesApi.getInvoicePage(page, PAGE_SIZE));
   const ids = (list.data?.items ?? []).map((i) => i.id!).filter(Boolean);
@@ -104,7 +106,7 @@ export default function InvoicesTab({ lookups }: { lookups: CommercialLookups })
       <FilterBar className="mb-3" actions={<>
           <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => void list.refetch()}>Actualizar</Button>
           <Button variant="outline" icon={<HiOutlineDocumentArrowDown />} onClick={exportTable}>Exportar Tabela</Button>
-          {manager && <>
+          {issues && <>
             <Button variant="outline" icon={<HiOutlineClipboardDocumentCheck />} onClick={() => setBillOpen(true)}>Faturar Encomenda</Button>
             <Button variant="success" icon={<HiOutlineDocumentPlus />} disabled={lookups.warehouses.length === 0} onClick={() => {
               if (lookups.clients.length === 0) return toast.error('Registe um cliente antes de emitir a fatura.');
@@ -113,8 +115,8 @@ export default function InvoicesTab({ lookups }: { lookups: CommercialLookups })
           </>}
           <SelectionBar inline primary={manager ? <Button size="sm" variant="success" disabled={dis || (sel.status !== 'APPROVED' && sel.status !== 'PARTIALLY_PAID')} icon={<HiOutlineBanknotes />} onClick={need(startPay)}>Liquidar (RC)</Button> : undefined} label={sel ? <>Seleccionada: <b>{sel.invoiceNumber}</b></> : 'Seleccione uma fatura na tabela.'}>
             <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlinePrinter />} onClick={() => setPrintFmt(true)}>Imprimir PDF</Button>
+            {issues && <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineTruck />} onClick={need((i) => void sp.print('REMITTANCE_GUIDE', i.id!, `Guia de remessa da fatura ${i.invoiceNumber}`, () => comercialInvoicesApi.renderGuide(i.id!)))}>Imprimir Guia</Button>}
             {manager && <>
-              <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineTruck />} onClick={need((i) => void sp.print('REMITTANCE_GUIDE', i.id!, `Guia de remessa da fatura ${i.invoiceNumber}`, () => comercialInvoicesApi.renderGuide(i.id!)))}>Imprimir Guia</Button>
               <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineNoSymbol />} onClick={() => setCancelling(true)}>Anular Fatura</Button>
               <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineCalendarDays />} onClick={need(setInstallments)}>Prestações</Button>
               <Button size="sm" variant="outline" disabled={dis} icon={<HiOutlineArrowUturnLeft />} onClick={need(setReturning)}>Devolução</Button>
@@ -181,9 +183,9 @@ function InvoiceEditor({ lookups, onClose }: { lookups: CommercialLookups; onClo
   }, {
     invalidate: [['comercial', 'invoices']],
     onSuccess: (created) => {
-      if (created.status === 'PENDING_DISCOUNT_APPROVAL') {
-        toastWarning(`${docRef('Fatura', created.invoiceNumber)} emitida com desconto superior a 10%. Aguarda aprovação (${fmtMoney(created.totalAmount)}).`, 6000);
-      } else toast.success(`${docRef('Fatura', created.invoiceNumber)} emitida · ${fmtMoney(created.totalAmount)}.`);
+      const pending = pendingInvoiceMessage(created);
+      if (pending) toastWarning(pending, 6000);
+      else toast.success(`${docRef('Fatura', created.invoiceNumber)} emitida · ${fmtMoney(created.totalAmount)}.`);
       onClose();
     },
   });
