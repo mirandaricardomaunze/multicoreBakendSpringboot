@@ -19,8 +19,8 @@ O grafo de entrega é `tasks/graph.yaml` (`docs/DELIVERY_GRAPH_SPEC.md`, `Delive
 - **Documentos comerciais** (`docs/COMERCIAL_DOCUMENTOS_AUDITORIA_SPEC.md`): decisões em aberto.
   Alteração de encomendas já no armazém feita em 2026-12-05 (V185, `docs/ORDER_EDITOR_SPEC.md`).
 - **Comentários em inglês** (`docs/CODE_COMMENT_LANGUAGE_SPEC.md`): migração do legado por domínio.
-- **POS antes do piloto** (`docs/POS_PRE_PILOTO_SPEC.md`): faltam M-Pesa/e-Mola e gaveta; driver da
-  balança feito (`docs/BALANCA_SERIE_SPEC.md`), por validar com a balança da loja.
+- **POS antes do piloto** (`docs/POS_PRE_PILOTO_SPEC.md`): falta M-Pesa/e-Mola. Balança
+  (`docs/BALANCA_SERIE_SPEC.md`) e gaveta (`docs/GAVETA_DINHEIRO_SPEC.md`) feitas, por validar na loja.
 - **Segurança** (`docs/SEGURANCA_CONTAS_E_SEGREDOS_SPEC.md`): no VPS, correr `scripts/validar-producao.sh`
   antes de receber dados reais.
 

@@ -8,9 +8,10 @@
 1. A gaveta liga-se à impressora de talões (cabo RJ11) e abre com o impulso ESC/POS `ESC p m 25 250`
    (`1B 70 m 19 FA`), com `m` = 0 (pino 2, o mais comum) ou 1 (pino 5).
 2. **Abre sozinha no fim de uma venda paga em numerário.** Cartão, transferência e crédito (fiado) não a abrem.
-3. A abertura corre em segundo plano: uma gaveta que não abre nunca atrasa nem desfaz a venda.
+   Vale também para a venda em contingência (sem servidor) e para pagamentos mistos com uma parte em numerário.
+3. A abertura corre em segundo plano: uma gaveta que não abre nunca atrasa nem desfaz a venda. A falha fica no registo do desktop.
 4. Configuração **por posto** (ficheiro local, como a balança): activa, impressora e pino
-   (`desktop.drawer.enabled`, `desktop.drawer.printer`, `desktop.drawer.pin`).
+   (`desktop.drawer.enabled`, `desktop.drawer.printer`, `desktop.drawer.pin`). Activa sem impressora não é gravada.
 
 ## Interface
 
@@ -19,7 +20,7 @@ impulso agora).
 
 ## Testes
 
-`CashDrawerTest` (impulso por pino; só vendas a numerário com gaveta configurada abrem) e
+`CashDrawerTest` (impulso por pino; só vendas a numerário com gaveta configurada abrem), `DrawerSettingsPanelTest`, `PosPrePilotoHarnessTest` PP-15 (contingência) e
 `SectorFoundationUiHarnessTest` SA-UI-03 (separador no fim das Configurações).
 
 ## Limites

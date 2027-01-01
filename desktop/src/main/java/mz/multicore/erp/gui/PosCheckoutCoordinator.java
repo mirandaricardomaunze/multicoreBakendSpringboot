@@ -9,6 +9,7 @@ import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.comercial.dto.ClientDTO;
 import mz.multicore.erp.modules.financeira.dto.TreasuryAccountDTO;
 import mz.multicore.erp.modules.inventory.dto.WarehouseDTO;
+import mz.multicore.erp.modules.pos.drawer.CashDrawer;
 import mz.multicore.erp.modules.pos.dto.POSCheckoutLineRequest;
 import mz.multicore.erp.modules.pos.dto.POSCheckoutRequest;
 import mz.multicore.erp.modules.pos.dto.PosPaymentRequest;
@@ -17,6 +18,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Coordinator of the sale completion (checkout) flow at the POS.
@@ -25,8 +27,21 @@ public class PosCheckoutCoordinator {
 
     private final POSPanel owner;
 
+    private final Consumer<List<PosPaymentRequest>> cashDrawer;
+
     public PosCheckoutCoordinator(POSPanel owner) {
+        this(owner, CashDrawer::afterSale);
+    }
+
+    PosCheckoutCoordinator(POSPanel owner, Consumer<List<PosPaymentRequest>> cashDrawer) {
         this.owner = owner;
+        this.cashDrawer = cashDrawer;
+    }
+
+    /** The sale was queued without the server: the cash was still received, so the drawer opens as in any other sale. */
+    void contingencySaleQueued(List<PosPaymentRequest> payments) {
+        cashDrawer.accept(payments);
+        owner.clearCart();
     }
 
     public void runCheckout() {
@@ -111,7 +126,7 @@ public class PosCheckoutCoordinator {
                     ToastManager.success(owner, "Venda concluída · " + inv.invoiceNumber() + " · "
                             + DisplayNumbers.money(inv.totalAmount()) + " MT · " + paymentLabel + ".");
 
-                    if (!fiado) mz.multicore.erp.modules.pos.drawer.CashDrawer.afterSale(payments.get(0).method());
+                    cashDrawer.accept(payments);
                     PosReceiptPrinter.printReceiptIfConfirmed(owner, inv);
                     owner.clearCart();
                     owner.refreshSessionState();
@@ -119,7 +134,8 @@ public class PosCheckoutCoordinator {
                     owner.loadMetadata();
                 },
                 ex -> {
-                    if (owner.contingencyManager.handleContingencyCheckout(owner, request, cartTotal, ex, owner::clearCart)) return;
+                    if (owner.contingencyManager.handleContingencyCheckout(owner, request, cartTotal, ex,
+                            () -> contingencySaleQueued(payments))) return;
                     owner.showPosNotice(FeedbackType.ERROR, "Não foi possível concluir a venda", ex.getMessage());
                 });
     }
