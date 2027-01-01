@@ -163,6 +163,25 @@ class SellerPermissionsHttpScenarioTest {
                 order.get("id").asLong())).isEqualTo("PENDING_APPROVAL");
     }
 
+    /** Decision 2027-01-01: discounts on orders are given by a manager, never by a seller. */
+    @Test
+    void onlyAManagerDiscountsAnOrder() throws Exception {
+        long client = createClient();
+        long product = createStockedProduct(5);
+        String body = """
+                {"clientId":%d,"companyId":%d,"warehouseId":%d,
+                 "lines":[{"productId":%d,"quantity":1,"taxRate":0.16,"discountPercentage":5}]}"""
+                .formatted(client, companyId(), warehouseId(), product);
+
+        MvcResult refused = call(post("/api/comercial/orders").contentType(MediaType.APPLICATION_JSON).content(body), login("joao"));
+        assertThat(refused.getResponse().getStatus()).isEqualTo(400);
+        assertThat(message(refused)).contains("Só um Gestor pode dar desconto numa encomenda");
+
+        joaoIsAManagerAgain();
+        JsonNode order = read(call(post("/api/comercial/orders").contentType(MediaType.APPLICATION_JSON).content(body), login("joao")));
+        assertThat(order.get("lines").get(0).get("discountPercentage").decimalValue()).isEqualByComparingTo("5");
+    }
+
     /**
      * Decision 2026-12-31: a seller invoices; an invoice above the approvals engine's automatic limit (50 000 MT) gets
      * no number and moves no stock until a manager approves it.

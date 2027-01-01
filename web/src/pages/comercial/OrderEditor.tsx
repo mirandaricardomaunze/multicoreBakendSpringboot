@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { HiOutlineArrowLeft, HiOutlineInformationCircle, HiOutlineExclamationTriangle } from 'react-icons/hi2';
 import { Button, Card, FormGrid, Input, Select, ConfirmDialog } from '@/components/ui';
 import { useAction } from '@/hooks/api';
+import { useCanChangeRecords } from '@/hooks/useAccess';
 import { comercialOrdersApi } from '@/api/modules/comercialOrders';
 import { activeCompanyId, comercialCoreApi } from '@/api/modules/comercialCore';
 import { fmtMoney } from '@/lib/format';
@@ -37,6 +38,7 @@ export function OrderEditor({ lookups, editing, onClose }: { lookups: Commercial
   const [creditWarning, setCreditWarning] = useState<string | null>(null);
   const [warehouseId, setWarehouseId] = useState<string>(editing?.warehouseId ? String(editing.warehouseId) : String(warehouses[0]?.id ?? ''));
   const [destId, setDestId] = useState<string>(editing?.destinationWarehouseId ? String(editing.destinationWarehouseId) : '');
+  const managesDiscounts = useCanChangeRecords();
   const [kind, setKind] = useState<OrderKind>(editing?.kind ?? 'PICKING_REQUEST');
   const [notes, setNotes] = useState(editing?.notes ?? '');
   const [deliveryDays, setDeliveryDays] = useState('');
@@ -176,7 +178,7 @@ export function OrderEditor({ lookups, editing, onClose }: { lookups: Commercial
           {creditWarning && !replenishment && <span className="flex items-center gap-1 text-amber-600"><HiOutlineExclamationTriangle /> {creditWarning}</span>}
         </div>
       </Card>
-      <LineItemsEditor title="Itens da Encomenda" lines={lines} onChange={touch(setLines)} products={products} showWeights />
+      <LineItemsEditor title="Itens da Encomenda" lines={lines} onChange={touch(setLines)} products={products} showWeights discountLocked={!managesDiscounts} />
 
       <ConfirmDialog open={confirmLeave} onClose={() => setConfirmLeave(false)} title="Descartar alterações?"
         message="Há alterações por guardar nesta encomenda. Sair sem guardar?" confirmLabel="Sair sem guardar" onConfirm={onClose} />

@@ -158,7 +158,9 @@ Testes: `ComercialDocumentosHarnessTest`, `DeliveryGuideBillingHarnessTest` e
 
 ## Decisões em aberto
 
-- **Pedidos de separação:** um desconto acima de 10% não pede aprovação, mas só um gerente os fatura.
+- **Pedidos e encomendas (decidido em 2027-01-01):** o desconto é dado pelo Gestor, nunca pelo vendedor. O servidor
+  recusa uma linha com desconto de quem não aprova encomendas; na web e no desktop o campo "Desc. %" fica só de leitura
+  para o vendedor. O pedido separado continua a ser faturado só pelo Gestor.
 
 - **Texto legal da fatura:** revisão técnica feita em 2026-11-14 (ver "Texto legal da fatura"). O
   jurista ainda confirma: (1) o artigo, número e alínea de cada isenção, a configurar na base legal
