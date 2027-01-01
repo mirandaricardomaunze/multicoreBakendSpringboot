@@ -9,9 +9,9 @@ import {
   HiArrowPath, HiOutlineArrowDownTray, HiOutlineArrowsRightLeft, HiOutlineBanknotes, HiOutlineCalculator, HiOutlineChevronLeft,
   HiOutlineChevronRight, HiOutlineClock, HiOutlineCube, HiOutlineDocumentText, HiOutlineLockClosed, HiOutlineLockOpen,
   HiOutlineMinus, HiOutlinePauseCircle, HiOutlinePlus, HiOutlineQrCode, HiOutlineQuestionMarkCircle, HiOutlineReceiptPercent,
-  HiOutlineShoppingCart, HiOutlineTrash, HiOutlineUser, HiOutlineXMark, HiOutlineCheckCircle, HiArrowUturnLeft,
+  HiOutlineShoppingCart, HiOutlineTrash, HiOutlineUser, HiOutlineXMark, HiOutlineCheckCircle, HiArrowUturnLeft, HiArrowTrendingDown, HiArrowTrendingUp,
 } from 'react-icons/hi2';
-import { Badge, Button, Checkbox, ConfirmDialog, Input, Kbd, Modal, PageHeader, Segmented, Select, Spinner } from '@/components/ui';
+import { Badge, Button, Checkbox, ConfirmDialog, Input, Kbd, KpiMini, KpiMiniRow, Modal, PageHeader, Segmented, Select, Spinner } from '@/components/ui';
 import { useApi } from '@/hooks/api';
 import { useCanChangeRecords } from '@/hooks/useAccess';
 import { errorText } from '@/api/http';
@@ -409,7 +409,12 @@ export default function PosPage() {
             <Segmented size="md" tone="solid" label="Vista do POS" value={view} onChange={setView}
               options={(['sale', 'history'] as const).map((v) => ({ value: v, title: `Ir para ${v === 'sale' ? 'Venda' : 'Histórico'} (F11)`,
                 label: <>{v === 'sale' ? 'Venda' : 'Histórico'}{view !== v && <Kbd>F11</Kbd>}</> }))} />
-            <Button variant="outline" icon={<HiOutlinePauseCircle />} onClick={() => setDialog('suspended')}>Em espera ({suspended.length})</Button>
+            {/* On a phone the header shows icons only: the count moves to a badge on the icon. */}
+            <Button variant="outline" onClick={() => setDialog('suspended')}
+              icon={<span className="relative flex"><HiOutlinePauseCircle className="h-[1.1em] w-[1.1em]" />
+                {suspended.length > 0 && <span className="absolute -right-2 -top-2 min-w-[16px] rounded-full bg-brand-600 px-1 text-center text-[10px] font-bold leading-4 text-white sm:hidden">{suspended.length}</span>}</span>}>
+              {`Em espera (${suspended.length})`}
+            </Button>
             <div className="relative">
               <Button variant="outline" icon={<HiOutlineBanknotes />} onClick={() => setCashMenu((m) => !m)}>Caixa e Turno</Button>
               {cashMenu && (
@@ -437,23 +442,22 @@ export default function PosPage() {
           </>
         )} />
 
-      {/* Estado da sessão */}
-      <div className={cn('mb-3 flex flex-wrap items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold',
+      {/* Session state: one short line, then today's figures on three small cards. */}
+      <div className={cn('mb-2 flex min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold',
         sessionQ.isLoading ? 'bg-slate-100 text-muted dark:bg-slate-800'
           : session ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300')}>
         {sessionQ.isLoading ? <><Spinner className="h-4 w-4" /> A verificar sessão de caixa…</>
-          : session ? <><HiOutlineLockOpen className="h-5 w-5" /> Caixa Aberta por {session.currentOperator || session.operator} | Fundo Inicial: {fmtMoney(session.openingBalance ?? 0)}</>
-            : <><HiOutlineLockClosed className="h-5 w-5" /> Caixa Fechada. É necessário abrir sessão antes de vender.</>}
-        <span className="ml-auto flex flex-wrap gap-4 font-normal">
-          <span>Vendas hoje: <b>{t?.count ?? 0}</b></span>
-          <span>Total hoje: <b>{fmtMoney(t?.totalAmount ?? 0)}</b></span>
-          {t?.totalVariationPercent != null && (
-            <span className={t.totalVariationPercent >= 0 ? 'text-emerald-600' : 'text-red-600'}>
-              {t.totalVariationPercent >= 0 ? '+' : ''}{t.totalVariationPercent.toFixed(1).replace('.', ',')}% vs ontem
-            </span>
-          )}
-        </span>
+          : session ? <><HiOutlineLockOpen className="h-4 w-4 shrink-0" /><span className="truncate">Caixa aberta · {session.currentOperator || session.operator} · Fundo {fmtMoney(session.openingBalance ?? 0)}</span></>
+            : <><HiOutlineLockClosed className="h-4 w-4 shrink-0" /><span className="truncate">Caixa fechada. Abra a caixa antes de vender.</span></>}
       </div>
+      <KpiMiniRow>
+        <KpiMini label="Vendas hoje" value={t?.count ?? 0} tone="blue" icon={<HiOutlineReceiptPercent />} />
+        <KpiMini label="Total hoje" value={fmtMoney(t?.totalAmount ?? 0)} tone="green" icon={<HiOutlineBanknotes />} />
+        <KpiMini label="Vs ontem" title="Total de hoje comparado com o de ontem"
+          tone={t?.totalVariationPercent == null ? 'slate' : t.totalVariationPercent >= 0 ? 'green' : 'red'}
+          icon={t?.totalVariationPercent != null && t.totalVariationPercent < 0 ? <HiArrowTrendingDown /> : <HiArrowTrendingUp />}
+          value={t?.totalVariationPercent == null ? '—' : `${t.totalVariationPercent >= 0 ? '+' : ''}${t.totalVariationPercent.toFixed(1).replace('.', ',')}%`} />
+      </KpiMiniRow>
 
       {view === 'history' ? (
         <SalesHistory companyId={companyId} operator={operator} warehouses={warehouses} accounts={accounts} />
