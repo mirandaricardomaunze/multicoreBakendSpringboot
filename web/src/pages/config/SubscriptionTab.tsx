@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { HiArrowPath, HiOutlineSparkles } from 'react-icons/hi2';
 import toast from 'react-hot-toast';
-import { Button, Card, ErrorState, FormGrid, Input, Loading, Modal, Select, Textarea, toastWarning } from '@/components/ui';
+import { Button, Card, ErrorState, FormGrid, Input, Loading, Modal, Segmented, Select, Textarea, toastWarning } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { errorText } from '@/api/http';
 import { configMobilePaymentApi, subscriptionApi } from '@/api/modules/configSubscription';
@@ -116,11 +116,9 @@ export function SubscriptionRenewalDialog({ onClose }: { onClose: () => void }) 
         </div>
         <div>
           <div className="mb-1 text-sm font-semibold">Forma de Pagamento:</div>
-          <div className="flex flex-wrap gap-3 text-sm">
-            {([['MPESA', 'M-Pesa (pedido no telemóvel)'], ['EMOLA', 'e-Mola (pedido no telemóvel)'], ['BANK', 'Transferência Bancária / Comprovativo Manual']] as const).map(([v, l]) => (
-              <label key={v} className="inline-flex items-center gap-1.5"><input type="radio" checked={method === v} onChange={() => setMethod(v)} />{l}</label>
-            ))}
-          </div>
+          <Segmented label="Forma de pagamento" value={method} onChange={setMethod}
+            options={[{ value: 'MPESA', label: 'M-Pesa (pedido no telemóvel)' }, { value: 'EMOLA', label: 'e-Mola (pedido no telemóvel)' },
+              { value: 'BANK', label: 'Transferência Bancária / Comprovativo Manual' }]} />
         </div>
         {method === 'BANK' ? (
           <div className="space-y-2 rounded-lg border border-hairline p-3">

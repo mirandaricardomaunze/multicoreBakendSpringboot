@@ -2,10 +2,10 @@
  * Importar Extracto Bancário — BankStatementImportDialog do desktop.
  * O desktop lê o CSV (ficheiro ou colado) no cliente e envia ImportBankStatementRequest em JSON; a web faz o mesmo.
  */
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { HiOutlineFolderOpen } from 'react-icons/hi2';
 import toast from 'react-hot-toast';
-import { Button, FormGrid, Input, Modal, Textarea } from '@/components/ui';
+import { FileButton, Button, FormGrid, Input, Modal, Textarea } from '@/components/ui';
 import { useAction } from '@/hooks/api';
 import { bankReconciliationApi } from '@/api/modules/financeReconciliation';
 import type { BankStatementItemImportDTO, ImportBankStatementRequest, TreasuryAccountDTO } from '@/contracts/generated';
@@ -37,7 +37,6 @@ function parseCsvLines(raw: string): BankStatementItemImportDTO[] {
 }
 
 export function ImportStatementDialog({ account, onClose }: { account: TreasuryAccountDTO; onClose: () => void }) {
-  const fileRef = useRef<HTMLInputElement>(null);
   const [ref, setRef] = useState(`EXT-${today().slice(0, 7)}`);
   const [start, setStart] = useState(firstDayOfMonth());
   const [end, setEnd] = useState(today());
@@ -79,8 +78,7 @@ export function ImportStatementDialog({ account, onClose }: { account: TreasuryA
         </FormGrid>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Linhas do Extracto</span>
-          <Button size="sm" variant="outline" icon={<HiOutlineFolderOpen />} onClick={() => fileRef.current?.click()}>Carregar Ficheiro CSV</Button>
-          <input ref={fileRef} type="file" accept=".csv,.txt" className="hidden" onChange={(e) => { loadFile(e.target.files?.[0]); e.target.value = ''; }} />
+          <FileButton size="sm" variant="outline" icon={<HiOutlineFolderOpen />} accept=".csv,.txt" onFile={loadFile}>Carregar Ficheiro CSV</FileButton>
         </div>
         <Textarea value={csv} onChange={(e) => setCsv(e.target.value)} className="min-h-[200px] font-mono text-xs" />
         <p className="text-xs text-muted">Suporta BIM, BCI, Standard Bank e Moza (CSV delimitado por «;», «,» ou tabulação).</p>

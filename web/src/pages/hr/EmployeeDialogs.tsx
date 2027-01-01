@@ -1,8 +1,8 @@
 /** HREmployeeSalaryDialog, HREmployeeDocumentsDialog, HREmployeeOccupationalHealthDialog e HREmployeeProfileDialog. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { HiOutlinePlus, HiOutlinePaperClip, HiOutlineBanknotes, HiOutlineShieldCheck, HiOutlineTrash } from 'react-icons/hi2';
-import {
+import { FileButton,
   Badge, Button, ConfirmDialog, DataTable, DetailList, FormGrid, Input, Loading, Modal, Select, Tabs, type Column, ActionMenu } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { errorText } from '@/api/http';
@@ -236,7 +236,6 @@ function HealthExamFormModal({ employee, onClose }: { employee: EmployeeDTO | nu
   const [f, setF] = useState(blankForm);
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (employee) { setF(blankForm()); setFile(null); setError(null); } }, [employee]);
 
   const save = useAction((req: SaveOccupationalHealthExamRequest) => hrEmployeesApi.registerOccupationalHealthExam(req), {
@@ -276,9 +275,8 @@ function HealthExamFormModal({ employee, onClose }: { employee: EmployeeDTO | nu
         <Input label="Nº da fatura" value={f.invoice} onChange={set('invoice')} />
         <Input label="Observações" value={f.notes} onChange={set('notes')} containerClassName="field-full" />
         <div className="field-full flex items-center gap-3">
-          <Button size="sm" variant="outline" icon={<HiOutlinePaperClip />} onClick={() => fileRef.current?.click()}>Comprovativo (máx. 5 MB)</Button>
+          <FileButton size="sm" variant="outline" icon={<HiOutlinePaperClip />} accept=".pdf,.jpg,.jpeg,.png" onFile={(picked) => setFile(picked ?? null)}>Comprovativo (máx. 5 MB)</FileButton>
           <span className="text-sm text-muted">{file?.name ?? 'Nenhum ficheiro'}</span>
-          <input ref={fileRef} type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden" onChange={(e) => { setFile(e.target.files?.[0] ?? null); e.target.value = ''; }} />
         </div>
       </FormGrid>
       <FormError error={error} />

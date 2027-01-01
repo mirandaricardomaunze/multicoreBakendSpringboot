@@ -1,7 +1,7 @@
 /** Perfil de Actividade — sector/ActivityProfilePanel do desktop (catálogo + PUT do perfil da empresa). */
 import { useEffect, useMemo, useState } from 'react';
 import { HiCheckCircle, HiOutlineCheck } from 'react-icons/hi2';
-import { Button, Card, ErrorState, Loading } from '@/components/ui';
+import { Button, Card, ChoiceTile, ErrorState, Loading } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { activityApi } from '@/api/modules/activity';
 import { useSession } from '@/auth/session';
@@ -51,9 +51,7 @@ export function ActivityTab() {
           {profiles.map((p) => {
             const on = selected.includes(p.code ?? '');
             return (
-              <button key={p.code} type="button" onClick={() => toggle(p.code ?? '')} aria-pressed={on}
-                className={cn('rounded-xl border-2 bg-surface p-4 text-left transition-colors',
-                  on ? 'border-brand-600' : 'border-hairline hover:border-slate-300')}>
+              <ChoiceTile key={p.code} selected={on} onClick={() => toggle(p.code ?? '')} className="bg-surface p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="font-semibold">{p.label}</div>
                   <HiCheckCircle className={cn('h-5 w-5 shrink-0', on ? 'text-brand-600' : 'text-slate-200 dark:text-slate-700')} />
@@ -62,7 +60,7 @@ export function ActivityTab() {
                 <div className="mt-2 flex flex-wrap gap-1">
                   {(p.capabilities ?? []).map((c) => <span key={c} className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">{caps.get(c)?.label ?? c}</span>)}
                 </div>
-              </button>
+              </ChoiceTile>
             );
           })}
         </div>

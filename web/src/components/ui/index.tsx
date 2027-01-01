@@ -19,6 +19,7 @@
 export * from './tokens';
 export * from './button';
 export * from './fields';
+export * from './choice';
 export * from './filters';
 export * from './layout';
 export * from './tabs';

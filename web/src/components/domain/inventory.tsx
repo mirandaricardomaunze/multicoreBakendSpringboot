@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Button, Input, Modal, Select } from '@/components/ui';
+import { Button, Checkbox, Input, Modal, Select } from '@/components/ui';
 import { PackagingQuantityFields } from '@/components/domain/packaging';
 import { compositionOf, fromTotal, totalUnits, type PackagingEntry } from '@/lib/packaging';
 import { useApi } from '@/hooks/api';
@@ -148,11 +148,11 @@ export function LabelsDialog({ open, onClose, products, defaultBatch }: { open: 
           <Input placeholder="Filtrar artigos…" value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="max-h-72 overflow-y-auto rounded-lg border border-hairline p-2 text-sm">
             {visible.map((p) => (
-              <label key={p.id} className="flex cursor-pointer items-center gap-2 py-1">
-                <input type="checkbox" checked={selected.includes(p.id!)}
-                  onChange={(e) => setSelected(e.target.checked ? [...selected, p.id!] : selected.filter((x) => x !== p.id))} />
-                <span className="truncate">{p.name}</span><span className="ml-auto text-xs text-muted">{p.sku}</span>
-              </label>
+              <div key={p.id} className="flex items-center gap-2 py-1">
+                <Checkbox checked={selected.includes(p.id!)} label={<span className="truncate">{p.name}</span>}
+                  onChange={(on) => setSelected(on ? [...selected, p.id!] : selected.filter((x) => x !== p.id))} />
+                <span className="ml-auto text-xs text-muted">{p.sku}</span>
+              </div>
             ))}
           </div>
           <p className="text-xs text-muted">{selected.length} artigo(s) seleccionado(s)</p>

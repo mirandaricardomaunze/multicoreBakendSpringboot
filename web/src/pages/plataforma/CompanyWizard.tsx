@@ -3,10 +3,10 @@
  * Registo: 4 passos enviados num único pedido de onboarding (empresa, administrador, assinatura, conta bancária).
  * Edição: 3 passos, qualquer um acessível, "Guardar" sempre disponível. O logótipo segue numa segunda chamada.
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { HiOutlineArrowLeft, HiOutlineArrowRight, HiOutlineCheck, HiOutlinePhoto, HiOutlineBuildingOffice2 } from 'react-icons/hi2';
 import toast from 'react-hot-toast';
-import { Button, FormGrid, Input, Modal, Select } from '@/components/ui';
+import { FileButton, Button, FormGrid, Input, Modal, Select } from '@/components/ui';
 import { useAction } from '@/hooks/api';
 import { platformApi } from '@/api/modules/platform';
 import { cn } from '@/lib/cn';
@@ -117,7 +117,6 @@ export function CompanyWizard({ open, existing, onClose, onDone }: {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [logo, setLogo] = useState<Blob | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -269,9 +268,7 @@ export function CompanyWizard({ open, existing, onClose, onDone }: {
             <Select label="Forma jurídica" value={f.legalForm} onChange={set('legalForm')} placeholder="Não indicada" options={LEGAL_FORMS} />
           </FormGrid>
           <div className="mt-3 flex items-center gap-3">
-            <input ref={fileRef} type="file" accept="image/png,image/jpeg" className="hidden"
-              onChange={(e) => { void pickLogo(e.target.files?.[0]); e.target.value = ''; }} />
-            <Button variant="outline" size="sm" icon={<HiOutlinePhoto />} onClick={() => fileRef.current?.click()}>Escolher imagem</Button>
+            <FileButton variant="outline" size="sm" icon={<HiOutlinePhoto />} accept="image/png,image/jpeg" onFile={(picked) => void pickLogo(picked)}>Escolher imagem</FileButton>
             {logoPreview
               ? <img src={logoPreview} alt="Logótipo" className="h-10 max-w-[64px] object-contain" />
               : <span className="text-xs text-muted">{existing?.hasLogo ? 'Logótipo actual definido' : 'Sem logótipo'}</span>}

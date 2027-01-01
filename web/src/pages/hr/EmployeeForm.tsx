@@ -1,7 +1,7 @@
 /** HREmployeeFormDialog — ficha do colaborador (dados pessoais, vínculo, acesso e pagamento) e alteração de estado. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HiOutlineCamera, HiOutlineTrash } from 'react-icons/hi2';
-import { Button, FormGrid, Input, Modal, Select, Tabs } from '@/components/ui';
+import { FileButton, Button, FormGrid, Input, Modal, Select, Tabs } from '@/components/ui';
 import { useAction } from '@/hooks/api';
 import { hrEmployeesApi } from '@/api/modules/hrEmployees';
 import { today } from '@/lib/format';
@@ -24,7 +24,6 @@ export function EmployeeFormModal({ open, employee, onClose }: { open: boolean; 
   const [f, setF] = useState<Form>(() => toForm(null));
   const [tab, setTab] = useState('personal');
   const [error, setError] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (open) { setF(toForm(employee)); setTab('personal'); setError(null); } }, [open, employee]);
 
   const save = useAction((req: UpsertEmployeeRequest) => (employee?.id ? hrEmployeesApi.updateEmployee(employee.id, req) : hrEmployeesApi.createEmployee(req)), {
@@ -72,11 +71,10 @@ export function EmployeeFormModal({ open, employee, onClose }: { open: boolean; 
             <Avatar photo={f.photo} name={f.name || '+'} size={88} />
             <div className="space-y-2">
               <div className="flex gap-2">
-                <Button size="sm" variant="outline" icon={<HiOutlineCamera />} onClick={() => fileRef.current?.click()}>Escolher foto</Button>
+                <FileButton size="sm" variant="outline" icon={<HiOutlineCamera />} accept="image/png,image/jpeg" onFile={pickPhoto}>Escolher foto</FileButton>
                 <Button size="sm" variant="ghost" icon={<HiOutlineTrash />} disabled={!f.photo} onClick={() => set('photo', null)}>Remover</Button>
               </div>
               <p className="text-xs text-muted">JPG ou PNG · máximo 2 MB</p>
-              <input ref={fileRef} type="file" accept="image/png,image/jpeg" className="hidden" onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = ''; }} />
             </div>
           </div>
           <FormGrid>

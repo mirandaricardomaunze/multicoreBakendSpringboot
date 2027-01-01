@@ -11,7 +11,7 @@ import {
   HiOutlineMinus, HiOutlinePauseCircle, HiOutlinePlus, HiOutlineQrCode, HiOutlineQuestionMarkCircle, HiOutlineReceiptPercent,
   HiOutlineShoppingCart, HiOutlineTrash, HiOutlineUser, HiOutlineXMark, HiOutlineCheckCircle, HiArrowUturnLeft,
 } from 'react-icons/hi2';
-import { Badge, Button, Checkbox, ConfirmDialog, Input, Kbd, Modal, PageHeader, Select, Spinner } from '@/components/ui';
+import { Badge, Button, Checkbox, ConfirmDialog, Input, Kbd, Modal, PageHeader, Segmented, Select, Spinner } from '@/components/ui';
 import { useApi } from '@/hooks/api';
 import { useCanChangeRecords } from '@/hooks/useAccess';
 import { errorText } from '@/api/http';
@@ -406,15 +406,9 @@ export default function PosPage() {
         actions={(
           <>
             {/* F11 goes to the other view, so the key sits on the button it opens (a lone F11 at the end did not say which). */}
-            <div className="inline-flex items-center overflow-hidden rounded-lg border border-hairline">
-              {(['sale', 'history'] as const).map((v) => (
-                <button key={v} type="button" onClick={() => setView(v)} title={view === v ? undefined : `Ir para ${v === 'sale' ? 'Venda' : 'Histórico'} (F11)`}
-                  className={cn('inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold', view === v ? 'bg-brand-600 text-white' : 'bg-surface text-slate-600 hover:bg-slate-50 dark:text-slate-300')}>
-                  {v === 'sale' ? 'Venda' : 'Histórico'}
-                  {view !== v && <Kbd>F11</Kbd>}
-                </button>
-              ))}
-            </div>
+            <Segmented size="md" tone="solid" label="Vista do POS" value={view} onChange={setView}
+              options={(['sale', 'history'] as const).map((v) => ({ value: v, title: `Ir para ${v === 'sale' ? 'Venda' : 'Histórico'} (F11)`,
+                label: <>{v === 'sale' ? 'Venda' : 'Histórico'}{view !== v && <Kbd>F11</Kbd>}</> }))} />
             <Button variant="outline" icon={<HiOutlinePauseCircle />} onClick={() => setDialog('suspended')}>Em espera ({suspended.length})</Button>
             <div className="relative">
               <Button variant="outline" icon={<HiOutlineBanknotes />} onClick={() => setCashMenu((m) => !m)}>Caixa e Turno</Button>
@@ -469,19 +463,19 @@ export default function PosPage() {
           <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-4">
             <div className="relative">
               <HiOutlineQrCode className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
-              <input ref={barcodeRef} value={barcode} onChange={(e) => setBarcode(e.target.value)} placeholder="Código de barras (F3) + Enter"
+              <Input ref={barcodeRef} value={barcode} onChange={(e) => setBarcode(e.target.value)} placeholder="Código de barras (F3) + Enter"
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void submitBarcode(); } }}
-                className="h-12 w-full rounded-lg border border-slate-300 bg-surface pl-10 pr-3 text-base dark:border-slate-600" />
+                className="h-12 pl-10 text-base" />
             </div>
             <div className="flex gap-2">
-              <input ref={clientRef} value={clientSearch} placeholder="Cliente / NUIT (F4)" onChange={(e) => setClientSearch(e.target.value)}
-                className="h-12 min-w-0 flex-1 rounded-lg border border-slate-300 bg-surface px-3 text-base dark:border-slate-600" />
-              <select value={clientId ?? ''} onChange={(e) => setClientId(e.target.value ? Number(e.target.value) : null)}
-                className="h-12 min-w-0 flex-1 rounded-lg border border-slate-300 bg-surface px-2 text-sm dark:border-slate-600">
+              <Input ref={clientRef} value={clientSearch} placeholder="Cliente / NUIT (F4)" onChange={(e) => setClientSearch(e.target.value)}
+                className="h-12 min-w-0 flex-1 text-base" />
+              <Select aria-label="Cliente" value={clientId ?? ''} onChange={(e) => setClientId(e.target.value ? Number(e.target.value) : null)}
+                className="h-12 min-w-0 flex-1">
                 <option value="">{clientSearch.trim() ? `Não registado: ${clientSearch.trim()}` : '— Cliente não registado —'}</option>
                 {client && !filteredClients.includes(client) && <option value={client.id ?? ''}>{clientLabel(client)}</option>}
                 {filteredClients.slice(0, 200).map((c) => <option key={c.id} value={c.id ?? ''}>{clientLabel(c)}</option>)}
-              </select>
+              </Select>
             </div>
             <Select value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} className="h-12" placeholder="Armazém…"
               options={warehouses.map((w) => ({ value: w.id ?? '', label: `Armazém: ${w.name}` }))} />
@@ -502,23 +496,17 @@ export default function PosPage() {
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <div className="relative min-w-0 flex-1 sm:min-w-[220px]">
                   <HiOutlineCube className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
-                  <input ref={searchRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar produto por nome, código ou referência (F2)"
+                  <Input ref={searchRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar produto por nome, código ou referência (F2)"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         const items = catalog?.items ?? [];
                         if (items.length === 1) { addCatalogItem(items[0]); setSearch(''); }
                       }
                     }}
-                    className="h-12 w-full rounded-lg border border-slate-300 bg-surface pl-10 pr-3 text-base dark:border-slate-600" />
+                    className="h-12 pl-10 text-base" />
                 </div>
-                <div className="inline-flex overflow-hidden rounded-lg border border-hairline">
-                  {[false, true].map((a) => (
-                    <button key={String(a)} type="button" onClick={() => { setAvailableOnly(a); setCatalogPage(0); }}
-                      className={cn('h-12 px-4 text-sm font-semibold', availableOnly === a ? 'bg-brand-600 text-white' : 'bg-surface text-slate-600 dark:text-slate-300')}>
-                      {a ? 'Disponíveis' : 'Todos'}
-                    </button>
-                  ))}
-                </div>
+                <Segmented size="lg" tone="solid" label="Artigos" value={availableOnly} onChange={(a: boolean) => { setAvailableOnly(a); setCatalogPage(0); }}
+                  options={[{ value: false, label: 'Todos' }, { value: true, label: 'Disponíveis' }]} />
               </div>
               {catalogQ.isLoading ? <div className="flex justify-center py-16"><Spinner /></div>
                 : catalogQ.error ? <p className="py-10 text-center text-sm text-red-600">{errorText(catalogQ.error)}</p>

@@ -1,8 +1,8 @@
 /** Importar dados de outro ERP — gui/dataimport/** do desktop (modelo CSV, pré-visualização, confirmação). */
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { HiOutlineArrowDownTray, HiOutlineCheck, HiOutlineDocumentArrowUp } from 'react-icons/hi2';
-import { Badge, Button, ConfirmDialog, DataTable, Select, type Column } from '@/components/ui';
+import { FileButton, Badge, Button, ConfirmDialog, DataTable, Select, type Column } from '@/components/ui';
 import { useAction } from '@/hooks/api';
 import { downloadBlob, errorText } from '@/api/http';
 import { dataImportApi } from '@/api/modules/configDataImport';
@@ -29,7 +29,6 @@ export function DataImportTab() {
   const [preview, setPreview] = useState<ImportPreviewDTO | null>(null);
   const [busy, setBusy] = useState<'template' | 'preview' | null>(null);
   const [confirm, setConfirm] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
 
   const rows = preview?.rows ?? [];
   const n = (s: ImportRowStatus) => rows.filter((r) => r.status === s).length;
@@ -51,7 +50,7 @@ export function DataImportTab() {
       setFile({ name: f.name, content });
       setPreview(p);
     } catch (e) { toast.error(`Não foi possível pré-visualizar o ficheiro: ${errorText(e)}`); }
-    finally { setBusy(null); if (input.current) input.current.value = ''; }
+    finally { setBusy(null); }
   };
   const commit = useAction(() => dataImportApi.commit(entity.path, file?.name ?? null, file!.content), {
     success: (r) => `Importação de ${entity.lower} concluída: ${totals(r.created, r.associated, r.alreadyExisting)}.`,
@@ -72,9 +71,8 @@ export function DataImportTab() {
         <Select label="Entidade" value={entityPath} onChange={(e) => clear(e.target.value)} options={ENTITIES.map((e) => ({ value: e.path, label: e.label }))} containerClassName="w-64" />
         <div className="ml-auto flex flex-wrap gap-2">
           <Button variant="outline" icon={<HiOutlineArrowDownTray />} loading={busy === 'template'} onClick={template}>Descarregar modelo</Button>
-          <Button variant="outline" icon={<HiOutlineDocumentArrowUp />} loading={busy === 'preview'} onClick={() => input.current?.click()}>Escolher ficheiro</Button>
+          <FileButton variant="outline" icon={<HiOutlineDocumentArrowUp />} loading={busy === 'preview'} accept=".csv,text/csv" onFile={choose}>Escolher ficheiro</FileButton>
           <Button icon={<HiOutlineCheck />} disabled={!preview || hasErrors} onClick={() => setConfirm(true)}>Confirmar importação</Button>
-          <input ref={input} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => choose(e.target.files?.[0])} />
         </div>
       </div>
       <div className="rounded-lg border border-hairline bg-thead p-3 text-sm">

@@ -110,8 +110,8 @@ function CashBreakdownPanel({ value, onChange, disabled }: { value: Breakdown; o
   const row = (d: number, note: boolean) => (
     <div key={d} className="flex items-center gap-2 rounded-lg border border-hairline bg-thead px-2 py-1.5">
       <span className={cn('w-20 text-sm font-bold', note ? '' : 'text-amber-600')}>{d >= 1 ? `${d} MT` : '0,50 MT'}</span>
-      <input inputMode="numeric" disabled={disabled} value={value.counts[String(d)] ?? ''} placeholder="0" onChange={(e) => setCount(d, e.target.value)}
-        className="h-10 w-16 rounded-md border border-slate-300 bg-surface text-center text-base font-semibold dark:border-slate-600" />
+      <Input inputMode="numeric" disabled={disabled} value={value.counts[String(d)] ?? ''} placeholder="0" aria-label={`Quantidade de ${d} MT`} onChange={(e) => setCount(d, e.target.value)}
+        className="h-10 w-16 min-w-0 px-1 text-center text-base font-semibold" />
       <Button size="sm" variant="outline" disabled={disabled} onClick={() => inc(d, 1)}>+1</Button>
       <Button size="sm" variant="outline" disabled={disabled} onClick={() => inc(d, 5)}>+5</Button>
       <span className={cn('ml-auto text-right text-sm', countOf(value, d) > 0 ? 'font-medium' : 'text-muted')}>{fmtMoney(d * countOf(value, d))}</span>

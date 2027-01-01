@@ -8,7 +8,7 @@ import {
   HiOutlineReceiptPercent, HiOutlineShieldCheck, HiOutlineShoppingCart, HiOutlineTruck, HiOutlineUserGroup, HiOutlineWrenchScrewdriver,
   HiOutlineArrowTrendingUp, HiOutlineArrowTrendingDown, HiOutlineFlag,
 } from 'react-icons/hi2';
-import { Badge, Button, Card, ErrorState, KpiCard, Loading, PageHeader, Tabs, useTab, type Tone } from '@/components/ui';
+import { Badge, Button, Card, ErrorState, KpiCard, LinkCard, Loading, PageHeader, Segmented, Tabs, useTab, type Tone } from '@/components/ui';
 import { useApi } from '@/hooks/api';
 import { useSession } from '@/auth/session';
 import { dashboardApi } from '@/api/modules/dashboard';
@@ -34,15 +34,7 @@ export default function ManagerDashboard() {
         actions={(
           <>
             <Button variant="ghost" size="sm" icon={<HiArrowPath />} onClick={() => data.refetch()} loading={data.isFetching}>Actualizar</Button>
-            <div className="inline-flex max-w-full overflow-x-auto rounded-lg border border-hairline bg-surface [scrollbar-width:none]">
-              {PERIODS.map((p) => (
-                <button key={p.id} type="button" onClick={() => setPeriod(p.id)}
-                  className={cn('shrink-0 whitespace-nowrap px-3 py-1.5 text-sm font-medium transition-colors',
-                    period === p.id ? 'bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-100' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800')}>
-                  {p.label}
-                </button>
-              ))}
-            </div>
+            <Segmented label="Período" options={PERIODS.map((p) => ({ value: p.id, label: p.label }))} value={period} onChange={setPeriod} />
           </>
         )} />
       <Tabs active={tab} onChange={setTab} tabs={[
@@ -64,9 +56,7 @@ export default function ManagerDashboard() {
 function NavKpi({ to, title, ...kpi }: { to: string; title: string; label: ReactNode; value: ReactNode; hint?: ReactNode; icon: ReactNode; tone?: Tone }) {
   const navigate = useNavigate();
   return (
-    <button type="button" title={title} onClick={() => navigate(`/${to}`)} className="text-left transition-transform hover:-translate-y-0.5">
-      <KpiCard {...kpi} />
-    </button>
+    <LinkCard title={title} onClick={() => navigate(`/${to}`)}><KpiCard {...kpi} /></LinkCard>
   );
 }
 

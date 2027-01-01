@@ -179,8 +179,8 @@ export function ReturnDialog({ invoice, onClose, companyId, operator, warehouses
                   <td className="px-3 py-2 text-right">{fmtMoney(l.lineTotal)}</td>
                   <td className="px-3 py-1.5 text-right">
                     <div className="flex items-center justify-end gap-1">
-                      <input inputMode="decimal" placeholder="0" value={qty[l.id ?? 0] ?? ''} onChange={(e) => setQty({ ...qty, [l.id ?? 0]: e.target.value })}
-                        className="h-9 w-20 rounded-md border border-slate-300 bg-surface text-center dark:border-slate-600" />
+                      <Input inputMode="decimal" placeholder="0" aria-label="Quantidade a devolver" value={qty[l.id ?? 0] ?? ''} onChange={(e) => setQty({ ...qty, [l.id ?? 0]: e.target.value })}
+                        className="h-9 w-20 min-w-0 px-1 text-center" />
                       <Button size="xs" variant="ghost" onClick={() => setQty({ ...qty, [l.id ?? 0]: String(l.quantity ?? 0) })}>Tudo</Button>
                     </div>
                   </td>

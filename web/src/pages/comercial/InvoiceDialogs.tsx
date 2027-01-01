@@ -3,7 +3,7 @@
  * e SalesReturnDialog (devolução de venda → nota de crédito) do desktop.
  */
 import { useEffect, useState } from 'react';
-import { Button, Checkbox, DetailList, Input, Loading, Modal, Select, StatusBadge } from '@/components/ui';
+import { Button, Checkbox, RowCheckbox, DetailList, Input, Loading, Modal, Select, StatusBadge } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { useIsAdmin } from '@/hooks/useAccess';
 import { comercialCoreApi } from '@/api/modules/comercialCore';
@@ -155,7 +155,7 @@ export function SalesReturnModal({ invoice, warehouses, onClose }: { invoice: In
               fmtNumber(l.returnableQuantity), fmtNumber(l.boxes),
               <Input key="q" type="number" min={0} max={l.returnableQuantity ?? undefined} step="any" className="w-24" disabled={(l.returnableQuantity ?? 0) <= 0}
                 value={qty[l.invoiceLineId!] ?? ''} onChange={(e) => setQty({ ...qty, [l.invoiceLineId!]: e.target.value })} />,
-              <input key="r" type="checkbox" className="h-4 w-4" checked={restock[l.invoiceLineId!] ?? true} onChange={(e) => setRestock({ ...restock, [l.invoiceLineId!]: e.target.checked })} />])} />
+              <RowCheckbox key="r" label="Repor em stock" checked={restock[l.invoiceLineId!] ?? true} onChange={(on) => setRestock({ ...restock, [l.invoiceLineId!]: on })} />])} />
         )}
       </div>
       <div className="form-flow">

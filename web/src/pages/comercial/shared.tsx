@@ -6,7 +6,7 @@
 import { useState, type ReactNode } from 'react';
 import toast from 'react-hot-toast';
 import { HiOutlineMagnifyingGlass, HiOutlinePlus, HiOutlineTrash, HiOutlineQrCode, HiOutlinePrinter } from 'react-icons/hi2';
-import { Button, Input, Modal, Pager, Select, Spinner } from '@/components/ui';
+import { Button, Input, RowCheckbox, Modal, Pager, Select, Spinner } from '@/components/ui';
 import { useApi } from '@/hooks/api';
 import { errorText, openBlob } from '@/api/http';
 import { comercialCoreApi } from '@/api/modules/comercialCore';
@@ -281,7 +281,7 @@ export function ProductLookupModal({ open, onClose, onPick }: { open: boolean; o
           <tbody className="divide-y divide-hairline">
             {(res.data?.items ?? []).map((p) => (
               <tr key={p.id} className="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50" onClick={() => toggle(p)}>
-                <td className="py-1.5"><input type="checkbox" readOnly checked={picked.has(p.id!)} /></td>
+                <td className="py-1.5"><RowCheckbox checked={picked.has(p.id!)} label={`Seleccionar ${p.name ?? ''}`} /></td>
                 <td>{p.sku ?? p.reference}</td><td>{p.name}</td><td>{p.categoryName ?? '—'}</td><td className="text-right">{fmtMoney(p.unitPrice)}</td>
               </tr>
             ))}
