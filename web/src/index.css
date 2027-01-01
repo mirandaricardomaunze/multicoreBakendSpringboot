@@ -152,8 +152,8 @@
   @media (max-width: 639px) {
     :where(.flex-wrap:not(.btn-collapse)) > button:not(.btn-icon),
     :where(.flex-wrap.btn-collapse) > button:not(.btn-icon):not(:has(> .btn-label)),
-    :where(.flex-wrap, .grid) > div:not(:has(.field, table, ul)):has(> button:not(.btn-icon) ~ button:not(.btn-icon)) > button:not(.btn-icon) { flex: 1 1 9rem; min-width: 0; }
-    :where(.flex-wrap, .grid) > div:not(:has(.field, table, ul)):has(> button:not(.btn-icon) ~ button:not(.btn-icon)) { flex: 1 1 100%; grid-column: 1 / -1; display: flex; flex-wrap: wrap; margin-left: 0; }
+    :where(.flex-wrap, .grid) > div:not([role]):not(:has(.field, table, ul)):has(> button:not(.btn-icon) ~ button:not(.btn-icon)) > button:not(.btn-icon) { flex: 1 1 9rem; min-width: 0; }
+    :where(.flex-wrap, .grid) > div:not([role]):not(:has(.field, table, ul)):has(> button:not(.btn-icon) ~ button:not(.btn-icon)) { flex: 1 1 100%; grid-column: 1 / -1; display: flex; flex-wrap: wrap; margin-left: 0; }
     /* Grupo de campos lado a lado (Mês + Ano, De + Até) dentro da linha: ocupa a linha e divide-a por igual. */
     :where(.flex-wrap, .grid) > div.flex:has(> div > .field) { flex: 1 1 100%; grid-column: 1 / -1; }
     :where(.flex-wrap, .grid) > div.flex:has(> div > .field) > div:has(> .field) { flex: 1 1 0; min-width: 0; width: auto; }
