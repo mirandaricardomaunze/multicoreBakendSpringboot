@@ -44,13 +44,12 @@ final class PosReturnDialog {
         if (selectedRow >= 0 && selectedRow < owner.salesHistoryList.size()) {
             invoice = owner.salesHistoryList.get(selectedRow);
         } else if (!owner.salesHistoryList.isEmpty()) {
-            JComboBox<String> invoiceCombo = new JComboBox<>();
+            JComboBox<String> invoiceCombo = FormControls.combo();
             for (InvoiceDTO inv : owner.salesHistoryList) {
                 String clientDesc = inv.buyerName() != null && !inv.buyerName().isBlank()
                         ? inv.buyerName() : "Cliente Geral";
                 invoiceCombo.addItem(inv.invoiceNumber() + " · " + clientDesc + " (" + DisplayNumbers.money(inv.totalAmount()) + " MT)");
             }
-            UIHelper.styleComboBox(invoiceCombo);
             JPanel selectPanel = new JPanel(new BorderLayout(0, 10));
             selectPanel.setOpaque(false);
             selectPanel.add(new JLabel("Seleccione a fatura a devolver do histórico:"), BorderLayout.NORTH);
@@ -85,7 +84,7 @@ final class PosReturnDialog {
         linesTable.getColumnModel().getColumn(0).setMaxWidth(0);
         linesTable.getColumnModel().getColumn(0).setWidth(0);
 
-        JComboBox<String> warehouseReturnCombo = new JComboBox<>();
+        JComboBox<String> warehouseReturnCombo = FormControls.combo();
         for (WarehouseDTO warehouse : owner.warehousesList) {
             warehouseReturnCombo.addItem(warehouse.name());
         }
@@ -100,17 +99,13 @@ final class PosReturnDialog {
                 "E-MOLA",
                 "CRÉDITO EM CONTA CORRENTE"
         };
-        JComboBox<String> methodCombo = new JComboBox<>(methodLabels);
+        JComboBox<String> methodCombo = FormControls.combo(methodLabels);
 
-        JComboBox<String> refundAccountCombo = new JComboBox<>();
+        JComboBox<String> refundAccountCombo = FormControls.combo();
         for (TreasuryAccountDTO account : owner.accountsList) {
             refundAccountCombo.addItem(account.name());
         }
-        JTextField reasonField = new JTextField("Devolução de cliente");
-        UIHelper.styleComboBox(warehouseReturnCombo);
-        UIHelper.styleComboBox(methodCombo);
-        UIHelper.styleComboBox(refundAccountCombo);
-        UIHelper.styleTextField(reasonField);
+        JTextField reasonField = FormControls.text("Devolução de cliente");
 
         Runnable updateAccountVisibility = () -> {
             int sel = methodCombo.getSelectedIndex();

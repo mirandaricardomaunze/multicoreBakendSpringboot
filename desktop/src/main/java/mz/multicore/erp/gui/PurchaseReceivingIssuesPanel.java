@@ -33,7 +33,7 @@ final class PurchaseReceivingIssuesPanel extends JPanel {
     private final DefaultTableModel returnModel = readOnly("Nº DF", "Data", "Compra", "Fornecedor", "Sem IVA (MT)",
             "IVA (MT)", "Total (MT)", "Motivo");
     private final JTable discrepancyTable = new JTable(discrepancyModel);
-    private final JComboBox<String> scope = new JComboBox<>(new String[]{OPEN_ONLY, LAST_90});
+    private final JComboBox<String> scope = FormControls.combo(new String[]{OPEN_ONLY, LAST_90});
     private final List<GoodsReceiptDiscrepancyDTO> discrepancies = new ArrayList<>();
 
     PurchaseReceivingIssuesPanel(PurchaseApiClient api) {
@@ -63,7 +63,6 @@ final class PurchaseReceivingIssuesPanel extends JPanel {
 
     private JComponent discrepancyCard() {
         UIHelper.styleTable(discrepancyTable);
-        UIHelper.styleComboBox(scope);
         scope.addActionListener(e -> refresh());
         ModernButton resolve = UIHelper.createSuccessButton("Marcar como Resolvida");
         resolve.setIcon(UIHelper.icon("fas-check", 14));

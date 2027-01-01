@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.UserErrors;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.FieldValidationException;
@@ -116,8 +117,7 @@ final class BankStatementImportDialog {
     }
 
     private static JTextField createField(String text, int width) {
-        JTextField f = new JTextField(text);
-        UIHelper.styleTextField(f);
+        JTextField f = FormControls.text(text);
         f.setPreferredSize(new Dimension(width, UIHelper.FORM_CONTROL_HEIGHT));
         return f;
     }

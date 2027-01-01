@@ -16,8 +16,8 @@ import java.awt.*;
 public class DrawerSettingsPanel extends JPanel {
 
     private final JCheckBox enabled = new JCheckBox("Abrir a gaveta no fim de cada venda paga em numerário");
-    private final JComboBox<String> printer = new JComboBox<>();
-    private final JComboBox<String> pin = new JComboBox<>(new String[]{"Pino 2 (o mais comum)", "Pino 5"});
+    private final JComboBox<String> printer = FormControls.combo();
+    private final JComboBox<String> pin = FormControls.combo(new String[]{"Pino 2 (o mais comum)", "Pino 5"});
 
     public DrawerSettingsPanel() {
         setLayout(new BorderLayout());
@@ -26,8 +26,6 @@ public class DrawerSettingsPanel extends JPanel {
         enabled.setOpaque(false);
         enabled.setForeground(UIHelper.TEXT_LIGHT);
         printer.setEditable(true);
-        UIHelper.styleComboBox(printer);
-        UIHelper.styleComboBox(pin);
         JLabel help = new JLabel("<html><div style='width:520px'>A gaveta liga-se à impressora de talões (cabo RJ11). Escolha essa "
                 + "impressora e o pino indicado no manual da gaveta. A gaveta só abre em vendas a numerário: cartão, "
                 + "transferência e crédito não a abrem.</div></html>");

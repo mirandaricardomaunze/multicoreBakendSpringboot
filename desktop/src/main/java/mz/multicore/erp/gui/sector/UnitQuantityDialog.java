@@ -41,8 +41,7 @@ final class UnitQuantityDialog {
             return;
         }
         String baseSymbol = units.baseUnit().symbol();
-        JComboBox<ProductUnitDTO> unitCombo = new JComboBox<>(sellable.toArray(ProductUnitDTO[]::new));
-        UIHelper.styleComboBox(unitCombo);
+        JComboBox<ProductUnitDTO> unitCombo = FormControls.combo(sellable.toArray(ProductUnitDTO[]::new));
         unitCombo.setRenderer(new DefaultListCellRenderer() {
             @Override public Component getListCellRendererComponent(JList<?> list, Object value, int i, boolean s, boolean f) {
                 super.getListCellRendererComponent(list, value, i, s, f);

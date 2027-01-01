@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.platform;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.desktop.client.PlatformApiClient;
 import mz.multicore.erp.gui.components.DateField;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -19,12 +20,10 @@ import java.time.format.DateTimeParseException;
 public class DefineSubscriptionDialog {
 
     public static boolean show(Window owner, PlatformApiClient platformApiClient, SubscriptionDTO sub) {
-        JComboBox<String> planCombo = new JComboBox<>(new String[]{"TRIAL", "BASIC", "PRO", "ENTERPRISE"});
-        UIHelper.styleComboBox(planCombo);
+        JComboBox<String> planCombo = FormControls.combo(new String[]{"TRIAL", "BASIC", "PRO", "ENTERPRISE"});
         if (sub.plan() != null) planCombo.setSelectedItem(sub.plan());
-        JTextField priceField = new JTextField(sub.monthlyPrice() == null ? "" : sub.monthlyPrice().toPlainString());
+        JTextField priceField = FormControls.text(sub.monthlyPrice() == null ? "" : sub.monthlyPrice().toPlainString());
         DateField validField = new DateField(sub.validUntil());
-        UIHelper.styleTextField(priceField);
 
         JPanel form = UIHelper.createDialogForm(
                 "Plano:", planCombo,

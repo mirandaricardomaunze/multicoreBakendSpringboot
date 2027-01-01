@@ -168,11 +168,10 @@ public class ForensicAuditPanel extends JPanel {
         endDateField = new DateField(LocalDate.now());
         endDateField.setPreferredSize(new Dimension(110, UIHelper.FORM_CONTROL_HEIGHT));
 
-        severityCombo = new JComboBox<>(new String[]{"Todas Severidades", "CRITICAL", "SUSPICIOUS", "INFO"});
+        severityCombo = FormControls.combo(new String[]{"Todas Severidades", "CRITICAL", "SUSPICIOUS", "INFO"});
         severityCombo.setPreferredSize(new Dimension(135, UIHelper.FORM_CONTROL_HEIGHT));
-        UIHelper.styleComboBox(severityCombo);
 
-        categoryCombo = new JComboBox<>(new String[]{
+        categoryCombo = FormControls.combo(new String[]{
                 "Todas Categorias",
                 "Cancelamento de Documentos",
                 "Desconto Excessivo",
@@ -182,7 +181,6 @@ public class ForensicAuditPanel extends JPanel {
                 "Segurança e Auditoria"
         });
         categoryCombo.setPreferredSize(new Dimension(160, UIHelper.FORM_CONTROL_HEIGHT));
-        UIHelper.styleComboBox(categoryCombo);
 
         operatorField = TableFilter.searchField("Operador...");
         operatorField.setPreferredSize(new Dimension(105, UIHelper.FORM_CONTROL_HEIGHT));

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.platform;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.desktop.client.PlatformApiClient;
@@ -155,8 +156,7 @@ public class PlatformSupportTicketsView extends JPanel {
     private void changeTicketStatus() {
         SupportTicketDTO ticket = selectedTicket();
         if (ticket == null) return;
-        JComboBox<String> statusCombo = new JComboBox<>(new String[]{"OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"});
-        UIHelper.styleComboBox(statusCombo);
+        JComboBox<String> statusCombo = FormControls.combo(new String[]{"OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"});
         statusCombo.setSelectedItem(ticket.status());
         JPanel form = UIHelper.createDialogForm("Estado:", statusCombo);
         ModernFormDialog dlg = new ModernFormDialog(UIHelper.mainWindow, "Mudar Estado",

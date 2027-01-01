@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.users;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.desktop.client.UserApiClient;
@@ -48,26 +49,23 @@ public class UserEditorDialog {
         gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0.3;
         form.add(createLabel("Nome de Utilizador (Username):"), gbc);
         gbc.gridx = 1; gbc.weightx = 0.7;
-        JTextField usernameField = new JTextField(isEdit ? existingUser.username() : "");
+        JTextField usernameField = FormControls.text(isEdit ? existingUser.username() : "");
         usernameField.setEditable(!isEdit);
-        UIHelper.styleTextField(usernameField);
         form.add(usernameField, gbc);
 
         // 2. Nome Completo
         gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0.3;
         form.add(createLabel("Nome Completo / Operador:"), gbc);
         gbc.gridx = 1; gbc.weightx = 0.7;
-        JTextField nameField = new JTextField(isEdit ? existingUser.name() : "");
-        UIHelper.styleTextField(nameField);
+        JTextField nameField = FormControls.text(isEdit ? existingUser.name() : "");
         form.add(nameField, gbc);
 
         // 3. Password (creation only)
-        JPasswordField passwordField = new JPasswordField();
+        JPasswordField passwordField = FormControls.password();
         if (!isEdit) {
             gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0.3;
             form.add(createLabel("Senha Inicial:"), gbc);
             gbc.gridx = 1; gbc.weightx = 0.7;
-            UIHelper.styleTextField(passwordField);
             form.add(passwordField, gbc);
         }
 

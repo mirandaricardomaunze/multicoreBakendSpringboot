@@ -22,17 +22,14 @@ public final class HrExpenseClaimDialog {
             return;
         }
 
-        JComboBox<String> empCombo = new JComboBox<>();
-        UIHelper.styleComboBox(empCombo);
+        JComboBox<String> empCombo = FormControls.combo();
         for (EmployeeDTO e : owner.employeesList) empCombo.addItem(e.name() + " - " + e.department());
 
-        JComboBox<String> categoryCombo = new JComboBox<>(new String[]{
+        JComboBox<String> categoryCombo = FormControls.combo(new String[]{
                 "MEALS (Alimentação)", "TRAVEL (Deslocações)", "LODGING (Alojamento)", "OTHER (Outros)"
         });
-        UIHelper.styleComboBox(categoryCombo);
         MoneyField amountField = new MoneyField();
-        JTextField descField = new JTextField();
-        UIHelper.styleTextField(descField);
+        JTextField descField = FormControls.text();
         CostCenterCombo costCenterCombo = new CostCenterCombo().load(owner.accountingApiClient);
 
         JPanel form = UIHelper.createDialogForm(

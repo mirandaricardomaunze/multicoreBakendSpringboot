@@ -51,8 +51,7 @@ final class ProductUnitFormDialog {
 
         DecimalField factorField = new DecimalField(existing == null ? "" : ProductUnitsPanel.plain(existing.factorToBase()),
                 6, true);
-        JTextField barcodeField = new JTextField(existing == null || existing.barcode() == null ? "" : existing.barcode());
-        UIHelper.styleTextField(barcodeField);
+        JTextField barcodeField = FormControls.text(existing == null || existing.barcode() == null ? "" : existing.barcode());
         JCheckBox sellable = checkbox("Usar na venda", existing == null || existing.sellable());
         JCheckBox purchasable = checkbox("Usar na compra", existing == null || existing.purchasable());
         JCheckBox defaultSale = checkbox("Sugerir na venda", existing != null && existing.defaultSale());

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.desktop.client.FleetApiClient;
 import mz.multicore.erp.gui.components.DateField;
@@ -27,8 +28,7 @@ public final class VehicleFormDialog {
         JTextField makeField = new JTextField(15);
         JTextField modelField = new JTextField(15);
         JTextField yearField = new JTextField(String.valueOf(LocalDate.now().getYear()), 6);
-        JComboBox<FuelType> fuelCombo = new JComboBox<>(FuelType.values());
-        UIHelper.styleComboBox(fuelCombo);
+        JComboBox<FuelType> fuelCombo = FormControls.combo(FuelType.values());
         DefaultListCellRenderer baseRenderer = new DefaultListCellRenderer();
         fuelCombo.setRenderer((list, val, idx, isSelected, cellHasFocus) -> {
             Component c = baseRenderer.getListCellRendererComponent(list, val, idx, isSelected, cellHasFocus);

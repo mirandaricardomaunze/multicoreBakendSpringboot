@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.pos.loyalty;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
@@ -59,8 +60,7 @@ public class PosLoyaltyController {
      * Abre o diálogo modal de pesquisa rápida de Cartão de Fidelidade (Atalho F7 ou Leitura Scanner).
      */
     public void openLoyaltyCardDialog(Component parent, Runnable onClientSelectedCallback) {
-        JTextField searchField = new JTextField();
-        UIHelper.styleTextField(searchField);
+        JTextField searchField = FormControls.text();
         searchField.setToolTipText("Digite ou bipe o Cartão (ex: LOY-1001), NUIT ou número de telefone");
 
         JLabel infoLabel = new JLabel("Pressione Enter ou clique em Seleccionar");

@@ -68,11 +68,9 @@ final class StockWarehousesPanel {
         JTextField whSearch = TableFilter.searchField("Nome, nº, localização ou responsável…");
         JComboBox<String> whTipo = TableFilter.combo("Todos os tipos",
                 "Loja", "Depósito", "Armazém Central", "Trânsito");
-        UIHelper.styleComboBox(whTipo);
         whTipo.setPreferredSize(new Dimension(200, UIHelper.FORM_CONTROL_HEIGHT));
 
         JComboBox<String> whEstado = TableFilter.combo("Todos os estados", "Activo", "Inactivo");
-        UIHelper.styleComboBox(whEstado);
         whEstado.setPreferredSize(new Dimension(160, UIHelper.FORM_CONTROL_HEIGHT));
 
         TableFilter.install(owner.warehousesTable, whSearch,

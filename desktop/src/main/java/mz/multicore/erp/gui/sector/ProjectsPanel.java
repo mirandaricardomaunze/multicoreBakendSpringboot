@@ -83,7 +83,6 @@ public class ProjectsPanel extends JPanel {
         JTextField search = TableFilter.searchField("Obra, código ou cliente…");
         search.setPreferredSize(new Dimension(190, UIHelper.FORM_CONTROL_HEIGHT));
         JComboBox<String> state = TableFilter.combo("Todos os estados", "Activa", "Inactiva");
-        UIHelper.styleComboBox(state);
         state.setPreferredSize(new Dimension(140, UIHelper.FORM_CONTROL_HEIGHT));
         state.setSelectedItem("Activa");
         TableFilter.install(projectTable, search, new TableFilter.ColumnFilter(state, 6));

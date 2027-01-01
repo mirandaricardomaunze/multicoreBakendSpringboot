@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.DateField;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -24,20 +25,17 @@ final class HRAbsenceFormDialog {
             owner.showNotice(FeedbackType.WARNING, "Sem colaboradores", "Registe colaboradores primeiro.");
             return;
         }
-        JComboBox<String> empCombo = new JComboBox<>();
-        UIHelper.styleComboBox(empCombo);
+        JComboBox<String> empCombo = FormControls.combo();
         for (EmployeeDTO e : owner.employeesList) empCombo.addItem(e.name() + " — " + e.department());
 
-        JComboBox<String> typeCombo = new JComboBox<>(absenceTypes);
-        UIHelper.styleComboBox(typeCombo);
+        JComboBox<String> typeCombo = FormControls.combo(absenceTypes);
 
         DateField startField = new DateField(LocalDate.now());
         DateField endField = new DateField(LocalDate.now());
-        JTextField reasonField = new JTextField();
+        JTextField reasonField = FormControls.text();
         JCheckBox docCheck = new JCheckBox("Possui documento de justificação");
         docCheck.setForeground(UIHelper.TEXT_LIGHT);
         docCheck.setOpaque(false);
-        UIHelper.styleTextField(reasonField);
 
         JPanel form = UIHelper.createDialogForm(
                 "Colaborador:", empCombo,

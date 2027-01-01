@@ -18,18 +18,14 @@ final class StockProductFormDialog {
     private StockProductFormDialog() {}
 
     static void showCreate(StockPanel owner, List<ProductCategoryDTO> categories, List<TaxRateDTO> vatRates) {
-        JTextField skuField = new JTextField(), referenceField = new JTextField(), barcodeField = new JTextField();
-        JTextField nameField = new JTextField(), salesPriceField = new JTextField(), purchasePriceField = new JTextField();
-        JTextField minStockField = new JTextField("0"), packagesPerBoxField = new JTextField("1"), unitsPerPackageField = new JTextField("1");
-        JTextField unitsPerBoxField = new JTextField("1"); unitsPerBoxField.setEditable(false);
-        JTextField netWeightField = new JTextField(), grossWeightField = new JTextField();
-        JTextField wholesalePriceField = new JTextField(), wholesaleMinQtyField = new JTextField(), descField = new JTextField();
-        JComboBox<String> categoryCombo = new JComboBox<>();
+        JTextField skuField = FormControls.text(), referenceField = FormControls.text(), barcodeField = FormControls.text();
+        JTextField nameField = FormControls.text(), salesPriceField = FormControls.text(), purchasePriceField = FormControls.text();
+        JTextField minStockField = FormControls.text("0"), packagesPerBoxField = FormControls.text("1"), unitsPerPackageField = FormControls.text("1");
+        JTextField unitsPerBoxField = FormControls.text("1"); unitsPerBoxField.setEditable(false);
+        JTextField netWeightField = FormControls.text(), grossWeightField = FormControls.text();
+        JTextField wholesalePriceField = FormControls.text(), wholesaleMinQtyField = FormControls.text(), descField = FormControls.text();
+        JComboBox<String> categoryCombo = FormControls.combo();
 
-        for (JTextField f : List.of(skuField, referenceField, barcodeField, nameField, salesPriceField,
-                purchasePriceField, minStockField, packagesPerBoxField, unitsPerPackageField, unitsPerBoxField,
-                netWeightField, grossWeightField, wholesalePriceField, wholesaleMinQtyField, descField)) UIHelper.styleTextField(f);
-        UIHelper.styleComboBox(categoryCombo);
         wholesalePriceField.putClientProperty("JTextField.placeholderText", "Opcional - preço ao grosso");
         wholesaleMinQtyField.putClientProperty("JTextField.placeholderText", "Qtd (unidades) a partir da qual aplica");
         StockProductFormBuilder.bindPackagingFields(packagesPerBoxField, unitsPerPackageField, unitsPerBoxField);
@@ -95,19 +91,15 @@ final class StockProductFormDialog {
         }
 
         ProductSearchComboBox productCombo = new ProductSearchComboBox();
-        JTextField skuField = new JTextField(); skuField.setEditable(false);
-        JTextField referenceField = new JTextField(), barcodeField = new JTextField(), nameField = new JTextField();
-        JTextField salesPriceField = new JTextField(), purchasePriceField = new JTextField(), minStockField = new JTextField();
-        JTextField packagesPerBoxField = new JTextField(), unitsPerPackageField = new JTextField(), unitsPerBoxField = new JTextField();
+        JTextField skuField = FormControls.text(); skuField.setEditable(false);
+        JTextField referenceField = FormControls.text(), barcodeField = FormControls.text(), nameField = FormControls.text();
+        JTextField salesPriceField = FormControls.text(), purchasePriceField = FormControls.text(), minStockField = FormControls.text();
+        JTextField packagesPerBoxField = FormControls.text(), unitsPerPackageField = FormControls.text(), unitsPerBoxField = FormControls.text();
         unitsPerBoxField.setEditable(false);
-        JTextField netWeightField = new JTextField(), grossWeightField = new JTextField(), wholesalePriceField = new JTextField();
-        JTextField wholesaleMinQtyField = new JTextField(), descField = new JTextField();
-        JComboBox<String> categoryCombo = new JComboBox<>(), taxCombo = new JComboBox<>();
+        JTextField netWeightField = FormControls.text(), grossWeightField = FormControls.text(), wholesalePriceField = FormControls.text();
+        JTextField wholesaleMinQtyField = FormControls.text(), descField = FormControls.text();
+        JComboBox<String> categoryCombo = FormControls.combo(), taxCombo = FormControls.combo();
 
-        for (JTextField f : List.of(skuField, referenceField, barcodeField, nameField, salesPriceField,
-                purchasePriceField, minStockField, packagesPerBoxField, unitsPerPackageField, unitsPerBoxField,
-                netWeightField, grossWeightField, wholesalePriceField, wholesaleMinQtyField, descField)) UIHelper.styleTextField(f);
-        UIHelper.styleComboBox(categoryCombo); UIHelper.styleComboBox(taxCombo);
         StockProductFormBuilder.bindPackagingFields(packagesPerBoxField, unitsPerPackageField, unitsPerBoxField);
         productCombo.setProducts(products);
         if (preselectedProductId != null) productCombo.selectProduct(preselectedProductId);

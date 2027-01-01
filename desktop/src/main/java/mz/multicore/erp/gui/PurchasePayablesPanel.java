@@ -52,7 +52,6 @@ final class PurchasePayablesPanel {
         JTextField paySearch = TableFilter.searchField("Nº compra ou fornecedor…");
         businessUnitCombo = TableFilter.combo("Todos os negócios");
         businessUnitCombo.setPreferredSize(new Dimension(170, UIHelper.FORM_CONTROL_HEIGHT));
-        UIHelper.styleComboBox(businessUnitCombo);
         JComboBox<String> payPeriodo = TableFilter.periodCombo();
 
         TableFilter.install(owner.payablesTable, paySearch,

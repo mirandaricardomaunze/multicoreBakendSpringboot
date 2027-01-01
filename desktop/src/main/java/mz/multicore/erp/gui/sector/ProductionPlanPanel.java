@@ -41,7 +41,7 @@ public class ProductionPlanPanel extends JPanel {
     private final InventoryApiClient inventoryApi;
     private final InlineFeedbackPanel feedback = new InlineFeedbackPanel();
     private final DateField date = new DateField(LocalDate.now());
-    private final JComboBox<String> warehouse = new JComboBox<>();
+    private final JComboBox<String> warehouse = FormControls.combo();
     private final JLabel status = new JLabel(" ");
     private final DefaultTableModel planModel = new DefaultTableModel(PLAN_COLUMNS, 0) {
         @Override public boolean isCellEditable(int r, int c) { return c == 3 && open() && !SellerReadOnly.active(); }
@@ -94,7 +94,6 @@ public class ProductionPlanPanel extends JPanel {
     }
 
     private JComponent buildDayBar() {
-        UIHelper.styleComboBox(warehouse);
         warehouse.setPreferredSize(new Dimension(200, UIHelper.FORM_CONTROL_HEIGHT));
         date.setPreferredSize(new Dimension(130, UIHelper.FORM_CONTROL_HEIGHT));
         ModernButton prev = ButtonStyles.secondary(UIHelper.createSecondaryButton(""));
@@ -298,8 +297,7 @@ public class ProductionPlanPanel extends JPanel {
             ToastManager.show(this, FeedbackType.INFO, "Todas as receitas activas já estão no plano. Crie mais no separador Receitas.");
             return;
         }
-        JComboBox<String> recipe = new JComboBox<>(available.stream().map(b -> b.name() + "  ·  " + b.finishedProductName()).toArray(String[]::new));
-        UIHelper.styleComboBox(recipe);
+        JComboBox<String> recipe = FormControls.combo(available.stream().map(b -> b.name() + "  ·  " + b.finishedProductName()).toArray(String[]::new));
         DecimalField quantity = new DecimalField("", 3, true);
         ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow, "Acrescentar ao Plano", "fas-plus", "Receita e quantidade a produzir",
                 UIHelper.createDialogForm(1, new Object[]{"Receita:", recipe, "Quantidade a produzir:", quantity}));

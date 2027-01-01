@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.users;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.desktop.client.CompanyRoleApiClient;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.gui.components.FormField;
@@ -33,7 +34,7 @@ final class RoleForm extends JPanel implements Scrollable {
 
     /** Null while creating. */
     private final CompanyRoleDTO role;
-    private final JTextField nameField = new JTextField();
+    private final JTextField nameField = FormControls.text();
     private final JComboBox<CompanyRoleDTO> baseRoleCombo;
     private final PermissionMatrixView matrixView;
 
@@ -50,7 +51,6 @@ final class RoleForm extends JPanel implements Scrollable {
         baseRoleCombo.setEnabled(role == null);
         baseRoleCombo.addActionListener(e -> matrixView.startFrom(selectedBaseRole()));
         if (role != null) nameField.setText(role.name());
-        UIHelper.styleTextField(nameField);
 
         if (!readOnly) add(buildFields(), BorderLayout.NORTH);
         add(matrixView, BorderLayout.CENTER);

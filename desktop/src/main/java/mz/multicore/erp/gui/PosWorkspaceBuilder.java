@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
@@ -208,8 +209,7 @@ final class PosWorkspaceBuilder {
         prodTitle.setForeground(UIHelper.TEXT_LIGHT);
         catalogHeader.add(prodTitle, BorderLayout.NORTH);
 
-        JComboBox<String> availabilityFilter = new JComboBox<>(new String[]{"Todos", "Disponíveis"});
-        UIHelper.styleComboBox(availabilityFilter);
+        JComboBox<String> availabilityFilter = FormControls.combo(new String[]{"Todos", "Disponíveis"});
         availabilityFilter.setToolTipText("Mostrar todos os produtos ou apenas os disponíveis para venda");
         availabilityFilter.setPreferredSize(new Dimension(135, UIHelper.FORM_CONTROL_HEIGHT));
         availabilityFilter.addActionListener(e -> {

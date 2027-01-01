@@ -31,8 +31,7 @@ public final class FuelOperationsCoordinator {
             return;
         }
 
-        JComboBox<VehicleDTO> vehicleCombo = new JComboBox<>(currentVehicles.toArray(new VehicleDTO[0]));
-        UIHelper.styleComboBox(vehicleCombo);
+        JComboBox<VehicleDTO> vehicleCombo = FormControls.combo(currentVehicles.toArray(new VehicleDTO[0]));
         DefaultListCellRenderer baseRenderer = new DefaultListCellRenderer();
         vehicleCombo.setRenderer((list, val, idx, isSelected, cellHasFocus) -> {
             Component c = baseRenderer.getListCellRendererComponent(list, val, idx, isSelected, cellHasFocus);

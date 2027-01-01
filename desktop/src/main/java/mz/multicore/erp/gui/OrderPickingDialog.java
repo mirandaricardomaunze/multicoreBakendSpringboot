@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.ClientTablePagination;
@@ -77,8 +78,7 @@ public class OrderPickingDialog {
         JPanel scanInputPanel = new JPanel(new BorderLayout(6, 0));
         scanInputPanel.setOpaque(false);
         JLabel scanIcon = new JLabel(UIHelper.icon("fas-barcode", 16, UIHelper.ACCENT_BLUE));
-        JTextField scanField = new JTextField();
-        UIHelper.styleTextField(scanField);
+        JTextField scanField = FormControls.text();
         scanField.putClientProperty("JTextField.placeholderText", "Bipar código de barras, referência ou SKU... [Enter]");
         scanInputPanel.add(scanIcon, BorderLayout.WEST);
         scanInputPanel.add(scanField, BorderLayout.CENTER);
@@ -188,8 +188,7 @@ public class OrderPickingDialog {
         JLabel progressLabel = new JLabel();
         progressLabel.setFont(Typography.EMPHASIS_BOLD);
 
-        JTextField notesField = new JTextField();
-        UIHelper.styleTextField(notesField);
+        JTextField notesField = FormControls.text();
         notesField.putClientProperty("JTextField.placeholderText", "Observações do conferidor / expedição (opcional)...");
 
         Runnable updateProgress = () -> {

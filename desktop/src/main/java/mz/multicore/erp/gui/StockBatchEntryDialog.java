@@ -32,18 +32,14 @@ final class StockBatchEntryDialog {
         }
 
         ProductSearchComboBox prodCombo = new ProductSearchComboBox();
-        JComboBox<String> whCombo = new JComboBox<>();
+        JComboBox<String> whCombo = FormControls.combo();
         PackagingEntryPanel packaging = new PackagingEntryPanel();
         packaging.setCompositionEditable(mz.multicore.erp.desktop.session.SignedInUser.isManagerOrAdmin());
         DateField expirationField = new DateField();
-        JTextField batchField = new JTextField();
-        JTextField serialField = new JTextField();
-        JTextField descField = new JTextField("Entrada de lote/validade");
+        JTextField batchField = FormControls.text();
+        JTextField serialField = FormControls.text();
+        JTextField descField = FormControls.text("Entrada de lote/validade");
 
-        UIHelper.styleComboBox(whCombo);
-        for (JTextField f : List.of(batchField, serialField, descField)) {
-            UIHelper.styleTextField(f);
-        }
 
         expirationField.putClientProperty("JTextField.placeholderText", "Opcional - deixe vazio se o produto não tem validade");
         batchField.putClientProperty("JTextField.placeholderText", "Opcional - gerado a partir da validade se vazio");

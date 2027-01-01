@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.desktop.client.ProductionApiClient;
 import mz.multicore.erp.gui.components.FeedbackType;
@@ -29,8 +30,7 @@ public final class BomFormDialog {
                             Runnable onSuccess) {
         JTextField codeField = new JTextField(10);
         JTextField nameField = new JTextField(20);
-        JComboBox<ProductDTO> productCombo = new JComboBox<>(cachedProducts.toArray(new ProductDTO[0]));
-        UIHelper.styleComboBox(productCombo);
+        JComboBox<ProductDTO> productCombo = FormControls.combo(cachedProducts.toArray(new ProductDTO[0]));
         DefaultListCellRenderer baseRenderer = new DefaultListCellRenderer();
         productCombo.setRenderer((list, val, idx, isSelected, cellHasFocus) -> {
             Component c = baseRenderer.getListCellRendererComponent(list, val, idx, isSelected, cellHasFocus);

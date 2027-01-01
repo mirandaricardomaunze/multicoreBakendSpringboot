@@ -1,7 +1,7 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.DateField;
-import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.purchases.dto.SupplierInvoiceInput;
 
 import javax.swing.*;
@@ -14,14 +14,13 @@ import java.time.LocalDate;
  */
 public final class SupplierInvoiceFields extends JPanel {
 
-    private final JTextField number = new JTextField();
+    private final JTextField number = FormControls.text();
     private final DateField date = new DateField(LocalDate.now());
     private final DateField due = new DateField();
 
     public SupplierInvoiceFields() {
         super(new GridLayout(1, 3, 6, 0));
         setOpaque(false);
-        UIHelper.styleTextField(number);
         number.putClientProperty("JTextField.placeholderText", "Nº da fatura");
         number.setToolTipText("Número da fatura do fornecedor. O mesmo número não pode repetir-se para o mesmo fornecedor.");
         date.setToolTipText("Data da fatura do fornecedor.");

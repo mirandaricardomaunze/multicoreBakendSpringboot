@@ -117,15 +117,13 @@ final class FiscalTaxRatesTab {
     }
 
     private void openTaxRateDialog(TaxRateDTO existing) {
-        JTextField codeField = new JTextField(existing == null ? "" : existing.code());
-        JTextField nameField = new JTextField(existing == null ? "" : existing.name());
-        JComboBox<String> typeCombo = new JComboBox<>(TAX_TYPES);
+        JTextField codeField = FormControls.text(existing == null ? "" : existing.code());
+        JTextField nameField = FormControls.text(existing == null ? "" : existing.name());
+        JComboBox<String> typeCombo = FormControls.combo(TAX_TYPES);
         if (existing != null) typeCombo.setSelectedItem(existing.type());
-        UIHelper.styleComboBox(typeCombo);
         DecimalField rateField = new DecimalField(
                 existing == null ? "0.16" : existing.rate().toPlainString(), 4, false);
-        JTextField legalField = new JTextField(existing == null || existing.legalBasis() == null ? "" : existing.legalBasis());
-        UIHelper.styleTextField(codeField); UIHelper.styleTextField(nameField); UIHelper.styleTextField(legalField);
+        JTextField legalField = FormControls.text(existing == null || existing.legalBasis() == null ? "" : existing.legalBasis());
         if (existing != null) UIHelper.setReadOnly(codeField, true);
 
         FormField codeForm = new FormField("Código", codeField, true, null);

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.DateField;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -26,8 +27,7 @@ final class HrPolicyConfigDialog {
         HrPolicyConfigDTO current = existing.stream().filter(HrPolicyConfigDTO::active)
                 .findFirst().orElse(null);
 
-        JTextField nameField = new JTextField(current == null ? "Valores legais" : current.name());
-        UIHelper.styleTextField(nameField);
+        JTextField nameField = FormControls.text(current == null ? "Valores legais" : current.name());
         DateField fromField = new DateField(LocalDate.now().withDayOfYear(1));
         JSpinner vac1 = optionalSpinner(current == null ? null : current.vacationDaysYear1(), 0, 365);
         JSpinner vac2 = optionalSpinner(current == null ? null : current.vacationDaysYear2(), 0, 365);
@@ -36,8 +36,7 @@ final class HrPolicyConfigDialog {
         JSpinner inssDay = optionalSpinner(current == null ? null : current.inssDeliveryDay(), 0, 31);
         JSpinner noticeEmp = optionalSpinner(current == null ? null : current.noticeDaysEmployee(), 0, 365);
         JSpinner noticeEmpr = optionalSpinner(current == null ? null : current.noticeDaysEmployer(), 0, 365);
-        JTextField basisField = new JTextField(current == null ? "" : orEmpty(current.legalBasis()));
-        UIHelper.styleTextField(basisField);
+        JTextField basisField = FormControls.text(current == null ? "" : orEmpty(current.legalBasis()));
 
         JPanel form = UIHelper.createDialogForm(
                 "Nome:", nameField,

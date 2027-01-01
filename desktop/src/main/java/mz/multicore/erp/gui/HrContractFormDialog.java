@@ -23,22 +23,17 @@ public final class HrContractFormDialog {
             owner.showNotice(FeedbackType.WARNING, "Sem colaboradores", "Registe primeiro um colaborador.");
             return;
         }
-        JComboBox<EmployeeDTO> employeeCombo = new JComboBox<>(employees.toArray(new EmployeeDTO[0]));
-        employeeCombo.setRenderer(employeeRenderer());
-        UIHelper.styleComboBox(employeeCombo);
-        JComboBox<String> typeCombo = new JComboBox<>(TYPES);
-        UIHelper.styleComboBox(typeCombo);
+        JComboBox<EmployeeDTO> employeeCombo = FormControls.combo(employees.toArray(new EmployeeDTO[0]), employeeRenderer());
+        JComboBox<String> typeCombo = FormControls.combo(TYPES);
 
-        JTextField jobField = new JTextField();
+        JTextField jobField = FormControls.text();
         DateField startField = new DateField(LocalDate.now());
         DateField endField = new DateField();
         DateField probationField = new DateField();
         MoneyField salaryField = new MoneyField("0");
         JSpinner hoursSpinner = new JSpinner(new SpinnerNumberModel(40, 1, 80, 1));
-        JTextField locationField = new JTextField();
-        JTextField reasonField = new JTextField();
-        for (JTextField f : new JTextField[]{jobField, locationField, reasonField}) UIHelper.styleTextField(f);
-
+        JTextField locationField = FormControls.text();
+        JTextField reasonField = FormControls.text();
         JPanel form = UIHelper.createDialogForm(
                 "Colaborador:", employeeCombo,
                 "Tipo de contrato:", typeCombo,
@@ -97,8 +92,7 @@ public final class HrContractFormDialog {
 
     public static void showTerminateDialog(HRPanel owner, EmploymentContractDTO contract, Runnable onSuccess) {
         DateField dateField = new DateField(LocalDate.now());
-        JTextField reasonField = new JTextField();
-        UIHelper.styleTextField(reasonField);
+        JTextField reasonField = FormControls.text();
         JPanel form = UIHelper.createDialogForm("Data da cessação:", dateField, "Motivo (obrigatório):", reasonField);
         boolean confirmed = new ModernFormDialog(UIHelper.mainWindow,
                 "Cessar " + contract.contractNumber(), "fas-ban", "A cessação fica auditada", form).showDialog();

@@ -105,13 +105,10 @@ public final class AccountingJournalTab extends JPanel {
     private void openEntryDialog() {
         DateField date = new DateField();
         date.setText(LocalDate.now().toString());
-        JTextField description = new JTextField();
-        UIHelper.styleTextField(description);
+        JTextField description = FormControls.text();
 
-        JTextField debitAccount = new JTextField();
-        JTextField creditAccount = new JTextField();
-        UIHelper.styleTextField(debitAccount);
-        UIHelper.styleTextField(creditAccount);
+        JTextField debitAccount = FormControls.text();
+        JTextField creditAccount = FormControls.text();
         MoneyField amount = new MoneyField();
         CostCenterCombo costCenter = new CostCenterCombo().load(accountingApiClient);
         FormField costCenterForm = new FormField("Centro de custo", costCenter, false,

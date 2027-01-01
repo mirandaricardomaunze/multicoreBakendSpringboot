@@ -19,15 +19,13 @@ public final class HrVacationFormDialog {
             owner.showNotice(FeedbackType.WARNING, "Sem colaboradores", "Registe colaboradores primeiro.");
             return;
         }
-        JComboBox<String> empCombo = new JComboBox<>();
-        UIHelper.styleComboBox(empCombo);
+        JComboBox<String> empCombo = FormControls.combo();
         for (EmployeeDTO e : owner.employeesList) empCombo.addItem(e.name() + " - " + e.department());
 
         DateField startField = new DateField(LocalDate.now());
         DateField endField = new DateField(LocalDate.now().plusDays(15));
         JSpinner yearSpinner = UIHelper.createYearSpinner(LocalDate.now().getYear());
-        JTextField notesField = new JTextField();
-        UIHelper.styleTextField(notesField);
+        JTextField notesField = FormControls.text();
 
         JPanel form = UIHelper.createDialogForm(
                 "Colaborador:", empCombo,

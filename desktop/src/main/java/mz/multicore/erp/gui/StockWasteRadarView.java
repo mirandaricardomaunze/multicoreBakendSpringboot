@@ -30,8 +30,7 @@ public class StockWasteRadarView extends JPanel {
         setOpaque(false);
         setBorder(new EmptyBorder(Spacing.XXS, 0, 0, 0));
 
-        urgencyFilterCombo = new JComboBox<>(new String[]{"Todas as Urgências", "Vencidos", "Crítico (até 3 dias)", "Alto (até 7 dias)", "Médio (até 15 dias)", "Atenção (até 30 dias)"});
-        UIHelper.styleComboBox(urgencyFilterCombo);
+        urgencyFilterCombo = FormControls.combo(new String[]{"Todas as Urgências", "Vencidos", "Crítico (até 3 dias)", "Alto (até 7 dias)", "Médio (até 15 dias)", "Atenção (até 30 dias)"});
         urgencyFilterCombo.setPreferredSize(new Dimension(180, UIHelper.FORM_CONTROL_HEIGHT));
         urgencyFilterCombo.addActionListener(e -> applyRadarFilters());
 

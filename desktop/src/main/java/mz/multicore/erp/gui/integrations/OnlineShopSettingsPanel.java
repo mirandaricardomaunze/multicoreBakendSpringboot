@@ -33,15 +33,15 @@ public class OnlineShopSettingsPanel extends JPanel {
 
     private final OnlineShopApiClient onlineShopApiClient;
     private final JCheckBox enabledBox = checkBox("Loja activa");
-    private final JTextField codeField = new JTextField(20);
+    private final JTextField codeField = FormControls.text(20);
     private final JLabel addressLabel = caption(addressPreview(""));
     private final JPanel pickupsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, Spacing.MD, 0));
     private final Map<Long, JCheckBox> pickupBoxes = new LinkedHashMap<>();
     private final List<WarehouseDTO> warehouses = new ArrayList<>();
     private final DefaultTableModel zonesModel = new DefaultTableModel(new String[]{"Nome", "Taxa (MT)"}, 0);
     private final JTable zonesTable = new JTable(zonesModel);
-    private final JTextField phoneField = new JTextField(15);
-    private final JSpinner daysSpinner = new JSpinner(new SpinnerNumberModel(DEFAULT_AUTO_CANCEL_DAYS, 1, 365, 1));
+    private final JTextField phoneField = FormControls.text(15);
+    private final JSpinner daysSpinner = FormControls.spinner(new SpinnerNumberModel(DEFAULT_AUTO_CANCEL_DAYS, 1, 365, 1));
     private final JLabel statusLabel = caption("");
     private final ModernButton addZoneBtn = UIHelper.createSecondaryButton("Adicionar zona");
     private final ModernButton removeZoneBtn = UIHelper.createSecondaryButton("Remover zona");
@@ -80,9 +80,6 @@ public class OnlineShopSettingsPanel extends JPanel {
     }
 
     private JComponent buildForm() {
-        UIHelper.styleTextField(codeField);
-        UIHelper.styleTextField(phoneField);
-        UIHelper.styleSpinner(daysSpinner);
         UIHelper.styleTable(zonesTable);
         zonesTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         zonesTable.putClientProperty("terminateEditOnFocusLost", Boolean.TRUE);

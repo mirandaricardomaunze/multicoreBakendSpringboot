@@ -31,8 +31,8 @@ public final class OrderEditorExtras {
 
     private final ComercialPanel owner;
     private final IntegerField deliveryDays = new IntegerField("", 1, 365, "Prazo de entrega em dias");
-    private final JTextField deliveryTerms = new JTextField();
-    private final JComboBox<ProjectChoice> projectCombo = new JComboBox<>(new ProjectChoice[]{NO_PROJECT});
+    private final JTextField deliveryTerms = FormControls.text();
+    private final JComboBox<ProjectChoice> projectCombo = FormControls.combo(new ProjectChoice[]{NO_PROJECT});
     private final ModernButton newProjectBtn = UIHelper.createSecondaryButton("");
     private final JLabel priceBadge = new JLabel(" ");
 
@@ -48,11 +48,9 @@ public final class OrderEditorExtras {
     }
 
     private JComponent layout() {
-        UIHelper.styleTextField(deliveryTerms);
         deliveryDays.setToolTipText("Dias a contar de hoje. Vazio: sem data prometida.");
         deliveryDays.putClientProperty("JTextField.placeholderText", "ex.: 3");
         deliveryTerms.putClientProperty("JTextField.placeholderText", "ex.: entrega na obra, descarga pelo cliente");
-        UIHelper.styleComboBox(projectCombo);
         projectCombo.setToolTipText("Obra ou projecto do cliente: dá um extracto por obra");
         newProjectBtn.setIcon(UIHelper.icon("fas-plus", 12, UIHelper.APPROVED_GREEN));
         newProjectBtn.setToolTipText("Nova obra para este cliente");

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -23,14 +24,11 @@ final class WarehouseFormDialog {
         JTextField numberField = new JTextField(editing && existing.warehouseNumber() != null ? existing.warehouseNumber() : "");
         JTextField capacityField = new JTextField(editing && existing.capacity() != null ? existing.capacity().toPlainString() : "0");
         JTextField locField = new JTextField(editing && existing.location() != null ? existing.location() : "");
-        JComboBox<String> typeCombo = new JComboBox<>();
+        JComboBox<String> typeCombo = FormControls.combo();
         for (var t : WarehouseType.values()) typeCombo.addItem(t.label());
-        UIHelper.styleComboBox(typeCombo);
         if (editing && existing.type() != null) typeCombo.setSelectedIndex(existing.type().ordinal());
-        JTextField managerField = new JTextField(editing && existing.manager() != null ? existing.manager() : "");
-        JTextField phoneField = new JTextField(editing && existing.phone() != null ? existing.phone() : "");
-        UIHelper.styleTextField(managerField);
-        UIHelper.styleTextField(phoneField);
+        JTextField managerField = FormControls.text(editing && existing.manager() != null ? existing.manager() : "");
+        JTextField phoneField = FormControls.text(editing && existing.phone() != null ? existing.phone() : "");
         JCheckBox allowsSalesCheck = new JCheckBox("Permite vendas ao balcão (POS)", editing ? existing.allowsSales() : true);
         allowsSalesCheck.setOpaque(false);
         allowsSalesCheck.setForeground(UIHelper.TEXT_LIGHT);

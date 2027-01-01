@@ -51,11 +51,10 @@ final class IssuePickupDialog {
         }
         String requestKey = UUID.randomUUID().toString();
 
-        JTextField collector = new JTextField();
-        JTextField document = new JTextField();
-        JTextField plate = new JTextField();
-        JTextField notes = new JTextField();
-        for (JTextField f : new JTextField[]{collector, document, plate, notes}) UIHelper.styleTextField(f);
+        JTextField collector = FormControls.text();
+        JTextField document = FormControls.text();
+        JTextField plate = FormControls.text();
+        JTextField notes = FormControls.text();
         FormField collectorForm = new FormField("Quem levanta", collector, true, "Nome do cliente ou do motorista");
 
         DefaultTableModel model = new DefaultTableModel(new String[]{"Código", "Artigo", "Unid.", mode.balanceHeader(), "Levantar agora"}, 0) {

@@ -28,8 +28,8 @@ public class QualityAssignmentsTab extends JPanel {
     private DefaultTableModel assignmentsTableModel;
     private JTable assignmentsTable;
     private TablePager assignmentsPager;
-    private final JTextField assignmentsSearchField = new JTextField(15);
-    private final JComboBox<String> assignmentsStatusFilter = new JComboBox<>(new String[]{
+    private final JTextField assignmentsSearchField = FormControls.text(15);
+    private final JComboBox<String> assignmentsStatusFilter = FormControls.combo(new String[]{
             "Todos os estados", "Válidos", "A Expirar", "Expirados", "Renovados", "Devolvidos"
     });
 
@@ -88,12 +88,10 @@ public class QualityAssignmentsTab extends JPanel {
             }
         });
 
-        UIHelper.styleTextField(assignmentsSearchField);
         assignmentsSearchField.putClientProperty("JTextField.placeholderText", "Pesquisar colaborador / equipamento...");
         assignmentsSearchField.setPreferredSize(new Dimension(180, UIHelper.FORM_CONTROL_HEIGHT));
         assignmentsSearchField.addActionListener(e -> loadPage(0, 25));
 
-        UIHelper.styleComboBox(assignmentsStatusFilter);
         assignmentsStatusFilter.setPreferredSize(new Dimension(150, UIHelper.FORM_CONTROL_HEIGHT));
         assignmentsStatusFilter.addActionListener(e -> loadPage(0, 25));
 

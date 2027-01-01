@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.ToastManager;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -17,16 +18,12 @@ final class BusinessUnitFormDialog {
     private BusinessUnitFormDialog() {}
 
     static void show(JComponent parent, ComprasPanel owner, BusinessUnitDTO edit, Runnable onSaved) {
-        JTextField codeField = new JTextField(edit != null ? edit.code() : "");
-        JTextField nameField = new JTextField(edit != null ? edit.name() : "");
-        JTextField descField = new JTextField(edit != null && edit.description() != null ? edit.description() : "");
+        JTextField codeField = FormControls.text(edit != null ? edit.code() : "");
+        JTextField nameField = FormControls.text(edit != null ? edit.name() : "");
+        JTextField descField = FormControls.text(edit != null && edit.description() != null ? edit.description() : "");
 
-        UIHelper.styleTextField(codeField);
-        UIHelper.styleTextField(nameField);
-        UIHelper.styleTextField(descField);
 
-        JComboBox<SupplierOption> supplierCombo = new JComboBox<>();
-        UIHelper.styleComboBox(supplierCombo);
+        JComboBox<SupplierOption> supplierCombo = FormControls.combo();
         supplierCombo.addItem(new SupplierOption(null, "— Nenhum / Fornecedor livre —"));
 
         List<SupplierDTO> suppliers = owner.suppliersList;

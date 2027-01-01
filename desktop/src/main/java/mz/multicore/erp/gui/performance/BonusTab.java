@@ -270,8 +270,7 @@ public class BonusTab extends JPanel {
         lbl.setFont(Typography.EMPHASIS);
         form.add(lbl, BorderLayout.NORTH);
 
-        JTextField inputField = new JTextField(now.getYear() + "/" + String.format("%02d", now.getMonthValue()));
-        UIHelper.styleTextField(inputField);
+        JTextField inputField = FormControls.text(now.getYear() + "/" + String.format("%02d", now.getMonthValue()));
         form.add(inputField, BorderLayout.CENTER);
 
         ModernFormDialog dlg = new ModernFormDialog(win, "Integrar na Folha Salarial", "fas-calendar-alt",

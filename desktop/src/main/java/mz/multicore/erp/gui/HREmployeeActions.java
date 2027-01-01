@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.architecture.format.DisplayDurations;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -57,10 +58,8 @@ final class HREmployeeActions {
     void justifyAbsence() {
         AbsenceDTO absence = absenceSelection.get();
         if (absence == null) return;
-        JComboBox<String> typeCombo = new JComboBox<>(ABSENCE_TYPE_LABELS);
-        UIHelper.styleComboBox(typeCombo);
-        JTextField reasonField = new JTextField();
-        UIHelper.styleTextField(reasonField);
+        JComboBox<String> typeCombo = FormControls.combo(ABSENCE_TYPE_LABELS);
+        JTextField reasonField = FormControls.text();
         JCheckBox documentBox = new JCheckBox("Com documento comprovativo");
         documentBox.setOpaque(false);
         documentBox.setForeground(UIHelper.TEXT_LIGHT);

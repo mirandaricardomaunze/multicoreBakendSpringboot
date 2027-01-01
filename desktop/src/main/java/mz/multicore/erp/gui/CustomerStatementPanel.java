@@ -70,14 +70,12 @@ public class CustomerStatementPanel extends JPanel {
         busyBar.setVisible(false);
         busyBar.setPreferredSize(new Dimension(100, 14));
 
-        clientCombo = new JComboBox<>();
+        clientCombo = FormControls.combo();
         clientCombo.setPreferredSize(new Dimension(190, UIHelper.FORM_CONTROL_HEIGHT));
-        UIHelper.styleComboBox(clientCombo);
         clientCombo.addActionListener(e -> refreshData());
 
         businessUnitCombo = TableFilter.combo("Todos os negócios");
         businessUnitCombo.setPreferredSize(new Dimension(140, UIHelper.FORM_CONTROL_HEIGHT));
-        UIHelper.styleComboBox(businessUnitCombo);
         businessUnitCombo.addActionListener(e -> renderLines());
 
         startDateField = new DateField(LocalDate.now().withDayOfYear(1));

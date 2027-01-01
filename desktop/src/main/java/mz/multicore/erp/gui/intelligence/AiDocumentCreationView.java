@@ -20,9 +20,9 @@ public class AiDocumentCreationView extends JPanel {
     private final AiAssistantApiClient apiClient;
     private final Supplier<AiAssistantResponse> lastResponseSupplier;
     private final Runnable onDocumentSaved;
-    private final JComboBox<String> documentType = new JComboBox<>(new String[]{
+    private final JComboBox<String> documentType = FormControls.combo(new String[]{
             "Relatório", "Memorando", "Proposta", "Carta", "Acta", "Plano de Acção"});
-    private final JTextField documentTitle = new JTextField();
+    private final JTextField documentTitle = FormControls.text();
     private final JTextArea documentInstructions = new JTextArea();
     private final ModernButton documentButton = UIHelper.createSuccessButton("Gerar Documento");
     private final ModernButton saveDocumentButton = UIHelper.createSecondaryButton("Guardar no Histórico");
@@ -46,8 +46,6 @@ public class AiDocumentCreationView extends JPanel {
         card.setLayout(new BorderLayout(0, 12));
         card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
 
-        UIHelper.styleComboBox(documentType);
-        UIHelper.styleTextField(documentTitle);
         documentTitle.putClientProperty("JTextField.placeholderText", "Título do documento (ex.: Relatório Mensal de Operações)");
         documentInstructions.setText("Descreva o objectivo, destinatário e os pontos que devem constar no documento.");
 

@@ -23,15 +23,12 @@ public final class DebitNoteFormDialog {
 
     public static void show(JComponent parent, DebitNoteApiClient debitApiClient, List<InvoiceDTO> invoices,
                             Runnable onCreated, Consumer<Throwable> onError) {
-        JComboBox<String> invoice = new JComboBox<>();
+        JComboBox<String> invoice = FormControls.combo();
         for (InvoiceDTO inv : invoices) invoice.addItem(inv.invoiceNumber() + " — " + inv.buyerName());
-        UIHelper.styleComboBox(invoice);
 
-        JComboBox<String> reason = new JComboBox<>(DEBIT_REASONS);
-        UIHelper.styleComboBox(reason);
+        JComboBox<String> reason = FormControls.combo(DEBIT_REASONS);
 
-        JTextField description = new JTextField();
-        UIHelper.styleTextField(description);
+        JTextField description = FormControls.text();
 
         DefaultTableModel lines = new DefaultTableModel(new String[]{"Descrição", "Valor", "IVA (%)"}, 0);
         lines.addRow(new Object[]{"Frete adicional", "0", "0"});

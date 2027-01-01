@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
@@ -45,14 +46,11 @@ final class OrderToTransferAction {
         String orderNumber = String.valueOf(owner.ordersTableModel.getValueAt(row, 1));
         String destination = String.valueOf(owner.ordersTableModel.getValueAt(row, ComercialPanel.ORDERS_COL_ORIGIN));
 
-        JTextField orderField = new JTextField(orderNumber);
-        JTextField driverField = new JTextField();
-        JTextField vehiclePlateField = new JTextField();
-        JTextField responsibleField = new JTextField();
+        JTextField orderField = FormControls.text(orderNumber);
+        JTextField driverField = FormControls.text();
+        JTextField vehiclePlateField = FormControls.text();
+        JTextField responsibleField = FormControls.text();
         JTextArea notesArea = new JTextArea(3, 28);
-        for (JTextField f : List.of(orderField, driverField, vehiclePlateField, responsibleField)) {
-            UIHelper.styleTextField(f);
-        }
         orderField.setEditable(false);
         driverField.putClientProperty("JTextField.placeholderText", "Nome do motorista (obrigatório)");
         vehiclePlateField.putClientProperty("JTextField.placeholderText", "Matrícula do veículo (obrigatório, Ex: ABC-123-MC)");

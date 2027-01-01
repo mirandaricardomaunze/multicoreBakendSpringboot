@@ -74,8 +74,7 @@ final class ExchangeRateFormDialog {
     }
 
     private static JTextField readOnly(String text) {
-        JTextField field = new JTextField(text);
-        UIHelper.styleTextField(field);
+        JTextField field = FormControls.text(text);
         UIHelper.setReadOnly(field, true);
         return field;
     }

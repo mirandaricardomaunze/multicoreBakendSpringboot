@@ -35,12 +35,10 @@ public class StockWasteMetricsView extends JPanel {
         setBorder(new EmptyBorder(Spacing.SM, 0, 0, 0));
 
         LocalDate now = LocalDate.now();
-        dateStartField = new JTextField(now.minusDays(30).format(UIHelper.DATE_FMT));
-        UIHelper.styleTextField(dateStartField);
+        dateStartField = FormControls.text(now.minusDays(30).format(UIHelper.DATE_FMT));
         dateStartField.setPreferredSize(new Dimension(120, UIHelper.FORM_CONTROL_HEIGHT));
 
-        dateEndField = new JTextField(now.format(UIHelper.DATE_FMT));
-        UIHelper.styleTextField(dateEndField);
+        dateEndField = FormControls.text(now.format(UIHelper.DATE_FMT));
         dateEndField.setPreferredSize(new Dimension(120, UIHelper.FORM_CONTROL_HEIGHT));
 
         ModernButton filterBtn = UIHelper.createPrimaryButton("Filtrar Período");

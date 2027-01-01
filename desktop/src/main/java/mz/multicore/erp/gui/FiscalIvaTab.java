@@ -237,9 +237,8 @@ final class FiscalIvaTab {
             int shown = Math.min(r.errors().size(), 15);
             for (int i = 0; i < shown; i++) sb.append("• ").append(r.errors().get(i)).append('\n');
             if (r.errors().size() > shown) sb.append("… (+").append(DisplayCounts.of(r.errors().size() - shown, "erro", "erros")).append(")");
-            JTextArea area = new JTextArea(sb.toString(), 16, 60);
+            JTextArea area = FormControls.area(sb.toString(), 16, 60);
             area.setEditable(false);
-            UIHelper.styleTextArea(area);
             JPanel form = new JPanel(new BorderLayout(0, 8));
             form.setOpaque(false);
             form.add(new JScrollPane(area), BorderLayout.CENTER);

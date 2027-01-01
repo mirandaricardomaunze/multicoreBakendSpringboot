@@ -33,8 +33,7 @@ final class CommercialOrdersView {
         // Editors reused only by the grid cells
         owner.orderProductCombo = new ProductSearchComboBox();
         owner.orderDiscountField = new DiscountField("0");
-        owner.orderSerialField = new JTextField();
-        UIHelper.styleTextField(owner.orderSerialField);
+        owner.orderSerialField = FormControls.text();
 
         ModernButton addLineBtn = UIHelper.createAddLineButton();
         addLineBtn.setText("Adicionar linha");

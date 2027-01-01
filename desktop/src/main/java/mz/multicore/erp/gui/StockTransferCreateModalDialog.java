@@ -40,26 +40,19 @@ final class StockTransferCreateModalDialog {
             return;
         }
 
-        JComboBox<String> originCombo = new JComboBox<>();
-        JComboBox<String> destinationCombo = new JComboBox<>();
-        UIHelper.styleComboBox(originCombo);
-        UIHelper.styleComboBox(destinationCombo);
+        JComboBox<String> originCombo = FormControls.combo();
+        JComboBox<String> destinationCombo = FormControls.combo();
         for (WarehouseDTO w : owner.warehousesList) {
             originCombo.addItem(w.name());
             destinationCombo.addItem(w.name());
         }
         if (owner.warehousesList.size() > 1) destinationCombo.setSelectedIndex(1);
 
-        JTextField driverField = new JTextField();
-        JTextField vehiclePlateField = new JTextField();
-        JTextField responsibleField = new JTextField();
-        JTextField vehicleField = new JTextField();
-        JTextField notesField = new JTextField();
-        UIHelper.styleTextField(driverField);
-        UIHelper.styleTextField(vehiclePlateField);
-        UIHelper.styleTextField(responsibleField);
-        UIHelper.styleTextField(vehicleField);
-        UIHelper.styleTextField(notesField);
+        JTextField driverField = FormControls.text();
+        JTextField vehiclePlateField = FormControls.text();
+        JTextField responsibleField = FormControls.text();
+        JTextField vehicleField = FormControls.text();
+        JTextField notesField = FormControls.text();
         driverField.putClientProperty("JTextField.placeholderText", "Nome do motorista (obrigatório)");
         vehiclePlateField.putClientProperty("JTextField.placeholderText", "Matrícula do veículo (obrigatório, Ex: ABC-123-MC)");
         responsibleField.putClientProperty("JTextField.placeholderText", "Responsável pela transferência (opcional)");

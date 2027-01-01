@@ -46,8 +46,7 @@ public final class ProductionOrderOperationsCoordinator {
             return;
         }
 
-        JComboBox<BillOfMaterialsDTO> bomCombo = new JComboBox<>(boms.toArray(new BillOfMaterialsDTO[0]));
-        UIHelper.styleComboBox(bomCombo);
+        JComboBox<BillOfMaterialsDTO> bomCombo = FormControls.combo(boms.toArray(new BillOfMaterialsDTO[0]));
         bomCombo.setRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
@@ -60,10 +59,8 @@ public final class ProductionOrderOperationsCoordinator {
         });
 
         JTextField qtyField = new JTextField("1.0", 10);
-        JComboBox<WarehouseDTO> sourceWhCombo = new JComboBox<>(warehouses.toArray(new WarehouseDTO[0]));
-        JComboBox<WarehouseDTO> targetWhCombo = new JComboBox<>(warehouses.toArray(new WarehouseDTO[0]));
-        UIHelper.styleComboBox(sourceWhCombo);
-        UIHelper.styleComboBox(targetWhCombo);
+        JComboBox<WarehouseDTO> sourceWhCombo = FormControls.combo(warehouses.toArray(new WarehouseDTO[0]));
+        JComboBox<WarehouseDTO> targetWhCombo = FormControls.combo(warehouses.toArray(new WarehouseDTO[0]));
 
         DefaultListCellRenderer whRenderer = new DefaultListCellRenderer() {
             @Override

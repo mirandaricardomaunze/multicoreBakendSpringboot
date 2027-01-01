@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.DateField;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.MoneyField;
@@ -90,12 +91,9 @@ final class HREmployeeSalaryDialog {
         MoneyField salaryField = new MoneyField(
                 employee.baseSalary() == null ? "0.00" : employee.baseSalary().toPlainString());
         DateField effectiveField = new DateField(LocalDate.now());
-        JComboBox<String> reasonCombo = new JComboBox<>(SALARY_REASON_LABELS);
-        UIHelper.styleComboBox(reasonCombo);
-        JTextField jobField = new JTextField();
-        UIHelper.styleTextField(jobField);
-        JTextField notesField = new JTextField();
-        UIHelper.styleTextField(notesField);
+        JComboBox<String> reasonCombo = FormControls.combo(SALARY_REASON_LABELS);
+        JTextField jobField = FormControls.text();
+        JTextField notesField = FormControls.text();
 
         JPanel form = UIHelper.createDialogForm(
                 "Novo salário:", salaryField,

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.UserErrors;
 import mz.multicore.erp.gui.components.Typography;
@@ -58,10 +59,8 @@ public class StockTransferVolumeLabelsDialog extends JDialog {
             }
         }
 
-        volumesSpinner = new JSpinner(new SpinnerNumberModel(suggestedVolumes, 1, 500, 1));
-        copiesPerVolumeSpinner = new JSpinner(new SpinnerNumberModel(1, 1, 10, 1));
-        UIHelper.styleSpinner(volumesSpinner);
-        UIHelper.styleSpinner(copiesPerVolumeSpinner);
+        volumesSpinner = FormControls.spinner(new SpinnerNumberModel(suggestedVolumes, 1, 500, 1));
+        copiesPerVolumeSpinner = FormControls.spinner(new SpinnerNumberModel(1, 1, 10, 1));
 
         volumesSpinner.addChangeListener(e -> updatePreview());
 

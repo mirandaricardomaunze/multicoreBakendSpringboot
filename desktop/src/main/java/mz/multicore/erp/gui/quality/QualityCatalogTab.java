@@ -21,7 +21,7 @@ public class QualityCatalogTab extends JPanel {
     private DefaultTableModel equipmentsTableModel;
     private JTable equipmentsTable;
     private TablePager equipmentsPager;
-    private final JTextField equipmentsSearchField = new JTextField(15);
+    private final JTextField equipmentsSearchField = FormControls.text(15);
 
     public QualityCatalogTab(QualityApiClient qualityApiClient, PrintApiClient printApiClient,
                              Supplier<Long> companyIdSupplier, Runnable onDataChanged) {
@@ -54,7 +54,6 @@ public class QualityCatalogTab extends JPanel {
         equipmentsTable.getColumnModel().getColumn(0).setMaxWidth(0);
         equipmentsTable.getColumnModel().getColumn(0).setPreferredWidth(0);
 
-        UIHelper.styleTextField(equipmentsSearchField);
         equipmentsSearchField.putClientProperty("JTextField.placeholderText", "Pesquisar por código ou nome...");
         equipmentsSearchField.setPreferredSize(new Dimension(220, UIHelper.FORM_CONTROL_HEIGHT));
         equipmentsSearchField.addActionListener(e -> loadPage(0, 25));

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.BarcodeScanField;
 import mz.multicore.erp.gui.components.ClientTablePagination;
@@ -42,13 +43,13 @@ final class StockTransferEditorForm {
     private List<WarehouseDTO> warehouses = List.of();
     private List<ProductDTO> products = List.of();
 
-    private final JComboBox<String> originCombo = new JComboBox<>();
-    private final JComboBox<String> destinationCombo = new JComboBox<>();
-    private final JTextField driverField = new JTextField();
-    private final JTextField plateField = new JTextField();
-    private final JTextField responsibleField = new JTextField();
-    private final JTextField vehicleField = new JTextField();
-    private final JTextField notesField = new JTextField();
+    private final JComboBox<String> originCombo = FormControls.combo();
+    private final JComboBox<String> destinationCombo = FormControls.combo();
+    private final JTextField driverField = FormControls.text();
+    private final JTextField plateField = FormControls.text();
+    private final JTextField responsibleField = FormControls.text();
+    private final JTextField vehicleField = FormControls.text();
+    private final JTextField notesField = FormControls.text();
     private final JCheckBox requiresReceiptCheck = new JCheckBox("Exigir confirmação de recepção no destino (stock em trânsito)");
 
     private final DefaultTableModel headerModel;
@@ -76,8 +77,6 @@ final class StockTransferEditorForm {
         this.owner = owner;
         content.setOpaque(false);
 
-        UIHelper.styleComboBox(originCombo); UIHelper.styleComboBox(destinationCombo);
-        for (JTextField f : List.of(driverField, plateField, responsibleField, vehicleField, notesField)) UIHelper.styleTextField(f);
         requiresReceiptCheck.setOpaque(false);
         requiresReceiptCheck.setFont(mz.multicore.erp.gui.components.Typography.BODY);
         requiresReceiptCheck.setSelected(true);

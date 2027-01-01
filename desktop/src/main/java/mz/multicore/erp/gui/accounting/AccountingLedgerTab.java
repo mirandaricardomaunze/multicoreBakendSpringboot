@@ -21,7 +21,7 @@ public final class AccountingLedgerTab extends JPanel {
             "Data", "Lançamento", "Descrição", "Documento", "Débito", "Crédito", "Saldo"
     );
     private final JLabel ledgerSummary = AccountingUiHelper.createMutedLabel();
-    private final JTextField ledgerAccount = new JTextField("2101", 8);
+    private final JTextField ledgerAccount = FormControls.text("2101", 8);
     private final DateField ledgerFrom = new DateField();
     private final DateField ledgerTo = new DateField();
 
@@ -39,7 +39,6 @@ public final class AccountingLedgerTab extends JPanel {
         AccountingUiHelper.applyMoneyRenderers(table, 4, 5, 6);
         ModernPanel card = AccountingUiHelper.createTableCard(table);
 
-        UIHelper.styleTextField(ledgerAccount);
         ModernButton load = UIHelper.createPrimaryButton("Ver Extracto");
         load.setIcon(UIHelper.icon("fas-search", 14));
         load.addActionListener(e -> loadLedger());

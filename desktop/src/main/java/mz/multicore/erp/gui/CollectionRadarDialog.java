@@ -103,7 +103,6 @@ public class CollectionRadarDialog {
                 CollectionRadarBucket.DUE_IN_30_DAYS.label()
         );
         bucketCombo.setPreferredSize(new Dimension(170, UIHelper.FORM_CONTROL_HEIGHT));
-        UIHelper.styleComboBox(bucketCombo);
 
         TableFilter.install(table, searchField,
                 List.of(new TableFilter.ColumnFilter(bucketCombo, 8)),
@@ -200,11 +199,9 @@ public class CollectionRadarDialog {
     }
 
     private static void showReminderDialog(Window parent, ComercialApiClient api, Long invoiceId) {
-        JComboBox<String> channelCombo = new JComboBox<>(new String[]{"WhatsApp", "Email", "SMS"});
-        UIHelper.styleComboBox(channelCombo);
+        JComboBox<String> channelCombo = FormControls.combo(new String[]{"WhatsApp", "Email", "SMS"});
 
-        JTextField subjectField = new JTextField();
-        UIHelper.styleTextField(subjectField);
+        JTextField subjectField = FormControls.text();
         subjectField.setEditable(false);
 
         JTextArea messageArea = new JTextArea();

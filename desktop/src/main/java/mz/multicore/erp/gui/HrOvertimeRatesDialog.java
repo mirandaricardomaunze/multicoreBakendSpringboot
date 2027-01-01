@@ -25,18 +25,13 @@ final class HrOvertimeRatesDialog {
                 .filter(OvertimeRateConfigDTO::active)
                 .findFirst().orElse(null);
 
-        JTextField nameField = new JTextField(current == null ? "Acréscimos de hora extra" : current.name());
-        UIHelper.styleTextField(nameField);
+        JTextField nameField = FormControls.text(current == null ? "Acréscimos de hora extra" : current.name());
         DateField fromField = new DateField(LocalDate.now().withDayOfMonth(1));
-        JTextField dayField = new JTextField(current == null ? "" : current.dayMultiplier().toPlainString());
-        UIHelper.styleTextField(dayField);
-        JTextField nightField = new JTextField(current == null ? "" : current.nightMultiplier().toPlainString());
-        UIHelper.styleTextField(nightField);
-        JTextField restField = new JTextField(current == null ? "" : current.restDayMultiplier().toPlainString());
-        UIHelper.styleTextField(restField);
-        JTextField basisField = new JTextField(
+        JTextField dayField = FormControls.text(current == null ? "" : current.dayMultiplier().toPlainString());
+        JTextField nightField = FormControls.text(current == null ? "" : current.nightMultiplier().toPlainString());
+        JTextField restField = FormControls.text(current == null ? "" : current.restDayMultiplier().toPlainString());
+        JTextField basisField = FormControls.text(
                 current == null || current.legalBasis() == null ? "" : current.legalBasis());
-        UIHelper.styleTextField(basisField);
 
         JPanel form = UIHelper.createDialogForm(
                 "Nome:", nameField,

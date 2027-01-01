@@ -17,8 +17,8 @@ public class AiOperationalDraftsView extends JPanel {
 
     private final AiAssistantApiClient apiClient;
     private final Consumer<String> navigationHandler;
-    private final JTextArea draftRequest = new JTextArea(3, 60);
-    private final JTextArea draftResultArea = new JTextArea();
+    private final JTextArea draftRequest = FormControls.area(3, 60);
+    private final JTextArea draftResultArea = FormControls.area();
     private final ModernButton openModuleButton = UIHelper.createSecondaryButton("Abrir no Módulo");
     private final InlineFeedbackPanel feedback = new InlineFeedbackPanel();
     private AiOperationalDraftResponse lastDraft;
@@ -42,7 +42,6 @@ public class AiOperationalDraftsView extends JPanel {
         draftRequest.setWrapStyleWord(true);
         draftRequest.setText("Ex.: Criar cotação; cliente: ABC; produto: Serviço mensal; quantidade: 1");
         draftRequest.setRows(2);
-        UIHelper.styleTextArea(draftRequest);
         JScrollPane scroll = new JScrollPane(draftRequest);
         UIHelper.styleScrollPane(scroll);
         scroll.setPreferredSize(new Dimension(500, 46));
@@ -79,7 +78,6 @@ public class AiOperationalDraftsView extends JPanel {
         draftResultArea.setLineWrap(true);
         draftResultArea.setWrapStyleWord(true);
         draftResultArea.setText("Os detalhes e campos identificados no rascunho serão apresentados aqui após a preparação.");
-        UIHelper.styleTextArea(draftResultArea);
         JScrollPane resultScroll = new JScrollPane(draftResultArea);
         UIHelper.styleScrollPane(resultScroll);
 

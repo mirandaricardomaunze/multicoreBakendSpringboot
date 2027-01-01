@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.pos;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.Spacing;
@@ -85,7 +86,7 @@ public class PosShiftHandoverDialog extends JDialog {
         JLabel lblOp = new JLabel("Operador Seguinte (username):");
         lblOp.setFont(Typography.EMPHASIS_BOLD); lblOp.setForeground(UIHelper.TEXT_LIGHT);
 
-        incomingOperatorField = new JTextField(); UIHelper.styleTextField(incomingOperatorField);
+        incomingOperatorField = FormControls.text();
         incomingOperatorField.setFont(Typography.EMPHASIS);
         incomingOperatorField.putClientProperty("JTextField.placeholderText", "Ex.: operador2");
 

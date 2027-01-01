@@ -29,7 +29,7 @@ public class AiDocumentHistoryView extends JPanel {
         @Override public boolean isCellEditable(int row, int column) { return false; }
     };
     private final JTable documentTable = new JTable(documentModel);
-    private final JTextField documentSearch = new JTextField();
+    private final JTextField documentSearch = FormControls.text();
     private final InlineFeedbackPanel feedback = new InlineFeedbackPanel();
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -58,7 +58,6 @@ public class AiDocumentHistoryView extends JPanel {
         JScrollPane scroll = new JScrollPane(documentTable);
         UIHelper.styleScrollPane(scroll);
 
-        UIHelper.styleTextField(documentSearch);
         documentSearch.putClientProperty("JTextField.placeholderText", "Pesquisar número, título, tipo ou estado");
         documentSearch.addActionListener(event -> refresh());
         ModernButton refreshBtn = UIHelper.createRefreshButton(this::refresh);

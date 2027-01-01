@@ -78,9 +78,8 @@ final class PosCashSessionActions {
         if (owner.accountsList == null || owner.accountsList.isEmpty()) return null;
 
         // A list instead of one button per account: it stays readable with many treasury accounts.
-        JComboBox<String> accounts = new JComboBox<>(owner.accountsList.stream()
+        JComboBox<String> accounts = FormControls.combo(owner.accountsList.stream()
                 .map(account -> account.name()).toArray(String[]::new));
-        UIHelper.styleComboBox(accounts);
         JPanel form = UIHelper.createDialogForm("Conta de tesouraria:", accounts);
         ModernFormDialog dialog = new ModernFormDialog(SwingUtilities.getWindowAncestor(owner),
                 "Depósito de Fecho de Caixa", "fas-university",

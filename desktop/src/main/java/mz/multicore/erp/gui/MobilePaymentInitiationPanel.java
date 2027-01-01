@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.ModernButton;
@@ -48,9 +49,8 @@ public final class MobilePaymentInitiationPanel extends JPanel {
         providerLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         add(providerLabel); add(Box.createRigidArea(new Dimension(0, 4)));
 
-        providerCombo = new JComboBox<>(MobilePaymentProvider.values());
+        providerCombo = FormControls.combo(MobilePaymentProvider.values());
         providerCombo.setSelectedItem(initialProvider != null ? initialProvider : MobilePaymentProvider.MPESA);
-        UIHelper.styleComboBox(providerCombo);
         providerCombo.setAlignmentX(Component.LEFT_ALIGNMENT);
         providerCombo.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
         providerCombo.setRenderer(new DefaultListCellRenderer() {
@@ -73,8 +73,7 @@ public final class MobilePaymentInitiationPanel extends JPanel {
         add(phoneLabel);
         add(Box.createRigidArea(new Dimension(0, 4)));
 
-        phoneField = new JTextField();
-        UIHelper.styleTextField(phoneField);
+        phoneField = FormControls.text();
         phoneField.setFont(Typography.TITLE);
         phoneField.putClientProperty("JTextField.placeholderText", "Ex.: 84 123 4567 ou 86 123 4567");
         phoneField.setAlignmentX(Component.LEFT_ALIGNMENT);

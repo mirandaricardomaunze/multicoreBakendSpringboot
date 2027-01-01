@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.PrintPreviewDialog;
@@ -33,8 +34,7 @@ public final class ConfigDocumentTemplateOperations {
                                JTextArea notesArea, DefaultTableModel banksModel, JCheckBox qrBox) {}
 
     public static TemplateForm newForm() {
-        JTextField color = new JTextField(8);
-        UIHelper.styleTextField(color);
+        JTextField color = FormControls.text(8);
         JPanel swatch = new JPanel();
         swatch.setPreferredSize(new java.awt.Dimension(28, 28));
         swatch.setBorder(BorderFactory.createLineBorder(UIHelper.BORDER));

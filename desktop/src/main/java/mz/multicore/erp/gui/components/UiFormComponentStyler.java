@@ -347,6 +347,7 @@ final class UiFormComponentStyler {
     static JSpinner createYearSpinner(int year) {
         JSpinner spinner = new JSpinner(new SpinnerNumberModel(year, 2000, 2100, 1));
         spinner.setEditor(new JSpinner.NumberEditor(spinner, "#"));
+        styleSpinner(spinner);
         return spinner;
     }
 

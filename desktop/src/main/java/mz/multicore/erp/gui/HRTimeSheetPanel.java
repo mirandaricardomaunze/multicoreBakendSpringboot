@@ -32,15 +32,13 @@ final class HRTimeSheetPanel {
 
         LocalDate today = LocalDate.now();
         yearSpinner = UIHelper.createYearSpinner(today.getYear());
-        monthSpinner = new JSpinner(new SpinnerNumberModel(today.getMonthValue(), 1, 12, 1));
+        monthSpinner = FormControls.spinner(new SpinnerNumberModel(today.getMonthValue(), 1, 12, 1));
         yearSpinner.addChangeListener(e -> load());
         monthSpinner.addChangeListener(e -> load());
 
         statusLabel = new JLabel(" ");
         statusLabel.setForeground(UIHelper.TEXT_LIGHT);
 
-        UIHelper.styleSpinner(yearSpinner);
-        UIHelper.styleSpinner(monthSpinner);
 
         ModernButton entryBtn = UIHelper.createSuccessButton("Registar Marcação");
         entryBtn.setIcon(UIHelper.icon("fas-clock", 14));

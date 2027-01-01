@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.MoneyField;
@@ -23,8 +24,7 @@ final class HRPayslipFormDialog {
             owner.showNotice(FeedbackType.WARNING, "Sem colaboradores", "Registe colaboradores primeiro.");
             return;
         }
-        JComboBox<String> empCombo = new JComboBox<>();
-        UIHelper.styleComboBox(empCombo);
+        JComboBox<String> empCombo = FormControls.combo();
         for (EmployeeDTO e : owner.employeesList) empCombo.addItem(e.name() + " — " + e.department());
 
         LocalDate today = LocalDate.now();
@@ -34,10 +34,8 @@ final class HRPayslipFormDialog {
         MoneyField allowancesField = new MoneyField("0");
         MoneyField overtimeField = new MoneyField("0");
         MoneyField otherField = new MoneyField("0");
-        JTextField notesField = new JTextField();
-        JTextField overtimeReasonField = new JTextField();
-        UIHelper.styleTextField(notesField);
-        UIHelper.styleTextField(overtimeReasonField);
+        JTextField notesField = FormControls.text();
+        JTextField overtimeReasonField = FormControls.text();
 
         JPanel form = UIHelper.createDialogForm(
                 "Colaborador:", empCombo,

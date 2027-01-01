@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.ModernButton;
@@ -63,8 +64,7 @@ class LoginCredentialsCard {
         card.add(fieldLabel("Utilizador"), c);
 
         c.gridy++; c.insets = new Insets(0, 0, 10, 0);
-        usernameField = new JTextField();
-        UIHelper.styleTextField(usernameField);
+        usernameField = FormControls.text();
         usernameField.getAccessibleContext().setAccessibleName("Nome de utilizador");
         card.add(iconField("fas-user", usernameField, null), c);
 
@@ -79,8 +79,7 @@ class LoginCredentialsCard {
         card.add(passLabelRow, c);
 
         c.gridy++; c.insets = new Insets(0, 0, 6, 0);
-        passwordField = new JPasswordField();
-        UIHelper.styleTextField(passwordField);
+        passwordField = FormControls.password();
         passwordField.getAccessibleContext().setAccessibleName("Senha de acesso");
         togglePasswordBtn = buildPasswordToggleButton();
         card.add(iconField("fas-lock", passwordField, togglePasswordBtn), c);

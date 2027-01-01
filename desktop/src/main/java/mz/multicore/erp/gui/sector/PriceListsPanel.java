@@ -98,7 +98,6 @@ public class PriceListsPanel extends JPanel {
         JTextField search = TableFilter.searchField("Nome ou código…");
         search.setPreferredSize(new Dimension(170, UIHelper.FORM_CONTROL_HEIGHT));
         JComboBox<String> state = TableFilter.combo("Todos os estados", "Activa", "Inactiva");
-        UIHelper.styleComboBox(state);
         state.setPreferredSize(new Dimension(140, UIHelper.FORM_CONTROL_HEIGHT));
         TableFilter.install(listTable, search, new TableFilter.ColumnFilter(state, 3));
         JPanel filters = TableFilter.bar(search, TableFilter.label("Estado:"), state);

@@ -200,18 +200,12 @@ public class VariantsPanel extends JPanel {
         if (companyId == null) return;
         UIHelper.loadAsync(this, comercialApi::getAllProducts, products -> {
             SearchableComboBox<ProductDTO> template = BreakdownFormDialog.productCombo(products, "Artigo modelo (preço, custo, IVA, categoria)");
-            JTextField name = new JTextField();
-            UIHelper.styleTextField(name);
-            JTextField prefix = new JTextField();
-            UIHelper.styleTextField(prefix);
-            JTextField attr1 = new JTextField("Tamanho");
-            UIHelper.styleTextField(attr1);
-            JTextField values1 = new JTextField("S, M, L, XL");
-            UIHelper.styleTextField(values1);
-            JTextField attr2 = new JTextField("Cor");
-            UIHelper.styleTextField(attr2);
-            JTextField values2 = new JTextField("Branco, Preto, Azul");
-            UIHelper.styleTextField(values2);
+            JTextField name = FormControls.text();
+            JTextField prefix = FormControls.text();
+            JTextField attr1 = FormControls.text("Tamanho");
+            JTextField values1 = FormControls.text("S, M, L, XL");
+            JTextField attr2 = FormControls.text("Cor");
+            JTextField values2 = FormControls.text("Branco, Preto, Azul");
             JTextArea preview = ResponsiveSupport.wrappingText(" ", Typography.BODY, UIHelper.TEXT_MUTED);
             Runnable refresh = () -> {
                 int a = split(values1.getText()).size();
@@ -253,10 +247,8 @@ public class VariantsPanel extends JPanel {
         VariantFamilyDTO f = selected();
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (f == null || companyId == null) return;
-        JTextField values1 = new JTextField();
-        UIHelper.styleTextField(values1);
-        JTextField values2 = new JTextField();
-        UIHelper.styleTextField(values2);
+        JTextField values1 = FormControls.text();
+        JTextField values2 = FormControls.text();
         values2.setEnabled(f.attribute2() != null);
         JPanel form = UIHelper.createDialogForm(1, new Object[]{"Novos valores de " + f.attribute1() + ":", values1,
                 f.attribute2() == null ? "(família de um atributo)" : "Novos valores de " + f.attribute2() + ":", values2});

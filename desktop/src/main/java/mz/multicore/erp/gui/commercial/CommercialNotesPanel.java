@@ -123,15 +123,12 @@ public final class CommercialNotesPanel {
 
         JTextField search = TableFilter.searchField("Nº nota, fatura ou cliente…");
         JComboBox<String> reason = TableFilter.combo(withFirst("Todos os motivos", reasons));
-        UIHelper.styleComboBox(reason);
         reason.setPreferredSize(new Dimension(180, UIHelper.FORM_CONTROL_HEIGHT));
 
         JComboBox<String> status = TableFilter.combo("Todos os estados", "Pendente", "Aprovado", "Rejeitado");
-        UIHelper.styleComboBox(status);
         status.setPreferredSize(new Dimension(160, UIHelper.FORM_CONTROL_HEIGHT));
 
         JComboBox<String> period = TableFilter.periodCombo();
-        UIHelper.styleComboBox(period);
         period.setPreferredSize(new Dimension(160, UIHelper.FORM_CONTROL_HEIGHT));
 
         TableFilter.install(table, search,
@@ -287,16 +284,12 @@ public final class CommercialNotesPanel {
     }
 
     private void showCreditDialog(List<InvoiceDTO> invoices) {
-        JComboBox<String> invoice = new JComboBox<>();
+        JComboBox<String> invoice = FormControls.combo();
         for (InvoiceDTO inv : invoices) invoice.addItem(inv.invoiceNumber() + " — " + inv.buyerName());
-        UIHelper.styleComboBox(invoice);
-        JComboBox<String> reason = new JComboBox<>(CREDIT_REASONS);
-        UIHelper.styleComboBox(reason);
-        JComboBox<String> warehouse = new JComboBox<>();
+        JComboBox<String> reason = FormControls.combo(CREDIT_REASONS);
+        JComboBox<String> warehouse = FormControls.combo();
         for (WarehouseDTO item : warehouses.get()) warehouse.addItem(item.name());
-        UIHelper.styleComboBox(warehouse);
-        JTextField description = new JTextField();
-        UIHelper.styleTextField(description);
+        JTextField description = FormControls.text();
         DefaultTableModel lines = new DefaultTableModel(
                 new String[]{"#linhaId", "Produto", "Lote", "Vendida", "Devolvida", "Restante", "A devolver"}, 0) {
             @Override public boolean isCellEditable(int row, int column) { return column == 6; }

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.ModernMessageDialog;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.gui.components.TableFilter;
@@ -159,8 +160,7 @@ final class CustomerOrderFulfillmentActions {
     }
 
     private static void reprint(ComercialPanel owner, ComercialApiClient api, Long id) {
-        JTextField user = new JTextField(); JPasswordField password = new JPasswordField(); JTextField reason = new JTextField();
-        UIHelper.styleTextField(user); UIHelper.styleTextField(password); UIHelper.styleTextField(reason);
+        JTextField user = FormControls.text(); JPasswordField password = FormControls.password(); JTextField reason = FormControls.text();
         JPanel fields = UIHelper.createDialogForm("Outro gerente/administrador:", user, "Senha:", password, "Motivo:", reason);
         if (!ModernMessageDialog.confirmContent(owner, "Autorizar reimpressão", "fas-user-shield", fields, "Autorizar")) return;
         String secret = new String(password.getPassword());

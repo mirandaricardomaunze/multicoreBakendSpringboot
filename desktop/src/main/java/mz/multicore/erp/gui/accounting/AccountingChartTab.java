@@ -87,12 +87,9 @@ public final class AccountingChartTab extends JPanel {
     }
 
     private void openAccountDialog() {
-        JTextField code = new JTextField();
-        JTextField name = new JTextField();
-        UIHelper.styleTextField(code);
-        UIHelper.styleTextField(name);
-        JComboBox<String> nature = new JComboBox<>(new String[]{"DEVEDORA", "CREDORA"});
-        UIHelper.styleComboBox(nature);
+        JTextField code = FormControls.text();
+        JTextField name = FormControls.text();
+        JComboBox<String> nature = FormControls.combo(new String[]{"DEVEDORA", "CREDORA"});
         nature.setRenderer(UIHelper.labelRenderer(AccountingChartTab::natureLabel));
         JCheckBox postable = new JCheckBox("Aceita lançamentos (conta folha)", true);
         postable.setOpaque(false);

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.ButtonStyles;
 import mz.multicore.erp.gui.components.TableEmptyState;
 import mz.multicore.erp.gui.components.Spacing;
@@ -98,7 +99,7 @@ final class HRLiabilitiesPanel {
 
         LocalDate today = LocalDate.now();
         yearSpinner = UIHelper.createYearSpinner(today.getYear());
-        monthSpinner = new JSpinner(new SpinnerNumberModel(today.getMonthValue(), 1, 12, 1));
+        monthSpinner = FormControls.spinner(new SpinnerNumberModel(today.getMonthValue(), 1, 12, 1));
 
         ModernButton costBtn = ButtonStyles.secondary(UIHelper.createSecondaryButton("Custo do Mês"));
         costBtn.setIcon(UIHelper.icon("fas-hand-holding-usd", 14));
@@ -107,8 +108,6 @@ final class HRLiabilitiesPanel {
         costLabel = new JLabel("Custo total do trabalhador: —");
         costLabel.setFont(Typography.BODY_BOLD);
         costLabel.setForeground(UIHelper.TEXT_LIGHT);
-        UIHelper.styleSpinner(yearSpinner);
-        UIHelper.styleSpinner(monthSpinner);
 
         bar.add(TableFilter.label("Ano:"));
         bar.add(yearSpinner);

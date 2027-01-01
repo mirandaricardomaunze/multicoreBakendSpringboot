@@ -26,8 +26,7 @@ public final class QualityRenewalDialog {
         g.fill = GridBagConstraints.HORIZONTAL;
 
         DateField renewalDateField = new DateField(LocalDate.now());
-        JTextField notesField = new JTextField("Renovação periódica de EPI");
-        UIHelper.styleTextField(notesField);
+        JTextField notesField = FormControls.text("Renovação periódica de EPI");
         JCheckBox printCheck = new JCheckBox("Imprimir Termo de Entrega actualizado", true);
         printCheck.setOpaque(false);
 

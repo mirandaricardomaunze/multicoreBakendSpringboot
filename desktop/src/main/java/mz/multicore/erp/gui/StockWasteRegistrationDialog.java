@@ -58,16 +58,14 @@ public final class StockWasteRegistrationDialog {
         }
         prdCombo.setItems(productItems);
 
-        JTextField qtyField = new JTextField("1");
-        UIHelper.styleTextField(qtyField);
+        JTextField qtyField = FormControls.text("1");
         qtyField.setPreferredSize(new Dimension(320, UIHelper.FORM_CONTROL_HEIGHT));
 
         JComboBox<WasteReason> reasonCombo = UIHelper.createComboBox(
                 WasteReason.values(), WasteReason::getDescription);
         reasonCombo.setPreferredSize(new Dimension(320, UIHelper.FORM_CONTROL_HEIGHT));
 
-        JTextField notesField = new JTextField();
-        UIHelper.styleTextField(notesField);
+        JTextField notesField = FormControls.text();
         notesField.setPreferredSize(new Dimension(320, UIHelper.FORM_CONTROL_HEIGHT));
 
         JLabel costPreviewLabel = new JLabel("Custo Estimado: 0,00 MT");

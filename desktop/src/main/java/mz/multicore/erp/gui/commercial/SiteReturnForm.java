@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.architecture.quantity.PackagingComposition;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.gui.components.PackagingBreakdown;
@@ -25,17 +26,15 @@ final class SiteReturnForm {
 
     private static final int MAX_REASON = 255;
 
-    private final JTextField reason = new JTextField();
+    private final JTextField reason = FormControls.text();
     private final List<DeliveryGuideLineDTO> lines;
     private final List<JSpinner> quantities = new ArrayList<>();
 
     SiteReturnForm(List<DeliveryGuideLineDTO> lines) {
         this.lines = List.copyOf(lines);
-        UIHelper.styleTextField(reason);
         for (DeliveryGuideLineDTO line : this.lines) {
             double max = line.quantity() == null ? 0 : line.quantity().doubleValue();
-            JSpinner spinner = new JSpinner(new SpinnerNumberModel(0.0, 0.0, max, 1.0));
-            UIHelper.styleSpinner(spinner);
+            JSpinner spinner = FormControls.spinner(new SpinnerNumberModel(0.0, 0.0, max, 1.0));
             quantities.add(spinner);
         }
     }

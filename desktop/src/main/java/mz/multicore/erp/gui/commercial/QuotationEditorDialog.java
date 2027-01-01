@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
@@ -105,38 +106,31 @@ public final class QuotationEditorDialog {
     }
 
     private JPanel buildHeaderForm() {
-        clientCombo = new JComboBox<>();
+        clientCombo = FormControls.combo();
         clientCombo.addItem("Consumidor Final (sem registo)");
         for (ClientDTO c : clients) {
             clientCombo.addItem(c.name() + " (" + c.taxId() + ")");
         }
-        UIHelper.styleComboBox(clientCombo);
 
-        walkInField = new JTextField();
-        UIHelper.styleTextField(walkInField);
+        walkInField = FormControls.text();
         walkInField.putClientProperty("JTextField.placeholderText", "Nome do comprador, se não for cliente registado");
 
-        warehouseCombo = new JComboBox<>();
+        warehouseCombo = FormControls.combo();
         for (WarehouseDTO w : warehouses) {
             warehouseCombo.addItem(w.name());
         }
-        UIHelper.styleComboBox(warehouseCombo);
 
         validityField = new QuantityField(String.valueOf(QuotationValidity.DEFAULT_DAYS), true);
-        UIHelper.styleTextField(validityField);
 
-        paymentTermsField = new JTextField();
-        UIHelper.styleTextField(paymentTermsField);
+        paymentTermsField = FormControls.text();
         paymentTermsField.putClientProperty("JTextField.placeholderText", "Ex.: 50% na encomenda, 50% na entrega");
 
-        deliveryTermsField = new JTextField();
-        UIHelper.styleTextField(deliveryTermsField);
+        deliveryTermsField = FormControls.text();
         deliveryTermsField.putClientProperty("JTextField.placeholderText", "Ex.: 5 dias úteis após confirmação");
 
         // The days are what the system calculates (the order's delivery date, on conversion); the text
         // above is what the customer reads. See docs/ENCOMENDA_PROFISSIONAL_SPEC.md §P3.
-        deliveryDaysField = new JTextField();
-        UIHelper.styleTextField(deliveryDaysField);
+        deliveryDaysField = FormControls.text();
         deliveryDaysField.putClientProperty("JTextField.placeholderText",
                 "Dias após confirmação — vazio = sem data prometida");
 
@@ -163,9 +157,7 @@ public final class QuotationEditorDialog {
         productCombo.setProducts(products);
 
         quantityField = new QuantityField("1", true);
-        UIHelper.styleTextField(quantityField);
         discountField = new DiscountField("0");
-        UIHelper.styleTextField(discountField);
 
         ModernButton addBtn = UIHelper.createSuccessButton("Adicionar Linha");
         addBtn.setIcon(UIHelper.icon("fas-plus", 14));

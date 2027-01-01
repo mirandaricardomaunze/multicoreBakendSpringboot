@@ -76,9 +76,6 @@ public final class CommercialMovementsPanel extends JPanel {
         fromField = new DateField(null);
         toField = new DateField(null);
 
-        UIHelper.styleComboBox(productFilter);
-        UIHelper.styleComboBox(warehouseFilter);
-        UIHelper.styleComboBox(typeFilter);
 
         search.setPreferredSize(new Dimension(160, UIHelper.FORM_CONTROL_HEIGHT));
         productFilter.setPreferredSize(new Dimension(145, UIHelper.FORM_CONTROL_HEIGHT));

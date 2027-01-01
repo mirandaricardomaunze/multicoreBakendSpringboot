@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.UserErrors;
@@ -27,12 +28,12 @@ public class QualityEquipmentFormDialog extends JDialog {
     private final EquipmentDTO editingEquipment;
     private final Runnable onSuccess;
 
-    private final JTextField codeField = new JTextField();
-    private final JTextField nameField = new JTextField();
-    private final JComboBox<EquipmentCategory> categoryCombo = new JComboBox<>(EquipmentCategory.values());
-    private final JSpinner periodValueSpinner = new JSpinner(new SpinnerNumberModel(6, 1, 365, 1));
-    private final JComboBox<PeriodUnit> periodUnitCombo = new JComboBox<>(PeriodUnit.values());
-    private final JSpinner warningDaysSpinner = new JSpinner(new SpinnerNumberModel(15, 1, 90, 1));
+    private final JTextField codeField = FormControls.text();
+    private final JTextField nameField = FormControls.text();
+    private final JComboBox<EquipmentCategory> categoryCombo = FormControls.combo(EquipmentCategory.values());
+    private final JSpinner periodValueSpinner = FormControls.spinner(new SpinnerNumberModel(6, 1, 365, 1));
+    private final JComboBox<PeriodUnit> periodUnitCombo = FormControls.combo(PeriodUnit.values());
+    private final JSpinner warningDaysSpinner = FormControls.spinner(new SpinnerNumberModel(15, 1, 90, 1));
     private final JCheckBox activeCheck = new JCheckBox("Equipamento activo para novas atribuições", true);
     private final JTextArea descriptionArea = new JTextArea(3, 20);
 
@@ -60,17 +61,11 @@ public class QualityEquipmentFormDialog extends JDialog {
         content.setOpaque(false);
 
         // Estilos
-        UIHelper.styleTextField(codeField);
-        UIHelper.styleTextField(nameField);
-        UIHelper.styleComboBox(categoryCombo);
-        UIHelper.styleComboBox(periodUnitCombo);
         activeCheck.setOpaque(false);
         activeCheck.setForeground(UIHelper.TEXT_LIGHT);
         activeCheck.setFont(Typography.EMPHASIS);
 
         JScrollPane descScroll = NotesArea.wrap(descriptionArea);
-        UIHelper.styleSpinner(periodValueSpinner);
-        UIHelper.styleSpinner(warningDaysSpinner);
 
         categoryCombo.setRenderer(new DefaultListCellRenderer() {
             @Override

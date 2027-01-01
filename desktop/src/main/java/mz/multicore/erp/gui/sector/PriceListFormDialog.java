@@ -20,9 +20,9 @@ final class PriceListFormDialog {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (companyId == null) return;
 
-        JTextField codeField = new JTextField(existing == null ? "" : existing.code());
-        JTextField nameField = new JTextField(existing == null ? "" : existing.name());
-        JTextField descriptionField = new JTextField(existing == null || existing.description() == null ? "" : existing.description());
+        JTextField codeField = FormControls.text(existing == null ? "" : existing.code());
+        JTextField nameField = FormControls.text(existing == null ? "" : existing.name());
+        JTextField descriptionField = FormControls.text(existing == null || existing.description() == null ? "" : existing.description());
         DateField fromField = new DateField(existing == null ? null : existing.validFrom());
         DateField toField = new DateField(existing == null ? null : existing.validTo());
         if (existing == null || existing.validFrom() == null) fromField.setText("");
@@ -30,9 +30,6 @@ final class PriceListFormDialog {
         JCheckBox activeBox = new JCheckBox("Tabela activa", existing == null || existing.active());
         activeBox.setOpaque(false);
         activeBox.setForeground(UIHelper.TEXT_LIGHT);
-        UIHelper.styleTextField(codeField);
-        UIHelper.styleTextField(nameField);
-        UIHelper.styleTextField(descriptionField);
 
         JLabel hint = new JLabel("<html>Deixe as datas vazias para uma tabela sem prazo. Uma tabela inactiva "
                 + "ou fora de prazo deixa de valer, e os clientes voltam ao preço normal.</html>");

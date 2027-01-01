@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -35,12 +36,9 @@ public final class CancelOrderDialog {
                     "Apenas encomendas ainda não faturadas podem ser canceladas.");
             return;
         }
-        JTextField search = new JTextField();
-        JTextField reason = new JTextField();
-        UIHelper.styleTextField(search);
-        UIHelper.styleTextField(reason);
-        JComboBox<String> combo = new JComboBox<>();
-        UIHelper.styleComboBox(combo);
+        JTextField search = FormControls.text();
+        JTextField reason = FormControls.text();
+        JComboBox<String> combo = FormControls.combo();
         Runnable rebuild = () -> {
             combo.removeAllItems();
             for (OrderDTO order : orders) {

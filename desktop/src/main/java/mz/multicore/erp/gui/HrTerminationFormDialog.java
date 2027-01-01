@@ -30,18 +30,15 @@ public final class HrTerminationFormDialog {
             owner.showNotice(FeedbackType.WARNING, "Sem colaboradores", "Registe colaboradores primeiro.");
             return;
         }
-        JComboBox<String> empCombo = new JComboBox<>();
-        UIHelper.styleComboBox(empCombo);
+        JComboBox<String> empCombo = FormControls.combo();
         for (EmployeeDTO e : owner.employeesList) empCombo.addItem(e.name() + " — " + e.department());
-        JComboBox<String> reasonCombo = new JComboBox<>(REASON_LABELS);
-        UIHelper.styleComboBox(reasonCombo);
+        JComboBox<String> reasonCombo = FormControls.combo(REASON_LABELS);
         DateField exitField = new DateField(LocalDate.now());
         JCheckBox noticeBox = new JCheckBox("Aviso prévio cumprido", true);
         noticeBox.setOpaque(false);
         noticeBox.setForeground(UIHelper.TEXT_LIGHT);
         MoneyField compensationField = new MoneyField("0,00");
-        JTextField notesField = new JTextField();
-        UIHelper.styleTextField(notesField);
+        JTextField notesField = FormControls.text();
 
         JPanel form = UIHelper.createDialogForm(
                 "Colaborador:", empCombo,

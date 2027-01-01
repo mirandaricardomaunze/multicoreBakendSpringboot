@@ -41,8 +41,7 @@ final class RegisterPickupAccountDialog {
                 i -> i.invoiceNumber() + " " + i.clientName());
         combo.setItems(invoices);
         DateField deadline = new DateField();
-        JTextField notes = new JTextField();
-        UIHelper.styleTextField(notes);
+        JTextField notes = FormControls.text();
         JLabel hint = new JLabel("<html>O stock já saiu na fatura. A partir daqui cada entrega gera um talão LV, e o "
                 + "sistema nunca deixa entregar mais do que foi pago. Deixe o prazo vazio se não houver limite.</html>");
         hint.setForeground(UIHelper.TEXT_MUTED);

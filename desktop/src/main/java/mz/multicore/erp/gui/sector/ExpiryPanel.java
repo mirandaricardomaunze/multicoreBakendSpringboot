@@ -85,7 +85,6 @@ public class ExpiryPanel extends JPanel {
         JTextField search = TableFilter.searchField("Artigo, lote ou armazém…");
         search.setPreferredSize(new Dimension(190, UIHelper.FORM_CONTROL_HEIGHT));
         JComboBox<String> stage = TableFilter.combo("Todas as situações", EXPIRED, TODAY, SOON, WEEK, LATER);
-        UIHelper.styleComboBox(stage);
         stage.setPreferredSize(new Dimension(160, UIHelper.FORM_CONTROL_HEIGHT));
         TableFilter.install(table, search, new TableFilter.ColumnFilter(stage, 0));
         JPanel filters = TableFilter.bar(search, TableFilter.label("Situação:"), stage);
@@ -245,8 +244,7 @@ public class ExpiryPanel extends JPanel {
         ExpiryLotDTO lot = selected();
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (lot == null || companyId == null) return;
-        JTextField notes = new JTextField();
-        UIHelper.styleTextField(notes);
+        JTextField notes = FormControls.text();
         JLabel info = new JLabel("<html><div style='width:340px'>Abater <b>" + TableCellRenderers.format(lot.quantity(), 3, "")
                 + "</b> de <b>" + lot.productName() + "</b> (lote " + lot.batchNumber() + ", " + UIHelper.formatMzn(lot.costValue())
                 + " a custo) como quebra por validade. Acima da alçada fica à espera de aprovação da gestão.</div></html>");
@@ -273,10 +271,9 @@ public class ExpiryPanel extends JPanel {
     }
 
     private void showRuleDialog(Long companyId, List<ProductCategoryDTO> categories, MarkdownRuleDTO existing) {
-        JComboBox<String> category = new JComboBox<>();
+        JComboBox<String> category = FormControls.combo();
         category.addItem("Todos os perecíveis");
         categories.forEach(c -> category.addItem(c.name()));
-        UIHelper.styleComboBox(category);
         if (existing != null && existing.categoryId() != null) {
             for (int i = 0; i < categories.size(); i++) if (categories.get(i).id().equals(existing.categoryId())) category.setSelectedIndex(i + 1);
         }

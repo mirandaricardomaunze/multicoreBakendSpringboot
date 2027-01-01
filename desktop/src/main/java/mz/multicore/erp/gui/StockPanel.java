@@ -287,7 +287,6 @@ public class StockPanel extends JPanel {
         JTextField mvSearch = TableFilter.searchField("Lote, série ou descrição…");
         mvSearch.setPreferredSize(new Dimension(150, UIHelper.FORM_CONTROL_HEIGHT));
         JComboBox<String> mvTipo = TableFilter.combo("Todos os tipos", "Compra", "Entrada", "Venda", "Transferência", "Ajuste", "Devolução", "Estorno");
-        UIHelper.styleComboBox(mvTipo);
         mvTipo.setPreferredSize(new Dimension(120, UIHelper.FORM_CONTROL_HEIGHT));
         movementProductFilter = TableFilter.combo("Todos os artigos");
         movementProductFilter.setPreferredSize(new Dimension(145, UIHelper.FORM_CONTROL_HEIGHT));
@@ -362,10 +361,8 @@ public class StockPanel extends JPanel {
 
         JTextField trSearch = TableFilter.searchField("Nº guia, armazém, motorista ou matrícula…");
         JComboBox<String> trEstado = TableFilter.combo("Todos os estados", "Rascunho", "Aguarda separação", "Em separação", "Separado", "Pendente de aprovação", "Aprovado", "Em trânsito", "Recebido", "Recebido c/ divergência", "Rejeitado", "Cancelado");
-        UIHelper.styleComboBox(trEstado);
         trEstado.setPreferredSize(new Dimension(200, UIHelper.FORM_CONTROL_HEIGHT));
         JComboBox<String> trPeriodo = TableFilter.periodCombo();
-        UIHelper.styleComboBox(trPeriodo);
         trPeriodo.setPreferredSize(new Dimension(180, UIHelper.FORM_CONTROL_HEIGHT));
         transferBusinessUnitCombo = TableFilter.combo("Todos os negócios");
 

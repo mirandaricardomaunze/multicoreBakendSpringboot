@@ -191,14 +191,11 @@ public class ReturnablesPanel extends JPanel {
         client.setItems(clients.stream().filter(c -> !"000000000".equals(c.taxId())).toList());
         if (preset != null) client.selectFirst(c -> c.id().equals(preset.clientId()));
         List<ReturnableItemDTO> active = items.stream().filter(ReturnableItemDTO::active).toList();
-        JComboBox<String> item = new JComboBox<>(active.stream().map(ReturnableItemDTO::productName).toArray(String[]::new));
-        UIHelper.styleComboBox(item);
+        JComboBox<String> item = FormControls.combo(active.stream().map(ReturnableItemDTO::productName).toArray(String[]::new));
         if (preset != null) for (int i = 0; i < active.size(); i++) if (active.get(i).id().equals(preset.itemId())) item.setSelectedIndex(i);
-        JComboBox<String> warehouse = new JComboBox<>(warehouses.stream().map(WarehouseDTO::name).toArray(String[]::new));
-        UIHelper.styleComboBox(warehouse);
+        JComboBox<String> warehouse = FormControls.combo(warehouses.stream().map(WarehouseDTO::name).toArray(String[]::new));
         DecimalField quantity = new DecimalField(preset != null && type == ReturnableMovementType.IN ? preset.balance().stripTrailingZeros().toPlainString() : "", 3, true);
-        JTextField reference = new JTextField();
-        UIHelper.styleTextField(reference);
+        JTextField reference = FormControls.text();
         boolean out = type == ReturnableMovementType.OUT;
         FormField clientForm = new FormField("Cliente", client, true, null);
         FormField qtyForm = new FormField("Quantidade", quantity, true, null);
@@ -235,8 +232,7 @@ public class ReturnablesPanel extends JPanel {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (b == null || companyId == null) return;
         DecimalField quantity = new DecimalField(b.balance().stripTrailingZeros().toPlainString(), 3, true);
-        JTextField notes = new JTextField();
-        UIHelper.styleTextField(notes);
+        JTextField notes = FormControls.text();
         JTextArea info = ResponsiveSupport.wrappingText(b.clientName() + " tem " + qty(b.balance()) + " " + b.itemName()
                 + " em aberto há " + b.daysOut() + " dias. É emitida uma fatura ao preço do artigo e essa quantidade deixa de contar no saldo.",
                 Typography.BODY, UIHelper.TEXT_LIGHT);
