@@ -1,6 +1,6 @@
 /** Perfil de Actividade — sector/ActivityProfilePanel do desktop (catálogo + PUT do perfil da empresa). */
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { HiCheckCircle, HiOutlineCheck, HiOutlineLightBulb } from 'react-icons/hi2';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { HiCheckCircle, HiOutlineArrowDown, HiOutlineCheck, HiOutlineLightBulb } from 'react-icons/hi2';
 import { Button, Card, Checkbox, ChoiceTile, ErrorState, Loading } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { activityApi } from '@/api/modules/activity';
@@ -16,6 +16,7 @@ export function ActivityTab() {
   const [hidden, setHidden] = useState<string[]>([]);
   /** A escolha feita à mão não é desfeita ao mudar de sector (docs/MODULOS_VISIVEIS_SPEC.md). */
   const [manual, setManual] = useState(false);
+  const modulesRef = useRef<HTMLDivElement>(null);
   const saved = useMemo(() => company.data?.profiles ?? [], [company.data]);
   const savedHidden = useMemo(() => company.data?.hiddenModules ?? [], [company.data]);
   const chosen = company.data?.hiddenModules != null;
@@ -60,7 +61,14 @@ export function ActivityTab() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold">Perfil de Actividade da Empresa</h2>
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="w-full text-lg font-semibold sm:w-auto">Perfil de Actividade da Empresa</h2>
+          {modules.length > 0 && (
+            <Button size="sm" variant="outline" icon={<HiOutlineArrowDown />} onClick={() => modulesRef.current?.scrollIntoView({ block: 'start' })}>
+              {`Módulos do menu (${modules.length - hidden.length} de ${modules.length})`}
+            </Button>
+          )}
+        </div>
         <p className="text-sm text-muted">Escolha o que a empresa faz. Pode combinar vários sectores, por exemplo Estaleiro e Fábrica de blocos. As capacidades de cada sector somam-se. Desligar um sector simplifica os ecrãs, mas nunca apaga dados.</p>
         {company.data && !company.data.configured && (
           <div className="mt-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300">
@@ -74,7 +82,7 @@ export function ActivityTab() {
           {profiles.map((p) => {
             const on = selected.includes(p.code ?? '');
             return (
-              <ChoiceTile key={p.code} selected={on} onClick={() => toggle(p.code ?? '')} className="bg-surface p-4">
+              <ChoiceTile key={p.code} selected={on} onClick={() => toggle(p.code ?? '')} className="flex flex-col justify-start bg-surface p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="font-semibold">{p.label}</div>
                   <HiCheckCircle className={cn('h-5 w-5 shrink-0', on ? 'text-brand-600' : 'text-slate-200 dark:text-slate-700')} />
@@ -88,18 +96,20 @@ export function ActivityTab() {
           })}
         </div>
         {modules.length > 0 && (
-          <Card title="Módulos do menu">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm text-muted">Desmarque o que a empresa não usa, para o menu ficar mais simples. Nada é apagado e pode voltar a marcar quando quiser.</p>
-              <Button size="sm" variant="outline" icon={<HiOutlineLightBulb />} onClick={() => setHidden(suggestion(selected))}>Usar sugestão</Button>
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
-              {modules.map((m) => (
-                <Checkbox key={m.code} label={m.label} checked={!hidden.includes(m.code ?? '')} onChange={(v) => showModule(m.code ?? '', v)}
-                  hint={inUse.data?.includes(m.code ?? '') ? `${m.description} Já tem registos.` : m.description} />
-              ))}
-            </div>
-          </Card>
+          <div ref={modulesRef} className="scroll-mt-4">
+            <Card title="Módulos do menu">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm text-muted">Desmarque o que a empresa não usa, para o menu ficar mais simples. Nada é apagado e pode voltar a marcar quando quiser.</p>
+                <Button size="sm" variant="outline" icon={<HiOutlineLightBulb />} onClick={() => setHidden(suggestion(selected))}>Usar sugestão</Button>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+                {modules.map((m) => (
+                  <Checkbox key={m.code} label={m.label} checked={!hidden.includes(m.code ?? '')} onChange={(v) => showModule(m.code ?? '', v)}
+                    hint={inUse.data?.includes(m.code ?? '') ? `${m.description} Já tem registos.` : m.description} />
+                ))}
+              </div>
+            </Card>
+          </div>
         )}
         </div>
         <Card title="Capacidades activas">
