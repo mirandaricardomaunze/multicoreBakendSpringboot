@@ -29,7 +29,7 @@ public class SidebarFavoritesCoordinator {
         favoriteHeader = null;
         List<String> favs = SidebarFavoritesManager.getInstance().getFavorites();
         for (SidebarNavItem item : masterNavSupplier.get()) {
-            item.setVisible(favs.stream().noneMatch(fav -> fav.equalsIgnoreCase(item.getLabel())));
+            item.setVisible(item.isAvailable() && favs.stream().noneMatch(fav -> fav.equalsIgnoreCase(item.getLabel())));
         }
         if (!favs.isEmpty()) {
             favoriteHeader = new SidebarSectionHeader("FAVORITOS", false, UIHelper.icon("fas-star", 10, UIHelper.PENDING_YELLOW));
@@ -40,13 +40,15 @@ public class SidebarFavoritesCoordinator {
             List<SidebarNavItem> masterItems = masterNavSupplier.get();
             for (String favLabel : favs) {
                 SidebarNavItem match = masterItems.stream()
-                        .filter(item -> favLabel.equalsIgnoreCase(item.getLabel()))
+                        .filter(item -> item.isAvailable() && favLabel.equalsIgnoreCase(item.getLabel()))
                         .findFirst().orElse(null);
                 if (match != null) {
                     SidebarNavItem favItem = (match.getIcon() != null)
                             ? new SidebarNavItem(match.getIcon(), match.getLabel(), match.getAccent(), match.getOnClick())
                             : new SidebarNavItem(match.getIconGlyph(), match.getLabel(), match.getAccent(), match.getOnClick());
                     favItem.setCollapsed(collapsed);
+                    favItem.setActive(match.isActive());
+                    favItem.setBadgeCount(match.getBadgeCount());
                     favItem.setAlignmentX(Component.LEFT_ALIGNMENT);
                     favoriteNavItems.add(favItem);
                     container.add(favItem);

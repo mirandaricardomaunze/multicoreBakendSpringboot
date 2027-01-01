@@ -33,15 +33,18 @@ public class CompanyActivityService {
     private final CompanyLookup companyLookup;
     private final AuditLogService auditLogService;
     private final ProductCategoryService categoryService;
+    private final CompanyMenuModuleService menuModules;
 
     public CompanyActivityService(CompanyActivityProfileRepository profileRepository,
                                   CompanyLookup companyLookup,
                                   AuditLogService auditLogService,
-                                  ProductCategoryService categoryService) {
+                                  ProductCategoryService categoryService,
+                                  CompanyMenuModuleService menuModules) {
         this.profileRepository = profileRepository;
         this.companyLookup = companyLookup;
         this.auditLogService = auditLogService;
         this.categoryService = categoryService;
+        this.menuModules = menuModules;
     }
 
     public ActivityCatalogDTO catalog() {
@@ -52,13 +55,13 @@ public class CompanyActivityService {
         List<ActivityOptionDTO> capabilities = Arrays.stream(ActivityCapability.values())
                 .map(c -> new ActivityOptionDTO(c.name(), c.label(), c.description(), List.of()))
                 .toList();
-        return new ActivityCatalogDTO(profiles, capabilities);
+        return new ActivityCatalogDTO(profiles, capabilities, menuModules.catalog());
     }
 
     @Transactional(readOnly = true)
     public CompanyActivityDTO getForCompany(Long companyId) {
         CurrentUserContext.requireCompany(companyId);
-        return toDto(companyId, storedProfiles(companyId));
+        return toDto(companyId, storedProfiles(companyId), menuModules.hiddenModules(companyId));
     }
 
     @Transactional(readOnly = true)
@@ -93,10 +96,11 @@ public class CompanyActivityService {
         }
         List<ActivityProfile> after = new ArrayList<>(requested);
         int seeded = seedNewProfiles(company.getId(), before, requested);
+        String moduleChanges = request.hiddenModules() == null ? "" : menuModules.replace(company, request.hiddenModules());
         auditLogService.logCurrent("COMPANY_ACTIVITY_PROFILES_UPDATE",
                 "Perfis de actividade: " + labels(before) + " -> " + labels(after)
-                        + (seeded > 0 ? " · categorias iniciais adicionadas: " + seeded : ""));
-        return toDto(company.getId(), after);
+                        + (seeded > 0 ? " · categorias iniciais adicionadas: " + seeded : "") + moduleChanges);
+        return toDto(company.getId(), after, menuModules.hiddenModules(company.getId()));
     }
 
     /**
@@ -149,11 +153,11 @@ public class CompanyActivityService {
                 .map(CompanyActivityProfile::getProfile).toList();
     }
 
-    private static CompanyActivityDTO toDto(Long companyId, List<ActivityProfile> stored) {
+    private static CompanyActivityDTO toDto(Long companyId, List<ActivityProfile> stored, List<String> hiddenModules) {
         List<ActivityProfile> effective = effectiveProfiles(stored);
         return new CompanyActivityDTO(companyId, !stored.isEmpty(),
                 effective.stream().map(Enum::name).toList(),
-                capabilitiesOf(effective).stream().map(Enum::name).toList());
+                capabilitiesOf(effective).stream().map(Enum::name).toList(), hiddenModules);
     }
 
     private static String labels(List<ActivityProfile> profiles) {

@@ -3,6 +3,7 @@ package mz.multicore.erp.gui;
 import mz.multicore.erp.desktop.session.DesktopSession;
 import mz.multicore.erp.gui.components.CollapsibleSidebar;
 import mz.multicore.erp.gui.components.SidebarCollapsePreference;
+import mz.multicore.erp.gui.components.SidebarNavItem;
 import mz.multicore.erp.gui.components.UIHelper;
 
 import java.util.function.Consumer;
@@ -79,7 +80,7 @@ final class MainFrameSidebarBuilder {
         if ("SELLER".equalsIgnoreCase(activeRole)) {
             sb.addSection("Vendas");
             sb.addItem(UIHelper.icon("fas-th-large", 16, UIHelper.MODULE_DASHBOARD), "Painel do Vendedor", UIHelper.MODULE_DASHBOARD, () -> navigate.accept("dashboard"));
-            sb.addItem(UIHelper.icon("fas-cash-register", 16, UIHelper.MODULE_POS), "POS — Caixa", UIHelper.MODULE_POS, () -> navigate.accept("pos"));
+            track(sectors, "pos", sb.addItem(UIHelper.icon("fas-cash-register", 16, UIHelper.MODULE_POS), "POS — Caixa", UIHelper.MODULE_POS, () -> navigate.accept("pos")));
             sb.addItem(UIHelper.icon("fas-clipboard-list", 16, UIHelper.MODULE_COMERCIAL), "Pedidos e Cotações", UIHelper.MODULE_COMERCIAL, () -> navigate.accept("comercial"));
             if (sectors != null) sectors.addSidebarItem(sb, SectorModules.PICKUPS, true, navigate);
             sb.addItem(UIHelper.icon("fas-address-book", 16, UIHelper.MODULE_CLIENTES), "Clientes", UIHelper.MODULE_CLIENTES, () -> navigate.accept("clientes"));
@@ -91,10 +92,10 @@ final class MainFrameSidebarBuilder {
             if (sectors != null) sectors.addSidebarItem(sb, SectorModules.CONSIGNMENT, true, navigate);
             if (sectors != null) sectors.addSidebarItem(sb, SectorModules.RETURNABLES, true, navigate);
             if (sectors != null) sectors.addSidebarItem(sb, SectorModules.WEIGHBRIDGE, true, navigate);
-            sb.addItem(UIHelper.icon("fas-headset", 16, UIHelper.MODULE_CRM), "CRM e Assistência", UIHelper.MODULE_CRM, () -> navigate.accept("crm"));
+            track(sectors, "crm", sb.addItem(UIHelper.icon("fas-headset", 16, UIHelper.MODULE_CRM), "CRM e Assistência", UIHelper.MODULE_CRM, () -> navigate.accept("crm")));
             // 2026-12-31: a seller sees stock levels and creates transfers; a manager approves them.
             sb.addSection("Stock");
-            sb.addItem(UIHelper.icon("fas-boxes", 16, UIHelper.MODULE_STOCK), "Stock e Transferências", UIHelper.MODULE_STOCK, () -> navigate.accept("stock"));
+            track(sectors, "stock", sb.addItem(UIHelper.icon("fas-boxes", 16, UIHelper.MODULE_STOCK), "Stock e Transferências", UIHelper.MODULE_STOCK, () -> navigate.accept("stock")));
             sb.addSection("Avisos");
             sb.addItem(UIHelper.icon("fas-bell", 16, UIHelper.ACCENT_ORANGE), "Notificações", UIHelper.ACCENT_ORANGE, () -> navigate.accept("notifications"));
             return sb;
@@ -109,32 +110,32 @@ final class MainFrameSidebarBuilder {
         // 1. OPERAÇÕES
         sb.addSection("Operações");
         sb.addItem(UIHelper.icon("fas-th-large", 16, UIHelper.MODULE_DASHBOARD), "Painel Inicial", UIHelper.MODULE_DASHBOARD, () -> navigate.accept("dashboard"));
-        sb.addItem(UIHelper.icon("fas-cash-register", 16, UIHelper.MODULE_POS), "POS — Caixa", UIHelper.MODULE_POS, () -> navigate.accept("pos"));
+        track(sectors, "pos", sb.addItem(UIHelper.icon("fas-cash-register", 16, UIHelper.MODULE_POS), "POS — Caixa", UIHelper.MODULE_POS, () -> navigate.accept("pos")));
         sb.addItem(UIHelper.icon("fas-clipboard-list", 16, UIHelper.MODULE_COMERCIAL), "Pedidos", UIHelper.MODULE_COMERCIAL, () -> {
             navigate.accept("comercial");
             if (comercialPanel != null) comercialPanel.showCustomerOrders();
         });
         if (sectors != null) sectors.addSidebarItem(sb, SectorModules.PICKUPS, false, navigate);
-        sb.addItem(UIHelper.icon("fas-shopping-cart", 16, UIHelper.MODULE_COMPRAS), "Compras", UIHelper.MODULE_COMPRAS, () -> navigate.accept("compras"));
-        sb.addItem(UIHelper.icon("fas-boxes", 16, UIHelper.MODULE_STOCK), "Stock", UIHelper.MODULE_STOCK, () -> navigate.accept("stock"));
-        sb.addItem(UIHelper.icon("fas-warehouse", 16, UIHelper.ACCENT_CYAN), "Armazéns", UIHelper.ACCENT_CYAN, () -> navigate.accept("armazens"));
-        sb.addItem(UIHelper.icon("fas-tags", 16, UIHelper.ACCENT_PINK), "Categorias", UIHelper.ACCENT_PINK, () -> navigate.accept("categorias"));
-        sb.addItem(UIHelper.icon("fas-exchange-alt", 16, UIHelper.ACCENT_BLUE), "Movimentos", UIHelper.ACCENT_BLUE, () -> {
+        track(sectors, "compras", sb.addItem(UIHelper.icon("fas-shopping-cart", 16, UIHelper.MODULE_COMPRAS), "Compras", UIHelper.MODULE_COMPRAS, () -> navigate.accept("compras")));
+        track(sectors, "stock", sb.addItem(UIHelper.icon("fas-boxes", 16, UIHelper.MODULE_STOCK), "Stock", UIHelper.MODULE_STOCK, () -> navigate.accept("stock")));
+        track(sectors, "armazens", sb.addItem(UIHelper.icon("fas-warehouse", 16, UIHelper.ACCENT_CYAN), "Armazéns", UIHelper.ACCENT_CYAN, () -> navigate.accept("armazens")));
+        track(sectors, "categorias", sb.addItem(UIHelper.icon("fas-tags", 16, UIHelper.ACCENT_PINK), "Categorias", UIHelper.ACCENT_PINK, () -> navigate.accept("categorias")));
+        track(sectors, "movimentos", sb.addItem(UIHelper.icon("fas-exchange-alt", 16, UIHelper.ACCENT_BLUE), "Movimentos", UIHelper.ACCENT_BLUE, () -> {
             navigate.accept("comercial");
             if (comercialPanel != null) comercialPanel.showMovements();
-        });
-        sb.addItem(UIHelper.icon("fas-industry", 16, UIHelper.ACCENT_BLUE), "Produção & Fabrico", UIHelper.ACCENT_BLUE, () -> navigate.accept("manufacturing"));
-        sb.addItem(UIHelper.icon("fas-car", 16, UIHelper.ACCENT_CYAN), "Gestão de Frotas", UIHelper.ACCENT_CYAN, () -> navigate.accept("fleet"));
+        }));
+        track(sectors, "manufacturing", sb.addItem(UIHelper.icon("fas-industry", 16, UIHelper.ACCENT_BLUE), "Produção & Fabrico", UIHelper.ACCENT_BLUE, () -> navigate.accept("manufacturing")));
+        track(sectors, "fleet", sb.addItem(UIHelper.icon("fas-car", 16, UIHelper.ACCENT_CYAN), "Gestão de Frotas", UIHelper.ACCENT_CYAN, () -> navigate.accept("fleet")));
 
         // 2. GESTÃO & CRM
         sb.addSection("Gestão & CRM");
         if ("MANAGER".equalsIgnoreCase(activeRole) || "ADMIN".equalsIgnoreCase(activeRole)) {
-            sb.addItem(UIHelper.icon("fas-lightbulb", 16, UIHelper.ACCENT_ORANGE), "Assistente de Gestão", UIHelper.ACCENT_ORANGE, () -> navigate.accept("assistente_ia"));
+            track(sectors, "assistente_ia", sb.addItem(UIHelper.icon("fas-lightbulb", 16, UIHelper.ACCENT_ORANGE), "Assistente de Gestão", UIHelper.ACCENT_ORANGE, () -> navigate.accept("assistente_ia")));
         }
-        sb.addItem(UIHelper.icon("fas-users", 16, UIHelper.MODULE_HR), "Recursos Humanos", UIHelper.MODULE_HR, () -> navigate.accept("hr"));
-        sb.addItem(UIHelper.icon("fas-shield-alt", 16, UIHelper.ACCENT_CYAN), "Qualidade & HST", UIHelper.ACCENT_CYAN, () -> navigate.accept("quality"));
-        sb.addItem(UIHelper.icon("fas-trophy", 16, UIHelper.MODULE_COMERCIAL), "Desempenho", UIHelper.MODULE_COMERCIAL, () -> navigate.accept("desempenho"));
-        sb.addItem(UIHelper.icon("fas-headset", 16, UIHelper.MODULE_CRM), "CRM & Assistência", UIHelper.MODULE_CRM, () -> navigate.accept("crm"));
+        track(sectors, "hr", sb.addItem(UIHelper.icon("fas-users", 16, UIHelper.MODULE_HR), "Recursos Humanos", UIHelper.MODULE_HR, () -> navigate.accept("hr")));
+        track(sectors, "quality", sb.addItem(UIHelper.icon("fas-shield-alt", 16, UIHelper.ACCENT_CYAN), "Qualidade & HST", UIHelper.ACCENT_CYAN, () -> navigate.accept("quality")));
+        track(sectors, "desempenho", sb.addItem(UIHelper.icon("fas-trophy", 16, UIHelper.MODULE_COMERCIAL), "Desempenho", UIHelper.MODULE_COMERCIAL, () -> navigate.accept("desempenho")));
+        track(sectors, "crm", sb.addItem(UIHelper.icon("fas-headset", 16, UIHelper.MODULE_CRM), "CRM & Assistência", UIHelper.MODULE_CRM, () -> navigate.accept("crm")));
         sb.addItem(UIHelper.icon("fas-address-book", 16, UIHelper.MODULE_CLIENTES), "Clientes", UIHelper.MODULE_CLIENTES, () -> navigate.accept("clientes"));
         if (sectors != null) {
             sectors.addSidebarItem(sb, SectorModules.PROJECTS, false, navigate);
@@ -150,16 +151,16 @@ final class MainFrameSidebarBuilder {
             sectors.addSidebarItem(sb, SectorModules.EXCEPTIONS, false, navigate);
             sectors.addSidebarItem(sb, SectorModules.PRICES, false, navigate);
         }
-        sb.addItem(UIHelper.icon("fas-file-contract", 16, UIHelper.ACCENT_BLUE), "Avenças & Contratos", UIHelper.ACCENT_BLUE, () -> navigate.accept("recurring"));
+        track(sectors, "recurring", sb.addItem(UIHelper.icon("fas-file-contract", 16, UIHelper.ACCENT_BLUE), "Avenças & Contratos", UIHelper.ACCENT_BLUE, () -> navigate.accept("recurring")));
 
         // 3. FINANÇAS & FISCAL
         sb.addSection("Finanças & Fiscal");
         sb.addItem(UIHelper.icon("fas-coins", 16, UIHelper.MODULE_FINANCEIRO), "Tesouraria", UIHelper.MODULE_FINANCEIRO, () -> navigate.accept("financeiro"));
         sb.addItem(UIHelper.icon("fas-percent", 16, UIHelper.MODULE_FISCAL), "Área Fiscal", UIHelper.MODULE_FISCAL, () -> navigate.accept("fiscal"));
-        sb.addItem(UIHelper.icon("fas-calculator", 16, UIHelper.MODULE_ACCOUNTING), "Contabilidade", UIHelper.MODULE_ACCOUNTING, () -> navigate.accept("contabilidade"));
-        sb.addItem(UIHelper.icon("fas-building", 16, UIHelper.ACCENT_BLUE), "Activos & Património", UIHelper.ACCENT_BLUE, () -> navigate.accept("assets"));
+        track(sectors, "contabilidade", sb.addItem(UIHelper.icon("fas-calculator", 16, UIHelper.MODULE_ACCOUNTING), "Contabilidade", UIHelper.MODULE_ACCOUNTING, () -> navigate.accept("contabilidade")));
+        track(sectors, "assets", sb.addItem(UIHelper.icon("fas-building", 16, UIHelper.ACCENT_BLUE), "Activos & Património", UIHelper.ACCENT_BLUE, () -> navigate.accept("assets")));
         sb.addItem(UIHelper.icon("fas-check-double", 16, UIHelper.MODULE_APPROVALS), "Aprovações", UIHelper.MODULE_APPROVALS, () -> navigate.accept("approvals"));
-        sb.addItem(UIHelper.icon("fas-shield-alt", 16, UIHelper.REJECTED_RED), "Auditoria Forense", UIHelper.REJECTED_RED, () -> navigate.accept("auditoria_forense"));
+        track(sectors, "auditoria_forense", sb.addItem(UIHelper.icon("fas-shield-alt", 16, UIHelper.REJECTED_RED), "Auditoria Forense", UIHelper.REJECTED_RED, () -> navigate.accept("auditoria_forense")));
 
         // 4. SISTEMA
         sb.addSection("Sistema");
@@ -167,5 +168,10 @@ final class MainFrameSidebarBuilder {
         sb.addItem(UIHelper.icon("fas-cog", 16, UIHelper.ACCENT_BLUE), "Configurações", UIHelper.ACCENT_BLUE, () -> navigate.accept("config"));
 
         return sb;
+    }
+
+    /** General entries a company may hide (docs/MODULOS_VISIVEIS_SPEC.md); essential ones are never tracked. */
+    private static void track(SectorModules sectors, String card, SidebarNavItem item) {
+        if (sectors != null) sectors.trackMenuItem(item, card);
     }
 }

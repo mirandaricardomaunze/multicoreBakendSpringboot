@@ -31,4 +31,6 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
     );
 
     long countByCompanyId(Long companyId);
+
+    boolean existsByCompanyId(Long companyId);
 }

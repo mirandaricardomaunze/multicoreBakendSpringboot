@@ -530,7 +530,7 @@ public class MainFrame extends JFrame {
     }
 
     public void openGlobalSearch() {
-        GlobalSearchDialog.show(this, buildSearchIndex());
+        GlobalSearchDialog.show(this, sectorModules == null ? buildSearchIndex() : sectorModules.withoutHidden(buildSearchIndex()));
     }
 
     public void openShortcutHelp() {

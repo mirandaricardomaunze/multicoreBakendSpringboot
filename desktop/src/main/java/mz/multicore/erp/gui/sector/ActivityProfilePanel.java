@@ -45,7 +45,9 @@ public class ActivityProfilePanel extends JPanel {
     private final Map<String, ProfileCard> cards = new LinkedHashMap<>();
     private final Set<String> selected = new LinkedHashSet<>();
     private Set<String> saved = Set.of();
-    private java.util.function.Consumer<List<String>> onSaved = capabilities -> { };
+    private final MenuModuleSelection moduleSelection = new MenuModuleSelection();
+    private final MenuModulesCard modulesCard = new MenuModulesCard(moduleSelection, this::suggestModules, this::refreshSelection);
+    private java.util.function.Consumer<CompanyActivityDTO> onSaved = activity -> { };
 
     public ActivityProfilePanel(ActivityApiClient activityApiClient) {
         this.activityApiClient = activityApiClient;
@@ -56,8 +58,9 @@ public class ActivityProfilePanel extends JPanel {
         add(buildHeader(), BorderLayout.NORTH);
 
         cardsGrid.setOpaque(false);
-        JPanel gridHolder = ResponsiveSupport.widthTracking(new BorderLayout());
+        JPanel gridHolder = ResponsiveSupport.widthTracking(new BorderLayout(0, 14));
         gridHolder.add(cardsGrid, BorderLayout.NORTH);
+        gridHolder.add(modulesCard, BorderLayout.CENTER);
         ResponsiveSupport.adaptiveColumns(cardsGrid, gridLayout, MIN_CARD_WIDTH);
         JScrollPane scroll = ResponsiveSupport.verticalScroll(gridHolder);
 
@@ -74,13 +77,14 @@ public class ActivityProfilePanel extends JPanel {
         add(center, BorderLayout.CENTER);
 
         saveBtn.setIcon(UIHelper.icon("fas-save", 14));
-        saveBtn.setToolTipText("Guardar os perfis escolhidos para a empresa activa");
+        saveBtn.setToolTipText("Guardar os sectores e os módulos do menu da empresa activa");
         saveBtn.addActionListener(e -> save());
         resetBtn.setIcon(UIHelper.icon("fas-undo-alt", 14));
-        resetBtn.setToolTipText("Voltar aos perfis guardados");
+        resetBtn.setToolTipText("Voltar ao que está guardado");
         resetBtn.addActionListener(e -> {
             selected.clear();
             selected.addAll(saved);
+            moduleSelection.reset();
             refreshSelection();
         });
         refreshSelection();
@@ -149,19 +153,26 @@ public class ActivityProfilePanel extends JPanel {
         center.repaint();
     }
 
-    /** Called with the active capabilities after every save (the menu uses it to show or hide sector modules). */
-    public void onSaved(java.util.function.Consumer<List<String>> listener) {
-        this.onSaved = listener == null ? capabilities -> { } : listener;
+    /** Called with the saved profile after every save (the menu uses it to show or hide modules). */
+    public void onSaved(java.util.function.Consumer<CompanyActivityDTO> listener) {
+        this.onSaved = listener == null ? activity -> { } : listener;
     }
 
     /** Loads the catalogue and the active company profiles outside the EDT. */
     public void refresh() {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (companyId == null || activityApiClient == null) return;
-        UIHelper.loadAsync(this, () -> new Loaded(activityApiClient.catalog(), activityApiClient.company(companyId)),
+        UIHelper.loadAsync(this, () -> load(companyId),
                 this::apply,
                 error -> feedback.show(FeedbackType.ERROR, "Não foi possível carregar o perfil de actividade",
                         error.getMessage(), "Tentar novamente", this::refresh));
+    }
+
+    private Loaded load(Long companyId) {
+        ActivityCatalogDTO catalog = activityApiClient.catalog();
+        boolean hasModules = catalog.modules() != null && !catalog.modules().isEmpty();
+        return new Loaded(catalog, activityApiClient.company(companyId),
+                hasModules ? activityApiClient.modulesInUse(companyId) : List.of());
     }
 
     private void apply(Loaded loaded) {
@@ -172,6 +183,9 @@ public class ActivityProfilePanel extends JPanel {
         saved = Set.copyOf(loaded.company().profiles());
         selected.clear();
         selected.addAll(loaded.company().profiles());
+
+        moduleSelection.load(loaded.catalog().modules(), loaded.modulesInUse(), loaded.company().hiddenModules());
+        modulesCard.rebuild();
 
         cardsGrid.removeAll();
         cards.clear();
@@ -191,11 +205,18 @@ public class ActivityProfilePanel extends JPanel {
 
     private void toggle(String code) {
         if (!selected.remove(code)) selected.add(code);
+        moduleSelection.profilesChanged(selected);
+        refreshSelection();
+    }
+
+    private void suggestModules() {
+        moduleSelection.suggest(selected);
         refreshSelection();
     }
 
     private void refreshSelection() {
         cards.forEach((code, card) -> card.setSelected(selected.contains(code)));
+        modulesCard.refresh();
 
         Set<String> active = new TreeSet<>(Comparator.comparing(c -> capabilities.containsKey(c)
                 ? capabilities.get(c).label() : c));
@@ -216,7 +237,7 @@ public class ActivityProfilePanel extends JPanel {
         }
         summaryCount.setText(selected.size() + (selected.size() == 1 ? " sector · " : " sectores · ")
                 + active.size() + (active.size() == 1 ? " capacidade" : " capacidades"));
-        boolean changed = !selected.equals(saved);
+        boolean changed = !selected.equals(saved) || moduleSelection.changed();
         saveBtn.setEnabled(changed && !selected.isEmpty());
         resetBtn.setEnabled(changed);
         statusLabel.setText(selected.isEmpty() ? "Escolha pelo menos um sector."
@@ -255,10 +276,12 @@ public class ActivityProfilePanel extends JPanel {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (companyId == null || selected.isEmpty()) return;
         List<String> chosen = List.copyOf(selected);
+        List<String> hiddenModules = moduleSelection.toRequest();
         boolean addsSector = !saved.containsAll(selected);
-        UIHelper.submitAsync(saveBtn, () -> activityApiClient.update(companyId, chosen), result -> {
+        UIHelper.submitAsync(saveBtn, () -> activityApiClient.update(companyId, chosen, hiddenModules), result -> {
             saved = Set.copyOf(result.profiles());
-            onSaved.accept(result.capabilities());
+            moduleSelection.saved(result.hiddenModules());
+            onSaved.accept(result);
             selected.clear();
             selected.addAll(result.profiles());
             refreshSelection();
@@ -270,7 +293,7 @@ public class ActivityProfilePanel extends JPanel {
                 error.getMessage(), null, null));
     }
 
-    private record Loaded(ActivityCatalogDTO catalog, CompanyActivityDTO company) {}
+    private record Loaded(ActivityCatalogDTO catalog, CompanyActivityDTO company, List<String> modulesInUse) {}
 
     /** Sector card that toggles on click or with the keyboard (Space or Enter). */
     private final class ProfileCard extends ModernPanel {

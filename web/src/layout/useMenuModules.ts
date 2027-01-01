@@ -9,8 +9,9 @@ import { useApi } from '@/hooks/api';
 import type { CompanyActivityDTO } from '@/contracts/generated';
 import { MODULES, moduleEnabled, sidebarFor } from './modules';
 
-/** Capacidades do perfil de actividade da empresa (mostra/esconde módulos sectoriais). */
-export function useCapabilities() {
+const NONE: string[] = [];
+
+function useCompanyActivity() {
   const companyId = useSession((s) => s.activeCompanyId);
   const superAdmin = useSession((s) => s.superAdmin);
   const role = useActiveRole();
@@ -19,16 +20,27 @@ export function useCapabilities() {
   const q = useApi(['activity', 'company'], () => http.get<CompanyActivityDTO>('/api/activity/company', { query: { companyId } }), {
     enabled: !!companyId && !superAdmin && canRead, staleTime: 5 * 60_000, retry: false,
   });
-  return q.data && q.data.configured ? (q.data.capabilities ?? []) : null;
+  return q.data;
+}
+
+function capabilitiesOf(activity: CompanyActivityDTO | undefined) {
+  return activity?.configured ? (activity.capabilities ?? NONE) : null;
+}
+
+/** Capacidades do perfil de actividade da empresa (mostra/esconde módulos sectoriais). */
+export function useCapabilities() {
+  return capabilitiesOf(useCompanyActivity());
 }
 
 export function useMenuModules() {
   const role = useActiveRole();
   const superAdmin = useSession((s) => s.superAdmin);
-  const caps = useCapabilities();
+  const activity = useCompanyActivity();
+  const caps = capabilitiesOf(activity);
+  const hidden = activity?.hiddenModules ?? NONE;
   const sections = useMemo(() => sidebarFor(role, superAdmin)
-    .map((s) => ({ ...s, cards: s.cards.filter((c) => MODULES[c] && moduleEnabled(c, caps)) }))
-    .filter((s) => s.cards.length), [role, superAdmin, caps]);
+    .map((s) => ({ ...s, cards: s.cards.filter((c) => MODULES[c] && moduleEnabled(c, caps, hidden)) }))
+    .filter((s) => s.cards.length), [role, superAdmin, caps, hidden]);
   const allowed = useMemo(() => new Set(sections.flatMap((s) => s.cards)), [sections]);
-  return { sections, allowed, caps };
+  return { sections, allowed, caps, hidden };
 }

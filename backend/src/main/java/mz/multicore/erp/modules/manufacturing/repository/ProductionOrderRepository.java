@@ -14,4 +14,6 @@ public interface ProductionOrderRepository extends JpaRepository<ProductionOrder
     List<ProductionOrder> findByCompanyIdAndStatusOrderByCreatedAtDesc(Long companyId, ProductionOrderStatus status);
     Optional<ProductionOrder> findByIdAndCompanyId(Long id, Long companyId);
     boolean existsByCompanyIdAndOrderNumber(Long companyId, String orderNumber);
+
+    boolean existsByCompanyId(Long companyId);
 }

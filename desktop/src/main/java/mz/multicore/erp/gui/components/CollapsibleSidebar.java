@@ -139,7 +139,7 @@ public class CollapsibleSidebar extends JPanel {
         item.setCollapsed(collapsed);
         navItems.add(item);
         body.add(item);
-        body.add(Box.createRigidArea(new Dimension(0, 2)));
+        body.add(new SidebarItemSpacer(item));
         rebuildFavorites();
         return item;
     }

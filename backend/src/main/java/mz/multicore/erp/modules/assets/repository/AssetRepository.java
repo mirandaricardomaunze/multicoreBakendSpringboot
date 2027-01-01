@@ -21,4 +21,6 @@ public interface AssetRepository extends JpaRepository<Asset, Long> {
     Optional<Asset> findByCompanyIdAndAssetCode(Long companyId, String assetCode);
 
     boolean existsByCompanyIdAndAssetCode(Long companyId, String assetCode);
+
+    boolean existsByCompanyId(Long companyId);
 }

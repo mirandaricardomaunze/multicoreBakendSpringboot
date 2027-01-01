@@ -3,6 +3,7 @@ package mz.multicore.erp.gui;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.client.*;
 import mz.multicore.erp.gui.components.CollapsibleSidebar;
+import mz.multicore.erp.gui.components.GlobalSearchDialog;
 import mz.multicore.erp.gui.components.SidebarNavItem;
 import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.gui.sector.*;
@@ -55,6 +56,8 @@ final class SectorModules {
     private final Map<String, Module> modules = new LinkedHashMap<>();
     private final Map<String, List<SidebarNavItem>> sidebarItems = new HashMap<>();
     private final ActivityApiClient activityApi;
+    /** Cards the company chose to hide (docs/MODULOS_VISIVEIS_SPEC.md), whatever its capabilities. */
+    private Set<String> hiddenCards = Set.of();
     private Consumer<String> onActiveModuleHidden = card -> { };
 
     private SectorModules(ActivityApiClient activityApi) {
@@ -129,7 +132,7 @@ final class SectorModules {
             SectorDesktopWiring.installBulkStock(stock, bulkApi, inventoryApi, comercialApi);
         }
         ActivityProfilePanel profilePanel = find(config, ActivityProfilePanel.class);
-        if (profilePanel != null) profilePanel.onSaved(registry::applyCapabilities);
+        if (profilePanel != null) profilePanel.onSaved(registry::applyProfile);
         return registry;
     }
 
@@ -427,6 +430,16 @@ final class SectorModules {
         sidebarItems.computeIfAbsent(card, k -> new ArrayList<>()).add(item);
     }
 
+    /** Lets the company hide a general menu entry (docs/MODULOS_VISIVEIS_SPEC.md). */
+    void trackMenuItem(SidebarNavItem item, String card) {
+        sidebarItems.computeIfAbsent(card, k -> new ArrayList<>()).add(item);
+    }
+
+    /** The global search offers the same modules as the menu. */
+    List<GlobalSearchDialog.SearchItem> withoutHidden(List<GlobalSearchDialog.SearchItem> items) {
+        return items.stream().filter(item -> !hiddenCards.contains(item.id().replaceFirst("^mod_", ""))).toList();
+    }
+
     /**
      * Reads the active company's profile and hides the modules it does not use. Called once the sidebar exists
      * and again after every company switch; if the profile cannot be read, every module is shown, so a previous
@@ -447,22 +460,37 @@ final class SectorModules {
      * capabilities of the default "Comércio geral" profile for it; so only a saved profile hides anything.
      */
     void applyProfile(CompanyActivityDTO activity) {
-        applyCapabilities(activity == null || !activity.configured() ? List.of() : activity.capabilities());
+        apply(activity == null || !activity.configured() ? List.of() : activity.capabilities(),
+                activity == null || activity.hiddenModules() == null ? List.of() : activity.hiddenModules());
     }
 
     void applyCapabilities(List<String> capabilities) {
+        apply(capabilities, List.of());
+    }
+
+    private void apply(List<String> capabilities, List<String> hiddenModules) {
+        hiddenCards = Set.copyOf(hiddenModules);
         Set<String> active = capabilities == null ? Set.of() : new HashSet<>(capabilities);
         mz.multicore.erp.gui.sector.ActivityCapabilities.apply(active);
         sidebarItems.forEach((card, items) -> {
             boolean visible = enabled(card, active);
-            items.forEach(item -> item.setVisible(visible));
+            items.forEach(item -> item.setAvailable(visible));
         });
+        sidebarItems.values().stream().flatMap(List::stream)
+                .map(item -> (CollapsibleSidebar) SwingUtilities.getAncestorOfClass(CollapsibleSidebar.class, item))
+                .filter(java.util.Objects::nonNull).distinct().forEach(CollapsibleSidebar::rebuildFavorites);
         sidebarItems.values().stream().flatMap(List::stream).findFirst()
                 .map(SwingUtilities::getWindowAncestor).ifPresent(w -> { w.revalidate(); w.repaint(); });
+        List<String> leave = new ArrayList<>();
         modules.values().stream()
                 .filter(m -> !enabled(m.card(), active) && isOnScreen(m.page()))
-                .findFirst()
-                .ifPresent(m -> onActiveModuleHidden.accept(m.card()));
+                .forEach(m -> leave.add(m.card()));
+        sidebarItems.forEach((card, items) -> {
+            if (!modules.containsKey(card) && !enabled(card, active) && items.stream().anyMatch(SidebarNavItem::isActive)) {
+                leave.add(card);
+            }
+        });
+        leave.stream().findFirst().ifPresent(onActiveModuleHidden);
     }
 
     /**
@@ -486,9 +514,9 @@ final class SectorModules {
         this.onActiveModuleHidden = listener == null ? card -> { } : listener;
     }
 
-    private static boolean enabled(String card, Set<String> active) {
+    private boolean enabled(String card, Set<String> active) {
         String capability = CAPABILITIES.get(card);
-        return capability == null || active.isEmpty() || active.contains(capability);
+        return !hiddenCards.contains(card) && (capability == null || active.isEmpty() || active.contains(capability));
     }
 
     /** The card layout keeps only the page on screen visible; a page not yet in the frame is never on screen. */

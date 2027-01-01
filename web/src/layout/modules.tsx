@@ -106,8 +106,12 @@ export function sidebarFor(role: string | null, superAdmin: boolean): SidebarSec
   ];
 }
 
-/** Um perfil de actividade nunca guardado não restringe nada (SA-C01). */
-export function moduleEnabled(card: string, capabilities: string[] | null): boolean {
+/**
+ * Um perfil de actividade nunca guardado não restringe nada (SA-C01). `hidden` são os módulos que a empresa escolheu
+ * esconder (docs/MODULOS_VISIVEIS_SPEC.md).
+ */
+export function moduleEnabled(card: string, capabilities: string[] | null, hidden: string[] = []): boolean {
+  if (hidden.includes(card)) return false;
   const cap = MODULES[card]?.capability;
   return !cap || !capabilities || capabilities.length === 0 || capabilities.includes(cap);
 }
