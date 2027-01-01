@@ -57,14 +57,14 @@ final class PurchaseOrdersPanel {
         GridBagConstraints g = new GridBagConstraints();
         g.fill = GridBagConstraints.HORIZONTAL; g.insets = new Insets(4, 8, 4, 8); g.weightx = 1;
 
-        owner.poSupplierCombo = new JComboBox<>(); UIHelper.styleComboBox(owner.poSupplierCombo);
-        owner.poWarehouseCombo = new JComboBox<>(); UIHelper.styleComboBox(owner.poWarehouseCombo);
+        owner.poSupplierCombo = FormControls.combo();
+        owner.poWarehouseCombo = FormControls.combo();
         owner.poProductCombo = new mz.multicore.erp.gui.components.ProductSearchComboBox();
         poPackageEditor = new PackageQuantityEditor();
         poQtyField = poPackageEditor.totalField();
         owner.poProductCombo.addActionListener(event -> refreshPackagingFactor()); owner.poCurrencyField.onCurrencyChange(this::recomputePoTotal);
         owner.poPriceField = new MoneyField("0");
-        poExpectedField = new JTextField(); UIHelper.styleTextField(poExpectedField);
+        poExpectedField = FormControls.text();
         poExpectedField.setToolTipText("Data prevista de entrega (aaaa-MM-dd) — opcional");
 
         g.gridx = 0; g.gridy = 0; g.weightx = 0.5; formCard.add(label("Fornecedor:"), g); g.gridx = 1; formCard.add(label("Armazém de destino:"), g); g.gridx = 2; formCard.add(label("Moeda e câmbio:"), g);

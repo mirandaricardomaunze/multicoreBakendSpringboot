@@ -50,7 +50,7 @@ public class CustomOrdersPanel extends JPanel {
         @Override public boolean isCellEditable(int r, int c) { return false; }
     };
     private final JTable table = new JTable(model);
-    private final JComboBox<String> period = new JComboBox<>(java.util.Arrays.stream(PERIODS).map(p -> p[0]).toArray(String[]::new));
+    private final JComboBox<String> period = FormControls.combo(java.util.Arrays.stream(PERIODS).map(p -> p[0]).toArray(String[]::new));
     private final ModernButton editBtn = UIHelper.createPrimaryButton("Entrega e Personalização");
     private final ModernButton planBtn = UIHelper.createSecondaryButton("Enviar para Produção");
     private final ModernButton stageBtn = UIHelper.createSecondaryButton("Mudar Estado");
@@ -95,14 +95,12 @@ public class CustomOrdersPanel extends JPanel {
         JScrollPane scroll = new JScrollPane(table);
         UIHelper.styleScrollPane(scroll);
         TableEmptyState.install(scroll);
-        UIHelper.styleComboBox(period);
         period.setSelectedIndex(2);
         period.setPreferredSize(new Dimension(160, UIHelper.FORM_CONTROL_HEIGHT));
         period.addActionListener(e -> reload());
         JTextField search = TableFilter.searchField("Cliente, encomenda ou artigo…");
         search.setPreferredSize(new Dimension(190, UIHelper.FORM_CONTROL_HEIGHT));
         JComboBox<String> stage = TableFilter.combo("Todos os estados", STAGES[0][1], STAGES[1][1], STAGES[2][1], STAGES[3][1]);
-        UIHelper.styleComboBox(stage);
         stage.setPreferredSize(new Dimension(150, UIHelper.FORM_CONTROL_HEIGHT));
         TableFilter.install(table, search, new TableFilter.ColumnFilter(stage, 6));
         JPanel filters = TableFilter.bar(TableFilter.label("Período:"), period, search, TableFilter.label("Estado:"), stage);
@@ -267,15 +265,11 @@ public class CustomOrdersPanel extends JPanel {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (companyId == null) return;
         DateField date = new DateField(existing != null && existing.deliveryDate() != null ? existing.deliveryDate() : LocalDate.now().plusDays(1));
-        JTextField time = new JTextField(existing == null || existing.deliveryTime() == null ? "" : existing.deliveryTime().toString());
-        UIHelper.styleTextField(time);
-        JComboBox<String> mode = new JComboBox<>(new String[]{"Levanta na loja", "Entrega na morada"});
-        UIHelper.styleComboBox(mode);
+        JTextField time = FormControls.text(existing == null || existing.deliveryTime() == null ? "" : existing.deliveryTime().toString());
+        JComboBox<String> mode = FormControls.combo(new String[]{"Levanta na loja", "Entrega na morada"});
         if (existing != null && existing.mode() == DeliveryMode.DELIVERY) mode.setSelectedIndex(1);
-        JTextField address = new JTextField(existing == null || existing.deliveryAddress() == null ? "" : existing.deliveryAddress());
-        UIHelper.styleTextField(address);
-        JTextField phone = new JTextField(existing == null || existing.contactPhone() == null ? "" : existing.contactPhone());
-        UIHelper.styleTextField(phone);
+        JTextField address = FormControls.text(existing == null || existing.deliveryAddress() == null ? "" : existing.deliveryAddress());
+        JTextField phone = FormControls.text(existing == null || existing.contactPhone() == null ? "" : existing.contactPhone());
         JTextArea personalization = new JTextArea(existing == null || existing.personalization() == null ? "" : existing.personalization());
         JScrollPane personalizationScroll = NotesArea.wrap(personalization, 4);
         String[] image = new String[1];
@@ -362,8 +356,7 @@ public class CustomOrdersPanel extends JPanel {
         CustomOrderDTO o = selected();
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (o == null || companyId == null) return;
-        JComboBox<String> stage = new JComboBox<>(java.util.Arrays.stream(STAGES).map(s -> s[1]).toArray(String[]::new));
-        UIHelper.styleComboBox(stage);
+        JComboBox<String> stage = FormControls.combo(java.util.Arrays.stream(STAGES).map(s -> s[1]).toArray(String[]::new));
         for (int i = 0; i < STAGES.length; i++) if (STAGES[i][0].equals(o.stage().name())) stage.setSelectedIndex(i);
         ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow, "Estado da Encomenda " + o.orderNumber(), "fas-tasks",
                 "Onde está a encomenda na cozinha", UIHelper.createDialogForm(1, new Object[]{"Estado:", stage}));

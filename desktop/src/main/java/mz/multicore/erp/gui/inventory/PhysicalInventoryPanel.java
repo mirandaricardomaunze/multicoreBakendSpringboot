@@ -111,8 +111,7 @@ public class PhysicalInventoryPanel extends JPanel {
     }
 
     private JPanel buildCardToolbar() {
-        sessionCombo = new JComboBox<>();
-        UIHelper.styleComboBox(sessionCombo);
+        sessionCombo = FormControls.combo();
         sessionCombo.setPreferredSize(new Dimension(190, UIHelper.FORM_CONTROL_HEIGHT));
         sessionCombo.addActionListener(e -> onSessionSelected());
 
@@ -126,16 +125,14 @@ public class PhysicalInventoryPanel extends JPanel {
         searchField.setPreferredSize(new Dimension(200, UIHelper.FORM_CONTROL_HEIGHT));
         TableFilter.install(itemsTable, searchField);
 
-        barcodeScanField = new JTextField(10);
-        UIHelper.styleTextField(barcodeScanField);
+        barcodeScanField = FormControls.text(10);
         barcodeScanField.setPreferredSize(new Dimension(130, UIHelper.FORM_CONTROL_HEIGHT));
         barcodeScanField.setToolTipText("Bipar ou introduzir Código de Barras / SKU (Enter para adicionar)");
         barcodeScanField.addKeyListener(new KeyAdapter() {
             @Override public void keyPressed(KeyEvent e) { if (e.getKeyCode() == KeyEvent.VK_ENTER) handleBarcodeScan(); }
         });
 
-        manualQtyField = new JTextField("1", 3);
-        UIHelper.styleTextField(manualQtyField);
+        manualQtyField = FormControls.text("1", 3);
         manualQtyField.setPreferredSize(new Dimension(45, UIHelper.FORM_CONTROL_HEIGHT));
         manualQtyField.setHorizontalAlignment(JTextField.RIGHT);
 

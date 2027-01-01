@@ -90,7 +90,6 @@ public class AdvancesPanel extends JPanel {
         JTextField search = TableFilter.searchField("Cliente, fatura ou recibo…");
         search.setPreferredSize(new Dimension(210, UIHelper.FORM_CONTROL_HEIGHT));
         JComboBox<String> state = TableFilter.combo("Todos os estados", OPEN_LABEL, APPLIED_LABEL, REFUNDED_LABEL);
-        UIHelper.styleComboBox(state);
         state.setPreferredSize(new Dimension(150, UIHelper.FORM_CONTROL_HEIGHT));
         state.setSelectedItem(OPEN_LABEL);
         TableFilter.install(table, search, new TableFilter.ColumnFilter(state, 3));
@@ -190,12 +189,9 @@ public class AdvancesPanel extends JPanel {
                 c -> c.name() + (c.taxId() == null ? "" : "  ·  NUIT " + c.taxId()), c -> c.name() + " " + c.taxId());
         client.setItems(data.clients().stream().filter(c -> !"000000000".equals(c.taxId())).toList());
         MoneyField amount = new MoneyField("");
-        JComboBox<String> method = new JComboBox<>(PaymentMethods.labels(METHODS));
-        UIHelper.styleComboBox(method);
-        JComboBox<String> account = new JComboBox<>(data.accounts().stream().map(TreasuryAccountDTO::name).toArray(String[]::new));
-        UIHelper.styleComboBox(account);
-        JTextField notes = new JTextField();
-        UIHelper.styleTextField(notes);
+        JComboBox<String> method = FormControls.combo(PaymentMethods.labels(METHODS));
+        JComboBox<String> account = FormControls.combo(data.accounts().stream().map(TreasuryAccountDTO::name).toArray(String[]::new));
+        JTextField notes = FormControls.text();
         JLabel info = new JLabel("<html><div style='width:360px'>Emite uma <b>fatura de adiantamento com IVA</b> e o "
                 + "<b>recibo</b> do valor recebido. O valor indicado já inclui IVA. Mais tarde o sinal é descontado na "
                 + "fatura final, sem nova entrada de caixa.</div></html>");
@@ -254,9 +250,8 @@ public class AdvancesPanel extends JPanel {
                             + " em dívida. Emita primeiro a fatura final da encomenda.", null, null);
             return;
         }
-        JComboBox<String> invoice = new JComboBox<>(eligible.stream().map(i -> i.invoiceNumber() + "  ·  em dívida "
+        JComboBox<String> invoice = FormControls.combo(eligible.stream().map(i -> i.invoiceNumber() + "  ·  em dívida "
                 + UIHelper.formatMzn(i.outstandingAmount())).toArray(String[]::new));
-        UIHelper.styleComboBox(invoice);
         JLabel info = new JLabel("<html><div style='width:360px'>Sinal <b>" + advance.advanceInvoiceNumber() + "</b> de <b>"
                 + UIHelper.formatMzn(advance.amount()) + "</b> de " + advance.clientName() + ".<br><br>"
                 + "O sistema emite e aprova a <b>nota de crédito</b> da fatura do sinal (estorna o IVA) e um <b>recibo de "
@@ -284,8 +279,7 @@ public class AdvancesPanel extends JPanel {
         CustomerAdvanceDTO advance = selected();
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (advance == null || companyId == null || advance.status() != CustomerAdvanceStatus.OPEN) return;
-        JTextField reason = new JTextField();
-        UIHelper.styleTextField(reason);
+        JTextField reason = FormControls.text();
         FormField reasonForm = new FormField("Motivo", reason, true, "Ex.: cliente desistiu da encomenda");
         JLabel info = new JLabel("<html><div style='width:360px'>Devolver <b>" + UIHelper.formatMzn(advance.amount()) + "</b> a "
                 + advance.clientName() + ". É emitida e aprovada a <b>nota de crédito</b> da fatura " + advance.advanceInvoiceNumber()

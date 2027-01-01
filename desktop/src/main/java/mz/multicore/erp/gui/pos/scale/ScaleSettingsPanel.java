@@ -24,9 +24,9 @@ public class ScaleSettingsPanel extends JPanel {
     private static final Integer[] BAUDS = {2400, 4800, 9600, 19200, 38400};
 
     private final JCheckBox enabled = new JCheckBox("Usar balança neste posto (POS e talho)");
-    private final JComboBox<String> port = new JComboBox<>();
-    private final JComboBox<Integer> baud = new JComboBox<>(BAUDS);
-    private final JComboBox<String> mode = new JComboBox<>(java.util.Arrays.stream(MODES).map(m -> m[1]).toArray(String[]::new));
+    private final JComboBox<String> port = FormControls.combo();
+    private final JComboBox<Integer> baud = FormControls.combo(BAUDS);
+    private final JComboBox<String> mode = FormControls.combo(java.util.Arrays.stream(MODES).map(m -> m[1]).toArray(String[]::new));
     private final JLabel live = new JLabel("—");
     private final JLabel liveStatus = new JLabel(" ");
     private final JLabel rawFrame = new JLabel(" ");
@@ -39,9 +39,6 @@ public class ScaleSettingsPanel extends JPanel {
         enabled.setOpaque(false);
         enabled.setForeground(UIHelper.TEXT_LIGHT);
         port.setEditable(true);
-        UIHelper.styleComboBox(port);
-        UIHelper.styleComboBox(baud);
-        UIHelper.styleComboBox(mode);
         ModernButton scan = UIHelper.createSecondaryButton("Procurar portas");
         scan.setIcon(UIHelper.icon("fas-search", 13));
         scan.addActionListener(e -> loadPorts());

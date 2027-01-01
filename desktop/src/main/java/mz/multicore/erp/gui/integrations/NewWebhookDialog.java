@@ -29,8 +29,7 @@ final class NewWebhookDialog {
 
     /** Opens the dialog; the created subscription with its secret, or {@code null} when cancelled. */
     CreatedWebhookSubscriptionDTO show() {
-        JTextField url = new JTextField();
-        UIHelper.styleTextField(url);
+        JTextField url = FormControls.text();
         Map<WebhookEventType, JCheckBox> boxes = new EnumMap<>(WebhookEventType.class);
         JPanel events = new JPanel();
         events.setOpaque(false);

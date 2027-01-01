@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.desktop.client.AuthApiClient;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -20,20 +21,20 @@ final class LoginSecurityPrompts implements AuthApiClient.SecurityPrompts {
 
     @Override
     public String twoFactorCode() {
-        return onEdt(() -> ask("Dupla Autenticação", "Introduza o código da aplicação do telemóvel.", "Código:", new JTextField()));
+        return onEdt(() -> ask("Dupla Autenticação", "Introduza o código da aplicação do telemóvel.", "Código:", FormControls.text()));
     }
 
     @Override
     public String newPassword() {
         return onEdt(() -> ask("Definir Nova Senha", "Esta senha foi definida por outra pessoa. Escolha a sua.",
-                "Nova senha:", new JPasswordField()));
+                "Nova senha:", FormControls.password()));
     }
 
     @Override
     public String setupCode(String secret) {
         return onEdt(() -> ask("Configurar Dupla Autenticação",
                 "Na aplicação do telemóvel, adicione a chave abaixo e introduza o código gerado.",
-                "Código:", new JTextField(), secret));
+                "Código:", FormControls.text(), secret));
     }
 
     private String ask(String title, String subtitle, String label, JTextField field) {
@@ -41,14 +42,12 @@ final class LoginSecurityPrompts implements AuthApiClient.SecurityPrompts {
     }
 
     private String ask(String title, String subtitle, String label, JTextField field, String secret) {
-        UIHelper.styleTextField(field);
         JPanel form;
         if (secret == null) {
             form = UIHelper.createDialogForm(label, field);
         } else {
-            JTextField key = new JTextField(secret);
+            JTextField key = FormControls.text(secret);
             key.setEditable(false);
-            UIHelper.styleTextField(key);
             form = UIHelper.createDialogForm("Chave:", key, label, field);
         }
         boolean confirmed = new ModernFormDialog(owner, title, "fas-shield-alt", subtitle, form)

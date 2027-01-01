@@ -118,7 +118,6 @@ public class PickupsPanel extends JPanel {
         JTextField search = TableFilter.searchField("Fatura ou cliente…");
         search.setPreferredSize(new Dimension(170, UIHelper.FORM_CONTROL_HEIGHT));
         JComboBox<String> state = TableFilter.combo("Todos os estados", "Aberto", "Concluído", "Cancelado");
-        UIHelper.styleComboBox(state);
         state.setPreferredSize(new Dimension(150, UIHelper.FORM_CONTROL_HEIGHT));
         state.setSelectedItem("Aberto");
         TableFilter.install(accountTable, search, new TableFilter.ColumnFilter(state, 5));

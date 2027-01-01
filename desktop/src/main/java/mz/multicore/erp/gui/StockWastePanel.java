@@ -107,14 +107,12 @@ public class StockWastePanel extends JPanel {
         panel.setOpaque(false);
         panel.setBorder(new EmptyBorder(Spacing.XXS, 0, 0, 0));
 
-        statusFilterCombo = new JComboBox<>(new String[]{"Todos os estados", "Aprovado", "Pendente Aprovação", "Rejeitado"});
-        UIHelper.styleComboBox(statusFilterCombo);
+        statusFilterCombo = FormControls.combo(new String[]{"Todos os estados", "Aprovado", "Pendente Aprovação", "Rejeitado"});
         statusFilterCombo.setPreferredSize(new Dimension(135, UIHelper.FORM_CONTROL_HEIGHT));
         statusFilterCombo.addActionListener(e -> applyWasteFilters());
 
-        reasonFilterCombo = new JComboBox<>(new String[]{"Todos os motivos", "Validade Expirada", "Avaria / Quebra Física",
+        reasonFilterCombo = FormControls.combo(new String[]{"Todos os motivos", "Validade Expirada", "Avaria / Quebra Física",
                 "Falha de Refrigeração", "Consumo Interno / Amostra", "Furto / Quebra Desconhecida", "Outro Motivo"});
-        UIHelper.styleComboBox(reasonFilterCombo);
         reasonFilterCombo.setPreferredSize(new Dimension(150, UIHelper.FORM_CONTROL_HEIGHT));
         reasonFilterCombo.addActionListener(e -> applyWasteFilters());
 
@@ -123,7 +121,6 @@ public class StockWastePanel extends JPanel {
         wasteBusinessUnitCombo.addActionListener(e -> applyWasteFilters());
 
         periodFilterCombo = TableFilter.periodCombo();
-        UIHelper.styleComboBox(periodFilterCombo);
         periodFilterCombo.setPreferredSize(new Dimension(120, UIHelper.FORM_CONTROL_HEIGHT));
         periodFilterCombo.addActionListener(e -> applyWasteFilters());
 
@@ -348,8 +345,7 @@ public class StockWastePanel extends JPanel {
         lbl.setForeground(UIHelper.TEXT_LIGHT);
         lbl.setFont(Typography.EMPHASIS);
         form.add(lbl, BorderLayout.NORTH);
-        JTextField notesField = new JTextField();
-        UIHelper.styleTextField(notesField);
+        JTextField notesField = FormControls.text();
         if (!approve) form.add(notesField, BorderLayout.CENTER);
 
         ModernFormDialog dlg = new ModernFormDialog(SwingUtilities.getWindowAncestor(this), actionTitle,

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.architecture.format.DisplayCounts;
 import mz.multicore.erp.architecture.format.DisplayDurations;
 import mz.multicore.erp.desktop.session.SignedInUser;
@@ -220,16 +221,12 @@ final class HREmployeeOccupationalHealthDialog {
     }
 
     private static void showOccupationalHealthForm(HRPanel owner, EmployeeDTO employee, List<HealthProviderDTO> providers) {
-        JTextField cardField = new JTextField(), clinicField = new JTextField(), doctorField = new JTextField();
-        JTextField restrictionsField = new JTextField(), notesField = new JTextField(), invoiceField = new JTextField();
-        for (JTextField field : new JTextField[]{cardField, clinicField, doctorField, restrictionsField, notesField, invoiceField}) {
-            UIHelper.styleTextField(field);
-        }
+        JTextField cardField = FormControls.text(), clinicField = FormControls.text(), doctorField = FormControls.text();
+        JTextField restrictionsField = FormControls.text(), notesField = FormControls.text(), invoiceField = FormControls.text();
         DateField examDate = new DateField(LocalDate.now()), expiryDate = new DateField(LocalDate.now().plusYears(1));
-        JComboBox<String> resultCombo = new JComboBox<>(FITNESS_LABELS); UIHelper.styleComboBox(resultCombo);
-        JComboBox<String> providerCombo = new JComboBox<>(); providerCombo.addItem(NO_PROVIDER);
+        JComboBox<String> resultCombo = FormControls.combo(FITNESS_LABELS);
+        JComboBox<String> providerCombo = FormControls.combo(); providerCombo.addItem(NO_PROVIDER);
         for (HealthProviderDTO provider : providers) providerCombo.addItem(provider.name());
-        UIHelper.styleComboBox(providerCombo);
         MoneyField costField = new MoneyField();
 
         final byte[][] attachment = {null};

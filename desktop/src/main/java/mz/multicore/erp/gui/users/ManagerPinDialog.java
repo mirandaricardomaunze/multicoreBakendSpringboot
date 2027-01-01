@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.users;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
@@ -56,10 +57,9 @@ public class ManagerPinDialog {
         pinLabel.setForeground(UIHelper.TEXT_MUTED);
         body.add(pinLabel);
 
-        pinField = new JPasswordField(4);
+        pinField = FormControls.password(4);
         pinField.setFont(Typography.METRIC);
         pinField.setHorizontalAlignment(JTextField.CENTER);
-        UIHelper.styleTextField(pinField);
         body.add(pinField);
 
         feedbackLabel = new JLabel(" ", SwingConstants.CENTER);

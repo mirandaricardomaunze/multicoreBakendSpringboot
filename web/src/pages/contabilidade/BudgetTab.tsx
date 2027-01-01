@@ -104,8 +104,8 @@ export function BudgetTab() {
                   <td className="whitespace-nowrap px-2 py-1">{r.costCenterLabel}</td>
                   {r.months.map((m, i) => (
                     <td key={i} className="px-0.5 py-1">
-                      <input value={m} inputMode="decimal" onChange={(e) => setCell(r.key, i, e.target.value)}
-                        className="w-20 rounded border border-hairline bg-surface px-1 py-0.5 text-right" />
+                      <Input value={m} inputMode="decimal" aria-label={`Mês ${i + 1}`} onChange={(e) => setCell(r.key, i, e.target.value)}
+                        className="w-20 min-w-0 px-1 text-right" />
                     </td>
                   ))}
                   <td className="whitespace-nowrap px-2 py-1 text-right font-semibold">{fmtNumber(total(r))}</td>

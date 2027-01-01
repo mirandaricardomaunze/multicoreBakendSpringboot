@@ -41,14 +41,12 @@ public final class TreasuryReceiptDialog {
             return;
         }
 
-        JComboBox<String> invoiceCombo = new JComboBox<>();
-        UIHelper.styleComboBox(invoiceCombo);
+        JComboBox<String> invoiceCombo = FormControls.combo();
         for (InvoiceDTO inv : approvedInvoices) {
             invoiceCombo.addItem(inv.invoiceNumber() + " - " + inv.buyerName() + " (" + String.format("%,.2f MT", inv.totalAmount()) + ")");
         }
 
-        JComboBox<String> accountCombo = new JComboBox<>();
-        UIHelper.styleComboBox(accountCombo);
+        JComboBox<String> accountCombo = FormControls.combo();
         for (TreasuryAccountDTO acc : accounts) {
             accountCombo.addItem(acc.name());
         }

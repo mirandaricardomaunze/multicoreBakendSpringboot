@@ -4,8 +4,8 @@
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import toast from 'react-hot-toast';
-import { HiOutlineArrowPath, HiOutlineArrowTopRightOnSquare } from 'react-icons/hi2';
-import { Button, DataTable, Input, Loading, Modal, Select, StatusBadge, Textarea, type Column, toastWarning, FilterBar } from '@/components/ui';
+import { HiOutlineArrowPath, HiOutlineArrowTopRightOnSquare, HiOutlineCamera, HiOutlinePhoto } from 'react-icons/hi2';
+import { FileButton, Button, DataTable, Input, Loading, Modal, Select, StatusBadge, Textarea, type Column, toastWarning, FilterBar } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { comercialDeliveryGuidesApi } from '@/api/modules/comercialDeliveryGuides';
 import { fmtDate, fmtNumber, today } from '@/lib/format';
@@ -185,13 +185,11 @@ export function ConfirmDeliveryModal({ guide, onClose }: { guide: DeliveryGuideD
         <div>
           <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Assinatura</span>
           <SignaturePad resetKey={guide?.id} onChange={setDrawn} />
-          <label className="mt-1 block text-xs text-muted">ou a partir de imagem:{' '}
-            <input type="file" accept="image/png,image/jpeg" onChange={(e) => void pick(e.target.files?.[0], 600, setSigImage)} /></label>
+          <div className="mt-1"><FileButton size="xs" variant="ghost" icon={<HiOutlinePhoto />} accept="image/png,image/jpeg" onFile={(f) => void pick(f, 600, setSigImage)}>Assinatura a partir de imagem</FileButton></div>
           {sigImage && !drawn && <span className="text-xs text-emerald-600">Assinatura importada.</span>}
         </div>
-        <label className="block text-xs text-muted">Foto da entrega:{' '}
-          <input type="file" accept="image/png,image/jpeg" onChange={(e) => void pick(e.target.files?.[0], 1024, setPhoto)} />
-          <span className="ml-2">{photo ? 'Foto anexada' : 'Sem foto'}</span></label>
+        <div><FileButton size="sm" variant="outline" icon={<HiOutlineCamera />} accept="image/png,image/jpeg" onFile={(f) => void pick(f, 1024, setPhoto)}>Foto da entrega</FileButton>
+          <span className="ml-2 text-xs text-muted">{photo ? 'Foto anexada' : 'Sem foto'}</span></div>
       </div>
     </Modal>
   );

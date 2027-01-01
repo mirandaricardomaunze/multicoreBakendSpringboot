@@ -5,7 +5,7 @@ import {
   HiOutlineCheck, HiOutlineClipboardDocumentCheck, HiOutlineClipboardDocumentList, HiOutlineClock, HiOutlineCurrencyDollar, HiOutlineInboxArrowDown,
   HiOutlineNoSymbol, HiOutlinePaperAirplane, HiOutlinePencil, HiOutlinePlus, HiOutlinePrinter, HiOutlineTrash, HiOutlineTruck, HiOutlineXMark, HiOutlineCheckCircle,
 } from 'react-icons/hi2';
-import { Badge, Button, Checkbox, ConfirmDialog, DataTable, Input, KpiCard, Modal, ReasonDialog, Select, Textarea, type Column } from '@/components/ui';
+import { Badge, Button, Checkbox, RowCheckbox, ConfirmDialog, DataTable, Input, KpiCard, Modal, ReasonDialog, Select, Textarea, type Column } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { useCanChangeRecords, useSelfApproval } from '@/hooks/useAccess';
 import { errorText, openBlob } from '@/api/http';
@@ -319,7 +319,7 @@ function ReceiveModal({ transfer, onClose }: { transfer: StockTransferDTO; onClo
                 <td className="px-2"><Input className="w-24 text-right" value={rows[i].received} onChange={(e) => set(i, { received: e.target.value })} /></td>
                 <td className={`px-2 text-right ${diff > 0 ? 'text-red-600' : ''}`}>{diff ? fmtNumber(diff) : ''}</td>
                 <td className="px-2"><Input value={rows[i].reason} onChange={(e) => set(i, { reason: e.target.value })} /></td>
-                <td className="px-2 text-center"><input type="checkbox" checked={rows[i].lost} onChange={(e) => set(i, { lost: e.target.checked })} /></td>
+                <td className="px-2 text-center"><RowCheckbox label="Perdido" checked={rows[i].lost} onChange={(lost) => set(i, { lost })} /></td>
               </tr>
             );
           })}

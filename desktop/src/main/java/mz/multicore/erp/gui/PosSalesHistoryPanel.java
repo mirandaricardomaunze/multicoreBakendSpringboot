@@ -75,12 +75,10 @@ final class PosSalesHistoryPanel {
         JTextField shSearch = TableFilter.searchField("Nº venda, operador ou cliente");
         JComboBox<String> shEstado = TableFilter.combo("Todos os estados",
                 "Paga", "Aprovado", "Parcialmente paga", "Cancelado");
-        UIHelper.styleComboBox(shEstado);
         shEstado.setPreferredSize(new Dimension(180, UIHelper.FORM_CONTROL_HEIGHT));
 
         shBusinessUnitCombo = TableFilter.combo("Todos os negócios");
         periodCombo = TableFilter.periodCombo();
-        UIHelper.styleComboBox(periodCombo);
         periodCombo.setPreferredSize(new Dimension(180, UIHelper.FORM_CONTROL_HEIGHT));
 
         TableFilter.install(owner.salesHistoryTable, shSearch,

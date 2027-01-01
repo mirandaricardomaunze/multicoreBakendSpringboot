@@ -38,12 +38,12 @@ public class BulkStockPanel extends JPanel {
                     + ProductUnitsPanel.plain(s.tolerancePercent()) + "%", s -> s.productSku() + " " + s.productName());
     private final SearchableComboBox<WarehouseDTO> warehouseCombo = new SearchableComboBox<>("Armazém",
             WarehouseDTO::name, WarehouseDTO::name);
-    private final JComboBox<BulkMeasurementMethod> methodCombo = new JComboBox<>(BulkMeasurementMethod.values());
+    private final JComboBox<BulkMeasurementMethod> methodCombo = FormControls.combo(BulkMeasurementMethod.values());
     private final DecimalField d1 = new DecimalField("", 3, false);
     private final DecimalField d2 = new DecimalField("", 3, false);
     private final DecimalField d3 = new DecimalField("", 3, false);
     private final DecimalField quantity = new DecimalField("", 3, false);
-    private final JTextField notes = new JTextField();
+    private final JTextField notes = FormControls.text();
     private final JLabel l1 = new JLabel(), l2 = new JLabel(), l3 = new JLabel(), lq = new JLabel("Quantidade medida:");
     private final JLabel result = new JLabel(" ");
     private final CardLayout firstMeasureCards = new CardLayout();
@@ -89,7 +89,6 @@ public class BulkStockPanel extends JPanel {
 
     /** Measurement form shown inside the "Nova Medição" dialog, with a live preview of the comparison. */
     private JComponent buildMeasureForm() {
-        UIHelper.styleComboBox(methodCombo);
         methodCombo.setRenderer(new DefaultListCellRenderer() {
             @Override public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean sel, boolean focus) {
                 super.getListCellRendererComponent(list, value, index, sel, focus);
@@ -99,7 +98,6 @@ public class BulkStockPanel extends JPanel {
         });
         methodCombo.addActionListener(e -> syncMethod());
         productCombo.addActionListener(e -> syncMethod());
-        UIHelper.styleTextField(notes);
         notes.putClientProperty("JTextField.placeholderText", "Opcional (ex.: monte junto ao portão)");
 
         JPanel first = new JPanel(new GridLayout(1, 3, 12, 0));
@@ -223,7 +221,6 @@ public class BulkStockPanel extends JPanel {
         JTextField search = TableFilter.searchField("Produto ou armazém…");
         search.setPreferredSize(new Dimension(190, UIHelper.FORM_CONTROL_HEIGHT));
         JComboBox<String> state = TableFilter.combo("Todos os estados", "Pendente de aprovação", "Concluído", "Rejeitado", "Resolvido");
-        UIHelper.styleComboBox(state);
         state.setPreferredSize(new Dimension(190, UIHelper.FORM_CONTROL_HEIGHT));
         TableFilter.install(table, search, new TableFilter.ColumnFilter(state, 8));
         JPanel filters = TableFilter.bar(search, TableFilter.label("Estado:"), state);

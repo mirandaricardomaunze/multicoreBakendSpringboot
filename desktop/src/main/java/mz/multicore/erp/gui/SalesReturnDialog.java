@@ -137,11 +137,9 @@ public class SalesReturnDialog {
         JPanel optionsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 6));
         optionsPanel.setOpaque(false);
 
-        JComboBox<String> reasonCombo = new JComboBox<>(new String[]{"Devolução de Artigo (RETURN)", "Defeito / Avaria (DEFECT)", "Acordo Comercial (COMMERCIAL_DISCOUNT)"});
-        UIHelper.styleComboBox(reasonCombo);
+        JComboBox<String> reasonCombo = FormControls.combo(new String[]{"Devolução de Artigo (RETURN)", "Defeito / Avaria (DEFECT)", "Acordo Comercial (COMMERCIAL_DISCOUNT)"});
 
-        JTextField descField = new JTextField(24);
-        UIHelper.styleTextField(descField);
+        JTextField descField = FormControls.text(24);
         descField.putClientProperty("JTextField.placeholderText", "Observações ou motivo da devolução...");
 
         // A manager's credit note waits for another manager or an administrator (PERMISSOES_PROFISSIONAIS_SPEC §3.5).

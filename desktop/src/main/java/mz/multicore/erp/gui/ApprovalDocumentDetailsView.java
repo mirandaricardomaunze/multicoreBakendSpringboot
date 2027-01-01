@@ -157,9 +157,8 @@ final class ApprovalDocumentDetailsView {
     private static void populateGenericDetails(JPanel container, ApprovalRequestDTO request) {
         ModernPanel card = new ModernPanel(14); card.setLayout(new BorderLayout(0, 10));
         card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
-        JTextArea area = new JTextArea(request.description() != null ? request.description() : "Sem detalhes adicionais.");
+        JTextArea area = FormControls.area(request.description() != null ? request.description() : "Sem detalhes adicionais.");
         area.setEditable(false); area.setLineWrap(true); area.setWrapStyleWord(true);
-        UIHelper.styleTextArea(area);
         card.add(UIHelper.tableCardTop("Especificações do Documento", null), BorderLayout.NORTH);
         card.add(new JScrollPane(area), BorderLayout.CENTER);
         container.add(card, BorderLayout.CENTER);

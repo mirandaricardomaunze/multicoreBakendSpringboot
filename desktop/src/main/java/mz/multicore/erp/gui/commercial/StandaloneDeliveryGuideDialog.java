@@ -38,11 +38,9 @@ final class StandaloneDeliveryGuideDialog {
                 clients.toArray(ClientDTO[]::new), ClientDTO::name);
         JComboBox<WarehouseDTO> warehouseCombo = UIHelper.createComboBox(
                 warehouses.toArray(WarehouseDTO[]::new), WarehouseDTO::name);
-        JTextField responsible = new JTextField();
-        JTextField vehicle = new JTextField();
+        JTextField responsible = FormControls.text();
+        JTextField vehicle = FormControls.text();
         JTextArea notes = new JTextArea();
-        UIHelper.styleTextField(responsible);
-        UIHelper.styleTextField(vehicle);
 
         DefaultTableModel lines = new DefaultTableModel(
                 new String[]{"Produto", "Qtd", "Referência", "Cód. barras", "Valor unit.", "IVA", "Total"}, 0) {

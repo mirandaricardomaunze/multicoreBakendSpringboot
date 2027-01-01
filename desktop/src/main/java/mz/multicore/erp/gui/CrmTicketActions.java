@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.FieldValidationException;
@@ -60,14 +61,12 @@ final class CrmTicketActions {
             return;
         }
 
-        JComboBox<String> clientCombo = new JComboBox<>();
-        UIHelper.styleComboBox(clientCombo);
+        JComboBox<String> clientCombo = FormControls.combo();
         for (ClientDTO c : clients) {
             clientCombo.addItem(c.name() + (c.taxId() == null || c.taxId().isBlank() ? "" : " — " + c.taxId()));
         }
 
-        JComboBox<String> priorityCombo = new JComboBox<>(PRIORITY_LABELS);
-        UIHelper.styleComboBox(priorityCombo);
+        JComboBox<String> priorityCombo = FormControls.combo(PRIORITY_LABELS);
         priorityCombo.setSelectedItem("Normal");
 
         JTextField subjectField = new JTextField();
@@ -120,8 +119,7 @@ final class CrmTicketActions {
      * stays in the footer buttons, because each transition has its own rules on the server.
      */
     private void showTicketDialog(SupportTicketDTO ticket) {
-        JComboBox<String> priorityCombo = new JComboBox<>(PRIORITY_LABELS);
-        UIHelper.styleComboBox(priorityCombo);
+        JComboBox<String> priorityCombo = FormControls.combo(PRIORITY_LABELS);
         priorityCombo.setSelectedItem(ticket.priorityLabel());
 
         JTextField technicianField = new JTextField(
@@ -219,8 +217,7 @@ final class CrmTicketActions {
     }
 
     private static JTextField readOnly(String value) {
-        JTextField f = new JTextField(value == null ? "" : value);
-        UIHelper.styleTextField(f);
+        JTextField f = FormControls.text(value == null ? "" : value);
         UIHelper.setReadOnly(f, true);
         return f;
     }

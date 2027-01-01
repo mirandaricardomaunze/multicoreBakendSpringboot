@@ -27,10 +27,8 @@ final class CostCenterFormDialog {
 
     /** Opens the dialog; true when the centre was saved. */
     boolean show() {
-        JTextField code = new JTextField(existing == null ? "" : existing.code());
-        JTextField name = new JTextField(existing == null ? "" : existing.name());
-        UIHelper.styleTextField(code);
-        UIHelper.styleTextField(name);
+        JTextField code = FormControls.text(existing == null ? "" : existing.code());
+        JTextField name = FormControls.text(existing == null ? "" : existing.name());
         JComboBox<String> state = UIHelper.createComboBox(new String[]{ACTIVE, INACTIVE}, label -> label);
         state.setSelectedItem(existing == null || existing.active() ? ACTIVE : INACTIVE);
         state.setEnabled(existing != null);

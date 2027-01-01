@@ -54,14 +54,12 @@ public class CreditRiskPanel extends JPanel {
         card.setLayout(new BorderLayout(0, 8));
         card.setBorder(new EmptyBorder(Spacing.MD, Spacing.LG, Spacing.MD, Spacing.LG));
 
-        dateField = new JTextField(LocalDate.now().toString());
+        dateField = FormControls.text(LocalDate.now().toString());
         dateField.setPreferredSize(new Dimension(110, UIHelper.FORM_CONTROL_HEIGHT));
-        UIHelper.styleTextField(dateField);
         dateField.addActionListener(e -> refreshData());
 
-        riskFilterCombo = new JComboBox<>(new String[]{"Todos os Riscos", "Apenas Crítico / Alto", "Apenas Bloqueados", "CRITICAL - Crítico", "HIGH - Alto", "MEDIUM - Médio", "LOW - Baixo"});
+        riskFilterCombo = FormControls.combo(new String[]{"Todos os Riscos", "Apenas Crítico / Alto", "Apenas Bloqueados", "CRITICAL - Crítico", "HIGH - Alto", "MEDIUM - Médio", "LOW - Baixo"});
         riskFilterCombo.setPreferredSize(new Dimension(170, UIHelper.FORM_CONTROL_HEIGHT));
-        UIHelper.styleComboBox(riskFilterCombo);
         riskFilterCombo.addActionListener(e -> applyFilters());
 
         searchField = TableFilter.searchField("Pesquisar cliente, NUIT, email...");

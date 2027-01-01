@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -175,8 +176,7 @@ final class CommercialInvoiceOperations {
         Long invoiceId = (Long) owner.invoicesTableModel.getValueAt(row, 0);
         String invoiceNum = String.valueOf(owner.invoicesTableModel.getValueAt(row, 1));
 
-        JComboBox<String> formatCombo = new JComboBox<>(new String[]{"Folha A4 Oficial (4 Vias)", "Talão Térmico (80mm)"});
-        UIHelper.styleComboBox(formatCombo);
+        JComboBox<String> formatCombo = FormControls.combo(new String[]{"Folha A4 Oficial (4 Vias)", "Talão Térmico (80mm)"});
         JPanel form = UIHelper.createDialogForm("Formato de Impressão:", formatCombo);
         boolean confirmed = new ModernFormDialog(UIHelper.mainWindow, "Imprimir Fatura " + invoiceNum,
                 "fas-print", "Seleccione o formato de impressão da fatura", form)

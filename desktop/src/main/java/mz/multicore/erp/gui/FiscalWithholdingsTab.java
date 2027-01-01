@@ -136,13 +136,11 @@ final class FiscalWithholdingsTab {
     }
 
     private void openWithholdingDialog() {
-        JTextField nameField = new JTextField(), taxIdField = new JTextField(), descField = new JTextField();
-        JComboBox<String> catCombo = new JComboBox<>(WITHHOLDING_CATEGORIES);
+        JTextField nameField = FormControls.text(), taxIdField = FormControls.text(), descField = FormControls.text();
+        JComboBox<String> catCombo = FormControls.combo(WITHHOLDING_CATEGORIES);
         MoneyField baseField = new MoneyField("0");
         DecimalField rateField = new DecimalField("0.10", 4, false);
         DateField dateField = new DateField(LocalDate.now());
-        UIHelper.styleComboBox(catCombo);
-        UIHelper.styleTextField(nameField); UIHelper.styleTextField(taxIdField); UIHelper.styleTextField(descField);
 
         FormField nameForm = new FormField("Beneficiário", nameField, true, null);
         FormField descForm = new FormField("Descrição do Serviço", descField, true, null);

@@ -42,9 +42,8 @@ final class FreightZoneDialog {
         SearchableComboBox<ProductDTO> zoneCombo = new SearchableComboBox<>("Pesquisar zona",
                 z -> z.name() + "  ·  " + UIHelper.formatMzn(z.unitPrice()), z -> z.name() + " " + z.sku());
         zoneCombo.setItems(zones);
-        JTextField newName = new JTextField();
+        JTextField newName = FormControls.text();
         MoneyField newPrice = new MoneyField();
-        UIHelper.styleTextField(newName);
         newName.setEnabled(manager);
         newPrice.setEnabled(manager);
         JLabel hint = new JLabel("<html>" + (zones.isEmpty() ? "Ainda não há zonas de frete. " : "")

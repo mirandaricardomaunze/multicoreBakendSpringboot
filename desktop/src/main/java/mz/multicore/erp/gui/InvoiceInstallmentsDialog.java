@@ -83,11 +83,9 @@ public class InvoiceInstallmentsDialog {
         JPanel planConfigBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         planConfigBar.setOpaque(false);
 
-        JSpinner countSpinner = new JSpinner(new SpinnerNumberModel(3, 1, 12, 1));
-        UIHelper.styleSpinner(countSpinner);
+        JSpinner countSpinner = FormControls.spinner(new SpinnerNumberModel(3, 1, 12, 1));
 
-        JSpinner intervalSpinner = new JSpinner(new SpinnerNumberModel(30, 7, 90, 5));
-        UIHelper.styleSpinner(intervalSpinner);
+        JSpinner intervalSpinner = FormControls.spinner(new SpinnerNumberModel(30, 7, 90, 5));
 
         planConfigBar.add(new JLabel("Número de Prestações:"));
         planConfigBar.add(countSpinner);

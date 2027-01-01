@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.pos;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -116,8 +117,7 @@ final class PosCashBreakdownPanel {
         JLabel lblDenom = new JLabel(labelText); lblDenom.setFont(Typography.BODY_BOLD);
         lblDenom.setForeground(isNote ? UIHelper.TEXT_LIGHT : UIHelper.PENDING_YELLOW); lblDenom.setPreferredSize(new Dimension(65, 26));
 
-        JTextField countField = new JTextField("0", 4); countField.setHorizontalAlignment(JTextField.CENTER);
-        UIHelper.styleTextField(countField); countField.setFont(Typography.EMPHASIS_BOLD);
+        JTextField countField = FormControls.text("0", 4); countField.setHorizontalAlignment(JTextField.CENTER); countField.setFont(Typography.EMPHASIS_BOLD);
         countField.setPreferredSize(new Dimension(50, 26));
         countField.getDocument().addDocumentListener(createDocListener(this::recalculate));
         countFields.put(denom, countField);
@@ -167,7 +167,7 @@ final class PosCashBreakdownPanel {
         ModernPanel card = new ModernPanel(14); card.setLayout(new FlowLayout(FlowLayout.LEFT, 15, 12));
         card.setBorder(BorderFactory.createEmptyBorder(Spacing.SM, Spacing.LG, Spacing.SM, Spacing.LG)); card.setAlignmentX(Component.LEFT_ALIGNMENT);
         JLabel lbl = new JLabel("Montante Total Contado (MT):"); lbl.setFont(Typography.EMPHASIS_BOLD); lbl.setForeground(UIHelper.TEXT_LIGHT);
-        directAmountField = new JTextField(12); UIHelper.styleTextField(directAmountField);
+        directAmountField = FormControls.text(12);
         directAmountField.setFont(Typography.TITLE);
         directAmountField.getDocument().addDocumentListener(createDocListener(this::recalculate));
         card.add(lbl); card.add(directAmountField);

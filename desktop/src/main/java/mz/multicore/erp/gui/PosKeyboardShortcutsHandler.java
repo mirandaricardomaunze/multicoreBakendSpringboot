@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.architecture.pricing.DiscountPercent;
@@ -239,8 +240,7 @@ public final class PosKeyboardShortcutsHandler {
     }
 
     private static JTextField readOnlyField(String text) {
-        JTextField f = new JTextField(text != null ? text : "");
-        UIHelper.styleTextField(f);
+        JTextField f = FormControls.text(text != null ? text : "");
         f.setEditable(false);
         return f;
     }

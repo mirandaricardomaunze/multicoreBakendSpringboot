@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.CircularAvatar;
 import mz.multicore.erp.gui.components.DateField;
@@ -24,10 +25,10 @@ final class HREmployeeFormDialog {
     private HREmployeeFormDialog() {}
 
     static void show(HRPanel owner, EmployeeDTO existing) {
-        JTextField numberField = new JTextField(existing == null ? "" : existing.employeeNumber());
-        JTextField nameField = new JTextField(existing == null ? "" : existing.name());
-        JTextField emailField = new JTextField(existing == null ? "" : existing.email());
-        JTextField phoneField = new JTextField(existing == null || existing.phone() == null ? "" : existing.phone());
+        JTextField numberField = FormControls.text(existing == null ? "" : existing.employeeNumber());
+        JTextField nameField = FormControls.text(existing == null ? "" : existing.name());
+        JTextField emailField = FormControls.text(existing == null ? "" : existing.email());
+        JTextField phoneField = FormControls.text(existing == null || existing.phone() == null ? "" : existing.phone());
         final byte[][] photoHolder = {existing == null ? null : existing.photo()};
         CircularAvatar photoPreview = new CircularAvatar(photoHolder[0],
                 existing == null ? "+" : CircularAvatar.initials(existing.name()), 104);
@@ -76,28 +77,23 @@ final class HREmployeeFormDialog {
         photoPanel.setOpaque(false);
         photoPanel.add(photoPreview, BorderLayout.WEST);
         photoPanel.add(photoActions, BorderLayout.CENTER);
-        JTextField taxIdField = new JTextField(existing == null || existing.taxId() == null ? "" : existing.taxId());
-        JTextField inssField = new JTextField(existing == null || existing.inssNumber() == null ? "" : existing.inssNumber());
+        JTextField taxIdField = FormControls.text(existing == null || existing.taxId() == null ? "" : existing.taxId());
+        JTextField inssField = FormControls.text(existing == null || existing.inssNumber() == null ? "" : existing.inssNumber());
         JSpinner dependentsSpinner = new JSpinner(new SpinnerNumberModel(existing == null ? 0 : existing.dependentsCount(), 0, 20, 1));
-        JTextField departmentField = new JTextField(existing == null ? "" : existing.department());
-        JComboBox<String> roleCombo = new JComboBox<>(new String[]{"EMPLOYEE", "SELLER", "MANAGER", "ADMIN"});
+        JTextField departmentField = FormControls.text(existing == null ? "" : existing.department());
+        JComboBox<String> roleCombo = FormControls.combo(new String[]{"EMPLOYEE", "SELLER", "MANAGER", "ADMIN"});
         roleCombo.setSelectedItem(existing == null ? "EMPLOYEE" : existing.role());
         MoneyField salaryField = new MoneyField(existing == null ? "0" : existing.baseSalary().toPlainString());
         DateField hireDateField = new DateField(existing == null || existing.hireDate() == null
                 ? LocalDate.now() : existing.hireDate());
         DateField contractEndField = new DateField(existing == null ? null : existing.contractEndDate());
-        JTextField usernameField = new JTextField(existing == null || existing.username() == null
+        JTextField usernameField = FormControls.text(existing == null || existing.username() == null
                 ? "" : existing.username());
-        JTextField bankNameField = new JTextField(existing == null || existing.bankName() == null
+        JTextField bankNameField = FormControls.text(existing == null || existing.bankName() == null
                 ? "" : existing.bankName());
-        JTextField bankAccountField = new JTextField(existing == null || existing.bankAccount() == null
+        JTextField bankAccountField = FormControls.text(existing == null || existing.bankAccount() == null
                 ? "" : existing.bankAccount());
 
-        for (JTextField field : new JTextField[]{numberField, nameField, emailField, phoneField, taxIdField,
-                inssField, departmentField, usernameField, bankNameField, bankAccountField}) {
-            UIHelper.styleTextField(field);
-        }
-        UIHelper.styleComboBox(roleCombo);
         UIHelper.humanizeRoleCombo(roleCombo);
 
         JPanel personalForm = UIHelper.createDialogForm(
@@ -170,9 +166,8 @@ final class HREmployeeFormDialog {
 
     static void changeStatus(HRPanel owner, EmployeeDTO employee) {
         if (employee == null) return;
-        JComboBox<String> statusCombo = new JComboBox<>(new String[]{"ACTIVE", "SUSPENDED", "TERMINATED"});
+        JComboBox<String> statusCombo = FormControls.combo(new String[]{"ACTIVE", "SUSPENDED", "TERMINATED"});
         statusCombo.setSelectedItem(employee.status());
-        UIHelper.styleComboBox(statusCombo);
         JPanel form = UIHelper.createDialogForm("Novo Estado:", statusCombo);
         boolean confirmed = new ModernFormDialog(UIHelper.mainWindow, "Alterar Estado Laboral",
                 "fas-user-shield", "Actualizar a situação contratual do colaborador", form)

@@ -28,8 +28,8 @@ public class BankReconciliationPanel extends JPanel {
     final FinanceApiClient financeApiClient;
     private final InlineFeedbackPanel feedback = new InlineFeedbackPanel();
 
-    final JComboBox<TreasuryAccountDTO> accountCombo = new JComboBox<>();
-    final JComboBox<BankStatementDTO> statementCombo = new JComboBox<>();
+    final JComboBox<TreasuryAccountDTO> accountCombo = FormControls.combo();
+    final JComboBox<BankStatementDTO> statementCombo = FormControls.combo();
 
     final JLabel kpiBankBalance = new JLabel("0,00 MT");
     final JLabel kpiSystemBalance = new JLabel("0,00 MT");
@@ -119,7 +119,6 @@ public class BankReconciliationPanel extends JPanel {
         UIHelper.styleScrollPane(scroll);
         scroll.setPreferredSize(new Dimension(0, 480));
 
-        UIHelper.styleComboBox(accountCombo);
         accountCombo.setPreferredSize(new Dimension(200, UIHelper.FORM_CONTROL_HEIGHT));
         accountCombo.setRenderer(new DefaultListCellRenderer() {
             @Override public Component getListCellRendererComponent(JList<?> list, Object val, int idx, boolean sel, boolean focus) {
@@ -130,7 +129,6 @@ public class BankReconciliationPanel extends JPanel {
         });
         accountCombo.addActionListener(e -> onAccountChanged());
 
-        UIHelper.styleComboBox(statementCombo);
         statementCombo.setPreferredSize(new Dimension(180, UIHelper.FORM_CONTROL_HEIGHT));
         statementCombo.setRenderer(new DefaultListCellRenderer() {
             @Override public Component getListCellRendererComponent(JList<?> list, Object val, int idx, boolean sel, boolean focus) {

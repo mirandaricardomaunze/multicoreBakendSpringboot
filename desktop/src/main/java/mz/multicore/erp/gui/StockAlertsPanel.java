@@ -53,8 +53,7 @@ final class StockAlertsPanel {
         expCard.add(ClientTablePagination.install(owner.alertsExpTable), BorderLayout.SOUTH);
 
         UIHelper.ensureHeadersFit(owner.alertsExpTable);
-        JComboBox<String> expEstado = new JComboBox<>(new String[]{"Todos os estados", "Expirado", "A expirar"});
-        UIHelper.styleComboBox(expEstado);
+        JComboBox<String> expEstado = FormControls.combo(new String[]{"Todos os estados", "Expirado", "A expirar"});
         expEstado.setPreferredSize(new Dimension(180, UIHelper.FORM_CONTROL_HEIGHT));
 
         expBusinessUnitCombo = TableFilter.combo("Todos os negócios");

@@ -70,7 +70,6 @@ final class SubscriptionRenewalViewBuilder {
         phonePrompt.setFont(Typography.CAPTION_BOLD);
         phonePrompt.setForeground(UIHelper.TEXT_MUTED);
 
-        UIHelper.styleTextField(phoneField);
         phoneField.setFont(Typography.EMPHASIS_BOLD);
         phoneField.putClientProperty("JTextField.placeholderText", "Ex.: 84 123 4567 ou 86 123 4567");
 
@@ -93,7 +92,6 @@ final class SubscriptionRenewalViewBuilder {
         bankPrompt.setFont(Typography.CAPTION);
         bankPrompt.setForeground(UIHelper.TEXT_MUTED);
 
-        UIHelper.styleTextField(refField);
         refField.setFont(Typography.BODY);
         refField.putClientProperty("JTextField.placeholderText", "Nº de Comprovativo ou Código de Depósito");
 

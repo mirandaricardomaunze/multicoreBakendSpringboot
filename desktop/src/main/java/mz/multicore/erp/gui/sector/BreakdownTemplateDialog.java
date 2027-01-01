@@ -29,8 +29,7 @@ final class BreakdownTemplateDialog {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (companyId == null) return;
         List<ProductDTO> tracked = products.stream().filter(ProductDTO::stockTracked).toList();
-        JTextField name = new JTextField(existing == null ? "" : existing.name());
-        UIHelper.styleTextField(name);
+        JTextField name = FormControls.text(existing == null ? "" : existing.name());
         SearchableComboBox<ProductDTO> carcass = BreakdownFormDialog.productCombo(tracked, "Pesquisar a carcaça");
         if (existing != null) carcass.selectFirst(p -> p.id().equals(existing.sourceProductId()));
         DecimalField tolerance = new DecimalField(existing == null ? "8" : existing.lossTolerancePct().stripTrailingZeros().toPlainString(), 2, false);

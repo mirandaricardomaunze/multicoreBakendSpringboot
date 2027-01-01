@@ -105,7 +105,6 @@ public class WeighbridgePanel extends JPanel {
         JTextField search = TableFilter.searchField("Matrícula, talão ou cliente…");
         search.setPreferredSize(new Dimension(200, UIHelper.FORM_CONTROL_HEIGHT));
         JComboBox<String> state = TableFilter.combo("Todos", INSIDE, DONE);
-        UIHelper.styleComboBox(state);
         state.setPreferredSize(new Dimension(140, UIHelper.FORM_CONTROL_HEIGHT));
         TableFilter.install(table, search, new TableFilter.ColumnFilter(state, 1));
         JPanel filters = TableFilter.bar(search, TableFilter.label("Estado:"), state);
@@ -219,17 +218,12 @@ public class WeighbridgePanel extends JPanel {
     }
 
     private void showFirst(Long companyId, List<ProductDTO> products) {
-        JTextField plate = new JTextField();
-        UIHelper.styleTextField(plate);
-        JTextField driver = new JTextField();
-        UIHelper.styleTextField(driver);
-        JComboBox<String> direction = new JComboBox<>(new String[]{"Saída de material (venda)", "Entrada de material (compra)"});
-        UIHelper.styleComboBox(direction);
-        JTextField counterparty = new JTextField();
-        UIHelper.styleTextField(counterparty);
+        JTextField plate = FormControls.text();
+        JTextField driver = FormControls.text();
+        JComboBox<String> direction = FormControls.combo(new String[]{"Saída de material (venda)", "Entrada de material (compra)"});
+        JTextField counterparty = FormControls.text();
         SearchableComboBox<ProductDTO> product = BreakdownFormDialog.productCombo(products, "Artigo (opcional): areia, brita, cimento…");
-        JTextField reference = new JTextField();
-        UIHelper.styleTextField(reference);
+        JTextField reference = FormControls.text();
         WeightInput weight = weightInput();
         FormField plateForm = new FormField("Matrícula", plate, true, "Ex.: AAA-123-MP");
         FormField weightForm = new FormField("Peso à entrada (kg)", weight.panel(), true, "Leia da báscula; escrito à mão fica marcado");
@@ -262,8 +256,7 @@ public class WeighbridgePanel extends JPanel {
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (t == null || companyId == null) return;
         WeightInput weight = weightInput();
-        JTextField reference = new JTextField(t.reference() == null ? "" : t.reference());
-        UIHelper.styleTextField(reference);
+        JTextField reference = FormControls.text(t.reference() == null ? "" : t.reference());
         JTextArea info = ResponsiveSupport.wrappingText(t.plate() + " entrou com " + kg(t.firstWeight()) + " kg ("
                 + (t.direction() == WeighingDirection.OUT ? "vem buscar material: deve sair mais pesado" : "traz material: deve sair mais leve")
                 + ").", Typography.BODY, UIHelper.TEXT_LIGHT);

@@ -1,6 +1,6 @@
 /** IRPS retido a mais com a configuração antiga — relatório e aprovação da devolução (desktop: HrIrpsRegularizationDialog). */
 import { useState } from 'react';
-import { Badge, Button, ConfirmDialog, DataTable, type Column } from '@/components/ui';
+import { Badge, Button, RowCheckbox, ConfirmDialog, DataTable, type Column } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { useSelfApproval } from '@/hooks/useAccess';
 import { hrPayrollApi } from '@/api/modules/hrPayroll';
@@ -37,7 +37,7 @@ export default function IrpsRegularizationPanel() {
     {
       key: 'pick', header: '', sortable: false,
       render: (r) => (r.status === 'TO_APPROVE'
-        ? <input type="checkbox" aria-label={`Seleccionar ${r.payslipNumber}`} checked={picked.includes(r.payslipId!)}
+        ? <RowCheckbox label={`Seleccionar ${r.payslipNumber}`} checked={picked.includes(r.payslipId!)}
             disabled={!!selfApproval(r.createdBy)} title={selfApproval(r.createdBy) ?? undefined} onChange={() => toggle(r.payslipId!)} />
         : null),
     },

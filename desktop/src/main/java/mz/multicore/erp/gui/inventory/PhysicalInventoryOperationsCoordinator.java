@@ -54,8 +54,7 @@ public final class PhysicalInventoryOperationsCoordinator {
             return;
         }
         JComboBox<WarehouseDTO> warehouseCombo = UIHelper.createComboBox(warehouses.toArray(WarehouseDTO[]::new), WarehouseDTO::name);
-        JTextField descField = new JTextField("Inventário Físico " + LocalDate.now());
-        UIHelper.styleTextField(descField);
+        JTextField descField = FormControls.text("Inventário Físico " + LocalDate.now());
         JPanel panel = UIHelper.createDialogForm("Armazém a inventariar:", warehouseCombo, "Descrição:", descField);
 
         ModernFormDialog dialog = new ModernFormDialog(SwingUtilities.getWindowAncestor(parent),

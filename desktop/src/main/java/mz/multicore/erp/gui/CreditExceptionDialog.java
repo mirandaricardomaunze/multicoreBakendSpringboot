@@ -31,10 +31,9 @@ public final class CreditExceptionDialog {
 
         // Cliente
         content.add(createFormLabel("Cliente:"));
-        JTextField clientField = new JTextField(selected != null ? selected.clientName() + " (NUIT: " + selected.clientTaxId() + ")" : "Seleccione um cliente na tabela primeiro");
+        JTextField clientField = FormControls.text(selected != null ? selected.clientName() + " (NUIT: " + selected.clientTaxId() + ")" : "Seleccione um cliente na tabela primeiro");
         clientField.setEditable(false);
         clientField.setPreferredSize(new Dimension(420, UIHelper.FORM_CONTROL_HEIGHT));
-        UIHelper.styleTextField(clientField);
         content.add(clientField);
         content.add(Box.createVerticalStrut(12));
 
@@ -42,7 +41,6 @@ public final class CreditExceptionDialog {
         content.add(createFormLabel("Valor de Crédito Adicional Requerido (MT):"));
         MoneyField amountField = new MoneyField();
         amountField.setPreferredSize(new Dimension(420, UIHelper.FORM_CONTROL_HEIGHT));
-        UIHelper.styleTextField(amountField);
         content.add(amountField);
         content.add(Box.createVerticalStrut(12));
 

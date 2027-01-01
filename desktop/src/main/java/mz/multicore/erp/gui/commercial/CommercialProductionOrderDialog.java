@@ -79,8 +79,7 @@ public final class CommercialProductionOrderDialog {
             List<WarehouseDTO> warehouses,
             Runnable onSuccess
     ) {
-        JComboBox<BomMatch> bomCombo = new JComboBox<>();
-        UIHelper.styleComboBox(bomCombo);
+        JComboBox<BomMatch> bomCombo = FormControls.combo();
         matches.forEach(bomCombo::addItem);
         bomCombo.setRenderer(new DefaultListCellRenderer() {
             @Override
@@ -94,7 +93,6 @@ public final class CommercialProductionOrderDialog {
         });
 
         QuantityField qtyField = new QuantityField("1", false);
-        UIHelper.styleTextField(qtyField);
         if (!matches.isEmpty()) {
             qtyField.setText(matches.get(0).item.quantity().toPlainString());
         }
@@ -105,10 +103,8 @@ public final class CommercialProductionOrderDialog {
             }
         });
 
-        JComboBox<WarehouseDTO> sourceWhCombo = new JComboBox<>();
-        UIHelper.styleComboBox(sourceWhCombo);
-        JComboBox<WarehouseDTO> targetWhCombo = new JComboBox<>();
-        UIHelper.styleComboBox(targetWhCombo);
+        JComboBox<WarehouseDTO> sourceWhCombo = FormControls.combo();
+        JComboBox<WarehouseDTO> targetWhCombo = FormControls.combo();
 
         if (warehouses != null) {
             warehouses.forEach(w -> {

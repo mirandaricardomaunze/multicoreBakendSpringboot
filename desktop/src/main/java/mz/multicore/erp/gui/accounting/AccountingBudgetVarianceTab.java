@@ -63,7 +63,6 @@ public final class AccountingBudgetVarianceTab extends JPanel {
         setOpaque(false);
 
         month.setSelectedItem(LocalDate.now().getMonthValue());
-        UIHelper.styleSpinner(year);
         AccountingUiHelper.applyMoneyRenderers(table, 2, 3);
         table.getColumnModel().getColumn(VARIANCE_COLUMN).setCellRenderer(new DirectionRenderer(" MT", true));
         table.getColumnModel().getColumn(VARIANCE_PERCENT_COLUMN).setCellRenderer(new DirectionRenderer(" %", true));

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.session.DesktopSession;
@@ -29,7 +30,7 @@ final class MainFrameCompanySelector {
         DesktopSession session = desktopSessionStore.requireSession();
         List<DesktopSession.CompanyAccess> companies = session.companies();
         JComboBox<DesktopSession.CompanyAccess> combo =
-                new JComboBox<>(companies.toArray(new DesktopSession.CompanyAccess[0]));
+                FormControls.combo(companies.toArray(new DesktopSession.CompanyAccess[0]));
 
         java.util.prefs.Preferences prefs = java.util.prefs.Preferences.userNodeForPackage(MainFrame.class);
         String prefKey = "last_selected_company_id_" + (session.username() != null ? session.username() : "default");
@@ -59,7 +60,6 @@ final class MainFrameCompanySelector {
             }
         });
 
-        UIHelper.styleComboBox(combo);
         combo.setToolTipText("Empresa activa");
         combo.setPreferredSize(new Dimension(210, 32));
         applyCompanyRenderer(combo);

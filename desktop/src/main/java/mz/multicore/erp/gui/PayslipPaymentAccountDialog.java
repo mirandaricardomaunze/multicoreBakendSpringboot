@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.financeira.dto.TreasuryAccountDTO;
@@ -25,8 +26,7 @@ final class PayslipPaymentAccountDialog {
                     "Registe uma conta de tesouraria antes de pagar salários.");
             return null;
         }
-        JComboBox<String> combo = new JComboBox<>();
-        UIHelper.styleComboBox(combo);
+        JComboBox<String> combo = FormControls.combo();
         int preferred = 0;
         for (int i = 0; i < accounts.size(); i++) {
             TreasuryAccountDTO a = accounts.get(i);

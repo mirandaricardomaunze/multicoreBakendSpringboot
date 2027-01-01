@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.architecture.format.DisplayDurations;
 import mz.multicore.erp.gui.components.DateField;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -69,14 +70,11 @@ final class HREmployeeDocumentsDialog {
     }
 
     static void openDocumentDialog(HRPanel owner, EmployeeDTO employee) {
-        JComboBox<String> typeCombo = new JComboBox<>(DOCUMENT_TYPES);
-        UIHelper.styleComboBox(typeCombo);
-        JTextField numberField = new JTextField();
-        UIHelper.styleTextField(numberField);
+        JComboBox<String> typeCombo = FormControls.combo(DOCUMENT_TYPES);
+        JTextField numberField = FormControls.text();
         DateField issueField = new DateField(null);
         DateField expiryField = new DateField(null);
-        JTextField notesField = new JTextField();
-        UIHelper.styleTextField(notesField);
+        JTextField notesField = FormControls.text();
 
         JPanel form = UIHelper.createDialogForm(
                 "Tipo:", typeCombo,

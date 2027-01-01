@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.ConfigDocumentColumnsOperations.ColumnBoxGroup;
@@ -40,9 +41,8 @@ final class ConfigDocumentColumnsPanel {
         typeRow.setOpaque(false);
         JLabel typeLbl = new JLabel("Tipo de documento:");
         typeLbl.setForeground(UIHelper.TEXT_MUTED);
-        docTypeCombo = new JComboBox<>();
+        docTypeCombo = FormControls.combo();
         for (var t : DocumentType.values()) docTypeCombo.addItem(t.label());
-        UIHelper.styleComboBox(docTypeCombo);
         docTypeCombo.addActionListener(e -> loadDocumentColumns());
         typeRow.add(typeLbl);
         typeRow.add(docTypeCombo);
@@ -85,8 +85,7 @@ final class ConfigDocumentColumnsPanel {
         footerRow.setOpaque(false);
         JLabel footerLbl = new JLabel("Comentário do recibo (rodapé) — só para Recibo POS:");
         footerLbl.setForeground(UIHelper.TEXT_MUTED);
-        JTextField footerField = new JTextField();
-        UIHelper.styleTextField(footerField);
+        JTextField footerField = FormControls.text();
         footerRow.add(footerLbl, BorderLayout.NORTH);
         footerRow.add(footerField, BorderLayout.CENTER);
         center.add(footerRow, BorderLayout.CENTER);

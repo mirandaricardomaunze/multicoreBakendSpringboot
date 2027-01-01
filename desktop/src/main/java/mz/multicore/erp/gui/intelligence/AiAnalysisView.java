@@ -19,7 +19,7 @@ public class AiAnalysisView extends JPanel {
 
     private final AiAssistantApiClient apiClient;
     private final JTextArea questionArea = new JTextArea(2, 60);
-    private final JTextArea answerArea = new JTextArea(4, 60);
+    private final JTextArea answerArea = FormControls.area(4, 60);
     private final InlineFeedbackPanel feedback = new InlineFeedbackPanel();
     private final JTabbedPane analysisResultsTabs = new JTabbedPane();
     private final DefaultTableModel evidenceModel;
@@ -116,7 +116,6 @@ public class AiAnalysisView extends JPanel {
         answerArea.setEditable(false);
         answerArea.setLineWrap(true);
         answerArea.setWrapStyleWord(true);
-        UIHelper.styleTextArea(answerArea);
         JScrollPane answerScroll = new JScrollPane(answerArea);
         UIHelper.styleScrollPane(answerScroll);
         reportButton.setIcon(UIHelper.icon("fas-file-pdf", 14, UIHelper.REJECTED_RED));

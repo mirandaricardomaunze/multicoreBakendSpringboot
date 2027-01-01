@@ -77,19 +77,15 @@ public final class OutstandingAccountsPanel extends JPanel {
         JTextField search = TableFilter.searchField("Nº fatura, cliente ou NUIT…");
         search.setPreferredSize(new Dimension(200, UIHelper.FORM_CONTROL_HEIGHT));
         businessUnit = TableFilter.combo("Todos os negócios");
-        UIHelper.styleComboBox(businessUnit);
         businessUnit.setPreferredSize(new Dimension(165, UIHelper.FORM_CONTROL_HEIGHT));
 
         JComboBox<String> status = TableFilter.combo("Todos os estados", "Aprovado", "Parcialmente paga");
-        UIHelper.styleComboBox(status);
         status.setPreferredSize(new Dimension(165, UIHelper.FORM_CONTROL_HEIGHT));
 
         JComboBox<String> aging = TableFilter.combo(agingLabels());
-        UIHelper.styleComboBox(aging);
         aging.setPreferredSize(new Dimension(175, UIHelper.FORM_CONTROL_HEIGHT));
 
         JComboBox<String> period = TableFilter.periodCombo();
-        UIHelper.styleComboBox(period);
         period.setPreferredSize(new Dimension(150, UIHelper.FORM_CONTROL_HEIGHT));
 
         TableFilter.install(table, search,

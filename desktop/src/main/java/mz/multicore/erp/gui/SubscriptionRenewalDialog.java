@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.UserErrors;
 import mz.multicore.erp.gui.components.Spacing;
@@ -37,8 +38,8 @@ public final class SubscriptionRenewalDialog extends JDialog {
     private final JRadioButton emolaRadio = new JRadioButton("e-Mola (pedido no telemóvel)");
     private final JRadioButton bankRadio = new JRadioButton("Transferência Bancária / Comprovativo Manual");
 
-    private final JTextField phoneField = new JTextField();
-    private final JTextField refField = new JTextField();
+    private final JTextField phoneField = FormControls.text();
+    private final JTextField refField = FormControls.text();
     private final JTextArea notesArea = new JTextArea(2, 20);
     private final JPanel mobileCard;
     private final JPanel bankCard;
@@ -70,10 +71,8 @@ public final class SubscriptionRenewalDialog extends JDialog {
         body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
         body.setOpaque(false);
 
-        planCombo = new JComboBox<>(new String[]{"PRO — Profissional (3.500 MT/mês)", "BASIC — Básico (1.500 MT/mês)", "ENTERPRISE — Empresarial (7.500 MT/mês)"});
-        UIHelper.styleComboBox(planCombo);
-        periodCombo = new JComboBox<>(new String[]{"1 Mês (Sem desconto)", "3 Meses (5% de Desconto)", "6 Meses (10% de Desconto)", "12 Meses (15% Desconto Anual)"});
-        UIHelper.styleComboBox(periodCombo);
+        planCombo = FormControls.combo(new String[]{"PRO — Profissional (3.500 MT/mês)", "BASIC — Básico (1.500 MT/mês)", "ENTERPRISE — Empresarial (7.500 MT/mês)"});
+        periodCombo = FormControls.combo(new String[]{"1 Mês (Sem desconto)", "3 Meses (5% de Desconto)", "6 Meses (10% de Desconto)", "12 Meses (15% Desconto Anual)"});
 
         JPanel configForm = UIHelper.createDialogForm("Plano comercial pretendido:", planCombo, "Período de subscrição:", periodCombo);
         configForm.setAlignmentX(Component.LEFT_ALIGNMENT);

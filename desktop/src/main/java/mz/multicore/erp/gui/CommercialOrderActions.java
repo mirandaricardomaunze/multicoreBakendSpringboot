@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
@@ -200,15 +201,12 @@ final class CommercialOrderActions {
     }
 
     private static void showConvertOrderToGuideDialog(ComercialPanel panel, OrderDTO order) {
-        JTextField orderField = new JTextField(order.orderNumber());
-        JTextField clientField = new JTextField(order.clientName());
-        JTextField totalField = new JTextField(String.format("%,.2f MT", order.totalAmount()));
-        JTextField responsibleField = new JTextField();
-        JTextField vehicleField = new JTextField();
+        JTextField orderField = FormControls.text(order.orderNumber());
+        JTextField clientField = FormControls.text(order.clientName());
+        JTextField totalField = FormControls.text(String.format("%,.2f MT", order.totalAmount()));
+        JTextField responsibleField = FormControls.text();
+        JTextField vehicleField = FormControls.text();
         JTextArea notesArea = new JTextArea(3, 28);
-        for (JTextField field : List.of(orderField, clientField, totalField, responsibleField, vehicleField)) {
-            UIHelper.styleTextField(field);
-        }
         orderField.setEditable(false);
         clientField.setEditable(false);
         totalField.setEditable(false);

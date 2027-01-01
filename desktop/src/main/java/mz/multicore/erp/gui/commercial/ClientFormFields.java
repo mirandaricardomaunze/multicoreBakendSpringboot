@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.desktop.session.SignedInUser;
 import mz.multicore.erp.gui.components.FormField;
 import mz.multicore.erp.gui.components.IntegerField;
@@ -31,19 +32,15 @@ final class ClientFormFields {
     private final FormField creditForm;
 
     ClientFormFields(ClientDTO existing) {
-        nameField = new JTextField(existing == null ? "" : existing.name());
-        taxIdField = new JTextField(existing == null ? "" : existing.taxId());
-        emailField = new JTextField(existing == null || existing.email() == null ? "" : existing.email());
-        addressField = new JTextField(existing == null || existing.address() == null ? "" : existing.address());
+        nameField = FormControls.text(existing == null ? "" : existing.name());
+        taxIdField = FormControls.text(existing == null ? "" : existing.taxId());
+        emailField = FormControls.text(existing == null || existing.email() == null ? "" : existing.email());
+        addressField = FormControls.text(existing == null || existing.address() == null ? "" : existing.address());
         termsField = new IntegerField(
                 String.valueOf(existing == null ? 0 : existing.paymentTermsDays()), 0, 365, "O prazo de pagamento");
         creditField = new MoneyField(existing == null || existing.creditLimit() == null
                 ? "" : existing.creditLimit().toPlainString());
 
-        UIHelper.styleTextField(nameField);
-        UIHelper.styleTextField(taxIdField);
-        UIHelper.styleTextField(emailField);
-        UIHelper.styleTextField(addressField);
         UIHelper.installDigitsOnlyFilter(taxIdField, 9);
 
         nameForm = new FormField("Nome", nameField, true, "Nome completo ou denominação social");

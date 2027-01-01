@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.hr.dto.PayrollLiabilityDTO;
@@ -12,8 +13,7 @@ final class HrLiabilityDeliveryDialog {
     private HrLiabilityDeliveryDialog() {}
 
     static String promptReference(JComponent parent, PayrollLiabilityDTO liability) {
-        JTextField referenceField = new JTextField();
-        UIHelper.styleTextField(referenceField);
+        JTextField referenceField = FormControls.text();
         String amountText = liability.amount() == null ? "—" : UIHelper.formatMzn(liability.amount());
         JLabel summary = new JLabel(String.format(
                 "<html><b>Retenção:</b> %s<br><b>Período:</b> %02d/%d &nbsp;·&nbsp; <b>Valor:</b> %s</html>",

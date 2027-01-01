@@ -233,6 +233,20 @@ export const RULES = [
     },
   },
   {
+    id: 'UI-13', spec: UI, title: 'Botões, campos, listas e caixas de escolha vêm do kit components/ui (nada de <button>/<input>/<select>/<textarea> no ecrã)',
+    check({ files, report }) {
+      // One-off designs, closed list (WEB_UI_CONSISTENCY_SPEC §15): a new screen adds the control to the kit instead.
+      const RAW_CONTROL_FILES = new Set(['auth/LoginPage.tsx', 'pages/plataforma/CompanyWizard.tsx', 'pages/pos/index.tsx', 'pages/dashboard/ManagerDashboard.tsx']);
+      for (const f of files) {
+        if (!f.rel.endsWith('.tsx') || f.rel.startsWith('components/ui/') || f.rel.startsWith('layout/') || RAW_CONTROL_FILES.has(f.rel)) continue;
+        for (const m of f.text.matchAll(/<(button|input|select|textarea)[\s>]/g)) {
+          const kit = { button: 'Button, Segmented, ChoiceTile ou LinkCard', input: 'Input, Checkbox, RowCheckbox ou FileButton', select: 'Select', textarea: 'Textarea' }[m[1]];
+          report(this, f, lineAt(f, m.index), `<${m[1]}> escrito no ecrã — usar ${kit} de components/ui`);
+        }
+      }
+    },
+  },
+  {
     id: 'SD-UI-01', spec: 'docs/PERMISSOES_PROFISSIONAIS_SPEC.md', title: 'Aprovar e rejeitar ficam desactivados, com a explicação, para quem criou o documento (disabledReason + useSelfApproval)',
     check({ ts, files, report }) {
       const REASON = 'Criado por si: tem de ser aprovado por outro Gestor ou por um Administrador.';

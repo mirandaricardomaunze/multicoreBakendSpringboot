@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.architecture.security.CurrentUserContext;
 import mz.multicore.erp.desktop.config.DesktopLocalSettings;
 import mz.multicore.erp.gui.components.ActionMenuButton;
@@ -186,25 +187,22 @@ public class POSPanel extends JPanel {
         setBorder(new EmptyBorder(PosLayout.ROOT_VERTICAL_MARGIN, 18,
                 PosLayout.ROOT_VERTICAL_MARGIN, 18));
 
-        barcodeField = new JTextField();
-        UIHelper.styleTextField(barcodeField);
+        barcodeField = FormControls.text();
         barcodeField.putClientProperty("JTextField.placeholderText", "Leia ou escreva o código (F3)");
         barcodeField.setFont(mz.multicore.erp.gui.components.Typography.EMPHASIS_BOLD);
         barcodeField.addActionListener(e -> handleBarcodeScan());
         JPanel barcodeBox = PosLayout.iconInputBox("fas-barcode", 16, UIHelper.ACCENT, barcodeField);
 
-        warehouseCombo = new JComboBox<>(); UIHelper.styleComboBox(warehouseCombo);
+        warehouseCombo = FormControls.combo();
         warehouseCombo.addActionListener(e -> onWarehouseChanged());
-        accountCombo = new JComboBox<>(); UIHelper.styleComboBox(accountCombo);
-        clientCombo = new JComboBox<>(); UIHelper.styleComboBox(clientCombo);
+        accountCombo = FormControls.combo();
+        clientCombo = FormControls.combo();
 
-        clientSearchField = new JTextField();
-        UIHelper.styleTextField(clientSearchField);
+        clientSearchField = FormControls.text();
         clientSearchField.putClientProperty("JTextField.placeholderText", "Nome ou NUIT (F4)");
         clientSearchField.setToolTipText("Pesquise por nome ou NUIT. Sem cliente seleccionado, o nome escrito é obrigatório.");
 
-        productSearchField = new JTextField();
-        UIHelper.styleTextField(productSearchField);
+        productSearchField = FormControls.text();
         productSearchField.putClientProperty("JTextField.placeholderText", "Pesquisar produto por SKU ou nome");
 
         clientSearchField.getDocument().addDocumentListener(simpleDocumentListener(() -> filterClients(clientSearchField.getText())));

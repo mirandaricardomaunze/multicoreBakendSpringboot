@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.platform;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.desktop.client.PlatformApiClient;
 import mz.multicore.erp.gui.components.DateField;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -29,9 +30,8 @@ public class RecordSubscriptionPaymentDialog {
     }
 
     public boolean showDialog() {
-        JTextField amountField = new JTextField();
-        JComboBox<String> methodCombo = new JComboBox<>(new String[]{"TRANSFERENCIA", "DINHEIRO", "MPESA", "EMOLA", "OUTRO"});
-        UIHelper.styleComboBox(methodCombo);
+        JTextField amountField = FormControls.text();
+        JComboBox<String> methodCombo = FormControls.combo(new String[]{"TRANSFERENCIA", "DINHEIRO", "MPESA", "EMOLA", "OUTRO"});
         methodCombo.setRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
@@ -45,39 +45,31 @@ public class RecordSubscriptionPaymentDialog {
             }
         });
 
-        JTextField referenceField = new JTextField();
+        JTextField referenceField = FormControls.text();
         referenceField.setToolTipText("Ex: Nº talão de depósito, ID de transacção M-Pesa/e-Mola, Nº de recibo...");
-        UIHelper.styleTextField(referenceField);
 
-        JComboBox<String> bankCombo = new JComboBox<>(new String[]{
+        JComboBox<String> bankCombo = FormControls.combo(new String[]{
                 "Millennium BIM", "BCI", "Standard Bank", "Moza Banco", "Absa Bank", "Nedbank", "FNB", "Outro Banco"
         });
-        UIHelper.styleComboBox(bankCombo);
-        JTextField transferHolderField = new JTextField();
+        JTextField transferHolderField = FormControls.text();
         transferHolderField.setToolTipText("Titular da conta ou Nº de conta bancária de origem");
-        UIHelper.styleTextField(transferHolderField);
         JPanel transferPanel = UIHelper.createDialogForm("Banco:", bankCombo, "Titular / Conta de Origem:", transferHolderField);
 
-        JComboBox<String> cashLocationCombo = new JComboBox<>(new String[]{
+        JComboBox<String> cashLocationCombo = FormControls.combo(new String[]{
                 "Sede / Escritório Principal", "Balcão Comercial", "Cobrança Externa / Caixa", "Outro Local"
         });
-        UIHelper.styleComboBox(cashLocationCombo);
-        JTextField manualReceiptField = new JTextField();
+        JTextField manualReceiptField = FormControls.text();
         manualReceiptField.setToolTipText("Nº do recibo manual ou talão físico entregue ao cliente");
-        UIHelper.styleTextField(manualReceiptField);
         JPanel cashPanel = UIHelper.createDialogForm("Local / Caixa de Recebimento:", cashLocationCombo, "Nº Recibo Físico / Manual:", manualReceiptField);
 
-        JTextField mobileNumberField = new JTextField();
+        JTextField mobileNumberField = FormControls.text();
         mobileNumberField.setToolTipText("Ex: 841234567 ou 851234567");
-        UIHelper.styleTextField(mobileNumberField);
-        JTextField mobileHolderField = new JTextField();
+        JTextField mobileHolderField = FormControls.text();
         mobileHolderField.setToolTipText("Nome do titular da conta móvel");
-        UIHelper.styleTextField(mobileHolderField);
         JPanel mobilePanel = UIHelper.createDialogForm("Nº de Telemóvel:", mobileNumberField, "Titular da Conta Móvel:", mobileHolderField);
 
-        JTextField otherDetailField = new JTextField();
+        JTextField otherDetailField = FormControls.text();
         otherDetailField.setToolTipText("Descreva os detalhes e comprovativo do meio de pagamento");
-        UIHelper.styleTextField(otherDetailField);
         JPanel otherPanel = UIHelper.createDialogForm("Descrição do Meio:", otherDetailField);
 
         CardLayout cardLayout = new CardLayout();
@@ -99,9 +91,7 @@ public class RecordSubscriptionPaymentDialog {
         DateField paidAtField = new DateField(LocalDate.now());
         DateField startField = new DateField();
         DateField endField = new DateField();
-        JTextField noteField = new JTextField();
-        UIHelper.styleTextField(amountField);
-        UIHelper.styleTextField(noteField);
+        JTextField noteField = FormControls.text();
 
         JPanel mainFields = UIHelper.createDialogForm(
                 "Valor (MT) *:", amountField,

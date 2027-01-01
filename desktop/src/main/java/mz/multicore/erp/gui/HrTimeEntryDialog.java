@@ -17,17 +17,14 @@ final class HrTimeEntryDialog {
             owner.showNotice(FeedbackType.WARNING, "Sem colaboradores", "Registe colaboradores primeiro.");
             return;
         }
-        JComboBox<String> empCombo = new JComboBox<>();
-        UIHelper.styleComboBox(empCombo);
+        JComboBox<String> empCombo = FormControls.combo();
         for (EmployeeDTO e : owner.employeesList) empCombo.addItem(e.name() + " — " + e.department());
 
         DateField dateField = new DateField(LocalDate.now());
-        JTextField inField = new JTextField("08:00");
-        JTextField outField = new JTextField("17:00");
+        JTextField inField = FormControls.text("08:00");
+        JTextField outField = FormControls.text("17:00");
         JSpinner breakSpinner = new JSpinner(new SpinnerNumberModel(60, 0, 480, 15));
-        JTextField notesField = new JTextField();
-        for (JTextField f : new JTextField[]{inField, outField, notesField}) UIHelper.styleTextField(f);
-
+        JTextField notesField = FormControls.text();
         JPanel form = UIHelper.createDialogForm(
                 "Colaborador:", empCombo,
                 "Data (yyyy-MM-dd):", dateField,

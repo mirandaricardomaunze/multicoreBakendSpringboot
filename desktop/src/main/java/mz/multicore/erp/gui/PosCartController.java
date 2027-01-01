@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.architecture.pricing.TaxRates;
@@ -44,8 +45,7 @@ public class PosCartController {
         if (selected >= owner.cartItems.size()) return;
 
         POSPanel.CartItem item = owner.cartItems.get(selected);
-        JTextField quantityField = new JTextField(item.qty.stripTrailingZeros().toPlainString());
-        UIHelper.styleTextField(quantityField);
+        JTextField quantityField = FormControls.text(item.qty.stripTrailingZeros().toPlainString());
         JPanel form = UIHelper.createDialogForm("Artigo:", readOnlyField(item.product.name()), "Quantidade:", quantityField);
 
         boolean confirmed = new ModernFormDialog(UIHelper.mainWindow, "Alterar Quantidade",
@@ -157,8 +157,7 @@ public class PosCartController {
     }
 
     private static JTextField readOnlyField(String value) {
-        JTextField field = new JTextField(value == null ? "" : value);
-        UIHelper.styleTextField(field);
+        JTextField field = FormControls.text(value == null ? "" : value);
         field.setEditable(false);
         return field;
     }

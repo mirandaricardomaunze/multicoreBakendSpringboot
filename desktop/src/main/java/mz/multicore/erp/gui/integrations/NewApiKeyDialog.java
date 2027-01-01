@@ -29,8 +29,7 @@ final class NewApiKeyDialog {
 
     /** Opens the dialog; the created key with its secret, or {@code null} when cancelled. */
     CreatedApiKeyDTO show() {
-        JTextField name = new JTextField();
-        UIHelper.styleTextField(name);
+        JTextField name = FormControls.text();
         Map<ApiKeyPermission, JCheckBox> boxes = new EnumMap<>(ApiKeyPermission.class);
         JPanel permissions = new JPanel();
         permissions.setOpaque(false);

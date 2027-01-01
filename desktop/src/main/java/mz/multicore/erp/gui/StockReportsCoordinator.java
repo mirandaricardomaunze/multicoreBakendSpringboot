@@ -114,11 +114,9 @@ final class StockReportsCoordinator {
         ProductSearchComboBox prodCombo = new ProductSearchComboBox();
         JComboBox<WarehouseDTO> whCombo = UIHelper.createComboBox(
                 panel.warehousesList.toArray(WarehouseDTO[]::new), WarehouseDTO::name);
-        JTextField countedField = new JTextField();
-        JTextField reasonField = new JTextField("Contagem física de inventário");
+        JTextField countedField = FormControls.text();
+        JTextField reasonField = FormControls.text("Contagem física de inventário");
 
-        UIHelper.styleTextField(countedField);
-        UIHelper.styleTextField(reasonField);
 
         prodCombo.setProducts(products);
         JPanel dialogPanel = UIHelper.createDialogForm(

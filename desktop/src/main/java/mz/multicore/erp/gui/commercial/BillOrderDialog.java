@@ -50,10 +50,8 @@ public final class BillOrderDialog {
             notice(FeedbackType.INFO, "Sem encomendas pendentes", "Não há encomendas pendentes para faturar.");
             return;
         }
-        JTextField search = new JTextField();
-        UIHelper.styleTextField(search);
-        JComboBox<String> combo = new JComboBox<>();
-        UIHelper.styleComboBox(combo);
+        JTextField search = FormControls.text();
+        JComboBox<String> combo = FormControls.combo();
         DefaultTableModel lines = new DefaultTableModel(
                 new String[]{"Produto", "Lote", "Qtd", "Preço Unit.", "Total"}, 0) {
             @Override public boolean isCellEditable(int row, int column) { return false; }

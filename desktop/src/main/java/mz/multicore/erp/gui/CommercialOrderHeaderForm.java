@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.ModernPanel;
@@ -41,8 +42,7 @@ final class CommercialOrderHeaderForm {
 
         gbc.gridy = 1;
         gbc.insets = new Insets(2, 6, 4, 6);
-        owner.orderClientCombo = new JComboBox<>();
-        UIHelper.styleComboBox(owner.orderClientCombo);
+        owner.orderClientCombo = FormControls.combo();
         owner.orderClientCombo.setPrototypeDisplayValue("Consumidor Final — nome comprido");
         formCard.add(owner.orderClientCombo, gbc);
 
@@ -55,8 +55,7 @@ final class CommercialOrderHeaderForm {
 
         gbc.gridy = 1;
         gbc.insets = new Insets(2, 6, 4, 6);
-        owner.orderClientWalkInField = new JTextField();
-        UIHelper.styleTextField(owner.orderClientWalkInField);
+        owner.orderClientWalkInField = FormControls.text();
         owner.orderClientWalkInField.putClientProperty("JTextField.placeholderText", "Nome do comprador...");
         formCard.add(owner.orderClientWalkInField, gbc);
 
@@ -69,11 +68,10 @@ final class CommercialOrderHeaderForm {
 
         gbc.gridy = 1;
         gbc.insets = new Insets(2, 6, 4, 6);
-        owner.orderPaymentTermsCombo = new JComboBox<>(new String[]{
+        owner.orderPaymentTermsCombo = FormControls.combo(new String[]{
                 "Pronto Pagamento", "15 dias", "30 dias", "45 dias", "60 dias", "90 dias"
         });
         owner.orderPaymentTermsCombo.setEditable(true);
-        UIHelper.styleComboBox(owner.orderPaymentTermsCombo);
         formCard.add(owner.orderPaymentTermsCombo, gbc);
 
         // Coluna 3: Armazém Origem
@@ -85,8 +83,7 @@ final class CommercialOrderHeaderForm {
 
         gbc.gridy = 1;
         gbc.insets = new Insets(2, 6, 4, 6);
-        owner.orderWarehouseCombo = new JComboBox<>();
-        UIHelper.styleComboBox(owner.orderWarehouseCombo);
+        owner.orderWarehouseCombo = FormControls.combo();
         owner.orderWarehouseCombo.setPrototypeDisplayValue("Armazém Matola Central");
         formCard.add(owner.orderWarehouseCombo, gbc);
 
@@ -99,17 +96,14 @@ final class CommercialOrderHeaderForm {
 
         gbc.gridy = 1;
         gbc.insets = new Insets(2, 6, 4, 6);
-        owner.orderKindCombo = new JComboBox<>(OrderKind.values());
-        owner.orderKindCombo.setRenderer(UIHelper.labelRenderer(OrderKind::label));
-        UIHelper.styleComboBox(owner.orderKindCombo);
+        owner.orderKindCombo = FormControls.combo(OrderKind.values(), UIHelper.labelRenderer(OrderKind::label));
         owner.orderKindCombo.setSelectedItem(OrderKind.PICKING_REQUEST);
         formCard.add(owner.orderKindCombo, gbc);
 
         // Column 5: Destination Warehouse (visible only for internal replenishment)
         JLabel destLbl = new JLabel("Armazém de destino:");
         destLbl.setForeground(UIHelper.TEXT_MUTED);
-        owner.orderDestinationCombo = new JComboBox<>();
-        UIHelper.styleComboBox(owner.orderDestinationCombo);
+        owner.orderDestinationCombo = FormControls.combo();
 
         JPanel destPanel = new JPanel(new BorderLayout(0, 2));
         destPanel.setOpaque(false);
@@ -163,8 +157,7 @@ final class CommercialOrderHeaderForm {
         notesPanel.setOpaque(false);
         JLabel notesLbl = new JLabel("Nota no pé da página / Observações:");
         notesLbl.setForeground(UIHelper.TEXT_MUTED);
-        owner.orderNotesField = new JTextField();
-        UIHelper.styleTextField(owner.orderNotesField);
+        owner.orderNotesField = FormControls.text();
         owner.orderNotesField.setToolTipText("Instruções de entrega, condições bancárias ou nota institucional impressa no rodapé do documento.");
         notesPanel.add(notesLbl, BorderLayout.NORTH);
         notesPanel.add(owner.orderNotesField, BorderLayout.CENTER);

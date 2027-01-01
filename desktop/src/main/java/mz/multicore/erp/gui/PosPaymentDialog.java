@@ -42,20 +42,16 @@ final class PosPaymentDialog {
         String[] methodNames = {"Numerário", "Cartão POS", "Vale Compras", "M-Pesa", "e-Mola", "Transferência"};
         String[] methodIcons = {"fas-money-bill-wave", "fas-credit-card", "fas-ticket-alt", "fas-mobile-alt", "fas-mobile-alt", "fas-university"};
 
-        JComboBox<String> methodCombo = new JComboBox<>(methodNames);
-        UIHelper.styleComboBox(methodCombo);
+        JComboBox<String> methodCombo = FormControls.combo(methodNames);
 
-        JTextField totalField = new JTextField(String.format("%,.2f MT", safeTotal));
-        UIHelper.styleTextField(totalField);
+        JTextField totalField = FormControls.text(String.format("%,.2f MT", safeTotal));
         totalField.setFont(Typography.EMPHASIS_BOLD);
         totalField.setEditable(false);
 
-        JTextField tenderedField = new JTextField(safeTotal.toPlainString());
-        UIHelper.styleTextField(tenderedField);
+        JTextField tenderedField = FormControls.text(safeTotal.toPlainString());
         tenderedField.setFont(Typography.TITLE);
 
-        JTextField refField = new JTextField();
-        UIHelper.styleTextField(refField);
+        JTextField refField = FormControls.text();
         refField.putClientProperty("JTextField.placeholderText", "Nº Comprovativo / ID Transacção");
 
         boolean[] simulationEnabled = {false};

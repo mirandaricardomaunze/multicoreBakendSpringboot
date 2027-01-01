@@ -70,8 +70,7 @@ public final class MySelfServiceDialog extends JDialog {
     private void requestVacation() {
         DateField start = new DateField(LocalDate.now().plusDays(7));
         DateField end = new DateField(LocalDate.now().plusDays(21));
-        JTextField notes = new JTextField();
-        UIHelper.styleTextField(notes);
+        JTextField notes = FormControls.text();
         JPanel form = UIHelper.createDialogForm("Data de início:", start, "Data de fim:", end, "Observações:", notes);
         boolean confirmed = new ModernFormDialog(this, "Pedir Férias", "fas-umbrella-beach",
                 "O pedido segue para aprovação do gestor.", form).setConfirmButton("Enviar Pedido", "fas-paper-plane").showDialog();

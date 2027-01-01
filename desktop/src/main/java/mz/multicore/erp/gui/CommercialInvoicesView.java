@@ -22,18 +22,14 @@ final class CommercialInvoicesView {
         formCard.setLayout(new FlowLayout(FlowLayout.LEFT, 16, 6));
         formCard.setBorder(new EmptyBorder(Spacing.SM, Spacing.LG, Spacing.SM, Spacing.LG));
 
-        owner.clientCombo = new JComboBox<>();
-        UIHelper.styleComboBox(owner.clientCombo);
+        owner.clientCombo = FormControls.combo();
 
-        owner.invoiceCustomerNameField = new JTextField();
-        UIHelper.styleTextField(owner.invoiceCustomerNameField);
+        owner.invoiceCustomerNameField = FormControls.text();
         owner.invoiceCustomerNameField.putClientProperty("JTextField.placeholderText", "Nome do comprador...");
 
-        owner.warehouseCombo = new JComboBox<>();
-        UIHelper.styleComboBox(owner.warehouseCombo);
+        owner.warehouseCombo = FormControls.combo();
 
-        owner.invoiceBusinessUnitCombo = new JComboBox<>();
-        UIHelper.styleComboBox(owner.invoiceBusinessUnitCombo);
+        owner.invoiceBusinessUnitCombo = FormControls.combo();
 
         formCard.add(fieldGroup("Cliente:", owner.clientCombo, 260));
         formCard.add(fieldGroup("Comprador (se Consumidor Final):", owner.invoiceCustomerNameField, 230));
@@ -44,8 +40,7 @@ final class CommercialInvoicesView {
 
         // Editors reused only by the grid cells.
         owner.discountField = new DiscountField("0");
-        owner.serialField = new JTextField();
-        UIHelper.styleTextField(owner.serialField);
+        owner.serialField = FormControls.text();
 
         ModernButton addLineBtn = UIHelper.createAddLineButton();
         addLineBtn.setText("Adicionar linha");
@@ -158,7 +153,7 @@ final class CommercialInvoicesView {
         owner.invoicesTable.getColumnModel().getColumn(6).setCellRenderer(TableCellRenderers.money());
         owner.invoicesTable.getColumnModel().getColumn(7).setCellRenderer(TableCellRenderers.money());
         owner.invoicesTable.getColumnModel().getColumn(8).setPreferredWidth(118);
-        
+
         // Hide ID column
         owner.invoicesTable.getColumnModel().getColumn(0).setMinWidth(0);
         owner.invoicesTable.getColumnModel().getColumn(0).setMaxWidth(0);

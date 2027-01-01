@@ -85,7 +85,6 @@ public class ConsignmentPanel extends JPanel {
         JTextField search = TableFilter.searchField("Revendedor, rota ou guia…");
         search.setPreferredSize(new Dimension(190, UIHelper.FORM_CONTROL_HEIGHT));
         JComboBox<String> state = TableFilter.combo("Todos os estados", OPEN, SETTLED);
-        UIHelper.styleComboBox(state);
         state.setPreferredSize(new Dimension(160, UIHelper.FORM_CONTROL_HEIGHT));
         state.setSelectedItem(OPEN);
         TableFilter.install(table, search, new TableFilter.ColumnFilter(state, 7));
@@ -209,11 +208,9 @@ public class ConsignmentPanel extends JPanel {
         SearchableComboBox<ClientDTO> client = new SearchableComboBox<>("Pesquisar revendedor por nome ou NUIT",
                 c -> c.name() + (c.taxId() == null ? "" : "  ·  NUIT " + c.taxId()), c -> c.name() + " " + c.taxId());
         client.setItems(clients.stream().filter(c -> !"000000000".equals(c.taxId())).toList());
-        JComboBox<String> warehouse = new JComboBox<>(warehouses.stream().map(WarehouseDTO::name).toArray(String[]::new));
-        UIHelper.styleComboBox(warehouse);
+        JComboBox<String> warehouse = FormControls.combo(warehouses.stream().map(WarehouseDTO::name).toArray(String[]::new));
         DateField date = new DateField(LocalDate.now());
-        JTextField route = new JTextField();
-        UIHelper.styleTextField(route);
+        JTextField route = FormControls.text();
         DefaultTableModel lines = new DefaultTableModel(new String[]{"Artigo", "Quantidade"}, 0) {
             @Override public boolean isCellEditable(int r, int c) { return c == 1; }
         };

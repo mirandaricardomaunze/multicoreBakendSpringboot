@@ -37,18 +37,15 @@ final class BreakdownFormDialog {
         List<ProductDTO> tracked = products.stream().filter(ProductDTO::stockTracked).toList();
         List<BreakdownTemplateDTO> active = templates.stream().filter(BreakdownTemplateDTO::active).toList();
 
-        JComboBox<String> template = new JComboBox<>();
+        JComboBox<String> template = FormControls.combo();
         template.addItem(NO_TEMPLATE);
         active.forEach(t -> template.addItem(t.name() + "  ·  " + t.sourceProductName()));
-        UIHelper.styleComboBox(template);
         SearchableComboBox<ProductDTO> carcass = productCombo(tracked, "Pesquisar carcaça (ex.: boi inteiro, quarto traseiro)");
-        JComboBox<String> warehouse = new JComboBox<>(warehouses.stream().map(WarehouseDTO::name).toArray(String[]::new));
-        UIHelper.styleComboBox(warehouse);
+        JComboBox<String> warehouse = FormControls.combo(warehouses.stream().map(WarehouseDTO::name).toArray(String[]::new));
         DecimalField inputKg = new DecimalField("", 3, true);
         MoneyField inputCost = new MoneyField("");
         inputCost.setToolTipText("Vazio = preço de custo da carcaça x peso");
-        JTextField reference = new JTextField();
-        UIHelper.styleTextField(reference);
+        JTextField reference = FormControls.text();
 
         DefaultTableModel cuts = new DefaultTableModel(new String[]{"Corte", "Peso (kg)", "Esperado"}, 0) {
             @Override public boolean isCellEditable(int r, int c) { return c == 1; }

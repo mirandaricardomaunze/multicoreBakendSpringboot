@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.ModernPanel;
@@ -24,25 +25,20 @@ import java.util.List;
  */
 final class QuotationEditorHeaderForm {
 
-    private final JComboBox<String> clientCombo = new JComboBox<>();
-    private final JTextField walkInField = new JTextField();
-    private final JComboBox<String> warehouseCombo = new JComboBox<>();
+    private final JComboBox<String> clientCombo = FormControls.combo();
+    private final JTextField walkInField = FormControls.text();
+    private final JComboBox<String> warehouseCombo = FormControls.combo();
     private final QuantityField validityField = new QuantityField(String.valueOf(QuotationValidity.DEFAULT_DAYS), true);
-    private final JTextField paymentTermsField = new JTextField();
-    private final JTextField deliveryTermsField = new JTextField();
-    private final JTextField deliveryDaysField = new JTextField();
-    private final JTextField notesField = new JTextField();
+    private final JTextField paymentTermsField = FormControls.text();
+    private final JTextField deliveryTermsField = FormControls.text();
+    private final JTextField deliveryDaysField = FormControls.text();
+    private final JTextField notesField = FormControls.text();
 
     private List<ClientDTO> clients = List.of();
     private List<WarehouseDTO> warehouses = List.of();
     private boolean loading;
 
     QuotationEditorHeaderForm() {
-        UIHelper.styleComboBox(clientCombo);
-        UIHelper.styleComboBox(warehouseCombo);
-        for (JTextField f : List.of(walkInField, paymentTermsField, deliveryTermsField, deliveryDaysField, notesField)) {
-            UIHelper.styleTextField(f);
-        }
         walkInField.putClientProperty("JTextField.placeholderText", "Nome do comprador, se não for cliente registado");
         paymentTermsField.putClientProperty("JTextField.placeholderText", "Ex.: Pronto pagamento");
         deliveryTermsField.putClientProperty("JTextField.placeholderText", "Ex.: Entrega imediata");

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -44,8 +45,7 @@ final class BankReconciliationMatchDialogs {
                 .filter(t -> t.amount().compareTo(targetAmt) == 0)
                 .toList();
 
-        JComboBox<TreasuryTransactionDTO> txCombo = new JComboBox<>();
-        UIHelper.styleComboBox(txCombo);
+        JComboBox<TreasuryTransactionDTO> txCombo = FormControls.combo();
         txCombo.setPreferredSize(new Dimension(420, UIHelper.FORM_CONTROL_HEIGHT));
         txCombo.setRenderer(new DefaultListCellRenderer() {
             @Override
@@ -96,13 +96,11 @@ final class BankReconciliationMatchDialogs {
         int modelRow = owner.itemsTable.convertRowIndexToModel(row);
         BankStatementItemDTO item = owner.currentItems.get(modelRow);
 
-        JTextField descField = new JTextField(item.description());
-        UIHelper.styleTextField(descField);
+        JTextField descField = FormControls.text(item.description());
         descField.setPreferredSize(new Dimension(380, UIHelper.FORM_CONTROL_HEIGHT));
 
         BigDecimal feeAmt = item.amount().abs();
-        JTextField amtField = new JTextField(feeAmt.toString());
-        UIHelper.styleTextField(amtField);
+        JTextField amtField = FormControls.text(feeAmt.toString());
         amtField.setPreferredSize(new Dimension(380, UIHelper.FORM_CONTROL_HEIGHT));
 
         JPanel form = UIHelper.createDialogForm(

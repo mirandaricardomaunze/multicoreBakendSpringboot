@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.desktop.client.AssetApiClient;
 import mz.multicore.erp.gui.components.DateField;
@@ -22,8 +23,7 @@ public final class AssetFormDialog {
         Window window = SwingUtilities.getWindowAncestor(parent);
         JTextField codeField = new JTextField(12);
         JTextField nameField = new JTextField(25);
-        JComboBox<AssetCategory> categoryCombo = new JComboBox<>(AssetCategory.values());
-        UIHelper.styleComboBox(categoryCombo);
+        JComboBox<AssetCategory> categoryCombo = FormControls.combo(AssetCategory.values());
         categoryCombo.setRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object val, int idx, boolean sel, boolean focus) {

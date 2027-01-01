@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.intelligence;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.intelligence.dto.AiDocumentVersionDTO;
@@ -36,12 +37,11 @@ public final class AiDocumentComparisonDialog {
     }
 
     private static JTextArea createComparisonTextArea(AiDocumentVersionDTO version) {
-        JTextArea area = new JTextArea(version.generatedContent());
+        JTextArea area = FormControls.area(version.generatedContent());
         area.setEditable(false);
         area.setLineWrap(true);
         area.setWrapStyleWord(true);
         area.setCaretPosition(0);
-        UIHelper.styleTextArea(area);
         return area;
     }
 

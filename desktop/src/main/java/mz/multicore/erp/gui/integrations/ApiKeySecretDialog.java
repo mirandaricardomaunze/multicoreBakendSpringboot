@@ -18,7 +18,7 @@ final class ApiKeySecretDialog {
     static final String WEBHOOK_WARNING = "Este segredo não volta a ser mostrado. Guarde-o agora para validar a "
             + "assinatura X-Multicore-Signature.";
 
-    private final JTextField secretField = new JTextField();
+    private final JTextField secretField = FormControls.text();
     private final ModernButton copyBtn = UIHelper.createSecondaryButton("Copiar");
     private final String warningText;
     private final ModernFormDialog dialog;
@@ -39,7 +39,6 @@ final class ApiKeySecretDialog {
         this.warningText = warningText;
         secretField.setText(secret);
         secretField.setEditable(false);
-        UIHelper.styleTextField(secretField);
 
         JLabel warning = new JLabel(warningText);
         warning.setFont(Typography.CAPTION);

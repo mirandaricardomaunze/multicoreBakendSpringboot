@@ -39,7 +39,6 @@ public final class AccountingBudgetTab extends JPanel {
         for (int column = BudgetGridModel.FIRST_MONTH_COLUMN; column <= BudgetGridModel.TOTAL_COLUMN; column++) {
             table.getColumnModel().getColumn(column).setCellRenderer(TableCellRenderers.quantity());
         }
-        UIHelper.styleSpinner(year);
         ModernPanel card = AccountingUiHelper.createTableCard(table);
 
         ModernButton load = UIHelper.createRefreshButton(this::loadBudget);

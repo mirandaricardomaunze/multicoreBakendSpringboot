@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.desktop.client.CRMApiClient;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -39,8 +40,7 @@ final class CrmWorkSheetActions {
             return;
         }
 
-        JComboBox<String> ticketCombo = new JComboBox<>();
-        UIHelper.styleComboBox(ticketCombo);
+        JComboBox<String> ticketCombo = FormControls.combo();
         for (SupportTicketDTO t : openTickets) {
             ticketCombo.addItem("#" + t.id() + " - " + t.clientName() + ": " + t.subject());
         }
@@ -271,8 +271,7 @@ final class CrmWorkSheetActions {
     }
 
     private static JTextField readOnly(String value) {
-        JTextField f = new JTextField(value == null ? "" : value);
-        UIHelper.styleTextField(f);
+        JTextField f = FormControls.text(value == null ? "" : value);
         UIHelper.setReadOnly(f, true);
         return f;
     }

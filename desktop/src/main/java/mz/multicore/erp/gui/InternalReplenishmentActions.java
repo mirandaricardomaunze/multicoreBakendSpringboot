@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.NotesArea;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
@@ -21,15 +22,12 @@ final class InternalReplenishmentActions {
     private InternalReplenishmentActions() {}
 
     static void showConvertDialog(ComercialPanel owner, ComercialApiClient api, OrderDTO order) {
-        JTextField orderField = new JTextField(order.orderNumber());
-        JTextField routeField = new JTextField(route(order));
-        JTextField driverField = new JTextField();
-        JTextField vehiclePlateField = new JTextField();
-        JTextField responsibleField = new JTextField();
+        JTextField orderField = FormControls.text(order.orderNumber());
+        JTextField routeField = FormControls.text(route(order));
+        JTextField driverField = FormControls.text();
+        JTextField vehiclePlateField = FormControls.text();
+        JTextField responsibleField = FormControls.text();
         JTextArea notesArea = new JTextArea(3, 28);
-        for (JTextField field : List.of(orderField, routeField, driverField, vehiclePlateField, responsibleField)) {
-            UIHelper.styleTextField(field);
-        }
         orderField.setEditable(false);
         routeField.setEditable(false);
         driverField.putClientProperty("JTextField.placeholderText", "Nome do motorista (obrigatório)");

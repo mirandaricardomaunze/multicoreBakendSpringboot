@@ -55,13 +55,12 @@ public final class GoalCreateDialog {
         form.add(new FormField("Escopo da Meta", cbScope, true, null), gc);
 
         gc.gridy++;
-        JComboBox<BusinessUnitOption> cbBusinessUnit = new JComboBox<>();
+        JComboBox<BusinessUnitOption> cbBusinessUnit = FormControls.combo();
         cbBusinessUnit.addItem(new BusinessUnitOption(null, "Todas as Unidades (Geral)"));
         try {
             List<mz.multicore.erp.modules.purchases.dto.BusinessUnitDTO> buList = apiClient.getActiveBusinessUnits(session.activeCompanyId());
             if (buList != null) for (var bu : buList) cbBusinessUnit.addItem(new BusinessUnitOption(bu.id(), bu.name()));
         } catch (Exception ignored) {}
-        UIHelper.styleComboBox(cbBusinessUnit);
         JPanel buRow = new JPanel(new GridLayout(1, 1));
         buRow.setOpaque(false);
         buRow.add(new FormField("Unidade de Negócio / Módulo", cbBusinessUnit, false, "Seleccione o negócio associado"));

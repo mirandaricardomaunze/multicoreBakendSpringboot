@@ -34,11 +34,11 @@ final class PromotionFormDialog {
         List<ProductDTO> products = options.products();
         List<ProductCategoryDTO> categories = options.categories();
 
-        JTextField nameField = new JTextField();
-        JComboBox<String> typeCombo = new JComboBox<>(new String[]{"Percentagem", "Leve X, pague Y"});
-        JComboBox<String> scopeCombo = new JComboBox<>(new String[]{"Produto", "Categoria"});
+        JTextField nameField = FormControls.text();
+        JComboBox<String> typeCombo = FormControls.combo(new String[]{"Percentagem", "Leve X, pague Y"});
+        JComboBox<String> scopeCombo = FormControls.combo(new String[]{"Produto", "Categoria"});
         ProductSearchComboBox productCombo = new ProductSearchComboBox();
-        JComboBox<String> categoryCombo = new JComboBox<>();
+        JComboBox<String> categoryCombo = FormControls.combo();
         productCombo.setProducts(products);
         for (ProductCategoryDTO c : categories) categoryCombo.addItem(c.name());
 
@@ -48,10 +48,6 @@ final class PromotionFormDialog {
         DateField startField = new DateField(LocalDate.now());
         DateField endField = new DateField(LocalDate.now().plusMonths(1));
 
-        UIHelper.styleTextField(nameField);
-        UIHelper.styleComboBox(typeCombo);
-        UIHelper.styleComboBox(scopeCombo);
-        UIHelper.styleComboBox(categoryCombo);
 
         Runnable syncEnabled = () -> {
             boolean percent = typeCombo.getSelectedIndex() == 0;

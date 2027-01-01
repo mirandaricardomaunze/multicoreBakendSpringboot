@@ -40,7 +40,7 @@ public class ProductUnitsPanel extends JPanel {
     private final ModernButton editBtn = UIHelper.createSecondaryButton("Editar");
     private final ModernButton removeBtn = UIHelper.createDangerButton("Remover");
     private final DecimalField convertQty = new DecimalField("1", 3, true);
-    private final JComboBox<String> convertUnit = new JComboBox<>();
+    private final JComboBox<String> convertUnit = FormControls.combo();
     private final JLabel convertResult = new JLabel(" ");
 
     private ProductUnitsDTO current;
@@ -135,7 +135,6 @@ public class ProductUnitsPanel extends JPanel {
         label.setFont(Typography.EMPHASIS_BOLD);
         label.setForeground(UIHelper.TEXT_LIGHT);
         convertQty.setPreferredSize(new Dimension(110, UIHelper.FORM_CONTROL_HEIGHT));
-        UIHelper.styleComboBox(convertUnit);
         convertUnit.setPreferredSize(new Dimension(180, UIHelper.FORM_CONTROL_HEIGHT));
         convertResult.setFont(Typography.EMPHASIS_BOLD);
         convertResult.setForeground(UIHelper.TEXT_LIGHT);

@@ -58,11 +58,11 @@ public class SupplierStatementPanel extends JPanel {
         busyBar = new JProgressBar(); busyBar.setIndeterminate(true); busyBar.setVisible(false);
         busyBar.setPreferredSize(new Dimension(100, 14));
 
-        supplierCombo = new JComboBox<>(); supplierCombo.setPreferredSize(new Dimension(190, UIHelper.FORM_CONTROL_HEIGHT));
-        UIHelper.styleComboBox(supplierCombo); supplierCombo.addActionListener(e -> refreshData());
+        supplierCombo = FormControls.combo(); supplierCombo.setPreferredSize(new Dimension(190, UIHelper.FORM_CONTROL_HEIGHT));
+        supplierCombo.addActionListener(e -> refreshData());
 
         businessUnitCombo = TableFilter.combo("Todos os negócios"); businessUnitCombo.setPreferredSize(new Dimension(140, UIHelper.FORM_CONTROL_HEIGHT));
-        UIHelper.styleComboBox(businessUnitCombo); businessUnitCombo.addActionListener(e -> renderLines());
+        businessUnitCombo.addActionListener(e -> renderLines());
 
         startDateField = new DateField(LocalDate.now().withDayOfYear(1)); startDateField.setPreferredSize(new Dimension(110, UIHelper.FORM_CONTROL_HEIGHT));
         startDateField.addActionListener(e -> refreshData());

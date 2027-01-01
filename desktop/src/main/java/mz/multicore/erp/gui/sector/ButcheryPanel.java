@@ -278,8 +278,7 @@ public class ButcheryPanel extends JPanel {
         CarcassBreakdownDTO b = selected();
         Long companyId = CurrentUserContext.findCurrentCompanyId();
         if (b == null || companyId == null) return;
-        JTextField reason = new JTextField();
-        UIHelper.styleTextField(reason);
+        JTextField reason = FormControls.text();
         FormField reasonForm = new FormField("Motivo da anulação", reason, true, "Fica na auditoria");
         JLabel info = new JLabel("<html><div style='width:340px'>Os cortes saem do stock e a carcaça volta a entrar. "
                 + "Se parte dos cortes já foi vendida, a anulação é recusada.</div></html>");

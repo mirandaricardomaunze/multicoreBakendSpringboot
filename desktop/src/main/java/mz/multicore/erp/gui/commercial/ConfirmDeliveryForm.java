@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.commercial;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.gui.components.FormField;
 import mz.multicore.erp.gui.components.ModernButton;
@@ -23,16 +24,14 @@ final class ConfirmDeliveryForm {
     private static final int SIGNATURE_MAX_DIMENSION = 600;
     private static final int PHOTO_MAX_DIMENSION = 1024;
 
-    private final JTextField receiverName = new JTextField();
-    private final JTextField receiverDocument = new JTextField();
+    private final JTextField receiverName = FormControls.text();
+    private final JTextField receiverDocument = FormControls.text();
     private final SignaturePad signaturePad = new SignaturePad();
     private final JLabel photoState = new JLabel("Sem foto");
     private byte[] signatureImage;
     private byte[] photo;
 
     ConfirmDeliveryForm() {
-        UIHelper.styleTextField(receiverName);
-        UIHelper.styleTextField(receiverDocument);
         photoState.setForeground(UIHelper.TEXT_MUTED);
     }
 

@@ -33,12 +33,10 @@ public final class SupplierPaymentDialog {
             return;
         }
 
-        JComboBox<String> accCombo = new JComboBox<>();
+        JComboBox<String> accCombo = FormControls.combo();
         for (TreasuryAccountDTO a : owner.accountsList) accCombo.addItem(a.name());
-        UIHelper.styleComboBox(accCombo);
         MoneyField amountField = new MoneyField(pa.outstanding().toPlainString());
-        JTextField refField = new JTextField();
-        UIHelper.styleTextField(refField);
+        JTextField refField = FormControls.text();
 
         PaymentExchangeRateField rateField = new PaymentExchangeRateField(pa, owner.exchangeRateApiClient);
         String currency = rateField.isForeign() ? pa.currency() : "MT";

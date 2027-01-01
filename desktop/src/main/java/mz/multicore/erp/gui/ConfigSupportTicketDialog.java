@@ -17,12 +17,10 @@ public final class ConfigSupportTicketDialog {
     private ConfigSupportTicketDialog() {}
 
     public static void openNewTicket(ConfigPanel owner, Runnable onRefresh) {
-        JTextField subjectField = new JTextField();
-        JComboBox<String> priorityCombo = new JComboBox<>(TICKET_PRIORITIES);
+        JTextField subjectField = FormControls.text();
+        JComboBox<String> priorityCombo = FormControls.combo(TICKET_PRIORITIES);
         priorityCombo.setSelectedItem("NORMAL");
         JTextArea descArea = new JTextArea();
-        UIHelper.styleTextField(subjectField);
-        UIHelper.styleComboBox(priorityCombo);
 
         JPanel form = UIHelper.createDialogForm(
                 "Assunto:", subjectField, "Prioridade:", priorityCombo, "Descrição:", NotesArea.wrap(descArea, 4)

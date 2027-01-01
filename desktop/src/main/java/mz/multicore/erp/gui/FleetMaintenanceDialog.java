@@ -110,8 +110,7 @@ final class FleetMaintenanceDialog {
             ToastManager.show(root, FeedbackType.WARNING, "Registe primeiro uma viatura.");
             return;
         }
-        JComboBox<VehicleDTO> vehicle = new JComboBox<>(vehicles.toArray(new VehicleDTO[0]));
-        vehicle.setRenderer(new DefaultListCellRenderer() {
+        JComboBox<VehicleDTO> vehicle = FormControls.combo(vehicles.toArray(new VehicleDTO[0]), new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focus) {
                 VehicleDTO v = (VehicleDTO) value;
@@ -119,25 +118,19 @@ final class FleetMaintenanceDialog {
                 return super.getListCellRendererComponent(list, text, index, selected, focus);
             }
         });
-        UIHelper.styleComboBox(vehicle);
-        JComboBox<MaintenanceType> type = new JComboBox<>(MaintenanceType.values());
-        type.setRenderer(new DefaultListCellRenderer() {
+        JComboBox<MaintenanceType> type = FormControls.combo(MaintenanceType.values(), new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focus) {
                 return super.getListCellRendererComponent(list, value == null ? "" : ((MaintenanceType) value).label(),
                         index, selected, focus);
             }
         });
-        UIHelper.styleComboBox(type);
         DateField date = new DateField(LocalDate.now());
-        JTextField odometer = new JTextField();
-        UIHelper.styleTextField(odometer);
+        JTextField odometer = FormControls.text();
         vehicle.addActionListener(e -> fillOdometer(vehicle, odometer));
         fillOdometer(vehicle, odometer);
-        JTextField workshop = new JTextField();
-        UIHelper.styleTextField(workshop);
-        JTextField description = new JTextField();
-        UIHelper.styleTextField(description);
+        JTextField workshop = FormControls.text();
+        JTextField description = FormControls.text();
         MoneyField cost = new MoneyField();
         JPanel form = UIHelper.createDialogForm("Viatura:", vehicle, "Tipo:", type, "Data (yyyy-MM-dd):", date,
                 "Quilómetros:", odometer, "Oficina:", workshop, "Trabalho feito:", description, "Custo (MT):", cost);
@@ -163,10 +156,8 @@ final class FleetMaintenanceDialog {
             return;
         }
         VehicleServiceStatusDTO selected = statuses.get(statusTable.convertRowIndexToModel(view));
-        JTextField km = new JTextField(selected.intervalKm() == null ? "" : String.valueOf(selected.intervalKm()));
-        JTextField days = new JTextField(selected.intervalDays() == null ? "" : String.valueOf(selected.intervalDays()));
-        UIHelper.styleTextField(km);
-        UIHelper.styleTextField(days);
+        JTextField km = FormControls.text(selected.intervalKm() == null ? "" : String.valueOf(selected.intervalKm()));
+        JTextField days = FormControls.text(selected.intervalDays() == null ? "" : String.valueOf(selected.intervalDays()));
         ModernFormDialog formDialog = new ModernFormDialog(dialog, "Plano de Revisão — " + selected.licensePlate(),
                 "fas-sliders-h", "Revisão a cada X km e/ou a cada Y dias. Deixe os dois vazios para tirar o plano.",
                 UIHelper.createDialogForm("A cada (km):", km, "A cada (dias):", days))

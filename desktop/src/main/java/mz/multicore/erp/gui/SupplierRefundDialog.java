@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernButton;
@@ -43,8 +44,7 @@ final class SupplierRefundDialog {
             ToastManager.show(owner, FeedbackType.WARNING, "Registe uma conta de tesouraria primeiro.");
             return;
         }
-        JComboBox<String> account = new JComboBox<>();
-        UIHelper.styleComboBox(account);
+        JComboBox<String> account = FormControls.combo();
         accounts.forEach(a -> account.addItem(a.name()));
         MoneyField amount = new MoneyField(purchase.supplierOwes().toPlainString());
         JTextField reference = new JTextField();

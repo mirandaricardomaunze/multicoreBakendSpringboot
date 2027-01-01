@@ -202,7 +202,11 @@ try {
 ## 11. UI Swing
 
 - **Painéis** ficam em `mz.multicore.erp.gui/<Modulo>Panel.java` e injectam Services no construtor.
-- **Estilos** via `UIHelper.style…(comp)`, `ModernButton`, `ModernPanel`. Não criar `new Color(...)` ad-hoc — usar as paletas de `UIHelper` (`ACCENT_BLUE`, `BG_DARK`, `TEXT_MUTED`, …).
+- **Controlos de formulário já estilizados (DRY, 2027-01-01)**: `FormControls.text(..)`, `password(..)`, `area(..)`,
+  `combo(..)` (com renderer: `combo(items, renderer)`) e `spinner(..)`; campos especiais com classe própria (`MoneyField`,
+  `QuantityField`, `DateField`, `SearchField`) e filtros via `TableFilter.combo(..)`. Um ecrã nunca faz `new JTextField()`
+  seguido de `UIHelper.styleTextField(..)` (harness `FormControlsHarnessTest`).
+- **Estilos** via `ModernButton`, `ModernPanel` e os componentes de `gui/components`. Não criar `new Color(...)` ad-hoc — usar as paletas de `UIHelper` (`ACCENT_BLUE`, `BG_DARK`, `TEXT_MUTED`, …).
 - **Ícones**: `UIHelper.icon("fas-<nome>", 14)` (FontAwesome 5 Solid via Ikonli). **Nunca emojis em labels** de botões / tabuladores.
   - **Ícones Coloridos Semânticos**: Todas as abas (`JTabbedPane.addTab(...)`) e ações de menu de contexto devem utilizar ícones coloridos por semântica (`UIHelper.MODULE_*`, `UIHelper.ACCENT_*`, `UIHelper.APPROVED_GREEN`, `UIHelper.PENDING_YELLOW`, `UIHelper.REJECTED_RED` ou `UIHelper.semanticIcon(...)`). É proibido o uso de `UIHelper.TEXT_LIGHT` ou tons de cinzento em abas. Modais `ModernFormDialog` usam badge colorido temático automático.
 - **Diálogos**: `UIHelper.createDialogForm(...)` para criar forms label-campo; `UIHelper.makeDialogScrollable(...)` para diálogos altos.
@@ -210,7 +214,7 @@ try {
 - **Tabelas**: `DefaultTableModel` com `isCellEditable` definido. Render via `UIHelper.styleTable(tbl)`.
 - **Inputs e Selects (38 px)**: Todos os campos de texto (`JTextField`, `MoneyField`, `DateField`) e selects (`JComboBox`) devem ter altura unificada obrigatória de 38 px (`UIHelper.FORM_CONTROL_HEIGHT`), igual à dos botões (`ModernButton`).
 - **Filtros de Toolbar**: Agrupar label e select com alinhamento vertical idêntico de 38 px (ex.: `createFilterGroup("Estado:", combo)`).
-- **Selects Tipados**: Usar `UIHelper.labelRenderer(...)` para traduzir enums em texto legível em português de Moçambique antes de `UIHelper.styleComboBox`.
+- **Selects Tipados**: Usar `UIHelper.labelRenderer(...)` para traduzir enums em texto legível em português de Moçambique, via `FormControls.combo(items, renderer)` (o estilo embrulha o renderer).
 - **Anti-Truncamento em Botões**: Nunca fixar larguras arbitrárias inferiores a 130 px (`setPreferredSize(new Dimension(<130, ...))`) em botões que combinam ícone e texto (ex.: "Actualizar", "Imprimir"). Usar preferencialmente `UIHelper.createRefreshButton(...)` ou cálculo dinâmico com folga (`Math.max(130, pref.width + 16)`).
 - **Tabelas Espaçosas & Anti-Confinamento**:
   - Nunca usar `JSplitPane.VERTICAL_SPLIT` para empilhar duas tabelas em painéis com cabeçalhos/KPIs, pois comprime-as a ~100 px.

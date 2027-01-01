@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.platform;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.desktop.client.PlatformApiClient;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernButton;
@@ -131,8 +132,7 @@ public class PlatformUsersView extends JPanel {
         PlatformUserDTO user = selectedUser();
         if (user == null) return;
 
-        JTextField nameField = new JTextField(user.name());
-        UIHelper.styleTextField(nameField);
+        JTextField nameField = FormControls.text(user.name());
         JPanel form = UIHelper.createDialogForm("Nome completo:", nameField);
         ModernFormDialog dlg = new ModernFormDialog(UIHelper.mainWindow, "Editar Utilizador",
                 "fas-pen", "Utilizador: " + user.username(), form).setConfirmButton("Guardar", "fas-check");
@@ -155,16 +155,11 @@ public class PlatformUsersView extends JPanel {
             feedbackHandler.showNotice(FeedbackType.WARNING, "Empresa necessária", "Crie primeiro uma empresa.");
             return;
         }
-        JTextField usernameField = new JTextField();
-        JTextField nameField = new JTextField();
-        JPasswordField passwordField = new JPasswordField();
+        JTextField usernameField = FormControls.text();
+        JTextField nameField = FormControls.text();
+        JPasswordField passwordField = FormControls.password();
         JComboBox<CompanyItem> companyCombo = companyCombo(companies);
-        JComboBox<String> roleCombo = new JComboBox<>(TENANT_ROLES);
-        UIHelper.styleTextField(usernameField);
-        UIHelper.styleTextField(nameField);
-        UIHelper.styleTextField(passwordField);
-        UIHelper.styleComboBox(companyCombo);
-        UIHelper.styleComboBox(roleCombo);
+        JComboBox<String> roleCombo = FormControls.combo(TENANT_ROLES);
         UIHelper.humanizeRoleCombo(roleCombo);
 
         JPanel form = UIHelper.createDialogForm(
@@ -205,9 +200,7 @@ public class PlatformUsersView extends JPanel {
             return;
         }
         JComboBox<CompanyItem> companyCombo = companyCombo(companies);
-        JComboBox<String> roleCombo = new JComboBox<>(TENANT_ROLES);
-        UIHelper.styleComboBox(companyCombo);
-        UIHelper.styleComboBox(roleCombo);
+        JComboBox<String> roleCombo = FormControls.combo(TENANT_ROLES);
         UIHelper.humanizeRoleCombo(roleCombo);
 
         JPanel form = UIHelper.createDialogForm("Empresa:", companyCombo, "Papel:", roleCombo);
@@ -235,8 +228,7 @@ public class PlatformUsersView extends JPanel {
         CompanyItem[] items = user.companies().stream()
                 .map(c -> new CompanyItem(c.companyId(), c.companyName()))
                 .toArray(CompanyItem[]::new);
-        JComboBox<CompanyItem> combo = new JComboBox<>(items);
-        UIHelper.styleComboBox(combo);
+        JComboBox<CompanyItem> combo = FormControls.combo(items);
 
         JPanel form = UIHelper.createDialogForm("Empresa:", combo);
         ModernFormDialog dlg = new ModernFormDialog(UIHelper.mainWindow, "Revogar Acesso",
@@ -258,8 +250,7 @@ public class PlatformUsersView extends JPanel {
     private void resetPassword() {
         PlatformUserDTO user = selectedUser();
         if (user == null) return;
-        JPasswordField passwordField = new JPasswordField();
-        UIHelper.styleTextField(passwordField);
+        JPasswordField passwordField = FormControls.password();
         JPanel form = UIHelper.createDialogForm("Nova senha:", passwordField);
         ModernFormDialog dlg = new ModernFormDialog(UIHelper.mainWindow, "Repor Senha",
                 "fas-key", "Utilizador: " + user.username(), form).setConfirmButton("Repor", "fas-check");
@@ -291,7 +282,7 @@ public class PlatformUsersView extends JPanel {
         CompanyItem[] items = companies.stream()
                 .map(c -> new CompanyItem(c.id(), c.name()))
                 .toArray(CompanyItem[]::new);
-        return new JComboBox<>(items);
+        return FormControls.combo(items);
     }
 
     private record CompanyItem(Long id, String name) {

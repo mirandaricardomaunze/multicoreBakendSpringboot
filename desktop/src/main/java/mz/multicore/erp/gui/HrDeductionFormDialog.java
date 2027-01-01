@@ -22,20 +22,17 @@ public final class HrDeductionFormDialog {
         boolean recurring = "RECORRENTE".equals(kind);
         boolean loan = "EMPRESTIMO".equals(kind);
 
-        JComboBox<String> empCombo = new JComboBox<>();
-        UIHelper.styleComboBox(empCombo);
+        JComboBox<String> empCombo = FormControls.combo();
         for (EmployeeDTO e : owner.employeesList) {
             empCombo.addItem(e.name() + " — " + e.department());
         }
-        JTextField descField = new JTextField(defaultDescription(kind));
-        UIHelper.styleTextField(descField);
+        JTextField descField = FormControls.text(defaultDescription(kind));
         MoneyField principalField = new MoneyField("0,00");
         MoneyField installmentField = new MoneyField("0,00");
         JSpinner installmentsSpinner = new JSpinner(new SpinnerNumberModel(loan ? 6 : 1, 1, 120, 1));
         DateField startField = new DateField(LocalDate.now().withDayOfMonth(1));
         DateField endField = new DateField(null);
-        JTextField notesField = new JTextField();
-        UIHelper.styleTextField(notesField);
+        JTextField notesField = FormControls.text();
 
         JPanel form = recurring
                 ? UIHelper.createDialogForm(

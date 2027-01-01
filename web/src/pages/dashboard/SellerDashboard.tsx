@@ -5,7 +5,7 @@ import {
   HiOutlineShoppingBag, HiOutlineUsers, HiOutlineLockClosed, HiOutlineLockOpen,
 } from 'react-icons/hi2';
 import type { ReactNode } from 'react';
-import { Badge, Button, Card, KpiCard, PageHeader } from '@/components/ui';
+import { Badge, Button, Card, KpiCard, LinkCard, PageHeader } from '@/components/ui';
 import { useApi } from '@/hooks/api';
 import { useSession } from '@/auth/session';
 import { posApi } from '@/api/modules/pos';
@@ -34,7 +34,7 @@ export default function SellerDashboard() {
         : <Badge tone="amber"><HiOutlineLockClosed className="mr-1" />Caixa fechado - abra-o antes de vender</Badge>;
 
   const kpi = (to: string, title: string, props: { label: string; value: ReactNode; hint: string; icon: ReactNode; tone: 'green' | 'blue' | 'amber' }) => (
-    <button type="button" title={title} onClick={() => go(to)} className="text-left transition-transform hover:-translate-y-0.5"><KpiCard {...props} /></button>
+    <LinkCard title={title} onClick={() => go(to)}><KpiCard {...props} /></LinkCard>
   );
 
   return (

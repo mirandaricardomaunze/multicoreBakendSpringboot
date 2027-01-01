@@ -29,25 +29,22 @@ final class StockBatchesPanel {
         exportBtn.setIcon(UIHelper.icon("fas-file-pdf", 14));
         exportBtn.addActionListener(e -> coordinator.exportBatchesPdf(owner));
 
-        owner.batchWarehouseCombo = new JComboBox<>();
-        UIHelper.styleComboBox(owner.batchWarehouseCombo);
+        owner.batchWarehouseCombo = FormControls.combo();
         owner.batchWarehouseCombo.setPreferredSize(new Dimension(135, UIHelper.FORM_CONTROL_HEIGHT));
         owner.batchWarehouseCombo.addActionListener(e -> coordinator.filterBatches(owner));
 
-        owner.batchExpirationCombo = new JComboBox<>(new String[]{
+        owner.batchExpirationCombo = FormControls.combo(new String[]{
                 "Todos os lotes",
                 "Vencidos",
                 "Vence em até 30 dias",
                 "Vence em até 90 dias",
                 "Válidos (> 90 dias)"
         });
-        UIHelper.styleComboBox(owner.batchExpirationCombo);
         owner.batchExpirationCombo.setPreferredSize(new Dimension(145, UIHelper.FORM_CONTROL_HEIGHT));
         owner.batchExpirationCombo.addActionListener(e -> coordinator.filterBatches(owner));
 
-        owner.batchBusinessUnitCombo = new JComboBox<>();
+        owner.batchBusinessUnitCombo = FormControls.combo();
         owner.batchBusinessUnitCombo.addItem("Todos os negócios");
-        UIHelper.styleComboBox(owner.batchBusinessUnitCombo);
         owner.batchBusinessUnitCombo.setPreferredSize(new Dimension(135, UIHelper.FORM_CONTROL_HEIGHT));
         owner.batchBusinessUnitCombo.addActionListener(e -> coordinator.filterBatches(owner));
 

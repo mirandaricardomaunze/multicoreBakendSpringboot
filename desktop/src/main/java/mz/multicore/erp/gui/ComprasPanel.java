@@ -158,19 +158,19 @@ public class ComprasPanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.weightx = 1.0;
 
-        supplierCombo = new JComboBox<>(); UIHelper.styleComboBox(supplierCombo);
-        warehouseCombo = new JComboBox<>(); UIHelper.styleComboBox(warehouseCombo);
-        accountCombo = new JComboBox<>(); UIHelper.styleComboBox(accountCombo);
+        supplierCombo = FormControls.combo();
+        warehouseCombo = FormControls.combo();
+        accountCombo = FormControls.combo();
         productCombo = new ProductSearchComboBox();
         productCombo.addActionListener(e -> { updateDefaultPrice(); refreshPurchasePackaging(); });
         purchasePackageEditor = new PackageQuantityEditor();
         quantityField = purchasePackageEditor.totalField();
         priceField = new MoneyField();
-        batchField = new JTextField(); UIHelper.styleTextField(batchField);
-        serialField = new JTextField(); UIHelper.styleTextField(serialField);
+        batchField = FormControls.text();
+        serialField = FormControls.text();
         expirationField = new DateField();
         expirationField.putClientProperty("JTextField.placeholderText", "Só obrigatória para perecíveis");
-        purchaseVatField = new JTextField(); UIHelper.styleTextField(purchaseVatField);
+        purchaseVatField = FormControls.text();
         purchaseVatField.setToolTipText("Como vem na fatura do fornecedor (ex.: 16). Vazio = taxa do artigo.");
 
         purchaseCurrencyField.onCurrencyChange(() -> PurchaseInvoiceOperations.refreshPurchaseTotal(this));

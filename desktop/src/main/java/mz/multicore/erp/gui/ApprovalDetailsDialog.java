@@ -100,9 +100,8 @@ public final class ApprovalDetailsDialog extends JDialog {
     private JPanel buildJustificationTab() {
         JPanel panel = new JPanel(new BorderLayout(0, 12)); panel.setOpaque(false); panel.setBorder(new EmptyBorder(Spacing.MD, 0, 0, 0));
         ModernPanel card = new ModernPanel(14); card.setLayout(new BorderLayout(0, 8)); card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
-        JTextArea descA = new JTextArea(request.description() != null ? request.description() : "Sem justificação registada.");
+        JTextArea descA = FormControls.area(request.description() != null ? request.description() : "Sem justificação registada.");
         descA.setEditable(false); descA.setLineWrap(true); descA.setWrapStyleWord(true); descA.setFont(Typography.EMPHASIS);
-        UIHelper.styleTextArea(descA);
         JScrollPane scroll = new JScrollPane(descA); scroll.setBorder(BorderFactory.createLineBorder(UIHelper.BORDER, 1));
         card.add(UIHelper.tableCardTop("Descrição do Solicitante e Parecer do Circuito de Aprovação", null), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER); panel.add(card, BorderLayout.CENTER);

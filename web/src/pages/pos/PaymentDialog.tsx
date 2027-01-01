@@ -8,7 +8,7 @@ import {
   HiOutlineBanknotes, HiOutlineBuildingLibrary, HiOutlineCheck, HiOutlineCheckCircle, HiOutlineCreditCard,
   HiOutlineDevicePhoneMobile, HiOutlineTicket,
 } from 'react-icons/hi2';
-import { Button, Input, Modal, Select, Spinner } from '@/components/ui';
+import { Button, ChoiceTile, Input, Modal, Select, Spinner } from '@/components/ui';
 import { useApi } from '@/hooks/api';
 import { errorText } from '@/api/http';
 import { posApi } from '@/api/modules/pos';
@@ -122,11 +122,10 @@ export function PaymentDialog({ open, total, accountId, companyId, onClose, onCo
         <p className="mb-4 text-sm text-muted">Receba o pagamento do cliente e confira o troco.</p>
         <div className="mb-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
           {METHODS.map((m) => (
-            <button key={m.code} type="button" onClick={() => pick(m.code)}
-              className={cn('flex h-16 flex-col items-center justify-center gap-1 rounded-lg border text-xs font-semibold transition-colors',
-                method === m.code ? 'border-brand-600 bg-brand-600 text-white' : 'border-hairline bg-surface hover:bg-slate-50')}>
+            <ChoiceTile key={m.code} selected={method === m.code} onClick={() => pick(m.code)}
+              className={cn('flex h-16 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold', method === m.code && 'bg-brand-600 text-white')}>
               <span className="text-xl">{m.icon}</span>{m.label}
-            </button>
+            </ChoiceTile>
           ))}
         </div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg bg-thead px-4 py-3">

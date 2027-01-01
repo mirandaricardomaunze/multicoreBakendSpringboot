@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.performance;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.DateField;
 import mz.multicore.erp.gui.components.FormField;
@@ -28,11 +29,7 @@ public final class PerformanceControls {
 
     /** Cria um JComboBox tipado reutilizável com altura uniforme de 38px e estilo padronizado. */
     public static <T> JComboBox<T> createSelect(T[] items, int preferredWidth, Function<T, String> labelMapper) {
-        JComboBox<T> combo = new JComboBox<>(items);
-        if (labelMapper != null) {
-            combo.setRenderer(UIHelper.labelRenderer(labelMapper));
-        }
-        UIHelper.styleComboBox(combo);
+        JComboBox<T> combo = FormControls.combo(items, labelMapper == null ? null : UIHelper.labelRenderer(labelMapper));
         unifyControlSize(combo, preferredWidth);
         return combo;
     }
@@ -47,8 +44,7 @@ public final class PerformanceControls {
 
     /** Cria um JTextField reutilizável com altura uniforme de 38px e estilo padronizado. */
     public static JTextField createTextInput(String initialValue, String placeholder, int preferredWidth) {
-        JTextField field = new JTextField(initialValue != null ? initialValue : "");
-        UIHelper.styleTextField(field);
+        JTextField field = FormControls.text(initialValue != null ? initialValue : "");
         if (placeholder != null && !placeholder.isBlank()) {
             field.setToolTipText(placeholder);
             field.getAccessibleContext().setAccessibleDescription(placeholder);

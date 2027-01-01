@@ -36,7 +36,7 @@ public class ExceptionsPanel extends JPanel {
         @Override public boolean isCellEditable(int r, int c) { return false; }
     };
     private final JTable table = new JTable(model);
-    private final JComboBox<String> period = new JComboBox<>(java.util.Arrays.stream(PERIODS).map(p -> p[0]).toArray(String[]::new));
+    private final JComboBox<String> period = FormControls.combo(java.util.Arrays.stream(PERIODS).map(p -> p[0]).toArray(String[]::new));
     private final JTextArea detail = ResponsiveSupport.wrappingText("Escolha uma excepção para ver o que aconteceu.",
             Typography.EMPHASIS, UIHelper.TEXT_LIGHT);
     private final List<ExceptionFindingDTO> findings = new ArrayList<>();
@@ -65,16 +65,13 @@ public class ExceptionsPanel extends JPanel {
         JScrollPane scroll = new JScrollPane(table);
         UIHelper.styleScrollPane(scroll);
         TableEmptyState.install(scroll);
-        UIHelper.styleComboBox(period);
         period.setPreferredSize(new Dimension(160, UIHelper.FORM_CONTROL_HEIGHT));
         period.addActionListener(e -> reload());
         JTextField search = TableFilter.searchField("Operador, controlo ou referência…");
         search.setPreferredSize(new Dimension(200, UIHelper.FORM_CONTROL_HEIGHT));
         JComboBox<String> severity = TableFilter.combo("Todas", HIGH, MEDIUM, LOW);
-        UIHelper.styleComboBox(severity);
         severity.setPreferredSize(new Dimension(120, UIHelper.FORM_CONTROL_HEIGHT));
         JComboBox<String> sector = TableFilter.combo("Todos os sectores", "Geral", "Talho", "Padaria", "Estaleiro");
-        UIHelper.styleComboBox(sector);
         sector.setPreferredSize(new Dimension(150, UIHelper.FORM_CONTROL_HEIGHT));
         TableFilter.install(table, search, new TableFilter.ColumnFilter(severity, 0), new TableFilter.ColumnFilter(sector, 1));
         JPanel filters = TableFilter.bar(TableFilter.label("Período:"), period, search, TableFilter.label("Gravidade:"), severity, sector);

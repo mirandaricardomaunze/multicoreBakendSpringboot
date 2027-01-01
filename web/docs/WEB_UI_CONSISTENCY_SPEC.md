@@ -151,6 +151,28 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
 - **Recusa (403):** a mensagem do servidor é mostrada tal como vem: "Sem permissão. O seu perfil não pode <acção>.
   Peça a um Gestor ou Administrador."
 
+## §15 Controlos reutilizáveis — UI-13 (2027-01-01)
+
+Botões, campos, listas e caixas de escolha vêm do kit `components/ui`, nunca de um `<button>`, `<input>`, `<select>` ou
+`<textarea>` escrito no ecrã. Assim todos têm o mesmo aspecto, foco, estado desactivado e tamanho, e uma correcção no kit
+chega a todos os ecrãs (DRY).
+
+| Necessidade | Componente |
+|---|---|
+| Acção | `Button` (com `icon`, UI-12) |
+| Texto, número, data | `Input` (sem `label` numa célula de tabela: dar `aria-label`) |
+| Lista de opções | `Select` |
+| Texto longo | `Textarea` |
+| Sim/não com texto | `Checkbox`; numa linha de tabela, `RowCheckbox` |
+| Uma opção entre poucas (período, vista, filtro, forma de pagamento) | `Segmented` |
+| Cartão que se escolhe (perfil, método de pagamento) | `ChoiceTile` |
+| Cartão que abre um ecrã (números do painel) | `LinkCard` |
+| Escolher um ficheiro | `FileButton` |
+
+Excepções fechadas (desenho único, lista em `RAW_CONTROL_FILES` da regra): a moldura da aplicação (`layout/`), o login, o
+assistente de registo de empresa (passos) e a grelha táctil do POS. Um ecrã novo não entra nesta lista: se o kit não tem o
+controlo, acrescenta-se ao kit.
+
 ## §9 Excepções
 Uma excepção tem de ser explícita e justificada na linha anterior:
 `{/* harness-allow: UI-04 barra de cobrança do POS: dois botões lado a lado também no telemóvel */}`

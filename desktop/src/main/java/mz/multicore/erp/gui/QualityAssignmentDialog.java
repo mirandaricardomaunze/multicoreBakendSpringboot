@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.UserErrors;
 import mz.multicore.erp.gui.components.Spacing;
@@ -36,8 +37,8 @@ public class QualityAssignmentDialog extends JDialog {
     private final HRApiClient hrApiClient;
     private final Runnable onSuccess;
 
-    private final JComboBox<EmployeeDTO> employeeCombo = new JComboBox<>();
-    private final JComboBox<EquipmentDTO> equipmentCombo = new JComboBox<>();
+    private final JComboBox<EmployeeDTO> employeeCombo = FormControls.combo();
+    private final JComboBox<EquipmentDTO> equipmentCombo = FormControls.combo();
     private final DateField assignedDateField = new DateField(LocalDate.now());
     /** Expiry: computed from the equipment's period and may be changed by hand. */
     private final DateField expiryDateField = new DateField();
@@ -45,8 +46,8 @@ public class QualityAssignmentDialog extends JDialog {
     private boolean expiryEditedByUser;
     private boolean settingExpiry;
     private final JSpinner quantitySpinner = new JSpinner(new SpinnerNumberModel(1, 1, 999, 1));
-    private final JTextField sizeOrSpecField = new JTextField();
-    private final JTextField serialNumberField = new JTextField();
+    private final JTextField sizeOrSpecField = FormControls.text();
+    private final JTextField serialNumberField = FormControls.text();
     private final JTextArea notesArea = new JTextArea();
     private final JCheckBox printSheetCheck = new JCheckBox("Imprimir Termo de Entrega (EPI) após gravar", true);
 
@@ -88,16 +89,10 @@ public class QualityAssignmentDialog extends JDialog {
         content.setOpaque(false);
 
         // Estilos
-        UIHelper.styleComboBox(employeeCombo);
-        UIHelper.styleComboBox(equipmentCombo);
-        UIHelper.styleTextField(assignedDateField);
-        UIHelper.styleTextField(sizeOrSpecField);
-        UIHelper.styleTextField(serialNumberField);
 
         sizeOrSpecField.putClientProperty("JTextField.placeholderText", "Ex: Tam. 42, XL, L, 50mm...");
         serialNumberField.putClientProperty("JTextField.placeholderText", "Ex: Lote ou Nº de série do fabricante (opcional)");
 
-        UIHelper.styleTextField(expiryDateField);
         expiryHintLabel.setFont(Typography.CAPTION);
         expiryHintLabel.setForeground(UIHelper.TEXT_MUTED);
         expiryDateField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {

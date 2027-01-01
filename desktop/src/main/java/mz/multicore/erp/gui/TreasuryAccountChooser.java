@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ModernFormDialog;
 import mz.multicore.erp.gui.components.ToastManager;
@@ -24,8 +25,7 @@ final class TreasuryAccountChooser {
             return null;
         }
         TreasuryAccountType preferred = preferBank ? TreasuryAccountType.BANK : TreasuryAccountType.CASH;
-        JComboBox<String> combo = new JComboBox<>();
-        UIHelper.styleComboBox(combo);
+        JComboBox<String> combo = FormControls.combo();
         int selected = 0;
         for (int i = 0; i < accounts.size(); i++) {
             TreasuryAccountDTO a = accounts.get(i);
