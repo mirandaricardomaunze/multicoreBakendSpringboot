@@ -56,8 +56,8 @@ export default function VacationsTab() {
       <DataTable columns={cols} rows={rows} loading={vacations.isLoading} searchPlaceholder="Colaborador ou decisor…"
         toolbar={<>
           <Select value={status} onChange={(e) => setStatus(e.target.value)} placeholder="Todos os estados" options={STATUSES} />
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} title="Início desde" />
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} title="Início até" />
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} label="Início desde" />
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} label="Início até" />
           <Button variant="outline" icon={<HiOutlineArrowDownTray />} onClick={exportList}>Exportar</Button>
           <Button variant="success" icon={<HiOutlinePlus />} onClick={() => setCreateOpen(true)}>Novo pedido</Button>
         </>} />

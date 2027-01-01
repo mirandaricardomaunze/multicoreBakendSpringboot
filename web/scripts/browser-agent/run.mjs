@@ -56,6 +56,29 @@ const INSPECT = `(() => {
   document.querySelectorAll('.card .tabular').forEach((el) => {
     if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).textOverflow === 'ellipsis') issues.push('valor cortado: "' + el.textContent.trim().slice(0, 40) + '"');
   });
+  // Buttons and fields past the edge of the page, outside a sideways scroller (tabs, wide tables): spec §5.
+  const name = (el) => (el.getAttribute('aria-label') || el.title || el.textContent || el.placeholder || el.tagName).trim().slice(0, 30);
+  const scrolls = (el) => { for (let p = el.parentElement; p && p !== main; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden') return true; } return false; };
+  const left = main ? main.getBoundingClientRect().left : 0;
+  const outside = [...document.querySelectorAll('main button, main .field')].filter((el) => {
+    if (!el.offsetParent || el.closest('table, [role=tablist], [role=menu], [data-wide-grid]')) return false;
+    const r = el.getBoundingClientRect();
+    return (r.right > edge + 2 || r.left < left - 2) && !scrolls(el);
+  }).map(name);
+  if (outside.length) issues.push('controlos fora do ecrã: ' + [...new Set(outside)].slice(0, 4).join(', '));
+  // Buttons, selects and inputs side by side in one bar share one height (spec §5): no big and small mixed.
+  const uneven = [];
+  document.querySelectorAll('main :is(.flex-wrap, .form-flow, .grid)').forEach((bar) => {
+    if (!bar.offsetParent || bar.closest('table, [role=menu], [role=dialog]')) return;
+    const ctrls = [...bar.children].map((c) => c.matches('button, .field') ? c : c.querySelector(':scope > .field')).filter((c) => c && c.offsetParent && !c.matches('textarea'));
+    const rows = new Map();
+    for (const c of ctrls) { const r = c.getBoundingClientRect(); const k = Math.round(r.bottom); (rows.get(k) ?? rows.set(k, []).get(k)).push(c); }
+    for (const row of rows.values()) {
+      const hs = row.map((c) => Math.round(c.getBoundingClientRect().height));
+      if (Math.max(...hs) - Math.min(...hs) > 2) uneven.push(row.map(name).join(' / '));
+    }
+  });
+  if (uneven.length) issues.push('alturas diferentes na mesma linha: ' + uneven.slice(0, 2).join(' | '));
   return issues;
 })()`;
 

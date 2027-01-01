@@ -67,6 +67,12 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
   `overflow-x-auto`, com a primeira coluna fixa (`sticky left-0`) para não perder a linha ao deslizar; o agente de
   browser não as conta como colunas fora do ecrã (2026-12-26).
 - `FilterBar` no telemóvel: grelha de duas colunas; pesquisa e campos de texto ocupam a linha inteira.
+- Telemóvel, linhas de botões e campos (2027-01-01): botões e menus com texto dividem a linha por igual com os campos
+  (dois por linha, ou a linha toda quando o texto é longo); um grupo de botões ocupa a linha inteira e quebra; nenhum
+  botão passa da largura do ecrã (texto longo termina em "…"). Nas barras das tabelas e da `FilterBar` os botões
+  mantêm o texto; só os cabeçalhos da página, dos cartões e das secções ficam só com ícones. O agente de browser
+  acusa controlos fora do ecrã e alturas diferentes na mesma linha.
+- **UI-13** Campo de data sempre com rótulo: sem ele, o Android mostra-o vazio (células de grelhas de edição à parte).
 - Diálogos: folha inferior no telemóvel, botões sempre visíveis no rodapé.
 - Barra de cobrança do POS ("Finalizar Venda"): abaixo de `lg` o catálogo fica por cima do carrinho, por isso a barra
   é `fixed` no fundo do ecrã (não `sticky`: presa ao cartão do carrinho, saía do ecrã ao ver o catálogo) e mostra o

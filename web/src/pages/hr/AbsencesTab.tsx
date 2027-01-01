@@ -56,8 +56,8 @@ export default function AbsencesTab() {
       <DataTable columns={cols} rows={rows} loading={absences.isLoading} searchPlaceholder="Colaborador ou motivo…"
         toolbar={<>
           <Select value={type} onChange={(e) => setType(e.target.value)} placeholder="Todos os tipos" options={FILTER_TYPES.map((t) => ({ value: t, label: absenceLabel(t) }))} />
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} title="Início desde" />
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} title="Início até" />
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} label="Início desde" />
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} label="Início até" />
           <Button variant="outline" icon={<HiOutlineArrowDownTray />} onClick={exportList}>Exportar</Button>
           <Button variant="success" icon={<HiOutlinePlus />} onClick={() => setCreateOpen(true)}>Registar falta</Button>
         </>} />

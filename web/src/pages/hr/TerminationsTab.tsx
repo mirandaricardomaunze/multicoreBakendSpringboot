@@ -55,8 +55,8 @@ export default function TerminationsTab() {
       <DataTable columns={cols} rows={rows} loading={terminations.isLoading} searchPlaceholder="Colaborador ou acerto…"
         toolbar={<>
           <Select value={status} onChange={(e) => setStatus(e.target.value)} placeholder="Todos os estados" options={statuses.map((s) => ({ value: s, label: s }))} />
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} title="Saída desde" />
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} title="Saída até" />
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} label="Saída desde" />
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} label="Saída até" />
           <Button variant="success" icon={<HiOutlineUserMinus />} onClick={() => setCreateOpen(true)}>Cessar vínculo</Button>
         </>} />
       {printer.dialog}
