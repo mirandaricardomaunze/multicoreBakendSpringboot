@@ -117,7 +117,7 @@ export function CreditRiskTab() {
         <DataTable columns={columns} rows={rows} loading={clients.isLoading} search={false} rowKey={(c) => c.clientId ?? 0}
           toolbar={
             <>
-              <Input type="date" value={reference} onChange={(e) => setReference(e.target.value)} className="w-40" title="Data de referência" />
+              <Input type="date" value={reference} onChange={(e) => setReference(e.target.value)} className="w-40" label="Data de referência" />
               <Select value={riskFilter} onChange={(e) => setRiskFilter(e.target.value)} options={FILTERS} className="w-52" />
               <SearchInput value={q} onChange={setQ} placeholder="Pesquisar cliente, NUIT, email..." className="w-64" />
               <Button variant="outline" size="sm" icon={<HiOutlineArrowPath />} onClick={refresh}>Actualizar</Button>

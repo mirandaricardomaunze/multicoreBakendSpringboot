@@ -94,6 +94,10 @@
   ::-webkit-scrollbar-thumb { background: rgb(var(--outline)); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
   ::-webkit-scrollbar-thumb:hover { background: rgb(var(--muted)); background-clip: content-box; }
 
+  /* A grid item never grows past its column: a wide table inside it measures itself and switches to cards (§5)
+     instead of pushing the card past the screen. Zero specificity, so min-w-* utilities still win. */
+  :where(.grid) > :where(*) { min-width: 0; }
+
   input[type='number']::-webkit-inner-spin-button { opacity: .5; }
   input[type='date']::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .6; }
   .dark input[type='date']::-webkit-calendar-picker-indicator { filter: invert(1); }
@@ -140,6 +144,21 @@
   @media (max-width: 1023px), (pointer: coarse) {
     .btn-xs { height: var(--control-h); padding-left: 0.75rem; padding-right: 0.75rem; font-size: 13px; }
     .btn-xs.btn-icon { width: var(--control-h); padding-left: 0; padding-right: 0; }
+  }
+  /* Phone (WEB_UI_CONSISTENCY_SPEC §5, 2027-01-01): in a wrapping row, buttons and menus with text split the row evenly
+     with the fields (two per row, or the whole row when the text is long) instead of each taking its text's width.
+     A group of buttons inside the row takes the whole row and wraps too. No button is wider than the screen: long
+     text ends in an ellipsis. Icon-only buttons stay square. */
+  @media (max-width: 639px) {
+    :where(.flex-wrap:not(.btn-collapse)) > button:not(.btn-icon),
+    :where(.flex-wrap.btn-collapse) > button:not(.btn-icon):not(:has(> .btn-label)),
+    :where(.flex-wrap, .grid) > div:not([role]):not(:has(.field, table, ul)):has(> button:not(.btn-icon) ~ button:not(.btn-icon)) > button:not(.btn-icon) { flex: 1 1 9rem; min-width: 0; }
+    :where(.flex-wrap, .grid) > div:not([role]):not(:has(.field, table, ul)):has(> button:not(.btn-icon) ~ button:not(.btn-icon)) { flex: 1 1 100%; grid-column: 1 / -1; display: flex; flex-wrap: wrap; margin-left: 0; }
+    /* A group of fields side by side (month + year, from + to) inside the row takes the row and splits it evenly. */
+    :where(.flex-wrap, .grid) > div.flex:has(> div > .field) { flex: 1 1 100%; grid-column: 1 / -1; }
+    :where(.flex-wrap, .grid) > div.flex:has(> div > .field) > div:has(> .field) { flex: 1 1 0; min-width: 0; width: auto; }
+    button { max-width: 100%; }
+    button > .btn-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   }
   .card { @apply rounded-card border border-hairline bg-surface shadow-card; }
   .tabular { font-variant-numeric: tabular-nums; }

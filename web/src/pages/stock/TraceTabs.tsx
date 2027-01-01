@@ -161,8 +161,8 @@ export function MovementsTab() {
           <Select value={bu} onChange={(e) => setBu(e.target.value)} placeholder="Todos os negócios" options={opts(uniq(items.map((m) => m.businessUnitName)))} />
           <Select value={product} onChange={(e) => setProduct(e.target.value)} placeholder="Todos os artigos" options={opts(uniq(items.map((m) => m.productName)))} />
           <Select value={type} onChange={(e) => setType(e.target.value)} placeholder="Todos os tipos" options={opts(Object.keys(MOVE_TYPES))} />
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} title="De" />
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} title="Até" />
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} label="De" />
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} label="Até" />
           <Button variant="outline" icon={<HiOutlineArrowPath />} onClick={() => q.refetch()} />
           <Button variant="outline" icon={<HiOutlinePrinter />} onClick={print}>Imprimir movimentos</Button>
           <Button icon={<HiOutlineArrowPath />} onClick={() => setAdjust(true)}>Ajuste / Inventário</Button>

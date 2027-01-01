@@ -69,15 +69,20 @@ export default function PlanoProducaoPage() {
 
       <Card className="mb-4">
         <FilterBar>
-          <Button variant="outline" icon={<HiChevronLeft />} title="Dia anterior" onClick={() => setDate(shift(date, -1))} />
-          <Input label="Dia" type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} containerClassName="w-44" />
-          <Button variant="outline" icon={<HiChevronRight />} title="Dia seguinte" onClick={() => setDate(shift(date, 1))} />
-          <Button variant="outline" onClick={() => setDate(today())}>Hoje</Button>
-          <Select label="Armazém" value={warehouseId ?? ''} containerClassName="w-56"
+          {/* Day stepper: arrows, date and "Hoje" on one line that takes the full width on a phone. */}
+          <div className="col-span-2 flex items-end gap-2">
+            <Button variant="outline" icon={<HiChevronLeft />} title="Dia anterior" onClick={() => setDate(shift(date, -1))} />
+            <Input label="Dia" type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} containerClassName="min-w-0 flex-1 sm:w-44 sm:flex-none" />
+            <Button variant="outline" icon={<HiChevronRight />} title="Dia seguinte" onClick={() => setDate(shift(date, 1))} />
+            <Button variant="outline" icon={null} onClick={() => setDate(today())}>Hoje</Button>
+          </div>
+          <div className="col-span-2 flex items-end gap-2">
+          <Select label="Armazém" value={warehouseId ?? ''} containerClassName="min-w-0 flex-1 sm:w-56 sm:flex-none"
             onChange={(e) => setWarehouseId(e.target.value ? Number(e.target.value) : null)}
             options={(warehouses.data ?? []).filter((w) => w.id != null).map((w) => ({ value: w.id!, label: w.name ?? '' }))} />
           <Button variant="outline" icon={<HiArrowPath />} aria-label="Actualizar" onClick={() => { plan.refetch(); needs.refetch(); boms.refetch(); }} />
-          <span className="ml-2 pb-2 text-sm text-muted">
+          </div>
+          <span className="col-span-2 pb-2 text-sm text-muted sm:ml-2">
             {!p ? '' : p.id == null ? 'Sem plano para este dia' : closed ? `Dia fechado por ${p.closedBy ?? ''}` : 'Dia em produção'}
           </span>
         </FilterBar>

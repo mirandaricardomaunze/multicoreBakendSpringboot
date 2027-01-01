@@ -412,5 +412,21 @@ export const RULES = [
       }
     },
   },
+  {
+    id: 'UI-14', spec: UI, title: 'Campo de data com rótulo (sem rótulo aparece em branco no telemóvel)',
+    check({ files, report }) {
+      for (const f of files) {
+        if (!f.rel.endsWith('.tsx')) continue;
+        for (const m of f.text.matchAll(/<Input\b/g)) {
+          const end = f.text.indexOf('/>', m.index);
+          const tag = f.text.slice(m.index, end < 0 ? undefined : end);
+          if (!/type="date"/.test(tag) || /\blabel=/.test(tag)) continue;
+          const lineStart = f.text.lastIndexOf('\n', m.index) + 1;
+          if (/<td\b/.test(f.text.slice(lineStart, m.index))) continue; // cell of an editing grid: the column names it
+          report(this, f, lineAt(f, m.index), 'campo de data sem label — no Android mostra-se vazio e não se percebe o que é');
+        }
+      }
+    },
+  },
   ...LANDING_RULES,
 ];

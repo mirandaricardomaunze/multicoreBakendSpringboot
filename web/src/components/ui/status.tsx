@@ -30,28 +30,74 @@ export interface KpiCardProps {
   hero?: boolean;
   trend?: { value: number; label?: string };
 }
+/**
+ * Colour of each KPI card (WEB_UI_CONSISTENCY_SPEC §7, owner's request 2027-01-01): a soft background in the metric's
+ * colour, a solid icon tile, label and side stripe in the same colour, so the panel reads by colour. An alert with a
+ * value (red, amber, orange) also gets an outline. Classes are written out in full so Tailwind generates them.
+ */
+const KPI_SKIN: Record<Tone, { card: string; tile: string; label: string; bar: string; ring: string }> = {
+  blue: {
+    card: 'border-blue-200/80 bg-gradient-to-br from-blue-50 via-surface to-surface dark:border-blue-400/20 dark:from-blue-500/[.12]',
+    tile: 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25',
+    label: 'text-blue-700 dark:text-blue-300', bar: 'bg-blue-500', ring: 'ring-1 ring-blue-500/50',
+  },
+  green: {
+    card: 'border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-surface to-surface dark:border-emerald-400/20 dark:from-emerald-500/[.12]',
+    tile: 'bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md shadow-emerald-500/25',
+    label: 'text-emerald-700 dark:text-emerald-300', bar: 'bg-emerald-500', ring: 'ring-1 ring-emerald-500/50',
+  },
+  red: {
+    card: 'border-red-200/80 bg-gradient-to-br from-red-50 via-surface to-surface dark:border-red-400/20 dark:from-red-500/[.12]',
+    tile: 'bg-gradient-to-br from-red-500 to-red-600 text-white shadow-md shadow-red-500/25',
+    label: 'text-red-700 dark:text-red-300', bar: 'bg-red-500', ring: 'ring-1 ring-red-500/50',
+  },
+  amber: {
+    card: 'border-amber-200/80 bg-gradient-to-br from-amber-50 via-surface to-surface dark:border-amber-400/20 dark:from-amber-500/[.12]',
+    tile: 'bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-md shadow-amber-500/25',
+    label: 'text-amber-700 dark:text-amber-300', bar: 'bg-amber-500', ring: 'ring-1 ring-amber-500/50',
+  },
+  violet: {
+    card: 'border-violet-200/80 bg-gradient-to-br from-violet-50 via-surface to-surface dark:border-violet-400/20 dark:from-violet-500/[.12]',
+    tile: 'bg-gradient-to-br from-violet-500 to-violet-600 text-white shadow-md shadow-violet-500/25',
+    label: 'text-violet-700 dark:text-violet-300', bar: 'bg-violet-500', ring: 'ring-1 ring-violet-500/50',
+  },
+  cyan: {
+    card: 'border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-surface to-surface dark:border-cyan-400/20 dark:from-cyan-500/[.12]',
+    tile: 'bg-gradient-to-br from-cyan-500 to-cyan-600 text-white shadow-md shadow-cyan-500/25',
+    label: 'text-cyan-700 dark:text-cyan-300', bar: 'bg-cyan-500', ring: 'ring-1 ring-cyan-500/50',
+  },
+  orange: {
+    card: 'border-orange-200/80 bg-gradient-to-br from-orange-50 via-surface to-surface dark:border-orange-400/20 dark:from-orange-500/[.12]',
+    tile: 'bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-md shadow-orange-500/25',
+    label: 'text-orange-700 dark:text-orange-300', bar: 'bg-orange-500', ring: 'ring-1 ring-orange-500/50',
+  },
+  slate: {
+    card: 'border-slate-200/80 bg-gradient-to-br from-slate-50 via-surface to-surface dark:border-slate-400/20 dark:from-slate-500/[.12]',
+    tile: 'bg-gradient-to-br from-slate-500 to-slate-700 text-white shadow-md shadow-slate-500/25',
+    label: 'text-slate-700 dark:text-slate-300', bar: 'bg-slate-500', ring: 'ring-1 ring-slate-500/50',
+  },
+};
+
 export function KpiCard({ label, value, hint, icon, tone = 'blue', alert, onClick, active, hero, trend }: KpiCardProps) {
-  const t = TONES[toneOf(tone)];
+  const k = KPI_SKIN[toneOf(tone)];
   const autoAlert = alert ?? ((tone === 'red' || tone === 'amber' || tone === 'orange') && !isZero(value));
   const Tag = onClick ? 'button' : 'div';
+  const tip = (v: ReactNode) => (typeof v === 'string' ? v : undefined);
   return (
     <Tag type={onClick ? 'button' : undefined} onClick={onClick}
-      className={cn('card group relative flex w-full min-w-0 items-center gap-3 overflow-hidden text-left transition',
-        hero ? 'min-h-[96px] p-4' : 'min-h-[56px] px-3.5 py-2.5',
-        onClick && 'cursor-pointer hover:-translate-y-px hover:shadow-lift', active && 'ring-2 ring-brand-500')}>
-      <span className={cn('absolute inset-y-0 left-0 w-[3px]', autoAlert ? t.bar : 'bg-hairline')} />
-      {icon && <span className={cn('kpi-icon flex shrink-0 items-center justify-center rounded-lg', hero ? 'h-11 w-11 [&>svg]:h-5 [&>svg]:w-5' : 'h-8 w-8 [&>svg]:h-4 [&>svg]:w-4', t.icon)}>{icon}</span>}
-      <div className="min-w-0 flex-1">
-        <div className="line-clamp-2 break-words text-[10.5px] font-semibold uppercase leading-tight tracking-wide text-muted sm:truncate sm:tracking-wider" title={typeof label === 'string' ? label : undefined}>{label}</div>
-        {/* O valor nunca é cortado: tem prioridade sobre a dica (que encolhe) e, se não couber, passa para a linha seguinte. */}
-        <div className="flex min-w-0 items-baseline gap-2">
-          <span className={cn('max-w-full shrink-0 break-words font-bold leading-tight tabular text-fg', hero ? 'text-2xl' : 'text-base sm:text-[17px]')} title={typeof value === 'string' ? value : undefined}>{value}</span>
-          {!hero && hint && <span className="hidden min-w-0 truncate text-xs text-muted xl:inline" title={typeof hint === 'string' ? hint : undefined}>{hint}</span>}
-        </div>
-        {(hero && hint) && <div className="truncate text-xs text-muted" title={typeof hint === 'string' ? hint : undefined}>{hint}</div>}
-        {!hero && hint && <div className="truncate text-xs text-muted xl:hidden" title={typeof hint === 'string' ? hint : undefined}>{hint}</div>}
+      className={cn('card group relative flex w-full min-w-0 flex-col items-start gap-2 overflow-hidden text-left transition sm:flex-row sm:items-center sm:gap-3', k.card,
+        // Tall enough for label, value and hint to show whole (up to two lines each), with no ellipsis.
+        hero ? 'min-h-[104px] p-4' : 'min-h-[84px] py-3 pl-4 pr-3',
+        autoAlert && k.ring, onClick && 'cursor-pointer hover:-translate-y-px hover:shadow-lift', active && 'ring-2 ring-brand-500')}>
+      <span className={cn('absolute inset-y-0 left-0 w-1', k.bar)} />
+      {icon && <span className={cn('kpi-icon flex shrink-0 items-center justify-center rounded-xl', hero ? 'h-12 w-12 [&>svg]:h-6 [&>svg]:w-6' : 'h-10 w-10 [&>svg]:h-5 [&>svg]:w-5', k.tile)}>{icon}</span>}
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <div className={cn('line-clamp-2 break-words text-[11px] font-bold uppercase leading-tight tracking-wide', k.label)} title={tip(label)}>{label}</div>
+        {/* The value is never cut: when it does not fit, it wraps to the next line. */}
+        <div className={cn('break-words font-bold leading-tight tabular text-fg', hero ? 'text-2xl' : 'text-lg')} title={tip(value)}>{value}</div>
+        {hint && <div className="line-clamp-2 break-words text-xs leading-snug text-muted" title={tip(hint)}>{hint}</div>}
         {trend && (
-          <div className={cn('mt-0.5 flex items-center gap-1 text-xs font-semibold tabular', trend.value > 0 ? 'text-emerald-600' : trend.value < 0 ? 'text-red-600' : 'text-muted')}>
+          <div className={cn('flex items-center gap-1 text-xs font-semibold tabular', trend.value > 0 ? 'text-emerald-600' : trend.value < 0 ? 'text-red-600' : 'text-muted')}>
             {trend.value > 0 ? <HiArrowTrendingUp className="h-3.5 w-3.5" aria-label="subiu" /> : trend.value < 0 ? <HiArrowTrendingDown className="h-3.5 w-3.5" aria-label="desceu" /> : <HiMinus className="h-3.5 w-3.5" aria-label="igual" />} {Math.abs(trend.value).toFixed(1).replace('.', ',')}% {trend.label}
           </div>
         )}

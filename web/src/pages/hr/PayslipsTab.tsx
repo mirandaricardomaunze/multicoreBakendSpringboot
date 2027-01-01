@@ -87,8 +87,8 @@ export default function PayslipsTab() {
       <DataTable columns={cols} rows={rows} loading={payslips.isLoading} searchPlaceholder="Nº recibo, colaborador ou período…"
         toolbar={<>
           <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} placeholder="Todos os estados" options={STATUSES} />
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} title="Data de pagamento desde" />
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} title="Data de pagamento até" />
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} label="Pagamento desde" />
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} label="Pagamento até" />
           <RowMenu label="Documentos & processo" items={[
             { label: 'Exportar lista (CSV)', icon: <HiOutlineArrowDownTray />, onClick: exportList },
             { label: 'Ficheiro de pagamento', onClick: () => setPeriodAction('bank') },

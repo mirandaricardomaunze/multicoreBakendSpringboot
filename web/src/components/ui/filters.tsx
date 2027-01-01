@@ -12,7 +12,7 @@ export function FilterBar({ children, actions, className }: { children?: ReactNo
   return (
     <div className={cn('grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap [&>.search-field]:col-span-2 [&>input:not([type=date]):not([type=number]):not([type=checkbox])]:col-span-2 [&>*]:min-w-0', className)}>
       {children}
-      {actions && <div className="btn-collapse col-span-2 flex flex-wrap items-end gap-2 sm:ml-auto">{actions}</div>}
+      {actions && <div className="col-span-2 flex flex-wrap items-end gap-2 sm:ml-auto">{actions}</div>}
     </div>
   );
 }
