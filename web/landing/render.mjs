@@ -14,6 +14,9 @@ const join = (list, fn) => list.map(fn).join('');
 const BTN_MAIN = 'inline-flex items-center justify-center gap-2 rounded-xl bg-logo-orange px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-logo-orange/20 transition hover:bg-logo-orange-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-logo-orange focus-visible:ring-offset-2 focus-visible:ring-offset-logo-navy';
 const BTN_GHOST = 'inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white';
 const BTN_FLOAT = 'floating flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-logo-navy shadow-lg ring-1 ring-slate-200 backdrop-blur transition hover:bg-logo-orange hover:text-white hover:ring-logo-orange focus:outline-none focus-visible:ring-2 focus-visible:ring-logo-orange';
+const BTN_SMALL = 'inline-flex items-center justify-center gap-1.5 rounded-xl bg-logo-orange px-4 py-2 text-sm font-semibold text-white transition hover:bg-logo-orange-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-white';
+const NAV_LINKS = [['#como-funciona', 'Como funciona'], ['#modulos', 'Módulos'], ['#seguranca', 'Segurança'], ['#perguntas', 'Perguntas']]
+  .map(([href, text]) => `<a href="${href}" class="hidden rounded-lg px-3 py-2 text-sm text-slate-300 hover:text-white lg:inline">${text}</a>`).join('');
 const EYEBROW = 'text-xs font-bold uppercase tracking-[0.2em] text-logo-orange';
 const SWOOSH = '<svg aria-hidden="true" viewBox="40 100 180 60" class="pointer-events-none absolute -right-40 bottom-0 w-[56rem] text-logo-orange opacity-[0.10]"><path d="M44 150 Q152 146 216 106 Q176 168 44 150 Z" fill="currentColor"/></svg>';
 const BRAND = '<a href="/" class="flex items-center gap-3"><img src="/logo.svg" alt="" width="40" height="40" class="h-10 w-10 rounded-[10px] ring-1 ring-white/15" /><span class="leading-tight"><span class="block text-[15px] font-extrabold tracking-[0.22em] text-white">MULTICORE</span><span class="block text-xs font-medium text-slate-400">ERP <span class="text-logo-orange">Profissional</span></span></span></a>';
@@ -25,6 +28,18 @@ const card = ({ icon: name, title, text }, dark = false) => dark
 
 const photo = ({ photo: name, alt, title, text }) =>
   `<figure class="photo-3d group relative overflow-hidden rounded-2xl bg-slate-200"><img src="/landing/photo-${name}.webp" width="1100" height="733" loading="lazy" alt="${escape(alt)}" class="aspect-[4/3] h-full w-full object-cover transition duration-700 group-hover:scale-105 sm:aspect-[3/4]" /><figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-logo-ink/95 via-logo-ink/60 to-transparent p-5 pt-16 text-white"><span class="text-xs font-bold uppercase tracking-[0.18em] text-logo-orange">${escape(title)}</span><span class="mt-1 block text-sm leading-relaxed text-slate-200">${escape(text)}</span></figcaption></figure>`;
+
+const pain = ({ before, after }) =>
+  `<li class="card-3d rounded-2xl border border-slate-200 bg-white p-6 hover:shadow-xl"><p class="flex gap-3 text-sm leading-relaxed text-slate-500"><span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">${icon('close', 'h-3.5 w-3.5')}</span><span class="line-through decoration-rose-300">${escape(before)}</span></p><p class="mt-4 flex gap-3 border-t border-slate-100 pt-4 text-sm font-medium leading-relaxed text-logo-navy"><span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">${icon('check', 'h-3.5 w-3.5')}</span>${escape(after)}</p></li>`;
+
+const flowTarget = ({ icon: name, title, text }, i) =>
+  `<li class="flow-target relative flex items-center gap-4 rounded-2xl bg-white/[0.05] p-4 ring-1 ring-white/10" style="--i:${i}"><span class="flow-wire" aria-hidden="true"></span><span class="flow-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-logo-orange/15 text-logo-orange ring-1 ring-logo-orange/30">${icon(name)}</span><span><span class="block font-semibold text-white">${escape(title)}</span><span class="block text-sm text-slate-400">${escape(text)}</span></span><span class="flow-done ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">${icon('check', 'h-3.5 w-3.5')}</span></li>`;
+
+const question = ({ q, a }) =>
+  `<details class="group rounded-2xl border border-slate-200 bg-white px-5 open:shadow-lg"><summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-semibold text-logo-navy">${escape(q)}<span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition group-open:rotate-180 group-open:bg-logo-orange group-open:text-white">${icon('down', 'h-4 w-4')}</span></summary><p class="pb-5 text-sm leading-relaxed text-slate-600">${escape(a)}</p></details>`;
+
+const marqueeList = (sectors, hidden) =>
+  `<ul class="marquee-track flex shrink-0 items-center gap-3 pr-3"${hidden ? ' aria-hidden="true"' : ''}>${join(sectors, (s) => `<li class="flex items-center gap-2 whitespace-nowrap rounded-full bg-white/[0.06] px-4 py-2 text-sm text-slate-200 ring-1 ring-white/10"><span class="h-1.5 w-1.5 rounded-full bg-logo-orange"></span>${escape(s)}</li>`)}</ul>`;
 
 const tick = (text) =>
   `<li class="flex gap-3"><span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-logo-orange/15 text-logo-orange">${icon('check', 'h-3.5 w-3.5')}</span>${escape(text)}</li>`;
@@ -55,16 +70,25 @@ export function render(content) {
   </head>
   <body class="bg-white font-sans text-slate-800 antialiased">
     <!-- Generated by web/landing/render.mjs from web/landing/content.mjs (npm run landing): do not edit by hand. -->
+    <div aria-hidden="true" class="read-progress fixed inset-x-0 top-0 z-[60] h-1 origin-left bg-gradient-to-r from-logo-orange to-amber-400"></div>
+    <div id="sticky-bar" hidden class="sticky-bar fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-logo-navy/95 text-white shadow-lg backdrop-blur-md">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-2.5 sm:px-8">
+        ${BRAND}
+        <div class="flex items-center gap-1 sm:gap-2">
+          ${NAV_LINKS}
+          <a href="${whatsapp}" target="_blank" rel="noopener noreferrer" class="${BTN_SMALL}">Demonstração ${icon('arrow', 'h-4 w-4')}</a>
+        </div>
+      </div>
+    </div>
     <header class="relative overflow-hidden bg-gradient-to-br from-logo-navy to-logo-ink text-white">
       <div aria-hidden="true" class="dots pointer-events-none absolute inset-0 opacity-[0.05]"></div>
+      <div id="hero-glow" aria-hidden="true" class="hero-glow pointer-events-none absolute inset-0"></div>
       <div aria-hidden="true" class="pointer-events-none absolute -bottom-64 -right-40 h-[40rem] w-[40rem] rounded-full bg-logo-orange/15 blur-3xl"></div>
       ${SWOOSH}
       <nav class="relative mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8" aria-label="Principal">
         ${BRAND}
         <div class="flex items-center gap-1 sm:gap-2">
-          <a href="#modulos" class="hidden rounded-lg px-3 py-2 text-sm text-slate-300 hover:text-white md:inline">Módulos</a>
-          <a href="#seguranca" class="hidden rounded-lg px-3 py-2 text-sm text-slate-300 hover:text-white md:inline">Segurança</a>
-          <a href="#contacto" class="hidden rounded-lg px-3 py-2 text-sm text-slate-300 hover:text-white md:inline">Contacto</a>
+          ${NAV_LINKS}
           <a href="/app/" class="ml-1 inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/10">${icon('lock', 'h-4 w-4')} Entrar</a>
         </div>
       </nav>
@@ -104,17 +128,48 @@ export function render(content) {
       </div>
     </header>
 
+    <div class="border-y border-white/5 bg-logo-ink py-4">
+      <p class="sr-only">Módulos para o seu sector: ${escape(content.sectors.join(', '))}.</p>
+      <div aria-hidden="true" class="marquee flex overflow-hidden">${marqueeList(content.sectors, false)}${marqueeList(content.sectors, true)}</div>
+    </div>
+
     <main>
-      <section id="modulos" class="mx-auto max-w-6xl scroll-mt-6 px-5 py-20 sm:px-8">
+      <section class="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+        <div class="reveal max-w-2xl">
+          <p class="${EYEBROW}">Reconhece isto?</p>
+          <h2 class="mt-3 text-3xl font-bold tracking-tight text-logo-navy sm:text-4xl">O fim do dia não devia ser a fazer contas.</h2>
+          <p class="mt-3 text-slate-600">O que muda quando a loja, o stock e as contas trabalham no mesmo sistema.</p>
+        </div>
+        <ul class="reveal mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          ${join(content.pains, pain)}
+        </ul>
+      </section>
+
+      <section id="como-funciona" class="flow relative scroll-mt-16 overflow-hidden bg-gradient-to-br from-logo-navy to-logo-ink text-white">
+        <div aria-hidden="true" class="dots pointer-events-none absolute inset-0 opacity-[0.04]"></div>
+        <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.15fr]">
+          <div>
+            <p class="${EYEBROW}">Como funciona</p>
+            <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Uma venda. Tudo actualizado.</h2>
+            <p class="mt-3 max-w-md text-slate-300">Quando o caixa fecha uma venda, o stock, a tesouraria, a contabilidade e os relatórios ficam em dia no mesmo instante. Ninguém volta a escrever o mesmo número duas vezes.</p>
+            <div class="flow-sale mt-8 max-w-sm rounded-2xl bg-white p-5 text-logo-navy shadow-2xl shadow-black/40">
+              <div class="flex items-center justify-between text-xs font-bold uppercase tracking-[0.18em] text-logo-orange"><span class="flex items-center gap-2">${icon('cart', 'h-4 w-4')} ${escape(content.flowSale.label)}</span><span class="text-slate-400">Exemplo</span></div>
+              <div class="mt-4 flex items-end justify-between gap-4 border-t border-dashed border-slate-200 pt-4"><span class="text-sm text-slate-600">${escape(content.flowSale.item)}</span><span class="text-2xl font-bold tabular-nums">${escape(content.flowSale.total)}</span></div>
+              <div class="flow-pay mt-4 flex items-center justify-center gap-2 rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-white">${icon('bolt', 'h-4 w-4')} Venda registada</div>
+            </div>
+          </div>
+          <ol class="relative space-y-3">
+            ${join(content.flow, flowTarget)}
+          </ol>
+        </div>
+      </section>
+
+      <section id="modulos" class="mx-auto max-w-6xl scroll-mt-16 px-5 py-20 sm:px-8">
         <p class="${EYEBROW}">Módulos</p>
         <h2 class="mt-3 max-w-2xl text-3xl font-bold tracking-tight text-logo-navy">Do balcão à contabilidade, tudo ligado.</h2>
         <p class="mt-3 max-w-2xl text-slate-600">Uma venda no caixa actualiza o stock, a tesouraria e a contabilidade. Sem folhas de cálculo paralelas nem dados repetidos.</p>
         <div class="reveal mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           ${join(content.modules, (m) => card(m))}
-        </div>
-        <div class="mt-10 rounded-2xl bg-slate-50 p-6 ring-1 ring-slate-200">
-          <h3 class="font-semibold text-logo-navy">Módulos para o seu sector</h3>
-          <ul class="mt-4 flex flex-wrap gap-2">${join(content.sectors, (s) => `<li class="rounded-full bg-white px-3 py-1.5 text-sm text-slate-700 ring-1 ring-slate-200">${escape(s)}</li>`)}</ul>
         </div>
       </section>
 
@@ -165,7 +220,7 @@ export function render(content) {
         </div>
       </section>
 
-      <section id="seguranca" class="relative scroll-mt-6 overflow-hidden bg-gradient-to-br from-logo-navy to-logo-ink text-white">
+      <section id="seguranca" class="relative scroll-mt-16 overflow-hidden bg-gradient-to-br from-logo-navy to-logo-ink text-white">
         <div aria-hidden="true" class="dots pointer-events-none absolute inset-0 opacity-[0.04]"></div>
         <div class="relative mx-auto max-w-6xl px-5 py-20 sm:px-8">
           <p class="${EYEBROW}">Segurança</p>
@@ -184,7 +239,21 @@ export function render(content) {
         </ol>
       </section>
 
-      <section id="contacto" class="scroll-mt-6 px-5 pb-20 sm:px-8">
+      <section id="perguntas" class="scroll-mt-16 border-t border-slate-200 bg-slate-50">
+        <div class="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.6fr]">
+          <div>
+            <p class="${EYEBROW}">Perguntas frequentes</p>
+            <h2 class="mt-3 text-3xl font-bold tracking-tight text-logo-navy">O que os negócios nos perguntam.</h2>
+            <p class="mt-3 text-slate-600">Tem outra dúvida? Escreva-nos pelo WhatsApp, por telefone ou por email.</p>
+            <a href="${whatsapp}" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-logo-orange hover:text-logo-orange-dark">${icon('chat', 'h-5 w-5')} Perguntar pelo WhatsApp</a>
+          </div>
+          <div class="space-y-3">
+            ${join(content.faq, question)}
+          </div>
+        </div>
+      </section>
+
+      <section id="contacto" class="scroll-mt-16 px-5 py-20 sm:px-8">
         <div class="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-br from-logo-navy to-logo-ink px-6 py-14 text-center text-white sm:px-12">
           ${SWOOSH}
           <div class="relative">
@@ -200,10 +269,36 @@ export function render(content) {
       </section>
     </main>
 
-    <footer class="border-t border-slate-200">
-      <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-8 text-sm text-slate-500 sm:flex-row sm:px-8">
-        <span>© Multicore ERP · Fotografias: Pexels</span>
-        <a href="/app/" class="font-medium text-logo-navy hover:text-logo-orange">Entrar no sistema</a>
+    <footer class="bg-logo-ink text-slate-400">
+      <div class="mx-auto grid max-w-6xl gap-10 px-5 py-14 text-sm sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          ${BRAND}
+          <p class="mt-4 max-w-xs leading-relaxed">Vendas, stock, tesouraria, contabilidade e recursos humanos num só sistema, feito para negócios em Moçambique.</p>
+        </div>
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-[0.18em] text-white">Produto</h2>
+          <ul class="mt-4 space-y-2.5">
+            <li><a href="#como-funciona" class="hover:text-white">Como funciona</a></li>
+            <li><a href="#modulos" class="hover:text-white">Módulos</a></li>
+            <li><a href="#seguranca" class="hover:text-white">Segurança</a></li>
+            <li><a href="#perguntas" class="hover:text-white">Perguntas frequentes</a></li>
+            <li><a href="/app/" class="hover:text-white">Entrar no sistema</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-[0.18em] text-white">Contacto</h2>
+          <ul class="mt-4 space-y-2.5">
+            <li><a href="${whatsapp}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 hover:text-white">${icon('chat', 'h-4 w-4 text-logo-orange')} WhatsApp</a></li>
+            <li><a href="${phone}" class="inline-flex items-center gap-2 hover:text-white">${icon('phone', 'h-4 w-4 text-logo-orange')} ${escape(contact.phoneDisplay)}</a></li>
+            <li><a href="${mail}" class="inline-flex items-center gap-2 break-all hover:text-white">${icon('mail', 'h-4 w-4 shrink-0 text-logo-orange')} ${escape(contact.email)}</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-white/10">
+        <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 py-5 text-xs sm:flex-row sm:px-8">
+          <span>© Multicore ERP</span>
+          <span>Fotografias: Pexels</span>
+        </div>
       </div>
     </footer>
 

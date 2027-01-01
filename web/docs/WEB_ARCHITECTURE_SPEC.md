@@ -80,6 +80,7 @@ index.html                 GERADO — nunca editar à mão
 src/landing/main.ts        liga o comportamento aos elementos
 src/landing/typewriter.ts  máquina de escrever do título
 src/landing/scrollButtons.ts  botões flutuantes de subir e descer
+src/landing/attention.ts   barra fixa ao descer, luz do título que segue o rato, sequência «Uma venda. Tudo actualizado.»
 src/landing/landing.css    estilos, com Tailwind próprio (tailwind.landing.config.js)
 public/landing/*.webp      capturas do sistema e fotografias (Pexels, licença gratuita para uso comercial)
 ```
@@ -100,7 +101,9 @@ public/landing/*.webp      capturas do sistema e fotografias (Pexels, licença g
   `#modulos`) é em português de Moçambique.
 - **§6.6 Conteúdo verdadeiro.** Só funcionalidades que existem hoje em produção; sem clientes, testemunhos ou números
   inventados. Os pagamentos móveis (M-Pesa, e-Mola) ficam de fora até estarem activos.
-- **§6.7 Movimento.** Animações só em CSS ou no `main.ts`; com `prefers-reduced-motion` não há animações.
+- **§6.7 Movimento.** Animações só em CSS ou no `main.ts`; com `prefers-reduced-motion` não há animações. Cada efeito
+  é opcional: sem o script a página mostra o mesmo conteúdo, parado e todo visível (a sequência «Como funciona»
+  aparece já completa e a faixa de sectores fica estática).
 
 ## §7 Gravações sem rede — NET-01
 

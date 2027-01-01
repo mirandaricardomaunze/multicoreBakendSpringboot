@@ -1,5 +1,6 @@
 // Public page entry point (docs/WEB_ARCHITECTURE_SPEC.md §6): wires the page behaviour to its elements.
 // Decoupled from the application: imports only files in src/landing, no dependencies, no network requests.
+import { startFlow, startHeroGlow, startStickyBar } from './attention'
 import { startScrollButtons } from './scrollButtons'
 import { startTypewriter } from './typewriter'
 
@@ -11,3 +12,13 @@ if (phrases && !reducedMotion) startTypewriter(phrases, phrases.nextElementSibli
 const up = document.getElementById('scroll-up')
 const down = document.getElementById('scroll-down')
 if (up && down) startScrollButtons(up, down, reducedMotion ? 'auto' : 'smooth')
+
+const hero = document.querySelector<HTMLElement>('header')
+const bar = document.getElementById('sticky-bar')
+if (hero && bar) startStickyBar(bar, hero)
+
+const glow = document.getElementById('hero-glow')
+if (hero && glow && !reducedMotion) startHeroGlow(glow, hero)
+
+const flow = document.getElementById('como-funciona')
+if (flow && !reducedMotion) startFlow(flow)

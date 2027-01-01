@@ -49,3 +49,49 @@ html, body { overflow-x: clip; }
   .scene:hover .tilted, .scene-right:hover .tilted-right { transform: none; }
   .floating { transition: none; }
 }
+
+/* Reading progress along the top edge (browsers without scroll timelines do not show it). */
+.read-progress { transform: scaleX(0); }
+@supports (animation-timeline: scroll()) {
+  @keyframes grow-x { to { transform: scaleX(1); } }
+  .read-progress { animation: grow-x linear both; animation-timeline: scroll(root); }
+}
+
+/* Compact top bar, shown by the script once the hero has scrolled away. */
+.sticky-bar { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.35s; }
+.sticky-bar.bar-hidden { transform: translateY(-110%); opacity: 0; pointer-events: none; }
+
+/* Hero light that follows the pointer (set by the script through --x and --y). */
+.hero-glow { background: radial-gradient(600px circle at var(--x, 70%) var(--y, 30%), rgb(244 114 22 / 0.16), transparent 60%); transition: background 0.2s; }
+
+/* Sector strip scrolling sideways without end: two copies, the second hidden from screen readers. */
+@keyframes marquee { to { transform: translateX(-100%); } }
+.marquee-track { animation: marquee 38s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+/* "One sale, everything updated": the sale card pulses, then each target lights up in turn. Without the script
+   (or with reduced motion) everything is shown lit. */
+.flow-target { transition: background-color 0.5s, box-shadow 0.5s, transform 0.5s; }
+.flow-done { transition: opacity 0.4s, transform 0.4s; }
+.flow-wire { position: absolute; left: -1.5rem; top: 50%; width: 1.5rem; height: 2px; background: linear-gradient(90deg, transparent, #f47216); opacity: 0.6; }
+@media (max-width: 1023px) { .flow-wire { display: none; } }
+.flow-armed .flow-target { opacity: 0.45; }
+.flow-armed .flow-done { opacity: 0; transform: scale(0.4); }
+.flow-live .flow-target { animation: light-up 0.6s ease-out both; animation-delay: calc(0.45s + var(--i) * 0.45s); }
+.flow-live .flow-done { animation: pop-in 0.4s ease-out both; animation-delay: calc(0.75s + var(--i) * 0.45s); }
+.flow-live .flow-pay { animation: pay-pulse 1.2s ease-out 0.1s both; }
+@keyframes light-up {
+  from { opacity: 0.45; transform: translateX(-10px); }
+  60% { background-color: rgb(244 114 22 / 0.16); box-shadow: 0 0 0 1px rgb(244 114 22 / 0.5), 0 12px 32px -12px rgb(244 114 22 / 0.6); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop-in { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes pay-pulse { 0% { box-shadow: 0 0 0 0 rgb(16 185 129 / 0.7); } 100% { box-shadow: 0 0 0 18px rgb(16 185 129 / 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .read-progress, .marquee-track, .flow-live .flow-target, .flow-live .flow-done, .flow-live .flow-pay { animation: none !important; }
+  .hero-glow, .sticky-bar { transition: none; }
+  .marquee { flex-wrap: wrap; justify-content: center; row-gap: 0.75rem; }
+  .marquee-track { flex-wrap: wrap; justify-content: center; row-gap: 0.75rem; }
+  .marquee-track + .marquee-track { display: none; }
+}
