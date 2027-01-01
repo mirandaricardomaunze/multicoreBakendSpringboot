@@ -45,7 +45,8 @@ final class CommercialOrdersView {
         owner.orderLinesTableModel = new DefaultTableModel(lineCols, 0) {
             @Override
             public boolean isCellEditable(int r, int c) {
-                return owner.orderGridEditable && (c <= 3 || c == 9 || c == 10);
+                // Only a manager discounts an order (decision 2027-01-01): a seller's "Desc. %" stays read-only.
+                return owner.orderGridEditable && (c <= 3 || c == 10 || (c == 9 && mz.multicore.erp.desktop.session.SignedInUser.canChangeRecords()));
             }
         };
         owner.orderLinesTable = new JTable(owner.orderLinesTableModel);

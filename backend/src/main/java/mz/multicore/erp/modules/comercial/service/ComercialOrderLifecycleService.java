@@ -184,6 +184,10 @@ public class ComercialOrderLifecycleService {
                 throw new BusinessRuleException("A quantidade da linha deve ser positiva.");
             }
             BigDecimal discount = DiscountPercent.require(request.discountPercentage());
+            // Decision 2027-01-01: a manager gives the discounts on an order; a seller sells at the list price.
+            if (discount.signum() > 0 && !PermissionGuard.mayApproveOrders()) {
+                throw new BusinessRuleException("Só um Gestor pode dar desconto numa encomenda. Registe-a sem desconto e peça-o ao Gestor.");
+            }
             Product product = productRepository.findByIdAndCompaniesId(request.productId(), companyId)
                     .orElseThrow(() -> new BusinessRuleException("Produto não encontrado ID: " + request.productId()));
             BigDecimal unitPrice = PriceResolutionService.unitPrice(priceResolver, pricing, product, request.quantity());

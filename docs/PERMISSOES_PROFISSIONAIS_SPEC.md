@@ -183,6 +183,8 @@ Decisões por omissão desta SPEC (o responsável pode alterá-las antes de o go
   - O Vendedor continua sem anular faturas, sem notas de crédito ou débito, sem recibos, sem compras e sem mexer no
     stock directamente (entradas, ajustes, movimentos). No ecrã vê as Guias e, em Stock, só os Níveis e as
     Transferências.
+- **Desconto nas encomendas (2027-01-01):** só o Gestor dá desconto numa encomenda ou pedido; o vendedor regista-a ao
+  preço de tabela ("Só um Gestor pode dar desconto numa encomenda."). Teste: `onlyAManagerDiscountsAnOrder`.
 - **Limites de aprovação por empresa (2027-01-01):** o limite automático e o do Gestor do motor de aprovações são da
   empresa (`approval_limits`, V192; Configurações › Limites de Aprovação, na web e no desktop). Sem limites gravados
   valem os de base: 50 000 MT e 250 000 MT. Valem para as encomendas e para as faturas de quem não pode aprovar faturas.

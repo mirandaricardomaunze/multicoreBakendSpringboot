@@ -133,8 +133,10 @@ export const toInvoiceLines = (lines: DraftLine[], products: ProductDTO[]) => li
 });
 
 /** Grelha de itens com pesquisa de artigos e leitura de código de barras (ProductSearchComboBox + BarcodeScanField). */
-export function LineItemsEditor({ lines, onChange, products, showSerial = true, showWeights = false, disabled, title = 'Itens' }: {
-  lines: DraftLine[]; onChange: (l: DraftLine[]) => void; products: ProductDTO[]; showSerial?: boolean; showWeights?: boolean; disabled?: boolean; title?: string;
+export function LineItemsEditor({ lines, onChange, products, showSerial = true, showWeights = false, disabled, discountLocked = false, title = 'Itens' }: {
+  lines: DraftLine[]; onChange: (l: DraftLine[]) => void; products: ProductDTO[]; showSerial?: boolean; showWeights?: boolean; disabled?: boolean;
+  /** The discount is read-only (a seller's order: only a manager discounts it, decision 2027-01-01). */
+  discountLocked?: boolean; title?: string;
 }) {
   const [lookup, setLookup] = useState(false);
   const [barcode, setBarcode] = useState('');
@@ -228,7 +230,7 @@ export function LineItemsEditor({ lines, onChange, products, showSerial = true, 
                   {showWeights && <td className="px-2 py-1.5 text-muted">{fmtNumber(f.weight)}</td>}
                   <td className="whitespace-nowrap px-2 py-1.5">{fmtMoney(f.price)}</td>
                   <td className="px-2 py-1.5">{Math.round(f.rate * 100)}%</td>
-                  <td className="w-24 px-2 py-1.5"><Input type="number" min={0} max={100} step="any" disabled={disabled} value={l.discountPercentage} onChange={(e) => set(l.key, { discountPercentage: discountInput(e.target.value) })} /></td>
+                  <td className="w-24 px-2 py-1.5"><Input type="number" min={0} max={100} step="any" disabled={disabled || discountLocked} title={discountLocked ? 'Só um Gestor dá desconto numa encomenda' : undefined} value={l.discountPercentage} onChange={(e) => set(l.key, { discountPercentage: discountInput(e.target.value) })} /></td>
                   {showSerial && <td className="w-32 px-2 py-1.5"><Input disabled={disabled} value={l.serialNumber} onChange={(e) => set(l.key, { serialNumber: e.target.value })} /></td>}
                   <td className="whitespace-nowrap px-2 py-1.5 text-right font-medium">{fmtMoney(f.total)}</td>
                   <td className="px-2 py-1.5 text-right">

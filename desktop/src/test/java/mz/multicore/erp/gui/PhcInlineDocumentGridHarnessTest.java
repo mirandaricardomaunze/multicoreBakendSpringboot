@@ -19,7 +19,7 @@ class PhcInlineDocumentGridHarnessTest {
     void phc01_encomendaClienteEditaCelulasSemFormularioDeLinha() throws Exception {
         String view = gui("CommercialOrdersView.java");
         String actions = gui("CommercialOrderEditorActions.java");
-        assertThat(view).contains("owner.orderGridEditable && (c <= 3 || c == 9 || c == 10)")
+        assertThat(view).contains("owner.orderGridEditable && (c <= 3 || c == 10 || (c == 9 && mz.multicore.erp.desktop.session.SignedInUser.canChangeRecords()))")
                 .contains("ProductSearchComboBox.createTableCellEditor(owner.orderProductCombo)")
                 .contains("Adicionar linha", "Edição directa na grelha")
                 .doesNotContain("editItemBtn");

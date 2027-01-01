@@ -40,7 +40,7 @@ class OrderEditorHarnessTest {
         String actions = gui("CommercialOrderEditorActions.java");
 
         assertThat(view).contains("Adicionar linha", "Remover item")
-                .contains("owner.orderGridEditable && (c <= 3 || c == 9 || c == 10)")
+                .contains("owner.orderGridEditable && (c <= 3 || c == 10 || (c == 9 && mz.multicore.erp.desktop.session.SignedInUser.canChangeRecords()))")
                 .contains("UIHelper.tableCardTop(\"Itens da Encomenda\"")
                 .doesNotContain("editItemBtn");
         assertThat(panel).contains("void addDraftOrderLine()")
