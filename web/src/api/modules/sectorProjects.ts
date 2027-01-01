@@ -9,6 +9,8 @@ export const sectorProjectsApi = {
   save: (req: SaveCustomerProjectRequest) => http.put<CustomerProjectDTO>('/api/projects', req),
   attach: (projectId: number, orderId: number) =>
     http.put<CustomerProjectDTO>(`/api/projects/${projectId}/orders/${orderId}`, undefined, { query: { companyId: companyId() } }),
-  projectOfOrder: (orderId: number) => http.get<CustomerProjectDTO>(`/api/projects/orders/${orderId}`, { query: { companyId: companyId() } }),
+  /** The order's project, or null when none is linked (the server answers with an empty body). */
+  projectOfOrder: (orderId: number) => http.get<CustomerProjectDTO | undefined>(`/api/projects/orders/${orderId}`, { query: { companyId: companyId() } })
+    .then((project) => project ?? null),
   statement: (projectId: number) => http.get<ProjectStatementDTO>(`/api/projects/${projectId}/statement`, { query: { companyId: companyId() } }),
 };
