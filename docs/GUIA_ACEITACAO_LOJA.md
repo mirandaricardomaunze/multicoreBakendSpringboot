@@ -40,7 +40,7 @@ Os itens marcados com **(C)** são críticos: um ❌ num deles impede a aceitaç
 | ☐ | Leitor de código de barras (C) | No POS (<kbd>F3</kbd>), passar o leitor sobre um produto | O artigo entra no carrinho sozinho, uma só vez |
 | ☐ | Impressora de talões (C) | Finalizar uma venda | Talão alinhado e legível: loja, NUIT, artigos, IVA, total, entregue e troco |
 | ☐ | Impressora A4 | Imprimir uma fatura e uma guia | PDF completo, nada cortado |
-| ☐ | Gaveta de dinheiro | — | **N/A no piloto:** a gaveta ainda não liga ao sistema |
+| ☐ | Gaveta de dinheiro | Configurações › Gaveta deste Posto: escolher a impressora, **Testar Abertura** e gravar. Depois, uma venda a numerário, uma por cartão e uma a numerário sem rede | Abre no teste e nas duas vendas a numerário; não abre na venda por cartão |
 
 **Anotações:** ______________________________________________
 

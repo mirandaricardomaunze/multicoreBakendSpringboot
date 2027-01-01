@@ -2,6 +2,9 @@ package mz.multicore.erp.modules.pos.drawer;
 
 import mz.multicore.erp.desktop.config.DesktopLocalSettings;
 import mz.multicore.erp.desktop.config.DesktopLocalSettings.DrawerSettings;
+import mz.multicore.erp.modules.pos.dto.PosPaymentRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.print.DocFlavor;
 import javax.print.DocPrintJob;
@@ -18,6 +21,8 @@ import java.util.List;
  */
 public final class CashDrawer {
 
+    private static final Logger log = LoggerFactory.getLogger(CashDrawer.class);
+
     private CashDrawer() {
     }
 
@@ -31,20 +36,27 @@ public final class CashDrawer {
         return settings != null && settings.enabled() && settings.hasPrinter() && "CASH".equalsIgnoreCase(paymentMethod);
     }
 
-    /** Opens the drawer in the background after a cash sale; never blocks or fails the sale. */
-    public static void afterSale(String paymentMethod) {
+    /** Whether any of the payments of a finished sale is in cash, so that the drawer should open. */
+    public static boolean opensFor(List<PosPaymentRequest> payments, DrawerSettings settings) {
+        return payments != null && payments.stream().anyMatch(payment -> opensFor(payment.method(), settings));
+    }
+
+    /** Opens the drawer in the background after a cash sale, online or in contingency; never blocks or fails the sale. */
+    public static void afterSale(List<PosPaymentRequest> payments) {
         DrawerSettings settings;
         try {
             settings = DesktopLocalSettings.drawerSettings();
         } catch (RuntimeException unreadable) {
+            log.warn("Não foi possível ler a configuração da gaveta: {}", unreadable.getMessage());
             return;
         }
-        if (!opensFor(paymentMethod, settings)) return;
+        if (!opensFor(payments, settings)) return;
         Thread worker = new Thread(() -> {
             try {
                 open(settings);
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException error) {
                 // A drawer that does not open must never undo or delay a finished sale.
+                log.warn("A gaveta não abriu depois da venda: {}", error.getMessage());
             }
         }, "multicore-cash-drawer");
         worker.setDaemon(true);

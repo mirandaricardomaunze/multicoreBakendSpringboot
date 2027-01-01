@@ -6,6 +6,7 @@ import mz.multicore.erp.gui.pos.suspended.PosSuspendedSale;
 import mz.multicore.erp.gui.pos.suspended.PosSuspendedSaleStore;
 import mz.multicore.erp.modules.comercial.dto.ClientDTO;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
+import mz.multicore.erp.modules.pos.dto.PosPaymentRequest;
 import mz.multicore.erp.modules.pos.dto.TillSessionDTO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,6 +66,22 @@ class PosPrePilotoHarnessTest {
             assertThat(pos.clientSearchField.getText()).isEmpty();
             assertThat(pos.clientCombo.getSelectedIndex()).isEqualTo(1);
             assertThat(pos.creditCheck.isSelected()).isFalse();
+        });
+    }
+
+    @Test
+    @DisplayName("PP-15: Venda em contingência entrega o pagamento à gaveta e limpa o carrinho")
+    void pp15_contingencySaleReachesTheDrawer() throws Exception {
+        onEdt(pos -> {
+            List<PosPaymentRequest> payments = List.of(
+                    new PosPaymentRequest("CASH", BigDecimal.TEN, BigDecimal.TEN, null, null));
+            AtomicReference<List<PosPaymentRequest>> received = new AtomicReference<>();
+            pos.cartItems.add(item(1L, "1"));
+
+            new PosCheckoutCoordinator(pos, received::set).contingencySaleQueued(payments);
+
+            assertThat(received.get()).isEqualTo(payments);
+            assertThat(pos.cartItems).isEmpty();
         });
     }
 

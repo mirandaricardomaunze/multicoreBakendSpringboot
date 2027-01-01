@@ -72,6 +72,7 @@ atender outro cliente a meio de uma venda.
 | PP-12 | Falha ao gravar | Venda continua no carrinho |
 | PP-13 | 10% em 500 MT | Total de 450 MT |
 | PP-14 | Desconto acima de 10% | PIN para o caixa, não para gerente ou administrador |
+| PP-15 | Venda em contingência | Pagamento entregue à gaveta, que abre se for numerário; carrinho limpo |
 
 Testes: `MobilePaymentSimulationOffHarnessTest` (PP-01 a PP-04) e `PosPrePilotoHarnessTest`.
 

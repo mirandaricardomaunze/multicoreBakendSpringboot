@@ -63,7 +63,16 @@ public class DrawerSettingsPanel extends JPanel {
                 pin.getSelectedIndex() == 1 ? 1 : 0);
     }
 
+    /** An enabled drawer without a printer would never open, so it is not saved. */
+    static boolean missingPrinter(DrawerSettings settings) {
+        return settings.enabled() && !settings.hasPrinter();
+    }
+
     private void save() {
+        if (missingPrinter(current())) {
+            ToastManager.show(this, FeedbackType.WARNING, "Escolha primeiro a impressora de talões.");
+            return;
+        }
         try {
             DesktopLocalSettings.saveDrawerSettings(current());
             ToastManager.success(this, enabled.isSelected() ? "Gaveta ligada à impressora " + current().printer() + "." : "Gaveta desligada neste posto.");
