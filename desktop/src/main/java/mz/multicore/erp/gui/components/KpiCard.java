@@ -16,7 +16,7 @@ import java.awt.GridLayout;
 import java.math.BigDecimal;
 
 /**
- * Unified KPI card with a solid colour palette and a consistent 96-pixel height for legibility.
+ * Unified KPI card in its metric's colour (tinted background, icon tile, coloured strip) and a consistent 96-pixel height.
  * {@link #createGrid} lays cards out as a compact strip for screens whose real content is the table below;
  * {@link #createHeroGrid} keeps the full-height cards for dashboards, where the KPI is the content.
  */
@@ -91,7 +91,7 @@ public final class KpiCard {
         titleLabel.setFont(Typography.CAPTION_BOLD);
         titleLabel.setForeground(pal.title);
         titleRow.add(titleLabel, BorderLayout.CENTER);
-        JLabel iconLabel = iconCode == null || iconCode.isBlank() ? null : new JLabel(UIHelper.icon(iconCode, 18, KpiCardPalette.iconTone(pal)));
+        JLabel iconLabel = iconCode == null || iconCode.isBlank() ? null : new JLabel(KpiIconTile.of(iconCode, 14, pal.accent));
         if (iconLabel != null) titleRow.add(iconLabel, BorderLayout.EAST);
 
         card.add(titleRow, BorderLayout.NORTH);
@@ -128,9 +128,9 @@ public final class KpiCard {
         JLabel iconLabel = null;
         if (iconName != null && !iconName.isBlank()) {
             JPanel iconBox = new JPanel(new GridBagLayout());
-            iconBox.setPreferredSize(new Dimension(40, 40));
+            iconBox.setPreferredSize(new Dimension(44, 44));
             iconBox.setOpaque(false);
-            iconBox.add(iconLabel = new JLabel(UIHelper.icon(iconName, 22, KpiCardPalette.iconTone(pal))));
+            iconBox.add(iconLabel = new JLabel(KpiIconTile.of(iconName, 20, pal.accent)));
             card.add(iconBox, BorderLayout.WEST);
         }
 

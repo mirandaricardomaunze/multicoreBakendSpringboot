@@ -71,8 +71,10 @@ public class ModernPanel extends JPanel {
         Color borderColor = customBorder != null
                 ? customBorder
                 : (isGradient ? new Color(255, 255, 255, 20) : UIHelper.BORDER);
-        g2.setColor(borderColor);
-        g2.setStroke(new BasicStroke(1f));
+        // A KPI alert with a value is outlined in its colour (KpiAccent.ALERT).
+        boolean alert = Boolean.TRUE.equals(getClientProperty("kpi.alert")) && getClientProperty("kpi.accent") instanceof Color;
+        g2.setColor(alert ? (Color) getClientProperty("kpi.accent") : borderColor);
+        g2.setStroke(new BasicStroke(alert ? 1.5f : 1f));
         g2.drawRoundRect(0, 0, width - 1, height - 1, cornerRadius, cornerRadius);
 
         g2.dispose();

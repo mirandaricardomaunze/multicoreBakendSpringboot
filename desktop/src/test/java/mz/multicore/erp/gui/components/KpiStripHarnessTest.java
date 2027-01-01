@@ -43,7 +43,8 @@ class KpiStripHarnessTest {
 
         assertThat(card.getPreferredSize().height).isEqualTo(KpiCompactLayout.HEIGHT);
         assertThat(card.getMinimumSize().height).isEqualTo(KpiCompactLayout.HEIGHT);
-        assertThat(KpiCompactLayout.HEIGHT).isLessThanOrEqualTo(KpiCard.STANDARD_CARD_HEIGHT * 6 / 10);
+        // Title, value and note on three lines (2027-01-01): still lower than the dashboard card.
+        assertThat(KpiCompactLayout.HEIGHT).isBetween(76, KpiCard.STANDARD_CARD_HEIGHT - 8);
         assertThat(KpiCompactLayout.isCompact(card)).isTrue();
     }
 
@@ -60,7 +61,7 @@ class KpiStripHarnessTest {
 
         assertThat(contains(card, value)).isTrue();
         assertThat(contains(card, note)).isTrue();
-        assertThat(value.getParent()).as("nota na mesma linha do valor").isSameAs(note.getParent());
+        assertThat(value.getParent()).as("nota numa linha própria, por baixo do valor").isNotSameAs(note.getParent());
         assertThat(value.getFont().getSize()).isLessThanOrEqualTo(17);
     }
 
@@ -119,7 +120,7 @@ class KpiStripHarnessTest {
     }
 
     @Test
-    @DisplayName("KFC-07: um valor grande nunca passa da borda do cartão; a nota cede primeiro")
+    @DisplayName("KFC-07: um valor grande nunca passa da borda do cartão; a nota fica na sua linha")
     void kfc07_largeValueNeverOverflows() {
         JLabel value = new JLabel("0");
         JLabel note = new JLabel("Total valorizado em mercadoria");
@@ -142,7 +143,7 @@ class KpiStripHarnessTest {
             if (note.isVisible() && note.getWidth() > 0) {
                 java.awt.Rectangle noteInCard = javax.swing.SwingUtilities.convertRectangle(note.getParent(), note.getBounds(), card);
                 assertThat(noteInCard.x + noteInCard.width).isLessThanOrEqualTo(innerRight);
-                assertThat(noteInCard.x).as("nota depois do valor").isGreaterThanOrEqualTo(inCard.x + inCard.width);
+                assertThat(noteInCard.y).as("nota por baixo do valor").isGreaterThanOrEqualTo(inCard.y + inCard.height);
             }
         }
     }

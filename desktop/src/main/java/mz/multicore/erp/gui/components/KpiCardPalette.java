@@ -9,10 +9,20 @@ public final class KpiCardPalette {
 
     private KpiCardPalette() {}
 
-    /** Theme background and normal text: the metric colour stays only on the strip and the icon. */
+    /**
+     * Each card in its metric colour (owner's request 2027-01-01, spec KFC-08): the theme background tinted with it, a
+     * border and title in the same colour; value and note keep the theme text for contrast. High Contrast keeps the
+     * plain theme card, where tints read as noise.
+     */
     private static KpiPalette card(Color accent) {
-        return new KpiPalette(UIHelper.BG_CARD, UIHelper.BORDER, UIHelper.TEXT_MUTED,
-                UIHelper.TEXT_LIGHT, UIHelper.TEXT_MUTED, accent);
+        if (UIHelper.isHighContrast()) {
+            return new KpiPalette(UIHelper.BG_CARD, UIHelper.BORDER, UIHelper.TEXT_MUTED, UIHelper.TEXT_LIGHT, UIHelper.TEXT_MUTED, accent);
+        }
+        boolean light = UIHelper.isLight();
+        Color bg = UIHelper.blendColors(UIHelper.BG_CARD, accent, light ? 0.07f : 0.13f);
+        Color border = UIHelper.blendColors(UIHelper.BORDER, accent, light ? 0.40f : 0.35f);
+        Color title = light ? UIHelper.blendColors(accent, Color.BLACK, 0.18f) : UIHelper.blendColors(accent, Color.WHITE, 0.15f);
+        return new KpiPalette(bg, border, title, UIHelper.TEXT_LIGHT, UIHelper.TEXT_MUTED, accent);
     }
 
     static boolean isAlert(KpiPalette palette) {

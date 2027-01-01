@@ -27,6 +27,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -126,21 +127,23 @@ class UiPrecisionHarnessTest {
         assertEquals(LocalDate.of(2027, 1, 31), BatchDisplay.expiry(LocalDate.of(2027, 1, 31)));
     }
 
-    @Test // UP-10
-    void cartaoUsaFundoDoTemaEFaixaDaMetrica() {
+    @Test // UP-10 (KFC-08, 2027-01-01)
+    void cartaoTemACorDaSuaMetrica() {
+        Assumptions.assumeFalse(UIHelper.isHighContrast());
         ModernPanel card = KpiCard.createCard("Vendas", "12.500,00 MT", "Hoje", "fas-coins", UIHelper.ACCENT_BLUE);
-        assertEquals(UIHelper.BG_CARD, card.getBackground());
-        // KFC-08: a metric without an alert carries no colour of its own (the blue was just decoration).
-        assertEquals(KpiCard.slatePalette(UIHelper.isLight()).accent, card.getClientProperty("kpi.accent"));
+        Color blue = KpiCard.resolvePalette(UIHelper.ACCENT_BLUE).accent;
+        assertNotEquals(UIHelper.BG_CARD, card.getBackground(), "fundo tingido com a cor da métrica");
+        assertEquals(blue, card.getClientProperty("kpi.accent"), "faixa na cor da métrica");
+        assertNull(card.getClientProperty(KpiAccent.ALERT), "sem alerta, sem contorno");
     }
 
     @Test // UP-11, UP-12
-    void alertaSoTemCorQuandoHaValor() {
+    void alertaSoTemContornoQuandoHaValor() {
         JLabel value = new JLabel("0 Artigos");
         ModernPanel card = KpiCard.createCard("Alertas", value, "Stock baixo", "fas-exclamation-triangle", UIHelper.REJECTED_RED);
-        Color neutral = KpiCard.slatePalette(UIHelper.isLight()).accent;
-        assertEquals(neutral, card.getClientProperty("kpi.accent"));
+        assertNull(card.getClientProperty(KpiAccent.ALERT), "alerta a zero sem contorno");
         value.setText("3 Artigos");
+        assertEquals(Boolean.TRUE, card.getClientProperty(KpiAccent.ALERT));
         assertEquals(KpiCard.redPalette(UIHelper.isLight()).accent, card.getClientProperty("kpi.accent"));
     }
 
@@ -153,8 +156,7 @@ class UiPrecisionHarnessTest {
         JLabel value = new JLabel("0 Artigos");
         ModernPanel alerts = KpiCard.createCard("Alertas", value, "Stock baixo", "fas-exclamation-triangle", UIHelper.REJECTED_RED);
         Color red = KpiCard.redPalette(UIHelper.isLight()).accent;
-        assertEquals(red, alerts.getClientProperty(KpiAccent.ICON_ACCENT), "ícone com cor mesmo a zero; o aviso é a faixa");
-        assertEquals(KpiCard.slatePalette(UIHelper.isLight()).accent, alerts.getClientProperty("kpi.accent"));
+        assertEquals(red, alerts.getClientProperty(KpiAccent.ICON_ACCENT), "ícone com cor mesmo a zero; o aviso é o contorno");
         value.setText("3 Artigos");
         assertEquals(red, alerts.getClientProperty(KpiAccent.ICON_ACCENT));
     }
