@@ -413,7 +413,7 @@ export const RULES = [
     },
   },
   {
-    id: 'UI-13', spec: UI, title: 'Campo de data com rótulo (sem rótulo aparece em branco no telemóvel)',
+    id: 'UI-14', spec: UI, title: 'Campo de data com rótulo (sem rótulo aparece em branco no telemóvel)',
     check({ files, report }) {
       for (const f of files) {
         if (!f.rel.endsWith('.tsx')) continue;

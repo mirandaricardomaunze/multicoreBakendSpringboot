@@ -145,16 +145,16 @@
     .btn-xs { height: var(--control-h); padding-left: 0.75rem; padding-right: 0.75rem; font-size: 13px; }
     .btn-xs.btn-icon { width: var(--control-h); padding-left: 0; padding-right: 0; }
   }
-  /* Telemóvel (WEB_UI_CONSISTENCY_SPEC §5, 2027-01-01): numa linha que quebra, botões e menus com texto dividem a
-     linha por igual com os campos (dois por linha, ou a linha inteira quando o texto é longo), em vez de cada um ter a
-     largura do seu texto. Um grupo de botões dentro da linha ocupa a linha inteira e quebra também. Nenhum botão passa
-     da largura do ecrã: o texto longo termina em "…". Botões só com ícone ficam quadrados. */
+  /* Phone (WEB_UI_CONSISTENCY_SPEC §5, 2027-01-01): in a wrapping row, buttons and menus with text split the row evenly
+     with the fields (two per row, or the whole row when the text is long) instead of each taking its text's width.
+     A group of buttons inside the row takes the whole row and wraps too. No button is wider than the screen: long
+     text ends in an ellipsis. Icon-only buttons stay square. */
   @media (max-width: 639px) {
     :where(.flex-wrap:not(.btn-collapse)) > button:not(.btn-icon),
     :where(.flex-wrap.btn-collapse) > button:not(.btn-icon):not(:has(> .btn-label)),
     :where(.flex-wrap, .grid) > div:not([role]):not(:has(.field, table, ul)):has(> button:not(.btn-icon) ~ button:not(.btn-icon)) > button:not(.btn-icon) { flex: 1 1 9rem; min-width: 0; }
     :where(.flex-wrap, .grid) > div:not([role]):not(:has(.field, table, ul)):has(> button:not(.btn-icon) ~ button:not(.btn-icon)) { flex: 1 1 100%; grid-column: 1 / -1; display: flex; flex-wrap: wrap; margin-left: 0; }
-    /* Grupo de campos lado a lado (Mês + Ano, De + Até) dentro da linha: ocupa a linha e divide-a por igual. */
+    /* A group of fields side by side (month + year, from + to) inside the row takes the row and splits it evenly. */
     :where(.flex-wrap, .grid) > div.flex:has(> div > .field) { flex: 1 1 100%; grid-column: 1 / -1; }
     :where(.flex-wrap, .grid) > div.flex:has(> div > .field) > div:has(> .field) { flex: 1 1 0; min-width: 0; width: auto; }
     button { max-width: 100%; }

@@ -69,7 +69,7 @@ export default function PlanoProducaoPage() {
 
       <Card className="mb-4">
         <FilterBar>
-          {/* Dia: setas, data e "Hoje" numa só linha que ocupa a largura toda no telemóvel. */}
+          {/* Day stepper: arrows, date and "Hoje" on one line that takes the full width on a phone. */}
           <div className="col-span-2 flex items-end gap-2">
             <Button variant="outline" icon={<HiChevronLeft />} title="Dia anterior" onClick={() => setDate(shift(date, -1))} />
             <Input label="Dia" type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} containerClassName="min-w-0 flex-1 sm:w-44 sm:flex-none" />

@@ -72,7 +72,7 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
   botão passa da largura do ecrã (texto longo termina em "…"). Nas barras das tabelas e da `FilterBar` os botões
   mantêm o texto; só os cabeçalhos da página, dos cartões e das secções ficam só com ícones. O agente de browser
   acusa controlos fora do ecrã e alturas diferentes na mesma linha.
-- **UI-13** Campo de data sempre com rótulo: sem ele, o Android mostra-o vazio (células de grelhas de edição à parte).
+- **UI-14** Campo de data sempre com rótulo: sem ele, o Android mostra-o vazio (células de grelhas de edição à parte).
 - Diálogos: folha inferior no telemóvel, botões sempre visíveis no rodapé.
 - Barra de cobrança do POS ("Finalizar Venda"): abaixo de `lg` o catálogo fica por cima do carrinho, por isso a barra
   é `fixed` no fundo do ecrã (não `sticky`: presa ao cartão do carrinho, saía do ecrã ao ver o catálogo) e mostra o
@@ -97,6 +97,14 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
 - Tamanhos iguais no telemóvel e tablet: abaixo de 1024px (ou em ecrã táctil) os botões `xs` ganham a altura dos
   campos (`--control-h`), para botões, selects e inputs de uma barra ficarem do mesmo tamanho; `DateRangeFields`
   divide a linha em partes iguais no telemóvel.
+
+## §7 Cartões de indicadores (KpiCard, pedido do dono 2027-01-01)
+- Cada cartão tem a cor da sua métrica: fundo suave (gradiente da cor para a superfície), ícone em bloco sólido da cor
+  com ícone branco, rótulo e faixa lateral na mesma cor; no tema escuro o fundo é a cor a 12%. Um alerta com valor
+  (vermelho, âmbar, laranja) ganha ainda um contorno da cor. Substitui, na web, a faixa cinzenta fora dos alertas
+  (KFC-08 do desktop).
+- Altura para os dados caberem inteiros: mínimo 84 px (painel 104 px); rótulo e dica até duas linhas, valor nunca
+  cortado (passa à linha seguinte). No telemóvel o ícone fica por cima do texto, para o valor ter a largura toda.
 
 ## §8 Detalhes de um registo
 - "Ver detalhes" (menu Acções ou duplo clique) abre a **ficha de detalhes** — a da página, quando ela tem a sua
