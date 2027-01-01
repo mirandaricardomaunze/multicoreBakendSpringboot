@@ -51,7 +51,7 @@ export function PageHeader({ title, subtitle, actions, icon, color }: { title: R
           {subtitle && <p className="truncate text-xs text-muted [@media(max-height:700px)]:hidden">{subtitle}</p>}
         </div>
       </div>
-      {actions && <div className="btn-collapse -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5 sm:mx-0 sm:flex-wrap sm:justify-end sm:overflow-visible sm:px-0 sm:pb-0">{actions}</div>}
+      {actions && <div className="btn-collapse flex flex-wrap items-center gap-2 sm:justify-end">{actions}</div>}
     </div>
   );
 }

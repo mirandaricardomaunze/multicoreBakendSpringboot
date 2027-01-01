@@ -105,6 +105,27 @@ export function KpiCard({ label, value, hint, icon, tone = 'blue', alert, onClic
     </Tag>
   );
 }
+/**
+ * Small KPI for a busy screen (POS, owner's request 2027-01-01): label and value in the metric's colour on one small
+ * tile, several side by side even on a phone. Same colours as KpiCard.
+ */
+export function KpiMini({ label, value, tone = 'blue', icon, title }: { label: ReactNode; value: ReactNode; tone?: Tone | string; icon?: ReactNode; title?: string }) {
+  const k = KPI_SKIN[toneOf(tone)];
+  return (
+    <div title={title} className={cn('card relative min-w-0 overflow-hidden py-2 pl-3 pr-2', k.card)}>
+      <span className={cn('absolute inset-y-0 left-0 w-1', k.bar)} />
+      <div className={cn('flex items-center gap-1 truncate text-[10px] font-bold uppercase tracking-wide', k.label)}>
+        {icon && <span className="shrink-0 [&>svg]:h-3.5 [&>svg]:w-3.5">{icon}</span>}<span className="truncate">{label}</span>
+      </div>
+      <div className="truncate text-[15px] font-bold leading-tight tabular text-fg sm:text-base" title={typeof value === 'string' ? value : undefined}>{value}</div>
+    </div>
+  );
+}
+/** Row of KpiMini: always side by side, even on a phone (they are small on purpose). */
+export function KpiMiniRow({ children }: { children: ReactNode }) {
+  const n = Children.toArray(children).filter(isValidElement).length;
+  return <div className={cn('mb-3 grid gap-2', n <= 2 ? 'grid-cols-2' : n === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4')}>{children}</div>;
+}
 function isZero(v: ReactNode) {
   if (typeof v === 'number') return v === 0;
   if (typeof v === 'string') return /^[\s0,.\-—MT%]*$/.test(v) && !/[1-9]/.test(v);
