@@ -19,7 +19,7 @@ import { fmtDateTime, fmtMoney } from '@/lib/format';
 import { statusLabel } from '@/lib/labels';
 import type { InvoiceDTO } from '@/contracts/generated';
 import {
-  ChoiceDialog, LineItemsEditor, blankToNull, docRef, clientOptions, draftTotals, effectiveClientId, openPdf,
+  ChoiceDialog, LineItemsEditor, blankToNull, docRef, clientOptions, draftTotals, effectiveClientId, openPdf, pendingInvoiceMessage,
   toInvoiceLines, useIsManager, useSensitivePrint, validateLines, type CommercialLookups, type DraftLine,
 } from './shared';
 import { BillOrderModal } from './OrderDialogs';
@@ -183,9 +183,9 @@ function InvoiceEditor({ lookups, onClose }: { lookups: CommercialLookups; onClo
   }, {
     invalidate: [['comercial', 'invoices']],
     onSuccess: (created) => {
-      if (created.status === 'PENDING_DISCOUNT_APPROVAL') {
-        toastWarning(`${docRef('Fatura', created.invoiceNumber)} emitida com desconto superior a 10%. Aguarda aprovação (${fmtMoney(created.totalAmount)}).`, 6000);
-      } else toast.success(`${docRef('Fatura', created.invoiceNumber)} emitida · ${fmtMoney(created.totalAmount)}.`);
+      const pending = pendingInvoiceMessage(created);
+      if (pending) toastWarning(pending, 6000);
+      else toast.success(`${docRef('Fatura', created.invoiceNumber)} emitida · ${fmtMoney(created.totalAmount)}.`);
       onClose();
     },
   });

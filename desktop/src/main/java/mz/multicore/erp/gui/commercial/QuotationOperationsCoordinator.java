@@ -99,7 +99,9 @@ final class QuotationOperationsCoordinator {
 
         UIHelper.runWithProgress(owner, "A converter em fatura…", () -> apiClient.convertQuotationToInvoice(id),
                 invoice -> {
-                    owner.showSuccess("Cotação " + number + " convertida na fatura " + invoice.invoiceNumber()
+                    String pending = PendingInvoiceNotice.of(invoice);
+                    owner.showSuccess(pending != null ? "Cotação " + number + " convertida. " + pending
+                            : "Cotação " + number + " convertida na fatura " + invoice.invoiceNumber()
                             + "; total " + DisplayNumbers.money(invoice.totalAmount()) + " MT.");
                     owner.refresh();
                     if (ordersRefresh != null) ordersRefresh.run();

@@ -394,3 +394,14 @@ export const paymentMethodLabel = (c?: string | null) => PAYMENT_METHODS.find((m
 
 /** "Fatura FT-2026/7" — ou só "Fatura" quando o número ainda não foi atribuído (documento à espera de aprovação). */
 export const docRef = (kind: string, number?: string | null) => (number ? `${kind} ${number}` : kind);
+
+/**
+ * What to tell the user when the invoice just created waits for an approver (a discount above 10%, or a seller's total
+ * above the company's automatic limit): it has no number yet and moves no stock. Null when it was issued at once.
+ */
+export function pendingInvoiceMessage(invoice: { status?: string | null; totalAmount?: number | null }): string | null {
+  const after = `Só recebe número e sai do stock depois de aprovada (${fmtMoney(invoice.totalAmount)}).`;
+  if (invoice.status === 'PENDING_DISCOUNT_APPROVAL') return `Fatura com desconto superior a 10%: aguarda a aprovação de um Gestor. ${after}`;
+  if (invoice.status === 'PENDING_APPROVAL') return `Fatura acima do limite de aprovação automática: aguarda aprovação. ${after}`;
+  return null;
+}

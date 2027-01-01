@@ -13,7 +13,6 @@ import mz.multicore.erp.modules.comercial.dto.ClientDTO;
 import mz.multicore.erp.modules.comercial.dto.CreateInvoiceLineRequest;
 import mz.multicore.erp.modules.comercial.dto.CreateInvoiceRequest;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
-import mz.multicore.erp.modules.comercial.model.InvoiceStatus;
 import mz.multicore.erp.modules.inventory.dto.WarehouseDTO;
 
 import javax.swing.SwingUtilities;
@@ -387,10 +386,9 @@ final class CommercialInvoiceDraftActions {
                 panel.setLastCreatedInvoice(created);
                 mz.multicore.erp.gui.sector.AdvanceReminder.afterInvoice(panel, created);
                 resetInvoiceDraft(panel);
-                if (created.status() == InvoiceStatus.PENDING_DISCOUNT_APPROVAL) {
-                    panel.showCommercialNotice(FeedbackType.WARNING, "Fatura aguarda aprovação",
-                            "Fatura " + created.invoiceNumber() + " emitida com desconto superior a 10%. Valor: "
-                                    + DisplayNumbers.money(created.totalAmount()) + " MT.");
+                String pending = mz.multicore.erp.gui.commercial.PendingInvoiceNotice.of(created);
+                if (pending != null) {
+                    panel.showCommercialNotice(FeedbackType.WARNING, "Fatura aguarda aprovação", pending);
                 } else {
                     ToastManager.success(panel, "Fatura " + created.invoiceNumber() + " emitida · " + DisplayNumbers.money(created.totalAmount()) + " MT.");
                 }
