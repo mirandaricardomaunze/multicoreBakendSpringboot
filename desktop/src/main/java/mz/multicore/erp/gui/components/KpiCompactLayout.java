@@ -16,12 +16,13 @@ import java.util.Locale;
 import java.util.function.IntSupplier;
 
 /**
- * Compact KPI tile: title above the value, note beside the value, small icon on the left.
+ * Compact KPI tile: title, value and note on three lines, so the note is never hidden by a long value (owner's request
+ * 2027-01-01); icon tile on the left.
  * Reuses the labels the card factory created, so screens keep updating them with setText.
  */
 final class KpiCompactLayout {
 
-    static final int HEIGHT = 56;
+    static final int HEIGHT = 80;
     private static final int ICON_SIZE = 16;
     private static final String PARTS = "kpi.parts";
     private static final String COMPACT = "kpi.compact";
@@ -43,14 +44,15 @@ final class KpiCompactLayout {
     static void apply(ModernPanel card) {
         if (!(card.getClientProperty(PARTS) instanceof Parts parts) || isCompact(card)) return;
         card.removeAll();
-        card.setLayout(new BorderLayout(10, 0));
-        card.setBorder(new EmptyBorder(Spacing.XS, Spacing.LG, Spacing.XS, Spacing.MD));
+        card.setLayout(new BorderLayout(12, 0));
+        card.setBorder(new EmptyBorder(Spacing.SM, Spacing.LG, Spacing.SM, Spacing.MD));
         card.setPreferredSize(new Dimension(card.getPreferredSize().width, HEIGHT));
         card.setMinimumSize(new Dimension(KpiCard.STANDARD_CARD_MIN_WIDTH, HEIGHT));
 
         if (parts.icon() != null && parts.iconCode() != null) {
             Color accent = card.getClientProperty(KpiAccent.ICON_ACCENT) instanceof Color c ? c : parts.title().getForeground();
-            parts.icon().setIcon(UIHelper.icon(parts.iconCode(), ICON_SIZE, accent));
+            Color tile = card.getClientProperty("kpi.accent") instanceof Color c ? c : accent;
+            parts.icon().setIcon(KpiIconTile.of(parts.iconCode(), ICON_SIZE, tile));
             card.add(parts.icon(), BorderLayout.WEST);
         }
 
@@ -60,6 +62,12 @@ final class KpiCompactLayout {
         resize(parts.title(), Typography.CAPTION_BOLD);
         text.add(parts.title(), BorderLayout.NORTH);
         text.add(valueRow(parts), BorderLayout.CENTER);
+        if (parts.note() != null) {
+            JLabel note = parts.note();
+            note.putClientProperty(KpiTextFit.FIT_AVAILABLE, (IntSupplier) note::getWidth);
+            resize(note, Typography.CAPTION);
+            text.add(note, BorderLayout.SOUTH);
+        }
         card.add(text, BorderLayout.CENTER);
 
         card.putClientProperty(COMPACT, Boolean.TRUE);
@@ -70,19 +78,13 @@ final class KpiCompactLayout {
     private static JPanel valueRow(Parts parts) {
         JPanel row = new JPanel();
         row.setOpaque(false);
-        row.setLayout(new ValueRowLayout(parts.value(), parts.trend(), parts.note()));
+        row.setLayout(new ValueRowLayout(parts.value(), parts.trend(), null));
         if (parts.value() != null) {
             parts.value().putClientProperty(KpiTextFit.FIT_AVAILABLE, (IntSupplier) () -> ValueRowLayout.valueRoom(row, parts.trend()));
             resize(parts.value(), Typography.TITLE);
             row.add(parts.value());
         }
         if (parts.trend() != null) row.add(parts.trend());
-        if (parts.note() != null) {
-            JLabel note = parts.note();
-            note.putClientProperty(KpiTextFit.FIT_AVAILABLE, (IntSupplier) note::getWidth);
-            resize(note, Typography.CAPTION);
-            row.add(note);
-        }
         return row;
     }
 
