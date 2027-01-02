@@ -98,7 +98,7 @@ public class BarcodeScannerProductDetailsCard {
 
         if (mode != CollectorMode.MANUFACTURING) {
             lblBomStatus.setText("Artigo «" + p.name() + "» reconhecido no catálogo.");
-            lblBomStatus.setForeground(UIHelper.APPROVED_GREEN);
+            lblBomStatus.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
             btnAction.setEnabled(true);
         }
     }

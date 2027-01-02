@@ -118,7 +118,7 @@ public class StockProductDetailDialog {
     private JComponent createPill(String text, Color color) {
         JLabel l = new JLabel(text);
         l.setFont(Typography.CAPTION_BOLD);
-        l.setForeground(color);
+        l.setForeground(mz.multicore.erp.gui.components.StatusTone.text(color));
         l.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(color, 1, true),
                 new EmptyBorder(Spacing.XXS, Spacing.SM, Spacing.XXS, Spacing.SM)

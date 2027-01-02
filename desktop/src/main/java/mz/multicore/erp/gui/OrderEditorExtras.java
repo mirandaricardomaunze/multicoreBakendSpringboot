@@ -173,7 +173,7 @@ public final class OrderEditorExtras {
         UIHelper.loadAsync(owner, () -> pricing.clientAssignment(companyId, client.id()), assignment -> {
             if (selectedClient() == null || !selectedClient().id().equals(client.id())) return;
             boolean hasList = assignment != null && assignment.priceListId() != null;
-            priceBadge.setForeground(hasList ? UIHelper.APPROVED_GREEN : UIHelper.TEXT_MUTED);
+            priceBadge.setForeground(StatusTone.text(hasList ? UIHelper.APPROVED_GREEN : UIHelper.TEXT_MUTED));
             priceBadge.setIcon(hasList ? UIHelper.icon("fas-tags", 13, UIHelper.APPROVED_GREEN) : null);
             priceBadge.setText(hasList ? "Tabela " + assignment.priceListName() : "Preço normal");
         }, error -> priceBadge.setText("Preço normal"));

@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
@@ -29,7 +30,7 @@ final class SubscriptionRenewalViewBuilder {
         totalTitle.setFont(Typography.BODY_BOLD);
         totalTitle.setForeground(UIHelper.TEXT_MUTED);
         discountBadge.setFont(Typography.CAPTION_BOLD);
-        discountBadge.setForeground(UIHelper.APPROVED_GREEN);
+        discountBadge.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
         totalLeft.add(totalTitle);
         totalLeft.add(discountBadge);
 

@@ -273,7 +273,7 @@ final class PosWorkspaceBuilder {
         owner.quotationBannerPanel.setOpaque(false);
         owner.quotationBannerLabel = new JLabel("", UIHelper.icon("fas-file-invoice-dollar", 13, UIHelper.APPROVED_GREEN), SwingConstants.LEFT);
         owner.quotationBannerLabel.setFont(Typography.BODY_BOLD);
-        owner.quotationBannerLabel.setForeground(UIHelper.APPROVED_GREEN);
+        owner.quotationBannerLabel.setForeground(mz.multicore.erp.gui.components.StatusTone.text(UIHelper.APPROVED_GREEN));
         JButton clearQuotBtn = new JButton(UIHelper.icon("fas-times", 11, UIHelper.TEXT_MUTED));
         clearQuotBtn.setBorderPainted(false);
         clearQuotBtn.setContentAreaFilled(false);

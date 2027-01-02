@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.pos;
 
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.ModernPanel;
@@ -68,7 +69,7 @@ final class PosShiftHandoverResultPanel {
             lblDiff.setForeground(diff.compareTo(BigDecimal.ZERO) > 0
                     ? UIHelper.PENDING_YELLOW : UIHelper.REJECTED_RED);
         } else {
-            lblDiff.setForeground(UIHelper.APPROVED_GREEN);
+            lblDiff.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
         }
         card.setVisible(true);
     }

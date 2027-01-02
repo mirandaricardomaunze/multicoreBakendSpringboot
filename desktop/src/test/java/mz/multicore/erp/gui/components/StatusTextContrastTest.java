@@ -5,6 +5,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Color;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -43,5 +51,28 @@ class StatusTextContrastTest {
         UIHelper.applyTheme(Theme.LIGHT);
         assertThat(StatusTone.colorOf(StatusTone.Tone.GOOD)).isEqualTo(UIHelper.APPROVED_GREEN);
         assertThat(StatusTone.colorOf(StatusTone.Tone.WARN)).isEqualTo(UIHelper.PENDING_YELLOW);
+    }
+
+    @Test
+    @DisplayName("No text is painted with the raw brand green: values and quantities go through StatusTone.text")
+    void noTextUsesTheRawGreen() throws IOException {
+        // Not text on a light surface: the progress bar and the F10 key cap on the green chip.
+        Set<String> exempt = Set.of("PosShortcutBar.java", "MobilePaymentWaitingPanel.java");
+        Pattern raw = Pattern.compile("setForeground\\((?!(?:mz\\.multicore\\.erp\\.gui\\.components\\.)?StatusTone\\.)[^;]*UIHelper\\.APPROVED_GREEN\\b");
+        try (Stream<Path> files = Files.walk(Path.of("src/main/java/mz/multicore/erp/gui"))) {
+            List<String> offenders = files.filter(f -> f.toString().endsWith(".java"))
+                    .filter(f -> !exempt.contains(f.getFileName().toString()))
+                    .filter(f -> raw.matcher(read(f)).find())
+                    .map(f -> f.getFileName().toString()).toList();
+            assertThat(offenders).isEmpty();
+        }
+    }
+
+    private static String read(Path file) {
+        try {
+            return Files.readString(file);
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
     }
 }

@@ -40,13 +40,13 @@ final class StrategicPulseDataPresenter {
         int susp = forensic.suspiciousCount();
         // The colour follows the findings themselves, not digits searched inside the score text.
         scoreLabel.setText(forensic.complianceScore() != null ? forensic.complianceScore() : "—");
-        scoreLabel.setForeground(crit > 0 ? UIHelper.REJECTED_RED : susp > 0 ? UIHelper.PENDING_YELLOW : UIHelper.APPROVED_GREEN);
+        scoreLabel.setForeground(StatusTone.text(crit > 0 ? UIHelper.REJECTED_RED : susp > 0 ? UIHelper.PENDING_YELLOW : UIHelper.APPROVED_GREEN));
         if (crit == 0 && susp == 0) {
             subLabel.setText("Nenhum desvio registado");
             subLabel.setForeground(UIHelper.TEXT_MUTED);
         } else {
             subLabel.setText(crit + (crit == 1 ? " crítica · " : " críticas · ") + susp + (susp == 1 ? " suspeita" : " suspeitas"));
-            subLabel.setForeground(crit > 0 ? UIHelper.REJECTED_RED : UIHelper.PENDING_YELLOW);
+            subLabel.setForeground(StatusTone.text(crit > 0 ? UIHelper.REJECTED_RED : UIHelper.PENDING_YELLOW));
         }
         scoreLabel.setToolTipText(scoreLabel.getText()); // the card cuts long texts on small windows
         subLabel.setToolTipText(subLabel.getText());
@@ -56,7 +56,7 @@ final class StrategicPulseDataPresenter {
         if (forecast != null) {
             BigDecimal proj = forecast.netProjectedPosition() != null ? forecast.netProjectedPosition() : BigDecimal.ZERO;
             valLabel.setText(currencyFormatter.format(proj));
-            valLabel.setForeground(proj.compareTo(BigDecimal.ZERO) >= 0 ? UIHelper.APPROVED_GREEN : UIHelper.REJECTED_RED);
+            valLabel.setForeground(StatusTone.text(proj.compareTo(BigDecimal.ZERO) >= 0 ? UIHelper.APPROVED_GREEN : UIHelper.REJECTED_RED));
             CashFlowAlertDTO alert = forecast.alert();
             if (alert != null && "CRITICAL".equalsIgnoreCase(alert.status())) {
                 subLabel.setText("Alerta: Défice de tesouraria previsto");
@@ -77,13 +77,13 @@ final class StrategicPulseDataPresenter {
         if (credit != null) {
             BigDecimal overdue = credit.totalOverdue() != null ? credit.totalOverdue() : BigDecimal.ZERO;
             valLabel.setText(currencyFormatter.format(overdue));
-            valLabel.setForeground(overdue.compareTo(BigDecimal.ZERO) > 0 ? UIHelper.PENDING_YELLOW : UIHelper.APPROVED_GREEN);
+            valLabel.setForeground(StatusTone.text(overdue.compareTo(BigDecimal.ZERO) > 0 ? UIHelper.PENDING_YELLOW : UIHelper.APPROVED_GREEN));
             int atRisk = credit.criticalRiskCount() + credit.highRiskCount();
             subLabel.setText(atRisk == 0 ? "Nenhum cliente em mora" : atRisk + (atRisk == 1 ? " cliente em mora" : " clientes em mora"));
-            subLabel.setForeground(atRisk > 0 ? UIHelper.PENDING_YELLOW : UIHelper.TEXT_MUTED);
+            subLabel.setForeground(StatusTone.text(atRisk > 0 ? UIHelper.PENDING_YELLOW : UIHelper.TEXT_MUTED));
         } else {
             valLabel.setText("0,00 MT");
-            valLabel.setForeground(UIHelper.APPROVED_GREEN);
+            valLabel.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
             subLabel.setText("Risco de crédito indisponível");
             subLabel.setForeground(UIHelper.TEXT_MUTED);
         }
@@ -101,7 +101,7 @@ final class StrategicPulseDataPresenter {
                     ? totalAchieved.multiply(BigDecimal.valueOf(100)).divide(totalTarget, 1, RoundingMode.HALF_UP)
                     : BigDecimal.ZERO;
             valLabel.setText(percentFormatter.format(pct));
-            valLabel.setForeground(pct.compareTo(BigDecimal.valueOf(100)) >= 0 ? UIHelper.APPROVED_GREEN : UIHelper.TEXT_LIGHT);
+            valLabel.setForeground(StatusTone.text(pct.compareTo(BigDecimal.valueOf(100)) >= 0 ? UIHelper.APPROVED_GREEN : UIHelper.TEXT_LIGHT));
             subLabel.setText(currencyFormatter.format(totalAchieved) + " de " + currencyFormatter.format(totalTarget));
             subLabel.setForeground(UIHelper.TEXT_MUTED);
         } else {

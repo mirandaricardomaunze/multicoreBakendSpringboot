@@ -1,6 +1,7 @@
 package mz.multicore.erp.gui;
 
 import mz.multicore.erp.architecture.format.DisplayLocale;
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.UIHelper;
 
 import javax.swing.*;
@@ -29,13 +30,13 @@ public class CashFlowMoneyCellRenderer extends DefaultTableCellRenderer {
                 if (val.compareTo(BigDecimal.ZERO) < 0) {
                     setForeground(UIHelper.REJECTED_RED);
                 } else {
-                    setForeground(UIHelper.APPROVED_GREEN);
+                    setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
                 }
             } else if (col == 3) {
                 if (val.compareTo(BigDecimal.ZERO) < 0) {
                     setForeground(UIHelper.REJECTED_RED);
                 } else if (val.compareTo(BigDecimal.ZERO) > 0) {
-                    setForeground(UIHelper.APPROVED_GREEN);
+                    setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
                 }
             }
         }

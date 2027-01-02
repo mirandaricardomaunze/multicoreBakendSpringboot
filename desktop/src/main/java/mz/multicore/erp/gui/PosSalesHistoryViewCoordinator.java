@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.KpiCard;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -106,7 +107,7 @@ final class PosSalesHistoryViewCoordinator {
         salesVariationValue.setText(summary.totalVariationPercent() == null
                 ? "Sem comparativo" : signedPercent(summary.totalVariationPercent()));
         BigDecimal variation = summary.totalVariationPercent();
-        if (variation != null) salesVariationValue.setForeground(variation.signum() < 0 ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN);
+        if (variation != null) salesVariationValue.setForeground(StatusTone.text(variation.signum() < 0 ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN));
     }
 
     private String signedPercent(BigDecimal value) {

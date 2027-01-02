@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.sector;
 
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -70,7 +71,7 @@ public final class DraftTotalsBar extends JPanel {
     private static JLabel value(boolean emphasis) {
         JLabel label = new JLabel("—");
         label.setFont(emphasis ? Typography.TITLE : Typography.EMPHASIS_BOLD);
-        label.setForeground(emphasis ? UIHelper.APPROVED_GREEN : UIHelper.TEXT_LIGHT);
+        label.setForeground(StatusTone.text(emphasis ? UIHelper.APPROVED_GREEN : UIHelper.TEXT_LIGHT));
         label.setHorizontalAlignment(SwingConstants.RIGHT);
         return label;
     }

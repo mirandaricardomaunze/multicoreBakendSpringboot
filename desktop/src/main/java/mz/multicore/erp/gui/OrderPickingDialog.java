@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
@@ -205,7 +206,7 @@ public class OrderPickingDialog {
                 }
             }
             progressLabel.setText("Conferidos: " + completed + " de " + total + " artigos");
-            progressLabel.setForeground(completed == total ? UIHelper.APPROVED_GREEN : UIHelper.TEXT_LIGHT);
+            progressLabel.setForeground(StatusTone.text(completed == total ? UIHelper.APPROVED_GREEN : UIHelper.TEXT_LIGHT));
         };
         updateProgress.run();
 

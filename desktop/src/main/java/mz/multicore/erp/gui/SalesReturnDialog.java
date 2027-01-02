@@ -87,7 +87,7 @@ public class SalesReturnDialog {
 
         JLabel totalCreditLbl = new JLabel("Total a Creditar: 0,00 MT (incl. IVA)");
         totalCreditLbl.setFont(Typography.EMPHASIS_BOLD);
-        totalCreditLbl.setForeground(UIHelper.APPROVED_GREEN);
+        totalCreditLbl.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
 
         List<ReturnableInvoiceLineDTO> linesData = new ArrayList<>();
 

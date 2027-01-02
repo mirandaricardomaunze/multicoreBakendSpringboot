@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.FormControls;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
@@ -120,7 +121,7 @@ public final class MobilePaymentInitiationPanel extends JPanel {
             if (valid) {
                 validationLabel.setIcon(UIHelper.icon("fas-check-circle", 13, UIHelper.APPROVED_GREEN));
                 validationLabel.setText("Número " + prov.getOperator() + " válido (" + digits + ")");
-                validationLabel.setForeground(UIHelper.APPROVED_GREEN); sendButton.setEnabled(true);
+                validationLabel.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN)); sendButton.setEnabled(true);
             } else {
                 validationLabel.setIcon(UIHelper.icon("fas-exclamation-triangle", 13, UIHelper.REJECTED_RED));
                 validationLabel.setText("Prefixo " + prefix + " incompatível com " + prov.getDisplayName() + " (" + prov.getPrefixes() + ")");

@@ -195,7 +195,7 @@ public class DatabaseBackupDialog extends JDialog {
                     if (path != null) {
                         resultSummaryLabel.setIcon(UIHelper.icon("fas-check-circle", 14, UIHelper.APPROVED_GREEN));
                         resultSummaryLabel.setText("Cópia de segurança gerada em " + path + ".");
-                        resultSummaryLabel.setForeground(UIHelper.APPROVED_GREEN);
+                        resultSummaryLabel.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
                         loadData();
                     }
                 } catch (Exception e) {
@@ -235,7 +235,7 @@ public class DatabaseBackupDialog extends JDialog {
                         resultSummaryLabel.setIcon(UIHelper.icon("fas-check-circle", 14, UIHelper.APPROVED_GREEN));
                         resultSummaryLabel.setText(String.format("Arquivo Íntegro: %s (Secções: %d, Gerado: %s)",
                                 res.fileName(), res.totalSections(), res.generatedAt() != null ? res.generatedAt() : "Sim"));
-                        resultSummaryLabel.setForeground(UIHelper.APPROVED_GREEN);
+                        resultSummaryLabel.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
                     } else {
                         resultSummaryLabel.setIcon(UIHelper.icon("fas-times-circle", 14, UIHelper.REJECTED_RED));
                         resultSummaryLabel.setText("Arquivo com integridade inválida ou corrompido.");

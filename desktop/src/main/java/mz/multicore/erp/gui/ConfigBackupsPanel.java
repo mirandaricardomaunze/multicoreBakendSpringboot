@@ -50,7 +50,7 @@ final class ConfigBackupsPanel {
 
         backupLogArea = new JTextArea();
         backupLogArea.setBackground(UIHelper.BG_DARK);
-        backupLogArea.setForeground(UIHelper.APPROVED_GREEN);
+        backupLogArea.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
         backupLogArea.setFont(Typography.MONO);
         backupLogArea.setEditable(false);
         backupLogArea.setMargin(new Insets(10, 10, 10, 10));

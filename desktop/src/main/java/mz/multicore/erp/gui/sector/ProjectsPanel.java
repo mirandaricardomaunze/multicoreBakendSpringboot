@@ -204,7 +204,7 @@ public class ProjectsPanel extends JPanel {
         }
         totals.setText("Encomendado " + UIHelper.formatMzn(statement.orderedTotal()) + "   ·   Faturado "
                 + UIHelper.formatMzn(statement.invoicedTotal()) + "   ·   Em dívida " + UIHelper.formatMzn(statement.outstanding()));
-        totals.setForeground(statement.outstanding().signum() > 0 ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN);
+        totals.setForeground(StatusTone.text(statement.outstanding().signum() > 0 ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN));
         cards.show(detail, "statement");
     }
 

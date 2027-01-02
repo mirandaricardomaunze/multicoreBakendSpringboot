@@ -29,7 +29,7 @@ public final class SupplierStatementViewCoordinator {
         debits.setText(SupplierStatementOperationsCoordinator.formatMoney(stmt.totalDebits()));
         credits.setText(SupplierStatementOperationsCoordinator.formatMoney(stmt.totalCredits()));
         closing.setText(SupplierStatementOperationsCoordinator.formatMoney(stmt.closingBalance()));
-        closing.setForeground(stmt.closingBalance().signum() > 0 ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN);
+        closing.setForeground(StatusTone.text(stmt.closingBalance().signum() > 0 ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN));
 
         if (buCombo != null) {
             Set<String> bus = new TreeSet<>();

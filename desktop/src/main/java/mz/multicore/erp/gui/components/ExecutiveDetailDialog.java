@@ -253,7 +253,7 @@ public class ExecutiveDetailDialog {
 
         JLabel sub = new JLabel(subtext != null ? subtext : " ");
         sub.setFont(Typography.CAPTION);
-        sub.setForeground(accentColor != null ? accentColor : UIHelper.TEXT_MUTED);
+        sub.setForeground(accentColor != null ? StatusTone.text(accentColor) : UIHelper.TEXT_MUTED);
 
         JPanel body = new JPanel(new BorderLayout());
         body.setOpaque(false);

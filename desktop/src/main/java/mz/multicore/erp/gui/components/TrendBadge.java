@@ -42,7 +42,7 @@ public class TrendBadge extends JPanel {
             bg = ThemeColors.subtleFill();
         } else if (percent.compareTo(BigDecimal.ZERO) > 0) {
             text = DashboardTrendCalculator.formatPercentage(percent);
-            fg = UIHelper.APPROVED_GREEN;
+            fg = StatusTone.text(UIHelper.APPROVED_GREEN);
             bg = new Color(16, 185, 129, 35);
         } else {
             text = DashboardTrendCalculator.formatPercentage(percent);

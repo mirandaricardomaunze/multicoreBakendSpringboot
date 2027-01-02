@@ -68,7 +68,7 @@ public final class BillOrderDialog {
         JLabel date = value("—");
         JLabel total = value("0,00 MT");
         total.setFont(Typography.METRIC);
-        total.setForeground(UIHelper.APPROVED_GREEN);
+        total.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
         Runnable preview = () -> {
             lines.setRowCount(0);
             int index = combo.getSelectedIndex();

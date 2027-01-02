@@ -2,6 +2,7 @@ package mz.multicore.erp.gui.currency;
 
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.desktop.client.ExchangeRateApiClient;
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.DecimalField;
 import mz.multicore.erp.gui.components.MoneyField;
 import mz.multicore.erp.gui.components.Typography;
@@ -131,7 +132,7 @@ public final class PaymentExchangeRateField extends JPanel {
             difference.setForeground(UIHelper.REJECTED_RED);
         } else {
             difference.setText(flows + "Ganho cambial (7601): " + DisplayNumbers.money(p.difference().negate()));
-            difference.setForeground(UIHelper.APPROVED_GREEN);
+            difference.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
         }
     }
 

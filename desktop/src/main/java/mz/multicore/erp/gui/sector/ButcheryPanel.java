@@ -242,7 +242,7 @@ public class ButcheryPanel extends JPanel {
         detailTotals.setText("Entrada " + kg(b.inputKg()) + " kg  ·  Cortes " + kg(b.outputKg()) + " kg  ·  Perda " + kg(b.lossKg())
                 + " kg (" + pct(b.lossPct()) + (b.lossTolerancePct() == null ? "" : ", aceite " + pct(b.lossTolerancePct())) + ")"
                 + (SellerReadOnly.active() ? "" : "  ·  Custo médio " + UIHelper.formatMzn(avgCost) + "/kg vendável"));
-        detailTotals.setForeground(b.lossAboveTolerance() ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN);
+        detailTotals.setForeground(StatusTone.text(b.lossAboveTolerance() ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN));
         cards.show(detail, "detail");
     }
 
