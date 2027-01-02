@@ -401,7 +401,9 @@ export default function PosPage() {
   const catalog = catalogQ.data;
 
   return (
-    <>
+    // From lg the sale fills the window (less the 3.5rem top bar and the page padding) and only the product and cart
+    // lists scroll, so totals and "Finalizar Venda" are always on screen. In a very low window the page scrolls.
+    <div className={cn(view === 'sale' && 'lg:flex lg:h-[calc(100dvh-6.5rem)] lg:min-h-[30rem] lg:flex-col')}>
       <PageHeader title="POS — Caixa" subtitle="Venda rápida ao balcão" icon={<HiOutlineCalculator />}
         actions={(
           <>
@@ -442,72 +444,74 @@ export default function PosPage() {
           </>
         )} />
 
-      {/* Session state: one short line, then today's figures on three small cards. */}
-      <div className={cn('mb-2 flex min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold',
-        sessionQ.isLoading ? 'bg-slate-100 text-muted dark:bg-slate-800'
-          : session ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300')}>
-        {sessionQ.isLoading ? <><Spinner className="h-4 w-4" /> A verificar sessão de caixa…</>
-          : session ? <><HiOutlineLockOpen className="h-4 w-4 shrink-0" /><span className="truncate">Caixa aberta · {session.currentOperator || session.operator} · Fundo {fmtMoney(session.openingBalance ?? 0)}</span></>
-            : <><HiOutlineLockClosed className="h-4 w-4 shrink-0" /><span className="truncate">Caixa fechada. Abra a caixa antes de vender.</span></>}
+      {/* Session state: one short line, then today's figures on three small cards; side by side from lg. */}
+      <div className="shrink-0 lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-2">
+        <div className={cn('mb-2 flex min-w-0 items-center lg:mb-3 gap-2 rounded-lg px-3 py-2 text-sm font-semibold',
+          sessionQ.isLoading ? 'bg-slate-100 text-muted dark:bg-slate-800'
+            : session ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300')}>
+          {sessionQ.isLoading ? <><Spinner className="h-4 w-4" /> A verificar sessão de caixa…</>
+            : session ? <><HiOutlineLockOpen className="h-4 w-4 shrink-0" /><span className="truncate">Caixa aberta · {session.currentOperator || session.operator} · Fundo {fmtMoney(session.openingBalance ?? 0)}</span></>
+              : <><HiOutlineLockClosed className="h-4 w-4 shrink-0" /><span className="truncate">Caixa fechada. Abra a caixa antes de vender.</span></>}
+        </div>
+        <KpiMiniRow>
+          <KpiMini label="Vendas hoje" value={t?.count ?? 0} tone="blue" icon={<HiOutlineReceiptPercent />} />
+          <KpiMini label="Total hoje" value={fmtMoney(t?.totalAmount ?? 0)} tone="green" icon={<HiOutlineBanknotes />} />
+          <KpiMini label="Vs ontem" title="Total de hoje comparado com o de ontem"
+            tone={t?.totalVariationPercent == null ? 'slate' : t.totalVariationPercent >= 0 ? 'green' : 'red'}
+            icon={t?.totalVariationPercent != null && t.totalVariationPercent < 0 ? <HiArrowTrendingDown /> : <HiArrowTrendingUp />}
+            value={t?.totalVariationPercent == null ? '—' : `${t.totalVariationPercent >= 0 ? '+' : ''}${t.totalVariationPercent.toFixed(1).replace('.', ',')}%`} />
+        </KpiMiniRow>
       </div>
-      <KpiMiniRow>
-        <KpiMini label="Vendas hoje" value={t?.count ?? 0} tone="blue" icon={<HiOutlineReceiptPercent />} />
-        <KpiMini label="Total hoje" value={fmtMoney(t?.totalAmount ?? 0)} tone="green" icon={<HiOutlineBanknotes />} />
-        <KpiMini label="Vs ontem" title="Total de hoje comparado com o de ontem"
-          tone={t?.totalVariationPercent == null ? 'slate' : t.totalVariationPercent >= 0 ? 'green' : 'red'}
-          icon={t?.totalVariationPercent != null && t.totalVariationPercent < 0 ? <HiArrowTrendingDown /> : <HiArrowTrendingUp />}
-          value={t?.totalVariationPercent == null ? '—' : `${t.totalVariationPercent >= 0 ? '+' : ''}${t.totalVariationPercent.toFixed(1).replace('.', ',')}%`} />
-      </KpiMiniRow>
 
       {view === 'history' ? (
         <SalesHistory companyId={companyId} operator={operator} warehouses={warehouses} accounts={accounts} />
       ) : (
         <>
           {/* Barra de selecção */}
-          <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-4">
-            <div className="relative">
+          <div className="mb-3 grid shrink-0 grid-cols-1 gap-2 md:grid-cols-6 2xl:grid-cols-5">
+            <div className="relative md:col-span-2 2xl:col-span-1">
               <HiOutlineQrCode className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
               <Input ref={barcodeRef} value={barcode} onChange={(e) => setBarcode(e.target.value)} placeholder="Código de barras (F3) + Enter"
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void submitBarcode(); } }}
-                className="h-12 pl-10 text-base" />
+                className="h-12 [@media(max-height:800px)]:lg:h-control pl-10 text-base" />
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 md:contents">
               <Input ref={clientRef} value={clientSearch} placeholder="Cliente / NUIT (F4)" onChange={(e) => setClientSearch(e.target.value)}
-                className="h-12 min-w-0 flex-1 text-base" />
+                className="h-12 [@media(max-height:800px)]:lg:h-control min-w-0 flex-1 text-base md:col-span-2 2xl:col-span-1" />
               <Select aria-label="Cliente" value={clientId ?? ''} onChange={(e) => setClientId(e.target.value ? Number(e.target.value) : null)}
-                className="h-12 min-w-0 flex-1">
-                <option value="">{clientSearch.trim() ? `Não registado: ${clientSearch.trim()}` : '— Cliente não registado —'}</option>
+                className="h-12 [@media(max-height:800px)]:lg:h-control min-w-0 flex-[1.3] md:col-span-2 2xl:col-span-1">
+                <option value="">{clientSearch.trim() ? `Não registado: ${clientSearch.trim()}` : 'Cliente não registado'}</option>
                 {client && !filteredClients.includes(client) && <option value={client.id ?? ''}>{clientLabel(client)}</option>}
                 {filteredClients.slice(0, 200).map((c) => <option key={c.id} value={c.id ?? ''}>{clientLabel(c)}</option>)}
               </Select>
             </div>
-            <Select value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} className="h-12" placeholder="Armazém…"
+            <Select value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} className="h-12 [@media(max-height:800px)]:lg:h-control md:col-span-3 2xl:col-span-1" placeholder="Armazém…"
               options={warehouses.map((w) => ({ value: w.id ?? '', label: `Armazém: ${w.name}` }))} />
-            <Select value={accountId} onChange={(e) => setAccountId(e.target.value)} className="h-12" placeholder="Conta…"
+            <Select value={accountId} onChange={(e) => setAccountId(e.target.value)} className="h-12 [@media(max-height:800px)]:lg:h-control md:col-span-3 2xl:col-span-1" placeholder="Conta…"
               options={accounts.map((a) => ({ value: a.id ?? '', label: `Conta: ${a.name}` }))} />
           </div>
 
           {quotation && (
-            <div className="mb-3 flex items-center gap-3 rounded-lg bg-blue-50 px-4 py-2 text-sm text-blue-700 dark:bg-blue-900/30 dark:text-blue-200">
+            <div className="mb-3 flex shrink-0 items-center gap-3 rounded-lg bg-blue-50 px-4 py-2 text-sm text-blue-700 dark:bg-blue-900/30 dark:text-blue-200">
               <HiOutlineDocumentText /> Cotação vinculada: <b>{quotation.number}</b>
               <Button size="xs" variant="ghost" icon={<HiOutlineXMark />} className="ml-auto" onClick={() => setQuotation(null)}>Desvincular</Button>
             </div>
           )}
 
-          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,36fr)_minmax(0,64fr)]">
+          <div className="grid grid-cols-1 items-start gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,36fr)_minmax(0,64fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
             {/* Catálogo */}
-            <section className="card min-w-0 p-3">
-              <div className="mb-3 flex flex-wrap items-center gap-2">
+            <section className="card min-w-0 p-3 lg:flex lg:min-h-0 lg:flex-col">
+              <div className="mb-3 flex shrink-0 flex-wrap items-center gap-2">
                 <div className="relative min-w-0 flex-1 sm:min-w-[220px]">
                   <HiOutlineCube className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
-                  <Input ref={searchRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar produto por nome, código ou referência (F2)"
+                  <Input ref={searchRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar produto (F2)" title="Pesquisar por nome, código ou referência"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         const items = catalog?.items ?? [];
                         if (items.length === 1) { addCatalogItem(items[0]); setSearch(''); }
                       }
                     }}
-                    className="h-12 pl-10 text-base" />
+                    className="h-12 [@media(max-height:800px)]:lg:h-control pl-10 text-base" />
                 </div>
                 <Segmented size="lg" tone="solid" label="Artigos" value={availableOnly} onChange={(a: boolean) => { setAvailableOnly(a); setCatalogPage(0); }}
                   options={[{ value: false, label: 'Todos' }, { value: true, label: 'Disponíveis' }]} />
@@ -515,7 +519,7 @@ export default function PosPage() {
               {catalogQ.isLoading ? <div className="flex justify-center py-16"><Spinner /></div>
                 : catalogQ.error ? <p className="py-10 text-center text-sm text-red-600">{errorText(catalogQ.error)}</p>
                   : !catalog?.items?.length ? <p className="py-16 text-center text-sm text-muted">Nenhum produto encontrado.</p> : (
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                    <div className="grid auto-rows-max grid-cols-2 content-start gap-2 sm:grid-cols-3 lg:min-h-0 lg:flex-1 lg:grid-cols-2 lg:overflow-y-auto 2xl:grid-cols-3">
                       {catalog.items.map((it) => {
                         const p = it.product;
                         if (!p) return null;
@@ -525,11 +529,11 @@ export default function PosPage() {
                             className={cn('flex min-h-[112px] flex-col rounded-lg border p-2.5 text-left transition-all active:scale-[0.98]',
                               it.sellable ? 'border-hairline bg-surface hover:border-brand-500 hover:shadow'
                                 : 'border-hairline bg-thead opacity-60', !session && 'cursor-not-allowed')}>
-                            <span className="line-clamp-2 text-sm font-semibold leading-tight">{p.name}</span>
+                            <span className="line-clamp-2 shrink-0 text-sm font-semibold leading-tight">{p.name}</span>
                             <span className="mt-0.5 truncate text-[11px] text-muted">{productCode(p)}</span>
-                            <span className="mt-auto flex items-end justify-between gap-1 pt-1">
+                            <span className="mt-auto flex flex-wrap items-end justify-between gap-1 pt-1">
                               <span className="flex flex-col leading-tight" title={`Sem IVA: ${fmtMoney(p.unitPrice)}`}>
-                                <span className="text-base font-bold text-brand-700 dark:text-brand-100">{fmtMoney(priceWithVat(p))}</span>
+                                <span className="whitespace-nowrap text-base font-bold text-brand-700 dark:text-brand-100">{fmtMoney(priceWithVat(p))}</span>
                                 <span className="text-[10px] text-muted">com IVA</span>
                               </span>
                               {it.sellable
@@ -542,7 +546,7 @@ export default function PosPage() {
                     </div>
                   )}
               {catalog && catalog.totalPages > 0 && (
-                <div className="mt-3 flex items-center justify-between text-sm text-muted">
+                <div className="mt-3 flex shrink-0 items-center justify-between text-sm text-muted">
                   <span>{catalogPage + 1} de {Math.max(1, catalog.totalPages)} · {catalog.totalElements} produtos</span>
                   <div className="flex gap-2">
                     <Button variant="outline" icon={<HiOutlineChevronLeft />} disabled={catalogPage === 0} onClick={() => setCatalogPage((p) => p - 1)} />
@@ -553,7 +557,7 @@ export default function PosPage() {
             </section>
 
             {/* Carrinho */}
-            <section className="card flex min-w-0 flex-col lg:sticky lg:top-0 lg:max-h-[calc(100dvh-7.5rem)]">
+            <section className="card flex min-w-0 flex-col lg:min-h-0">
               <div className="flex items-center gap-2 border-b border-hairline px-3 py-2.5">
                 <HiOutlineShoppingCart className="h-5 w-5 text-brand-600" />
                 <span className="font-semibold">Carrinho</span>
@@ -603,26 +607,26 @@ export default function PosPage() {
                   </ul>
                 )}
               </div>
-              <div className="space-y-1 border-t border-hairline px-4 py-3 text-sm">
+              <div className="space-y-1 border-t border-hairline px-4 py-3 text-sm lg:grid lg:shrink-0 lg:grid-cols-2 lg:items-center lg:gap-x-8 lg:gap-y-1 lg:space-y-0 lg:px-3 lg:py-2">
                 <div className="flex justify-between"><span className="text-muted">Subtotal (s/ IVA)</span><span>{fmtMoney(totals.net)}</span></div>
                 <div className="flex justify-between"><span className="text-muted">IVA</span><span>{fmtMoney(totals.tax)}</span></div>
-                <div className="flex items-end justify-between pt-1">
+                <div className="flex items-end justify-between pt-1 lg:order-1 lg:pt-0">
                   <span className="text-base font-semibold">TOTAL</span>
-                  <span className="text-2xl sm:text-3xl font-extrabold text-brand-700 dark:text-brand-100">{fmtMoney(totals.total)}</span>
+                  <span className="whitespace-nowrap text-2xl sm:text-3xl lg:text-2xl 2xl:text-3xl font-extrabold text-brand-700 dark:text-brand-100">{fmtMoney(totals.total)}</span>
                 </div>
-                <div className="pt-1">
+                <div className="pt-1 lg:pt-0">
                   <Checkbox label="Venda a Crédito (Conta Corrente)" checked={credit} onChange={setCredit} />
                 </div>
-                {discountAuthorization && <div className="text-xs text-emerald-600"><HiOutlineCheckCircle className="mr-1 inline" />Desconto autorizado por gerente</div>}
+                {discountAuthorization && <div className="text-xs text-emerald-600 lg:order-2 lg:col-span-2"><HiOutlineCheckCircle className="mr-1 inline" />Desconto autorizado por gerente</div>}
               </div>
               {/* Below lg the catalogue sits above the cart, so a sticky bar would stay inside the cart card and leave the
                   screen while browsing products: it is fixed to the bottom of the screen instead (the spacer keeps the end
                   of the page reachable). On lg it is part of the cart column. */}
               {/* harness-allow: UI-04 barra de cobrança do POS: dois botões grandes lado a lado também no telemóvel */}
-              <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-2 border-t border-hairline bg-surface px-3 py-3 shadow-[0_-6px_16px_-8px_rgb(0_0_0/0.15)] lg:static lg:z-auto lg:border-0 lg:pt-0 lg:shadow-none">
+              <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-2 border-t border-hairline bg-surface px-3 py-3 shadow-[0_-6px_16px_-8px_rgb(0_0_0/0.15)] lg:static lg:z-auto lg:shrink-0 lg:grid-cols-[auto_auto_minmax(0,1fr)] lg:rounded-b-card lg:border-0 lg:pt-0 lg:shadow-none">
                 <Button variant="outline" size="lg" icon={<HiOutlinePauseCircle />} onClick={suspendSale} disabled={!cart.length}>Espera</Button>
                 <Button variant="outline" size="lg" icon={<HiOutlineXMark />} onClick={clearCart} disabled={!cart.length}>Limpar</Button>
-                <Button variant="success" size="lg" loading={busy} disabled={!cart.length || !session} onClick={() => startCheckout()} className="col-span-2 h-14 text-lg">
+                <Button variant="success" size="lg" loading={busy} disabled={!cart.length || !session} onClick={() => startCheckout()} className="col-span-2 h-14 text-lg lg:col-span-1 lg:h-12">
                   Finalizar Venda<span className="hidden lg:inline"> (F10)</span>
                   {cart.length > 0 && <span className="lg:hidden"> · {fmtMoney(totals.total)}</span>}
                 </Button>
@@ -631,7 +635,7 @@ export default function PosPage() {
           </div>
           <div aria-hidden className="h-40 lg:hidden" />
 
-          <div className="mt-3 hidden flex-wrap gap-x-4 gap-y-1 text-xs text-muted lg:flex">
+          <div className="mt-3 hidden shrink-0 flex-wrap gap-x-4 gap-y-1 text-xs text-muted [@media(min-width:1024px)_and_(min-height:900px)]:flex">
             {shortcutsFor(canChange).slice(0, 15).map(([k, d]) => <span key={k}><kbd className="font-mono font-semibold text-slate-700 dark:text-slate-300">{k}</kbd> {d}</span>)}
           </div>
         </>
@@ -679,6 +683,6 @@ export default function PosPage() {
           onKeyDown={(e) => { if (e.key === 'Enter' && walkInName.trim()) { const n = walkInName.trim(); setClientSearch(n); setDialog(null); startCheckout(n); } }} />
       </Modal>
       {printDialog}
-    </>
+    </div>
   );
 }
