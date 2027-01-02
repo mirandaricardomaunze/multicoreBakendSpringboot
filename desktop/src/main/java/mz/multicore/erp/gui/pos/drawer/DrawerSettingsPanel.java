@@ -45,6 +45,7 @@ public class DrawerSettingsPanel extends JPanel {
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout());
         card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
+        form.setOpaque(false); // the card paints the background
         card.add(form, BorderLayout.NORTH);
         add(card, BorderLayout.NORTH);
         load();

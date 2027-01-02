@@ -43,7 +43,7 @@ final class NewWebhookDialog {
         }
 
         JPanel form = UIHelper.createDialogForm(
-                "", new FormField("URL", url, true, "Ex.: https://loja.exemplo.co.mz/webhooks/multicore"),
+                "", new FormField("URL", url, true, "Ex.: https://loja.co.mz/aviso"),
                 "Eventos:", events);
         ModernFormDialog dialog = new ModernFormDialog(UIHelper.mainWindow, "Novo webhook", "fas-satellite-dish",
                 "Aviso assinado da empresa activa para um sistema externo", form);

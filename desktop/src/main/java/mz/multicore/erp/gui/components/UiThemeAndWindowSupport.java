@@ -224,7 +224,7 @@ final class UiThemeAndWindowSupport {
 
     static Color readableTextOn(Color background) {
         if (background == null) return Color.WHITE;
-        return relativeLuminance(background) > 0.5 ? new Color(17, 24, 39) : Color.WHITE;
+        return relativeLuminance(background) > (isHighContrast() ? 0.2 : 0.5) ? new Color(17, 24, 39) : Color.WHITE; // 0.2: dark text becomes the stronger
     }
 
     static double contrastRatio(Color a, Color b) {

@@ -111,7 +111,7 @@ public final class ResponsiveSupport {
                 int wanted = split.getWidth() >= minSideBySideWidth ? JSplitPane.HORIZONTAL_SPLIT : JSplitPane.VERTICAL_SPLIT;
                 if (wanted == split.getOrientation()) return;
                 split.setOrientation(wanted);
-                split.setResizeWeight(wanted == JSplitPane.HORIZONTAL_SPLIT ? sideWeight : 0.55);
+                split.setResizeWeight(wanted == JSplitPane.HORIZONTAL_SPLIT ? sideWeight : 0.58);
                 SwingUtilities.invokeLater(() -> split.setDividerLocation(split.getResizeWeight()));
             }
         });

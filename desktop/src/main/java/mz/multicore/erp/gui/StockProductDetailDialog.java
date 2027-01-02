@@ -53,7 +53,7 @@ public class StockProductDetailDialog {
                 body, buildFooter()));
         dialog.pack();
         dialog.setMinimumSize(new Dimension(800, 520));
-        UIHelper.applyStandardModalBounds(dialog, 960, 680);
+        UIHelper.applyStandardModalBounds(dialog, 1000, 680);
     }
 
     public void showDialog() {

@@ -103,7 +103,7 @@ final class PurchaseBusinessUnitsPanel {
         JPanel filtersRow = new JPanel(new BorderLayout(8, 0));
         filtersRow.setOpaque(false);
         filtersRow.setBorder(new EmptyBorder(0, 0, Spacing.XS, 0));
-        filtersRow.add(TableFilter.bar(searchField, TableFilter.label("Estado:"), statusFilter), BorderLayout.WEST);
+        filtersRow.add(TableFilter.bar(searchField, TableFilter.label("Estado:"), statusFilter), BorderLayout.CENTER);
         filtersRow.add(peekToggleBtn, BorderLayout.EAST);
 
         tableCard.add(UIHelper.tableCardTop("Linhas de Negócio / Distribuição", filtersRow, refreshBtn, actionsMenu, newBtn), BorderLayout.NORTH);

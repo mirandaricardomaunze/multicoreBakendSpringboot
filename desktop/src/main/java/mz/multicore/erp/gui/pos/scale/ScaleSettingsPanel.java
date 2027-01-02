@@ -78,6 +78,7 @@ public class ScaleSettingsPanel extends JPanel {
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout(0, 14));
         card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
+        form.setOpaque(false); // the card paints the background
         card.add(form, BorderLayout.NORTH);
         card.add(liveBox, BorderLayout.CENTER);
         card.add(actions, BorderLayout.SOUTH);

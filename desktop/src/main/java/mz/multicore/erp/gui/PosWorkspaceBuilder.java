@@ -357,8 +357,7 @@ final class PosWorkspaceBuilder {
         creditRow.setOpaque(false);
         creditRow.add(owner.creditCheck);
 
-        JPanel buttonRow = new JPanel(new BorderLayout(8, 0));
-        buttonRow.setOpaque(false);
+        JPanel buttonRow = PosActionRowLayout.panel();
 
         ModernButton removeBtn = UIHelper.createDangerButton("Remover");
         removeBtn.setShortcut("Del");
@@ -396,14 +395,14 @@ final class PosWorkspaceBuilder {
         ModernButton suspendBtn = UIHelper.createIconButton("Suspender venda (Ctrl+S)", "fas-pause-circle");
         suspendBtn.addActionListener(e -> owner.suspendedSaleActions.suspendCurrentSale());
         leftActions.add(suspendBtn);
-        buttonRow.add(leftActions, BorderLayout.WEST);
+        buttonRow.add(leftActions);
 
         owner.cartLineButtons = java.util.List.of(removeBtn, decreaseBtn, editQtyBtn, increaseBtn, suspendBtn);
         owner.checkoutBtn = UIHelper.createSuccessButton("Finalizar Venda");
         owner.checkoutBtn.setColors(UIHelper.ACCENT_BLUE, UIHelper.ACCENT_BLUE_HOVER);
         owner.checkoutBtn.setShortcut("F10");
         owner.checkoutBtn.setIcon(UIHelper.icon("fas-check-circle", 14, Color.WHITE));
-        buttonRow.add(owner.checkoutBtn, BorderLayout.CENTER);
+        buttonRow.add(owner.checkoutBtn);
 
         cartBottom.add(totalRow);
         cartBottom.add(Box.createRigidArea(new Dimension(0, 4)));

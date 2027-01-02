@@ -210,8 +210,8 @@ final class CommercialOrderActions {
         orderField.setEditable(false);
         clientField.setEditable(false);
         totalField.setEditable(false);
-        responsibleField.putClientProperty("JTextField.placeholderText", "Nome de quem acompanha a expedição");
-        vehicleField.putClientProperty("JTextField.placeholderText", "Matrícula ou identificação da viatura");
+        responsibleField.putClientProperty("JTextField.placeholderText", "Quem acompanha a carga");
+        vehicleField.putClientProperty("JTextField.placeholderText", "Ex.: ABC 123 MC");
         JScrollPane notesScroll = NotesArea.wrap(notesArea);
 
         JComboBox<String> fleetCombo = UIHelper.createComboBox(

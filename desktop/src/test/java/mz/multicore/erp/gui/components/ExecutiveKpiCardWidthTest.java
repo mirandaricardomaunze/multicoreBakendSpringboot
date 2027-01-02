@@ -29,13 +29,21 @@ class ExecutiveKpiCardWidthTest {
         assertEquals(new Dimension(190, 68), sizeFor(value));
     }
 
+    @Test
+    void largerFontMakesTheCardTallerInsteadOfCuttingTheValue() {
+        JLabel value = new JLabel("Sem limite");
+        value.setFont(Typography.TITLE.deriveFont(30f));
+        int needed = value.getPreferredSize().height + new JLabel(" ").getPreferredSize().height + 2 * Spacing.SM;
+        assertTrue(sizeFor(value).height >= needed, "o valor ficava cortado ao meio");
+    }
+
     private static Dimension sizeFor(JLabel value) {
         JPanel card = new JPanel();
         card.setBorder(new EmptyBorder(Spacing.SM, Spacing.LG, Spacing.SM, Spacing.LG));
         JPanel header = new JPanel();
-        JPanel body = new JPanel(new GridLayout(2, 1));
-        body.add(value);
-        body.add(new JLabel(" "));
+        JPanel body = new JPanel(new BorderLayout()); // as in addKpi
+        body.add(value, BorderLayout.CENTER);
+        body.add(new JLabel(" "), BorderLayout.SOUTH);
         return ExecutiveDetailDialog.kpiCardSize(card, header, body);
     }
 }

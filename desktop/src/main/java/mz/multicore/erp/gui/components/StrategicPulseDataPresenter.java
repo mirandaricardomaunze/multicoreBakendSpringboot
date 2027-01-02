@@ -42,12 +42,14 @@ final class StrategicPulseDataPresenter {
         scoreLabel.setText(forensic.complianceScore() != null ? forensic.complianceScore() : "—");
         scoreLabel.setForeground(crit > 0 ? UIHelper.REJECTED_RED : susp > 0 ? UIHelper.PENDING_YELLOW : UIHelper.APPROVED_GREEN);
         if (crit == 0 && susp == 0) {
-            subLabel.setText("Nenhum desvio nos registos de auditoria");
+            subLabel.setText("Nenhum desvio registado");
             subLabel.setForeground(UIHelper.TEXT_MUTED);
         } else {
             subLabel.setText(crit + (crit == 1 ? " crítica · " : " críticas · ") + susp + (susp == 1 ? " suspeita" : " suspeitas"));
             subLabel.setForeground(crit > 0 ? UIHelper.REJECTED_RED : UIHelper.PENDING_YELLOW);
         }
+        scoreLabel.setToolTipText(scoreLabel.getText()); // the card cuts long texts on small windows
+        subLabel.setToolTipText(subLabel.getText());
     }
 
     void applyLiquidity(CashFlowForecastDTO forecast, JLabel valLabel, JLabel subLabel) {

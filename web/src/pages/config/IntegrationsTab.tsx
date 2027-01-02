@@ -208,7 +208,7 @@ function NewWebhookDialog({ onClose, onCreated }: { onClose: () => void; onCreat
     <Modal open onClose={onClose} size="sm" title={<div>Novo webhook<div className="text-xs font-normal text-muted">Aviso assinado da empresa activa para um sistema externo</div></div>}
       footer={<><Button variant="outline" onClick={onClose}>Cancelar</Button><Button loading={create.isPending} onClick={save}>Guardar</Button></>}>
       <FormGrid>
-        <Input label="URL" required placeholder="Ex.: https://loja.exemplo.co.mz/webhooks/multicore" value={url} onChange={(e) => setUrl(e.target.value)} />
+        <Input label="URL" required placeholder="Ex.: https://loja.co.mz/aviso" value={url} onChange={(e) => setUrl(e.target.value)} />
         <div><div className="mb-1 text-sm font-medium">Eventos</div>
           {EVENTS.map(([k, , l]) => <Checkbox key={k} label={l} checked={events.includes(k)} onChange={(c) => setEvents((p) => (c ? [...p, k] : p.filter((x) => x !== k)))} />)}
         </div>

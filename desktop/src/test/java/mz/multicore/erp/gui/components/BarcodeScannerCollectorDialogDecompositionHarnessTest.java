@@ -90,6 +90,6 @@ class BarcodeScannerCollectorDialogDecompositionHarnessTest {
                 .contains("BarcodeScannerExecutionEngine.searchProduct(")
                 .contains("BarcodeScannerExecutionEngine.checkBomAndEnable(")
                 .contains("BarcodeScannerExecutionEngine.launchProductionOrder(")
-                .contains("UIHelper.applyStandardModalBounds(dialog, 840, 600)");
+                .contains("UIHelper.applyStandardModalBounds(dialog, 840, 640)");
     }
 }

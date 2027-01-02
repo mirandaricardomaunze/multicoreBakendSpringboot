@@ -73,8 +73,8 @@ public class CostCentersPanel extends JPanel {
                 newBtn, editBtn, defaultBtn, deleteBtn, refreshBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
 
-        JLabel hint = new JLabel("Os centros de armazém são criados com o armazém e acompanham o seu nome e estado. "
-                + "Um centro com lançamentos não se apaga: desactive-o.");
+        JLabel hint = new JLabel("Os centros de armazém seguem o nome e o estado do armazém. "
+                + "Com lançamentos não se apagam: desactive-os.");
         hint.setFont(Typography.CAPTION);
         hint.setForeground(UIHelper.TEXT_MUTED);
         card.add(hint, BorderLayout.SOUTH);

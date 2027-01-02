@@ -61,7 +61,7 @@ public final class SubscriptionRenewalDialog extends JDialog {
 
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setResizable(false);
-        setSize(560, 640);
+        setSize(560, 672);
         setLocationRelativeTo(owner);
 
         JPanel content = DialogChrome.frame("fas-crown", "Activar ou Renovar Plano do Sistema",

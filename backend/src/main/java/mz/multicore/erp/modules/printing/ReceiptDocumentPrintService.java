@@ -88,15 +88,7 @@ public class ReceiptDocumentPrintService {
     }
 
     static String method(String code) {
-        if (code == null) return "—";
-        return switch (code.toUpperCase()) {
-            case "CASH" -> "Numerário";
-            case "CARD" -> "Cartão";
-            case "BANK_TRANSFER" -> "Transferência";
-            case "MPESA", "M-PESA" -> "M-Pesa";
-            case "EMOLA", "E-MOLA" -> "E-Mola";
-            default -> code;
-        };
+        return mz.multicore.erp.modules.pos.model.PaymentMethod.labelOf(code);
     }
 
     private static void pair(PdfPTable table, String label, String value) {

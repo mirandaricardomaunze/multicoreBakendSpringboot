@@ -98,7 +98,7 @@ public class BulkStockPanel extends JPanel {
         });
         methodCombo.addActionListener(e -> syncMethod());
         productCombo.addActionListener(e -> syncMethod());
-        notes.putClientProperty("JTextField.placeholderText", "Opcional (ex.: monte junto ao portão)");
+        notes.putClientProperty("JTextField.placeholderText", "Ex.: junto ao portão");
 
         JPanel first = new JPanel(new GridLayout(1, 3, 12, 0));
         first.setOpaque(false);

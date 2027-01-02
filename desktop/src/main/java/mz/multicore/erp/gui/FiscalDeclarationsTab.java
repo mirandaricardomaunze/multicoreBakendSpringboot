@@ -32,8 +32,7 @@ final class FiscalDeclarationsTab {
         title.setFont(Typography.TITLE);
         title.setForeground(UIHelper.TEXT_LIGHT);
 
-        JLabel hint = new JLabel("<html>Estes documentos são exportados em PDF profissional, prontos para impressão e arquivo. " +
-                "Inclua todas as faturas aprovadas/pagas e compras não-canceladas do período seleccionado.</html>");
+        JLabel hint = new JLabel("PDF para impressão e arquivo, com as faturas aprovadas ou pagas e as compras não canceladas do período.");
         hint.setFont(Typography.BODY);
         hint.setForeground(UIHelper.TEXT_MUTED);
 
