@@ -197,7 +197,8 @@ export default function AppLayout() {
           </div>
         </main>
 
-        <StatusBar module={current?.title} company={company?.name} user={session.displayName} />
+        {/* The till needs the height; company, user and session are already at the top of the POS. */}
+        {card !== 'pos' && <StatusBar module={current?.title} company={company?.name} user={session.displayName} />}
       </div>
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} items={commands} />

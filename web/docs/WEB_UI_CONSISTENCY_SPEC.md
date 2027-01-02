@@ -78,6 +78,10 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
   é `fixed` no fundo do ecrã (não `sticky`: presa ao cartão do carrinho, saía do ecrã ao ver o catálogo) e mostra o
   total; um espaço `lg:hidden` no fim da página deixa ver o carrinho por cima dela. A partir de `lg` faz parte da
   coluna do carrinho (2026-12-26).
+- Venda do POS a partir de `lg`: o ecrã tem a altura da janela e só deslizam a lista de produtos e a lista do carrinho;
+  totais, "Venda a Crédito" e "Finalizar Venda" ficam sempre à vista (a mesma regra do desktop,
+  `docs/POS_LAYOUT_RESPONSIVO_SPEC.md`). O POS não mostra a StatusBar. O preço do produto nunca parte a moeda para a
+  linha de baixo (2027-01-02).
 - **UI-11** Tabela e detalhe do registo escolhido lado a lado só a partir de `xl`: abaixo disso o detalhe fica por
   baixo da tabela e, numa janela baixa, fora de vista. A grelha leva o `ref` de `useRevealDetail(selectedId)`
   (`components/ui/reveal.ts`): ao escolher uma linha, o detalhe desliza para a vista quando começa abaixo do ecrã
