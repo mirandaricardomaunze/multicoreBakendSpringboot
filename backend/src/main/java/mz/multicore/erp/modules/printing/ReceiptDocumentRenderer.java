@@ -4,6 +4,7 @@ import com.lowagie.text.Chunk;
 import com.lowagie.text.Document;
 import com.lowagie.text.Element;
 import com.lowagie.text.Font;
+import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
 import com.lowagie.text.Rectangle;
 import com.lowagie.text.pdf.PdfPCell;
@@ -16,7 +17,6 @@ import mz.multicore.erp.modules.documents.dto.DocumentTemplateDTO;
 import mz.multicore.erp.modules.documents.model.DocumentType;
 import mz.multicore.erp.modules.documents.service.DocumentConfigService;
 import mz.multicore.erp.modules.pos.model.PaymentEntry;
-import mz.multicore.erp.modules.pos.model.PaymentMethod;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -28,6 +28,10 @@ public class ReceiptDocumentRenderer {
 
     /** The total needs room for nine-digit values without wrapping mid-number. */
     static final float[] LINE_COLUMNS = {55f, 45f};
+
+    /** Room between the item name and its details, and around each item, so lines do not run together. */
+    private static final float LINE_LEADING = 13f;
+    private static final float LINE_PADDING = 5f;
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private final DocumentConfigService documentConfigService;
@@ -59,12 +63,12 @@ public class ReceiptDocumentRenderer {
     private void renderHeader(Document doc, Invoice invoice) {
         ThermalReceiptRenderer.companyHeader(doc, invoice.getCompany());
         addCentered(doc, title(invoice), PdfTheme.boldFont());
-        addCentered(doc, "1.ª VIA — ORIGINAL (CLIENTE)", PdfTheme.smallFont());
+        addCentered(doc, "1.ª VIA — ORIGINAL (CLIENTE)", PdfTheme.thermalSmallFont());
         addCentered(doc, invoice.getInvoiceNumber(), PdfTheme.bodyFont());
-        addCentered(doc, invoice.getCreatedAt() != null ? invoice.getCreatedAt().format(DATE_FMT) : "", PdfTheme.smallFont());
-        addCentered(doc, "Cliente: " + FiscalElements.buyerName(invoice.getCustomerName(), invoice.getClient()), PdfTheme.smallFont());
-        addCentered(doc, "NUIT Cliente: " + FiscalElements.buyerTaxId(invoice.getClient()), PdfTheme.smallFont());
-        addCentered(doc, "Operador: " + (invoice.getCreatedBy() != null ? invoice.getCreatedBy() : "—"), PdfTheme.smallFont());
+        addCentered(doc, invoice.getCreatedAt() != null ? invoice.getCreatedAt().format(DATE_FMT) : "", PdfTheme.thermalSmallFont());
+        addCentered(doc, "Cliente: " + FiscalElements.buyerName(invoice.getCustomerName(), invoice.getClient()), PdfTheme.thermalSmallFont());
+        addCentered(doc, "NUIT Cliente: " + FiscalElements.buyerTaxId(invoice.getClient()), PdfTheme.thermalSmallFont());
+        addCentered(doc, "Operador: " + (invoice.getCreatedBy() != null ? invoice.getCreatedBy() : "—"), PdfTheme.thermalSmallFont());
         doc.add(PdfDocumentBuilder.spacer(4f));
     }
 
@@ -97,70 +101,55 @@ public class ReceiptDocumentRenderer {
         } else if (cols.barcode() && barcode != null && !barcode.isBlank()) {
             sub = barcode;
         }
-        if (sub != null) phrase.add(new Chunk("\n" + sub, PdfTheme.smallFont()));
-        String details = lineDetailsLabel(line, cols);
-        if (!details.isBlank()) phrase.add(new Chunk("\n" + details, PdfTheme.smallFont()));
-        phrase.add(new Chunk("\n" + vatRateLabel(line.getTaxRate()), PdfTheme.smallFont()));
+        if (sub != null) phrase.add(new Chunk("\n" + sub, PdfTheme.thermalSmallFont()));
+        phrase.add(new Chunk("\n" + ReceiptTexts.lineSummary(line, cols), PdfTheme.thermalSmallFont()));
         PdfPCell cell = new PdfPCell(phrase);
         cell.setHorizontalAlignment(Element.ALIGN_LEFT);
         cell.setBorder(Rectangle.NO_BORDER);
         cell.setCellEvent(ThermalReceiptRenderer.DOTTED_BOTTOM);
         cell.setPadding(3f);
+        cell.setLeading(LINE_LEADING, 0f);
+        cell.setPaddingTop(LINE_PADDING);
+        cell.setPaddingBottom(LINE_PADDING);
         table.addCell(cell);
     }
 
     private void renderTotals(Document doc, Invoice invoice) {
         addDottedLine(doc);
         addRight(doc, "Subtotal: " + MoneyFormat.format(invoice.getTotalBeforeTax()), PdfTheme.bodyFont());
-        FiscalElements.thermalVatByRate(doc, FiscalElements.invoiceBreakdowns(invoice.getLines()));
-        addRight(doc, "IVA:      " + MoneyFormat.format(invoice.getTaxAmount()), PdfTheme.bodyFont());
-        addRight(doc, "TOTAL:    " + MoneyFormat.format(invoice.getTotalAmount()), PdfTheme.boldFont());
+        List<TotalsBlockRenderer.TaxBreakdown> breakdowns = FiscalElements.invoiceBreakdowns(invoice.getLines());
+        // One rate: a single line with rate, base and amount. Several rates: one line each, then the VAT total.
+        if (breakdowns.size() == 1) {
+            addRight(doc, FiscalElements.vatByRateLine(breakdowns.get(0)), PdfTheme.bodyFont());
+        } else {
+            FiscalElements.thermalVatByRate(doc, breakdowns);
+            addRight(doc, "IVA total: " + MoneyFormat.format(invoice.getTaxAmount()), PdfTheme.bodyFont());
+        }
+        Paragraph total = new Paragraph("TOTAL  " + MoneyFormat.format(invoice.getTotalAmount()), PdfTheme.thermalTotalFont());
+        total.setAlignment(Element.ALIGN_RIGHT);
+        total.setSpacingBefore(4f);
+        doc.add(total);
     }
 
     public static String vatRateLabel(BigDecimal rate) {
-        BigDecimal effective = rate == null ? BigDecimal.ZERO : rate;
-        if (effective.signum() == 0) return "IVA: Isento";
-        String percent = MoneyFormat.formatQty(effective.multiply(BigDecimal.valueOf(100)));
-        return "IVA: " + percent + "%";
+        return ReceiptTexts.vatRateLabel(rate);
     }
 
     public static String lineDetailsLabel(InvoiceLine line, DocumentColumnsDTO cols) {
-        if (!cols.quantity() && !cols.unitPrice()) return "";
-        String quantity = MoneyFormat.formatQty(line.getQuantity());
-        if (cols.quantity() && cols.unitPrice()) {
-            return quantity + " x " + MoneyFormat.formatPlain(line.getUnitPrice()) + " MT";
-        }
-        if (cols.quantity()) return "Qtd: " + quantity;
-        return "Preço: " + MoneyFormat.formatPlain(line.getUnitPrice()) + " MT";
+        return ReceiptTexts.lineDetailsLabel(line, cols);
     }
 
     private void renderPayments(Document doc, List<PaymentEntry> entries) {
         if (entries.isEmpty()) return;
         addDottedLine(doc);
-        BigDecimal totalTendered = BigDecimal.ZERO;
         BigDecimal totalChange = BigDecimal.ZERO;
         for (PaymentEntry e : entries) {
-            addRight(doc, methodLabel(e.getMethod()) + ": " + MoneyFormat.format(e.getAmount()), PdfTheme.bodyFont());
-            if (e.getTenderedAmount() != null) totalTendered = totalTendered.add(e.getTenderedAmount());
+            addRight(doc, ReceiptTexts.paymentLine(e), PdfTheme.bodyFont());
             if (e.getChangeGiven() != null) totalChange = totalChange.add(e.getChangeGiven());
         }
         if (totalChange.compareTo(BigDecimal.ZERO) > 0) {
-            addRight(doc, "Valor pago: " + MoneyFormat.format(totalTendered), PdfTheme.bodyFont());
-            addRight(doc, "Troco:      " + MoneyFormat.format(totalChange), PdfTheme.boldFont());
+            addRight(doc, "Troco: " + MoneyFormat.format(totalChange), PdfTheme.boldFont());
         }
-    }
-
-    private String methodLabel(PaymentMethod method) {
-        if (method == null) return "Pago";
-        return switch (method) {
-            case CASH -> "Numerário";
-            case CARD -> "Cartão";
-            case BANK_TRANSFER -> "Transferência";
-            case MPESA -> "M-Pesa";
-            case EMOLA -> "e-Mola";
-            case CREDIT -> "Fiado";
-            case STORE_CREDIT -> "Vale de Compras";
-        };
     }
 
     private void addCentered(Document doc, String text, Font font) {
