@@ -57,6 +57,8 @@ export const CONTENT = {
     { q: "Os dados da minha empresa ficam seguros?", a: "A ligação é cifrada, a entrada pode exigir um código no telemóvel e há cópias de segurança diárias, cifradas e guardadas também fora do servidor." },
     { q: "Como começamos?", a: "Fale connosco por WhatsApp, telefone ou email. Mostramos o sistema a trabalhar e configuramos consigo as empresas, os produtos e os utilizadores." },
   ],
+  // Real customers only, with their permission: { quote, name, role, company }. The section stays out while this is empty.
+  testimonials: [],
   people: [
     { photo: "cashier", alt: "Operadora de caixa a registar uma venda no balcão", title: "No balcão", text: "Vendas rápidas, talão impresso e caixa fechado sem diferenças." },
     { photo: "business", alt: "Empresária a preparar encomendas ao computador", title: "No stock", text: "Entradas, saídas, transferências e alertas de esgotados." },

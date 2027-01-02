@@ -81,6 +81,8 @@ src/landing/main.ts        liga o comportamento aos elementos
 src/landing/typewriter.ts  máquina de escrever do título
 src/landing/scrollButtons.ts  botões flutuantes de subir e descer
 src/landing/attention.ts   barra fixa ao descer, luz do título que segue o rato, sequência «Uma venda. Tudo actualizado.»
+src/landing/reveal.ts      cards que aparecem um a um ao descer a página
+src/landing/testimonials.ts  slides dos depoimentos (secção ausente enquanto `testimonials` estiver vazio)
 src/landing/landing.css    estilos, com Tailwind próprio (tailwind.landing.config.js)
 public/landing/*.webp      capturas do sistema e fotografias (Pexels, licença gratuita para uso comercial)
 ```
