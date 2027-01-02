@@ -41,13 +41,13 @@ public final class ThermalReceiptRenderer {
         centered(doc, CompanyIdentityText.displayName(company, "Empresa"), PdfTheme.subtitleFont());
         if (company != null) {
             String legalName = CompanyIdentityText.legalNameLine(company);
-            if (legalName != null) centered(doc, legalName, PdfTheme.smallFont());
-            if (company.getTaxId() != null) centered(doc, "NUIT: " + company.getTaxId(), PdfTheme.smallFont());
+            if (legalName != null) centered(doc, legalName, PdfTheme.thermalSmallFont());
+            if (company.getTaxId() != null) centered(doc, "NUIT: " + company.getTaxId(), PdfTheme.thermalSmallFont());
             String address = company.formattedAddress();
-            if (notBlank(address)) centered(doc, address, PdfTheme.smallFont());
+            if (notBlank(address)) centered(doc, address, PdfTheme.thermalSmallFont());
             String phones = CompanyIdentityText.phones(company);
-            if (phones != null) centered(doc, "Tel: " + phones, PdfTheme.smallFont());
-            if (notBlank(company.getEmail())) centered(doc, company.getEmail(), PdfTheme.smallFont());
+            if (phones != null) centered(doc, "Tel: " + phones, PdfTheme.thermalSmallFont());
+            if (notBlank(company.getEmail())) centered(doc, company.getEmail(), PdfTheme.thermalSmallFont());
         }
         dottedLine(doc);
     }
@@ -56,8 +56,8 @@ public final class ThermalReceiptRenderer {
     public static void dottedLine(Document doc) {
         DottedLineSeparator separator = new DottedLineSeparator();
         separator.setGap(2.2f);
-        separator.setLineWidth(0.7f);
-        separator.setLineColor(PdfTheme.BORDER);
+        separator.setLineWidth(0.9f);
+        separator.setLineColor(PdfTheme.THERMAL_INK);
         Paragraph paragraph = new Paragraph();
         paragraph.setSpacingBefore(2f);
         paragraph.setSpacingAfter(2f);
@@ -74,7 +74,7 @@ public final class ThermalReceiptRenderer {
         if (!notBlank(message)) return;
         doc.add(PdfDocumentBuilder.spacer(6f));
         for (String line : message.split("\\r?\\n")) {
-            centered(doc, line, PdfTheme.smallFont());
+            centered(doc, line, PdfTheme.thermalSmallFont());
         }
     }
 
@@ -93,7 +93,7 @@ public final class ThermalReceiptRenderer {
         cell.setBorder(Rectangle.NO_BORDER);   // the bottom border is drawn by the event
         cell.setCellEvent(DOTTED_BOTTOM);
         cell.setPadding(3f);
-        if (header) cell.setBackgroundColor(PdfTheme.TABLE_HEADER_BG);
+        if (header) cell.setPaddingBottom(4f);
         table.addCell(cell);
     }
 
@@ -101,9 +101,9 @@ public final class ThermalReceiptRenderer {
     public static final PdfPCellEvent DOTTED_BOTTOM = (cell, position, canvases) -> {
         PdfContentByte canvas = canvases[PdfPTable.LINECANVAS];
         canvas.saveState();
-        canvas.setLineWidth(0.6f);
+        canvas.setLineWidth(0.8f);
         canvas.setLineDash(1f, 2f, 0f);
-        canvas.setColorStroke(PdfTheme.BORDER);
+        canvas.setColorStroke(PdfTheme.THERMAL_INK);
         canvas.moveTo(position.getLeft(), position.getBottom());
         canvas.lineTo(position.getRight(), position.getBottom());
         canvas.stroke();
