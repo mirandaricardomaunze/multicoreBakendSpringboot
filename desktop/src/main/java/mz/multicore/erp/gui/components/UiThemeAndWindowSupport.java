@@ -67,7 +67,7 @@ final class UiThemeAndWindowSupport {
         if (dialog == null) return;
         Rectangle usable = getUsableScreenBounds(dialog);
         int targetW = Math.min(preferredWidth, Math.max(600, usable.width - 32));
-        int targetH = Math.min(preferredHeight, Math.max(480, usable.height - 40));
+        int targetH = Math.min(Math.max(preferredHeight, DialogContentPanel.neededHeight(dialog)), Math.max(480, usable.height - 40));
         dialog.setSize(new Dimension(targetW, targetH));
         containWithinMain(dialog);
     }
@@ -224,7 +224,7 @@ final class UiThemeAndWindowSupport {
 
     static Color readableTextOn(Color background) {
         if (background == null) return Color.WHITE;
-        return relativeLuminance(background) > 0.5 ? new Color(17, 24, 39) : Color.WHITE;
+        return relativeLuminance(background) > (isHighContrast() ? 0.2 : 0.5) ? new Color(17, 24, 39) : Color.WHITE; // 0.2: dark text becomes the stronger
     }
 
     static double contrastRatio(Color a, Color b) {

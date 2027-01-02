@@ -49,18 +49,14 @@ public class GoalsTab extends JPanel {
         card.setLayout(new BorderLayout(0, 12));
         card.setBorder(BorderFactory.createEmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
 
-        JPanel filterBar = new JPanel(new BorderLayout(10, 0));
-        filterBar.setOpaque(false);
-        JPanel filtersLeft = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        filtersLeft.setOpaque(false);
-
         statusFilter = PerformanceControls.createSelect(new String[]{"Todas", "Activas", "Atingidas", "Não Atingidas", "Canceladas"}, PerformanceControls.FILTER_SELECT_WIDTH);
         statusFilter.addActionListener(e -> reload());
-        filtersLeft.add(PerformanceControls.createFilterGroup("Estado:", statusFilter));
 
         periodFilter = PerformanceControls.createSelect(new String[]{"Todos", "Mensal", "Trimestral", "Semestral", "Anual"}, PerformanceControls.FILTER_SELECT_WIDTH);
         periodFilter.addActionListener(e -> reload());
-        filtersLeft.add(PerformanceControls.createFilterGroup("Período:", periodFilter));
+        JPanel filtersLeft = mz.multicore.erp.gui.components.TableFilter.bar(
+                mz.multicore.erp.gui.components.TableFilter.label("Estado:"), statusFilter,
+                mz.multicore.erp.gui.components.TableFilter.label("Período:"), periodFilter);
 
         ModernButton btnRefresh = UIHelper.createRefreshButton(() -> reload());
 
@@ -75,9 +71,7 @@ public class GoalsTab extends JPanel {
             if (onGoalChanged != null) onGoalChanged.run();
         }));
 
-        filterBar.add(filtersLeft, BorderLayout.WEST);
-        filterBar.add(UIHelper.actionsBar(btnRefresh, btnCancel, btnNew), BorderLayout.EAST);
-        card.add(filterBar, BorderLayout.NORTH);
+        card.add(UIHelper.tableCardTop("Metas", filtersLeft, btnRefresh, btnCancel, btnNew), BorderLayout.NORTH);
 
         String[] columns = {"ID", "Nome da Meta", "Período", "Início", "Fim", "Escopo", "Alvo Receita (MT)", "Alvo Margem (MT)", "Prémio", "Estado"};
         tableModel = new DefaultTableModel(columns, 0) {

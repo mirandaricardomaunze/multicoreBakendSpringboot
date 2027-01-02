@@ -31,8 +31,8 @@ final class PriceListFormDialog {
         activeBox.setOpaque(false);
         activeBox.setForeground(UIHelper.TEXT_LIGHT);
 
-        JLabel hint = new JLabel("<html>Deixe as datas vazias para uma tabela sem prazo. Uma tabela inactiva "
-                + "ou fora de prazo deixa de valer, e os clientes voltam ao preço normal.</html>");
+        JLabel hint = new JLabel("<html><body style='width:380px'>Deixe as datas vazias para uma tabela sem prazo. Uma tabela inactiva "
+                + "ou fora de prazo deixa de valer, e os clientes voltam ao preço normal.</body></html>");
         hint.setForeground(UIHelper.TEXT_MUTED);
 
         FormField codeForm = new FormField("Código", codeField, true, "Ex.: REVENDA, EMPREITEIRO");

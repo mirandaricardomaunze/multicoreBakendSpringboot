@@ -115,6 +115,35 @@ final class UiStatusLabels {
         };
     }
 
+    /** Codes offered in lists, with the same words as the web portal (enumLabels.ts). */
+    private static final java.util.Map<String, String> LIST_CODES = java.util.Map.ofEntries(
+            java.util.Map.entry("RETURN", "Devolução"), java.util.Map.entry("DISCOUNT", "Desconto"),
+            java.util.Map.entry("ERROR", "Erro de faturação"), java.util.Map.entry("CANCELLATION", "Anulação"),
+            java.util.Map.entry("FREIGHT", "Frete"), java.util.Map.entry("SURCHARGE", "Sobretaxa"),
+            java.util.Map.entry("CORRECTION", "Correcção"), java.util.Map.entry("OTHER", "Outro"),
+            java.util.Map.entry("LOW", "Baixa"), java.util.Map.entry("NORMAL", "Normal"),
+            java.util.Map.entry("HIGH", "Alta"), java.util.Map.entry("URGENT", "Urgente"),
+            java.util.Map.entry("EMPLOYEE", "Funcionário"), java.util.Map.entry("SELLER", "Vendedor"),
+            java.util.Map.entry("MANAGER", "Gestor"), java.util.Map.entry("ADMIN", "Administrador"),
+            java.util.Map.entry("ACTIVE", "Activo"), java.util.Map.entry("SUSPENDED", "Suspenso"),
+            java.util.Map.entry("TERMINATED", "Rescindido"), java.util.Map.entry("OPEN", "Aberto"),
+            java.util.Map.entry("IN_PROGRESS", "Em curso"), java.util.Map.entry("RESOLVED", "Resolvido"),
+            java.util.Map.entry("CLOSED", "Fechado"), java.util.Map.entry("TRIAL", "Período experimental"),
+            java.util.Map.entry("BASIC", "Básico"), java.util.Map.entry("PRO", "Profissional"),
+            java.util.Map.entry("ENTERPRISE", "Empresarial"), java.util.Map.entry("SERVICES", "Serviços"),
+            java.util.Map.entry("RENT", "Rendas"), java.util.Map.entry("NON_RESIDENT", "Não residente"),
+            java.util.Map.entry("SEM_TERMO", "Sem termo"), java.util.Map.entry("TERMO_CERTO", "Termo certo"),
+            java.util.Map.entry("TERMO_INCERTO", "Termo incerto"), java.util.Map.entry("TEMPORARIO", "Temporário"),
+            java.util.Map.entry("ESTAGIO", "Estágio"), java.util.Map.entry("PASSAPORTE", "Passaporte"),
+            java.util.Map.entry("CERTIFICADO", "Certificado"), java.util.Map.entry("OUTRO", "Outro"),
+            java.util.Map.entry("DEVEDORA", "Devedora"), java.util.Map.entry("CREDORA", "Credora"));
+
+    /** Label of a code offered in a list; the text itself when it is not a known code. */
+    static String codeLabel(String code) {
+        String taxType = taxType(code);
+        return taxType != null ? taxType : LIST_CODES.getOrDefault(code, code);
+    }
+
     /** Tax type in plain language; {@code null} when it is not a tax type. */
     static String taxType(String type) {
         return switch (type == null ? "" : type) {

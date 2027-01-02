@@ -154,7 +154,7 @@ export function SuspendedSalesDialog({ open, onClose, sales, onResume, onDiscard
         <ul className="divide-y divide-hairline">
           {sales.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center gap-3 py-3">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-[1_1_100%] sm:flex-1">
                 <div className="font-semibold">{s.clientName || 'Consumidor Final'} · {fmtMoney(s.total)}</div>
                 <div className="text-xs text-muted">
                   {fmtDateTime(s.suspendedAt)} · {s.operator} · {s.lines.length} {s.lines.length === 1 ? 'linha' : 'linhas'}

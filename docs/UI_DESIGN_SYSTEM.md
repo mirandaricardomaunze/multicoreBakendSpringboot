@@ -17,6 +17,11 @@ Usar:
 - `ModernButton` para botoes.
 - `ModernPanel` para paineis.
 - `ModernFormDialog` quando o formulario encaixa no padrao existente.
+  Regras do diálogo (2027-01-02): o conteúdo acompanha a largura da janela; uma tabela no centro encolhe e tem o seu
+  próprio scroll, com o rodapé sempre à vista (`DialogContentPanel`); nenhum formulário abre mais baixo do que os seus
+  campos se o ecrã tiver espaço. Um diálogo só de consulta usa `asReadOnly("Fechar")`, nunca "Cancelar" e "Fechar".
+- Listas com códigos do servidor (`RETURN`, `ADMIN`…) mostram o nome em português (`UiStatusLabels.codeLabel`), os
+  mesmos nomes da web; o valor enviado continua a ser o código. Rodapé de tabela estreito: `PagerFooterLayout`.
 
 Evitar:
 

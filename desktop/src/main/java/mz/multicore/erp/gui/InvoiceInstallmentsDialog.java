@@ -189,8 +189,7 @@ public class InvoiceInstallmentsDialog {
 
         dialog.addActionButton(generateBtn);
         dialog.addActionButton(payBtn);
-        dialog.setConfirmButton("Fechar", "fas-times");
-        dialog.setOnSave(dialog::close);
+        dialog.asReadOnly("Fechar");
 
         dialog.showDialog();
     }
@@ -203,6 +202,7 @@ public class InvoiceInstallmentsDialog {
         l.setForeground(UIHelper.TEXT_MUTED);
 
         JLabel v = new JLabel(value);
+        v.setToolTipText(value);
         v.setFont(Typography.BODY_BOLD);
         v.setForeground(UIHelper.TEXT_LIGHT);
 

@@ -264,14 +264,14 @@ function ReceivingModal({ order, onClose, onLabels }: { order: PurchaseOrderDTO;
           <tbody className="divide-y divide-hairline">
             {lines.map((l, i) => (
               <tr key={l.id ?? i}>
-                <td className="px-2 py-1">{l.productName}<div className="text-xs text-muted">{compositionText(compositionOf(productOf(l.productId)))}</div></td>
+                <td className="min-w-[12rem] px-2 py-1">{l.productName}<div className="text-xs text-muted">{compositionText(compositionOf(productOf(l.productId)))}</div></td>
                 <td className="px-2 text-right">{fmtNumber(l.quantity)}</td>
                 <td className="px-2 text-right">{fmtNumber(l.receivedQuantity ?? 0)}</td>
                 <td className="px-2 text-right">{fmtNumber(outstanding(l))}</td>
                 <td className="px-2"><PackagingCountCell label="A receber (boas)" composition={compositionOf(productOf(l.productId))} value={rows[i].good} onChange={(good) => set(i, { good })} /></td>
                 <td className="px-2"><PackagingCountCell label="Danificado" composition={compositionOf(productOf(l.productId))} value={rows[i].damaged} onChange={(damaged) => set(i, { damaged })} /></td>
                 <td className="px-2"><PackagingCountCell label="Falta definitiva" composition={compositionOf(productOf(l.productId))} value={rows[i].missing} onChange={(missing) => set(i, { missing })} /></td>
-                <td className="px-2"><Input value={rows[i].notes} onChange={(e) => set(i, { notes: e.target.value })} /></td>
+                <td className="min-w-[11rem] px-2"><Input value={rows[i].notes} onChange={(e) => set(i, { notes: e.target.value })} /></td>
               </tr>
             ))}
           </tbody>

@@ -122,6 +122,7 @@ public final class CommercialNotesPanel {
         card.setBorder(new EmptyBorder(Spacing.SM, Spacing.MD, Spacing.SM, Spacing.MD));
 
         JTextField search = TableFilter.searchField("Nº nota, fatura ou cliente…");
+        table.getColumnModel().getColumn(reasonColumn).setCellRenderer(TableCellRenderers.code());
         JComboBox<String> reason = TableFilter.combo(withFirst("Todos os motivos", reasons));
         reason.setPreferredSize(new Dimension(180, UIHelper.FORM_CONTROL_HEIGHT));
 

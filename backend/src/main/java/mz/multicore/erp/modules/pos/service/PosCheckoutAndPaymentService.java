@@ -284,7 +284,7 @@ public class PosCheckoutAndPaymentService {
         entry.setPaidAt(LocalDateTime.now());
         paymentEntryRepository.save(entry);
 
-        String desc = "Venda POS " + invoice.getInvoiceNumber() + " — " + method + " — " + client.getName();
+        String desc = "Venda POS " + invoice.getInvoiceNumber() + " — " + method.label() + " — " + client.getName();
         switch (method) {
             case CASH -> {
                 if (session != null) registerTillMovement(session, amount, invoice.getInvoiceNumber());
@@ -292,7 +292,7 @@ public class PosCheckoutAndPaymentService {
                 else throw new BusinessRuleException("Pagamento em numerário fora de sessão de caixa requer conta de tesouraria.");
             }
             case CARD, BANK_TRANSFER, MPESA, EMOLA -> {
-                if (req.treasuryAccountId() == null) throw new BusinessRuleException("Conta de tesouraria é obrigatória para " + method + ".");
+                if (req.treasuryAccountId() == null) throw new BusinessRuleException("Conta de tesouraria é obrigatória para " + method.label() + ".");
                 financeService.registerTransaction(req.treasuryAccountId(), "DEBIT", amount, desc);
             }
             case CREDIT -> {}

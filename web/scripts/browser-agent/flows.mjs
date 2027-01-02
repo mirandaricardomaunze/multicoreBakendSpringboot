@@ -527,7 +527,7 @@ try {
     await ui(`if (await until(() => button('Imprimir'), 'pergunta de impressão', 3000).catch(() => null)) await click('Cancelar');`);
     if (opened) {
       const total = (sale.match(/([\d .]+,\d{2}) MT/) ?? [])[1]?.replace(/[ .]/g, '') ?? '0';
-      await ui(`await click('Fechar Caixa (F12)'); await click('Introdução Directa de Montante Global');
+      await ui(`await click('Fechar Caixa (F12)'); await click('Introdução Directa do Total');
         await fill('Montante Total Contado (MT)', '${total}'); await click('Confirmar Fecho de Caixa');`);
       note(await ui(`return await toast(/fechada com/);`));
       await ui(`await click('Fechar Janela');`);

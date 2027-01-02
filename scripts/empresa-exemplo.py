@@ -26,6 +26,7 @@ CLIENT_VERSION = _pom_version()
 
 BASE = f"http://127.0.0.1:{sys.argv[1] if len(sys.argv) > 1 else '18099'}"
 COMPANY = 2
+YEAR = time.localtime().tm_year  # documents are dated today, so the reports must cover this year
 TALLY = {"ok": 0, "bad": 0}
 SLOW = []
 CENT = Decimal("0.01")
@@ -242,7 +243,7 @@ def accounting_cycle(token, client, products, warehouse):
     section("Contabilidade: uma venda entra equilibrada no balancete")
     check("empresa já tem plano de contas", True,
           len(must(call("/api/accounting/accounts", token), "plano de contas")) > 0)
-    period = "from=2026-01-01&to=2026-12-31"
+    period = f"from={YEAR}-01-01&to={YEAR}-12-31"
     before = must(call(f"/api/accounting/trial-balance?{period}", token), "balancete")
     invoice = must(call("/api/comercial/invoices", token, "POST", {
         "clientId": client["id"], "companyId": COMPANY, "warehouseId": warehouse,
@@ -257,7 +258,7 @@ def accounting_cycle(token, client, products, warehouse):
 def procurement_cycle(token, products, warehouse, account):
     section("Compras: a recepção cria a dívida, sem duplicar stock")
     product = products[1]
-    period = "from=2026-01-01&to=2026-12-31"
+    period = f"from={YEAR}-01-01&to={YEAR}-12-31"
     supplier = must(call(f"/api/purchases/suppliers?companyId={COMPANY}", token), "fornecedores")[0]
     stock_before = stock(token, product["id"], warehouse)
     debit_before = must(call(f"/api/accounting/trial-balance?{period}", token), "balancete")["totalDebit"]

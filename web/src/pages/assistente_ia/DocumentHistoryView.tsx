@@ -80,7 +80,7 @@ export function DocumentHistoryView({ buildCurrentRequest }: { buildCurrentReque
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <Input placeholder="Pesquisar número, título, tipo ou estado" value={search} onChange={(e) => setSearch(e.target.value)}
+        <Input placeholder="Número, título, tipo…" title="Pesquisar número, título, tipo ou estado" value={search} onChange={(e) => setSearch(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && refresh()} containerClassName="w-full max-w-sm" />
         <Button size="sm" variant="outline" icon={<HiArrowPath />} onClick={refresh}>Actualizar</Button>
         <div className="ml-auto flex flex-wrap gap-1">

@@ -117,7 +117,7 @@ function MeasureModal({ onClose }: { onClose: () => void }) {
           : <div className={`grid gap-2 ${dims === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
             {labels.slice(0, dims).map((l, i) => <Input key={l} label={l} inputMode="decimal" value={d[i]} onChange={(e) => { const n = [...d]; n[i] = e.target.value; setD(n); setResult(null); }} />)}
           </div>}
-        <Input label="Observações" placeholder="Opcional (ex.: monte junto ao portão)" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <Input label="Observações" placeholder="Ex.: junto ao portão" value={notes} onChange={(e) => setNotes(e.target.value)} />
         <div className="rounded-lg bg-thead p-3 text-sm">
           {result ? <>
             {result.volumeM3 != null && <div>Volume: <b>{fmtNumber(result.volumeM3)} m³</b></div>}

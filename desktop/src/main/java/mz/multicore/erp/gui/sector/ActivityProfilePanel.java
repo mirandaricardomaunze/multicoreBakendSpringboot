@@ -29,6 +29,7 @@ public class ActivityProfilePanel extends JPanel {
     private static final int MIN_CARD_WIDTH = 290;
     /** Below this width the capabilities summary moves under the cards instead of beside them. */
     private static final int SIDE_SUMMARY_MIN_WIDTH = 900;
+    private static final int SUMMARY_WIDTH = 324;
 
     private final ActivityApiClient activityApiClient;
     private final InlineFeedbackPanel feedback = new InlineFeedbackPanel();
@@ -106,7 +107,7 @@ public class ActivityProfilePanel extends JPanel {
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout(0, 10));
         card.setBorder(new EmptyBorder(Spacing.LG, Spacing.LG, Spacing.LG, Spacing.LG));
-        card.setPreferredSize(new Dimension(300, 10));
+        card.setPreferredSize(new Dimension(SUMMARY_WIDTH, 10));
 
         JPanel top = new JPanel(new BorderLayout(0, 4));
         top.setOpaque(false);
@@ -132,10 +133,11 @@ public class ActivityProfilePanel extends JPanel {
         statusLabel.setFont(Typography.BODY);
         statusLabel.setForeground(UIHelper.TEXT_MUTED);
         bottom.add(statusLabel, BorderLayout.NORTH);
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
+        // Not a FlowLayout: in the comfortable density it wrapped "Guardar perfil" to a second line nobody could see.
+        JPanel actions = new JPanel(new BorderLayout(8, 0));
         actions.setOpaque(false);
-        actions.add(resetBtn);
-        actions.add(saveBtn);
+        actions.add(resetBtn, BorderLayout.WEST);
+        actions.add(saveBtn, BorderLayout.CENTER);
         bottom.add(actions, BorderLayout.SOUTH);
         card.add(bottom, BorderLayout.SOUTH);
         return card;
@@ -147,7 +149,7 @@ public class ActivityProfilePanel extends JPanel {
         Object where = side ? BorderLayout.EAST : BorderLayout.SOUTH;
         if (where.equals(((BorderLayout) center.getLayout()).getConstraints(summary))) return;
         center.remove(summary);
-        summary.setPreferredSize(side ? new Dimension(300, 10) : new Dimension(10, 230));
+        summary.setPreferredSize(side ? new Dimension(SUMMARY_WIDTH, 10) : new Dimension(10, 230));
         center.add(summary, where);
         center.revalidate();
         center.repaint();
@@ -318,6 +320,7 @@ public class ActivityProfilePanel extends JPanel {
             JPanel body = new JPanel(new BorderLayout(0, 6));
             body.setOpaque(false);
             JLabel title = new JLabel(profile.label());
+            title.setToolTipText(profile.label());
             title.setFont(Typography.EMPHASIS_BOLD);
             title.setForeground(UIHelper.TEXT_LIGHT);
             body.add(title, BorderLayout.NORTH);

@@ -46,7 +46,7 @@ public final class ClientTablePagination {
     private final GhostNavButton next     = ghostBtn("fas-angle-right",        "Página seguinte");
     private final GhostNavButton last     = ghostBtn("fas-angle-double-right", "Última página");
     private final JComboBox<Integer> pageSize = new JComboBox<>(PAGE_SIZES);
-    private final JPanel component = new JPanel(new BorderLayout(0, 0));
+    private final JPanel component = new JPanel();
 
     private RowFilter<TableModel, Integer> baseFilter;
     private int page;
@@ -75,6 +75,7 @@ public final class ClientTablePagination {
         pageSize.setSelectedItem(50);
         pageSize.setPreferredSize(new Dimension(86, UIHelper.FORM_CONTROL_HEIGHT - 4));
         pageSize.getAccessibleContext().setAccessibleName("Registos por página");
+        component.setLayout(new PagerFooterLayout(perPageLabel, pageSize, pageLabel));
         leftPanel.add(perPageLabel);
         leftPanel.add(pageSize);
         leftPanel.add(statusLeft);

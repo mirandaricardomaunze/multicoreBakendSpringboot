@@ -42,7 +42,7 @@ class LoginCredentialsCard {
     LoginCredentialsCard(Runnable onLogin, Runnable onCancel) {
         this.onLogin = onLogin;
 
-        card = new ModernPanel(16, Color.WHITE);
+        card = new ModernPanel(16, UIHelper.BG_CARD);
         card.putClientProperty("card.border", UIHelper.withAlpha(UIHelper.BORDER, 160));
         card.setLayout(new GridBagLayout());
         card.setBorder(new EmptyBorder(Spacing.XL, Spacing.XXL, Spacing.LG, Spacing.XXL));
@@ -73,7 +73,7 @@ class LoginCredentialsCard {
         passLabelRow.add(fieldLabel("Senha"), BorderLayout.WEST);
         capsLockWarning = new JLabel("Caps Lock activo", UIHelper.icon("fas-exclamation-triangle", 11, UIHelper.PENDING_YELLOW), SwingConstants.RIGHT);
         capsLockWarning.setFont(Typography.CAPTION_BOLD);
-        capsLockWarning.setForeground(UIHelper.PENDING_YELLOW);
+        capsLockWarning.setForeground(UIHelper.TEXT_LIGHT);
         capsLockWarning.setVisible(false);
         passLabelRow.add(capsLockWarning, BorderLayout.EAST);
         card.add(passLabelRow, c);
@@ -116,7 +116,7 @@ class LoginCredentialsCard {
         card.add(progressBar, c);
 
         c.gridy++; c.insets = new Insets(2, 0, 0, 0);
-        cancelBtn = new ModernButton("Sair  (Esc)", Color.WHITE, UIHelper.ROW_ALT);
+        cancelBtn = new ModernButton("Sair  (Esc)", UIHelper.BG_CARD, UIHelper.ROW_ALT);
         cancelBtn.setFont(Typography.BODY); cancelBtn.setForeground(UIHelper.TEXT_MUTED);
         cancelBtn.setPreferredSize(new Dimension(0, 30));
         cancelBtn.addActionListener(e -> onCancel.run());
@@ -252,7 +252,7 @@ class LoginCredentialsCard {
                 g2.dispose();
             }
         };
-        p.setOpaque(false); p.setBackground(Color.WHITE);
+        p.setOpaque(false); p.setBackground(UIHelper.FIELD_BG);
         p.setBorder(UIHelper.fieldBorder(UIHelper.BORDER, 1));
         JLabel iconLabel = new JLabel(UIHelper.icon(iconCode, 15, UIHelper.TEXT_MUTED));
         iconLabel.setBorder(new EmptyBorder(0, Spacing.SM, 0, 0));
@@ -267,7 +267,7 @@ class LoginCredentialsCard {
                 p.setBorder(UIHelper.fieldBorder(UIHelper.BORDER, 1)); iconLabel.setIcon(UIHelper.icon(iconCode, 15, UIHelper.TEXT_MUTED));
             }
         });
-        if (field instanceof JTextField tf) { tf.setBackground(Color.WHITE); tf.setCaretColor(UIHelper.TEXT_LIGHT); }
+        if (field instanceof JTextField tf) { tf.setBackground(UIHelper.FIELD_BG); tf.setCaretColor(UIHelper.TEXT_LIGHT); }
         field.setForeground(UIHelper.TEXT_LIGHT);
         p.add(iconLabel, BorderLayout.WEST); p.add(field, BorderLayout.CENTER);
         if (trailing != null) p.add(trailing, BorderLayout.EAST);

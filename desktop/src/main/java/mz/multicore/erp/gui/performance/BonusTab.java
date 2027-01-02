@@ -80,7 +80,7 @@ public class BonusTab extends JPanel {
 
         JPanel actionsRight = UIHelper.actionsBar(btnRefresh, actionsMenu, btnApprove);
 
-        filterBar.add(filtersLeft, BorderLayout.WEST);
+        filterBar.add(filtersLeft, BorderLayout.CENTER);
         filterBar.add(actionsRight, BorderLayout.EAST);
 
         card.add(filterBar, BorderLayout.NORTH);

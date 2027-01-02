@@ -60,7 +60,7 @@ public final class PosShortcutHelpDialog {
 
         new ModernFormDialog(UIHelper.mainWindow, "Atalhos Rápidos de Teclado (F1 a F12)",
                 "fas-keyboard", "Guia operacional para alta velocidade no balcão de vendas", root)
-                .setConfirmButton("Fechar", "fas-check")
+                .asReadOnly("Fechar")
                 .showDialog();
     }
 

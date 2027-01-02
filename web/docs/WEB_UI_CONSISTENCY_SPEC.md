@@ -13,6 +13,10 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
 - Nunca `role="tab"` feito à mão.
 
 ## §3 Filtros e campos em linha — UI-03, UI-05
+- Pesquisa (`SearchInput`): cresce para o espaço livre da linha até o texto de ajuda caber, sem empurrar os botões para
+  outra linha; sem espaço, o texto termina em "…" e aparece completo na dica (2027-01-02).
+- Dinheiro (`fmtMoney`): espaço inseparável antes da moeda, para o "MT" nunca ficar sozinho na linha de baixo. O valor de
+  um `KpiCard` encolhe com o cartão até 12 px (`lib/fitText.ts`) antes de passar para outra linha (2027-01-02).
 - Filtros de uma lista: `<FilterBar actions={…}>` — pesquisa, selects e datas **na mesma linha**, acções à direita;
   quebra para a linha seguinte quando não cabe.
 - Formulários: **uma só grelha** — `<FormGrid>` (ou `.form-flow`, que é a mesma regra e o corpo de todos os modais).
@@ -20,7 +24,10 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
   desktop — todos os campos com a mesma largura, nem esticados nem estreitos. Áreas de texto, tabelas, avisos, pickers
   e grupos ocupam a linha inteira; um campo pede a linha inteira com `containerClassName="field-full"`. Larguras fixas
   (`w-24`, `sm:w-64`…) não valem dentro do formulário. Um botão dentro do formulário ("Adicionar") fica numa célula,
-  alinhado com a base dos campos.
+  alinhado com a base dos campos. (2027-01-02) Uma lista com nomes compridos (mais de 17 letras: fornecedor, armazém,
+  conta) ocupa sozinha duas colunas, ou a linha inteira no telemóvel — é o `Select` que decide. Um grupo de campos
+  (`<div className="form-flow">` dentro do formulário) usa as colunas do formulário. As linhas têm a altura do
+  conteúdo: num diálogo cheio nada se desenha por cima da tabela.
 - **UI-08** Campos nunca numa grelha de colunas feita à mão (`grid sm:grid-cols-2…`) nem com `col-span` próprio.
 - Rodapé dos modais: `Cancelar`/`Fechar` em contorno primeiro, a acção principal no fim (primária; `success` para
   aprovar/pagar/receber; `danger` para destruir). Verificado pelo agente de formulários.
@@ -113,7 +120,7 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
 ## §8 Detalhes de um registo
 - "Ver detalhes" (menu Acções ou duplo clique) abre a **ficha de detalhes** — a da página, quando ela tem a sua
   (cliente, colaborador), senão a ficha genérica: título (a primeira coluna que não seja o ID), estado em destaque, todos os campos numa grelha de
-  etiquetas (1/2/3 colunas conforme o ecrã) e as acções da linha no rodapé, com nome (até 3 à vista, mais num menu
+  etiquetas (1/2/3 colunas conforme o espaço do diálogo; um valor nunca se parte ao meio) e as acções da linha no rodapé, com nome (até 3 à vista, mais num menu
   "Acções"). No telemóvel a ficha abre como folha inferior.
 - Documentos acrescentam artigos e totais com `details={…}` de `components/domain/documentDetails` (faturas, notas
   de crédito/débito, cotações, compras, encomendas a fornecedor, transferências) — `DocumentLines` (tabela no ecrã
@@ -138,7 +145,7 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
   (Concluído · Não foi possível concluir · Atenção · Informação), mensagem, botão Fechar e barra do tempo que falta
   (pára com o rato por cima). **UI-10** Canto inferior esquerdo, acima da barra de estado: os botões ficam sempre à
   direita (topo da página, rodapé dos diálogos de pagamento e fecho de caixa) e os avisos não os tapam (2026-12-25);
-  no telemóvel ocupa a largura do ecrã.
+  no telemóvel ocupa a largura do ecrã e fica acima do rodapé dos diálogos (2027-01-02).
 - Nas páginas: `toast.success(…)`, `toast.error(…)`, `toast(…)` (informação) e `toastWarning(…)`. Nunca `icon:` nem
   estilos próprios — o aspecto vem do kit. Erros ficam 7 s, avisos 6 s, informação 5 s, sucesso 4 s.
 - Todo o aviso desaparece sozinho (excepto "A processar…", que a página fecha) ou pelo botão Fechar. Num ecrã táctil,

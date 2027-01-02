@@ -84,8 +84,8 @@ public class WebhooksPanel extends JPanel {
 
         ModernPanel card = tableCard(subscriptionsTable,
                 UIHelper.tableCardTop("Webhooks", statusLabel, newBtn, toggleBtn, refreshBtn));
-        JLabel title = new JLabel("Cada webhook avisa um sistema externo, com assinatura, quando há uma factura, nota "
-                + "de crédito, mudança de estado de encomenda ou um artigo esgota/volta.");
+        JLabel title = new JLabel("Avisa outro sistema, com assinatura, de facturas, notas de crédito, encomendas "
+                + "e artigos esgotados ou repostos.");
         title.setFont(Typography.CAPTION);
         title.setForeground(UIHelper.TEXT_MUTED);
         title.setIcon(UIHelper.icon("fas-satellite-dish", 14, UIHelper.TEXT_MUTED));

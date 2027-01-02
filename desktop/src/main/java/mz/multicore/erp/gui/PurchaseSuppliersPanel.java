@@ -68,7 +68,7 @@ final class PurchaseSuppliersPanel {
         JPanel filtersRow = new JPanel(new BorderLayout(8, 0));
         filtersRow.setOpaque(false);
         filtersRow.setBorder(new EmptyBorder(0, 0, Spacing.XS, 0));
-        filtersRow.add(supFilters, BorderLayout.WEST);
+        filtersRow.add(supFilters, BorderLayout.CENTER);
         filtersRow.add(peekToggleBtn, BorderLayout.EAST);
 
         listCard.add(UIHelper.tableCardTop("Fornecedores Registados", filtersRow,

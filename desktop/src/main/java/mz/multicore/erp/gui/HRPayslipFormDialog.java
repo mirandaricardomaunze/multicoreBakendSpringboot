@@ -43,8 +43,8 @@ final class HRPayslipFormDialog {
                 "Mês:", monthSpinner,
                 "Subsídios / Abonos (MT):", allowancesField,
                 "Horas Extras (MT):", overtimeField,
-                "Justificação (só se divergir do ponto):", overtimeReasonField,
-                "IRPS / INSS:", new JLabel("Cálculo automático pela configuração fiscal vigente"),
+                "Justificação (se divergir do ponto):", overtimeReasonField,
+                "IRPS / INSS:", new JLabel("Cálculo automático pelas regras fiscais"),
                 "Outros Descontos (MT):", otherField,
                 "Observações:", notesField
         );

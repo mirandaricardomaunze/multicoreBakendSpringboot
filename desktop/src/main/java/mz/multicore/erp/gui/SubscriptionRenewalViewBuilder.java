@@ -50,7 +50,8 @@ final class SubscriptionRenewalViewBuilder {
             rb.setFont(radioFont);
             group.add(rb);
         }
-        JPanel radioPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
+        // One per line: side by side the third (bank transfer) fell to a second row that had no height.
+        JPanel radioPanel = new JPanel(new GridLayout(0, 1, 0, 4));
         radioPanel.setOpaque(false);
         radioPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         radioPanel.add(mpesaRadio);

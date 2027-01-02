@@ -244,7 +244,7 @@ final class FiscalIvaTab {
             form.add(new JScrollPane(area), BorderLayout.CENTER);
             ModernFormDialog dlg = new ModernFormDialog(UIHelper.mainWindow, "Validação SAF-T — Inconsistências",
                     "fas-exclamation-triangle", "Erros encontrados na validação face à XSD oficial", form)
-                    .setConfirmButton("Fechar", "fas-check");
+                    .asReadOnly("Fechar");
             dlg.showDialog();
         }, owner::showActionError);
     }

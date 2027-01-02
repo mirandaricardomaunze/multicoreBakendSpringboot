@@ -139,7 +139,7 @@ public class QualityEquipmentFormDialog extends JDialog {
                 "Equipamento ou EPI e o seu prazo de renovação.", content, DialogChrome.footer(cancelBtn, saveBtn)));
 
         pack();
-        UIHelper.applyStandardModalBounds(this, 560, 520);
+        UIHelper.applyStandardModalBounds(this, 620, 520);
     }
 
     private void addFormRow(JPanel p, GridBagConstraints g, int row, String labelText, Component field) {

@@ -31,7 +31,7 @@ public final class StockProductDetailHeroBuilder {
     public static JComponent buildImageCard(ProductDTO product, JDialog parentDialog) {
         ModernPanel card = new ModernPanel(16);
         card.setLayout(new BorderLayout(0, 4));
-        card.setPreferredSize(new Dimension(96, KpiCard.STANDARD_CARD_HEIGHT));
+        card.setPreferredSize(new Dimension(108, KpiCard.STANDARD_CARD_HEIGHT));
         card.setBorder(new EmptyBorder(Spacing.XS, Spacing.XS, Spacing.XS, Spacing.XS));
 
         JLabel imgLabel = new JLabel("", SwingConstants.CENTER);
@@ -97,7 +97,7 @@ public final class StockProductDetailHeroBuilder {
                 mz.multicore.erp.architecture.quantity.PackagingComposition.of(
                         product.packagesPerBox(), product.unitsPerPackage()))
                 + " (" + unitsPerBox + " un/cx)";
-        grid.add(KpiCard.createCard("Stock Disponível", String.format("%,.0f un", totalQty.doubleValue()), boxInfo, "fas-boxes", UIHelper.ACCENT_BLUE));
+        grid.add(KpiCard.createCard("Em Stock", String.format("%,.0f un", totalQty.doubleValue()), boxInfo, "fas-boxes", UIHelper.ACCENT_BLUE));
 
         BigDecimal costPrice = product.purchasePrice() != null ? product.purchasePrice() : BigDecimal.ZERO;
         String marginText = "—";
@@ -105,13 +105,13 @@ public final class StockProductDetailHeroBuilder {
             BigDecimal margin = sellPrice.subtract(costPrice).divide(sellPrice, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100));
             marginText = String.format("Margem: %.1f%%", margin.doubleValue());
         }
-        grid.add(KpiCard.createCard("Preço de Custo", formatMoney(costPrice), marginText, "fas-shopping-cart", UIHelper.PENDING_YELLOW));
+        grid.add(KpiCard.createCard("Custo", formatMoney(costPrice), marginText, "fas-shopping-cart", UIHelper.PENDING_YELLOW));
 
         if (product.wholesalePrice() != null && product.wholesalePrice().signum() > 0) {
             String qtyMin = product.wholesaleMinQty() != null ? "A partir de " + product.wholesaleMinQty() + " un" : "Preço de revenda";
             grid.add(KpiCard.createCard("Preço Grosso", formatMoney(product.wholesalePrice()), qtyMin, "fas-layer-group", UIHelper.ACCENT_CYAN));
         } else {
-            grid.add(KpiCard.createCard("Preço Grosso", "Não activo", "Venda exclusiva a retalho", "fas-layer-group", UIHelper.TEXT_MUTED));
+            grid.add(KpiCard.createCard("Preço Grosso", "Não activo", "Só venda a retalho", "fas-layer-group", UIHelper.TEXT_MUTED));
         }
 
         return grid;

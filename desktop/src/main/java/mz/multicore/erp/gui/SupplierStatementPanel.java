@@ -90,7 +90,7 @@ public class SupplierStatementPanel extends JPanel {
         JPanel filtersRow = new JPanel(new BorderLayout(8, 0));
         filtersRow.setOpaque(false);
         filtersRow.setBorder(new EmptyBorder(0, 0, Spacing.XS, 0));
-        filtersRow.add(filters, BorderLayout.WEST);
+        filtersRow.add(filters, BorderLayout.CENTER);
         filtersRow.add(peekToggleBtn, BorderLayout.EAST);
 
         String[] cols = {"Data", "Tipo", "Negócio", "Nº Documento", "Descrição", "Referência", "Pagamentos (-)", "Compras (+)", "Saldo a Pagar"};

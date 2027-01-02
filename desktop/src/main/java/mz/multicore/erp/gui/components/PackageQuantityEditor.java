@@ -77,11 +77,12 @@ public final class PackageQuantityEditor extends JPanel {
     }
 
     private JPanel field(String label, QuantityField input) {
-        JPanel panel = new JPanel(new BorderLayout(4, 0));
+        JPanel panel = new JPanel(new BorderLayout(0, 2));
         panel.setOpaque(false);
-        JLabel caption = new JLabel(label + ":");
+        JLabel caption = new JLabel(label);
         caption.setForeground(UIHelper.TEXT_MUTED);
-        panel.add(caption, BorderLayout.WEST);
+        // Above the field: beside it, "Embalagens:" left 27 px for the number in the purchase dialog (2027-01-02).
+        panel.add(caption, BorderLayout.NORTH);
         panel.add(input, BorderLayout.CENTER);
         return panel;
     }

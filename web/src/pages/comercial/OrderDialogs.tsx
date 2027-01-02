@@ -141,8 +141,8 @@ export function OrderPickingModal({ order, onClose }: { order: OrderDTO | null; 
                       <td className="px-2">{ok ? <span className="text-emerald-600">Conferido</span> : <span className="text-amber-600">Em falta</span>}</td>
                       <td className="px-2">{l.barcode ?? '—'}</td><td className="px-2">{l.productReference ?? '—'}</td><td className="px-2">{l.productName}</td>
                       <td className="px-2">{fmtNumber(l.requestedQuantity)}</td><td className="px-2">{fmtNumber(l.packagesPerBox)}</td><td className="px-2">{fmtNumber(l.boxes)}</td>
-                      <td className="w-28 px-2 py-1"><Input type="number" min={0} step="any" value={rows[i]?.confirmed ?? ''} onChange={(e) => setRows(rows.map((r, j) => (j === i ? { ...r, confirmed: e.target.value } : r)))} /></td>
-                      <td className="w-32 px-2 py-1"><Input value={rows[i]?.batch ?? ''} onChange={(e) => setRows(rows.map((r, j) => (j === i ? { ...r, batch: e.target.value } : r)))} /></td>
+                      <td className="min-w-[7rem] px-2 py-1"><Input type="number" min={0} step="any" value={rows[i]?.confirmed ?? ''} onChange={(e) => setRows(rows.map((r, j) => (j === i ? { ...r, confirmed: e.target.value } : r)))} /></td>
+                      <td className="min-w-[8rem] px-2 py-1"><Input value={rows[i]?.batch ?? ''} onChange={(e) => setRows(rows.map((r, j) => (j === i ? { ...r, batch: e.target.value } : r)))} /></td>
                     </tr>
                   );
                 })}
@@ -191,8 +191,8 @@ export function OrderToGuideModal({ order, onClose }: { order: OrderDTO | null; 
             value: String(v.id),
             label: `${v.licensePlate ?? ''} • ${v.make ?? ''} ${v.model ?? ''}${v.assignedDriverName && v.assignedDriverName.trim() ? ` (${v.assignedDriverName})` : ''}`,
           }))]} />
-        <Input label="Responsável pelo transporte" required placeholder="Nome de quem acompanha a expedição" value={responsible} onChange={(e) => setResponsible(e.target.value)} />
-        <Input label="Viatura / Matrícula" required placeholder="Matrícula ou identificação da viatura" value={vehicle} onChange={(e) => setVehicle(e.target.value)} />
+        <Input label="Responsável pelo transporte" required placeholder="Quem acompanha a carga" value={responsible} onChange={(e) => setResponsible(e.target.value)} />
+        <Input label="Viatura / Matrícula" required placeholder="Ex.: ABC 123 MC" value={vehicle} onChange={(e) => setVehicle(e.target.value)} />
         <Textarea label="Observações" value={notes} onChange={(e) => setNotes(e.target.value)} />
       </div>
     </Modal>

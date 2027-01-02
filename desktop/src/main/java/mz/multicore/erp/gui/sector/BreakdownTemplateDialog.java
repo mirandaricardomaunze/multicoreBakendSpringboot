@@ -60,7 +60,7 @@ final class BreakdownTemplateDialog {
         Runnable refresh = () -> {
             BigDecimal sum = BigDecimal.ZERO;
             for (int r = 0; r < lines.getRowCount(); r++) sum = sum.add(BreakdownFormDialog.parse(lines.getValueAt(r, 1)));
-            total.setText("Rendimento esperado total: " + DisplayNumbers.qty(sum) + "%  ·  o resto é perda (osso não vendido, sangue, gordura).");
+            total.setText("Rendimento esperado total: " + DisplayNumbers.qty(sum) + "%  ·  o resto é perda (osso, sangue, gordura).");
             total.setForeground(sum.compareTo(BigDecimal.valueOf(100)) > 0 ? UIHelper.REJECTED_RED : UIHelper.TEXT_MUTED);
         };
         lines.addTableModelListener(e -> refresh.run());

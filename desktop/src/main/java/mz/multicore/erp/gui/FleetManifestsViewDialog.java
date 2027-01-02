@@ -155,8 +155,7 @@ public class FleetManifestsViewDialog {
         dialog.addActionButton(newManifestBtn);
         dialog.addActionButton(printBtn);
         dialog.addActionButton(completeBtn);
-        dialog.setConfirmButton("Fechar", "fas-times");
-        dialog.setOnSave(dialog::close);
+        dialog.asReadOnly("Fechar");
 
         dialog.showDialog();
     }

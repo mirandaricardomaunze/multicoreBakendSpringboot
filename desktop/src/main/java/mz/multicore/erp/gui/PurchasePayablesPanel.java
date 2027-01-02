@@ -72,7 +72,7 @@ final class PurchasePayablesPanel {
         JPanel filtersRow = new JPanel(new BorderLayout(8, 0));
         filtersRow.setOpaque(false);
         filtersRow.setBorder(new EmptyBorder(0, 0, Spacing.XS, 0));
-        filtersRow.add(payFilters, BorderLayout.WEST);
+        filtersRow.add(payFilters, BorderLayout.CENTER);
         filtersRow.add(peekToggleBtn, BorderLayout.EAST);
 
         card.add(UIHelper.tableCardTop("Contas a Pagar a Fornecedores", filtersRow,

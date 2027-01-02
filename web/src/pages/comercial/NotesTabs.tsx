@@ -154,7 +154,7 @@ function CreditNoteForm({ open, lookups, onClose }: { open: boolean; lookups: Co
         <div className="form-flow">
           <Select label="Fatura" value={invoiceId} onChange={(e) => { setInvoiceId(e.target.value); setQty({}); }}
             options={(invoices.data ?? []).map((i) => ({ value: String(i.id), label: `${i.invoiceNumber} — ${buyerName(i) ?? ''}` }))} />
-          <Select label="Motivo" value={reason} onChange={(e) => setReason(e.target.value)} options={Object.entries(CREDIT_REASONS).map(([v, l]) => ({ value: v, label: `${l} (${v})` }))} />
+          <Select label="Motivo" value={reason} onChange={(e) => setReason(e.target.value)} options={Object.entries(CREDIT_REASONS).map(([v, l]) => ({ value: v, label: l }))} />
           <Select label="Armazém (devolução)" value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} options={lookups.warehouses.map((w) => ({ value: String(w.id), label: w.name ?? '' }))} />
           <Input label="Descrição" value={desc} onChange={(e) => setDesc(e.target.value)} />
         </div>
@@ -241,7 +241,7 @@ function DebitNoteForm({ open, onClose }: { open: boolean; onClose: () => void }
       <div className="form-flow">
         <Select label="Fatura" value={invoiceId} onChange={(e) => setInvoiceId(e.target.value)}
           options={(invoices.data ?? []).map((i) => ({ value: String(i.id), label: `${i.invoiceNumber} — ${buyerName(i) ?? ''}` }))} />
-        <Select label="Motivo" value={reason} onChange={(e) => setReason(e.target.value)} options={Object.entries(DEBIT_REASONS).map(([v, l]) => ({ value: v, label: `${l} (${v})` }))} />
+        <Select label="Motivo" value={reason} onChange={(e) => setReason(e.target.value)} options={Object.entries(DEBIT_REASONS).map(([v, l]) => ({ value: v, label: l }))} />
         <Input label="Descrição" value={desc} onChange={(e) => setDesc(e.target.value)} />
       </div>
       <div className="mb-2 mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -250,7 +250,7 @@ function DebitNoteForm({ open, onClose }: { open: boolean; onClose: () => void }
       </div>
       <LinesTable headers={['Descrição', 'Valor', 'IVA (%)', 'Total', '']}
         rows={lines.map((l, i) => [
-          <Input key="d" value={l.description} onChange={(e) => set(i, { description: e.target.value })} />,
+          <Input key="d" className="min-w-[11rem]" value={l.description} onChange={(e) => set(i, { description: e.target.value })} />,
           <Input key="a" type="number" step="0.01" className="w-32" value={l.amount} onChange={(e) => set(i, { amount: e.target.value })} />,
           <Input key="t" type="number" step="1" min={0} max={99} className="w-24" value={l.taxRate} onChange={(e) => set(i, { taxRate: e.target.value })} />,
           fmtMoney(toNum(l.amount) * (1 + toNum(l.taxRate) / 100)),

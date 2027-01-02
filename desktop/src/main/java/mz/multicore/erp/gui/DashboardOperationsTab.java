@@ -43,7 +43,7 @@ final class DashboardOperationsTab {
                 "Clique para abrir Aprovações", "approvals"));
 
         ticketsValLabel = KpiCard.valueLabel("0 abertos");
-        operationalKpiGrid.add(buildKpiCard("SUPORTE CRM / ASSISTÊNCIAS", "fas-headset", UIHelper.KPI_NEUTRAL_SOFT,
+        operationalKpiGrid.add(buildKpiCard("SUPORTE E ASSISTÊNCIA", "fas-headset", UIHelper.KPI_NEUTRAL_SOFT,
                 ticketsValLabel, null, UIHelper.KPI_NEUTRAL_DARK, UIHelper.KPI_NEUTRAL_END,
                 "Clique para abrir CRM & Assistência", "crm"));
 

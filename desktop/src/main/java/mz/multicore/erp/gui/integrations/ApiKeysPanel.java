@@ -67,8 +67,8 @@ public class ApiKeysPanel extends JPanel {
         card.add(UIHelper.tableCardTop("Chaves de API", statusLabel, newBtn, revokeBtn, refreshBtn), BorderLayout.NORTH);
         card.add(scroll, BorderLayout.CENTER);
 
-        JLabel hint = new JLabel("Cada chave dá a um sistema externo (loja online, contabilista) acesso à API pública "
-                + "desta empresa. A chave só é mostrada quando é criada.");
+        JLabel hint = new JLabel("Cada chave dá a um sistema externo (loja online, contabilista) acesso à API. "
+                + "A chave só é mostrada quando é criada.");
         hint.setFont(Typography.CAPTION);
         hint.setForeground(UIHelper.TEXT_MUTED);
         card.add(hint, BorderLayout.SOUTH);

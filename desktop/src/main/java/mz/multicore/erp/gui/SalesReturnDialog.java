@@ -134,10 +134,10 @@ public class SalesReturnDialog {
         tableCard.add(scroll, BorderLayout.CENTER);
 
         // 3. Opções e Motivo
-        JPanel optionsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 6));
+        JPanel optionsPanel = new JPanel(new mz.multicore.erp.gui.sector.WrapLayout(FlowLayout.LEFT, 16, 6));
         optionsPanel.setOpaque(false);
 
-        JComboBox<String> reasonCombo = FormControls.combo(new String[]{"Devolução de Artigo (RETURN)", "Defeito / Avaria (DEFECT)", "Acordo Comercial (COMMERCIAL_DISCOUNT)"});
+        JComboBox<String> reasonCombo = FormControls.combo(new String[]{"Devolução de Artigo", "Defeito / Avaria", "Acordo Comercial"});
 
         JTextField descField = FormControls.text(24);
         descField.putClientProperty("JTextField.placeholderText", "Observações ou motivo da devolução...");
@@ -160,7 +160,7 @@ public class SalesReturnDialog {
         ModernFormDialog dialog = new ModernFormDialog(parent, "Assistente de Devolução de Faturação",
                 "fas-undo-alt", "Emissão assistida de Nota de Crédito com reintegração de stock FEFO", root);
 
-        UIHelper.applyStandardModalBounds(dialog.getDialog(), 940, 580);
+        UIHelper.applyStandardModalBounds(dialog.getDialog(), 1180, 580);
 
         Runnable loadLines = () -> {
             UIHelper.runWithProgress(tableCard, "A carregar linhas da fatura...", () ->
@@ -243,6 +243,7 @@ public class SalesReturnDialog {
         l.setForeground(UIHelper.TEXT_MUTED);
 
         JLabel v = new JLabel(value != null ? value : "-");
+        v.setToolTipText(value);
         v.setFont(Typography.BODY_BOLD);
         v.setForeground(UIHelper.TEXT_LIGHT);
 

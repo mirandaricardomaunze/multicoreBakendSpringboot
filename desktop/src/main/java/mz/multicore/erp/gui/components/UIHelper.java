@@ -300,7 +300,7 @@ public class UIHelper {
         public void setPagination(JComponent pagination) {
             if (this.pagination != null) remove(this.pagination);
             this.pagination = pagination;
-            if (pagination != null) add(pagination, 0);
+            if (pagination != null) { pagination.setAlignmentX(LEFT_ALIGNMENT); add(pagination, 0); } // one alignment: mixed ones halve the width
             revalidate();
             repaint();
         }
@@ -309,7 +309,7 @@ public class UIHelper {
             if (this.extraFooter == footer) return;
             if (this.extraFooter != null) remove(this.extraFooter);
             this.extraFooter = footer;
-            if (footer != null) add(footer);
+            if (footer != null) { footer.setAlignmentX(LEFT_ALIGNMENT); add(footer); }
             revalidate();
             repaint();
         }

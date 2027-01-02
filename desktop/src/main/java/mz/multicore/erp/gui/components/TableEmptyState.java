@@ -162,6 +162,7 @@ public final class TableEmptyState {
         panel.putClientProperty("titleLabel", titleLbl);
         panel.putClientProperty("subLabel",   subLbl);
         panel.putClientProperty("actionButton", actionBtn);
+        panel.putClientProperty("actionRow", actionRow);
         return panel;
     }
 
@@ -300,6 +301,13 @@ public final class TableEmptyState {
             Dimension ps = overlay.getPreferredSize();
             int w = Math.min(ps.width, vb.width);
             int h = Math.min(ps.height, vb.height);
+            // Too low for the whole panel: its last part, the button, would be cut in half. The header has the same button.
+            if (overlay instanceof JPanel panel && panel.getClientProperty("actionRow") instanceof JPanel row) {
+                int full = ps.height + (row.isVisible() ? 0 : row.getPreferredSize().height);
+                boolean fits = full <= vb.height;
+                if (row.isVisible() != fits) row.setVisible(fits); // only on a change: it asks for another layout
+                h = Math.min(fits ? full : full - row.getPreferredSize().height, vb.height);
+            }
             overlay.setBounds(vb.x + (vb.width - w) / 2, vb.y + (vb.height - h) / 2, w, h);
         }
     }

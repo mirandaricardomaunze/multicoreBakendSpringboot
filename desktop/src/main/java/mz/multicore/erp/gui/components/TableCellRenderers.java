@@ -44,6 +44,15 @@ public final class TableCellRenderers {
         };
     }
 
+    /** Technical code (reason, type) shown with its label; the cell keeps the code, so filters compare codes. */
+    public static TableCellRenderer code() {
+        return new RowRenderer() {
+            @Override protected void setValue(Object value) {
+                setText(value == null ? "—" : UiStatusLabels.codeLabel(value.toString()));
+            }
+        };
+    }
+
     public static TableCellRenderer role() {
         return new RowRenderer() {
             @Override protected void setValue(Object value) {

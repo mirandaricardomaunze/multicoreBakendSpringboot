@@ -2,6 +2,7 @@
 import { Children, isValidElement, type ReactNode } from 'react';
 import { HiArrowTrendingDown, HiArrowTrendingUp, HiMinus } from 'react-icons/hi2';
 import { cn } from '@/lib/cn';
+import { fitText, fitWord } from '@/lib/fitText';
 import { statusLabel, statusTone } from '@/lib/labels';
 import { enumLabelOrNull } from '@/lib/enumLabels';
 import { TONES, type Tone, toneOf } from './tokens';
@@ -82,6 +83,7 @@ export function KpiCard({ label, value, hint, icon, tone = 'blue', alert, onClic
   const k = KPI_SKIN[toneOf(tone)];
   const autoAlert = alert ?? ((tone === 'red' || tone === 'amber' || tone === 'orange') && !isZero(value));
   const Tag = onClick ? 'button' : 'div';
+  const valueText = isValidElement<{ children?: ReactNode }>(value) ? value.props.children : value;
   const tip = (v: ReactNode) => (typeof v === 'string' ? v : undefined);
   return (
     <Tag type={onClick ? 'button' : undefined} onClick={onClick}
@@ -91,10 +93,10 @@ export function KpiCard({ label, value, hint, icon, tone = 'blue', alert, onClic
         autoAlert && k.ring, onClick && 'cursor-pointer hover:-translate-y-px hover:shadow-lift', active && 'ring-2 ring-brand-500')}>
       <span className={cn('absolute inset-y-0 left-0 w-1', k.bar)} />
       {icon && <span className={cn('kpi-icon flex shrink-0 items-center justify-center rounded-xl', hero ? 'h-12 w-12 [&>svg]:h-6 [&>svg]:w-6' : 'h-10 w-10 [&>svg]:h-5 [&>svg]:w-5', k.tile)}>{icon}</span>}
-      <div className="min-w-0 flex-1 space-y-0.5">
-        <div className={cn('line-clamp-2 break-words text-[11px] font-bold uppercase leading-tight tracking-wide', k.label)} title={tip(label)}>{label}</div>
-        {/* The value is never cut: when it does not fit, it wraps to the next line. */}
-        <div className={cn('break-words font-bold leading-tight tabular text-fg', hero ? 'text-2xl' : 'text-lg')} title={tip(value)}>{value}</div>
+      <div className="w-full min-w-0 flex-1 space-y-0.5 [container-type:inline-size] sm:w-auto">
+        <div className={cn('line-clamp-2 hyphens-auto break-words text-[11px] font-bold uppercase leading-tight tracking-wide', k.label)} style={fitWord(label, '11px')} title={tip(label)}>{label}</div>
+        {/* The value is never cut: it shrinks to fit the card and only then wraps to the next line. */}
+        <div className={cn('break-words font-bold leading-tight tabular text-fg', hero ? 'text-2xl' : 'text-lg')} style={fitText(valueText, hero ? '1.5rem' : '1.125rem')} title={tip(value)}>{value}</div>
         {hint && <div className="line-clamp-2 break-words text-xs leading-snug text-muted" title={tip(hint)}>{hint}</div>}
         {trend && (
           <div className={cn('flex items-center gap-1 text-xs font-semibold tabular', trend.value > 0 ? 'text-emerald-600' : trend.value < 0 ? 'text-red-600' : 'text-muted')}>
@@ -112,19 +114,19 @@ export function KpiCard({ label, value, hint, icon, tone = 'blue', alert, onClic
 export function KpiMini({ label, value, tone = 'blue', icon, title }: { label: ReactNode; value: ReactNode; tone?: Tone | string; icon?: ReactNode; title?: string }) {
   const k = KPI_SKIN[toneOf(tone)];
   return (
-    <div title={title} className={cn('card relative min-w-0 overflow-hidden py-2 pl-3 pr-2', k.card)}>
+    <div title={title} className={cn('card relative min-w-0 overflow-hidden py-2 pl-3 pr-2 [container-type:inline-size]', k.card)}>
       <span className={cn('absolute inset-y-0 left-0 w-1', k.bar)} />
       <div className={cn('flex items-center gap-1 truncate text-[10px] font-bold uppercase tracking-wide', k.label)}>
         {icon && <span className="shrink-0 [&>svg]:h-3.5 [&>svg]:w-3.5">{icon}</span>}<span className="truncate">{label}</span>
       </div>
-      <div className="truncate text-[15px] font-bold leading-tight tabular text-fg sm:text-base" title={typeof value === 'string' ? value : undefined}>{value}</div>
+      <div className="truncate text-[15px] font-bold leading-tight tabular text-fg sm:text-base" style={fitText(value, '1rem')} title={typeof value === 'string' ? value : undefined}>{value}</div>
     </div>
   );
 }
-/** Row of KpiMini: always side by side, even on a phone (they are small on purpose). */
+/** Row of KpiMini: always side by side, even on a phone (they are small on purpose). Of three, the middle one is the amount and gets more room. */
 export function KpiMiniRow({ children }: { children: ReactNode }) {
   const n = Children.toArray(children).filter(isValidElement).length;
-  return <div className={cn('mb-3 grid gap-2', n <= 2 ? 'grid-cols-2' : n === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4')}>{children}</div>;
+  return <div className={cn('mb-3 grid gap-2', n <= 2 ? 'grid-cols-2' : n === 3 ? 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,2fr)]' : 'grid-cols-2 sm:grid-cols-4')}>{children}</div>;
 }
 function isZero(v: ReactNode) {
   if (typeof v === 'number') return v === 0;

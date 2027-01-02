@@ -101,11 +101,13 @@ export function IncidentsModal({ onClose }: { onClose: () => void }) {
             onRowClick={(i) => setSelectedId(i.id ?? null)} selectedKey={selectedId}
             toolbar={<Button size="sm" variant="outline" icon={<HiArrowPath />} onClick={() => incidents.refetch()} aria-label="Actualizar" />} />
         )}
-        <Card title="Detalhe do talão" actions={<>
-          <Button size="sm" variant="success" disabled={!selected} title="Emite o talão LV agora na mesma conta, se o saldo actual chegar" onClick={() => decide('ACCEPTED')}>Aceitar</Button>
-          <Button size="sm" disabled={!selected} loading={loadingOptions} title="O excesso fica na conta de outra fatura emitida do mesmo cliente" onClick={() => decide('CHARGED_DIFFERENCE')}>Cobrar Diferença</Button>
-          <Button size="sm" variant="danger" disabled={!selected} title="Fecha sem talão: o material não saiu, ou a perda é tratada à parte" onClick={() => decide('VOIDED')}>Anular</Button>
-        </>}>
+        <Card title="Detalhe do talão">
+          {/* Decisions, always with their name: in the card header a phone showed three coloured buttons with only an icon. */}
+          <div className="mb-3 flex flex-wrap gap-2">
+            <Button size="sm" variant="success" disabled={!selected} title="Emite o talão LV agora na mesma conta, se o saldo actual chegar" onClick={() => decide('ACCEPTED')}>Aceitar</Button>
+            <Button size="sm" disabled={!selected} loading={loadingOptions} title="O excesso fica na conta de outra fatura emitida do mesmo cliente" onClick={() => decide('CHARGED_DIFFERENCE')}>Cobrar Diferença</Button>
+            <Button size="sm" variant="danger" disabled={!selected} title="Fecha sem talão: o material não saiu, ou a perda é tratada à parte" onClick={() => decide('VOIDED')}>Anular</Button>
+          </div>
           {selected ? (
             <div className="space-y-2 text-sm">
               <p>

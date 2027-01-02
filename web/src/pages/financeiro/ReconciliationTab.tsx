@@ -108,7 +108,7 @@ export function ReconciliationTab({ accounts }: { accounts: TreasuryAccountDTO[]
       </KpiGrid>
 
       <Card className="mb-4" bodyClassName="flex flex-wrap items-end gap-3">
-        <Select label="Conta" value={accountId ?? ''} onChange={(e) => setAccountId(Number(e.target.value))} containerClassName="w-64"
+        <Select label="Conta" value={accountId ?? ''} onChange={(e) => setAccountId(Number(e.target.value))} containerClassName="w-96"
           options={bankAccounts.map((a) => ({ value: a.id!, label: `${a.name} (${a.accountNumber ?? '—'})` }))} />
         <Select label="Extracto" value={statementId ?? ''} onChange={(e) => setStatementId(e.target.value ? Number(e.target.value) : null)} containerClassName="w-64"
           placeholder={(statements.data ?? []).length ? undefined : 'Sem Extractos'}
@@ -167,8 +167,8 @@ function ManualMatchDialog({ item, candidates, onClose }: { item: BankStatementI
         <Button loading={match.isPending} onClick={() => (txId ? match.mutate() : toast.error('Seleccione uma transacção para vincular.'))}>Vincular</Button></>}>
       <p className="mb-3 text-sm text-muted">Associe este movimento bancário a uma transacção da tesouraria</p>
       <div className="form-flow">
-        <Input label="Item do Extracto" readOnly value={`${item.description ?? ''} (${fmtMoney(item.amount)})`} />
-        <Select label="Transacção de Tesouraria" value={txId} onChange={(e) => setTxId(e.target.value)}
+        <Input label="Item do Extracto" containerClassName="field-full" readOnly value={`${item.description ?? ''} (${fmtMoney(item.amount)})`} />
+        <Select label="Transacção de Tesouraria" containerClassName="field-full" value={txId} onChange={(e) => setTxId(e.target.value)}
           placeholder={candidates.length ? undefined : 'Nenhuma transacção compatível encontrada'}
           options={candidates.map((t) => ({ value: String(t.id), label: `#TX-${t.id} | ${fmtDate(t.transactionDate)} | ${t.description ?? ''} (${fmtMoney(t.amount)})` }))} />
       </div>

@@ -59,7 +59,7 @@ public class BarcodeScannerCollectorDialog {
         dialog = new JDialog(parent, "Modo Coletor — " + mode.title, Dialog.ModalityType.APPLICATION_MODAL);
         dialog.getContentPane().setBackground(UIHelper.BG_DARK);
         dialog.setIconImage(UIHelper.iconImage("fas-barcode", 24, UIHelper.ACCENT_BLUE));
-        UIHelper.applyStandardModalBounds(dialog, 840, 600);
+        UIHelper.applyStandardModalBounds(dialog, 840, 640);
         dialog.setMinimumSize(new Dimension(740, 500)); dialog.setLocationRelativeTo(parent);
 
         JPanel center = new JPanel(new BorderLayout(0, 10)); center.setOpaque(false);

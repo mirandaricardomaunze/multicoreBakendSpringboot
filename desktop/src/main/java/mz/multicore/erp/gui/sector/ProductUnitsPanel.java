@@ -26,6 +26,9 @@ public class ProductUnitsPanel extends JPanel {
 
     private static final String[] COLUMNS = {"Unidade", "Equivale a", "Código de barras", "Venda", "Compra", "Padrão", "Origem"};
 
+    /** Header plus about four rows. */
+    private static final int TABLE_HEIGHT = 190;
+
     private final UnitsApiClient unitsApiClient;
     private final Long productId;
     private final InlineFeedbackPanel feedback = new InlineFeedbackPanel();
@@ -50,17 +53,21 @@ public class ProductUnitsPanel extends JPanel {
     public ProductUnitsPanel(UnitsApiClient unitsApiClient, Long productId) {
         this.unitsApiClient = unitsApiClient;
         this.productId = productId;
-        setLayout(new BorderLayout(0, 10));
+        setLayout(new BorderLayout());
         setOpaque(false);
-        setBorder(new EmptyBorder(Spacing.SM, Spacing.XS, Spacing.XS, Spacing.XS));
+        JPanel body = new JPanel(new BorderLayout(0, 10));
+        body.setOpaque(false);
+        body.setBorder(new EmptyBorder(Spacing.SM, Spacing.XS, Spacing.XS, Spacing.XS));
 
         JPanel north = new JPanel(new BorderLayout(0, 8));
         north.setOpaque(false);
         north.add(feedback, BorderLayout.NORTH);
         north.add(buildBaseCard(), BorderLayout.CENTER);
-        add(north, BorderLayout.NORTH);
-        add(buildTableCard(), BorderLayout.CENTER);
-        add(buildConverterCard(), BorderLayout.SOUTH);
+        body.add(north, BorderLayout.NORTH);
+        body.add(buildTableCard(), BorderLayout.CENTER);
+        body.add(buildConverterCard(), BorderLayout.SOUTH);
+        // The article sheet leaves little height: scroll instead of squeezing the table to a strip.
+        add(VerticalScroll.of(body), BorderLayout.CENTER);
         reload();
     }
 
@@ -107,6 +114,7 @@ public class ProductUnitsPanel extends JPanel {
         JScrollPane scroll = new JScrollPane(table);
         UIHelper.styleScrollPane(scroll);
         TableEmptyState.install(scroll);
+        scroll.setPreferredSize(new Dimension(0, TABLE_HEIGHT));
 
         addBtn.setIcon(UIHelper.icon("fas-plus", 14));
         addBtn.setToolTipText("Saco, palete, carga, metro, caixa…");

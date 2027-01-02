@@ -15,6 +15,7 @@ import { Badge, Button, Checkbox, ConfirmDialog, Input, Kbd, KpiMini, KpiMiniRow
 import { useApi } from '@/hooks/api';
 import { useCanChangeRecords } from '@/hooks/useAccess';
 import { errorText } from '@/api/http';
+import { fitText } from '@/lib/fitText';
 import { posApi } from '@/api/modules/pos';
 import { isManagerRole, useActiveRole, useSession } from '@/auth/session';
 import type { ClientDTO, POSCatalogItemDTO, PosPaymentRequest, ProductDTO, QuotationDTO } from '@/contracts/generated';
@@ -419,6 +420,8 @@ export default function PosPage() {
             </Button>
             <div className="relative">
               <Button variant="outline" icon={<HiOutlineBanknotes />} onClick={() => setCashMenu((m) => !m)}>Caixa e Turno</Button>
+              {/* A touch screen has no mouse leaving the menu: a tap anywhere else closes it. */}
+              {cashMenu && <div className="fixed inset-0 z-20" onClick={() => setCashMenu(false)} aria-hidden />}
               {cashMenu && (
                 <div className="absolute right-0 z-30 mt-1 w-64 rounded-lg border border-hairline bg-surface py-1 shadow-lg"
                   onMouseLeave={() => setCashMenu(false)}>
@@ -526,14 +529,14 @@ export default function PosPage() {
                         return (
                           <button key={p.id} type="button" onClick={() => addCatalogItem(it)} disabled={!session}
                             title={session ? `Adicionar ${p.name}` : 'Abra o caixa para vender'}
-                            className={cn('flex min-h-[112px] flex-col rounded-lg border p-2.5 text-left transition-all active:scale-[0.98]',
+                            className={cn('flex min-h-[112px] flex-col [container-type:inline-size] rounded-lg border p-2.5 text-left transition-all active:scale-[0.98]',
                               it.sellable ? 'border-hairline bg-surface hover:border-brand-500 hover:shadow'
                                 : 'border-hairline bg-thead opacity-60', !session && 'cursor-not-allowed')}>
                             <span className="line-clamp-2 shrink-0 text-sm font-semibold leading-tight">{p.name}</span>
                             <span className="mt-0.5 truncate text-[11px] text-muted">{productCode(p)}</span>
                             <span className="mt-auto flex flex-wrap items-end justify-between gap-1 pt-1">
                               <span className="flex flex-col leading-tight" title={`Sem IVA: ${fmtMoney(p.unitPrice)}`}>
-                                <span className="whitespace-nowrap text-base font-bold text-brand-700 dark:text-brand-100">{fmtMoney(priceWithVat(p))}</span>
+                                <span className="whitespace-nowrap text-base font-bold text-brand-700 dark:text-brand-100" style={fitText(fmtMoney(priceWithVat(p)), '1rem')}>{fmtMoney(priceWithVat(p))}</span>
                                 <span className="text-[10px] text-muted">com IVA</span>
                               </span>
                               {it.sellable

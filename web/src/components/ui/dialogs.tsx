@@ -39,7 +39,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md', ico
             {icon ?? mod?.icon ?? <HiOutlineDocumentText />}
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-base font-semibold text-fg">{title}</h2>
+            <h2 className="line-clamp-2 break-words text-base font-semibold leading-snug text-fg" title={typeof title === 'string' ? title : undefined}>{title}</h2>
             {subtitle && <p className="truncate text-xs text-muted">{subtitle}</p>}
           </div>
           <Button variant="ghost" size="sm" onClick={onClose} icon={<HiOutlineXMark className="!h-5 !w-5" />} aria-label="Fechar" />

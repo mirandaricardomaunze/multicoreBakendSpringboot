@@ -7,6 +7,7 @@ import mz.multicore.erp.gui.components.ModernPanel;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.UIHelper;
+import mz.multicore.erp.gui.components.VerticalScroll;
 import mz.multicore.erp.modules.documents.model.DocumentType;
 
 import javax.swing.*;
@@ -79,7 +80,7 @@ final class ConfigDocumentTemplatePanel {
         stack.setOpaque(false);
         stack.add(columnsCard, BorderLayout.NORTH);
         stack.add(buildCard(), BorderLayout.CENTER);
-        return scroll(stack);
+        return VerticalScroll.of(stack); // follows the width: "Guardar" was cut on the right
     }
 
     void refresh() {

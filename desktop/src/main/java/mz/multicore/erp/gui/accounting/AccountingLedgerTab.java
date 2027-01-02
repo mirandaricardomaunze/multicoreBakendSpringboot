@@ -66,7 +66,7 @@ public final class AccountingLedgerTab extends JPanel {
                         movement.debit(), movement.credit(), movement.runningBalance()});
             }
             ledgerSummary.setText(String.format(
-                    "<html><b>%s — %s</b><br>Saldo de abertura: %,.2f MT &nbsp;·&nbsp; "
+                    "<html><b>%s — %s</b> &nbsp;·&nbsp; Saldo de abertura: %,.2f MT<br>"
                             + "Débitos: %,.2f MT &nbsp;·&nbsp; Créditos: %,.2f MT &nbsp;·&nbsp; "
                             + "<b>Saldo final: %,.2f MT</b></html>",
                     ledger.accountCode(), ledger.accountName(), ledger.openingBalance(),

@@ -192,7 +192,7 @@ public class CollectionRadarDialog {
                 "fas-satellite-dish", "Monitorização preditiva e lembretes preventivos de vencimento", root);
 
         UIHelper.applyStandardModalBounds(dialog.getDialog(), 1000, 610);
-        dialog.setOnSave(dialog::close);
+        dialog.asReadOnly("Fechar");
 
         loadData.run();
         dialog.showDialog();
@@ -269,7 +269,7 @@ public class CollectionRadarDialog {
         ModernFormDialog reminderDialog = new ModernFormDialog(parent, "Lembrete de Cobrança / Regularização",
                 "fas-paper-plane", "Modelo pré-formatado pronto para envio", form);
         UIHelper.applyStandardModalBounds(reminderDialog.getDialog(), 600, 480);
-        reminderDialog.setOnSave(reminderDialog::close);
+        reminderDialog.asReadOnly("Fechar");
         reminderDialog.showDialog();
     }
 }

@@ -86,7 +86,7 @@ public class CreditRiskPanel extends JPanel {
         JPanel filterBar = new JPanel(new BorderLayout(8, 0));
         filterBar.setOpaque(false);
         filterBar.setBorder(new EmptyBorder(0, 0, Spacing.XS, 0));
-        filterBar.add(filterInputs, BorderLayout.WEST);
+        filterBar.add(filterInputs, BorderLayout.CENTER);
         filterBar.add(peekToggleBtn, BorderLayout.EAST);
 
         card.add(UIHelper.tableCardTop("Antiguidade de Saldos & Gestão de Risco", filterBar,

@@ -165,6 +165,11 @@ public class CashFlowForecastPanel extends JPanel {
         CashFlowForecastOperationsCoordinator.loadForecast(this, forecastApiClient, busyBar, this::displayForecast);
     }
 
+    /** A tint of the theme's own card colour, so the theme's text is readable on it in every theme. */
+    private static Color alertSurface(Color tone) {
+        return UIHelper.blendColors(UIHelper.BG_CARD, tone, 0.18f);
+    }
+
     public void displayForecast(CashFlowForecastDTO data) {
         this.currentForecast = data;
 
@@ -176,16 +181,13 @@ public class CashFlowForecastPanel extends JPanel {
         if (data.alert() != null) {
             String status = data.alert().status();
             if ("CRITICAL".equals(status)) {
-                alertBanner.setBackground(UIHelper.KPI_DANGER_SOFT);
-                lblAlertTitle.setForeground(UIHelper.KPI_DANGER_DARK);
+                alertBanner.setBackground(alertSurface(UIHelper.REJECTED_RED));
                 lblAlertTitle.setText("ALERTA CRÍTICO DE TESOURARIA: " + data.alert().alertMessage());
             } else if ("WARNING".equals(status)) {
-                alertBanner.setBackground(UIHelper.KPI_WARNING_SOFT);
-                lblAlertTitle.setForeground(UIHelper.KPI_WARNING_DARK);
+                alertBanner.setBackground(alertSurface(UIHelper.PENDING_YELLOW));
                 lblAlertTitle.setText("AVISO DE CAIXA: " + data.alert().alertMessage());
             } else {
-                alertBanner.setBackground(UIHelper.KPI_SUCCESS_SOFT);
-                lblAlertTitle.setForeground(UIHelper.APPROVED_GREEN);
+                alertBanner.setBackground(alertSurface(UIHelper.APPROVED_GREEN));
                 lblAlertTitle.setText("SITUAÇÃO DE TESOURARIA ESTÁVEL: " + data.alert().alertMessage());
             }
             lblAlertRecommendation.setText("Recomendação: " + (data.alert().recommendation() != null ? data.alert().recommendation() : "Manter acompanhamento de rotina."));

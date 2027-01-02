@@ -133,7 +133,7 @@ export function ProductFormModal({ mode, productId, onClose, onCreated }: {
         <Input label="Peso bruto/unidade (kg)" inputMode="decimal" value={f.grossWeight} onChange={set('grossWeight')} />
         <div />
         <Input label="Preço Grosso (MT)" placeholder="Opcional - preço ao grosso" inputMode="decimal" value={f.wholesalePrice} onChange={set('wholesalePrice')} />
-        <Input label="Qtd mín. grosso" placeholder="Qtd (unidades) a partir da qual aplica" inputMode="decimal" value={f.wholesaleMinQty} onChange={set('wholesaleMinQty')} />
+        <Input label="Qtd mín. grosso" placeholder="A partir de (un)" inputMode="decimal" value={f.wholesaleMinQty} onChange={set('wholesaleMinQty')} />
         <div />
       </FormGrid>
       <div className="mt-3 flex flex-wrap items-end gap-4">

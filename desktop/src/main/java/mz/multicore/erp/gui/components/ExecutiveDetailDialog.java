@@ -234,7 +234,7 @@ public class ExecutiveDetailDialog {
 
     public ExecutiveDetailDialog addKpi(String label, String value, String subtext, Color accentColor, String iconName) {
         ModernPanel card = new ModernPanel(12);
-        card.setLayout(new BorderLayout(8, 4));
+        card.setLayout(new BorderLayout(8, 0));
         card.setBorder(new EmptyBorder(Spacing.SM, Spacing.LG, Spacing.SM, Spacing.LG));
 
         JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
@@ -255,10 +255,10 @@ public class ExecutiveDetailDialog {
         sub.setFont(Typography.CAPTION);
         sub.setForeground(accentColor != null ? accentColor : UIHelper.TEXT_MUTED);
 
-        JPanel body = new JPanel(new GridLayout(2, 1, 0, 1));
+        JPanel body = new JPanel(new BorderLayout());
         body.setOpaque(false);
-        body.add(val);
-        body.add(sub);
+        body.add(val, BorderLayout.CENTER);
+        body.add(sub, BorderLayout.SOUTH);
 
         card.add(header, BorderLayout.NORTH);
         card.add(body, BorderLayout.CENTER);
@@ -277,7 +277,9 @@ public class ExecutiveDetailDialog {
     static Dimension kpiCardSize(JComponent card, JComponent header, JComponent body) {
         Insets insets = card.getInsets();
         int content = Math.max(header.getPreferredSize().width, body.getPreferredSize().width);
-        return new Dimension(Math.max(190, content + insets.left + insets.right), 68);
+        // The height follows the fonts: 68 cut the value in half in the comfortable density.
+        int height = header.getPreferredSize().height + body.getPreferredSize().height + insets.top + insets.bottom;
+        return new Dimension(Math.max(190, content + insets.left + insets.right), Math.max(68, height));
     }
 
     public ExecutiveDetailDialog addTab(String title, String iconName, Color tabAccent, JComponent content) {

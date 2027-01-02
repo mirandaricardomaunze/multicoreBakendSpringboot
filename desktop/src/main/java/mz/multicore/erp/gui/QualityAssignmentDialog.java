@@ -207,7 +207,7 @@ public class QualityAssignmentDialog extends JDialog {
                 "Entrega de EPI a um trabalhador, com validade calculada e editável.", content, DialogChrome.footer(cancelBtn, saveBtn)));
 
         pack();
-        UIHelper.applyStandardModalBounds(this, 580, 640);
+        UIHelper.applyStandardModalBounds(this, 640, 640);
     }
 
     private void addFormRow(JPanel p, GridBagConstraints g, int row, String labelText, Component field) {

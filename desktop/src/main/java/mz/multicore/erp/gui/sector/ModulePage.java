@@ -4,6 +4,7 @@ import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.KpiCard;
 import mz.multicore.erp.gui.components.UIHelper;
+import mz.multicore.erp.gui.components.VerticalScroll;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -52,8 +53,40 @@ public class ModulePage extends JPanel {
         north.setOpaque(false);
         north.add(header, BorderLayout.NORTH);
         if (kpis.length > 0) north.add(kpiGrid, BorderLayout.CENTER);
-        add(north, BorderLayout.NORTH);
-        add(content, BorderLayout.CENTER);
+        JPanel body = new JPanel(new BorderLayout(0, 12));
+        body.setOpaque(false);
+        body.add(north, BorderLayout.NORTH);
+        body.add(new WorkingArea(content), BorderLayout.CENTER);
+        add(VerticalScroll.of(body), BorderLayout.CENTER);
+    }
+
+    /**
+     * The working area asks only for the height it needs to be usable. A shorter window scrolls the page instead of
+     * leaving the table without a single visible row (list over detail on a 1024 x 700 window).
+     */
+    static final class WorkingArea extends JPanel {
+        static final int MIN_HEIGHT = 300;
+        static final int STACKED_MIN_HEIGHT = 620;
+        private final JComponent content;
+
+        WorkingArea(JComponent content) {
+            super(new BorderLayout());
+            this.content = content;
+            setOpaque(false);
+            add(content, BorderLayout.CENTER);
+        }
+
+        @Override public Dimension getPreferredSize() {
+            return new Dimension(super.getPreferredSize().width, stacked(content) ? STACKED_MIN_HEIGHT : MIN_HEIGHT);
+        }
+
+        private static boolean stacked(Container root) {
+            for (Component c : root.getComponents()) {
+                if (c instanceof JSplitPane split) return split.getOrientation() == JSplitPane.VERTICAL_SPLIT;
+                if (c instanceof Container inner && !(c instanceof JScrollPane) && stacked(inner)) return true;
+            }
+            return false;
+        }
     }
 
     /** Updates one indicator by its title; unknown titles are ignored. */
