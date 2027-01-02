@@ -44,6 +44,29 @@ const marqueeList = (sectors, hidden) =>
 const tick = (text) =>
   `<li class="flex gap-3"><span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-logo-orange/15 text-logo-orange">${icon('check', 'h-3.5 w-3.5')}</span>${escape(text)}</li>`;
 
+const SLIDE_BUTTON = 'flex h-11 w-11 items-center justify-center rounded-full bg-white text-logo-navy shadow ring-1 ring-slate-200 transition hover:bg-logo-orange hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-logo-orange';
+const slide = ({ quote, name, role, company }, i, list) =>
+  `<li class="w-full shrink-0 snap-center px-1 py-2" aria-label="Depoimento ${i + 1} de ${list.length}"><figure class="mx-auto flex h-full max-w-3xl flex-col justify-center rounded-3xl border border-slate-200 bg-white px-6 py-10 text-center shadow-sm sm:px-12"><span aria-hidden="true" class="text-6xl font-bold leading-[0.6] text-logo-orange">“</span><blockquote class="mt-2 text-lg leading-relaxed text-slate-700 sm:text-xl">${escape(quote)}</blockquote><figcaption class="mt-6"><span class="block font-semibold text-logo-navy">${escape(name)}</span><span class="block text-sm text-slate-500">${escape([role, company].filter(Boolean).join(', '))}</span></figcaption></figure></li>`;
+/** Customer testimonials in slides. Nothing is rendered while the list is empty: only real ones are published (spec §6.6). */
+const testimonialsSection = (list) => !list.length ? '' : `
+      <section id="depoimentos" class="scroll-mt-16 border-t border-slate-200 bg-slate-50">
+        <div class="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+          <div class="text-center">
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-logo-orange">Depoimentos</p>
+            <h2 class="mt-3 text-3xl font-bold tracking-tight text-logo-navy">O que dizem os nossos clientes.</h2>
+          </div>
+          <div class="reveal mt-10">
+            <ul class="slides flex snap-x snap-mandatory overflow-x-auto" tabindex="0" aria-label="Depoimentos de clientes">${list.map(slide).join('')}</ul>
+            <div hidden class="slide-controls mt-6 flex items-center justify-center gap-4">
+              <button type="button" aria-label="Depoimento anterior" class="slide-previous ${SLIDE_BUTTON}">${icon('down', 'h-5 w-5 rotate-90')}</button>
+              <div class="flex items-center">${list.map((_, i) => `<button type="button" aria-label="Ver depoimento ${i + 1}" class="slide-dot"></button>`).join('')}</div>
+              <button type="button" aria-label="Depoimento seguinte" class="slide-next ${SLIDE_BUTTON}">${icon('down', 'h-5 w-5 -rotate-90')}</button>
+            </div>
+          </div>
+        </div>
+      </section>
+`;
+
 export function render(content) {
   const { contact } = content;
   const whatsapp = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(contact.whatsappMessage)}`;
@@ -140,7 +163,7 @@ export function render(content) {
           <h2 class="mt-3 text-3xl font-bold tracking-tight text-logo-navy sm:text-4xl">O fim do dia não devia ser a fazer contas.</h2>
           <p class="mt-3 text-slate-600">O que muda quando a loja, o stock e as contas trabalham no mesmo sistema.</p>
         </div>
-        <ul class="reveal mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul class="reveal-group mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           ${join(content.pains, pain)}
         </ul>
       </section>
@@ -168,7 +191,7 @@ export function render(content) {
         <p class="${EYEBROW}">Módulos</p>
         <h2 class="mt-3 max-w-2xl text-3xl font-bold tracking-tight text-logo-navy">Do balcão à contabilidade, tudo ligado.</h2>
         <p class="mt-3 max-w-2xl text-slate-600">Uma venda no caixa actualiza o stock, a tesouraria e a contabilidade. Sem folhas de cálculo paralelas nem dados repetidos.</p>
-        <div class="reveal mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="reveal-group mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           ${join(content.modules, (m) => card(m))}
         </div>
       </section>
@@ -201,11 +224,11 @@ export function render(content) {
           <h2 class="mt-3 text-3xl font-bold tracking-tight text-logo-navy">Feito para quem trabalha todos os dias.</h2>
           <p class="mt-3 text-slate-600">Cada pessoa vê o que precisa para o seu trabalho, com o seu perfil e as suas permissões.</p>
         </div>
-        <div class="reveal mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="reveal-group mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           ${join(content.people, photo)}
         </div>
       </section>
-
+${testimonialsSection(content.testimonials)}
       <section class="border-y border-slate-200 bg-slate-50">
         <div class="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-2">
           <div>
@@ -213,7 +236,7 @@ export function render(content) {
             <h2 class="mt-3 text-3xl font-bold tracking-tight text-logo-navy">Trabalhe onde estiver.</h2>
             <p class="mt-3 text-slate-600">Os mesmos dados no programa da loja e no navegador. O que se vende no balcão aparece de imediato na gestão.</p>
           </div>
-          <div class="grid gap-5 sm:grid-cols-2">
+          <div class="reveal-group grid gap-5 sm:grid-cols-2">
             <div class="rounded-2xl bg-white p-6 ring-1 ring-slate-200"><span class="flex h-11 w-11 items-center justify-center rounded-xl bg-logo-navy text-white">${icon('desktop')}</span><h3 class="mt-4 font-semibold text-logo-navy">Programa da loja</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-600">Para o balcão, em Windows: caixa, impressora de talões, gaveta e leitor de código de barras.</p></div>
             <div class="rounded-2xl bg-white p-6 ring-1 ring-slate-200"><span class="flex h-11 w-11 items-center justify-center rounded-xl bg-logo-navy text-white">${icon('globe')}</span><h3 class="mt-4 font-semibold text-logo-navy">No navegador</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-600">Gestão, relatórios e aprovações em qualquer computador ou telemóvel, sem instalar nada.</p></div>
           </div>
@@ -225,7 +248,7 @@ export function render(content) {
         <div class="relative mx-auto max-w-6xl px-5 py-20 sm:px-8">
           <p class="${EYEBROW}">Segurança</p>
           <h2 class="mt-3 max-w-2xl text-3xl font-bold tracking-tight">Os dados da sua empresa, protegidos.</h2>
-          <div class="reveal mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          <div class="reveal-group mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             ${join(content.security, (s) => card(s, true))}
           </div>
         </div>
@@ -234,7 +257,7 @@ export function render(content) {
       <section class="mx-auto max-w-6xl px-5 py-20 sm:px-8">
         <p class="${EYEBROW}">Como começar</p>
         <h2 class="mt-3 text-3xl font-bold tracking-tight text-logo-navy">Três passos.</h2>
-        <ol class="reveal mt-10 grid gap-5 md:grid-cols-3">
+        <ol class="reveal-group mt-10 grid gap-5 md:grid-cols-3">
           ${join(content.steps, (s, i) => `<li class="rounded-2xl border border-slate-200 p-6"><span class="flex h-9 w-9 items-center justify-center rounded-full bg-logo-orange text-sm font-bold text-white">${i + 1}</span><h3 class="mt-4 font-semibold text-logo-navy">${escape(s.title)}</h3><p class="mt-1.5 text-sm leading-relaxed text-slate-600">${escape(s.text)}</p></li>`)}
         </ol>
       </section>
@@ -247,7 +270,7 @@ export function render(content) {
             <p class="mt-3 text-slate-600">Tem outra dúvida? Escreva-nos pelo WhatsApp, por telefone ou por email.</p>
             <a href="${whatsapp}" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-logo-orange hover:text-logo-orange-dark">${icon('chat', 'h-5 w-5')} Perguntar pelo WhatsApp</a>
           </div>
-          <div class="space-y-3">
+          <div class="reveal-group space-y-3">
             ${join(content.faq, question)}
           </div>
         </div>
@@ -264,6 +287,7 @@ export function render(content) {
               <a href="${phone}" class="${BTN_GHOST}">${icon('phone', 'h-5 w-5')} ${escape(contact.phoneDisplay)}</a>
               <a href="${mail}" class="${BTN_GHOST}">${icon('mail', 'h-5 w-5')} ${escape(contact.email)}</a>
             </div>
+            <address class="mt-8 flex items-center justify-center gap-2 text-sm not-italic text-slate-300">${icon('pin', 'h-5 w-5 shrink-0 text-logo-orange')} ${escape(contact.address)}</address>
           </div>
         </div>
       </section>
@@ -291,6 +315,7 @@ export function render(content) {
             <li><a href="${whatsapp}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 hover:text-white">${icon('chat', 'h-4 w-4 text-logo-orange')} WhatsApp</a></li>
             <li><a href="${phone}" class="inline-flex items-center gap-2 hover:text-white">${icon('phone', 'h-4 w-4 text-logo-orange')} ${escape(contact.phoneDisplay)}</a></li>
             <li><a href="${mail}" class="inline-flex items-center gap-2 break-all hover:text-white">${icon('mail', 'h-4 w-4 shrink-0 text-logo-orange')} ${escape(contact.email)}</a></li>
+            <li class="flex items-start gap-2">${icon('pin', 'mt-0.5 h-4 w-4 shrink-0 text-logo-orange')} ${escape(contact.address)}</li>
           </ul>
         </div>
       </div>

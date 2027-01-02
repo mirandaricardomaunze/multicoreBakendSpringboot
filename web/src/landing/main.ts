@@ -1,7 +1,9 @@
 // Public page entry point (docs/WEB_ARCHITECTURE_SPEC.md §6): wires the page behaviour to its elements.
 // Decoupled from the application: imports only files in src/landing, no dependencies, no network requests.
 import { startFlow, startHeroGlow, startStickyBar } from './attention'
+import { startReveal } from './reveal'
 import { startScrollButtons } from './scrollButtons'
+import { startTestimonials } from './testimonials'
 import { startTypewriter } from './typewriter'
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -22,3 +24,8 @@ if (hero && glow && !reducedMotion) startHeroGlow(glow, hero)
 
 const flow = document.getElementById('como-funciona')
 if (flow && !reducedMotion) startFlow(flow)
+
+const testimonials = document.getElementById('depoimentos')
+if (testimonials) startTestimonials(testimonials, reducedMotion)
+
+if (!reducedMotion) startReveal()

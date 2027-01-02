@@ -26,11 +26,20 @@ html, body { overflow-x: clip; }
 .card-3d:hover { transform: perspective(900px) rotateX(5deg) rotateY(-5deg) translateY(-4px); }
 .photo-3d:hover { transform: perspective(900px) rotateX(4deg) rotateY(4deg) translateY(-6px); box-shadow: 0 24px 48px -16px rgb(16 26 46 / 0.45); }
 
-/* Sections rise with depth while scrolling (browsers without support show them at once). */
-@supports (animation-timeline: view()) {
-  @keyframes reveal-in { from { opacity: 0; transform: perspective(1000px) translateY(56px) rotateX(16deg) scale(0.97); } to { opacity: 1; transform: none; } }
-  .reveal { animation: reveal-in linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
-}
+/* Cards appear one after another while scrolling (classes set by reveal.ts). The waiting state only changes opacity:
+   the cards have a transform transition for the hover tilt, and it would override the animation. */
+.reveal-armed { opacity: 0; }
+.reveal-live { animation: reveal-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms) backwards; }
+@keyframes reveal-in { from { opacity: 0; transform: translateY(44px) scale(0.97); } to { opacity: 1; transform: none; } }
+@media print { .reveal-armed { opacity: 1; } }
+
+/* Testimonial slides: sideways scroller without a visible bar; the dots keep a 24px touch area. */
+.slides { scrollbar-width: none; }
+.slides::-webkit-scrollbar { display: none; }
+.slide-controls[hidden] { display: none; }
+.slide-dot { display: flex; height: 1.5rem; width: 1.5rem; align-items: center; justify-content: center; }
+.slide-dot::before { content: ''; height: 0.6rem; width: 0.6rem; border-radius: 9999px; background: #cbd5e1; transition: background-color 0.3s, transform 0.3s; }
+.slide-dot[aria-current='true']::before { background: #f47216; transform: scale(1.25); }
 
 /* Hero typewriter: the cursor only blinks while the script is typing. */
 .cursor { display: none; margin-left: 0.04em; font-weight: 300; color: #f47216; }
@@ -44,7 +53,7 @@ html, body { overflow-x: clip; }
 @keyframes pulse-ring { 0% { transform: scale(1); opacity: 0.55; } 80%, 100% { transform: scale(1.55); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .float, .float-slow, .reveal, .cursor.cursor-active, .whatsapp::before { animation: none !important; }
+  .float, .float-slow, .reveal-live, .cursor.cursor-active, .whatsapp::before { animation: none !important; }
   .tilted, .tilted-right, .phone-tilt, .card-3d:hover, .photo-3d:hover,
   .scene:hover .tilted, .scene-right:hover .tilted-right { transform: none; }
   .floating { transition: none; }
