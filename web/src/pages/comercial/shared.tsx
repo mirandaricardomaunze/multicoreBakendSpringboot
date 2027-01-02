@@ -224,14 +224,14 @@ export function LineItemsEditor({ lines, onChange, products, showSerial = true, 
                         set(l.key, { productId: p?.id ?? null, taxRate: p ? effectiveTaxRate(p) : null, fixedUnitPrice: null });
                       }} />
                   </td>
-                  <td className="w-24 px-2 py-1.5"><Input type="number" min={0} step="any" disabled={disabled} value={l.quantity} onChange={(e) => set(l.key, { quantity: e.target.value })} /></td>
+                  <td className="min-w-[6rem] px-2 py-1.5"><Input type="number" min={0} step="any" disabled={disabled} value={l.quantity} onChange={(e) => set(l.key, { quantity: e.target.value })} /></td>
                   <td className="px-2 py-1.5 text-muted">{fmtNumber(f.packages)}</td>
                   <td className="px-2 py-1.5 text-muted">{fmtNumber(Math.round(f.boxes * 100) / 100)}</td>
                   {showWeights && <td className="px-2 py-1.5 text-muted">{fmtNumber(f.weight)}</td>}
                   <td className="whitespace-nowrap px-2 py-1.5">{fmtMoney(f.price)}</td>
                   <td className="px-2 py-1.5">{Math.round(f.rate * 100)}%</td>
-                  <td className="w-24 px-2 py-1.5"><Input type="number" min={0} max={100} step="any" disabled={disabled || discountLocked} title={discountLocked ? 'Só um Gestor dá desconto numa encomenda' : undefined} value={l.discountPercentage} onChange={(e) => set(l.key, { discountPercentage: discountInput(e.target.value) })} /></td>
-                  {showSerial && <td className="w-32 px-2 py-1.5"><Input disabled={disabled} value={l.serialNumber} onChange={(e) => set(l.key, { serialNumber: e.target.value })} /></td>}
+                  <td className="min-w-[6rem] px-2 py-1.5"><Input type="number" min={0} max={100} step="any" disabled={disabled || discountLocked} title={discountLocked ? 'Só um Gestor dá desconto numa encomenda' : undefined} value={l.discountPercentage} onChange={(e) => set(l.key, { discountPercentage: discountInput(e.target.value) })} /></td>
+                  {showSerial && <td className="min-w-[8rem] px-2 py-1.5"><Input disabled={disabled} value={l.serialNumber} onChange={(e) => set(l.key, { serialNumber: e.target.value })} /></td>}
                   <td className="whitespace-nowrap px-2 py-1.5 text-right font-medium">{fmtMoney(f.total)}</td>
                   <td className="px-2 py-1.5 text-right">
                     {!disabled && <Button size="xs" variant="ghost" icon={<HiOutlineTrash className="text-red-500" />} aria-label="Remover linha" onClick={() => onChange(lines.filter((x) => x.key !== l.key))} />}
