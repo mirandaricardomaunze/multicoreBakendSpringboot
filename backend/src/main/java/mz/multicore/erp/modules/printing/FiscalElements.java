@@ -48,9 +48,13 @@ public final class FiscalElements {
     /** Discriminativo de IVA por taxa num talão térmico, uma linha por taxa. */
     public static void thermalVatByRate(Document doc, List<TotalsBlockRenderer.TaxBreakdown> breakdowns) {
         for (TotalsBlockRenderer.TaxBreakdown b : breakdowns) {
-            ThermalReceiptRenderer.right(doc, b.taxRateLabel() + " s/ " + MoneyFormat.format(b.taxableAmount())
-                    + ": " + MoneyFormat.format(b.taxAmount()), PdfTheme.smallFont());
+            ThermalReceiptRenderer.right(doc, vatByRateLine(b), PdfTheme.thermalSmallFont());
         }
+    }
+
+    /** "IVA 16,0% s/ 332,00 MT: 53,12 MT": rate, taxable base and VAT of one rate. */
+    public static String vatByRateLine(TotalsBlockRenderer.TaxBreakdown b) {
+        return b.taxRateLabel() + " s/ " + MoneyFormat.format(b.taxableAmount()) + ": " + MoneyFormat.format(b.taxAmount());
     }
 
     private static boolean useful(String value) {
