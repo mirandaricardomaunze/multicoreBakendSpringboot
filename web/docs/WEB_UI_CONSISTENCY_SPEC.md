@@ -13,6 +13,10 @@ usam os mesmos componentes do kit (`@/components/ui`). Regras com ID são verifi
 - Nunca `role="tab"` feito à mão.
 
 ## §3 Filtros e campos em linha — UI-03, UI-05
+- Pesquisa (`SearchInput`): cresce para o espaço livre da linha até o texto de ajuda caber, sem empurrar os botões para
+  outra linha; sem espaço, o texto termina em "…" e aparece completo na dica (2027-01-02).
+- Dinheiro (`fmtMoney`): espaço inseparável antes da moeda, para o "MT" nunca ficar sozinho na linha de baixo. O valor de
+  um `KpiCard` encolhe com o cartão até 12 px (`lib/fitText.ts`) antes de passar para outra linha (2027-01-02).
 - Filtros de uma lista: `<FilterBar actions={…}>` — pesquisa, selects e datas **na mesma linha**, acções à direita;
   quebra para a linha seguinte quando não cabe.
 - Formulários: **uma só grelha** — `<FormGrid>` (ou `.form-flow`, que é a mesma regra e o corpo de todos os modais).

@@ -2,6 +2,7 @@
 import { Children, isValidElement, type ReactNode } from 'react';
 import { HiArrowTrendingDown, HiArrowTrendingUp, HiMinus } from 'react-icons/hi2';
 import { cn } from '@/lib/cn';
+import { fitText } from '@/lib/fitText';
 import { statusLabel, statusTone } from '@/lib/labels';
 import { enumLabelOrNull } from '@/lib/enumLabels';
 import { TONES, type Tone, toneOf } from './tokens';
@@ -82,6 +83,7 @@ export function KpiCard({ label, value, hint, icon, tone = 'blue', alert, onClic
   const k = KPI_SKIN[toneOf(tone)];
   const autoAlert = alert ?? ((tone === 'red' || tone === 'amber' || tone === 'orange') && !isZero(value));
   const Tag = onClick ? 'button' : 'div';
+  const valueText = isValidElement<{ children?: ReactNode }>(value) ? value.props.children : value;
   const tip = (v: ReactNode) => (typeof v === 'string' ? v : undefined);
   return (
     <Tag type={onClick ? 'button' : undefined} onClick={onClick}
@@ -91,10 +93,10 @@ export function KpiCard({ label, value, hint, icon, tone = 'blue', alert, onClic
         autoAlert && k.ring, onClick && 'cursor-pointer hover:-translate-y-px hover:shadow-lift', active && 'ring-2 ring-brand-500')}>
       <span className={cn('absolute inset-y-0 left-0 w-1', k.bar)} />
       {icon && <span className={cn('kpi-icon flex shrink-0 items-center justify-center rounded-xl', hero ? 'h-12 w-12 [&>svg]:h-6 [&>svg]:w-6' : 'h-10 w-10 [&>svg]:h-5 [&>svg]:w-5', k.tile)}>{icon}</span>}
-      <div className="min-w-0 flex-1 space-y-0.5">
-        <div className={cn('line-clamp-2 break-words text-[11px] font-bold uppercase leading-tight tracking-wide', k.label)} title={tip(label)}>{label}</div>
-        {/* The value is never cut: when it does not fit, it wraps to the next line. */}
-        <div className={cn('break-words font-bold leading-tight tabular text-fg', hero ? 'text-2xl' : 'text-lg')} title={tip(value)}>{value}</div>
+      <div className="w-full min-w-0 flex-1 space-y-0.5 [container-type:inline-size] sm:w-auto">
+        <div className={cn('line-clamp-2 hyphens-auto break-words text-[11px] font-bold uppercase leading-tight tracking-wide', k.label)} title={tip(label)}>{label}</div>
+        {/* The value is never cut: it shrinks to fit the card and only then wraps to the next line. */}
+        <div className={cn('break-words font-bold leading-tight tabular text-fg', hero ? 'text-2xl' : 'text-lg')} style={fitText(valueText, hero ? '1.5rem' : '1.125rem')} title={tip(value)}>{value}</div>
         {hint && <div className="line-clamp-2 break-words text-xs leading-snug text-muted" title={tip(hint)}>{hint}</div>}
         {trend && (
           <div className={cn('flex items-center gap-1 text-xs font-semibold tabular', trend.value > 0 ? 'text-emerald-600' : trend.value < 0 ? 'text-red-600' : 'text-muted')}>

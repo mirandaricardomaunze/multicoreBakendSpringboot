@@ -108,7 +108,7 @@ export function ReconciliationTab({ accounts }: { accounts: TreasuryAccountDTO[]
       </KpiGrid>
 
       <Card className="mb-4" bodyClassName="flex flex-wrap items-end gap-3">
-        <Select label="Conta" value={accountId ?? ''} onChange={(e) => setAccountId(Number(e.target.value))} containerClassName="w-64"
+        <Select label="Conta" value={accountId ?? ''} onChange={(e) => setAccountId(Number(e.target.value))} containerClassName="w-96"
           options={bankAccounts.map((a) => ({ value: a.id!, label: `${a.name} (${a.accountNumber ?? '—'})` }))} />
         <Select label="Extracto" value={statementId ?? ''} onChange={(e) => setStatementId(e.target.value ? Number(e.target.value) : null)} containerClassName="w-64"
           placeholder={(statements.data ?? []).length ? undefined : 'Sem Extractos'}

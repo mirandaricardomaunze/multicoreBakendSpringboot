@@ -53,7 +53,7 @@ export default function OverviewTab() {
   return (
     <div className="space-y-5">
       <KpiGrid className="mb-0">
-        <KpiCard label="Colaboradores activos" value={active.length} hint={`de ${emps.length} no quadro`} icon={<HiOutlineUsers />} tone="blue" />
+        <KpiCard label={'Colabora\u00addores activos'} value={active.length} hint={`de ${emps.length} no quadro`} icon={<HiOutlineUsers />} tone="blue" />
         <KpiCard label="Massa salarial (mês)" value={fmtMoney(net)} hint={`Bruto: ${fmtMoney(gross)} · ${plural(monthSlips.length, 'recibo', 'recibos')}`} icon={<HiOutlineBanknotes />} tone="slate" />
         <KpiCard label="INSS patronal (mês)" value={fmtMoney(inss)} hint={`IRPS+INSS retido: ${fmtMoney(retained)}`} icon={<HiOutlineBuildingLibrary />} tone="green" />
         <KpiCard label="Férias pendentes" value={pendingVac.length} hint={`${days(sum(pendingVac.map((v) => v.totalDays)))} por decidir`} icon={<HiOutlineSun />} tone="amber" />

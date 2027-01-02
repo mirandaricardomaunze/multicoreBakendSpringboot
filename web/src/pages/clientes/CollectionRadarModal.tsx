@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { HiOutlineArrowPath, HiOutlineClipboardDocument, HiOutlinePaperAirplane } from 'react-icons/hi2';
-import { Badge, Button, DataTable, ErrorState, Input, KpiCard, Loading, Modal, SearchInput, Select, Textarea, type Column, type Tone } from '@/components/ui';
+import { Badge, Button, DataTable, ErrorState, Input, KpiCard, KpiGrid, Loading, Modal, SearchInput, Select, Textarea, type Column, type Tone } from '@/components/ui';
 import { useApi } from '@/hooks/api';
 import { collectionRadarApi } from '@/api/modules/customers';
 import type { CollectionRadarBucket, CollectionRadarItemDTO } from '@/contracts/generated';
@@ -59,13 +59,13 @@ function RadarContent({ onClose }: { onClose: () => void }) {
     <Modal open onClose={onClose} title="Radar Inteligente de Cobranças" size="xl"
       footer={<Button variant="outline" onClick={onClose}>Fechar</Button>}>
       <p className="mb-3 text-sm text-muted">Monitorização preditiva e lembretes preventivos de vencimento.</p>
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <KpiGrid>
         <KpiCard label="Crítico (>15d)" value={fmtMoney(s?.criticalOverdueTotal ?? 0)} hint={invoices(s?.criticalOverdueCount ?? 0)} tone="red" />
         <KpiCard label="Recente (1–15d)" value={fmtMoney(s?.recentOverdueTotal ?? 0)} hint={invoices(s?.recentOverdueCount ?? 0)} tone="amber" />
         <KpiCard label="Vencem Hoje" value={fmtMoney(s?.dueTodayTotal ?? 0)} hint={invoices(s?.dueTodayCount ?? 0)} tone="amber" />
         <KpiCard label="A Vencer (7d)" value={fmtMoney(s?.dueIn7DaysTotal ?? 0)} hint={invoices(s?.dueIn7DaysCount ?? 0)} tone="blue" />
         <KpiCard label="Total em Aberto" value={fmtMoney(s?.totalReceivable ?? 0)} hint={invoices(s?.totalInvoicesCount ?? 0)} tone="green" />
-      </div>
+      </KpiGrid>
       {items.error ? <ErrorState error={items.error} onRetry={() => items.refetch()} /> : (
         <DataTable columns={columns} rows={rows} loading={items.isLoading} search={false} rowKey={(i) => i.invoiceId ?? 0} pageSize={10}
           toolbar={

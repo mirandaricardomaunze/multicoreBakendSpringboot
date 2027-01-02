@@ -13,7 +13,8 @@ const CURRENCY_SYMBOL: Record<string, string> = { MZN: 'MT' };
 /** 1 234,50 MT */
 export function fmtMoney(v: Num, currency = 'MT'): string {
   const x = n(v);
-  return x === null || Number.isNaN(x) ? '—' : `${money.format(x)} ${CURRENCY_SYMBOL[currency] ?? currency}`.trim();
+  // No-break space: the currency never ends up alone on the next line.
+  return x === null || Number.isNaN(x) ? '—' : `${money.format(x)}\u00a0${CURRENCY_SYMBOL[currency] ?? currency}`.trim();
 }
 export function fmtNumber(v: Num): string {
   const x = n(v);

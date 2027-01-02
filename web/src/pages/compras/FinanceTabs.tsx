@@ -256,7 +256,7 @@ export function StatementTab() {
   };
   return (
     <>
-      <Card className="mb-4" bodyClassName="grid gap-3 md:grid-cols-5 items-end">
+      <Card className="mb-4" bodyClassName="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]">
         <Select label="Fornecedor" value={sid ?? ''} onChange={(e) => setSupplierId(Number(e.target.value))}
           options={(suppliers.data ?? []).map((x) => ({ value: x.id!, label: `${x.name}${x.taxId ? ` (NUIT/NIF: ${x.taxId})` : ''}` }))} />
         <Select label="Negócio" value={bu} onChange={(e) => setBu(e.target.value)} placeholder="Todos os negócios" options={bus.map((b) => ({ value: b, label: b }))} />

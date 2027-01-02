@@ -39,7 +39,7 @@ export function AuditLogTab() {
   return (
     <>
       <FilterBar className="mb-3">
-        <Input placeholder="Utilizador, acção ou detalhe… (Enter procura em todo o histórico)" value={search}
+        <Input placeholder="Utilizador ou acção…" title="Enter procura em todo o histórico" value={search}
           onChange={(e) => setSearch(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && apply()} containerClassName="w-full max-w-md" />
         {admin && <Select value={view} onChange={(e) => { setPage(0); setView(e.target.value); }}
           options={[{ value: '', label: 'Todos os registos' }, { value: DENIALS_VIEW, label: 'Recusas de permissão' }]} />}

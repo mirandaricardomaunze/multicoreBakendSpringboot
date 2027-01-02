@@ -59,7 +59,7 @@ export function DocumentCreationView({ draft, setDraft, analysis }: {
       <div className="space-y-3">
         <div className="flex flex-col gap-3 md:flex-row">
           <Select value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value })} options={DOCUMENT_TYPES} containerClassName="md:w-56" className="md:w-56" />
-          <Input placeholder="Título do documento (ex.: Relatório Mensal de Operações)" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} containerClassName="flex-1" />
+          <Input placeholder="Título do documento" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} containerClassName="flex-1" />
         </div>
         <Textarea rows={8} value={draft.instructions} onChange={(e) => setDraft({ ...draft, instructions: e.target.value })} />
         {analysis && <p className="text-xs text-muted">A última análise da consulta será anexada como contexto do documento.</p>}

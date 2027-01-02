@@ -1,5 +1,5 @@
 /** Campos de formulário (Input, Select, Textarea, Checkbox, Switch, SearchInput) e regras de largura responsiva. */
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useId, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { HiOutlineXMark, HiOutlineMagnifyingGlass, HiOutlineExclamationTriangle } from 'react-icons/hi2';
 import { cn } from '@/lib/cn';
 import { enumLabelOrNull } from '@/lib/enumLabels';
@@ -115,9 +115,11 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
 
 export function SearchInput({ value, onChange, placeholder = 'Pesquisar…', className, autoFocus }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string; autoFocus?: boolean }) {
   return (
-    <div className={cn('search-field relative min-w-0', fluidWidth(className, true))}>
+    // Grows into the free space of its row until its own hint fits, without pushing the buttons to another line.
+    <div className={cn('search-field relative min-w-0 sm:max-w-[max(18rem,var(--hint-w))] sm:grow', fluidWidth(className, true))}
+      style={{ '--hint-w': `${(placeholder.length * 0.5 + 5.75).toFixed(1)}rem` } as CSSProperties}>
       <HiOutlineMagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} autoFocus={autoFocus} className="field pl-9 pr-8" />
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} title={value ? undefined : placeholder} autoFocus={autoFocus} className="field pl-9 pr-8" />
       {value && (
         <button type="button" onClick={() => onChange('')} aria-label="Limpar" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted hover:bg-chrome-fill hover:text-fg">
           <HiOutlineXMark className="h-4 w-4" />

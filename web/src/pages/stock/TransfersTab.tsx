@@ -5,7 +5,7 @@ import {
   HiOutlineCheck, HiOutlineClipboardDocumentCheck, HiOutlineClipboardDocumentList, HiOutlineClock, HiOutlineCurrencyDollar, HiOutlineInboxArrowDown,
   HiOutlineNoSymbol, HiOutlinePaperAirplane, HiOutlinePencil, HiOutlinePlus, HiOutlinePrinter, HiOutlineTrash, HiOutlineTruck, HiOutlineXMark, HiOutlineCheckCircle,
 } from 'react-icons/hi2';
-import { Badge, Button, Checkbox, RowCheckbox, ConfirmDialog, DataTable, Input, KpiCard, Modal, ReasonDialog, Select, Textarea, type Column } from '@/components/ui';
+import { Badge, Button, Checkbox, RowCheckbox, ConfirmDialog, DataTable, Input, KpiCard, KpiGrid, Modal, ReasonDialog, Select, Textarea, type Column } from '@/components/ui';
 import { useAction, useApi } from '@/hooks/api';
 import { useCanChangeRecords, useSelfApproval } from '@/hooks/useAccess';
 import { errorText, openBlob } from '@/api/http';
@@ -150,13 +150,13 @@ export default function TransfersTab() {
   const c = confirm ? confirmText[confirm.action](confirm.t) : null;
   return (
     <>
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <KpiGrid>
         <KpiCard label="Aguarda Separação" value={kpi.sep} hint="Picking pendente no armazém" tone="amber" icon={<HiOutlineClipboardDocumentList />} />
         <KpiCard label="Aguarda Decisão" value={kpi.pending} hint="Guias prontas para aprovação" tone="blue" icon={<HiOutlineClock />} />
         <KpiCard label="Em Trânsito" value={kpi.transit} hint="Mercadoria em viagem" tone="blue" icon={<HiOutlineTruck />} />
         <KpiCard label="Concluídas (Mês)" value={kpi.done} hint="Finalizadas no período" tone="green" icon={<HiOutlineCheckCircle />} />
         <KpiCard label="Valor Movimentado" value={fmtMoney(kpi.value)} hint="Total valorizado em mercadoria" tone="slate" icon={<HiOutlineCurrencyDollar />} />
-      </div>
+      </KpiGrid>
       <DataTable details={transferDetails} columns={columns} rows={rows} loading={q.isLoading} searchPlaceholder="Nº guia, armazém, motorista ou matrícula…"
         toolbar={<>
           <Select value={bu} onChange={(e) => setBu(e.target.value)} placeholder="Todos os negócios" options={bus.map((b) => ({ value: b, label: b }))} />

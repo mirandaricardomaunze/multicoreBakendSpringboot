@@ -111,6 +111,8 @@
       disabled:cursor-not-allowed disabled:bg-chrome-fill disabled:text-muted;
   }
   textarea.field { @apply h-auto py-2; }
+  /* Text or hint longer than the field ends in an ellipsis instead of half a letter. */
+  :is(input, select).field { text-overflow: ellipsis; }
   /* Numa linha (flex), o campo sem largura explícita usa a largura do conteúdo em vez de 100% — assim selects e
      inputs ficam lado a lado em vez de cada um ocupar a linha inteira. Especificidade (0,1,0): as utilidades
      w-* / flex-1 continuam a mandar; em flex-col o alinhamento "stretch" continua a dar a largura toda. */
