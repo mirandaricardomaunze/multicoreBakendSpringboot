@@ -41,7 +41,7 @@ export default function AppLayout() {
   useEffect(() => { onOperationWarning((m) => toastWarning(m, 7000)); return () => onOperationWarning(null); }, []);
   useEffect(() => setMobileOpen(false), [location.pathname]);
 
-  const { sections, allowed, caps } = useMenuModules();
+  const { sections, allowed, caps, hidden } = useMenuModules();
   const favorites = prefs.favorites.filter((c) => allowed.has(c));
 
   const card = location.pathname.split('/')[1] || 'dashboard';
@@ -54,11 +54,11 @@ export default function AppLayout() {
 
   // Se o perfil da empresa desliga o módulo aberto, volta ao painel (SectorModules.attachToFrame).
   useEffect(() => {
-    if (current && !moduleEnabled(card, caps)) {
-      toast(`«${current.title}» não faz parte do perfil de actividade desta empresa. Voltou ao Painel Inicial.`);
+    if (current && !moduleEnabled(activeCard, caps, hidden)) {
+      toast(`«${current.title}» não está activo nesta empresa. Voltou ao Painel Inicial.`);
       navigate('/dashboard', { replace: true });
     }
-  }, [caps, card, current, navigate]);
+  }, [caps, hidden, activeCard, current, navigate]);
 
   const switchCompany = (id: number) => {
     session.selectCompany(id);

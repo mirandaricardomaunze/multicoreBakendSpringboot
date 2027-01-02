@@ -49,6 +49,7 @@ public class SidebarNavItem extends JComponent {
     private boolean hover = false;
     private boolean focused = false;
     private int badgeCount = 0;
+    private boolean available = true;
 
     public SidebarNavItem(String iconGlyph, String label, Color accent, Runnable onClick) {
         this(iconGlyph, null, label, accent, onClick);
@@ -129,6 +130,16 @@ public class SidebarNavItem extends JComponent {
 
     public String getLabel() {
         return label;
+    }
+
+    /** Whether the company uses this module; an unavailable entry shows neither in the menu nor in the favourites. */
+    public boolean isAvailable() {
+        return available;
+    }
+
+    /** Takes effect when the sidebar rebuilds its favourites, which decides where each entry shows. */
+    public void setAvailable(boolean available) {
+        this.available = available;
     }
 
     public boolean isActive() {

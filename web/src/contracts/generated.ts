@@ -83,6 +83,7 @@ export const ActivityCapabilityValues = ['MULTI_UNIT_SALES', 'PRICE_LISTS', 'WEI
 export interface ActivityCatalogDTO {
   profiles?: ActivityOptionDTO[] | null;
   capabilities?: ActivityOptionDTO[] | null;
+  modules?: MenuModuleOptionDTO[] | null;
 }
 
 /** mz/multicore/erp/modules/activity/dto/ActivityOptionDTO.java */
@@ -1095,6 +1096,7 @@ export interface CompanyActivityDTO {
   configured: boolean;
   profiles?: string[] | null;
   capabilities?: string[] | null;
+  hiddenModules?: string[] | null;
 }
 
 /** mz/multicore/erp/modules/company/model/CompanyLegalForm.java */
@@ -3479,6 +3481,19 @@ export interface MemoryHealthDTO {
   heapMaxBytes: number;
   heapUsedPercent: number;
   nonHeapUsedBytes: number;
+}
+
+/** mz/multicore/erp/modules/activity/model/MenuModule.java */
+export type MenuModule = 'POS' | 'PURCHASES' | 'STOCK' | 'WAREHOUSES' | 'CATEGORIES' | 'MOVEMENTS' | 'MANUFACTURING';
+export const MenuModuleValues = ['POS', 'PURCHASES', 'STOCK', 'WAREHOUSES', 'CATEGORIES', 'MOVEMENTS', 'MANUFACTURING'] as const;
+
+/** mz/multicore/erp/modules/activity/dto/MenuModuleOptionDTO.java */
+export interface MenuModuleOptionDTO {
+  code?: string | null;
+  label?: string | null;
+  description?: string | null;
+  optional: boolean;
+  suggestedProfiles?: string[] | null;
 }
 
 /** mz/multicore/erp/modules/hr/dto/MissingHealthExamDTO.java */
@@ -6541,6 +6556,7 @@ export interface UpdateBusinessUnitRequest {
 export interface UpdateCompanyActivityRequest {
   companyId?: number | null;
   profiles?: string[] | null;
+  hiddenModules?: string[] | null;
 }
 
 /** mz/multicore/erp/modules/platform/dto/UpdateCompanyRequest.java */

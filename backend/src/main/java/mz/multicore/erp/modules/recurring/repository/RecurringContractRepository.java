@@ -37,4 +37,6 @@ public interface RecurringContractRepository extends JpaRepository<RecurringCont
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM RecurringContract c JOIN FETCH c.client WHERE c.company.id = :companyId AND c.id = :id")
     Optional<RecurringContract> lockForBilling(@Param("companyId") Long companyId, @Param("id") Long id);
+
+    boolean existsByCompanyId(Long companyId);
 }

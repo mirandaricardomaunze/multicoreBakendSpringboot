@@ -11,4 +11,6 @@ public interface SupportTicketRepository extends JpaRepository<SupportTicket, Lo
     List<SupportTicket> findByClientId(Long clientId);
     List<SupportTicket> findByCompanyIdOrderByCreatedAtDesc(Long companyId);
     java.util.Optional<SupportTicket> findByIdAndCompanyId(Long id, Long companyId);
+
+    boolean existsByCompanyId(Long companyId);
 }

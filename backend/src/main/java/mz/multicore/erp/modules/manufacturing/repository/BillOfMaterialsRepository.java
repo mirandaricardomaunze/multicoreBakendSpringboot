@@ -14,4 +14,6 @@ public interface BillOfMaterialsRepository extends JpaRepository<BillOfMaterials
     Optional<BillOfMaterials> findByIdAndCompanyId(Long id, Long companyId);
     boolean existsByCompanyIdAndBomCode(Long companyId, String bomCode);
     boolean existsByCompanyIdAndFinishedProductIdAndActiveTrue(Long companyId, Long productId);
+
+    boolean existsByCompanyId(Long companyId);
 }

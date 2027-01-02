@@ -22,7 +22,7 @@ function ModuleRoute() {
       description={`O seu perfil não dá acesso a ${MODULES[card].title}. Peça a um Gestor ou Administrador.`} />;
   }
   if (!allowed.has(card)) {
-    return <EmptyState title={MODULES[card].title} description="Este módulo não está activo no perfil de actividade desta empresa." />;
+    return <EmptyState title={MODULES[card].title} description="Este módulo não está activo nesta empresa. Um Gestor ou Administrador pode ligá-lo em Configurações › Perfil de Actividade." />;
   }
   const Page = pageFor(card);
   if (!Page) return <EmptyState title={MODULES[card].title} description="Este módulo ainda não está disponível na versão web." />;

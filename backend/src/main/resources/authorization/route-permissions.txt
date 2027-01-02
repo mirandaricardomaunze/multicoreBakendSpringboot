@@ -757,6 +757,7 @@ POST /api/business-units/{id}/toggle-active = businessUnits.update
 # companySettings
 GET /api/activity/catalog = companySettings.view
 GET /api/activity/company = companySettings.view
+GET /api/activity/modules-in-use = companySettings.view
 PUT /api/activity/company = companySettings.update
 GET /api/documents/columns = documentSettings.view
 PUT /api/documents/columns = companySettings.update

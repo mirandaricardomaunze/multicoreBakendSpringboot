@@ -12,4 +12,6 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
     List<Vehicle> findByCompanyIdOrderByLicensePlateAsc(Long companyId);
     Optional<Vehicle> findByIdAndCompanyId(Long id, Long companyId);
     boolean existsByCompanyIdAndLicensePlate(Long companyId, String licensePlate);
+
+    boolean existsByCompanyId(Long companyId);
 }

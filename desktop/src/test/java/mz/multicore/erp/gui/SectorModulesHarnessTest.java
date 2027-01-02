@@ -1,11 +1,15 @@
 package mz.multicore.erp.gui;
 
 import mz.multicore.erp.desktop.client.*;
+import mz.multicore.erp.desktop.session.DesktopSession;
 import mz.multicore.erp.gui.components.CollapsibleSidebar;
+import mz.multicore.erp.gui.components.GlobalSearchDialog;
+import mz.multicore.erp.gui.components.SidebarFavoritesManager;
 import mz.multicore.erp.gui.components.SidebarNavItem;
 import mz.multicore.erp.gui.sector.ActivityCapabilities;
 import mz.multicore.erp.gui.sector.ModulePage;
 import mz.multicore.erp.modules.activity.dto.CompanyActivityDTO;
+import mz.multicore.erp.modules.activity.model.MenuModule;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -148,6 +152,109 @@ class SectorModulesHarnessTest {
         layout.show(content, SectorModules.EXCEPTIONS);
         modules.applyCapabilities(List.of("PRICE_LISTS"));
         assertThat(left).as("Excepções has no capability").isEmpty();
+    }
+
+    @Test
+    @DisplayName("MV-UI-01: The company's choice hides general entries; another company does not inherit it")
+    void companyHidesGeneralModules() {
+        SectorModules modules = modules();
+        CollapsibleSidebar sidebar = managerSidebar(modules);
+        List<String> left = new java.util.ArrayList<>();
+        modules.onActiveModuleHidden(left::add);
+
+        modules.applyProfile(new CompanyActivityDTO(1L, true, List.of("SERVICES"), List.of("PRICE_LISTS"), List.of("fleet", "excepcoes")));
+        assertThat(item(sidebar, "Gestão de Frotas").isAvailable()).isFalse();
+        assertThat(item(sidebar, "Excepções").isAvailable()).isFalse();
+        assertThat(item(sidebar, "Stock").isAvailable()).isTrue();
+        var search = List.of(searchItem("mod_fleet"), searchItem("mod_stock"));
+        assertThat(modules.withoutHidden(search)).extracting(GlobalSearchDialog.SearchItem::id).containsExactly("mod_stock");
+        assertThat(left).as("no hidden module was open").isEmpty();
+
+        modules.applyProfile(new CompanyActivityDTO(2L, true, List.of("SERVICES"), List.of("PRICE_LISTS")));
+        assertThat(item(sidebar, "Gestão de Frotas").isAvailable()).as("company B never chose").isTrue();
+
+        item(sidebar, "Gestão de Frotas").setActive(true);
+        modules.applyProfile(new CompanyActivityDTO(1L, true, List.of("SERVICES"), List.of("PRICE_LISTS"), List.of("fleet")));
+        assertThat(left).containsExactly("fleet");
+    }
+
+    @Test
+    @DisplayName("MV-UI-02: Every module of the list exists in the manager's menu")
+    void everyMenuModuleIsInTheSidebar() {
+        for (MenuModule module : MenuModule.values()) {
+            SectorModules modules = modules();
+            CollapsibleSidebar sidebar = managerSidebar(modules);
+            long before = sidebar.getNavItems().stream().filter(SidebarNavItem::isAvailable).count();
+            modules.applyProfile(new CompanyActivityDTO(1L, false, List.of(), List.of(), List.of(module.code())));
+            assertThat(sidebar.getNavItems().stream().filter(SidebarNavItem::isAvailable).count())
+                    .as(module.code()).isEqualTo(before - 1);
+        }
+    }
+
+    @Test
+    @DisplayName("MV-UI-04: Favourites neither bring back a hidden module nor show an entry twice")
+    void favouritesRespectHiddenModules() {
+        SidebarFavoritesManager favourites = SidebarFavoritesManager.getInstance();
+        List<String> original = favourites.getFavorites();
+        try {
+            favourites.setFavorites(List.of("Stock", "Gestão de Frotas"));
+            SectorModules modules = modules();
+            CollapsibleSidebar sidebar = managerSidebar(modules);
+            CompanyActivityDTO hidesFleet = new CompanyActivityDTO(1L, true, List.of("SERVICES"), List.of("PRICE_LISTS"), List.of("fleet"));
+            modules.applyProfile(hidesFleet);
+            assertThat(shown(sidebar, "Stock")).as("only in the favourites").isEqualTo(1);
+            assertThat(shown(sidebar, "Gestão de Frotas")).isZero();
+
+            favourites.setFavorites(List.of("Stock"));
+            assertThat(shown(sidebar, "Gestão de Frotas")).as("unmarking a favourite does not bring it back").isZero();
+
+            modules.applyProfile(new CompanyActivityDTO(1L, true, List.of("SERVICES"), List.of("PRICE_LISTS"), List.of()));
+            assertThat(shown(sidebar, "Gestão de Frotas")).isEqualTo(1);
+        } finally {
+            favourites.setFavorites(original);
+        }
+    }
+
+    @Test
+    @DisplayName("MV-UI-05: A hidden module leaves no gap in the menu")
+    void hiddenModulesLeaveNoGap() {
+        SectorModules modules = modules();
+        CollapsibleSidebar sidebar = managerSidebar(modules);
+        modules.applyProfile(new CompanyActivityDTO(1L, false, List.of(), List.of(), List.of()));
+        java.awt.Component entry = item(sidebar, "Gestão de Frotas");
+        java.awt.Container menu = entry.getParent();
+        int entryHeight = entry.getPreferredSize().height + 2;
+        int before = new javax.swing.BoxLayout(menu, javax.swing.BoxLayout.Y_AXIS).preferredLayoutSize(menu).height;
+        modules.applyProfile(new CompanyActivityDTO(1L, false, List.of(), List.of(), List.of("fleet", "hr")));
+        int after = new javax.swing.BoxLayout(menu, javax.swing.BoxLayout.Y_AXIS).preferredLayoutSize(menu).height;
+        assertThat(before - after).isEqualTo(2 * entryHeight);
+    }
+
+    /** How many entries with this label the whole sidebar shows, favourites included. */
+    private static long shown(java.awt.Container root, String label) {
+        long count = 0;
+        for (java.awt.Component child : root.getComponents()) {
+            if (child instanceof SidebarNavItem entry) {
+                if (entry.isVisible() && label.equals(entry.getLabel())) count++;
+            } else if (child instanceof java.awt.Container container) {
+                count += shown(container, label);
+            }
+        }
+        return count;
+    }
+
+    private static GlobalSearchDialog.SearchItem searchItem(String id) {
+        return new GlobalSearchDialog.SearchItem(id, id, "Módulos", null, null, null, () -> { }, List.of());
+    }
+
+    private static CollapsibleSidebar managerSidebar(SectorModules modules) {
+        DesktopSession session = mock(DesktopSession.class);
+        org.mockito.Mockito.when(session.activeRole()).thenReturn("MANAGER");
+        return MainFrameSidebarBuilder.build(session, false, card -> { }, null, modules);
+    }
+
+    private static SidebarNavItem item(CollapsibleSidebar sidebar, String label) {
+        return sidebar.getNavItems().stream().filter(i -> label.equals(i.getLabel())).findFirst().orElseThrow();
     }
 
     @Test

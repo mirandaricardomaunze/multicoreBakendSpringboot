@@ -5,6 +5,8 @@ import type { ActivityCatalogDTO, CompanyActivityDTO, UpdateCompanyActivityReque
 export const activityApi = {
   catalog: () => http.get<ActivityCatalogDTO>('/api/activity/catalog'),
   company: (companyId: number) => http.get<CompanyActivityDTO>('/api/activity/company', { query: { companyId } }),
-  update: (companyId: number, profiles: string[]) =>
-    http.put<CompanyActivityDTO>('/api/activity/company', { companyId, profiles } satisfies UpdateCompanyActivityRequest),
+  modulesInUse: (companyId: number) => http.get<string[]>('/api/activity/modules-in-use', { query: { companyId } }),
+  /** `hiddenModules` nulo mantém a escolha guardada. */
+  update: (companyId: number, profiles: string[], hiddenModules: string[] | null) =>
+    http.put<CompanyActivityDTO>('/api/activity/company', { companyId, profiles, hiddenModules } satisfies UpdateCompanyActivityRequest),
 };

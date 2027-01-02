@@ -28,8 +28,15 @@ public class ActivityApiClient {
                 CompanyActivityDTO.class);
     }
 
-    public CompanyActivityDTO update(Long companyId, List<String> profiles) {
+    /** Codes of the optional menu modules that already hold records of the company. */
+    public List<String> modulesInUse(Long companyId) {
+        return List.of(clientFactory.authenticatedClient().get("/api/activity/modules-in-use?companyId=" + companyId,
+                String[].class));
+    }
+
+    /** {@code hiddenModules} null keeps the stored choice of menu modules. */
+    public CompanyActivityDTO update(Long companyId, List<String> profiles, List<String> hiddenModules) {
         return clientFactory.authenticatedClient().put("/api/activity/company",
-                new UpdateCompanyActivityRequest(companyId, profiles), CompanyActivityDTO.class);
+                new UpdateCompanyActivityRequest(companyId, profiles, hiddenModules), CompanyActivityDTO.class);
     }
 }

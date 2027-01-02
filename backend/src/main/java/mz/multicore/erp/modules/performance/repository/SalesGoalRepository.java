@@ -29,4 +29,6 @@ public interface SalesGoalRepository extends JpaRepository<SalesGoal, Long> {
     boolean existsByCompanyIdAndNameAndPeriodStart(Long companyId, String name, LocalDate periodStart);
 
     Optional<SalesGoal> findByIdAndCompanyId(Long id, Long companyId);
+
+    boolean existsByCompanyId(Long companyId);
 }
