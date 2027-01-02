@@ -298,6 +298,10 @@ final class UiFormComponentStyler {
                         : delegate.getListCellRendererComponent((JList<Object>) list, value, index, isSelected, cellHasFocus);
                 rendered.setBackground(isSelected ? UIHelper.SELECTION_BG : UIHelper.FIELD_BG);
                 rendered.setForeground(UIHelper.TEXT_LIGHT);
+                // A list of technical codes shows the label; the value stays the code the server expects.
+                if (rendered instanceof JLabel label && value instanceof String code && code.equals(label.getText())) {
+                    label.setText(UiStatusLabels.codeLabel(code));
+                }
                 if (rendered instanceof JComponent component) {
                     component.setBorder(new EmptyBorder(Spacing.XS, Spacing.SM, Spacing.XS, Spacing.SM));
                     component.setOpaque(index >= 0);
@@ -305,7 +309,25 @@ final class UiFormComponentStyler {
                 return rendered;
             }
         });
+        // A long choice is cut by the field: pointing at it shows the whole text, unless the screen has its own hint.
+        combo.addMouseListener(new java.awt.event.MouseAdapter() {
+            private String shown;
+            @Override public void mouseEntered(java.awt.event.MouseEvent e) {
+                if (!java.util.Objects.equals(combo.getToolTipText(), shown)) return;
+                shown = selectedText(combo);
+                combo.setToolTipText(shown);
+            }
+        });
         applyFormControlHeight(combo);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static String selectedText(JComboBox<?> combo) {
+        Object value = combo.getSelectedItem();
+        if (value == null) return null;
+        Component rendered = ((ListCellRenderer<Object>) combo.getRenderer())
+                .getListCellRendererComponent(new JList<>(), value, -1, false, false);
+        return rendered instanceof JLabel label ? label.getText() : null;
     }
 
     static <T> JComboBox<T> createComboBox(T[] items, Function<T, String> labelExtractor) {

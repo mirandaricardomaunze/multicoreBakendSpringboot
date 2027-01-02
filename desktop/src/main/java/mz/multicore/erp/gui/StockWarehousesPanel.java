@@ -149,6 +149,8 @@ final class StockWarehousesPanel {
     private void toggleSelectedWarehouse() {
         WarehouseDTO w = selectedManagedWarehouse();
         if (w == null) return;
+        if (w.active() && !UIHelper.confirm(owner, "Desactivar o armazém " + w.name()
+                + "?\nDeixa de vender e de aparecer em documentos novos. O stock mantém-se.", "Desactivar armazém")) return;
         UIHelper.runWithProgress(owner, "A actualizar armazém…",
                 () -> owner.inventoryApiClient.setWarehouseActive(w.id(), !w.active()),
                 ignored -> owner.onPanelSelected(), owner::showStockError);

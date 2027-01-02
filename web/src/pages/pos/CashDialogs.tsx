@@ -63,7 +63,8 @@ export function CashMovementDialog({ open, onClose, sessionId, onDone }: { open:
       <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
         {(['SUPRIMENTO', 'SANGRIA'] as const).map((t) => (
           <Button key={t} size="lg" variant={type === t ? (t === 'SUPRIMENTO' ? 'success' : 'primary') : 'outline'} onClick={() => setType(t)}>
-            {t === 'SUPRIMENTO' ? 'Suprimento (entrada de troco)' : 'Sangria (retirada para cofre)'}
+            <span className="flex flex-col leading-tight">{t === 'SUPRIMENTO' ? 'Suprimento' : 'Sangria'}
+              <span className="text-[11px] font-normal">{t === 'SUPRIMENTO' ? 'entrada de troco' : 'retirada para cofre'}</span></span>
           </Button>
         ))}
       </div>
@@ -120,9 +121,9 @@ function CashBreakdownPanel({ value, onChange, disabled }: { value: Breakdown; o
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="font-semibold">Método de Contagem:</span>
-        <Button size="sm" disabled={disabled} variant={value.mode === 'breakdown' ? 'primary' : 'outline'} onClick={() => onChange({ ...value, mode: 'breakdown' })}>Contagem Física por Notas e Moedas (Recomendado)</Button>
-        <Button size="sm" disabled={disabled} variant={value.mode === 'direct' ? 'primary' : 'outline'} onClick={() => onChange({ ...value, mode: 'direct' })}>Introdução Directa de Montante Global</Button>
+        <span className="w-full font-semibold sm:w-auto">Método de Contagem:</span>
+        <Button size="sm" disabled={disabled} variant={value.mode === 'breakdown' ? 'primary' : 'outline'} onClick={() => onChange({ ...value, mode: 'breakdown' })} title="Recomendado: contar nota a nota e moeda a moeda">Contar Notas e Moedas</Button>
+        <Button size="sm" disabled={disabled} variant={value.mode === 'direct' ? 'primary' : 'outline'} onClick={() => onChange({ ...value, mode: 'direct' })} title="Escrever só o total contado">Introdução Directa do Total</Button>
       </div>
       {value.mode === 'breakdown' ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

@@ -24,7 +24,7 @@ public final class StockCategoryFormDialog {
         final String[] colorHolder = { editing && existing.colorHex() != null ? existing.colorHex() : "" };
         JLabel swatch = new JLabel();
         swatch.setOpaque(true);
-        swatch.setPreferredSize(new Dimension(40, UIHelper.FORM_CONTROL_HEIGHT));
+        swatch.setPreferredSize(new Dimension(72, UIHelper.FORM_CONTROL_HEIGHT));
         swatch.setBorder(BorderFactory.createLineBorder(UIHelper.BORDER, 1, true));
         Runnable applySwatch = () -> {
             Color c = null;
@@ -66,7 +66,6 @@ public final class StockCategoryFormDialog {
         ModernFormDialog dlg = new ModernFormDialog(parent,
                 editing ? "Editar Categoria" : "Nova Categoria", "fas-tags",
                 "Organize os produtos em categorias da loja", form);
-        dlg.setSize(480, 360);
         dlg.setOnSaveAsync(() -> {
             String code = codeField.getText().trim();
             String name = nameField.getText().trim();

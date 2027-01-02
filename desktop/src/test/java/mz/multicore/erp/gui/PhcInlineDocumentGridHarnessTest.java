@@ -43,13 +43,14 @@ class PhcInlineDocumentGridHarnessTest {
     void phc03_preparacaoDeFaturaEOperacoesCurtasMantemEdicaoDirecta() throws Exception {
         String invoices = gui("CommercialInvoicesView.java");
         String notes = gui(Path.of("commercial", "CommercialNotesPanel.java").toString());
-        String purchases = gui("PurchaseOrdersPanel.java");
+        String receiving = gui("PurchaseOrderReceivingDialog.java");
         assertThat(invoices).contains("owner.invoiceGridEditable && (c <= 3 || c == 7 || c == 8)")
                 .contains("owner.syncInvoiceLineFromGrid", "Preparação tabular")
                 .contains("depois de emitida a fatura é imutável");
         assertThat(notes).contains("return column == 6")
                 .contains("new CreateCreditNoteLineRequest");
-        assertThat(purchases).contains("return c == 4")
-                .contains("A receber agora");
+        // What arrives now is typed in the receiving dialog; the order grid only shows what was already received.
+        assertThat(receiving).contains("A receber");
+        assertThat(gui("PurchaseOrdersPanel.java")).contains("\"Recebido\"").doesNotContain("return c == 4");
     }
 }

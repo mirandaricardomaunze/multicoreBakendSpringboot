@@ -112,8 +112,8 @@ export function InstallmentsModal({ invoice, onClose }: { invoice: InvoiceDTO | 
 
 /* ───────── Devolução de venda ───────── */
 const RETURN_REASONS = [
-  { value: 'RETURN', label: 'Devolução de Artigo (RETURN)' }, { value: 'DEFECT', label: 'Defeito / Avaria (DEFECT)' },
-  { value: 'COMMERCIAL_DISCOUNT', label: 'Acordo Comercial (COMMERCIAL_DISCOUNT)' },
+  { value: 'RETURN', label: 'Devolução de Artigo' }, { value: 'DEFECT', label: 'Defeito / Avaria' },
+  { value: 'COMMERCIAL_DISCOUNT', label: 'Acordo Comercial' },
 ];
 /** Devolução de venda → nota de crédito. O backend exige o armazém onde a mercadoria reentra (SalesReturnWizardRequest.warehouseId). */
 export function SalesReturnModal({ invoice, warehouses, onClose }: { invoice: InvoiceDTO | null; warehouses: WarehouseDTO[]; onClose: () => void }) {

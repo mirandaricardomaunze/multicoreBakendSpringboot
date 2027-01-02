@@ -25,6 +25,7 @@ public class ModernFormDialog {
     private final Window parent;
     private final JDialog dialog;
     private final JPanel contentPanel;
+    private final DialogContentPanel body;
     private final ModernButton saveBtn;
     private final ModernButton cancelBtn;
     private final JPanel buttonRow;
@@ -70,7 +71,8 @@ public class ModernFormDialog {
         contentPanel.setBackground(UIHelper.BG_DARK);
         feedbackPanel = new InlineFeedbackPanel();
         contentPanel.add(feedbackPanel, BorderLayout.NORTH);
-        JScrollPane contentScroll = new JScrollPane(content);
+        body = new DialogContentPanel(content);
+        JScrollPane contentScroll = new JScrollPane(body);
         contentScroll.setBorder(BorderFactory.createEmptyBorder());
         contentScroll.setOpaque(false);
         contentScroll.getViewport().setOpaque(false);
@@ -224,10 +226,15 @@ public class ModernFormDialog {
         return this;
     }
 
+    /**
+     * Preferred size, bounded by the main window. It is never opened shorter than its fields (they were hidden
+     * behind a scroll with the screen half empty); a table gives up the height it can, because it scrolls by itself.
+     */
     public ModernFormDialog setSize(int width, int height) {
         Dimension area = UIHelper.mainArea().getSize();
         int w = Math.min((int) (area.width * 0.94), Math.max(MIN_WIDTH, width));
-        int h = Math.min((int) (area.height * 0.94), Math.max(MIN_HEIGHT, height));
+        int needed = Math.max(height, dialog.getPreferredSize().height - DialogContentPanel.shrinkableHeight(body));
+        int h = Math.min((int) (area.height * 0.94), Math.max(MIN_HEIGHT, needed));
         dialog.setSize(w, h);
         UIHelper.containWithinMain(dialog);
         return this;

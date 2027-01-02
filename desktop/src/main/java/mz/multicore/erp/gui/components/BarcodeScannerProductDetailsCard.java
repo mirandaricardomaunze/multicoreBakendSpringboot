@@ -51,6 +51,10 @@ public class BarcodeScannerProductDetailsCard {
         lblProductDetails.setForeground(UIHelper.TEXT_MUTED);
         lblBomStatus.setFont(Typography.BODY_BOLD);
 
+        // BoxLayout centres what has another alignment: the texts were pushed right and the item name was cut.
+        for (JLabel text : new JLabel[]{lblProductName, lblProductSku, lblProductBarcode, lblProductDetails, lblBomStatus}) {
+            text.setAlignmentX(Component.LEFT_ALIGNMENT);
+        }
         details.add(lblProductName);
         details.add(Box.createVerticalStrut(4));
         details.add(lblProductSku);
@@ -61,6 +65,7 @@ public class BarcodeScannerProductDetailsCard {
 
         JPanel actionRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         actionRow.setOpaque(false);
+        actionRow.setAlignmentX(Component.LEFT_ALIGNMENT);
         actionRow.setBorder(new EmptyBorder(Spacing.SM, 0, 0, 0));
 
         spinQuantity.setPreferredSize(new Dimension(80, UIHelper.FORM_CONTROL_HEIGHT));
@@ -86,6 +91,7 @@ public class BarcodeScannerProductDetailsCard {
     public void displayProduct(ProductDTO p, String scannedCode, CollectorMode mode) {
         this.lastScannedProduct = p;
         lblProductName.setText(p.name());
+        lblProductName.setToolTipText(p.name());
         lblProductSku.setText("SKU: " + (p.sku() != null ? p.sku() : "—"));
         lblProductBarcode.setText("Código de Barras: " + (p.barcode() != null ? p.barcode() : scannedCode));
         lblProductDetails.setText("Preço Venda: " + (p.unitPrice() != null ? DisplayNumbers.money(p.unitPrice()) + " MT" : "N/D") + " | Unidade: " + p.saleType());

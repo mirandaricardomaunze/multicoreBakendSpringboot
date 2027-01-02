@@ -313,12 +313,12 @@ function ReceiveModal({ transfer, onClose }: { transfer: StockTransferDTO; onClo
             const diff = (l.quantity ?? 0) - (toNum(rows[i].received) ?? 0);
             return (
               <tr key={l.id ?? i}>
-                <td className="px-2 py-1">{l.productName ?? l.productSku ?? `Artigo #${l.productId}`}</td>
+                <td className="min-w-[11rem] px-2 py-1">{l.productName ?? l.productSku ?? `Artigo #${l.productId}`}</td>
                 <td className="px-2">{batchNumber(l.batchNumber)}</td>
                 <td className="px-2 text-right">{fmtNumber(l.quantity)}</td>
                 <td className="px-2"><Input className="w-24 text-right" value={rows[i].received} onChange={(e) => set(i, { received: e.target.value })} /></td>
                 <td className={`px-2 text-right ${diff > 0 ? 'text-red-600' : ''}`}>{diff ? fmtNumber(diff) : ''}</td>
-                <td className="px-2"><Input value={rows[i].reason} onChange={(e) => set(i, { reason: e.target.value })} /></td>
+                <td className="min-w-[11rem] px-2"><Input value={rows[i].reason} onChange={(e) => set(i, { reason: e.target.value })} /></td>
                 <td className="px-2 text-center"><RowCheckbox label="Perdido" checked={rows[i].lost} onChange={(lost) => set(i, { lost })} /></td>
               </tr>
             );

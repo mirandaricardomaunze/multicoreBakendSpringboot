@@ -3,6 +3,8 @@ package mz.multicore.erp.gui;
 import mz.multicore.erp.gui.components.*;
 import mz.multicore.erp.modules.comercial.dto.ProductDTO;
 import mz.multicore.erp.modules.purchases.dto.CreatePurchaseOrderLineRequest;
+import mz.multicore.erp.modules.purchases.dto.PurchaseOrderDTO;
+import mz.multicore.erp.modules.purchases.dto.PurchaseOrderLineDTO;
 
 import javax.swing.*;
 import java.awt.*;
@@ -16,6 +18,7 @@ final class PurchaseOrderEditorCoordinator {
 
     private final ComprasPanel owner;
     private final PurchaseOrdersPanel panel;
+    private boolean stoppingCellEdit;
 
     PurchaseOrderEditorCoordinator(ComprasPanel owner, PurchaseOrdersPanel panel) {
         this.owner = owner;
@@ -67,20 +70,22 @@ final class PurchaseOrderEditorCoordinator {
         }
         panel.refreshPoRows();
         panel.setEditorDirty(true);
-        if (targetModelRow >= 0 && poLinesTable != null && targetModelRow < poLinesTable.getRowCount()) {
-            final int finalRow = targetModelRow;
-            SwingUtilities.invokeLater(() -> {
-                try {
-                    int vr = poLinesTable.convertRowIndexToView(finalRow);
-                    poLinesTable.setRowSelectionInterval(vr, vr);
-                    poLinesTable.scrollRectToVisible(poLinesTable.getCellRect(vr, 1, true));
-                    poLinesTable.editCellAt(vr, 1);
-                    Component comp = poLinesTable.getEditorComponent();
-                    if (comp != null) comp.requestFocusInWindow();
-                } catch (Exception ignored) {
-                }
-            });
-        }
+        editLineWhenShown(poLinesTable, targetModelRow, 1);
+    }
+
+    /** Puts the cursor in a line. The pager shows new rows only in the next turn of the event queue, so it waits for it. */
+    private static void editLineWhenShown(JTable poLinesTable, int modelRow, int column) {
+        if (poLinesTable == null || modelRow < 0) return;
+        SwingUtilities.invokeLater(() -> {
+            ClientTablePagination.reveal(poLinesTable, modelRow);
+            int row = modelRow < poLinesTable.getModel().getRowCount() ? poLinesTable.convertRowIndexToView(modelRow) : -1;
+            if (row < 0) return;
+            poLinesTable.setRowSelectionInterval(row, row);
+            poLinesTable.scrollRectToVisible(poLinesTable.getCellRect(row, column, true));
+            if (poLinesTable.editCellAt(row, column) && poLinesTable.getEditorComponent() != null) {
+                poLinesTable.getEditorComponent().requestFocusInWindow();
+            }
+        });
     }
 
     void addBlankPoLine(JTable poLinesTable) {
@@ -92,11 +97,7 @@ final class PurchaseOrderEditorCoordinator {
                 null, null, null));
         panel.refreshPoRows();
         panel.setEditorDirty(true);
-        int row = poLinesTable.getRowCount() - 1;
-        if (row >= 0) {
-            poLinesTable.setRowSelectionInterval(row, row);
-            poLinesTable.editCellAt(row, 0);
-        }
+        editLineWhenShown(poLinesTable, owner.poDraftLines.size() - 1, 0);
     }
 
     void removeSelectedPoLine(JTable poLinesTable) {
@@ -136,6 +137,42 @@ final class PurchaseOrderEditorCoordinator {
         panel.setEditorDirty(true);
         int view = poLinesTable.convertRowIndexToView(row);
         if (view >= 0) poLinesTable.setRowSelectionInterval(view, view);
+    }
+
+    /**
+     * Commits the cell being edited. Committing rebuilds the rows, which asks to stop editing again while the table
+     * still reports an editor: without this guard the two called each other until the stack ran out.
+     */
+    void stopCellEditing(JTable poLinesTable) {
+        if (stoppingCellEdit || poLinesTable == null || !poLinesTable.isEditing()) return;
+        stoppingCellEdit = true;
+        try {
+            if (!poLinesTable.getCellEditor().stopCellEditing()) poLinesTable.getCellEditor().cancelCellEditing();
+        } finally {
+            stoppingCellEdit = false;
+        }
+    }
+
+    /** Cells of one line. "Recebido" is what the supplier already delivered: the quantity cannot go below it. */
+    Object[] rowOf(CreatePurchaseOrderLineRequest line, PurchaseOrderDTO order) {
+        return new Object[]{
+                productById(line.productId()), line.quantity(), BigDecimal.ZERO, BigDecimal.ZERO, received(order, line.productId()),
+                line.unitPrice(), line.batchNumber() == null ? "" : line.batchNumber(),
+                line.expirationDate() == null ? "" : line.expirationDate().toString(),
+                line.serialNumber() == null ? "" : line.serialNumber(), line.quantity().multiply(line.unitPrice())};
+    }
+
+    /** Rewrites one row in place, so the cursor and the selection stay where the user is typing. */
+    void showLine(int row, PurchaseOrderDTO order) {
+        Object[] cells = rowOf(owner.poDraftLines.get(row), order);
+        for (int column = 0; column < cells.length; column++) owner.poLinesModel.setValueAt(cells[column], row, column);
+    }
+
+    private static BigDecimal received(PurchaseOrderDTO order, Long productId) {
+        if (order == null || order.lines() == null) return BigDecimal.ZERO;
+        return order.lines().stream()
+                .filter(line -> line.productId() != null && line.productId().equals(productId) && line.receivedQuantity() != null)
+                .map(PurchaseOrderLineDTO::receivedQuantity).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private int selectedLine(JTable poLinesTable) {

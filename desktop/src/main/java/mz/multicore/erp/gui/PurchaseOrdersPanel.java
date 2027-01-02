@@ -82,11 +82,9 @@ final class PurchaseOrdersPanel {
         g.gridx = 0; g.gridy = 6; g.gridwidth = 3; g.weightx = 1; g.insets = new Insets(10, 8, 4, 8);
         formCard.add(addRow, g);
 
-        String[] lineCols = {"Produto", "Qtd", "Emb.", "Cx.", "A receber agora", "Preço Unit.", "Lote", "Validade", "Série", "Total"};
+        String[] lineCols = {"Produto", "Qtd", "Emb.", "Cx.", "Recebido", "Preço Unit.", "Lote", "Validade", "Série", "Total"};
         owner.poLinesModel = new DefaultTableModel(lineCols, 0) {
             @Override public boolean isCellEditable(int r, int c) {
-                if (!lineGridEditable) return false;
-                if (editingOrder != null && ("ORDERED".equals(editingOrder.status()) || "PARTIALLY_RECEIVED".equals(editingOrder.status()))) return c == 4;
                 return lineGridEditable && (c <= 3 || (c >= 5 && c <= 8));
             }
         };
@@ -265,31 +263,24 @@ final class PurchaseOrdersPanel {
         CreatePurchaseOrderLineRequest previous = owner.poDraftLines.get(row);
         owner.poDraftLines.set(row, new CreatePurchaseOrderLineRequest(
                 product == null ? previous.productId() : product.id(), quantity, price,
-                editor.textAt(row, 6), editor.dateAt(row, 7), editor.textAt(row, 8)));
+                editor.textAt(row, 6), editor.dateAt(row, 7), editor.textAt(row, 8), previous.taxRate()));
         editorDirty = true;
-        refreshPoRows();
+        syncingPoLines = true;
+        try { editor.showLine(row, editingOrder); } finally { syncingPoLines = false; }
+        recomputePoTotal();
     }
 
     void refreshPoRows() {
         stopPoCellEditing();
         syncingPoLines = true;
         owner.poLinesModel.setRowCount(0);
-        for (CreatePurchaseOrderLineRequest line : owner.poDraftLines) {
-            ProductDTO product = editor.productById(line.productId());
-            owner.poLinesModel.addRow(new Object[]{
-                    product, line.quantity(), BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
-                    line.unitPrice(), line.batchNumber() == null ? "" : line.batchNumber(),
-                    line.expirationDate() == null ? "" : line.expirationDate().toString(),
-                    line.serialNumber() == null ? "" : line.serialNumber(), line.quantity().multiply(line.unitPrice())});
-        }
+        for (CreatePurchaseOrderLineRequest line : owner.poDraftLines) owner.poLinesModel.addRow(editor.rowOf(line, editingOrder));
         syncingPoLines = false;
         recomputePoTotal();
     }
 
     void stopPoCellEditing() {
-        if (poLinesTable != null && poLinesTable.isEditing() && !poLinesTable.getCellEditor().stopCellEditing()) {
-            poLinesTable.getCellEditor().cancelCellEditing();
-        }
+        editor.stopCellEditing(poLinesTable);
     }
 
     private void refreshPackagingFactor() {

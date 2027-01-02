@@ -63,7 +63,8 @@ Regras:
 - Quantidade e custo nao podem ser negativos.
 - Entrada com lote vencido deve ser bloqueada salvo regra explicita.
 - StockMovement deve apontar para origem.
-- Uma encomenda a fornecedor só pode ser editada em `ORDERED` e antes de qualquer recepção.
+- Uma encomenda a fornecedor edita-se em `ORDERED`; com recepção parcial, só o gestor, sem baixar do já recebido nem
+  mudar preço e IVA do que já chegou. A grelha mostra o "Recebido"; o que chega agora escreve-se em "Receber Parcial".
 - A actualização da encomenda não movimenta stock; recepção e cancelamento continuam operações
   próprias e auditáveis.
 

@@ -420,6 +420,8 @@ export default function PosPage() {
             </Button>
             <div className="relative">
               <Button variant="outline" icon={<HiOutlineBanknotes />} onClick={() => setCashMenu((m) => !m)}>Caixa e Turno</Button>
+              {/* A touch screen has no mouse leaving the menu: a tap anywhere else closes it. */}
+              {cashMenu && <div className="fixed inset-0 z-20" onClick={() => setCashMenu(false)} aria-hidden />}
               {cashMenu && (
                 <div className="absolute right-0 z-30 mt-1 w-64 rounded-lg border border-hairline bg-surface py-1 shadow-lg"
                   onMouseLeave={() => setCashMenu(false)}>

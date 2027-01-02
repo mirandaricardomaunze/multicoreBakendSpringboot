@@ -41,8 +41,8 @@ final class ConfigDocumentColumnsPanel {
         typeRow.setOpaque(false);
         JLabel typeLbl = new JLabel("Tipo de documento:");
         typeLbl.setForeground(UIHelper.TEXT_MUTED);
-        docTypeCombo = FormControls.combo();
-        for (var t : DocumentType.values()) docTypeCombo.addItem(t.label());
+        // Filled before the style sets its width: an empty list was measured and only "…" showed.
+        docTypeCombo = FormControls.combo(java.util.Arrays.stream(DocumentType.values()).map(DocumentType::label).toArray(String[]::new));
         docTypeCombo.addActionListener(e -> loadDocumentColumns());
         typeRow.add(typeLbl);
         typeRow.add(docTypeCombo);
@@ -55,9 +55,7 @@ final class ConfigDocumentColumnsPanel {
 
         JPanel topCard = new JPanel(new BorderLayout(0, 10));
         topCard.setOpaque(false);
-        JLabel desc = new JLabel("<html><body>Escolha que colunas aparecem na tabela de linhas da <b>Fatura</b>, "
-                + "<b>Encomenda</b>, <b>Nota de Crédito</b> e <b>Guia de Remessa</b>. A configuração é por empresa "
-                + "e não altera totais nem IVA — apenas a presença visual das colunas.</body></html>");
+        JLabel desc = new JLabel("Escolha as colunas da tabela de artigos de cada documento. Vale para a empresa toda e não altera totais nem IVA.");
         desc.setFont(Typography.EMPHASIS);
         desc.setForeground(UIHelper.TEXT_MUTED);
         topCard.add(desc, BorderLayout.NORTH);

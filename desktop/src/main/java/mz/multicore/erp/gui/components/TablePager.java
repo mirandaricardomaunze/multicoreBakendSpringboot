@@ -39,8 +39,8 @@ public final class TablePager extends JPanel {
 
     /** @param loader recebe (página começada em 0, tamanho) e carrega essa página */
     public TablePager(BiConsumer<Integer, Integer> loader) {
-        super(new BorderLayout(0, 0));
         this.loader = loader;
+        setLayout(new PagerFooterLayout(pageLabel, pageSize, pageState));
         setOpaque(false);
         setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(1, 0, 0, 0, UIHelper.GRID),

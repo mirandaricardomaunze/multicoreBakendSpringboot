@@ -117,8 +117,8 @@ export function SubscriptionRenewalDialog({ onClose }: { onClose: () => void }) 
         <div>
           <div className="mb-1 text-sm font-semibold">Forma de Pagamento:</div>
           <Segmented label="Forma de pagamento" value={method} onChange={setMethod}
-            options={[{ value: 'MPESA', label: 'M-Pesa (pedido no telemóvel)' }, { value: 'EMOLA', label: 'e-Mola (pedido no telemóvel)' },
-              { value: 'BANK', label: 'Transferência Bancária / Comprovativo Manual' }]} />
+            options={[{ value: 'MPESA', label: 'M-Pesa' }, { value: 'EMOLA', label: 'e-Mola' },
+              { value: 'BANK', label: 'Transferência bancária' }]} />
         </div>
         {method === 'BANK' ? (
           <div className="space-y-2 rounded-lg border border-hairline p-3">

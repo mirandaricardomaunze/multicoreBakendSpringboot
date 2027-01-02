@@ -118,13 +118,13 @@ class QualityModuleUiHarnessTest {
     void testQualityDialogsLimitsAndNoEmojis() {
         QualityEquipmentFormDialog eqDialog = new QualityEquipmentFormDialog(null, null);
         assertNotNull(eqDialog);
-        assertTrue(eqDialog.getHeight() <= 650, "Altura do diálogo não pode estourar ecrã");
+        assertTrue(eqDialog.getHeight() <= mz.multicore.erp.gui.components.UIHelper.getUsableScreenBounds(eqDialog).height, "Altura do diálogo não pode estourar ecrã");
         assertFalse(containsEmoji(eqDialog.getTitle()), "Título do diálogo de equipamento não pode conter emojis");
         eqDialog.dispose();
 
         QualityAssignmentDialog asDialog = new QualityAssignmentDialog(null, null, null, null, List.of(), List.of());
         assertNotNull(asDialog);
-        assertTrue(asDialog.getHeight() <= 650, "Altura do diálogo de atribuição não pode estourar ecrã");
+        assertTrue(asDialog.getHeight() <= mz.multicore.erp.gui.components.UIHelper.getUsableScreenBounds(asDialog).height, "Altura do diálogo de atribuição não pode estourar ecrã");
         assertFalse(containsEmoji(asDialog.getTitle()), "Título do diálogo de atribuição não pode conter emojis");
 
         // Checks for a DateField with a calendar button

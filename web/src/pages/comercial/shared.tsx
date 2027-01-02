@@ -272,17 +272,17 @@ export function ProductLookupModal({ open, onClose, onPick }: { open: boolean; o
       footer={<><Button variant="outline" onClick={onClose}>Cancelar</Button>
         <Button disabled={picked.size === 0} onClick={() => { onPick([...picked.values()]); setPicked(new Map()); }}>Adicionar {picked.size || ''}</Button></>}>
       <form className="mb-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); setPage(0); setTerm(q); }}>
-        <Input placeholder="Nome, SKU, referência ou código de barras…" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
+        <Input placeholder="Nome, SKU, referência ou código de barras…" value={q} onChange={(e) => setQ(e.target.value)} className="flex-1" autoFocus />
         <Button type="submit" variant="outline" icon={<HiOutlineMagnifyingGlass />}>Pesquisar</Button>
       </form>
       {res.isLoading ? <div className="py-8 text-center"><Spinner /></div> : (
         <div className="overflow-x-auto"><table className="min-w-full text-sm">
-          <thead className="text-xs uppercase text-muted"><tr><th /><th className="text-left">SKU</th><th className="text-left">Produto</th><th className="text-left">Categoria</th><th className="text-right">Preço</th></tr></thead>
+          <thead className="text-xs uppercase text-muted"><tr className="[&>th]:px-2 [&>th]:py-1.5"><th /><th className="text-left">SKU</th><th className="text-left">Produto</th><th className="text-left">Categoria</th><th className="text-right">Preço</th></tr></thead>
           <tbody className="divide-y divide-hairline">
             {(res.data?.items ?? []).map((p) => (
-              <tr key={p.id} className="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50" onClick={() => toggle(p)}>
+              <tr key={p.id} className="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 [&>td]:px-2" onClick={() => toggle(p)}>
                 <td className="py-1.5"><RowCheckbox checked={picked.has(p.id!)} label={`Seleccionar ${p.name ?? ''}`} /></td>
-                <td>{p.sku ?? p.reference}</td><td>{p.name}</td><td>{p.categoryName ?? '—'}</td><td className="text-right">{fmtMoney(p.unitPrice)}</td>
+                <td>{p.sku ?? p.reference}</td><td>{p.name}</td><td>{p.categoryName ?? '—'}</td><td className="whitespace-nowrap text-right tabular">{fmtMoney(p.unitPrice)}</td>
               </tr>
             ))}
             {(res.data?.items ?? []).length === 0 && <tr><td colSpan={5} className="py-6 text-center text-xs text-muted">Sem artigos.</td></tr>}

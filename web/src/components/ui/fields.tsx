@@ -70,12 +70,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ l
 export type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & FieldWrap & {
   options?: Array<{ value: string | number; label: string }>; placeholder?: string;
 };
+/** Options longer than this do not fit one form cell (`.field-long` in index.css gives them two). */
+const LONG_OPTION = 17;
+
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ label, hint, error, containerClassName, className, options, placeholder, children, id, ...rest }, ref) {
   const auto = useId(); const fid = id ?? auto;
   const [w, cls] = label || hint || error ? splitWidth(className) : ['', className];
+  const long = options?.some((o) => String(o.label).length > LONG_OPTION);
   return (
-    <Wrap {...{ label, hint, error }} containerClassName={cn(w, containerClassName)} required={rest.required} id={fid}>
-      <select ref={ref} id={fid} className={cn('field cursor-pointer pr-8', error && 'border-red-500', fluidWidth(cls))} {...rest}>
+    <Wrap {...{ label, hint, error }} containerClassName={cn(w, long && 'field-long', containerClassName)} required={rest.required} id={fid}>
+      <select ref={ref} id={fid} className={cn('field cursor-pointer pr-8', error && 'border-red-500', fluidWidth(cls))}
+        // A long option is cut by the field: the full text shows as a hint.
+        onMouseEnter={(e) => { if (!rest.title) e.currentTarget.title = e.currentTarget.selectedOptions[0]?.text ?? ''; }} {...rest}>
         {placeholder !== undefined && <option value="">{placeholder}</option>}
         {options?.map((o) => <option key={String(o.value)} value={o.value}>{enumLabelOrNull(o.label) ?? o.label}</option>)}
         {children}

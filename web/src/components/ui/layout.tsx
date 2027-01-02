@@ -88,7 +88,8 @@ export function FormSection({ title, children, description }: { title: ReactNode
 
 export function DetailList({ items, cols = 2 }: { items: Array<[ReactNode, ReactNode]>; cols?: 1 | 2 | 3 }) {
   return (
-    <dl className={cn('grid grid-cols-1 gap-x-6 text-sm', cols >= 2 && 'sm:grid-cols-2', cols === 3 && 'lg:grid-cols-3')}>
+    // Columns follow the room there is (a small dialog gets one), so a value never splits in the middle.
+    <dl className={cn('grid grid-cols-1 gap-x-6 text-sm', cols === 2 && 'grid-cols-[repeat(auto-fit,minmax(min(100%,max(15rem,calc(50%-1.5rem))),1fr))]', cols === 3 && 'grid-cols-[repeat(auto-fit,minmax(min(100%,max(15rem,calc(33.3%-1.5rem))),1fr))]')}>
       {items.map(([k, v], i) => (
         <div key={i} className="flex min-w-0 items-baseline justify-between gap-3 border-b border-dashed border-hairline py-2">
           <dt className="max-w-[50%] shrink-0 text-muted">{k}</dt><dd className="min-w-0 break-words text-right font-medium text-fg">{typeof v === 'string' ? (enumLabelOrNull(v) ?? v) : (v ?? '—')}</dd>

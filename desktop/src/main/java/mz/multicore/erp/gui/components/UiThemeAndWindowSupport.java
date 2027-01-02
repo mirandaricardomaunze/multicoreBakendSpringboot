@@ -67,7 +67,7 @@ final class UiThemeAndWindowSupport {
         if (dialog == null) return;
         Rectangle usable = getUsableScreenBounds(dialog);
         int targetW = Math.min(preferredWidth, Math.max(600, usable.width - 32));
-        int targetH = Math.min(preferredHeight, Math.max(480, usable.height - 40));
+        int targetH = Math.min(Math.max(preferredHeight, DialogContentPanel.neededHeight(dialog)), Math.max(480, usable.height - 40));
         dialog.setSize(new Dimension(targetW, targetH));
         containWithinMain(dialog);
     }

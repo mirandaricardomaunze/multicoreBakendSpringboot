@@ -126,11 +126,17 @@
      uma coluna no telemóvel, duas no tablet, três a cinco no desktop. Todos os campos simples têm a mesma largura
      (nem esticados a toda a largura, nem estreitos); larguras fixas (w-24, sm:w-64…) não valem dentro do formulário.
      Áreas de texto, tabelas, avisos, listas, pickers e grupos ocupam a linha inteira; um campo pede a linha inteira
-     com a classe field-full. */
-  .form-flow { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--field-w)), 1fr)); align-items: start; align-content: start; gap: 0.75rem 1rem; --field-w: 12rem; }
+     com a classe field-full. Rows keep their full height (max-content): in a full dialog a table that scrolls sideways
+     was squeezed and the pager was drawn over its rows. */
+  .form-flow { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--field-w)), 1fr)); align-items: start; align-content: start; grid-auto-rows: max-content; gap: 0.75rem 1rem; --field-w: 12rem; }
   .form-flow > * { grid-column: 1 / -1; min-width: 0; }
   .form-flow > :is(input.field, select.field),
   .form-flow > div:has(> :is(input.field, select.field)):not(:has(textarea, table, ul, button:not([aria-label]))) { grid-column: auto; width: auto; max-width: none; flex: none; }
+  /* A list of long names (supplier, warehouse, bank account) gets two cells, and the whole row on a phone. */
+  .form-flow > div.field-long:has(> select.field) { grid-column: 1 / -1 !important; }
+  @media (min-width: 640px) { .form-flow > div.field-long:has(> select.field) { grid-column: span 2 !important; } }
+  /* A group of fields inside the form (currency, supplier invoice) shares the form's columns instead of taking a row. */
+  .form-flow > [class="form-flow"] { display: contents; }
   .form-flow > .field-full { grid-column: 1 / -1 !important; }
   /* Botão dentro do formulário (ex.: "Adicionar" numa linha de artigos): numa célula, alinhado com a base dos campos. */
   .form-flow > button { grid-column: auto; align-self: end; justify-self: start; }
@@ -173,6 +179,8 @@
 }
 
 /* Avisos (components/ui/toaster.tsx): entrada/saída e barra do tempo que falta (pára com o rato por cima). */
+/* Phone: the notice sits above the bottom buttons (dialog footer, till), never over "Confirmar" or "Cancelar". */
+@media (max-width: 639px) { .app-toaster { bottom: 5.5rem !important; } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes toast-out { to { opacity: 0; transform: translateX(16px) scale(0.98); } }
 @keyframes toast-progress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
