@@ -287,6 +287,7 @@ ${testimonialsSection(content.testimonials)}
               <a href="${phone}" class="${BTN_GHOST}">${icon('phone', 'h-5 w-5')} ${escape(contact.phoneDisplay)}</a>
               <a href="${mail}" class="${BTN_GHOST}">${icon('mail', 'h-5 w-5')} ${escape(contact.email)}</a>
             </div>
+            <address class="mt-8 flex items-center justify-center gap-2 text-sm not-italic text-slate-300">${icon('pin', 'h-5 w-5 shrink-0 text-logo-orange')} ${escape(contact.address)}</address>
           </div>
         </div>
       </section>
@@ -314,6 +315,7 @@ ${testimonialsSection(content.testimonials)}
             <li><a href="${whatsapp}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 hover:text-white">${icon('chat', 'h-4 w-4 text-logo-orange')} WhatsApp</a></li>
             <li><a href="${phone}" class="inline-flex items-center gap-2 hover:text-white">${icon('phone', 'h-4 w-4 text-logo-orange')} ${escape(contact.phoneDisplay)}</a></li>
             <li><a href="${mail}" class="inline-flex items-center gap-2 break-all hover:text-white">${icon('mail', 'h-4 w-4 shrink-0 text-logo-orange')} ${escape(contact.email)}</a></li>
+            <li class="flex items-start gap-2">${icon('pin', 'mt-0.5 h-4 w-4 shrink-0 text-logo-orange')} ${escape(contact.address)}</li>
           </ul>
         </div>
       </div>

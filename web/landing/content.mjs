@@ -7,6 +7,7 @@ export const CONTENT = {
     whatsapp: '258847750120',
     phoneDisplay: '+258 84 775 0120',
     email: 'mirandamaunze122@gmail.com',
+    address: 'Rua do Comércio, Machava Sede, Maputo',
     whatsappMessage: 'Olá, gostaria de uma demonstração do Multicore ERP.',
     emailSubject: 'Demonstração do Multicore ERP',
   },
