@@ -86,7 +86,7 @@ public class CurrencyExchangeDialog extends JDialog {
         gbc.insets = new Insets(2, 4, 12, 4);
         totalForeignLabel = new JLabel("$ 0,00");
         totalForeignLabel.setFont(Typography.TITLE);
-        totalForeignLabel.setForeground(UIHelper.PENDING_YELLOW);
+        totalForeignLabel.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
         card.add(totalForeignLabel, gbc);
 
         // Valor Recebido
@@ -120,7 +120,7 @@ public class CurrencyExchangeDialog extends JDialog {
         gbc.gridy = 9;
         changeMznLabel = new JLabel("0,00 MT");
         changeMznLabel.setFont(Typography.METRIC);
-        changeMznLabel.setForeground(UIHelper.APPROVED_GREEN);
+        changeMznLabel.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
         card.add(changeMznLabel, gbc);
 
         ModernButton cancelBtn = ButtonStyles.cancelButton();

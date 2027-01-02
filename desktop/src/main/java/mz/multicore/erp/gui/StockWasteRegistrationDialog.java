@@ -74,7 +74,7 @@ public final class StockWasteRegistrationDialog {
 
         JLabel thresholdWarning = new JLabel("Perdas > 2.500,00 MT requerem aprovação formal da gerência.");
         thresholdWarning.setFont(Typography.CAPTION);
-        thresholdWarning.setForeground(UIHelper.PENDING_YELLOW);
+        thresholdWarning.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
 
         Runnable updateCostPreview = () -> {
             ProductItem selProd = (ProductItem) prdCombo.getSelectedItem();
@@ -86,7 +86,7 @@ public final class StockWasteRegistrationDialog {
                 boolean overThreshold = cost.compareTo(new BigDecimal("2500.00")) > 0;
                 thresholdWarning.setText(overThreshold ? "Atenção: Custo excede 2.500 MT. Ficará pendente de aprovação."
                         : "Custo dentro da alçada ordinária (auto-aprovação).");
-                thresholdWarning.setForeground(overThreshold ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN);
+                thresholdWarning.setForeground(StatusTone.text(overThreshold ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN));
             } catch (Exception ex) {
                 costPreviewLabel.setText("Custo Estimado: 0,00 MT");
             }

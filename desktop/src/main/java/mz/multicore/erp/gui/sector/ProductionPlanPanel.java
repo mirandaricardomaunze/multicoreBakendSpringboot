@@ -432,7 +432,7 @@ public class ProductionPlanPanel extends JPanel {
                 @Override
                 public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
                     Component cell = super.getTableCellRendererComponent(t, v, s, f, r, c);
-                    if (!s) cell.setForeground(v != null && !"—".equals(v.toString()) ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN);
+                    if (!s) cell.setForeground(StatusTone.text(v != null && !"—".equals(v.toString()) ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN));
                     return cell;
                 }
             });

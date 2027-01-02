@@ -200,7 +200,7 @@ final class PosReturnDialog {
 
         JLabel titleLabel = new JLabel("VALE DE COMPRAS EMITIDO");
         titleLabel.setFont(Typography.TITLE);
-        titleLabel.setForeground(UIHelper.APPROVED_GREEN);
+        titleLabel.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JTextField codeField = new JTextField(voucher.code());

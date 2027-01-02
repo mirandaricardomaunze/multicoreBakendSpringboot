@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.pos;
 
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.ModernPanel;
@@ -35,7 +36,7 @@ final class PosBlindCloseResultPanel {
 
         lblStatusResult = new JLabel("Sessão de Caixa Fechada com Sucesso");
         lblStatusResult.setFont(Typography.EMPHASIS_BOLD);
-        lblStatusResult.setForeground(UIHelper.APPROVED_GREEN);
+        lblStatusResult.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
         lblStatusResult.setIcon(UIHelper.icon("fas-check-circle", 15, UIHelper.APPROVED_GREEN));
         lblStatusResult.setIconTextGap(8);
 
@@ -74,7 +75,7 @@ final class PosBlindCloseResultPanel {
         BigDecimal diff = z != null && z.difference() != null ? z.difference() : BigDecimal.ZERO;
         if (diff.compareTo(BigDecimal.ZERO) == 0) {
             lblDiff.setText("Diferença: 0,00 MT (Caixa Bate Certo)");
-            lblDiff.setForeground(UIHelper.APPROVED_GREEN);
+            lblDiff.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
         } else if (diff.compareTo(BigDecimal.ZERO) < 0) {
             lblDiff.setText(String.format("Diferença: %,.2f MT (Falta / Quebra na Gaveta)", diff));
             lblDiff.setForeground(UIHelper.REJECTED_RED);

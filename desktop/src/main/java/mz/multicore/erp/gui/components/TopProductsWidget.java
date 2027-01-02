@@ -111,7 +111,7 @@ public class TopProductsWidget extends ModernPanel {
         String revStr = String.format("%,.2f MT (%d un)", p.revenue() != null ? p.revenue() : BigDecimal.ZERO, p.quantity());
         JLabel revLbl = new JLabel(revStr);
         revLbl.setFont(Typography.CAPTION);
-        revLbl.setForeground(UIHelper.APPROVED_GREEN);
+        revLbl.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
 
         textRow.add(nameLbl, BorderLayout.WEST);
         textRow.add(revLbl, BorderLayout.EAST);

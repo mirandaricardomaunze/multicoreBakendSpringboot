@@ -147,7 +147,7 @@ class DashboardCommercialKpiHarnessTest {
             assertTrue(badge.isPositive());
             assertFalse(badge.isNegative());
             assertThat(badge.getText()).contains("+18,4%");
-            assertThat(badge.getLabel().getForeground()).isEqualTo(UIHelper.APPROVED_GREEN);
+            assertThat(badge.getLabel().getForeground()).isEqualTo(mz.multicore.erp.gui.components.StatusTone.text(UIHelper.APPROVED_GREEN));
             assertThat(badge.getToolTipText()).contains("vs mês anterior");
 
             // 2. Atualizar para decrescimento

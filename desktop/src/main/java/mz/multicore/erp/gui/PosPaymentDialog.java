@@ -91,7 +91,7 @@ final class PosPaymentDialog {
 
         JLabel changeValueLabel = new JLabel("0,00 MT");
         changeValueLabel.setFont(Typography.METRIC);
-        changeValueLabel.setForeground(UIHelper.APPROVED_GREEN);
+        changeValueLabel.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
         changeValueLabel.setHorizontalAlignment(SwingConstants.RIGHT);
 
         changeDisplay.add(changeTitleLabel, BorderLayout.WEST);
@@ -106,9 +106,9 @@ final class PosPaymentDialog {
             if (approvedRef != null && !approvedRef.trim().isEmpty()) {
                 refField.setText(approvedRef);
                 changeTitleLabel.setText("PAGAMENTO MÓVEL CONFIRMADO");
-                changeTitleLabel.setForeground(UIHelper.APPROVED_GREEN);
+                changeTitleLabel.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
                 changeValueLabel.setText("Ref: " + approvedRef);
-                changeValueLabel.setForeground(UIHelper.APPROVED_GREEN);
+                changeValueLabel.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
             }
         });
 
@@ -116,7 +116,7 @@ final class PosPaymentDialog {
             String code = refField.getText().trim();
             if (code.isEmpty()) {
                 changeTitleLabel.setText("CÓDIGO DO VALE OBRIGATÓRIO");
-                changeTitleLabel.setForeground(UIHelper.PENDING_YELLOW);
+                changeTitleLabel.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
                 changeValueLabel.setText("—");
                 return;
             }
@@ -130,9 +130,9 @@ final class PosPaymentDialog {
                     () -> validateVoucher(apiClient.getVoucher(code, companyId), safeTotal, code),
                     v -> {
                 changeTitleLabel.setText("VALE VÁLIDO · " + v.clientName());
-                changeTitleLabel.setForeground(UIHelper.APPROVED_GREEN);
+                changeTitleLabel.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
                 changeValueLabel.setText(String.format("Saldo: %,.2f MT", v.remainingAmount()));
-                changeValueLabel.setForeground(UIHelper.APPROVED_GREEN);
+                changeValueLabel.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
                     }, error -> {
                         changeTitleLabel.setText("VALE NÃO VALIDADO");
                         changeTitleLabel.setForeground(UIHelper.REJECTED_RED);
@@ -233,18 +233,18 @@ final class PosPaymentDialog {
                 BigDecimal diff = tendered.subtract(safeTotal);
                 if (diff.compareTo(BigDecimal.ZERO) < 0) {
                     changeTitleLabel.setText("VALOR EM FALTA");
-                    changeTitleLabel.setForeground(UIHelper.PENDING_YELLOW);
-                    changeValueLabel.setForeground(UIHelper.PENDING_YELLOW);
+                    changeTitleLabel.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
+                    changeValueLabel.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
                     changeValueLabel.setText(String.format("-%s MT", String.format("%,.2f", diff.abs())));
                 } else {
                     changeTitleLabel.setText("TROCO A DEVOLVER");
                     changeTitleLabel.setForeground(UIHelper.TEXT_MUTED);
-                    changeValueLabel.setForeground(UIHelper.APPROVED_GREEN);
+                    changeValueLabel.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
                     changeValueLabel.setText(String.format("%,.2f MT", diff));
                 }
             } catch (NumberFormatException ex) {
                 changeTitleLabel.setText("VALOR INVÁLIDO");
-                changeTitleLabel.setForeground(UIHelper.PENDING_YELLOW);
+                changeTitleLabel.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
                 changeValueLabel.setText("—");
             }
         };

@@ -92,13 +92,13 @@ final class PosCashBreakdownPanel {
 
         JPanel gridPanel = new JPanel(new GridLayout(1, 2, 15, 0)); gridPanel.setOpaque(false);
         JPanel notesCol = new JPanel(); notesCol.setLayout(new BoxLayout(notesCol, BoxLayout.Y_AXIS)); notesCol.setOpaque(false);
-        JLabel notesTitle = new JLabel("Notas (Cédulas MZN)"); notesTitle.setFont(Typography.BODY_BOLD); notesTitle.setForeground(UIHelper.APPROVED_GREEN);
+        JLabel notesTitle = new JLabel("Notas (Cédulas MZN)"); notesTitle.setFont(Typography.BODY_BOLD); notesTitle.setForeground(mz.multicore.erp.gui.components.StatusTone.text(UIHelper.APPROVED_GREEN));
         notesTitle.setIcon(UIHelper.icon("fas-money-bill-wave", 13, UIHelper.APPROVED_GREEN));
         notesCol.add(notesTitle); notesCol.add(Box.createVerticalStrut(8));
         for (BigDecimal denom : NOTE_DENOMINATIONS) { notesCol.add(createDenominationRow(denom, true)); notesCol.add(Box.createVerticalStrut(5)); }
 
         JPanel coinsCol = new JPanel(); coinsCol.setLayout(new BoxLayout(coinsCol, BoxLayout.Y_AXIS)); coinsCol.setOpaque(false);
-        JLabel coinsTitle = new JLabel("Moedas Metálicas"); coinsTitle.setFont(Typography.BODY_BOLD); coinsTitle.setForeground(UIHelper.PENDING_YELLOW);
+        JLabel coinsTitle = new JLabel("Moedas Metálicas"); coinsTitle.setFont(Typography.BODY_BOLD); coinsTitle.setForeground(mz.multicore.erp.gui.components.StatusTone.text(UIHelper.PENDING_YELLOW));
         coinsTitle.setIcon(UIHelper.icon("fas-coins", 13, UIHelper.PENDING_YELLOW));
         coinsCol.add(coinsTitle); coinsCol.add(Box.createVerticalStrut(8));
         for (BigDecimal denom : COIN_DENOMINATIONS) { coinsCol.add(createDenominationRow(denom, false)); coinsCol.add(Box.createVerticalStrut(5)); }
@@ -115,7 +115,7 @@ final class PosCashBreakdownPanel {
 
         String labelText = denom.compareTo(BigDecimal.ONE) >= 0 ? String.format("%,.0f MT", denom) : String.format("%,.2f MT", denom);
         JLabel lblDenom = new JLabel(labelText); lblDenom.setFont(Typography.BODY_BOLD);
-        lblDenom.setForeground(isNote ? UIHelper.TEXT_LIGHT : UIHelper.PENDING_YELLOW); lblDenom.setPreferredSize(new Dimension(65, 26));
+        lblDenom.setForeground(mz.multicore.erp.gui.components.StatusTone.text(isNote ? UIHelper.TEXT_LIGHT : UIHelper.PENDING_YELLOW)); lblDenom.setPreferredSize(new Dimension(65, 26));
 
         JTextField countField = FormControls.text("0", 4); countField.setHorizontalAlignment(JTextField.CENTER); countField.setFont(Typography.EMPHASIS_BOLD);
         countField.setPreferredSize(new Dimension(50, 26));

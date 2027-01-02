@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.pos.scale;
 
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.ModernButton;
@@ -167,7 +168,7 @@ public class PosScaleLiveWidget extends ModernPanel {
                 case UNSTABLE -> {
                     statusDotLabel.setIcon(UIHelper.icon("fas-circle", 9, UIHelper.PENDING_YELLOW));
                     statusDotLabel.setToolTipText("Balança Instável");
-                    weightDisplayLabel.setForeground(UIHelper.PENDING_YELLOW);
+                    weightDisplayLabel.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
                 }
                 case DISCONNECTED -> {
                     statusDotLabel.setIcon(UIHelper.icon("fas-circle", 9, UIHelper.REJECTED_RED));

@@ -315,9 +315,9 @@ public class BankReconciliationPanel extends JPanel {
         kpiBankBalance.setText(String.format("%,.2f MT", s.bankBalance()));
         kpiSystemBalance.setText(String.format("%,.2f MT", s.systemBalance()));
         kpiDifference.setText(String.format("%,.2f MT", s.difference()));
-        kpiDifference.setForeground(s.difference().compareTo(BigDecimal.ZERO) == 0 ? UIHelper.APPROVED_GREEN : UIHelper.REJECTED_RED);
+        kpiDifference.setForeground(StatusTone.text(s.difference().compareTo(BigDecimal.ZERO) == 0 ? UIHelper.APPROVED_GREEN : UIHelper.REJECTED_RED));
         kpiPendingCount.setText(String.valueOf(s.totalPendingItems()));
-        kpiPendingCount.setForeground(s.totalPendingItems() > 0 ? UIHelper.PENDING_YELLOW : UIHelper.APPROVED_GREEN);
+        kpiPendingCount.setForeground(StatusTone.text(s.totalPendingItems() > 0 ? UIHelper.PENDING_YELLOW : UIHelper.APPROVED_GREEN));
 
         BankStatementDTO currentSt = (BankStatementDTO) statementCombo.getSelectedItem();
         boolean isClosed = currentSt != null && currentSt.status() == BankReconciliationStatus.CLOSED;
@@ -331,7 +331,7 @@ public class BankReconciliationPanel extends JPanel {
         kpiBankBalance.setText("0,00 MT");
         kpiSystemBalance.setText("0,00 MT");
         kpiDifference.setText("0,00 MT");
-        kpiDifference.setForeground(UIHelper.APPROVED_GREEN);
+        kpiDifference.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
         kpiPendingCount.setText("0");
         updateRowActionButtons();
     }

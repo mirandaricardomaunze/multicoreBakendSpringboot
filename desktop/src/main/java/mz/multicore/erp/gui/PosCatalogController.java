@@ -207,7 +207,7 @@ final class PosCatalogController {
             if (stock != null) {
                 JLabel stockLbl = new JLabel(stockLabel(stock));
                 stockLbl.setFont(Typography.CAPTION_BOLD);
-                stockLbl.setForeground(UIHelper.APPROVED_GREEN);
+                stockLbl.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
                 stockLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
                 footer.add(Box.createRigidArea(new Dimension(0, 2)));
                 footer.add(stockLbl);

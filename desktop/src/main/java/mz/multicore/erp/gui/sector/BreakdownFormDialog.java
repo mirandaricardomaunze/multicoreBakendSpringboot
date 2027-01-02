@@ -73,7 +73,7 @@ final class BreakdownFormDialog {
                     + TableCellRenderers.format(loss, 3, " kg") + " (" + lossPct.toPlainString() + "%)"
                     + (tolerance == null ? "" : "   ·   Tolerância " + tolerance.stripTrailingZeros().toPlainString() + "%")
                     + (loss.signum() < 0 ? "   ·   os cortes pesam mais do que a carcaça" : ""));
-            summary.setForeground(over ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN);
+            summary.setForeground(StatusTone.text(over ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN));
         };
         cuts.addTableModelListener(e -> refreshSummary.run());
         onChange(inputKg, refreshSummary);

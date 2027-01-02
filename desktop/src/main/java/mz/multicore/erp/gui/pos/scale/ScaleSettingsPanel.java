@@ -129,9 +129,9 @@ public class ScaleSettingsPanel extends JPanel {
         rawFrame.setText(simulation ? " " : "Tramas recebidas: " + reader.getFrameCount() + "   ·   última: "
                 + mz.multicore.erp.modules.pos.scale.SerialScaleReader.visible(reader.getLastRawFrame()));
         liveStatus.setText(statusText(reading.status(), simulation));
-        liveStatus.setForeground(reading.status() == ScaleStatus.STABLE && !simulation ? UIHelper.APPROVED_GREEN
+        liveStatus.setForeground(StatusTone.text(reading.status() == ScaleStatus.STABLE && !simulation ? UIHelper.APPROVED_GREEN
                 : reading.status() == ScaleStatus.DISCONNECTED || reading.status() == ScaleStatus.OVERLOAD
-                ? UIHelper.REJECTED_RED : UIHelper.PENDING_YELLOW);
+                ? UIHelper.REJECTED_RED : UIHelper.PENDING_YELLOW));
     }
 
     static String statusText(ScaleStatus status, boolean simulation) {

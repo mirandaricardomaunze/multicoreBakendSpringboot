@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.pos;
 
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.FieldValidationException;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.ModernFormDialog;
@@ -40,8 +41,8 @@ public class PosCashMovementDialog {
         JRadioButton rbSangria = new JRadioButton("SANGRIA (Retirada para Cofre)");
         rbSuprimento.setFont(Typography.EMPHASIS_BOLD);
         rbSangria.setFont(Typography.EMPHASIS_BOLD);
-        rbSuprimento.setForeground(UIHelper.APPROVED_GREEN);
-        rbSangria.setForeground(UIHelper.PENDING_YELLOW);
+        rbSuprimento.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
+        rbSangria.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
         rbSuprimento.setOpaque(false);
         rbSangria.setOpaque(false);
         rbSuprimento.setSelected(true);

@@ -184,7 +184,7 @@ public class ConsignmentPanel extends JPanel {
         detailTotals.setText(settled ? "Faturado " + UIHelper.formatMzn(d.invoiceTotal()) + (d.invoiceNumber() == null ? "" : "  ·  " + d.invoiceNumber())
                 + "  ·  acertado por " + d.settledBy() : "Mercadoria no revendedor desde " + UIHelper.formatDate(d.deliveryDate()) + "  ·  saiu de "
                 + d.sourceWarehouseName());
-        detailTotals.setForeground(settled ? UIHelper.APPROVED_GREEN : UIHelper.PENDING_YELLOW);
+        detailTotals.setForeground(StatusTone.text(settled ? UIHelper.APPROVED_GREEN : UIHelper.PENDING_YELLOW));
         cards.show(detail, "detail");
     }
 

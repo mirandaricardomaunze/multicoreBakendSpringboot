@@ -273,7 +273,7 @@ public class BulkStockPanel extends JPanel {
         try {
             request = request();
         } catch (IllegalArgumentException ex) {
-            result.setForeground(UIHelper.PENDING_YELLOW);
+            result.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
             result.setText(ex.getMessage());
             return;
         }
@@ -329,7 +329,7 @@ public class BulkStockPanel extends JPanel {
         String unit = PickupsPanel.unit(m.baseUnitCode());
         String volume = m.volumeM3() == null ? "" : "Volume " + ProductUnitsPanel.plain(m.volumeM3()) + " m³ · ";
         boolean even = m.difference().signum() == 0;
-        result.setForeground(even ? UIHelper.APPROVED_GREEN : m.withinTolerance() ? UIHelper.PENDING_YELLOW : UIHelper.REJECTED_RED);
+        result.setForeground(StatusTone.text(even ? UIHelper.APPROVED_GREEN : m.withinTolerance() ? UIHelper.PENDING_YELLOW : UIHelper.REJECTED_RED));
         result.setText("<html>" + volume + "Medido <b>" + ProductUnitsPanel.plain(m.measuredQuantity()) + " " + unit + "</b>"
                 + " - por levantar " + ProductUnitsPanel.plain(m.pendingPickup()) + " - sistema "
                 + ProductUnitsPanel.plain(m.systemQuantity()) + " = <b>" + ProductUnitsPanel.plain(m.difference()) + " " + unit

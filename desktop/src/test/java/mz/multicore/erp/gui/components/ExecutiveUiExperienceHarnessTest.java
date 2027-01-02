@@ -126,7 +126,7 @@ class ExecutiveUiExperienceHarnessTest {
             KpiCard.TrendBadge badge = new KpiCard.TrendBadge(BigDecimal.valueOf(8.5));
 
             assertThat(badge.getText()).isEqualTo("+8,5%");
-            assertThat(badge.getLabel().getForeground()).isEqualTo(UIHelper.APPROVED_GREEN);
+            assertThat(badge.getLabel().getForeground()).isEqualTo(mz.multicore.erp.gui.components.StatusTone.text(UIHelper.APPROVED_GREEN));
             assertThat(badge.getClientProperty("trend.bg")).isEqualTo(new Color(16, 185, 129, 35));
         });
     }

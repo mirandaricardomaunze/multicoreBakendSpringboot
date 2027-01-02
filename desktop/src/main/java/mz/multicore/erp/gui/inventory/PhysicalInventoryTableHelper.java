@@ -1,6 +1,7 @@
 package mz.multicore.erp.gui.inventory;
 
 import mz.multicore.erp.desktop.client.InventoryPhysicalCountingApiClient;
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.FeedbackType;
 import mz.multicore.erp.gui.components.ToastManager;
 import mz.multicore.erp.gui.components.UIHelper;
@@ -39,7 +40,7 @@ public final class PhysicalInventoryTableHelper {
                     if (column == 4 || column == 6) {
                         String valStr = value != null ? value.toString() : "0";
                         if (valStr.startsWith("+") || (!valStr.startsWith("-") && !valStr.equals("0") && !valStr.equals("0,00") && !valStr.equals(PhysicalInventoryFormat.HIDDEN))) {
-                            c.setForeground(UIHelper.APPROVED_GREEN);
+                            c.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
                         } else if (valStr.startsWith("-")) {
                             c.setForeground(UIHelper.REJECTED_RED);
                         } else {
