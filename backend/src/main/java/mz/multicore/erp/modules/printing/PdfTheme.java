@@ -22,6 +22,9 @@ public final class PdfTheme {
     /** Cancellation red, for stamps on documents with no value (cancelled job sheet). */
     public static final Color DANGER = new Color(185, 28, 28);
 
+    /** Thermal paper prints grey as faint dots: receipts use pure black for text and separators. */
+    public static final Color THERMAL_INK = Color.BLACK;
+
     public static final float MARGIN_LEFT = 24f;
     public static final float MARGIN_RIGHT = 24f;
     public static final float MARGIN_TOP = 28f;
@@ -64,6 +67,16 @@ public final class PdfTheme {
 
     public static Font smallFont() {
         return FontFactory.getFont(FontFactory.HELVETICA, 8, MUTED);
+    }
+
+    /** Small receipt text (header, line details, footer): same size as {@link #smallFont()}, in black. */
+    public static Font thermalSmallFont() {
+        return FontFactory.getFont(FontFactory.HELVETICA, 8, THERMAL_INK);
+    }
+
+    /** Receipt total: clearly heavier than the VAT and subtotal lines. */
+    public static Font thermalTotalFont() {
+        return FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, THERMAL_INK);
     }
 
     public static Font tableHeaderFont() {
