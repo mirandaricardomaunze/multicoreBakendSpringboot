@@ -25,9 +25,9 @@ final class ConfigSubscriptionCardRenderer {
         card.setLayout(new GridLayout(0, 2, 24, 14));
         card.add(field("Empresa", sub.companyName()));
         card.add(field("Plano", sub.planLabel()));
-        card.add(field("Estado", sub.statusLabel(), statusColor(sub.status())));
+        card.add(field("Estado", sub.statusLabel(), mz.multicore.erp.gui.components.StatusTone.text(statusColor(sub.status()))));
         card.add(field("Válida até", sub.validUntil() == null ? "—" : sub.validUntil().toString()));
-        card.add(field("Dias restantes", daysText(sub.daysRemaining()), daysColor(sub.daysRemaining())));
+        card.add(field("Dias restantes", daysText(sub.daysRemaining()), mz.multicore.erp.gui.components.StatusTone.text(daysColor(sub.daysRemaining()))));
         card.add(field("Mensalidade", sub.monthlyPrice() == null ? "—" : sub.monthlyPrice().toPlainString() + " MT"));
         refreshCard(card);
     }

@@ -75,7 +75,7 @@ final class HREmployeeProfileDialog {
         JLabel role = new JLabel(roleLabel(employee.role()) + " · " + value(employee.department()));
         role.setForeground(UIHelper.TEXT_MUTED);
         JLabel status = new JLabel(statusLabel(employee.status()));
-        status.setForeground(statusColor(employee.status()));
+        status.setForeground(mz.multicore.erp.gui.components.StatusTone.text(statusColor(employee.status())));
         status.setFont(status.getFont().deriveFont(Font.BOLD));
         names.add(name);
         names.add(Box.createVerticalStrut(5));
