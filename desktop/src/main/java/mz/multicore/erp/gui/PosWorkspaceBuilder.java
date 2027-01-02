@@ -135,7 +135,7 @@ final class PosWorkspaceBuilder {
 
         owner.statusLabel = new JLabel("Caixa Fechada. Abra uma sessão para vender.");
         owner.statusLabel.setFont(Typography.BODY_BOLD);
-        owner.statusLabel.setForeground(UIHelper.PENDING_YELLOW);
+        owner.statusLabel.setForeground(mz.multicore.erp.gui.components.StatusTone.text(UIHelper.PENDING_YELLOW));
         owner.sessionBanner = PosLayout.createSessionBanner(owner.statusLabel, null);
         owner.sessionBanner.setBackground(UIHelper.ROW_ALT);
         owner.sessionBanner.setBorder(new EmptyBorder(Spacing.XXS, Spacing.SM, Spacing.XXS, Spacing.SM));

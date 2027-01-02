@@ -162,11 +162,11 @@ final class FiscalIvaTab {
         if ("A_PAGAR".equals(s.fiscalStatus())) {
             ivaNetLbl.setText(String.format("%,.2f MT", s.payableAmount()));
             ivaStatusSubLbl.setText("A entregar ao Estado");
-            ivaStatusSubLbl.setForeground(UIHelper.PENDING_YELLOW);
+            ivaStatusSubLbl.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
         } else {
             ivaNetLbl.setText(String.format("%,.2f MT", s.creditToCarry()));
             ivaStatusSubLbl.setText("Crédito a reportar");
-            ivaStatusSubLbl.setForeground(UIHelper.APPROVED_GREEN);
+            ivaStatusSubLbl.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
         }
 
         ivaSalesModel.setRowCount(0);

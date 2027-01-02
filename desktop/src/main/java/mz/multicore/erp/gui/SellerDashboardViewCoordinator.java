@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.desktop.client.ComercialApiClient;
 import mz.multicore.erp.desktop.client.POSApiClient;
@@ -81,11 +82,11 @@ public final class SellerDashboardViewCoordinator {
         ordersValue.setText(String.valueOf(value.pendingOrders()));
         quotationsValue.setText(String.valueOf(value.openQuotations()));
         cashStatus.setText(value.cashOpen() ? "Caixa aberto no seu nome" : "Caixa fechado - abra-o antes de vender");
-        cashStatus.setForeground(value.cashOpen() ? UIHelper.APPROVED_GREEN : UIHelper.PENDING_YELLOW);
+        cashStatus.setForeground(StatusTone.text(value.cashOpen() ? UIHelper.APPROVED_GREEN : UIHelper.PENDING_YELLOW));
     }
 
     public static void applyLoadError(JLabel cashStatus) {
         cashStatus.setText("Não foi possível actualizar agora. Use Actualizar para tentar novamente.");
-        cashStatus.setForeground(UIHelper.PENDING_YELLOW);
+        cashStatus.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
     }
 }

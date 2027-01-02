@@ -207,7 +207,7 @@ public class ExecutiveDetailDialog {
         statusBadgeLabel.setVisible(true);
         statusBadgeLabel.setText(sentenceCase(text));
         statusBadgeLabel.setBackground(ThemeColors.subtleFill());
-        statusBadgeLabel.setForeground(tone);
+        statusBadgeLabel.setForeground(StatusTone.text(tone));
         return this;
     }
 

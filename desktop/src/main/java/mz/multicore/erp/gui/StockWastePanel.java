@@ -181,8 +181,8 @@ public class StockWastePanel extends JPanel {
                 Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
                 setHorizontalAlignment(SwingConstants.CENTER);
                 String val = String.valueOf(value);
-                if (val.contains("Aprovado")) setForeground(UIHelper.APPROVED_GREEN);
-                else if (val.contains("Pendente")) setForeground(UIHelper.PENDING_YELLOW);
+                if (val.contains("Aprovado")) setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
+                else if (val.contains("Pendente")) setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
                 else if (val.contains("Rejeitado")) setForeground(UIHelper.REJECTED_RED);
                 setFont(getFont().deriveFont(Font.BOLD));
                 return c;

@@ -155,7 +155,7 @@ public class DatabaseBackupDialog extends JDialog {
                 setCursor(Cursor.getDefaultCursor());
                 if (status != null) {
                     statusLabel.setText("Agendamento: " + (status.autoEnabled() ? "Activo (Diário)" : "Inactivo"));
-                    statusLabel.setForeground(status.autoEnabled() ? UIHelper.APPROVED_GREEN : UIHelper.PENDING_YELLOW);
+                    statusLabel.setForeground(StatusTone.text(status.autoEnabled() ? UIHelper.APPROVED_GREEN : UIHelper.PENDING_YELLOW));
                     if (status.lastTime() != null) {
                         String ok = Boolean.TRUE.equals(status.lastSuccess()) ? "Sucesso" : "Falha";
                         lastRunLabel.setText("Última cópia: " + status.lastTime().format(DT_FORMAT) + " (" + ok + ")");

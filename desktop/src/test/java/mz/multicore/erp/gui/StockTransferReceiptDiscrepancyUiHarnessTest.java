@@ -44,7 +44,7 @@ class StockTransferReceiptDiscrepancyUiHarnessTest {
         assertThat(comp).isInstanceOf(javax.swing.JLabel.class);
         javax.swing.JLabel label = (javax.swing.JLabel) comp;
         assertEquals("Recebido c/ divergência", label.getText());
-        assertEquals(UIHelper.PENDING_YELLOW, label.getForeground());
+        assertEquals(mz.multicore.erp.gui.components.StatusTone.text(UIHelper.PENDING_YELLOW), label.getForeground());
     }
 
     @Test

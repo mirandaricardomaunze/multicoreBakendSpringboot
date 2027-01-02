@@ -138,7 +138,7 @@ public final class TableCellRenderers {
                     + label.substring(1).toLowerCase(java.util.Locale.forLanguageTag("pt-MZ")));
             StatusTone.Tone tone = StatusTone.toneOf(raw);
             if (tone == StatusTone.Tone.NEUTRAL) tone = StatusTone.toneOf(human);
-            setForeground(selected ? table.getSelectionForeground() : StatusTone.colorOf(tone));
+            setForeground(selected ? table.getSelectionForeground() : StatusTone.textOf(tone));
             return this;
         }
     }

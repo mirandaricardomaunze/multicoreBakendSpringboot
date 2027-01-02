@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.UIHelper;
 
 import javax.swing.*;
@@ -23,7 +24,7 @@ public class ForensicCellRenderer extends DefaultTableCellRenderer {
                 c.setForeground(UIHelper.REJECTED_RED);
                 setFont(getFont().deriveFont(Font.BOLD));
             } else if ("SUSPICIOUS".equals(sev)) {
-                c.setForeground(UIHelper.PENDING_YELLOW);
+                c.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
                 setFont(getFont().deriveFont(Font.BOLD));
             } else {
                 c.setForeground(UIHelper.TEXT_MUTED);

@@ -246,7 +246,7 @@ public class ProductionPlanPanel extends JPanel {
         }
         boolean closed = loaded.status() == ProductionPlanStatus.CLOSED;
         status.setText(loaded.id() == null ? "Sem plano para este dia" : closed ? "Dia fechado por " + loaded.closedBy() : "Dia em produção");
-        status.setForeground(closed ? UIHelper.TEXT_MUTED : loaded.id() == null ? UIHelper.PENDING_YELLOW : UIHelper.APPROVED_GREEN);
+        status.setForeground(StatusTone.text(closed ? UIHelper.TEXT_MUTED : loaded.id() == null ? UIHelper.PENDING_YELLOW : UIHelper.APPROVED_GREEN));
         updateActions();
         onLoaded.accept(loaded);
     }
