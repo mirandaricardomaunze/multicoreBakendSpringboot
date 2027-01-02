@@ -158,7 +158,7 @@ final class UiTableCellStyler {
     /** Colour of a status text, or null when the text is not a known status (shared with {@link StatusTone}). */
     static Color statusColorFor(String upper) {
         StatusTone.Tone tone = StatusTone.toneOf(upper);
-        return tone == StatusTone.Tone.NEUTRAL ? null : StatusTone.colorOf(tone);
+        return tone == StatusTone.Tone.NEUTRAL ? null : StatusTone.textOf(tone);
     }
 
     private static boolean eqAny(String s, String... opts) {

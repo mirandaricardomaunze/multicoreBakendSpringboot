@@ -306,7 +306,7 @@ class DeliveryAgendaUiHarnessTest {
 
             assertThat(rendered(table, 0)).isEqualTo(StatusTone.colorOf(StatusTone.Tone.INFO));
             assertThat(rendered(table, 1)).isEqualTo(UIHelper.REJECTED_RED);
-            assertThat(rendered(table, 2)).isEqualTo(UIHelper.APPROVED_GREEN);
+            assertThat(rendered(table, 2)).isEqualTo(StatusTone.textOf(StatusTone.Tone.GOOD));
 
             panel.show(new DeliveryAgendaDTO(LocalDate.of(2026, 12, 1), null, List.of()));
         });

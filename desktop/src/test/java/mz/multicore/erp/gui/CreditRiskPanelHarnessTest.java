@@ -218,7 +218,7 @@ public class CreditRiskPanelHarnessTest {
                 // Column 14: Status for row 3 (NORMAL)
                 Component compRegular = renderer.getTableCellRendererComponent(
                         panel.table, "NORMAL", false, false, 3, 14);
-                assertEquals(UIHelper.APPROVED_GREEN, compRegular.getForeground());
+                assertEquals(mz.multicore.erp.gui.components.StatusTone.text(UIHelper.APPROVED_GREEN), compRegular.getForeground());
             } finally {
                 CurrentUserContext.clear();
             }

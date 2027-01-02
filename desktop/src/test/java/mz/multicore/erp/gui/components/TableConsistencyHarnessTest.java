@@ -69,7 +69,7 @@ class TableConsistencyHarnessTest {
             UIHelper.styleTable(generic);
             Color genericColour = generic.prepareRenderer(generic.getCellRenderer(0, 0), 0, 0).getForeground();
             Color statusColour = TableCellRenderers.status().getTableCellRendererComponent(generic, state, false, false, 0, 0).getForeground();
-            assertThat(genericColour).as(state).isEqualTo(statusColour).isEqualTo(StatusTone.colorOf(StatusTone.toneOf(state)));
+            assertThat(genericColour).as(state).isEqualTo(statusColour).isEqualTo(StatusTone.textOf(StatusTone.toneOf(state)));
         }
     }
 

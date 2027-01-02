@@ -79,7 +79,7 @@ public class StockWasteRadarView extends JPanel {
                 String val = String.valueOf(value);
                 if (val.contains("VENCIDO") || val.contains("CRÍTICO")) setForeground(UIHelper.REJECTED_RED);
                 else if (val.contains("ALTO")) setForeground(UIHelper.KPI_ORANGE_DARK);
-                else if (val.contains("MÉDIO")) setForeground(UIHelper.PENDING_YELLOW);
+                else if (val.contains("MÉDIO")) setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
                 else setForeground(UIHelper.ACCENT_BLUE);
                 setFont(getFont().deriveFont(Font.BOLD));
                 return c;

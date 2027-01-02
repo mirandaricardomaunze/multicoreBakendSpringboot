@@ -1,6 +1,7 @@
 package mz.multicore.erp.gui;
 
 import mz.multicore.erp.architecture.format.DisplayCounts;
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.QuickPeekPanel;
 import mz.multicore.erp.gui.components.UIHelper;
 import mz.multicore.erp.modules.inventory.dto.ProductBatchDTO;
@@ -35,7 +36,7 @@ public final class StockAlertsViewCoordinator {
             if (!sel && modelRow >= 0 && modelRow < owner.alertsExpModel.getRowCount()) {
                 Object d = owner.alertsExpModel.getValueAt(modelRow, 5);
                 long days = d instanceof Number n ? n.longValue() : 0;
-                c.setForeground(days < 0 ? UIHelper.REJECTED_RED : UIHelper.PENDING_YELLOW);
+                c.setForeground(StatusTone.text(days < 0 ? UIHelper.REJECTED_RED : UIHelper.PENDING_YELLOW));
             }
             return c;
         };
@@ -96,7 +97,7 @@ public final class StockAlertsViewCoordinator {
                 // The empty table already says it; a second green sentence above it was noise.
                 owner.alertsSummary.setText(" ");
             } else {
-                owner.alertsSummary.setForeground(expired > 0 ? UIHelper.REJECTED_RED : UIHelper.PENDING_YELLOW);
+                owner.alertsSummary.setForeground(StatusTone.text(expired > 0 ? UIHelper.REJECTED_RED : UIHelper.PENDING_YELLOW));
                 syncCombo(expBusinessUnitCombo, expBus);
                 owner.alertsSummary.setText(DisplayCounts.of(expired, "lote expirado", "lotes expirados") + "  ·  " + soon + " a expirar em até 30 dias");
             }

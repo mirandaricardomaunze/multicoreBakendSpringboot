@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.UIHelper;
 
 import javax.swing.*;
@@ -36,9 +37,9 @@ public class CreditRiskCellRenderer extends DefaultTableCellRenderer {
                     c.setForeground(UIHelper.KPI_ORANGE_DARK);
                     setFont(getFont().deriveFont(Font.BOLD));
                 } else if ("Médio".equalsIgnoreCase(str)) {
-                    c.setForeground(UIHelper.PENDING_YELLOW);
+                    c.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
                 } else {
-                    c.setForeground(UIHelper.APPROVED_GREEN);
+                    c.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
                 }
             }
 
@@ -52,7 +53,7 @@ public class CreditRiskCellRenderer extends DefaultTableCellRenderer {
                     c.setForeground(UIHelper.ACCENT_BLUE);
                     setFont(getFont().deriveFont(Font.BOLD));
                 } else {
-                    c.setForeground(UIHelper.APPROVED_GREEN);
+                    c.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
                 }
             }
         }

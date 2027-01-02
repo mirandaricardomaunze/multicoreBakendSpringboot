@@ -288,7 +288,7 @@ public class POSPanel extends JPanel {
             statusLabel.setText(String.format("Caixa Aberta por %s | Fundo Inicial: %,.2f MT",
                     PosLayout.operatorLabel(effectiveOp, CurrentUserContext.getUsername(), operatorDisplayName),
                     activeSession.openingBalance()));
-            statusLabel.setForeground(UIHelper.APPROVED_GREEN);
+            statusLabel.setForeground(mz.multicore.erp.gui.components.StatusTone.text(UIHelper.APPROVED_GREEN));
             statusLabel.setIcon(UIHelper.icon("fas-lock-open", 14, UIHelper.APPROVED_GREEN));
             statusLabel.setIconTextGap(8);
             if (sessionBanner != null) { sessionBanner.setBackground(mz.multicore.erp.gui.components.ThemeColors.highlightSurface()); sessionBanner.repaint(); }
@@ -300,7 +300,7 @@ public class POSPanel extends JPanel {
         } else {
             activeSession = null;
             statusLabel.setText("Caixa Fechada. É necessário abrir sessão antes de vender.");
-            statusLabel.setForeground(UIHelper.PENDING_YELLOW);
+            statusLabel.setForeground(mz.multicore.erp.gui.components.StatusTone.text(UIHelper.PENDING_YELLOW));
             statusLabel.setIcon(UIHelper.icon("fas-lock", 14, UIHelper.PENDING_YELLOW));
             statusLabel.setIconTextGap(8);
             if (sessionBanner != null) { sessionBanner.setBackground(UIHelper.ROW_ALT); sessionBanner.repaint(); }

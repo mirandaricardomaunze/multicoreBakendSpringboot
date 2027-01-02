@@ -56,7 +56,7 @@ public class SystemMonitoringTabsBuilder {
                 String st = String.valueOf(val);
                 boolean upToDate = "UP_TO_DATE".equalsIgnoreCase(st);
                 boolean failed = "FAILED".equalsIgnoreCase(st);
-                l.setForeground(upToDate ? UIHelper.APPROVED_GREEN : (failed ? UIHelper.REJECTED_RED : UIHelper.TEXT_MUTED));
+                l.setForeground(mz.multicore.erp.gui.components.StatusTone.text(upToDate ? UIHelper.APPROVED_GREEN : (failed ? UIHelper.REJECTED_RED : UIHelper.TEXT_MUTED)));
                 l.setText(upToDate ? "Actualizado" : (failed ? "Falhado" : "Não agendado"));
                 l.setFont(l.getFont().deriveFont(Font.BOLD));
                 return l;
@@ -111,7 +111,7 @@ public class SystemMonitoringTabsBuilder {
                 String sev = String.valueOf(val);
                 boolean crit = "CRITICAL".equalsIgnoreCase(sev);
                 boolean warn = "WARNING".equalsIgnoreCase(sev);
-                l.setForeground(crit ? UIHelper.REJECTED_RED : (warn ? UIHelper.PENDING_YELLOW : UIHelper.ACCENT_CYAN));
+                l.setForeground(mz.multicore.erp.gui.components.StatusTone.text(crit ? UIHelper.REJECTED_RED : (warn ? UIHelper.PENDING_YELLOW : UIHelper.ACCENT_CYAN)));
                 l.setText(crit ? "CRÍTICO" : (warn ? "AVISO" : "INFO"));
                 return l;
             }
@@ -164,7 +164,7 @@ public class SystemMonitoringTabsBuilder {
                 String st = String.valueOf(val);
                 boolean healthy = "HEALTHY".equalsIgnoreCase(st) || "UP".equalsIgnoreCase(st);
                 boolean warn = "WARNING".equalsIgnoreCase(st) || "DEGRADED".equalsIgnoreCase(st);
-                l.setForeground(healthy ? UIHelper.APPROVED_GREEN : (warn ? UIHelper.PENDING_YELLOW : UIHelper.REJECTED_RED));
+                l.setForeground(mz.multicore.erp.gui.components.StatusTone.text(healthy ? UIHelper.APPROVED_GREEN : (warn ? UIHelper.PENDING_YELLOW : UIHelper.REJECTED_RED)));
                 l.setText(healthy ? "SAUDAVEL" : (warn ? "ATENCAO" : "CRITICO"));
                 l.setFont(l.getFont().deriveFont(Font.BOLD));
                 return l;

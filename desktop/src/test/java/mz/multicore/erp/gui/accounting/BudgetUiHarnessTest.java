@@ -284,11 +284,11 @@ class BudgetUiHarnessTest {
             assertThat(StatusTone.toneOf("Favorável")).isEqualTo(StatusTone.Tone.GOOD);
             assertThat(StatusTone.toneOf("No orçamento")).isEqualTo(StatusTone.Tone.INFO);
             assertThat(foreground(table, 0, AccountingBudgetVarianceTab.VARIANCE_COLUMN))
-                    .isEqualTo(StatusTone.colorOf(StatusTone.Tone.BAD));
+                    .isEqualTo(StatusTone.textOf(StatusTone.Tone.BAD));
             assertThat(foreground(table, 1, AccountingBudgetVarianceTab.VARIANCE_PERCENT_COLUMN))
-                    .isEqualTo(StatusTone.colorOf(StatusTone.Tone.GOOD));
+                    .isEqualTo(StatusTone.textOf(StatusTone.Tone.GOOD));
             assertThat(foreground(table, 3, AccountingBudgetVarianceTab.DIRECTION_COLUMN))
-                    .isEqualTo(StatusTone.colorOf(StatusTone.Tone.INFO));
+                    .isEqualTo(StatusTone.textOf(StatusTone.Tone.INFO));
             assertThat(tab.summaryLabel().getText()).contains("Março de 2026").contains("4 linhas")
                     .contains("2 desfavoráveis");
             assertThat(SwingUtilities.getAncestorOfClass(ModernPanel.class, table)).as("tabela num card").isNotNull();

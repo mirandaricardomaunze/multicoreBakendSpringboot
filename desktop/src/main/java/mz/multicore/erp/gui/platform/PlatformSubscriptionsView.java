@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui.platform;
 
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.desktop.client.PlatformApiClient;
 import mz.multicore.erp.gui.components.FeedbackType;
@@ -97,7 +98,7 @@ public class PlatformSubscriptionsView extends JPanel {
             if (!sel && modelRow >= 0 && modelRow < subscriptions.size()) {
                 int sev = subSeverity(subscriptions.get(modelRow));
                 if (sev == -1) c.setForeground(UIHelper.REJECTED_RED);
-                else if (sev == 0) c.setForeground(UIHelper.PENDING_YELLOW);
+                else if (sev == 0) c.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
             }
             return c;
         });
@@ -172,7 +173,7 @@ public class PlatformSubscriptionsView extends JPanel {
             if (subActiveLabel != null) subActiveLabel.setText(activeCount + " / " + subscriptions.size());
             if (subRiskLabel != null) {
                 subRiskLabel.setText(String.valueOf(riskCount));
-                subRiskLabel.setForeground(riskCount > 0 ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN);
+                subRiskLabel.setForeground(StatusTone.text(riskCount > 0 ? UIHelper.REJECTED_RED : UIHelper.APPROVED_GREEN));
             }
             if (subPaymentsLabel != null) subPaymentsLabel.setText(String.valueOf(totalPayments));
 

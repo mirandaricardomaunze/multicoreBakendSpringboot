@@ -2,6 +2,7 @@ package mz.multicore.erp.gui.pos.contingency;
 
 import mz.multicore.erp.architecture.format.DisplayNumbers;
 import mz.multicore.erp.desktop.session.SignedInUser;
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.DialogChrome;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
@@ -81,9 +82,9 @@ public class PosContingencyDialog extends JDialog {
                     setText(formatStatusLabel(status));
                     if (!isSelected) {
                         if (status == PosContingencyStatus.PENDING_SYNC) {
-                            setForeground(UIHelper.PENDING_YELLOW);
+                            setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
                         } else if (status == PosContingencyStatus.SYNCED) {
-                            setForeground(UIHelper.APPROVED_GREEN);
+                            setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
                         } else {
                             setForeground(UIHelper.REJECTED_RED);
                         }

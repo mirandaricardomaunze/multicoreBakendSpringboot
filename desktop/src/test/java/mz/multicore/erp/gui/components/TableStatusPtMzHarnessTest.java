@@ -144,13 +144,13 @@ class TableStatusPtMzHarnessTest {
         assertThat(comp0).isInstanceOf(javax.swing.JLabel.class);
         javax.swing.JLabel label0 = (javax.swing.JLabel) comp0;
         assertEquals("Pendente", label0.getText());
-        assertEquals(UIHelper.PENDING_YELLOW, label0.getForeground());
+        assertEquals(StatusTone.textOf(StatusTone.Tone.WARN), label0.getForeground());
 
         // Linha 1: BILLED -> "Faturado", Verde
         Component comp1 = renderer.getTableCellRendererComponent(table, model.getValueAt(1, 1), false, false, 1, 1);
         javax.swing.JLabel label1 = (javax.swing.JLabel) comp1;
         assertEquals("Faturado", label1.getText());
-        assertEquals(UIHelper.APPROVED_GREEN, label1.getForeground());
+        assertEquals(StatusTone.textOf(StatusTone.Tone.GOOD), label1.getForeground());
 
         // Linha 2: CANCELLED -> "Cancelado", Vermelho
         Component comp2 = renderer.getTableCellRendererComponent(table, model.getValueAt(2, 1), false, false, 2, 1);
@@ -162,13 +162,13 @@ class TableStatusPtMzHarnessTest {
         Component comp3 = renderer.getTableCellRendererComponent(table, model.getValueAt(3, 1), false, false, 3, 1);
         javax.swing.JLabel label3 = (javax.swing.JLabel) comp3;
         assertEquals("Aguarda separação", label3.getText());
-        assertEquals(UIHelper.PENDING_YELLOW, label3.getForeground());
+        assertEquals(StatusTone.textOf(StatusTone.Tone.WARN), label3.getForeground());
 
         // Linha 4: ORDERED -> "Encomendado", Amarelo
         Component comp4 = renderer.getTableCellRendererComponent(table, model.getValueAt(4, 1), false, false, 4, 1);
         javax.swing.JLabel label4 = (javax.swing.JLabel) comp4;
         assertEquals("Encomendado", label4.getText());
-        assertEquals(UIHelper.PENDING_YELLOW, label4.getForeground());
+        assertEquals(StatusTone.textOf(StatusTone.Tone.WARN), label4.getForeground());
     }
 
     @Test
@@ -178,7 +178,7 @@ class TableStatusPtMzHarnessTest {
 
         JLabel normal = (JLabel) renderer.getTableCellRendererComponent(table, "Em stock", false, false, 0, 0);
         assertEquals("Disponível", normal.getText());
-        assertEquals(UIHelper.APPROVED_GREEN, normal.getForeground());
+        assertEquals(StatusTone.textOf(StatusTone.Tone.GOOD), normal.getForeground());
         assertEquals(SwingConstants.LEFT, normal.getHorizontalAlignment());
         assertEquals(UiTableCellStyler.rowBackground(table, 0), normal.getBackground()); // zebra stripe of the active theme
         assertThat(normal.getBorder()).isInstanceOf(EmptyBorder.class);

@@ -65,4 +65,20 @@ public final class StatusTone {
             case NEUTRAL -> UIHelper.TEXT_MUTED;
         };
     }
+
+    /** Green and amber as text on the light theme: the brand tones only reach 2.5 and 2.1 of contrast on white. */
+    static final Color GOOD_TEXT_LIGHT = new Color(4, 120, 87);
+    static final Color WARN_TEXT_LIGHT = new Color(180, 83, 9);
+
+    /** Colour of the status word itself; row tints, icons and buttons keep {@link #colorOf}. */
+    public static Color textOf(Tone tone) {
+        return text(colorOf(tone));
+    }
+
+    /** The status colour made readable as text: darker green and amber on the light theme, unchanged on the others. */
+    public static Color text(Color color) {
+        if (!UIHelper.isLight()) return color;
+        if (UIHelper.APPROVED_GREEN.equals(color)) return GOOD_TEXT_LIGHT;
+        return UIHelper.PENDING_YELLOW.equals(color) ? WARN_TEXT_LIGHT : color;
+    }
 }

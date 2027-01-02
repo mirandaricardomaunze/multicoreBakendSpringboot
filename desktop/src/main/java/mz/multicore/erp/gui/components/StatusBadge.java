@@ -42,6 +42,7 @@ public class StatusBadge extends JLabel {
 
         // Text colour with guaranteed high contrast
         Color fg = isDarkTheme ? this.badgeColor.brighter() : this.badgeColor.darker();
+        if (!isDarkTheme && !StatusTone.text(this.badgeColor).equals(this.badgeColor)) fg = StatusTone.text(this.badgeColor);
         if (UIHelper.contrastRatio(this.badgeBg, fg) < 3.5) {
             fg = UIHelper.readableTextOn(this.badgeBg);
         }

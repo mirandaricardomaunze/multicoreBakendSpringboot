@@ -76,10 +76,10 @@ public class QualityAssignmentsTab extends JPanel {
                     setForeground(UIHelper.REJECTED_RED);
                     setFont(getFont().deriveFont(Font.BOLD));
                 } else if ("A Expirar".equals(st)) {
-                    setForeground(UIHelper.PENDING_YELLOW);
+                    setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
                     setFont(getFont().deriveFont(Font.BOLD));
                 } else if ("Válido".equals(st)) {
-                    setForeground(UIHelper.APPROVED_GREEN);
+                    setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
                     setFont(getFont().deriveFont(Font.BOLD));
                 } else {
                     setForeground(UIHelper.TEXT_MUTED);

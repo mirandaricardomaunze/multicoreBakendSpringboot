@@ -169,7 +169,7 @@ public final class AccountingBudgetVarianceTab extends JPanel {
             if (!numeric) setFont(Typography.CAPTION_BOLD);
             int modelRow = source.convertRowIndexToModel(row);
             String label = modelRow < directions.size() ? directionLabel(directions.get(modelRow)) : "";
-            setForeground(selected ? source.getSelectionForeground() : StatusTone.colorOf(StatusTone.toneOf(label)));
+            setForeground(selected ? source.getSelectionForeground() : StatusTone.textOf(StatusTone.toneOf(label)));
             return this;
         }
     }

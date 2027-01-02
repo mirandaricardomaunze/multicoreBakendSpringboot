@@ -1,5 +1,6 @@
 package mz.multicore.erp.gui;
 
+import mz.multicore.erp.gui.components.StatusTone;
 import mz.multicore.erp.gui.components.Spacing;
 import mz.multicore.erp.gui.components.Typography;
 import mz.multicore.erp.gui.components.ButtonStyles;
@@ -34,7 +35,7 @@ public final class MobilePaymentWaitingPanel extends ModernPanel {
         waitHeader.setOpaque(false);
         statusDescLabel = new JLabel("Aguardando PIN do cliente...");
         statusDescLabel.setFont(Typography.BODY_BOLD);
-        statusDescLabel.setForeground(UIHelper.PENDING_YELLOW);
+        statusDescLabel.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
 
         countdownLabel = new JLabel("60s");
         countdownLabel.setFont(Typography.EMPHASIS_BOLD);
@@ -73,7 +74,7 @@ public final class MobilePaymentWaitingPanel extends ModernPanel {
     public void startWaiting(String initialStatus) {
         setVisible(true);
         statusDescLabel.setText(initialStatus);
-        statusDescLabel.setForeground(UIHelper.PENDING_YELLOW);
+        statusDescLabel.setForeground(StatusTone.text(UIHelper.PENDING_YELLOW));
         countdownLabel.setIcon(null);
         countdownLabel.setText("60s");
         progressBar.setValue(60);
@@ -92,7 +93,7 @@ public final class MobilePaymentWaitingPanel extends ModernPanel {
 
     public void showSuccess(String financialRef) {
         statusDescLabel.setText("Pagamento aprovado com a referência " + financialRef + ".");
-        statusDescLabel.setForeground(UIHelper.APPROVED_GREEN);
+        statusDescLabel.setForeground(StatusTone.text(UIHelper.APPROVED_GREEN));
         progressBar.setForeground(UIHelper.APPROVED_GREEN);
         countdownLabel.setIcon(UIHelper.icon("fas-check", 16, UIHelper.APPROVED_GREEN));
         countdownLabel.setText("");

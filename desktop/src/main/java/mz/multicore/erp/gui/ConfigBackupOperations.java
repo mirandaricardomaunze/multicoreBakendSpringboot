@@ -33,7 +33,7 @@ public final class ConfigBackupOperations {
         }
         boolean ok = Boolean.TRUE.equals(st.lastSuccess());
         statusLabel.setText(base + " — última: " + st.lastTime().format(DATE_TIME) + (ok ? "  [OK]" : "  [FALHOU]"));
-        statusLabel.setForeground(ok ? UIHelper.APPROVED_GREEN : UIHelper.REJECTED_RED);
+        statusLabel.setForeground(mz.multicore.erp.gui.components.StatusTone.text(ok ? UIHelper.APPROVED_GREEN : UIHelper.REJECTED_RED));
     }
 
     public static void refreshAutoBackupStatus(ConfigPanel owner, JLabel statusLabel) {
